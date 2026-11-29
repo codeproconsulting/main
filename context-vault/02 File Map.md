@@ -489,3 +489,7 @@ Mobile `src/AccountUpdates.tsx` adds a guarded account route; `src/update-client
 ## Persisted offline status and pending-update review
 
 Fixed AccountUpdates displaying in-memory data as saved: it now reads the serialized secure-cache restore path and verifies matching account identity. Loading/absent/read-failure states are distinct; stale unmounted reads are ignored. Extended storage test covers account replacement and clear. Actual Router synthetic checks passed native-pending update visibility after route remount, progress/check/download locks, restart protection, cache mismatch and read failure. Typecheck/lint, 24 tests and both exports passed. Mobile `docs/ACCOUNT-UPDATE-ACCEPTANCE.md` records evidence. Offline policy review is locally accepted; real handset storage/update delivery remains pending. No installation, provisioning or publication.
+
+## Mobile storage recovery — 29 November 2026
+
+Mobile `src/offline-cache.ts` distinguishes read failure from corruption; `src/NativeWorkspace.tsx` adds startup restore retry; `src/AccountUpdates.tsx` adds reread, expiry and awaited removal/retry. `tests/offline-cache.test.mjs` verifies retention/queue recovery. See [[Sessions/2026-11-29-01]].

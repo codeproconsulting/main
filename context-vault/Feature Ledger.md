@@ -164,3 +164,7 @@ MOBILE-REDESIGN-4 is active: operational screens. Shared office-time display is 
 Phase 4 local acceptance passed for operational date-entry and existing guarded workflows. Phase 5 offline/account/update source work is next; native acceptance and publication remain separate.
 
 MOBILE-REDESIGN-5 is active. Account and guarded manual update source checkpoint tested locally; offline lifecycle review and real delivery remain pending.
+
+## Mobile storage recovery — 29 November 2026
+
+Phase 5 source recovery acceptance passed: temporary read errors preserve saved data, startup/account retry works, failed removal is visible/retryable, expiry clears status and account replacement stays isolated. Mobile e673e4f local only. Physical-device/update-delivery gates remain pending. Continue approved phase 6 source work.
