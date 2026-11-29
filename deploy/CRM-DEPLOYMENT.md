@@ -415,3 +415,7 @@ MOB-35 requires GET/POST `/admin/mobile/v1/lead-views` and stage/priority suppor
 ### Native manager assignment prerequisite
 
 MOB-36 requires GET/POST `/admin/mobile/v1/lead-assignment` and assignmentAvailable in lead responses. It shares existing lead/staff/calendar locks and updateLead handoff behavior. No schema changes. Deploy matching API before native publication. Verify role denial, stale versions, linked transfers and operator recovery in an approved environment; never retry an uncertain multi-record handoff blindly. No deployment was performed.
+
+### Native confirmed-contact browsing prerequisite
+
+MOB-38 requires GET `/admin/mobile/v1/contact-enquiries?id=...&page=...` plus linkedContactAvailable in lead responses. Reuses existing contactGroup schema and manager permissions. Deploy matching server before native publication; verify scope/projection and group-change rejection in an approved environment. No migration, schema provision or release performed.

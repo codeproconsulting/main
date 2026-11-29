@@ -13,7 +13,7 @@ import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwr
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
-import { addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import { linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 
 import { consultationReport, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
 
@@ -103,7 +103,7 @@ function editableLead(lead: Lead,staff?:Staff) {
   const { $id: id, name, stage, priority, version } = lead;
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
     enquiry:enquiryFields(lead.details),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
-  return { assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+  return {linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
 function editableFollowUp(task: Task) {
@@ -186,6 +186,16 @@ function mobileCase(record: CaseRecord) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "contact-enquiries"){
+      const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
+      const id=recordId(request),page=queuePage(new URL(request.url).searchParams.get("page"));
+      const before=await leadFor(staff,id);
+      const result=await linkedContactProfile(staff,id,page);
+      const current=await mobileStaff(request),after=await leadFor(current,id);
+      if(!canManage(current))return reply({error:"Management access required."},403);
+      if(!after.contactGroup||before.contactGroup!==after.contactGroup||before.version!==after.version)return reply({error:"Contact links changed. Reopen the contact from its enquiry."},409);
+      return reply({anchor:{id:result.anchor.$id,name:result.anchor.name},page,total:result.total,hasMore:page<10000&&page*25<result.total,enquiries:result.enquiries.map(row=>({id:row.$id,name:row.name,service:row.service,country:row.country,stage:row.stage,counselor:row.counselor,receivedAt:row.$createdAt}))});
+    }
     if(params.resource === "lead-owners"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
       return reply({people:(await listStaff()).filter(person=>person.active&&canUseCRM(person)&&!isRestrictedManager(person)).map(person=>({id:person.$id,name:person.name}))});

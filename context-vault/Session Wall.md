@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-29-06]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-29-07]].
 
 ## Resume here
 
-**Session:** 2026-11-29-06
+**Session:** 2026-11-29-07
 
-**Active feature:** MOB-37
+**Active feature:** MOB-38
 
 **State:** completed
 
-**Objective:** Native manager owner filtering with scoped server pagination.
+**Objective:** Native manager browsing of confirmed contact enquiries.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Manager-only owner directory projection
-- Combined owner/search/stage/priority native paging
-- Native apply/cancel, account isolation and failure acceptance
+- Manager-only linked-contact read API with minimal projection
+- Native paginated linked enquiries and record return
+- Permission, group-change and privacy acceptance
 
 ## Out of scope
 
-- Offline owner filtering and saved owner views
-- Device tooling, deployment and OTA
+- Contact mutation or merge execution
+- Offline linked-contact cache, deployment, device tooling and OTA
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| API | Manager owner queries and counsellor denial with safe projection | passed | API scope/projection/validation tests and actual Router manager apply/cancel, combined search/filter pagination, record return, saved-view owner reset and counsellor visibility passed. Compact scrollable filter preview inspected. Mobile typecheck/lint, 27 tests and both exports passed; CRM typecheck, 193 tests and build passed. No rollout. |
-| NATIVE | Owner draft apply/cancel, scope paging and compatibility checks | passed | API scope/projection/validation tests and actual Router manager apply/cancel, combined search/filter pagination, record return, saved-view owner reset and counsellor visibility passed. Compact scrollable filter preview inspected. Mobile typecheck/lint, 27 tests and both exports passed; CRM typecheck, 193 tests and build passed. No rollout. |
+| API | Manager-only scope, stable contact group and safe row projection | passed | MOB-38 native confirmed-contact enquiry browsing is locally accepted. Manager-only GET contact-enquiries reuses linkedContactProfile and revalidates anchor contact group/version and current staff after read. Projection excludes other enquiry phone/email, raw owner IDs and internal details. Native read-only list supports paging, empty-page continuation, guarded detail and return to the original anchor/page, reload and access-denial cleanup. Actual Router synthetic scope/error/return checks passed; preview inspected. No contact mutation, merge, offline storage, schema changes, deployment or publication. |
+| NATIVE | Linked enquiry paging, guarded drill-down and return | passed | MOB-38 native confirmed-contact enquiry browsing is locally accepted. Manager-only GET contact-enquiries reuses linkedContactProfile and revalidates anchor contact group/version and current staff after read. Projection excludes other enquiry phone/email, raw owner IDs and internal details. Native read-only list supports paging, empty-page continuation, guarded detail and return to the original anchor/page, reload and access-denial cleanup. Actual Router synthetic scope/error/return checks passed; preview inspected. No contact mutation, merge, offline storage, schema changes, deployment or publication. |
 
 ## Exact next actions
 
-1. Continue native confirmed-contact enquiry browsing (MOB-38): inspect existing web contact-profile and contactEnquiries permission contracts, then implement scoped native read-only linked enquiries with paging/record return. Do not introduce merge execution or contact mutation. Preserve release/device deferrals.
-   Files: `app/admin/contact-profile.tsx`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/ContactProfile.tsx`
+1. Audit remaining approved native/web parity against the implementation plan and feature ledger, select the next substantive source workflow, and preserve release/device deferrals. Prioritize remaining follow-up lifecycle features rather than inventing modules.
+   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `context-vault/Feature Ledger.md`, `app/admin/tasks.tsx`, `app/admin/crm.server.ts`
 
 ## Known risks and unfinished work
 
@@ -62,9 +62,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-29T18:47:07.991Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9yYvCs/typecheck.log`
-- **passed**: `npm run test` (2026-11-29T18:47:15.493Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9yYvCs/test.log`
-- **passed**: `npm run build` (2026-11-29T18:47:20.648Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9yYvCs/build.log`
+- **passed**: `npm run typecheck` (2026-11-29T18:51:32.644Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nD8sqR/typecheck.log`
+- **passed**: `npm run test` (2026-11-29T18:51:40.072Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nD8sqR/test.log`
+- **passed**: `npm run build` (2026-11-29T18:51:45.666Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nD8sqR/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -188,5 +188,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeSavedViews**: Source and synthetic acceptance passed; no rollout or schema change. Mobile source local only; matching server endpoints required before publication. Mobile checkpoint 546d9ba; CRM typecheck, 193 tests and build passed.
 - **nativeAssignment**: Source locally accepted; shared/API 38 tests, mobile 27 tests and exports, synthetic Router accepted. No rollout; directory shares existing 100-active-staff cap. Mobile commit e787069 local only; final CRM typecheck, 193 tests and build passed.
 - **nativeOwnerFiltering**: Mobile ba013e5 local; server/client/rendered acceptance and both platform exports passed. No deployment/OTA/schema change.
+- **nativeContactEnquiries**: Mobile d73b853 local only. CRM typecheck, 193 tests/build; mobile typecheck/lint, 28 tests/both exports and rendered workflow accepted. No rollout.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

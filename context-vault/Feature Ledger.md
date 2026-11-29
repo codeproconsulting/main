@@ -196,3 +196,11 @@ MOB-37 is in progress: manager-only owner directory projection and owner-aware n
 ## Owner filter rendered acceptance
 
 MOB-37 native owner filtering passed rendered manager apply/cancel, combined owner/stage/priority/search paging, record return, saved-view owner clearing and counsellor visibility checks. Compact visual review exposed controls squeezed by static filter layout; expanded filters now use a scrollable panel and temporarily hide the result list/summary. Apply is reachable at 320x568. Metadata and owner IDs remain online-only; existing shared staff directory cap applies. Native API/client tests and typecheck/lint pass. Final bundles/general checks and checkpoint remain pending.
+
+## Native linked contact enquiries in progress
+
+MOB-38 linked-contact browsing is in progress. Added a manager-only native GET contact-enquiries adapter over linkedContactProfile, with minimal anchor/row projection and group/version revalidation after reads. Native route/component provides paging and record drill-down/return; source flag exposes entry only to management for confirmed groups. API tests pass projection privacy, 27 linked rows across pages, changed-group rejection, missing group and counsellor denial. Native client test added. Rendered acceptance and final bundles remain pending. No deployment, schema change or publication.
+
+## Confirmed-contact native acceptance
+
+MOB-38 native confirmed-contact enquiry browsing is locally accepted. Manager-only GET contact-enquiries reuses linkedContactProfile and revalidates anchor contact group/version and current staff after read. Projection excludes other enquiry phone/email, raw owner IDs and internal details. Native read-only list supports paging, empty-page continuation, guarded detail and return to the original anchor/page, reload and access-denial cleanup. Actual Router synthetic scope/error/return checks passed; preview inspected. No contact mutation, merge, offline storage, schema changes, deployment or publication.

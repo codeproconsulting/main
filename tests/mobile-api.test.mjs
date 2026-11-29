@@ -33,6 +33,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   let lostTaskAck = false;
   let lostManualAck = false;
   let assignmentAuditFailure=false;
+  let changeContactDuringRead=false;
   let lostCaseAck = false;
   let lostAppointmentAck = false;
   let agendaFailure = 0, deadlineFailure = 0;
@@ -198,6 +199,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       return true;
     }));
     if (filters.some(f=>f.method==="orderAsc" && f.attribute==="startsAt")) documents.sort((a,b)=>a.startsAt.localeCompare(b.startsAt));
+    if(changeContactDuringRead&&match[1]==="leads"&&filters.some(q=>q.attribute==="contactGroup"))leads[0].contactGroup="changed-contact";
     const offset = filters.find(filter => filter.method === "offset")?.values[0] ?? 0;
     const limit = filters.find(filter => filter.method === "limit")?.values[0] ?? 100;
     return Response.json({ documents: documents.slice(offset, offset + limit), total: documents.length });
@@ -860,6 +862,14 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     managerScope="team";assert.equal((await send("manual-lead",auth)).status,403);assert.equal((await manualCreate(manualDraft)).status,403);managerScope="";
     role="publisher";assert.equal((await send("manual-lead",auth)).status,403);assert.equal((await manualCreate(manualDraft)).status,403);
     role="counselor";
+    role="manager";leads[0].contactGroup="confirmed-contact";
+    for(let i=0;i<26;i++)leads.push({$id:"contact-native-"+i,owner:"other",name:"Synthetic linked enquiry",service:"Education",country:"Italy",stage:"New",contactGroup:"confirmed-contact",email:"private@example.invalid",phone:"private",details:"private"});
+    const contact=page=>send("contact-enquiries?id=owned&page="+page,auth);
+    const contactFirst=await(await contact(1)).json();assert.equal(contactFirst.anchor.id,"owned");assert.equal(contactFirst.total,27);assert.equal(contactFirst.enquiries.length,25);assert.equal(contactFirst.hasMore,true);assert.deepEqual(Object.keys(contactFirst.anchor).sort(),["id","name"]);
+    assert.ok(contactFirst.enquiries.every(row=>!('email' in row)&&!('phone' in row)&&!('details' in row)&&!('owner' in row)));
+    assert.equal((await(await contact(2)).json()).enquiries.length,2);
+    changeContactDuringRead=true;assert.equal((await contact(1)).status,409);changeContactDuringRead=false;leads[0].contactGroup="";assert.equal((await contact(1)).status,404);
+    role="counselor";assert.equal((await contact(1)).status,403);
     active = false;
     assert.equal((await send("manual-lead",auth)).status,403);
     assert.equal((await manualCreate(manualDraft)).status,403);
