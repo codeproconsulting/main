@@ -493,3 +493,7 @@ Fixed AccountUpdates displaying in-memory data as saved: it now reads the serial
 ## Mobile storage recovery — 29 November 2026
 
 Mobile `src/offline-cache.ts` distinguishes read failure from corruption; `src/NativeWorkspace.tsx` adds startup restore retry; `src/AccountUpdates.tsx` adds reread, expiry and awaited removal/retry. `tests/offline-cache.test.mjs` verifies retention/queue recovery. See [[Sessions/2026-11-29-01]].
+
+## Mobile role workflows — 29 November 2026
+
+Mobile `src/ConsultationReport.tsx` owns result-first report UI and cancellable filter draft; workspace owns applied ReportView. `src/Finance.tsx` provides focused sections and denial cleanup. `src/Reminders.tsx` adds loaded-page unread triage and acknowledgment guard. `src/NativeWorkspace.tsx` preserves scopes, financial background state and bottom navigation. Evidence/previews: mobile `docs/ROLE-WORKFLOWS-ACCEPTANCE.md` and `docs/previews/role-*.png`.

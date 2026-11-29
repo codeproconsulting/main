@@ -479,3 +479,7 @@ Fixed AccountUpdates displaying in-memory data as saved: it now reads the serial
 ## Mobile storage recovery — 29 November 2026
 
 Mobile e673e4f is a local source checkpoint only; no mobile remote, native build or OTA publication. Runtime 1.0.4 unchanged. Android tooling/device acceptance and real update pilot remain deferred; no VPS application changes in this checkpoint.
+
+## Mobile role workflows — 29 November 2026
+
+Phase 6 source changes reuse existing Finance, consultation-report and reminder APIs. No schema, endpoint contract, dependency or native configuration changed. No VPS rollout/OTA/new APK. Existing runtime 1.0.4 is unchanged, but compatibility alone does not prove delivery. Verify deployed API capabilities/roles and complete the explicitly deferred device/pilot gates before distribution. Mobile source remains local because its checkout has no Git remote.

@@ -541,3 +541,11 @@ Fixed AccountUpdates displaying in-memory data as saved: it now reads the serial
 ## Mobile storage recovery — 29 November 2026
 
 Phase 5 source recovery locally accepted on mobile e673e4f: startup/storage retry, awaited removal, expiry and account replacement. Typecheck/lint, 24 tests, Android/iOS exports and synthetic actual Router checks pass. Native storage/cold-start and compatible OTA delivery remain pending.
+
+## Mobile role workflows — 29 November 2026
+
+Phase 6 role workflows are locally accepted: result-first consultation reports with retained applied query/page and enquiry return; focused Finance Spending/Record/Budget sections, protected copy and uncertain retry, persistent bottom navigation and background-preserved forms; unread reminder triage with loaded-page counts, retained cursor filter and acknowledgment guard. Finance denial clears annual/monthly data and rechecks access. Mobile typecheck/lint, 24 tests and both exports passed, as did actual Router synthetic role/failure/background checks and the account-recovery regression. Screenshots at 390×844 and settled 320×568 inspected. Native/device/update delivery and deployed endpoint/role acceptance remain pending; no installation/publication/deployment.
+
+## Finance cross-form protection
+
+Final Finance cross-form review fixed hidden draft loss: an expense and budget may both be drafted, but each save waits until the other draft is saved or explicitly discarded. Void entry confirms before resetting drafts; yearly inspection preserves them. Actual Router fixture passed cross-save blocking and explicit discard while retaining the other draft. Account-recovery regression remains passing. All native and release gates stay deferred.

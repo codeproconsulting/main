@@ -463,3 +463,7 @@ Fixed AccountUpdates displaying in-memory data as saved: it now reads the serial
 ## Mobile storage recovery — 29 November 2026
 
 Treat a rejected SecureStore read as unavailable storage, not corrupt content. Preserve encrypted bytes for retry while displaying no private workspace until validation succeeds. Invalid/expired snapshots still fail closed. No native dependency/configuration change.
+
+## Mobile role workflows — 29 November 2026
+
+Preserve financial forms during app background by hiding their existing mounted subtree; do not reconstruct uncertain submissions on resume. Keep report applied query separate from filter draft, and store it above the route so enquiry return reloads the exact page. Reminder counts/filter describe one loaded page, never a global unread total. Preserve existing APIs/native runtime.

@@ -425,3 +425,7 @@ Fixed AccountUpdates displaying in-memory data as saved: it now reads the serial
 ## Mobile storage recovery — 29 November 2026
 
 Temporary secure-store read failures now preserve encrypted data and fail closed. Startup retry and Account reread validate it again before use. Corrupt/expired content still clears. Account removal awaits success; active removal participates in navigation/update protection.
+
+## Mobile role workflows — 29 November 2026
+
+Report applied scope/page and reminder unread selection are owned by the persistent mobile workspace; private report payloads remain online-only component state. Finance stays mounted but hidden during background, so expense drafts and uncertain retry state survive. Role checks remain server-enforced; a Finance denial clears all local financial results and requests workspace revalidation.
