@@ -18,13 +18,13 @@
       "id": "OPERATIONS",
       "description": "Verify task, meeting and application workflows with consistent controls.",
       "status": "pending",
-      "evidence": "Office-time summaries shared across tasks/appointments/applications; prominent version metadata removed without changing versioned writes. Typecheck/lint, 22 tests and Router regression passed. Practical date/time entry and full phase 4 acceptance remain pending."
+      "evidence": "Shared Karachi date/time fields added for task creation/rescheduling, application creation/deadlines and appointment rescheduling, including optional clearing and invalid-save blocking. Typecheck/lint, 23 tests and Router regressions passed. Complete operational date-entry rendered acceptance remains pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement practical office date/time entry and complete operational workflow regression checks, preserving validation and retry identities.",
+      "action": "Finish dedicated application deadline clearing and appointment rescheduling date-entry rendered acceptance, including invalid/partial values and saved reloads. Retain guarded retry behavior; native tooling/publication deferred.",
       "files": [
         "/Users/fidaali/Proconsulting-App/src/FollowUpEditor.tsx",
         "/Users/fidaali/Proconsulting-App/src/Appointments.tsx",
@@ -160,31 +160,32 @@
     "offlineApplications": "Mobile e3a9e50 is local. Rollout, publication and physical-phone acceptance pending.",
     "mobileRedesign": "Mobile 99778a6 committed locally on codex/mobile-staff (no remote). Eleven top-level file routes, persistent shared owner and guarded push/replacement transitions verified: 20 mobile tests, real Expo Router synthetic interactions and both exports passed. Runtime 1.0.4 unchanged; Android device acceptance pending. No OTA, APK or VPS publication.",
     "mobileDailyWork": "Phase 2 local acceptance complete through mobile dfd8192 (local only, no remote). 21 mobile tests, both exports, dedicated Today and lead-discovery Router browser checks passed. No native tooling, OTA or VPS release; phase 1 native acceptance deferred.",
-    "mobileLeadWorkspace": "Local phase 3 acceptance passed for source 3de3ee2; evidence doc committed as dad4483 in mobile checkout (no remote). Native acceptance deferred, no OTA or deployment."
+    "mobileLeadWorkspace": "Local phase 3 acceptance passed for source 3de3ee2; evidence doc committed as dad4483 in mobile checkout (no remote). Native acceptance deferred, no OTA or deployment.",
+    "mobileTimeControls": "Mobile 435648f local only (no remote): shared office date/time controls, 23 tests, both exports and Router regression passed. Synthetic follow-up write verified Karachi-to-UTC conversion and retry identity. Full application/appointment date-entry acceptance pending. No publication or native tooling."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-28T16:44:37.162Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IQyjNn/typecheck.log"
+      "checkedAt": "2026-11-29T06:49:40.304Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qrHOZ4/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-28T16:44:44.520Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IQyjNn/test.log"
+      "checkedAt": "2026-11-29T06:49:47.822Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qrHOZ4/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-28T16:44:49.941Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IQyjNn/build.log"
+      "checkedAt": "2026-11-29T06:49:53.633Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qrHOZ4/build.log"
     }
   ],
-  "updatedAt": "2026-11-28T16:44:55.221Z",
+  "updatedAt": "2026-11-29T06:50:02.881Z",
   "verifiedSourceFingerprint": "7477357c497506023884b26a102de54e9e7aeb0bc37f6e91a8f8f95778e69a78"
 }

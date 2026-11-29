@@ -31,11 +31,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| OPERATIONS | Verify task, meeting and application workflows with consistent controls. | pending | Office-time summaries shared across tasks/appointments/applications; prominent version metadata removed without changing versioned writes. Typecheck/lint, 22 tests and Router regression passed. Practical date/time entry and full phase 4 acceptance remain pending. |
+| OPERATIONS | Verify task, meeting and application workflows with consistent controls. | pending | Shared Karachi date/time fields added for task creation/rescheduling, application creation/deadlines and appointment rescheduling, including optional clearing and invalid-save blocking. Typecheck/lint, 23 tests and Router regressions passed. Complete operational date-entry rendered acceptance remains pending. |
 
 ## Exact next actions
 
-1. Implement practical office date/time entry and complete operational workflow regression checks, preserving validation and retry identities.
+1. Finish dedicated application deadline clearing and appointment rescheduling date-entry rendered acceptance, including invalid/partial values and saved reloads. Retain guarded retry behavior; native tooling/publication deferred.
    Files: `/Users/fidaali/Proconsulting-App/src/FollowUpEditor.tsx`, `/Users/fidaali/Proconsulting-App/src/Appointments.tsx`, `/Users/fidaali/Proconsulting-App/src/Applications.tsx`
 
 ## Known risks and unfinished work
@@ -60,9 +60,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-28T16:44:37.162Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IQyjNn/typecheck.log`
-- **passed**: `npm run test` (2026-11-28T16:44:44.520Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IQyjNn/test.log`
-- **passed**: `npm run build` (2026-11-28T16:44:49.941Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IQyjNn/build.log`
+- **passed**: `npm run typecheck` (2026-11-29T06:49:40.304Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qrHOZ4/typecheck.log`
+- **passed**: `npm run test` (2026-11-29T06:49:47.822Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qrHOZ4/test.log`
+- **passed**: `npm run build` (2026-11-29T06:49:53.633Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qrHOZ4/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -177,5 +177,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileRedesign**: Mobile 99778a6 committed locally on codex/mobile-staff (no remote). Eleven top-level file routes, persistent shared owner and guarded push/replacement transitions verified: 20 mobile tests, real Expo Router synthetic interactions and both exports passed. Runtime 1.0.4 unchanged; Android device acceptance pending. No OTA, APK or VPS publication.
 - **mobileDailyWork**: Phase 2 local acceptance complete through mobile dfd8192 (local only, no remote). 21 mobile tests, both exports, dedicated Today and lead-discovery Router browser checks passed. No native tooling, OTA or VPS release; phase 1 native acceptance deferred.
 - **mobileLeadWorkspace**: Local phase 3 acceptance passed for source 3de3ee2; evidence doc committed as dad4483 in mobile checkout (no remote). Native acceptance deferred, no OTA or deployment.
+- **mobileTimeControls**: Mobile 435648f local only (no remote): shared office date/time controls, 23 tests, both exports and Router regression passed. Synthetic follow-up write verified Karachi-to-UTC conversion and retry identity. Full application/appointment date-entry acceptance pending. No publication or native tooling.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
