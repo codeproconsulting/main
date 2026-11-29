@@ -1,13 +1,13 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-11-28-08",
-  "sessionStatus": "complete",
-  "activeFeature": "MOBILE-REDESIGN-4",
-  "objective": "Improve native task, appointment and application workflows.",
+  "sessionId": "2026-11-29-01",
+  "sessionStatus": "in_progress",
+  "activeFeature": "MOBILE-REDESIGN-5",
+  "objective": "Improve offline account and update experience.",
   "scope": [
-    "Consistent operational screen hierarchy",
-    "Office-time entry, feedback and guarded retries"
+    "Account and explicit update controls",
+    "Offline cache visibility and isolation"
   ],
   "outOfScope": [
     "Android tooling installation and native acceptance",
@@ -15,20 +15,25 @@
   ],
   "acceptance": [
     {
-      "id": "OPERATIONS",
-      "description": "Verify task, meeting and application workflows with consistent controls.",
-      "status": "passed",
-      "evidence": "Actual Router synthetic fixtures passed application clearing/invalid-date/UTC save/reload, appointment ordering/conflict/guarded reload/reschedule round-trip, and task invalid-date/reschedule/history-page return. Rendered screenshots inspected. Source 435648f passed typecheck/lint, 23 tests and both exports; this continuation changed documentation only. Device acceptance deferred."
+      "id": "ACCOUNT-UPDATE",
+      "description": "Verify manual checks, download/error/ready states and safe restart.",
+      "status": "pending",
+      "evidence": "Account route/manual check/download/restart implemented using installed SDK 58. Typecheck/lint, 24 tests, both exports and synthetic Router update-state/restart-guard/cache-clear checks passed. Real native delivery/reload remains unverified."
+    },
+    {
+      "id": "OFFLINE-REVIEW",
+      "description": "Verify cache lifecycle, account isolation and coherent saved-data controls.",
+      "status": "pending",
+      "evidence": "Review pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Begin phase 5 offline/account/update experience. Review cache expiry/isolation and add explicit update visibility using installed expo-updates. Do not install native tooling or publish OTA as part of source implementation.",
+      "action": "Review encrypted cache expiry/capacity/invalidation and account isolation. Extend account/update tests for native pending/background-download and busy states where possible. Real handset delivery stays deferred; do not install tooling or publish.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx",
-        "/Users/fidaali/Proconsulting-App/src/offline-cache.ts",
-        "docs/MOBILE-CRM-REDESIGN-PLAN.md"
+        "/Users/fidaali/Proconsulting-App/src/AccountUpdates.tsx",
+        "/Users/fidaali/Proconsulting-App/src/offline-cache.ts"
       ]
     }
   ],
@@ -161,31 +166,32 @@
     "mobileRedesign": "Mobile 99778a6 committed locally on codex/mobile-staff (no remote). Eleven top-level file routes, persistent shared owner and guarded push/replacement transitions verified: 20 mobile tests, real Expo Router synthetic interactions and both exports passed. Runtime 1.0.4 unchanged; Android device acceptance pending. No OTA, APK or VPS publication.",
     "mobileDailyWork": "Phase 2 local acceptance complete through mobile dfd8192 (local only, no remote). 21 mobile tests, both exports, dedicated Today and lead-discovery Router browser checks passed. No native tooling, OTA or VPS release; phase 1 native acceptance deferred.",
     "mobileLeadWorkspace": "Local phase 3 acceptance passed for source 3de3ee2; evidence doc committed as dad4483 in mobile checkout (no remote). Native acceptance deferred, no OTA or deployment.",
-    "mobileTimeControls": "Phase 4 local acceptance passed for source 435648f; mobile evidence doc 2cc1a2d is local with no remote. Application clearing/reschedule/task round trips verified synthetically; native acceptance and publication deferred."
+    "mobileTimeControls": "Phase 4 local acceptance passed for source 435648f; mobile evidence doc 2cc1a2d is local with no remote. Application clearing/reschedule/task round trips verified synthetically; native acceptance and publication deferred.",
+    "mobileAccountUpdates": "Mobile f13c444 local on codex/mobile-staff (no remote). Account/update screen, 24 tests, both exports and mocked update/restart guard checks passed. Runtime 1.0.4 unchanged; no OTA publication, native tooling or real handset delivery."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-29T06:55:41.770Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ip8sNP/typecheck.log"
+      "checkedAt": "2026-11-29T07:04:58.638Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wkau22/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-29T06:55:49.270Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ip8sNP/test.log"
+      "checkedAt": "2026-11-29T07:05:06.153Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wkau22/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-29T06:55:54.662Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ip8sNP/build.log"
+      "checkedAt": "2026-11-29T07:05:11.653Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wkau22/build.log"
     }
   ],
-  "updatedAt": "2026-11-29T06:56:00.728Z",
+  "updatedAt": "2026-11-29T07:05:19.285Z",
   "verifiedSourceFingerprint": "7477357c497506023884b26a102de54e9e7aeb0bc37f6e91a8f8f95778e69a78"
 }

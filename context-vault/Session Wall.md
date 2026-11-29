@@ -3,24 +3,24 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-28-08]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-29-01]].
 
 ## Resume here
 
-**Session:** 2026-11-28-08
+**Session:** 2026-11-29-01
 
-**Active feature:** MOBILE-REDESIGN-4
+**Active feature:** MOBILE-REDESIGN-5
 
-**State:** complete
+**State:** in_progress
 
-**Objective:** Improve native task, appointment and application workflows.
+**Objective:** Improve offline account and update experience.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Consistent operational screen hierarchy
-- Office-time entry, feedback and guarded retries
+- Account and explicit update controls
+- Offline cache visibility and isolation
 
 ## Out of scope
 
@@ -31,12 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| OPERATIONS | Verify task, meeting and application workflows with consistent controls. | passed | Actual Router synthetic fixtures passed application clearing/invalid-date/UTC save/reload, appointment ordering/conflict/guarded reload/reschedule round-trip, and task invalid-date/reschedule/history-page return. Rendered screenshots inspected. Source 435648f passed typecheck/lint, 23 tests and both exports; this continuation changed documentation only. Device acceptance deferred. |
+| ACCOUNT-UPDATE | Verify manual checks, download/error/ready states and safe restart. | pending | Account route/manual check/download/restart implemented using installed SDK 58. Typecheck/lint, 24 tests, both exports and synthetic Router update-state/restart-guard/cache-clear checks passed. Real native delivery/reload remains unverified. |
+| OFFLINE-REVIEW | Verify cache lifecycle, account isolation and coherent saved-data controls. | pending | Review pending. |
 
 ## Exact next actions
 
-1. Begin phase 5 offline/account/update experience. Review cache expiry/isolation and add explicit update visibility using installed expo-updates. Do not install native tooling or publish OTA as part of source implementation.
-   Files: `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/offline-cache.ts`, `docs/MOBILE-CRM-REDESIGN-PLAN.md`
+1. Review encrypted cache expiry/capacity/invalidation and account isolation. Extend account/update tests for native pending/background-download and busy states where possible. Real handset delivery stays deferred; do not install tooling or publish.
+   Files: `/Users/fidaali/Proconsulting-App/src/AccountUpdates.tsx`, `/Users/fidaali/Proconsulting-App/src/offline-cache.ts`
 
 ## Known risks and unfinished work
 
@@ -60,9 +61,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-29T06:55:41.770Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ip8sNP/typecheck.log`
-- **passed**: `npm run test` (2026-11-29T06:55:49.270Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ip8sNP/test.log`
-- **passed**: `npm run build` (2026-11-29T06:55:54.662Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ip8sNP/build.log`
+- **passed**: `npm run typecheck` (2026-11-29T07:04:58.638Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wkau22/typecheck.log`
+- **passed**: `npm run test` (2026-11-29T07:05:06.153Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wkau22/test.log`
+- **passed**: `npm run build` (2026-11-29T07:05:11.653Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wkau22/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -178,5 +179,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileDailyWork**: Phase 2 local acceptance complete through mobile dfd8192 (local only, no remote). 21 mobile tests, both exports, dedicated Today and lead-discovery Router browser checks passed. No native tooling, OTA or VPS release; phase 1 native acceptance deferred.
 - **mobileLeadWorkspace**: Local phase 3 acceptance passed for source 3de3ee2; evidence doc committed as dad4483 in mobile checkout (no remote). Native acceptance deferred, no OTA or deployment.
 - **mobileTimeControls**: Phase 4 local acceptance passed for source 435648f; mobile evidence doc 2cc1a2d is local with no remote. Application clearing/reschedule/task round trips verified synthetically; native acceptance and publication deferred.
+- **mobileAccountUpdates**: Mobile f13c444 local on codex/mobile-staff (no remote). Account/update screen, 24 tests, both exports and mocked update/restart guard checks passed. Runtime 1.0.4 unchanged; no OTA publication, native tooling or real handset delivery.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

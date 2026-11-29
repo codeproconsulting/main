@@ -467,3 +467,7 @@ Phase 2 Today changes are local source only; no OTA, native build or server depl
 ## Phase 3 lead workspace checkpoint
 
 Mobile NativeWorkspace separates lead Overview, Activity, Tasks and Edit. Activity/task surfaces mount on first visit and remain mounted when hidden to preserve draft and retry state. Exit checks cover hidden drafts. Typecheck/lint, 21 tests, both exports and a dedicated actual-Router browser draft-retention check passed; screenshot inspected. Harness `/tmp/proconsulting-lead-workspace.cjs`, evidence `/tmp/proconsulting-lead-workspace.log`. Full save/retry and linked-record regression acceptance remains pending. No API/schema change, native tooling installation or publication.
+
+## Phase 5 account/update checkpoint
+
+Mobile `src/AccountUpdates.tsx` adds a guarded account route; `src/update-client.ts` checks/downloads via installed Expo Updates, including rollback responses. It exposes version/run type, download feedback, explicit restart and saved-workspace metadata/removal. Aggregate draft/busy guards block restart; failures restore controls. Typecheck/lint, 24 tests, both exports and actual Router synthetic update-state/restart-guard/cache-clear checks passed; screenshot inspected. Mobile `docs/ACCOUNT-UPDATE-ACCEPTANCE.md` records exact scope. No native dependency/config/runtime change, tooling installation or OTA publication. Offline lifecycle review and real device delivery remain pending.

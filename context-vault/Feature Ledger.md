@@ -162,3 +162,5 @@ Phase 3 lead workspace local acceptance passed, including save/retry, hidden dra
 MOBILE-REDESIGN-4 is active: operational screens. Shared office-time display is implemented; practical date/time entry and complete acceptance remain pending.
 
 Phase 4 local acceptance passed for operational date-entry and existing guarded workflows. Phase 5 offline/account/update source work is next; native acceptance and publication remain separate.
+
+MOBILE-REDESIGN-5 is active. Account and guarded manual update source checkpoint tested locally; offline lifecycle review and real delivery remain pending.

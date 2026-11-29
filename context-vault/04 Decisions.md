@@ -451,3 +451,7 @@ Mobile `src/office-date.ts` provides consistent Karachi-time summaries for tasks
 ## Shared operational time-entry checkpoint
 
 Mobile `src/OfficeDateTime.tsx` provides separate date/time fields with explicit Karachi time and optional deadline clearing. `src/office-time-input.ts` reuses booking-time validation; task/application create/edit and appointment reschedule callers disable invalid saves. Original timestamps are retained until edited, including seconds; local edits convert to UTC. Typecheck/lint, 23 tests and existing actual Router regression passed. Full rendered application-clear/reschedule acceptance remains pending. No native dependency, tooling installation or publication.
+
+## Phase 5 account/update checkpoint
+
+Mobile `src/AccountUpdates.tsx` adds a guarded account route; `src/update-client.ts` checks/downloads via installed Expo Updates, including rollback responses. It exposes version/run type, download feedback, explicit restart and saved-workspace metadata/removal. Aggregate draft/busy guards block restart; failures restore controls. Typecheck/lint, 24 tests, both exports and actual Router synthetic update-state/restart-guard/cache-clear checks passed; screenshot inspected. Mobile `docs/ACCOUNT-UPDATE-ACCEPTANCE.md` records exact scope. No native dependency/config/runtime change, tooling installation or OTA publication. Offline lifecycle review and real device delivery remain pending.

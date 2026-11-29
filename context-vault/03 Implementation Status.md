@@ -529,3 +529,7 @@ Mobile `src/OfficeDateTime.tsx` provides separate date/time fields with explicit
 ## Phase 4 local acceptance
 
 Dedicated actual Router synthetic checks passed application deadline clearing/invalid values/UTC save/reload, appointment ordering/conflict/guarded reload/reschedule round-trip, and task invalid reschedule blocking plus explicit return to history page two. Application and appointment screenshots inspected; mobile `docs/OPERATIONAL-TIME-ACCEPTANCE.md` records evidence. Source 435648f previously passed typecheck/lint, 23 tests and both exports; this continuation changed documentation only. No device tooling or publication; native acceptance remains deferred.
+
+## Phase 5 account/update checkpoint
+
+Mobile `src/AccountUpdates.tsx` adds a guarded account route; `src/update-client.ts` checks/downloads via installed Expo Updates, including rollback responses. It exposes version/run type, download feedback, explicit restart and saved-workspace metadata/removal. Aggregate draft/busy guards block restart; failures restore controls. Typecheck/lint, 24 tests, both exports and actual Router synthetic update-state/restart-guard/cache-clear checks passed; screenshot inspected. Mobile `docs/ACCOUNT-UPDATE-ACCEPTANCE.md` records exact scope. No native dependency/config/runtime change, tooling installation or OTA publication. Offline lifecycle review and real device delivery remain pending.
