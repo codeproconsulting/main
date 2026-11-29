@@ -1,3 +1,4 @@
+import {leadViews,changeLeadView} from "./lead-views.server";
 import {createManualLead} from "./manual-leads.server";
 import {leadServices} from "~/lib/lead-contact";
 import {enquiryFields} from "./enquiry-profile";
@@ -124,7 +125,7 @@ async function mobileStaff(request: Request) {
 
 function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>) {
   return {
-    totalLeads: total,
+    totalLeads: total, leadStages:stages,
     leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp }) =>
       ({ id: $id, name, service, country, stage, priority, nextFollowUp })),
   };
@@ -185,6 +186,10 @@ function mobileCase(record: CaseRecord) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "lead-views"){
+      const views=await leadViews(await mobileStaff(request));
+      return reply({views:views?.map(({stage,priority})=>({stage,priority}))??null});
+    }
     if(params.resource === "manual-lead"){
       const staff=await mobileStaff(request);
       if(!staff.active||!canUseCRM(staff))return reply({error:"Your account does not have access."},403);
@@ -310,6 +315,17 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "lead-views"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request);
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const raw=await (await boundedBody(request,4096,"Saved view")).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||!["save","remove"].includes(body.operation)||typeof body.stage!=="string"||typeof body.priority!=="string"||body.stage.length>50||body.priority.length>20)return reply({error:"Invalid saved view."},400);
+      try{await changeLeadView(staff,body.operation,body.stage,body.priority);}
+      catch(error){if(error instanceof AppwriteError&&error.status===404)return reply({error:"Saved views are unavailable. Ask an administrator to check the CRM setup."},503);throw error;}
+      return reply({saved:true});
+    }
     if(params.resource === "manual-lead"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request);
@@ -517,15 +533,18 @@ export function action({ request, params }: ActionFunctionArgs) {
       if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);
       const staff = await mobileStaff(request);
       if (!isJson(request)) return reply({ error: "Expected JSON." }, 415);
-      const body = await request.json().catch(() => null);
+      const raw=await (await boundedBody(request,4096,"Lead filters")).text();
+      const body = await Promise.resolve(raw).then(JSON.parse).catch(() => null);
       if (typeof body?.q !== "string") return reply({ error: "Invalid search." }, 400);
       const search = body.q.trim();
       if (search.length > 254 || (search && search.length < 3)) {
         return reply({ error: "Enter between 3 and 254 characters to search." }, 400);
       }
       const page = queuePage(typeof body.page === "number" ? String(body.page) : null);
-      const result = await leadsFor(staff, search, "", page);
-      return reply({ ...mobileLeads(result), page, hasMore: page < 10000 && page * 25 < result.total });
+      const stage=body.stage??"",priority=body.priority??"";
+      if(typeof stage!=="string"||typeof priority!=="string"||(stage&&!stages.some(value=>value===stage))||(priority&&!priorities.some(value=>value===priority)))return reply({error:"Invalid lead filters."},400);
+      const result = await leadsFor(staff, search, stage, page, priority);
+      return reply({ ...mobileLeads(result), stage, priority, page, hasMore: page < 10000 && page * 25 < result.total });
     }
     if (params.resource === "lead") {
       if (request.method !== "PATCH") return reply({ error: "Method not allowed." }, 405);

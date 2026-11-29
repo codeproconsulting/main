@@ -433,3 +433,7 @@ Report applied scope/page and reminder unread selection are owned by the persist
 ## Native manual enquiries — 29 November 2026
 
 Native manual enquiry creation uses GET/POST `manual-lead` in the existing CRM mobile API and delegates persistence to `createManualLead`, shared with web. The native form owns its in-memory submission ID/draft; the workspace guard invalidates encrypted snapshots before creation. Only ID is returned. No standalone backend or schema was added.
+
+## Native saved lead views — 29 November 2026
+
+MOB-35 implements native private stage/priority saved views using the existing web service. Online lead filters now run before server pagination; search/pages/detail retain applied scope. The client rejects nonempty filters not echoed by an older server. A focused native route supports save/remove/select, stable uncertain retries, background/navigation protection and post-write list recovery. Refresh resets applied filters with search; urgent-first remains per-page. API/shared suite passed 27 tests; mobile typecheck/lint, 26 tests and both exports passed. Actual Router fixtures passed scoped pagination, private view workflow, expiry/unsupported-server rejection, retry/background, missing schema and access denial; compact previews inspected. No deployment, schema change, native tooling or OTA publication.

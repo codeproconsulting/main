@@ -24,6 +24,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   const activities = new Map();
   const additionalStaff = [];
   const notifications=[];
+  const savedViews=new Map();
+  let viewsUnavailable=false;
   let loseNoteReply = false;
   let failCreationFinish = false;
   const consultations = [];
@@ -67,6 +69,19 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       {$id:"staff",role,name:"Synthetic counselor",active},
       {$id:"other",role:"counselor",name:"Former counselor",active:false}, ...additionalStaff,
     ]});
+    if(url.pathname.includes("/lead_views/documents")){
+      if(viewsUnavailable)return Response.json({}, {status:404});
+      const id=url.pathname.split("/documents/")[1];
+      if(options.method==="POST"){
+        const {data,documentId,permissions}=JSON.parse(options.body);assert.deepEqual(permissions,[]);
+        if(savedViews.has(documentId))return Response.json({}, {status:409});
+        savedViews.set(documentId,{...data,$id:documentId});return Response.json(savedViews.get(documentId));
+      }
+      if(options.method==="DELETE")return new Response(null,{status:savedViews.delete(id)?204:404});
+      const filters=url.searchParams.getAll("queries[]").map(JSON.parse);
+      assert.ok(filters.some(q=>q.method==="equal"&&q.attribute==="staffId"&&q.values[0]==="staff"));
+      return Response.json({documents:[...savedViews.values()].filter(row=>row.staffId==="staff")});
+    }
     if (url.pathname.includes("/notifications/documents")) {
       const id=url.pathname.split("/documents/")[1];
       if(id){
@@ -775,6 +790,24 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     leads[0].owner="other";
     assert.equal((await createCase(application)).status,403);
     leads[0].owner="staff";
+    const filterLeads=(stage,priority,page=1)=>send("leads",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({q:"",stage,priority,page})});
+    for(let i=0;i<26;i++)leads.push({$id:"filtered-"+i,owner:"staff",name:"Synthetic filtered enquiry",stage:"Qualified",priority:"Urgent"});
+    leads.push({$id:"foreign-filtered",owner:"other",name:"Synthetic foreign",stage:"Qualified",priority:"Urgent"});
+    const filteredFirst=await(await filterLeads("Qualified","Urgent")).json();assert.equal(filteredFirst.totalLeads,26);assert.equal(filteredFirst.leads.length,25);assert.equal(filteredFirst.hasMore,true);assert.equal(filteredFirst.stage,"Qualified");assert.equal(filteredFirst.priority,"Urgent");assert.ok(filteredFirst.leadStages.includes("Lost"));
+    const filteredNext=await(await filterLeads("Qualified","Urgent",2)).json();assert.deepEqual(filteredNext.leads.map(row=>row.id),["filtered-25"]);assert.equal(filteredNext.hasMore,false);
+    assert.equal((await filterLeads("Invalid","Urgent")).status,400);assert.equal((await filterLeads("Qualified",{})).status,400);
+    assert.equal((await send("lead-views")).status,401);
+    savedViews.set("foreign-view",{$id:"foreign-view",staffId:"other",stage:"New",priority:"Normal"});
+    const viewChange=(operation,stage="Qualified",priority="Urgent",extra={})=>send("lead-views",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({operation,stage,priority,...extra})});
+    assert.deepEqual((await(await send("lead-views",auth)).json()).views,[]);
+    assert.equal((await viewChange("save")).status,200);assert.equal((await viewChange("save")).status,200);
+    const privateViews=await(await send("lead-views",auth)).json();assert.deepEqual(privateViews.views,[{stage:"Qualified",priority:"Urgent"}]);
+    assert.equal((await viewChange("remove","New","Normal",{staffId:"other"})).status,200);assert.ok(savedViews.has("foreign-view"));
+    assert.equal((await viewChange("remove")).status,200);assert.equal((await viewChange("remove")).status,200);assert.deepEqual((await(await send("lead-views",auth)).json()).views,[]);
+    assert.equal((await viewChange("save","","")).status,400);assert.equal((await viewChange("rename")).status,400);assert.equal((await viewChange("save","x".repeat(60))).status,400);assert.equal((await viewChange("save","x".repeat(5000))).status,413);
+    assert.equal((await send("lead-views",{...auth,method:"DELETE"})).status,405);
+    viewsUnavailable=true;assert.deepEqual((await(await send("lead-views",auth)).json()).views,null);assert.equal((await viewChange("save")).status,503);viewsUnavailable=false;
+    role="publisher";assert.equal((await send("lead-views",auth)).status,403);assert.equal((await viewChange("save")).status,403);role="manager";managerScope="team";assert.equal((await send("lead-views",auth)).status,403);managerScope="";role="counselor";
     // Native manual entry must use the same assignment and replay rules as web entry.
     assert.equal((await send("manual-lead")).status,401);
     const manualForm=await send("manual-lead",auth);

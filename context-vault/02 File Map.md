@@ -501,3 +501,7 @@ Mobile `src/ConsultationReport.tsx` owns result-first report UI and cancellable 
 ## Native manual enquiries — 29 November 2026
 
 `app/admin/mobile-api.ts` adapts the shared `app/admin/manual-leads.server.ts` service. `tests/mobile-api.test.mjs` covers native boundary/assignment/replay. Mobile `src/ManualLeadCreate.tsx`, `src/app/create-lead.tsx`, `src/mobile-api.ts` and workspace wiring implement the native flow; `tests/manual-enquiry-api.test.mjs` checks client allowlisting/retry. Mobile acceptance/previews are recorded in `docs/MANUAL-ENQUIRY-ACCEPTANCE.md`.
+
+## Native saved lead views — 29 November 2026
+
+MOB-35 implements native private stage/priority saved views using the existing web service. Online lead filters now run before server pagination; search/pages/detail retain applied scope. The client rejects nonempty filters not echoed by an older server. A focused native route supports save/remove/select, stable uncertain retries, background/navigation protection and post-write list recovery. Refresh resets applied filters with search; urgent-first remains per-page. API/shared suite passed 27 tests; mobile typecheck/lint, 26 tests and both exports passed. Actual Router fixtures passed scoped pagination, private view workflow, expiry/unsupported-server rejection, retry/background, missing schema and access denial; compact previews inspected. No deployment, schema change, native tooling or OTA publication.

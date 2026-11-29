@@ -407,3 +407,7 @@ Simulate lost acknowledgement, reload the latest status/version and reconcile pe
 ### Native manual enquiry prerequisite — 29 November 2026
 
 The native creation workflow requires GET/POST `/admin/mobile/v1/manual-lead` in the existing CRM deployment. It reuses web manual-entry storage, roles and indexes; no new schema or PM2/Nginx topology is needed. Deploy the matching tested server revision before a mobile release. Verify counsellor self-assignment, global management unassigned entry, validation and identical retry using disposable synthetic records in an approved environment; verify cleanup. Source acceptance does not prove VPS availability. Offline creation/process-death draft recovery are not implemented. No rollout was performed in MOB-34.
+
+### Native saved views prerequisite
+
+MOB-35 requires GET/POST `/admin/mobile/v1/lead-views` and stage/priority support on POST `/admin/mobile/v1/leads`. Reuses private lead_views storage and existing lead priority index; no new schema. Deploy matching server code before mobile release. The client rejects unsupported filtered responses rather than silently showing unfiltered pages. Verify private account isolation and filtered pagination in the approved release environment. No rollout performed.

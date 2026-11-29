@@ -150,3 +150,7 @@ Primary/secondary file destinations, persistent workspace ownership, removal gua
 ## Native manual enquiries — 29 November 2026
 
 MOB-34 native manual entry closes a web/native parity gap with local source acceptance. Native/device/production gates remain separate. Next approved parity work: native saved lead stage/priority views using the existing private lead_views service; inspect scope and permissions before implementation.
+
+## Native saved lead views — 29 November 2026
+
+MOB-35 implements native private stage/priority saved views using the existing web service. Online lead filters now run before server pagination; search/pages/detail retain applied scope. The client rejects nonempty filters not echoed by an older server. A focused native route supports save/remove/select, stable uncertain retries, background/navigation protection and post-write list recovery. Refresh resets applied filters with search; urgent-first remains per-page. API/shared suite passed 27 tests; mobile typecheck/lint, 26 tests and both exports passed. Actual Router fixtures passed scoped pagination, private view workflow, expiry/unsupported-server rejection, retry/background, missing schema and access denial; compact previews inspected. No deployment, schema change, native tooling or OTA publication.

@@ -375,3 +375,7 @@ File-based Finance and consultation destinations preserve the native role gates:
 ## Native manual enquiries — 29 November 2026
 
 Manual mobile entry requires current CRM staff authorization; restricted managers remain excluded from mobile access. Shared service revalidates active staff under the existing staff-access lock, chooses self assignment for counsellors/unassigned for global management, ignores injected owner/stage and uses private document permissions. Native response exposes ID only. Drafts/phone/email/notes are never added to offline workspace projections.
+
+## Native saved lead views — 29 November 2026
+
+MOB-35 implements native private stage/priority saved views using the existing web service. Online lead filters now run before server pagination; search/pages/detail retain applied scope. The client rejects nonempty filters not echoed by an older server. A focused native route supports save/remove/select, stable uncertain retries, background/navigation protection and post-write list recovery. Refresh resets applied filters with search; urgent-first remains per-page. API/shared suite passed 27 tests; mobile typecheck/lint, 26 tests and both exports passed. Actual Router fixtures passed scoped pagination, private view workflow, expiry/unsupported-server rejection, retry/background, missing schema and access denial; compact previews inspected. No deployment, schema change, native tooling or OTA publication.
