@@ -160,3 +160,5 @@ MOBILE-REDESIGN-3 is active: lead sections and focused editing. Initial draft-re
 Phase 3 lead workspace local acceptance passed, including save/retry, hidden drafts, linked returns and access denial. Phase 4 operational screens are next; phase 1 native acceptance stays deferred.
 
 MOBILE-REDESIGN-4 is active: operational screens. Shared office-time display is implemented; practical date/time entry and complete acceptance remain pending.
+
+Phase 4 local acceptance passed for operational date-entry and existing guarded workflows. Phase 5 offline/account/update source work is next; native acceptance and publication remain separate.

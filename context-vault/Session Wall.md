@@ -11,7 +11,7 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** MOBILE-REDESIGN-4
 
-**State:** in_progress
+**State:** complete
 
 **Objective:** Improve native task, appointment and application workflows.
 
@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| OPERATIONS | Verify task, meeting and application workflows with consistent controls. | pending | Shared Karachi date/time fields added for task creation/rescheduling, application creation/deadlines and appointment rescheduling, including optional clearing and invalid-save blocking. Typecheck/lint, 23 tests and Router regressions passed. Complete operational date-entry rendered acceptance remains pending. |
+| OPERATIONS | Verify task, meeting and application workflows with consistent controls. | passed | Actual Router synthetic fixtures passed application clearing/invalid-date/UTC save/reload, appointment ordering/conflict/guarded reload/reschedule round-trip, and task invalid-date/reschedule/history-page return. Rendered screenshots inspected. Source 435648f passed typecheck/lint, 23 tests and both exports; this continuation changed documentation only. Device acceptance deferred. |
 
 ## Exact next actions
 
-1. Finish dedicated application deadline clearing and appointment rescheduling date-entry rendered acceptance, including invalid/partial values and saved reloads. Retain guarded retry behavior; native tooling/publication deferred.
-   Files: `/Users/fidaali/Proconsulting-App/src/FollowUpEditor.tsx`, `/Users/fidaali/Proconsulting-App/src/Appointments.tsx`, `/Users/fidaali/Proconsulting-App/src/Applications.tsx`
+1. Begin phase 5 offline/account/update experience. Review cache expiry/isolation and add explicit update visibility using installed expo-updates. Do not install native tooling or publish OTA as part of source implementation.
+   Files: `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/offline-cache.ts`, `docs/MOBILE-CRM-REDESIGN-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -60,9 +60,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-29T06:49:40.304Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qrHOZ4/typecheck.log`
-- **passed**: `npm run test` (2026-11-29T06:49:47.822Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qrHOZ4/test.log`
-- **passed**: `npm run build` (2026-11-29T06:49:53.633Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qrHOZ4/build.log`
+- **passed**: `npm run typecheck` (2026-11-29T06:55:41.770Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ip8sNP/typecheck.log`
+- **passed**: `npm run test` (2026-11-29T06:55:49.270Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ip8sNP/test.log`
+- **passed**: `npm run build` (2026-11-29T06:55:54.662Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ip8sNP/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -177,6 +177,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileRedesign**: Mobile 99778a6 committed locally on codex/mobile-staff (no remote). Eleven top-level file routes, persistent shared owner and guarded push/replacement transitions verified: 20 mobile tests, real Expo Router synthetic interactions and both exports passed. Runtime 1.0.4 unchanged; Android device acceptance pending. No OTA, APK or VPS publication.
 - **mobileDailyWork**: Phase 2 local acceptance complete through mobile dfd8192 (local only, no remote). 21 mobile tests, both exports, dedicated Today and lead-discovery Router browser checks passed. No native tooling, OTA or VPS release; phase 1 native acceptance deferred.
 - **mobileLeadWorkspace**: Local phase 3 acceptance passed for source 3de3ee2; evidence doc committed as dad4483 in mobile checkout (no remote). Native acceptance deferred, no OTA or deployment.
-- **mobileTimeControls**: Mobile 435648f local only (no remote): shared office date/time controls, 23 tests, both exports and Router regression passed. Synthetic follow-up write verified Karachi-to-UTC conversion and retry identity. Full application/appointment date-entry acceptance pending. No publication or native tooling.
+- **mobileTimeControls**: Phase 4 local acceptance passed for source 435648f; mobile evidence doc 2cc1a2d is local with no remote. Application clearing/reschedule/task round trips verified synthetically; native acceptance and publication deferred.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
