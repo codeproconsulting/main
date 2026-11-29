@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ACCOUNT-UPDATE | Verify manual checks, download/error/ready states and safe restart. | pending | Account route/manual check/download/restart implemented using installed SDK 58. Typecheck/lint, 24 tests, both exports and synthetic Router update-state/restart-guard/cache-clear checks passed. Real native delivery/reload remains unverified. |
-| OFFLINE-REVIEW | Verify cache lifecycle, account isolation and coherent saved-data controls. | pending | Review pending. |
+| ACCOUNT-UPDATE | Verify manual checks, download/error/ready states and safe restart. | pending | Manual and native-pending update states, progress, check/download locks, draft protection and restart-failure recovery passed in actual Router synthetic fixtures. Real compatible-update delivery/reload remains unverified and deferred. |
+| OFFLINE-REVIEW | Verify cache lifecycle, account isolation and coherent saved-data controls. | passed | Reviewed SecureStore expiry/session/origin checks, serialized clear/write, capacity and write-failure cleanup. Added replacement-account storage assertions; 24 tests passed. Account screen now verifies persisted matching-account metadata instead of memory; Router fixture verified mismatch and read-failure states. Native storage/OS acceptance remains deferred. |
 
 ## Exact next actions
 
-1. Review encrypted cache expiry/capacity/invalidation and account isolation. Extend account/update tests for native pending/background-download and busy states where possible. Real handset delivery stays deferred; do not install tooling or publish.
+1. Complete phase 5 account-switch/expiry and storage-error recovery rendered coverage where useful. Real compatible OTA delivery/reload and native cold-start acceptance require a separately reviewed pilot/device environment; do not install tooling or publish while deferred.
    Files: `/Users/fidaali/Proconsulting-App/src/AccountUpdates.tsx`, `/Users/fidaali/Proconsulting-App/src/offline-cache.ts`
 
 ## Known risks and unfinished work
@@ -61,9 +61,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-29T07:04:58.638Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wkau22/typecheck.log`
-- **passed**: `npm run test` (2026-11-29T07:05:06.153Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wkau22/test.log`
-- **passed**: `npm run build` (2026-11-29T07:05:11.653Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wkau22/build.log`
+- **passed**: `npm run typecheck` (2026-11-29T07:14:57.271Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mBTuX0/typecheck.log`
+- **passed**: `npm run test` (2026-11-29T07:15:05.111Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mBTuX0/test.log`
+- **passed**: `npm run build` (2026-11-29T07:15:11.133Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mBTuX0/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -180,5 +180,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileLeadWorkspace**: Local phase 3 acceptance passed for source 3de3ee2; evidence doc committed as dad4483 in mobile checkout (no remote). Native acceptance deferred, no OTA or deployment.
 - **mobileTimeControls**: Phase 4 local acceptance passed for source 435648f; mobile evidence doc 2cc1a2d is local with no remote. Application clearing/reschedule/task round trips verified synthetically; native acceptance and publication deferred.
 - **mobileAccountUpdates**: Mobile f13c444 local on codex/mobile-staff (no remote). Account/update screen, 24 tests, both exports and mocked update/restart guard checks passed. Runtime 1.0.4 unchanged; no OTA publication, native tooling or real handset delivery.
+- **mobileOfflineAccountReview**: Mobile d1131cd local (no remote) fixes persisted cache status and verifies account identity. 24 tests, both exports and mocked update/busy/cache checks passed. Real native delivery remains deferred; no tooling or publication.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
