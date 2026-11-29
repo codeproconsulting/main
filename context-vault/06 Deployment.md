@@ -499,3 +499,11 @@ MOB-36 is in progress. Added manager-only native assignment metadata/action adap
 ## Native assignment acceptance
 
 MOB-36 native manager assignment is locally accepted. Manager-only bounded API projects active eligible assignee IDs/names and delegates changes to shared updateLead; version, lead/staff/calendar locking and linked transfer remain shared. Assignment ignores injected classification/follow-up fields. Native Edit panel requires a reason, protects other drafts, invalidates offline cache before write, freezes unknown handoff writes for operator review and guards stale asynchronous callbacks after unmount. Metadata reload never claims partial handoff reconciliation. Shared/API tests passed 38; mobile typecheck/lint, 27 tests and both exports passed; actual Router synthetic cache/stale/uncertain/save/reload checks passed. No deployment or OTA. Directory uses existing 100-active-staff cap; an absent owner is labelled not listed, not assumed inactive.
+
+## Native owner filter in progress
+
+MOB-37 is in progress: manager-only owner directory projection and owner-aware native lead paging added. The server validates owner IDs, supports unassigned via the existing shared service and denies counsellor owner filters. Native filter drafts include an online-only assignee selector; saved stage/priority views do not save owners. API tests passed role denial, safe projection, unassigned and selected-owner scope. Native rendered/pagination/cancellation acceptance remains pending; no release.
+
+## Owner filter rendered acceptance
+
+MOB-37 native owner filtering passed rendered manager apply/cancel, combined owner/stage/priority/search paging, record return, saved-view owner clearing and counsellor visibility checks. Compact visual review exposed controls squeezed by static filter layout; expanded filters now use a scrollable panel and temporarily hide the result list/summary. Apply is reachable at 320x568. Metadata and owner IDs remain online-only; existing shared staff directory cap applies. Native API/client tests and typecheck/lint pass. Final bundles/general checks and checkpoint remain pending.

@@ -186,6 +186,10 @@ function mobileCase(record: CaseRecord) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "lead-owners"){
+      const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
+      return reply({people:(await listStaff()).filter(person=>person.active&&canUseCRM(person)&&!isRestrictedManager(person)).map(person=>({id:person.$id,name:person.name}))});
+    }
     if(params.resource === "lead-assignment"){
       const staff=await mobileStaff(request);
       if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -564,8 +568,11 @@ export function action({ request, params }: ActionFunctionArgs) {
       const page = queuePage(typeof body.page === "number" ? String(body.page) : null);
       const stage=body.stage??"",priority=body.priority??"";
       if(typeof stage!=="string"||typeof priority!=="string"||(stage&&!stages.some(value=>value===stage))||(priority&&!priorities.some(value=>value===priority)))return reply({error:"Invalid lead filters."},400);
-      const result = await leadsFor(staff, search, stage, page, priority);
-      return reply({ ...mobileLeads(result), stage, priority, page, hasMore: page < 10000 && page * 25 < result.total });
+      const owner=body.owner??"";
+      if(typeof owner!=="string"||(owner!=="-"&&owner!==""&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(owner)))return reply({error:"Invalid owner filter."},400);
+      if(owner&&!canManage(staff))return reply({error:"Management access required."},403);
+      const result = await leadsFor(staff, search, stage, page, priority,owner);
+      return reply({ ...mobileLeads(result), stage, priority, owner, page, hasMore: page < 10000 && page * 25 < result.total });
     }
     if (params.resource === "lead") {
       if (request.method !== "PATCH") return reply({ error: "Method not allowed." }, 405);

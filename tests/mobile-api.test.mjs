@@ -813,6 +813,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     role="publisher";assert.equal((await send("lead-views",auth)).status,403);assert.equal((await viewChange("save")).status,403);role="manager";managerScope="team";assert.equal((await send("lead-views",auth)).status,403);managerScope="";role="counselor";
     assert.equal((await send("lead-assignment?id=owned",auth)).status,403);
     role="manager";
+    const ownerSearch=owner=>send("leads",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({q:"",page:1,owner})});
+    leads.push({$id:"owner-filter-unassigned",owner:"",name:"Synthetic unassigned",stage:"New",priority:"Normal"});
+    const unassignedRows=await(await ownerSearch("-")).json();assert.equal(unassignedRows.owner,"-");assert.deepEqual(unassignedRows.leads.map(row=>row.id),["owner-filter-unassigned"]);
+    const staffRows=await(await ownerSearch("staff")).json();assert.ok(staffRows.leads.every(row=>leads.find(lead=>lead.$id===row.id).owner==="staff"));
+    const owners=await(await send("lead-owners",auth)).json();assert.ok(owners.people.every(person=>Object.keys(person).sort().join(",")==="id,name"));assert.ok(!owners.people.some(person=>person.id==="other"));
+    assert.equal((await ownerSearch("bad/id")).status,400);role="counselor";assert.equal((await ownerSearch("staff")).status,403);assert.equal((await ownerSearch("-")).status,403);assert.equal((await send("lead-owners",auth)).status,403);role="manager";
     const assignment=await(await send("lead-assignment?id=owned",auth)).json();assert.equal(assignment.id,"owned");assert.ok(assignment.people.every(person=>Object.keys(person).sort().join(",")==="id,name"));
     assert.ok(!assignment.people.some(person=>person.id==="other"));
     const assign=body=>send("lead-assignment?id=owned",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});

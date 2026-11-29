@@ -3,43 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-29-05]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-29-06]].
 
 ## Resume here
 
-**Session:** 2026-11-29-05
+**Session:** 2026-11-29-06
 
-**Active feature:** MOB-36
+**Active feature:** MOB-37
 
 **State:** completed
 
-**Objective:** Native manager assignment using the shared lead handoff and recovery rules.
+**Objective:** Native manager owner filtering with scoped server pagination.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Manager-only assignment API and active assignee projection
-- Native assignment UI and safe stale/uncertain recovery
-- Preserve linked handoff, stage, priority and next follow-up
+- Manager-only owner directory projection
+- Combined owner/search/stage/priority native paging
+- Native apply/cancel, account isolation and failure acceptance
 
 ## Out of scope
 
-- Deployment, device tooling and OTA remain deferred
-- Bulk assignment and unrelated modules
+- Offline owner filtering and saved owner views
+- Device tooling, deployment and OTA
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| API | Manager role, current scope, version and handoff safeguards | passed | MOB-36 native manager assignment is locally accepted. Manager-only bounded API projects active eligible assignee IDs/names and delegates changes to shared updateLead; version, lead/staff/calendar locking and linked transfer remain shared. Assignment ignores injected classification/follow-up fields. Native Edit panel requires a reason, protects other drafts, invalidates offline cache before write, freezes unknown handoff writes for operator review and guards stale asynchronous callbacks after unmount. Metadata reload never claims partial handoff reconciliation. Shared/API tests passed 38; mobile typecheck/lint, 27 tests and both exports passed; actual Router synthetic cache/stale/uncertain/save/reload checks passed. No deployment or OTA. Directory uses existing 100-active-staff cap; an absent owner is labelled not listed, not assumed inactive. |
-| NATIVE | Scoped assignment with draft and uncertain-result recovery | passed | MOB-36 native manager assignment is locally accepted. Manager-only bounded API projects active eligible assignee IDs/names and delegates changes to shared updateLead; version, lead/staff/calendar locking and linked transfer remain shared. Assignment ignores injected classification/follow-up fields. Native Edit panel requires a reason, protects other drafts, invalidates offline cache before write, freezes unknown handoff writes for operator review and guards stale asynchronous callbacks after unmount. Metadata reload never claims partial handoff reconciliation. Shared/API tests passed 38; mobile typecheck/lint, 27 tests and both exports passed; actual Router synthetic cache/stale/uncertain/save/reload checks passed. No deployment or OTA. Directory uses existing 100-active-staff cap; an absent owner is labelled not listed, not assumed inactive. |
-| HANDOFF | Linked records and partial/uncertain handoff acceptance | passed | MOB-36 native manager assignment is locally accepted. Manager-only bounded API projects active eligible assignee IDs/names and delegates changes to shared updateLead; version, lead/staff/calendar locking and linked transfer remain shared. Assignment ignores injected classification/follow-up fields. Native Edit panel requires a reason, protects other drafts, invalidates offline cache before write, freezes unknown handoff writes for operator review and guards stale asynchronous callbacks after unmount. Metadata reload never claims partial handoff reconciliation. Shared/API tests passed 38; mobile typecheck/lint, 27 tests and both exports passed; actual Router synthetic cache/stale/uncertain/save/reload checks passed. No deployment or OTA. Directory uses existing 100-active-staff cap; an absent owner is labelled not listed, not assumed inactive. |
+| API | Manager owner queries and counsellor denial with safe projection | passed | API scope/projection/validation tests and actual Router manager apply/cancel, combined search/filter pagination, record return, saved-view owner reset and counsellor visibility passed. Compact scrollable filter preview inspected. Mobile typecheck/lint, 27 tests and both exports passed; CRM typecheck, 193 tests and build passed. No rollout. |
+| NATIVE | Owner draft apply/cancel, scope paging and compatibility checks | passed | API scope/projection/validation tests and actual Router manager apply/cancel, combined search/filter pagination, record return, saved-view owner reset and counsellor visibility passed. Compact scrollable filter preview inspected. Mobile typecheck/lint, 27 tests and both exports passed; CRM typecheck, 193 tests and build passed. No rollout. |
 
 ## Exact next actions
 
-1. Continue approved native CRM parity with manager lead owner filtering (MOB-37): inspect web ownerFilter contract and extend native filter paging without widening counsellor scope. Keep device/deployment/OTA gates deferred.
-   Files: `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `app/admin/leads.tsx`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+1. Continue native confirmed-contact enquiry browsing (MOB-38): inspect existing web contact-profile and contactEnquiries permission contracts, then implement scoped native read-only linked enquiries with paging/record return. Do not introduce merge execution or contact mutation. Preserve release/device deferrals.
+   Files: `app/admin/contact-profile.tsx`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/ContactProfile.tsx`
 
 ## Known risks and unfinished work
 
@@ -63,9 +62,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-29T18:42:41.594Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M6btXb/typecheck.log`
-- **passed**: `npm run test` (2026-11-29T18:42:49.311Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M6btXb/test.log`
-- **passed**: `npm run build` (2026-11-29T18:42:54.942Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M6btXb/build.log`
+- **passed**: `npm run typecheck` (2026-11-29T18:47:07.991Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9yYvCs/typecheck.log`
+- **passed**: `npm run test` (2026-11-29T18:47:15.493Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9yYvCs/test.log`
+- **passed**: `npm run build` (2026-11-29T18:47:20.648Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9yYvCs/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -188,5 +187,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeManualEnquiries**: MOB-34 mobile ffee025 source locally accepted with shared server/client/rendered tests and mobile bundles. No schema or infrastructure change, VPS deployment, native tooling or OTA. Mobile source local only; server needs deployment before new client release.
 - **nativeSavedViews**: Source and synthetic acceptance passed; no rollout or schema change. Mobile source local only; matching server endpoints required before publication. Mobile checkpoint 546d9ba; CRM typecheck, 193 tests and build passed.
 - **nativeAssignment**: Source locally accepted; shared/API 38 tests, mobile 27 tests and exports, synthetic Router accepted. No rollout; directory shares existing 100-active-staff cap. Mobile commit e787069 local only; final CRM typecheck, 193 tests and build passed.
+- **nativeOwnerFiltering**: Mobile ba013e5 local; server/client/rendered acceptance and both platform exports passed. No deployment/OTA/schema change.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
