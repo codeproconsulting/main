@@ -497,3 +497,7 @@ Mobile `src/offline-cache.ts` distinguishes read failure from corruption; `src/N
 ## Mobile role workflows — 29 November 2026
 
 Mobile `src/ConsultationReport.tsx` owns result-first report UI and cancellable filter draft; workspace owns applied ReportView. `src/Finance.tsx` provides focused sections and denial cleanup. `src/Reminders.tsx` adds loaded-page unread triage and acknowledgment guard. `src/NativeWorkspace.tsx` preserves scopes, financial background state and bottom navigation. Evidence/previews: mobile `docs/ROLE-WORKFLOWS-ACCEPTANCE.md` and `docs/previews/role-*.png`.
+
+## Native manual enquiries — 29 November 2026
+
+`app/admin/mobile-api.ts` adapts the shared `app/admin/manual-leads.server.ts` service. `tests/mobile-api.test.mjs` covers native boundary/assignment/replay. Mobile `src/ManualLeadCreate.tsx`, `src/app/create-lead.tsx`, `src/mobile-api.ts` and workspace wiring implement the native flow; `tests/manual-enquiry-api.test.mjs` checks client allowlisting/retry. Mobile acceptance/previews are recorded in `docs/MANUAL-ENQUIRY-ACCEPTANCE.md`.

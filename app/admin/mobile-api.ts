@@ -1,3 +1,5 @@
+import {createManualLead} from "./manual-leads.server";
+import {leadServices} from "~/lib/lead-contact";
 import {enquiryFields} from "./enquiry-profile";
 import { documentChecklist } from "./document-domain";
 import { documentsFor } from "./documents.server";
@@ -14,7 +16,7 @@ import { addNote, activityFor, listStaff, createTask, changeTask, followUpFor, l
 
 import { consultationReport, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
 
-import { canManage, caseStages, caseStagesFor, isRestrictedManager, closureStages, priorities, stages, type Staff, type Lead, type Task } from "./domain";
+import { canUseCRM, canManage, caseStages, caseStagesFor, isRestrictedManager, closureStages, priorities, stages, type Staff, type Lead, type Task } from "./domain";
 
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 const reply = (body: unknown, status = 200) => Response.json(body, { headers, status });
@@ -183,6 +185,11 @@ function mobileCase(record: CaseRecord) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "manual-lead"){
+      const staff=await mobileStaff(request);
+      if(!staff.active||!canUseCRM(staff))return reply({error:"Your account does not have access."},403);
+      return reply({submissionId:randomUUID(),services:leadServices,assignment:canManage(staff)?"unassigned":"self"});
+    }
     if (params.resource === "reminders") {
       const after = new URL(request.url).searchParams.get("after") || "";
       const { notices, next } = await noticesFor(await mobileStaff(request), after);
@@ -303,6 +310,19 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "manual-lead"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request);
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const raw=await (await boundedBody(request,32768,"Manual enquiry")).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      const fields=["submissionId","name","email","phone","service","country","notes"];
+      if(!body||!fields.every(key=>typeof body[key]==="string"))return reply({error:"Invalid enquiry."},400);
+      const form=new FormData();
+      for(const key of fields)form.set(key,body[key]);
+      const lead=await createManualLead(staff,form);
+      return reply({id:lead.$id});
+    }
     if (params.resource === "applications") {
       if (request.method !== "POST") return reply({error:"Method not allowed."},405);
       const staff = await mobileStaff(request);

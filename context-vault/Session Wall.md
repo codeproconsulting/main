@@ -3,45 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-29-02]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-29-03]].
 
 ## Resume here
 
-**Session:** 2026-11-29-02
+**Session:** 2026-11-29-03
 
-**Active feature:** MOBILE-REDESIGN-6
+**Active feature:** MOB-34
 
-**State:** in_progress
+**State:** completed
 
-**Objective:** Make role-specific mobile reports, reminder triage and owner finance usable as focused native workflows.
+**Objective:** Create manual enquiries natively with shared web validation, assignment and retry-safe persistence.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Compact consultation report filters with retained applied scope and paging through enquiry drill-down
-- Focused owner Finance overview, expense and budget work with protected drafts
-- Personal reminder triage and clear rendered role/failure acceptance
+- Authenticated bounded native manual-lead API using existing creation service
+- Native creation route with editable validation errors and frozen same-payload retries
+- Draft, background, offline-cache and scope safety; connected rendered/API acceptance
 
 ## Out of scope
 
-- Android tooling/device acceptance explicitly deferred
-- OTA publication, production deployment, provider activation
-- Unrelated CRM modules
+- Native tooling/device and OTA release gates remain deferred
+- Production deployment and infrastructure/schema provisioning
+- Contact master editing and unrelated CRM features
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| REPORT-UX | Management report results remain visible, filter drafts apply/cancel and enquiry return retains applied scope/page. | passed | Actual Router synthetic fixture passed result-first rendering, apply/cancel, scoped page two, enquiry return, failed read/retry and access-revocation clearing. Applied scope/page owned by workspace and reset at login/signout. |
-| FINANCE-UX | Owner expense/budget editing is focused; copying and switching protect existing or uncertain drafts. | passed | Actual Router synthetic fixture passed focused spending/expense/budget sections, guarded tab departure/copy, preserved section drafts, identical uncertain-save retry payload, budget save, annual return and denied access clearing. Background/resume retains hidden draft/uncertain forms. Compact control bounds and settled previews inspected. Simultaneous expense/budget drafts cannot be cleared by saving the other form; explicit discard is available and tested. Void entry confirms before resetting drafts. |
-| REMINDER-UX | Loaded-page reminder triage, read acknowledgment and record links retain honest counts and authorization. | passed | Actual Router synthetic fixture passed loaded-page unread counts/filter, retained filter/cursor paging, acknowledgment navigation guard, ambiguous acknowledgment reread. Existing CRM API regressions cover personal scope and authentication. |
-| NATIVE-RELEASE | Android device and actual update-delivery acceptance. | pending | Explicitly deferred by user. Phase 1/5 native gates remain open; no installation or publication. |
+| API | Native manual creation shares web service, role/assignment validation, bounded input and idempotent replay. | passed | Shared/API suite passed 27 tests including bounded/malformed input, anonymous/inactive/publisher/restricted-manager denial, forced assignment/stage rejection, normalized indexes, concurrent and lost-ack replay, changed-payload rejection and manager unassigned entry. Native response is ID-only. |
+| NATIVE | Complete native creation, validation/retry/draft/background and created-record navigation work. | passed | Actual installed Router synthetic fixture passed form retry, counselor/manager assignment explanation, dirty keep/discard, editable validation, frozen identical retry, background preservation, active-write navigation lock and created-enquiry return. Compact discovery and error/retry previews inspected. Mobile typecheck/lint, 25 tests, both exports passed; real native acceptance remains deferred. |
+| CACHE | Before creation invalidate saved workspace; storage failure prevents submission; no contact drafts enter disk snapshots. | passed | Rendered fixture verifies pre-write clear failure makes zero create calls and remains editable; each actual create follows cache invalidation. Drafts remain memory-only and never enter snapshots. Cancel preserves list state; confirmed creation return refreshes current records. |
 
 ## Exact next actions
 
-1. Phase 6 role-screen source workflows are locally accepted. Remaining redesign gates require the separately deferred Android/device and release environment. When the user explicitly resumes those gates, follow DEVICE-ACCEPTANCE and ACCOUNT-UPDATE-ACCEPTANCE, verify matching deployed endpoints/roles, and review a compatible pilot/rollback before any publication. Preserve phase 1 and phase 5 pending native acceptance.
-   Files: `/Users/fidaali/Proconsulting-App/docs/DEVICE-ACCEPTANCE.md`, `/Users/fidaali/Proconsulting-App/docs/ACCOUNT-UPDATE-ACCEPTANCE.md`, `/Users/fidaali/Proconsulting-App/docs/ROLE-WORKFLOWS-ACCEPTANCE.md`, `docs/MOBILE-CRM-REDESIGN-PLAN.md`, `deploy/CRM-DEPLOYMENT.md`
+1. Continue automatically with native saved lead views parity (MOB-35). Read existing private lead-view service, web filter contract and permission tests; implement corresponding native API/client and focused save/select/manage flow. Preserve separate pending phase 1/5/6 device/update gates and do not install tooling or publish.
+   Files: `app/admin/lead-views.server.ts`, `app/admin/leads.tsx`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
@@ -65,9 +64,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-29T18:07:56.760Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-PhMsnm/typecheck.log`
-- **passed**: `npm run test` (2026-11-29T18:08:04.263Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-PhMsnm/test.log`
-- **passed**: `npm run build` (2026-11-29T18:08:09.835Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-PhMsnm/build.log`
+- **passed**: `npm run typecheck` (2026-11-29T18:24:01.276Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MKu3x2/typecheck.log`
+- **passed**: `npm run test` (2026-11-29T18:24:08.565Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MKu3x2/test.log`
+- **passed**: `npm run build` (2026-11-29T18:24:13.874Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MKu3x2/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -187,5 +186,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileOfflineAccountReview**: Mobile d1131cd local (no remote) fixes persisted cache status and verifies account identity. 24 tests, both exports and mocked update/busy/cache checks passed. Real native delivery remains deferred; no tooling or publication.
 - **mobileOfflineAccountRecovery**: Mobile e673e4f locally committed. Typecheck/lint, 24 tests, both exports and actual Router synthetic recovery checks passed. No OTA/native tooling/deployment.
 - **mobileRoleWorkflows**: Mobile role source 53c5fcc plus 0847690 cross-form protection checkpoint locally committed. Typecheck/lint, 24 tests, both exports, rendered role/recovery and account regression passed. No native installation, OTA or VPS deployment. Mobile has no remote.
+- **nativeManualEnquiries**: MOB-34 mobile ffee025 source locally accepted with shared server/client/rendered tests and mobile bundles. No schema or infrastructure change, VPS deployment, native tooling or OTA. Mobile source local only; server needs deployment before new client release.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

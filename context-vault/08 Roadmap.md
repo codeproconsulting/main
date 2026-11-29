@@ -146,3 +146,7 @@ Continue phase 1 with complete form navigation guards and Android back/keyboard 
 ### Mobile phase 1 Router checkpoint
 
 Primary/secondary file destinations, persistent workspace ownership, removal guards and top-level push normalization are implemented and locally accepted. MOBILE-REDESIGN-1 remains active for actual Android keyboard/back/safe-area/large-text and lifecycle acceptance. Phase 2 daily-work redesign is still planned; no unrelated module was started. See [[Session Wall]] and [[Sessions/2026-11-28-05]].
+
+## Native manual enquiries — 29 November 2026
+
+MOB-34 native manual entry closes a web/native parity gap with local source acceptance. Native/device/production gates remain separate. Next approved parity work: native saved lead stage/priority views using the existing private lead_views service; inspect scope and permissions before implementation.

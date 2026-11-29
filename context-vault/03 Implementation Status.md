@@ -549,3 +549,7 @@ Phase 6 role workflows are locally accepted: result-first consultation reports w
 ## Finance cross-form protection
 
 Final Finance cross-form review fixed hidden draft loss: an expense and budget may both be drafted, but each save waits until the other draft is saved or explicitly discarded. Void entry confirms before resetting drafts; yearly inspection preserves them. Actual Router fixture passed cross-save blocking and explicit discard while retaining the other draft. Account-recovery regression remains passing. All native and release gates stay deferred.
+
+## Native manual enquiries — 29 November 2026
+
+MOB-34 native manual enquiries are implemented and locally accepted. A bounded authenticated manual-lead resource reuses the web service and returns only ID; actor-based deduplication, assignment and normalization remain shared. Native route/form retains memory-only drafts, freezes ambiguous retries, protects navigation/background state and invalidates offline data before writes. API/client and actual Router fixtures passed; mobile typecheck/lint, 25 tests and both exports passed. No schema/native change, deployment or publication; process-death/durable offline drafts remain unimplemented.

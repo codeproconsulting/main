@@ -371,3 +371,7 @@ Role gates for Finance and consultation reports remain in More. Online/offline c
 ### Mobile direct destinations
 
 File-based Finance and consultation destinations preserve the native role gates: Finance renders for owner only, reports for owner/admin/manager. URLs carry destination names only; client IDs, credentials and sessions remain outside route parameters. Server authorization is unchanged and remains authoritative. Synthetic direct-route checks passed; no live role or client record changes were made.
+
+## Native manual enquiries — 29 November 2026
+
+Manual mobile entry requires current CRM staff authorization; restricted managers remain excluded from mobile access. Shared service revalidates active staff under the existing staff-access lock, chooses self assignment for counsellors/unassigned for global management, ignores injected owner/stage and uses private document permissions. Native response exposes ID only. Drafts/phone/email/notes are never added to offline workspace projections.

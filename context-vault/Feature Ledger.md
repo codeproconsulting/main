@@ -172,3 +172,7 @@ Phase 5 source recovery acceptance passed: temporary read errors preserve saved 
 ## Mobile role workflows — 29 November 2026
 
 Phase 6 role workflows are locally accepted: result-first consultation reports with retained applied query/page and enquiry return; focused Finance Spending/Record/Budget sections, protected copy and uncertain retry, persistent bottom navigation and background-preserved forms; unread reminder triage with loaded-page counts, retained cursor filter and acknowledgment guard. Finance denial clears annual/monthly data and rechecks access. Mobile typecheck/lint, 24 tests and both exports passed, as did actual Router synthetic role/failure/background checks and the account-recovery regression. Screenshots at 390×844 and settled 320×568 inspected. Native/device/update delivery and deployed endpoint/role acceptance remain pending; no installation/publication/deployment.
+
+## Native manual enquiries — 29 November 2026
+
+MOB-34 native manual enquiries are implemented and locally accepted. A bounded authenticated manual-lead resource reuses the web service and returns only ID; actor-based deduplication, assignment and normalization remain shared. Native route/form retains memory-only drafts, freezes ambiguous retries, protects navigation/background state and invalidates offline data before writes. API/client and actual Router fixtures passed; mobile typecheck/lint, 25 tests and both exports passed. No schema/native change, deployment or publication; process-death/durable offline drafts remain unimplemented.

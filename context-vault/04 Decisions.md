@@ -467,3 +467,7 @@ Treat a rejected SecureStore read as unavailable storage, not corrupt content. P
 ## Mobile role workflows — 29 November 2026
 
 Preserve financial forms during app background by hiding their existing mounted subtree; do not reconstruct uncertain submissions on resume. Keep report applied query separate from filter draft, and store it above the route so enquiry return reloads the exact page. Reminder counts/filter describe one loaded page, never a global unread total. Preserve existing APIs/native runtime.
+
+## Native manual enquiries — 29 November 2026
+
+Reuse web manual-entry validation, assignment, audit and actor-bound deterministic record ID for native entry. Keep personal drafts in component memory; do not add unencrypted/durable form storage. Freeze uncertain payloads for same-form retry, block duplicate form departure, and require prior-record review after process loss. Preserve cancelled lead-list scope; refresh after confirmed creation.

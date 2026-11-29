@@ -483,3 +483,7 @@ Mobile e673e4f is a local source checkpoint only; no mobile remote, native build
 ## Mobile role workflows — 29 November 2026
 
 Phase 6 source changes reuse existing Finance, consultation-report and reminder APIs. No schema, endpoint contract, dependency or native configuration changed. No VPS rollout/OTA/new APK. Existing runtime 1.0.4 is unchanged, but compatibility alone does not prove delivery. Verify deployed API capabilities/roles and complete the explicitly deferred device/pilot gates before distribution. Mobile source remains local because its checkout has no Git remote.
+
+## Native manual enquiries — 29 November 2026
+
+MOB-34 adds GET/POST `/admin/mobile/v1/manual-lead` to the same CRM server process. Deploy matching CRM code before mobile publication; an older server leaves the creation form unavailable without writing. No new Appwrite schema, key scopes or native dependencies are required. Native runtime 1.0.4 unchanged; tooling/device/OTA and VPS deployment remain deferred.

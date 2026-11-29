@@ -429,3 +429,7 @@ Temporary secure-store read failures now preserve encrypted data and fail closed
 ## Mobile role workflows — 29 November 2026
 
 Report applied scope/page and reminder unread selection are owned by the persistent mobile workspace; private report payloads remain online-only component state. Finance stays mounted but hidden during background, so expense drafts and uncertain retry state survive. Role checks remain server-enforced; a Finance denial clears all local financial results and requests workspace revalidation.
+
+## Native manual enquiries — 29 November 2026
+
+Native manual enquiry creation uses GET/POST `manual-lead` in the existing CRM mobile API and delegates persistence to `createManualLead`, shared with web. The native form owns its in-memory submission ID/draft; the workspace guard invalidates encrypted snapshots before creation. Only ID is returned. No standalone backend or schema was added.
