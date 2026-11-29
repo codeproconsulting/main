@@ -99,11 +99,11 @@ async function schedulePage<T extends {leadId:string; owner:string}>(staff: Staf
   return {...result,records,leadId};
 }
 
-function editableLead(lead: Lead) {
+function editableLead(lead: Lead,staff?:Staff) {
   const { $id: id, name, stage, priority, version } = lead;
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
     enquiry:enquiryFields(lead.details),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
-  return { id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+  return { assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
 function editableFollowUp(task: Task) {
@@ -186,6 +186,13 @@ function mobileCase(record: CaseRecord) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "lead-assignment"){
+      const staff=await mobileStaff(request);
+      if(!canManage(staff))return reply({error:"Management access required."},403);
+      const lead=await leadFor(staff,recordId(request));
+      const people=(await listStaff()).filter(person=>person.active&&canUseCRM(person)&&!isRestrictedManager(person));
+      return reply({id:lead.$id,owner:lead.owner,version:lead.version,people:people.map(person=>({id:person.$id,name:person.name}))});
+    }
     if(params.resource === "lead-views"){
       const views=await leadViews(await mobileStaff(request));
       return reply({views:views?.map(({stage,priority})=>({stage,priority}))??null});
@@ -269,7 +276,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "lead") {
       const staff = await mobileStaff(request);
-      return reply(editableLead(await leadFor(staff, recordId(request))));
+      return reply(editableLead(await leadFor(staff, recordId(request)),staff));
     }
     if (params.resource === "follow-up-history") {
       const staff=await mobileStaff(request);
@@ -315,6 +322,20 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "lead-assignment"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request);
+      if(!canManage(staff))return reply({error:"Management access required."},403);
+      const id=recordId(request);
+      const raw=await (await boundedBody(request,12288,"Assignment")).text();
+      const body=isJson(request)?await Promise.resolve(raw).then(JSON.parse).catch(()=>null):null;
+      if(!body||!Number.isSafeInteger(body.version)||body.version<1||typeof body.owner!=="string"||body.owner.length>36||(body.owner&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(body.owner))||typeof body.reason!=="string"||body.reason.length>2000)return reply({error:"Invalid assignment."},400);
+      const lead=await leadFor(staff,id);
+      const form=new FormData();
+      for(const [key,value] of Object.entries({version:String(body.version),owner:body.owner,reason:body.reason,stage:lead.stage,priority:lead.priority,nextFollowUp:lead.nextFollowUp||""}))form.set(key,value);
+      const saved=await updateLead(staff,id,form);
+      return reply({id:saved.$id,version:saved.version});
+    }
     if(params.resource === "lead-views"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request);
@@ -558,7 +579,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       }
       const form = new FormData();
       for (const [key, value] of Object.entries({ version: String(version), stage, priority, reason })) form.set(key, value);
-      return reply(editableLead(await updateLead(staff, id, form, "stage-priority")));
+      return reply(editableLead(await updateLead(staff, id, form, "stage-priority"),staff));
     }
     if (params.resource !== "session") return reply({ error: "Unknown resource." }, 404);
     if (request.method === "DELETE") {

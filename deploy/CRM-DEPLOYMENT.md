@@ -411,3 +411,7 @@ The native creation workflow requires GET/POST `/admin/mobile/v1/manual-lead` in
 ### Native saved views prerequisite
 
 MOB-35 requires GET/POST `/admin/mobile/v1/lead-views` and stage/priority support on POST `/admin/mobile/v1/leads`. Reuses private lead_views storage and existing lead priority index; no new schema. Deploy matching server code before mobile release. The client rejects unsupported filtered responses rather than silently showing unfiltered pages. Verify private account isolation and filtered pagination in the approved release environment. No rollout performed.
+
+### Native manager assignment prerequisite
+
+MOB-36 requires GET/POST `/admin/mobile/v1/lead-assignment` and assignmentAvailable in lead responses. It shares existing lead/staff/calendar locks and updateLead handoff behavior. No schema changes. Deploy matching API before native publication. Verify role denial, stale versions, linked transfers and operator recovery in an approved environment; never retry an uncertain multi-record handoff blindly. No deployment was performed.

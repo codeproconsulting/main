@@ -3,44 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-29-04]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-29-05]].
 
 ## Resume here
 
-**Session:** 2026-11-29-04
+**Session:** 2026-11-29-05
 
-**Active feature:** MOB-35
+**Active feature:** MOB-36
 
 **State:** completed
 
-**Objective:** Bring private saved stage/priority views and correctly filtered lead pagination to native CRM.
+**Objective:** Native manager assignment using the shared lead handoff and recovery rules.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Native private lead-view list/save/remove using existing service
-- Server-filtered native stage/priority/search pagination and compatibility checks
-- Focused native saved-view route with retry safety, scope retention and synthetic rendered/API acceptance
+- Manager-only assignment API and active assignee projection
+- Native assignment UI and safe stale/uncertain recovery
+- Preserve linked handoff, stage, priority and next follow-up
 
 ## Out of scope
 
-- Named/renamed arbitrary views beyond the existing web stage/priority model
-- Offline saved-view mutation, native tooling and OTA publication
-- Production deployment, new schema and unrelated modules
+- Deployment, device tooling and OTA remain deferred
+- Bulk assignment and unrelated modules
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PRIVATE-VIEWS | Native API shares private/idempotent web views, validates bounded input and enforces current staff scope. | passed | MOB-35 implements native private stage/priority saved views using the existing web service. Online lead filters now run before server pagination; search/pages/detail retain applied scope. The client rejects nonempty filters not echoed by an older server. A focused native route supports save/remove/select, stable uncertain retries, background/navigation protection and post-write list recovery. Refresh resets applied filters with search; urgent-first remains per-page. API/shared suite passed 27 tests; mobile typecheck/lint, 26 tests and both exports passed. Actual Router fixtures passed scoped pagination, private view workflow, expiry/unsupported-server rejection, retry/background, missing schema and access denial; compact previews inspected. No deployment, schema change, native tooling or OTA publication. |
-| FILTER-PAGING | Online stage/priority filters apply before pagination, persist through search/pages/detail, and reject unsupported servers. | passed | MOB-35 implements native private stage/priority saved views using the existing web service. Online lead filters now run before server pagination; search/pages/detail retain applied scope. The client rejects nonempty filters not echoed by an older server. A focused native route supports save/remove/select, stable uncertain retries, background/navigation protection and post-write list recovery. Refresh resets applied filters with search; urgent-first remains per-page. API/shared suite passed 27 tests; mobile typecheck/lint, 26 tests and both exports passed. Actual Router fixtures passed scoped pagination, private view workflow, expiry/unsupported-server rejection, retry/background, missing schema and access denial; compact previews inspected. No deployment, schema change, native tooling or OTA publication. |
-| NATIVE-VIEWS | Native saved-view selection/save/remove, unavailable/error/uncertain retry and guarded background/navigation work. | passed | MOB-35 implements native private stage/priority saved views using the existing web service. Online lead filters now run before server pagination; search/pages/detail retain applied scope. The client rejects nonempty filters not echoed by an older server. A focused native route supports save/remove/select, stable uncertain retries, background/navigation protection and post-write list recovery. Refresh resets applied filters with search; urgent-first remains per-page. API/shared suite passed 27 tests; mobile typecheck/lint, 26 tests and both exports passed. Actual Router fixtures passed scoped pagination, private view workflow, expiry/unsupported-server rejection, retry/background, missing schema and access denial; compact previews inspected. No deployment, schema change, native tooling or OTA publication. |
+| API | Manager role, current scope, version and handoff safeguards | passed | MOB-36 native manager assignment is locally accepted. Manager-only bounded API projects active eligible assignee IDs/names and delegates changes to shared updateLead; version, lead/staff/calendar locking and linked transfer remain shared. Assignment ignores injected classification/follow-up fields. Native Edit panel requires a reason, protects other drafts, invalidates offline cache before write, freezes unknown handoff writes for operator review and guards stale asynchronous callbacks after unmount. Metadata reload never claims partial handoff reconciliation. Shared/API tests passed 38; mobile typecheck/lint, 27 tests and both exports passed; actual Router synthetic cache/stale/uncertain/save/reload checks passed. No deployment or OTA. Directory uses existing 100-active-staff cap; an absent owner is labelled not listed, not assumed inactive. |
+| NATIVE | Scoped assignment with draft and uncertain-result recovery | passed | MOB-36 native manager assignment is locally accepted. Manager-only bounded API projects active eligible assignee IDs/names and delegates changes to shared updateLead; version, lead/staff/calendar locking and linked transfer remain shared. Assignment ignores injected classification/follow-up fields. Native Edit panel requires a reason, protects other drafts, invalidates offline cache before write, freezes unknown handoff writes for operator review and guards stale asynchronous callbacks after unmount. Metadata reload never claims partial handoff reconciliation. Shared/API tests passed 38; mobile typecheck/lint, 27 tests and both exports passed; actual Router synthetic cache/stale/uncertain/save/reload checks passed. No deployment or OTA. Directory uses existing 100-active-staff cap; an absent owner is labelled not listed, not assumed inactive. |
+| HANDOFF | Linked records and partial/uncertain handoff acceptance | passed | MOB-36 native manager assignment is locally accepted. Manager-only bounded API projects active eligible assignee IDs/names and delegates changes to shared updateLead; version, lead/staff/calendar locking and linked transfer remain shared. Assignment ignores injected classification/follow-up fields. Native Edit panel requires a reason, protects other drafts, invalidates offline cache before write, freezes unknown handoff writes for operator review and guards stale asynchronous callbacks after unmount. Metadata reload never claims partial handoff reconciliation. Shared/API tests passed 38; mobile typecheck/lint, 27 tests and both exports passed; actual Router synthetic cache/stale/uncertain/save/reload checks passed. No deployment or OTA. Directory uses existing 100-active-staff cap; an absent owner is labelled not listed, not assumed inactive. |
 
 ## Exact next actions
 
-1. Continue native manager assignment parity (MOB-36): inspect shared updateLead reassignment/handoff and existing permission/failure tests, then implement scoped native assignment without widening counsellor privileges. Preserve deferred device/deployment/OTA gates.
-   Files: `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+1. Continue approved native CRM parity with manager lead owner filtering (MOB-37): inspect web ownerFilter contract and extend native filter paging without widening counsellor scope. Keep device/deployment/OTA gates deferred.
+   Files: `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `app/admin/leads.tsx`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
@@ -64,9 +63,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-29T18:35:11.896Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hbb5Me/typecheck.log`
-- **passed**: `npm run test` (2026-11-29T18:35:19.362Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hbb5Me/test.log`
-- **passed**: `npm run build` (2026-11-29T18:35:25.416Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hbb5Me/build.log`
+- **passed**: `npm run typecheck` (2026-11-29T18:42:41.594Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M6btXb/typecheck.log`
+- **passed**: `npm run test` (2026-11-29T18:42:49.311Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M6btXb/test.log`
+- **passed**: `npm run build` (2026-11-29T18:42:54.942Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M6btXb/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -188,5 +187,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileRoleWorkflows**: Mobile role source 53c5fcc plus 0847690 cross-form protection checkpoint locally committed. Typecheck/lint, 24 tests, both exports, rendered role/recovery and account regression passed. No native installation, OTA or VPS deployment. Mobile has no remote.
 - **nativeManualEnquiries**: MOB-34 mobile ffee025 source locally accepted with shared server/client/rendered tests and mobile bundles. No schema or infrastructure change, VPS deployment, native tooling or OTA. Mobile source local only; server needs deployment before new client release.
 - **nativeSavedViews**: Source and synthetic acceptance passed; no rollout or schema change. Mobile source local only; matching server endpoints required before publication. Mobile checkpoint 546d9ba; CRM typecheck, 193 tests and build passed.
+- **nativeAssignment**: Source locally accepted; shared/API 38 tests, mobile 27 tests and exports, synthetic Router accepted. No rollout; directory shares existing 100-active-staff cap. Mobile commit e787069 local only; final CRM typecheck, 193 tests and build passed.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

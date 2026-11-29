@@ -32,6 +32,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   let lostConsultationAck = false;
   let lostTaskAck = false;
   let lostManualAck = false;
+  let assignmentAuditFailure=false;
   let lostCaseAck = false;
   let lostAppointmentAck = false;
   let agendaFailure = 0, deadlineFailure = 0;
@@ -62,6 +63,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       return Response.json({ $id: "staff" }, { status: revoked ? 401 : 200 });
     }
     if (url.pathname.endsWith("/crm_teams/documents/synthetic-team")) return Response.json({$id:"synthetic-team",name:"Synthetic team",status:"active"});
+    if(url.pathname.endsWith("/staff/documents/assignment-target"))return Response.json({$id:"assignment-target",role:"counselor",active:true,name:"Synthetic target"});
     if (url.pathname.endsWith("/staff/documents/staff")) {
       return Response.json({ $id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
     }
@@ -104,6 +106,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       if (options.method === "POST") {
         const {data,documentId}=JSON.parse(options.body);
         if(activities.has(documentId))return Response.json({}, {status:409});
+        if(assignmentAuditFailure&&data.event==="Lead update requested")return Response.json({}, {status:503});
         events.push(data);const row={...data,$id:documentId};activities.set(documentId,row);
         if (loseNoteReply && data.event === "Note added") throw Error("Synthetic lost note reply");
         return Response.json(row);
@@ -808,6 +811,22 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("lead-views",{...auth,method:"DELETE"})).status,405);
     viewsUnavailable=true;assert.deepEqual((await(await send("lead-views",auth)).json()).views,null);assert.equal((await viewChange("save")).status,503);viewsUnavailable=false;
     role="publisher";assert.equal((await send("lead-views",auth)).status,403);assert.equal((await viewChange("save")).status,403);role="manager";managerScope="team";assert.equal((await send("lead-views",auth)).status,403);managerScope="";role="counselor";
+    assert.equal((await send("lead-assignment?id=owned",auth)).status,403);
+    role="manager";
+    const assignment=await(await send("lead-assignment?id=owned",auth)).json();assert.equal(assignment.id,"owned");assert.ok(assignment.people.every(person=>Object.keys(person).sort().join(",")==="id,name"));
+    assert.ok(!assignment.people.some(person=>person.id==="other"));
+    const assign=body=>send("lead-assignment?id=owned",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    assert.equal((await assign({version:0,owner:"staff",reason:""})).status,400);
+    const beforeAssignment={stage:leads[0].stage,priority:leads[0].priority,nextFollowUp:leads[0].nextFollowUp};
+    const assigned=await assign({version:leads[0].version,owner:"staff",reason:"Keep current counselor",stage:"Lost",priority:"Urgent",nextFollowUp:""});assert.equal(assigned.status,200);assert.deepEqual({stage:leads[0].stage,priority:leads[0].priority,nextFollowUp:leads[0].nextFollowUp},beforeAssignment);
+    assert.equal((await assign({version:assignment.version,owner:"staff",reason:"Stale request"})).status,409);
+    const linkedTask={$id:"assignment-task",leadId:"owned",owner:"staff",status:"Open",title:"Synthetic handoff task",version:1};tasks.push(linkedTask);
+    const linkedCase={$id:"assignment-case",leadId:"owned",owner:"staff",version:1};cases.push(linkedCase);
+    const linkedAppointment={$id:"assignment-meeting",leadId:"owned",owner:"staff",version:1,status:"Completed",startsAt:"2030-01-01T09:00Z",endsAt:"2030-01-01T10:00Z"};appointments.push(linkedAppointment);
+    assignmentAuditFailure=true;assert.equal((await assign({version:leads[0].version,owner:"assignment-target",reason:"Synthetic handoff"})).status,503);assert.equal(linkedTask.owner,"staff");assert.equal(leads[0].owner,"staff");assignmentAuditFailure=false;
+    assert.equal((await assign({version:leads[0].version,owner:"assignment-target",reason:"Synthetic handoff"})).status,200);
+    assert.equal(leads[0].owner,"assignment-target");assert.equal(linkedTask.owner,"assignment-target");assert.equal(linkedCase.owner,"assignment-target");assert.equal(linkedAppointment.owner,"assignment-target");
+    role="counselor";assert.equal((await assign({version:leads[0].version,owner:"",reason:"Denied"})).status,403);
     // Native manual entry must use the same assignment and replay rules as web entry.
     assert.equal((await send("manual-lead")).status,401);
     const manualForm=await send("manual-lead",auth);
