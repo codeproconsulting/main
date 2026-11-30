@@ -1,3 +1,4 @@
+import {delegateTask,taskContactContext,taskDelegationOptions} from "./task-delegation.server";
 import {taskTypes} from "./domain";
 import {saveTaskEscalation,taskEscalationSettings} from "./task-escalation.server";
 import {leadViews,changeLeadView} from "./lead-views.server";
@@ -15,7 +16,7 @@ import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwr
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
-import {recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 
 import { consultationReport, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
 
@@ -111,10 +112,10 @@ function editableLead(lead: Lead,staff?:Staff) {
 function taskDisplay(task:Task){
  return {...(process.env.CRM_TASK_DETAILS_ENABLED==="true"||task.taskType||task.taskPriority?{taskType:task.taskType||"General",taskPriority:task.taskPriority||"Normal"}:{}),...(task.status==="Completed"&&task.completedAt?{completedAt:task.completedAt}:{})};
 }
-function mobileTask(task:Task){return {id:task.$id,title:task.title,dueAt:task.dueAt,...taskDisplay(task)};}
+function mobileTask(task:Task){return {id:task.$id,title:task.title,dueAt:task.dueAt,...(task.delegatedFrom?{delegated:true}:{}),...taskDisplay(task)};}
 function editableFollowUp(task: Task,staff?:Staff) {
   const { $id: id, title, leadId, dueAt, status, outcome, version } = task;
-  return {...taskDisplay(task),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),...(task.recurrence?{recurrenceRecoveryAvailable:Boolean(staff&&canManage(staff)&&task.status==="Completed"&&task.recurrenceNext&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"),recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceNext:task.recurrenceNext}:{}),snoozeAvailable:true, id, title, leadId, dueAt, status, outcome, version };
+  return {...(process.env.CRM_TASK_DELEGATION_ENABLED==="true"?{delegationAvailable:Boolean(staff&&canManage(staff)&&task.status==="Open"),readOnly:Boolean(staff&&!canManage(staff)&&task.owner!==staff.$id),delegated:Boolean(task.delegatedFrom)}:{}),...taskDisplay(task),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),...(task.recurrence?{recurrenceRecoveryAvailable:Boolean(staff&&canManage(staff)&&task.status==="Completed"&&task.recurrenceNext&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"),recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceNext:task.recurrenceNext}:{}),snoozeAvailable:true, id, title, leadId, dueAt, status, outcome, version };
 }
 
 function isJson(request: Request) {
@@ -213,6 +214,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const people=(await listStaff()).filter(person=>person.active&&canUseCRM(person)&&!isRestrictedManager(person));
       return reply({id:lead.$id,owner:lead.owner,version:lead.version,people:people.map(person=>({id:person.$id,name:person.name}))});
     }
+    if(params.resource === "task-delegation"){const staff=await mobileStaff(request);return reply(await taskDelegationOptions(staff,recordId(request,"follow-up")));}
     if(params.resource === "task-escalations"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
       const people=await taskEscalationSettings(staff);
@@ -256,7 +258,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "application") return reply(mobileCase(await caseFor(await mobileStaff(request),recordId(request,"application"))));
     if (params.resource === "follow-up") {
-      const staff=await mobileStaff(request);return reply(editableFollowUp(await followUpFor(staff, recordId(request, "follow-up")),staff));
+      const staff=await mobileStaff(request),id=recordId(request,"follow-up"),task=await followUpFor(staff,id);
+      if(process.env.CRM_TASK_DELEGATION_ENABLED!=="true")return reply(editableFollowUp(task,staff));
+      const context=await taskContactContext(staff,id);if(context.version!==task.version)throw new Response("Task changed. Reload before opening its contact.",{status:409});
+      return reply({...editableFollowUp(task,staff),taskContact:context.contact});
     }
     if (params.resource === "consultation-report") {
       const result = await consultationReport(await mobileStaff(request), new URL(request.url).searchParams);
@@ -314,10 +319,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(leadId))return reply({error:"Invalid lead ID."},400);
         await leadFor(staff,leadId);
       }
-      const {records,hasMore}=await scopedQueue<Task>(staff,"tasks",[
-        ...(leadId ? [query("equal","leadId",[leadId])] : []),
-        query("equal","status",[status]),query("orderDesc","$updatedAt"),
-      ],page,25,!canManage(staff));
+      const filters=[...(leadId?[query("equal","leadId",[leadId])]:[]),query("equal","status",[status]),query("orderDesc","$updatedAt")];
+      let records:Task[],hasMore:boolean;
+      if(leadId&&process.env.CRM_TASK_DELEGATION_ENABLED==="true"){
+       ({records,hasMore}=await leadTaskPage(staff,leadId,status,page));
+      }else({records,hasMore}=await scopedQueue<Task>(staff,"tasks",filters,page,25,!canManage(staff)));
       if(leadId)await leadFor(await mobileStaff(request),leadId);
       return reply({page,hasMore,leadId:leadId||undefined,tasks:records.map(task=>editableFollowUp(task,staff))});
     }
@@ -348,6 +354,13 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "task-delegation"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request,"follow-up");if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,4096,"Task delegation")).text().then(JSON.parse).catch(()=>null);
+      if(!body||!Number.isSafeInteger(body.version)||typeof body.recipient!=="string"||typeof body.reason!=="string")return reply({error:"Invalid task delegation."},400);
+      return reply(editableFollowUp(await delegateTask(staff,id,body.version,body.recipient,body.reason),staff));
+    }
     if(params.resource === "task-escalations"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request);if(!isJson(request))return reply({error:"Expected JSON."},415);

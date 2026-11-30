@@ -509,3 +509,15 @@ Overdue escalation reuses the reminder worker and private notifications. Per-rec
 ## Task classification and completion source — 30 November 2026
 
 REMIND-05 adds optional taskType/taskPriority/completedAt. Shared create and classify paths validate canonical values and bind creation retries. Classification runs under lead/staff checks, requires reason/current version, preserves schedule/anchor and invalidates stale reminders. Recurring journal time supplies parent completion timestamp and successor payload retains classification without completion history. Web/native consume gated option lists and legacy display defaults.
+
+
+## REMIND-06 observed source drift — 30 November 2026
+
+Task delegation now has shared source paths: `task-delegation.server.ts` supplies manager delegation and locked minimal contact reads; `reminder-policy.ts` binds task access to the current lead owner/team without extending general lead access. Personal queues, reminders, recurring successors and handoffs consume this policy. Web `/admin/tasks/:id` and native task controls are connected behind the default-off capability. This is uncommitted implementation, not production behavior.
+
+[[Session Wall]] · [[Feature Ledger]] · [[05 Maintenance]]
+
+
+## Task delegation source acceptance
+
+REMIND-06 source acceptance is now complete, superseding the maintenance-only pending observation above. Final CRM verifier `/tmp/proconsulting-delegation-checkpoint.log` passed typecheck/tests/build. Native typecheck/lint, 28 tests and Android/iOS exports passed; rendered web/native workflows and phone-width screenshot reviewed. Native checkpoint 05c0659 is local only (no remote). Tests cover scoped grants, audit/retry failures, current identity, recurrence/handoff, reminders and guarded contact/cache behavior. All three structured source criteria passed. Schema, deployment, worker activation, Android/device acceptance and APK/OTA remain deferred; flag default-off. Next approved source focus is task reminder offsets (section 8).

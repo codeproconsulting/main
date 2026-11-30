@@ -2,7 +2,7 @@ import {prepareRecurringSuccessor,activateRecurringSuccessor} from "./task-recur
 import {pendingRecurrenceStatus} from "./task-recurrence";
 import {snoozedDue} from "./task-snooze";
 import { emailKey, phoneKey } from "~/lib/lead-contact";
-import { closedLeadStages } from "./reminder-policy";
+import { currentTaskAssignment,delegatedTaskGrant,closedLeadStages } from "./reminder-policy";
 import { requireActiveTeam } from "./team-scope.server";
 import { appointmentCalendarLock, appointmentsForHandoff } from "./calendar.server";
 import { createHash, randomUUID } from "node:crypto";
@@ -93,23 +93,41 @@ export async function scopedQueue<T extends { leadId: string }>(
   // Filter after pagination so stale owner metadata cannot block navigation to the next raw page.
   const ids = [...new Set(documents.map(row => row.leadId))];
   const allowed = new Set<string>();
+  const parents=new Map<string,Lead>();
   for (let i = 0; i < ids.length; i += 8) {
     await Promise.all(ids.slice(i, i + 8).map(async id => {
       try {
         const lead = await getDocument<Lead>("leads", id);
+        parents.set(id,lead);
         if (canAccessLead(staff, lead) && (!personal || lead.owner === staff.$id)) allowed.add(id);
       } catch (error) {
         if (!(error instanceof AppwriteError && error.status === 404)) throw error;
       }
     }));
   }
-  return { records: documents.filter(row => allowed.has(row.leadId)), hasMore };
+  return { records: documents.filter(row => allowed.has(row.leadId)||(collection==="tasks"&&parents.has(row.leadId)&&delegatedTaskGrant(staff,row as unknown as Task,parents.get(row.leadId)!,process.env.CRM_TASK_DELEGATION_ENABLED==="true"))), hasMore };
+}
+
+export async function leadTaskPage(staff:Staff,id:string,status:string,page:number){
+ allow(staff.active&&canUseCRM(staff)&&!isRestrictedManager(staff));
+ if(!Number.isSafeInteger(page)||page<1||page>10000||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(id)||!["Open","Completed","Cancelled"].includes(status))throw new Response("Invalid lead task view.",{status:400});
+ const before=await leadFor(staff,id);
+ const result=await listDocuments<Task>("tasks",[query("equal","leadId",[id]),query("equal","status",[status]),query("orderDesc","$updatedAt"),query("orderAsc","$id"),query("limit",undefined,[25]),query("offset",undefined,[(page-1)*25])]);
+ const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canUseCRM(actor)&&!isRestrictedManager(actor)&&!actor.revocationPending);
+ const after=await leadFor(actor,id);if(before.owner!==after.owner||before.teamId!==after.teamId)throw new Response("Lead assignment changed. Reload its tasks.",{status:409});
+ return {records:result.documents,hasMore:page*25<result.total&&page<10000,lead:{id:after.$id,name:after.name}};
 }
 
 export function taskPage(staff: Staff, page: number, size = 25) {
   return scopedQueue<Task>(staff, "tasks", [query("equal", "status", ["Open"]), query("orderAsc", "dueAt")], page, size);
 }
 
+async function taskLeadFor(staff:Staff,task:Task){
+ const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true";
+ const lead=task.delegatedFrom&&delegation?await getDocument<Lead>("leads",task.leadId):await leadFor(staff,task.leadId);
+ allow(canAccessLead(staff,lead)||delegatedTaskGrant(staff,task,lead,delegation));
+ return lead;
+}
 export async function followUpFor(staff: Staff, id: string) {
   allow(staff.active && canUseCRM(staff) && !isRestrictedManager(staff));
   const task = await getDocument<Task>("tasks", id).catch(error => {
@@ -117,8 +135,9 @@ export async function followUpFor(staff: Staff, id: string) {
     throw error;
   });
   if(task.status===pendingRecurrenceStatus)throw new Response("Follow-up not found",{status:404});
-  const lead = await leadFor(staff, task.leadId);
-  allow(canManage(staff) || (task.owner === staff.$id && lead.owner === staff.$id));
+  const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true";
+  const lead=await taskLeadFor(staff,task);
+  allow(canManage(staff)||(task.owner===staff.$id&&lead.owner===staff.$id)||(delegation&&canAccessLead(staff,lead)&&lead.owner===staff.$id)||delegatedTaskGrant(staff,task,lead,delegation));
   return task;
 }
 
@@ -491,6 +510,7 @@ export async function updateLead(
       const clearQueue = lead.intakeRouting === "pending" && (Boolean(owner) || stage !== "New");
       const changes = { ...(clearQueue ? { intakeRouting: "" } : {}), stage, owner, priority, nextFollowUp: mode === "full" ? dateField(field(form, "nextFollowUp")) : lead.nextFollowUp, version: lead.version + 1, ...routing };
       const transferring = owner !== lead.owner;
+      const closing=stage!==lead.stage&&closedLeadStages.includes(stage);
       const save = async () => {
         if (owner) {
           const assignee = await getDocument<Staff>("staff", owner).catch(error => {
@@ -505,15 +525,17 @@ export async function updateLead(
         // Record intent before mutation; an unavailable audit store prevents unaudited writes.
         const event = await audit(staff, id, "lead", "Lead update requested", { before: { stage: lead.stage, owner: lead.owner, priority: lead.priority, nextFollowUp: lead.nextFollowUp }, after: changes, reason, state: "pending" });
         try {
-          if (transferring) {
+          if (transferring||closing) {
             let cursor: string | undefined;
             do {
               const page = await listDocuments<Task>("tasks", [query("equal", "leadId", [id]), query("equal", "status", ["Open",pendingRecurrenceStatus]), query("orderAsc", "$id"), query("limit", undefined, [100]), ...(cursor ? [query("cursorAfter", undefined, [cursor])] : [])]);
-              for (const task of page.documents) if (task.owner !== owner) await updateDocument<Task>("tasks", task.$id, { owner, version: task.version + 1 });
+              for (const task of page.documents) if ((transferring&&task.owner!==owner)||task.delegatedFrom) await updateDocument<Task>("tasks",task.$id,{owner,version:task.version+1,...(task.delegatedFrom?{delegatedFrom:"",delegatedTeam:"",delegatedBy:"",delegatedAt:""}:{})});
               cursor = page.documents.length === 100 ? page.documents[99].$id : undefined;
             } while (cursor);
+          }
+          if(transferring){
             // Transfer every linked application, including closed records, under the lead lock.
-            cursor=undefined;
+            let cursor:string|undefined;
             do {
               const page:{documents:{$id:string;owner:string;version:number}[];total:number}=await listDocuments<{ $id:string; owner:string; version:number }>("cases",[query("equal","leadId",[id]),query("orderAsc","$id"),query("limit",undefined,[100]),...(cursor?[query("cursorAfter",undefined,[cursor])]:[])]);
               for(const application of page.documents)if(application.owner!==owner)await updateDocument("cases",application.$id,{owner,version:application.version+1});
@@ -527,7 +549,7 @@ export async function updateLead(
           try {
             updated = await updateDocument<Lead>("leads", id, changes);
           } catch (error) {
-            if (!transferring || definitiveWriteRejection(error)) throw error;
+            if ((!transferring&&!closing) || definitiveWriteRejection(error)) throw error;
             const current = await getDocument<Lead & Partial<RoutingChoice>>("leads", id).catch(() => null);
             if (!current || Object.entries(changes).some(([key, value]) => current[key as keyof (Lead & RoutingChoice)] !== value)) {
               throw new UnconfirmedMutation("The handoff outcome is uncertain. Ask an administrator to reconcile it before retrying.");
@@ -537,8 +559,8 @@ export async function updateLead(
           await updateDocument("activities", event.$id, { event: routing ? "Lead assigned by round robin" : "Lead updated" });
           return updated;
         } catch (error) {
-          if (transferring && !(error instanceof UnconfirmedMutation)) {
-            throw new UnconfirmedMutation("The handoff may be incomplete. An administrator must reconcile it before retrying.");
+          if ((transferring||closing) && !(error instanceof UnconfirmedMutation)) {
+            throw new UnconfirmedMutation("The lead change may be incomplete. An administrator must reconcile linked tasks before retrying.");
           }
           throw error;
         }
@@ -651,6 +673,7 @@ export async function createTask(staff: Staff, id: string, form: FormData) {
 export async function changeTask(staff: Staff, id: string, intent: string, expectedVersion: string, outcome: string, dueAt = "",classification?:{taskType:unknown;taskPriority:unknown}) {
   allow(staff.active && canUseCRM(staff));
   const teamManager = isRestrictedManager(staff);
+  const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true",staffLocked=teamManager||delegation;
   const readTask = () => getDocument<Task>("tasks", id).catch(error => {
     if (error instanceof AppwriteError && error.status === 404) throw new Response("Follow-up not found", { status: 404 });
     throw error;
@@ -663,13 +686,14 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
   if (teamManager) await readTeamLead(initial.leadId);
   return serialized(`lead:${initial.leadId}`, async () => {
     const apply = async () => {
+      if(delegation&&!teamManager){const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canUseCRM(actor)&&!actor.revocationPending&&actor.role===staff.role&&actor.teamId===staff.teamId&&actor.managerScope===staff.managerScope);}
       const task = await readTask();
       allow(task.leadId === initial.leadId);
-      const lead = teamManager ? await readTeamLead(task.leadId) : await leadFor(staff, task.leadId);
+      const lead = teamManager ? await readTeamLead(task.leadId) : await taskLeadFor(staff,task);
       if (teamManager) {
-        if (task.owner !== lead.owner) throw new Response("This follow-up’s assignment needs reconciliation before editing.", { status: 409 });
+        if (!currentTaskAssignment(task,lead,delegation)) throw new Response("This follow-up’s assignment needs reconciliation before editing.", { status: 409 });
       } else {
-        allow(canManage(staff) || (task.owner === staff.$id && lead.owner === staff.$id));
+        allow(canManage(staff)||(task.owner===staff.$id&&lead.owner===staff.$id)||delegatedTaskGrant(staff,task,lead,delegation));
       }
       if (!expectedVersion || Number(expectedVersion) !== task.version || task.status !== "Open") {
         throw new Response("This follow-up changed. Refresh before saving.", { status: 409 });
@@ -683,19 +707,19 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
         if(process.env.CRM_TASK_RECURRENCE_ENABLED!=="true")throw new Response("Recurring follow-ups are not enabled.",{status:503});
         const finish=async()=>{
           const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canUseCRM(actor)&&!actor.revocationPending);
-          const currentLead=await leadFor(actor,task.leadId);
-          allow(canManage(actor)||isRestrictedManager(actor)||(task.owner===actor.$id&&currentLead.owner===actor.$id));
-          if(!currentLead.owner||closedLeadStages.includes(currentLead.stage)||task.owner!==currentLead.owner)throw new Response("Reconcile this follow-up assignment before completing it.",{status:409});
-          const assignee=await getDocument<Staff>("staff",currentLead.owner);allow(assignee.active&&canUseCRM(assignee)&&!assignee.revocationPending);
+          const currentLead=await taskLeadFor(actor,task);
+          allow(canManage(actor)||isRestrictedManager(actor)||(task.owner===actor.$id&&currentLead.owner===actor.$id)||delegatedTaskGrant(actor,task,currentLead,delegation));
+          if(!currentLead.owner||closedLeadStages.includes(currentLead.stage)||!currentTaskAssignment(task,currentLead,delegation))throw new Response("Reconcile this follow-up assignment before completing it.",{status:409});
+          const assignee=await getDocument<Staff>("staff",task.owner);allow(assignee.active&&canUseCRM(assignee)&&!assignee.revocationPending);
           try{
             const {child,completedAt}=await prepareRecurringSuccessor(task,actor.$id,outcome);
             const changes={status:"Completed",outcome:outcome.trim(),version:task.version+1,recurrenceNext:child.$id,...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{completedAt}:{})};
             let updated:Task;
             try{updated=await updateDocument<Task>("tasks",id,changes);}catch(error){const confirmed=await getDocument<Task>("tasks",id).catch(()=>null);if(!confirmed||Object.entries(changes).some(([key,value])=>confirmed[key as keyof Task]!==value))throw error;updated=confirmed;}
-            await activateRecurringSuccessor(id,currentLead.owner);return updated;
+            await activateRecurringSuccessor(id,task.owner);return updated;
           }catch(error){if(error instanceof Response&&error.status===400)throw error;throw new UnconfirmedMutation("Recurring completion needs reconciliation. Check the parent and pending successor before retrying.");}
         };
-        return teamManager?finish():serialized(staffAccessLock,finish);
+        return staffLocked?finish():serialized(staffAccessLock,finish);
       }
       const save=async()=>{
        const nextDue = intent === "snooze" ? snoozedDue(task.dueAt,dueAt) : intent === "reschedule" ? dateField(dueAt) : task.dueAt;
@@ -706,8 +730,8 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
          state: "pending", taskId: id, intent, before: { ...(metadata?{taskType:task.taskType||"General",taskPriority:task.taskPriority||"Normal"}:{}),status: task.status, dueAt: task.dueAt, version: task.version }, after: changes,
        });
        const updated = await updateDocument<Task>("tasks", id, changes).catch(async error => {
-         if(intent==="classify"||(intent==="complete"&&"completedAt" in changes)){const current=await getDocument<Task>("tasks",id).catch(()=>null);if(current&&Object.entries(changes).every(([key,value])=>current[key as keyof Task]===value))return current;}
-         if ((teamManager||intent==="classify") && !definitiveWriteRejection(error)) {
+         if(task.delegatedFrom||intent==="classify"||(intent==="complete"&&"completedAt" in changes)){const current=await getDocument<Task>("tasks",id).catch(()=>null);if(current&&Object.entries(changes).every(([key,value])=>current[key as keyof Task]===value))return current;}
+         if ((teamManager||intent==="classify"||Boolean(task.delegatedFrom)) && !definitiveWriteRejection(error)) {
            throw new UnconfirmedMutation("The follow-up change may have saved. Ask an administrator to reconcile it before retrying.");
          }
          throw error;
@@ -717,7 +741,7 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
          details: JSON.stringify({ state: "completed", taskId: id, intent, after: changes }),
        };
        try{await updateDocument("activities",event.$id,completion);}catch(error){
-        if(intent!=="classify")throw error;
+        if(intent!=="classify"&&!task.delegatedFrom)throw error;
         const current=await getDocument<Activity>("activities",event.$id).catch(()=>null);
         if(current?.event!==completion.event||current.details!==completion.details)throw new UnconfirmedMutation("Task classification saved but its audit needs reconciliation.");
        }
@@ -726,13 +750,13 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
       if(intent!=="classify")return save();
       const classify=async()=>{
        const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canUseCRM(actor)&&!actor.revocationPending&&actor.role===staff.role&&actor.managerScope===staff.managerScope&&actor.teamId===staff.teamId);
-       const currentLead=await leadFor(actor,task.leadId);allow(canManage(actor)||isRestrictedManager(actor)||(task.owner===actor.$id&&currentLead.owner===actor.$id));
-       if(task.owner!==currentLead.owner)throw new Response("Reconcile the task assignment before changing classification.",{status:409});
+       const currentLead=await taskLeadFor(actor,task);allow(canManage(actor)||isRestrictedManager(actor)||(task.owner===actor.$id&&currentLead.owner===actor.$id)||delegatedTaskGrant(actor,task,currentLead,delegation));
+       if(!currentTaskAssignment(task,currentLead,delegation))throw new Response("Reconcile the task assignment before changing classification.",{status:409});
        return save();
       };
-      return teamManager?classify():serialized(staffAccessLock,classify);
+      return staffLocked?classify():serialized(staffAccessLock,classify);
     };
-    return teamManager ? withCurrentTeamManager(staff, apply) : apply();
+    return teamManager ? withCurrentTeamManager(staff, apply) : delegation?serialized(staffAccessLock,apply):apply();
   });
 }
 export async function completeTask(staff:Staff,id:string,outcome:string,expectedVersion:string){return changeTask(staff,id,"complete",expectedVersion,outcome);}
@@ -764,8 +788,12 @@ export async function recoverRecurringTask(staff:Staff,id:string,expectedVersion
   const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canManage(actor)&&!actor.revocationPending);
   const parent=await getDocument<Task>("tasks",id),lead=await writableEnquiry(actor,parent.leadId);
   if(parent.leadId!==initial.leadId||parent.version!==expectedVersion||parent.status!=="Completed"||!parent.recurrenceNext||!lead.owner||closedLeadStages.includes(lead.stage))throw new Response("Recurring recovery context changed. Review the lead and task.",{status:409});
-  const assignee=await getDocument<Staff>("staff",lead.owner);allow(assignee.active&&canUseCRM(assignee)&&!assignee.revocationPending);
-  try{const child=await activateRecurringSuccessor(id,lead.owner);await audit(actor,parent.leadId,"lead","Recurring follow-up recovered",{taskId:id,successorId:child.$id});return child;}
+  const successor=await getDocument<Task>("tasks",parent.recurrenceNext);
+  if(["Open",pendingRecurrenceStatus].includes(successor.status)){
+   if(!currentTaskAssignment(successor,lead,process.env.CRM_TASK_DELEGATION_ENABLED==="true"))throw new Response("The successor assignment needs reconciliation.",{status:409});
+   const assignee=await getDocument<Staff>("staff",successor.owner);allow(assignee.active&&canUseCRM(assignee)&&!assignee.revocationPending);
+  }
+  try{const child=await activateRecurringSuccessor(id,successor.owner||lead.owner);await audit(actor,parent.leadId,"lead","Recurring follow-up recovered",{taskId:id,successorId:child.$id});return child;}
   catch{throw new UnconfirmedMutation("Recurring recovery needs reconciliation before its locks can be released.");}
  }));
 }

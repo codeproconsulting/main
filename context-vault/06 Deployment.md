@@ -563,3 +563,15 @@ New optional schema definitions: staff.overdueHours and notifications.escalation
 ## Task classification and completion source — 30 November 2026
 
 CRM_TASK_DETAILS_ENABLED defaults false. Verify optional taskType(40), taskPriority(20), completedAt(40) attributes before enabling. No new index or historical backfill. Compatible CRM API must precede native publication. Team metadata projections follow the schema gate; disabling hides those fields. Unknown classification/audit results may retain existing locks and require targeted operator reconciliation. All live schema, deployment and physical-device/OTA gates remain deferred.
+
+
+## REMIND-06 observed source drift — 30 November 2026
+
+`CRM_TASK_DELEGATION_ENABLED` is default-off. Four optional task strings (`delegatedFrom`, `delegatedTeam`, `delegatedBy`, `delegatedAt`) are defined locally; provisioning is not verified. Keep capability disabled pending final acceptance, additive schema and coordinated API/native/worker rollout. No deployment, worker activation, provider delivery, APK or OTA occurred during this review. Base CRM operator-reported live status does not establish delegation rollout.
+
+[[Session Wall]] · [[Feature Ledger]] · [[05 Maintenance]]
+
+
+## Task delegation source acceptance
+
+REMIND-06 source acceptance is now complete, superseding the maintenance-only pending observation above. Final CRM verifier `/tmp/proconsulting-delegation-checkpoint.log` passed typecheck/tests/build. Native typecheck/lint, 28 tests and Android/iOS exports passed; rendered web/native workflows and phone-width screenshot reviewed. Native checkpoint 05c0659 is local only (no remote). Tests cover scoped grants, audit/retry failures, current identity, recurrence/handoff, reminders and guarded contact/cache behavior. All three structured source criteria passed. Schema, deployment, worker activation, Android/device acceptance and APK/OTA remain deferred; flag default-off. Next approved source focus is task reminder offsets (section 8).

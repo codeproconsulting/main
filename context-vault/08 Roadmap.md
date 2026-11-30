@@ -178,3 +178,15 @@ REMIND-04 overdue escalation source is connected across worker, web and native; 
 ## Task classification and completion source — 30 November 2026
 
 REMIND-05 is locally verified for task classification and completion metadata across web/native, including recurring successors and scoped completed history. General/feature checks passed; schema and releases remain separately deferred. Delegation and configurable reminder offsets remain approved task-workflow backlog from section 8.
+
+
+## REMIND-06 observed source drift — 30 November 2026
+
+Resume REMIND-06 final verification and checkpoint reconciliation, rather than starting unrelated work. Shared lifecycle, web task review and native delegation are implemented in the working trees. Confirm native bundle outcomes and rendered evidence, review unresolved failures, then update structured acceptance and continuation actions. Provisioning, deployment, worker activation, Android/device testing and publication remain deferred.
+
+[[Session Wall]] · [[Feature Ledger]] · [[05 Maintenance]]
+
+
+## Task delegation source acceptance
+
+REMIND-06 source acceptance is now complete, superseding the maintenance-only pending observation above. Final CRM verifier `/tmp/proconsulting-delegation-checkpoint.log` passed typecheck/tests/build. Native typecheck/lint, 28 tests and Android/iOS exports passed; rendered web/native workflows and phone-width screenshot reviewed. Native checkpoint 05c0659 is local only (no remote). Tests cover scoped grants, audit/retry failures, current identity, recurrence/handoff, reminders and guarded contact/cache behavior. All three structured source criteria passed. Schema, deployment, worker activation, Android/device acceptance and APK/OTA remain deferred; flag default-off. Next approved source focus is task reminder offsets (section 8).

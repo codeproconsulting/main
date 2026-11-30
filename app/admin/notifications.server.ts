@@ -1,14 +1,16 @@
 import {AppwriteError,getDocument,listDocuments,query,updateDocument} from "~/lib/appwrite.server";
 import {allow,leadFor,serialized,staffAccessLock} from "./crm.server";
-import {canManage,canUseCRM,type Staff,type Task} from "./domain";
+import {canManage,canUseCRM,type Lead,type Staff,type Task} from "./domain";
 import type {CaseRecord} from "./operations.server";
 import type {Appointment} from "./calendar.server";
-import {appointmentReminderDueAt,caseReminderDueAt,currentTaskNotice,overdueTask,taskEscalationHours} from "./reminder-policy";
+import {appointmentReminderDueAt,caseReminderDueAt,currentTaskNotice,overdueTask,taskEscalationHours,delegatedTaskGrant} from "./reminder-policy";
 export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string;escalationHours?:string};
 async function currentNotice(staff:Staff,notice:Notice,now:string){
  if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case"].includes(notice.kind)||!notice.sourceId)return null;
  try{
-  const lead=await leadFor(staff,notice.entityId);
+  const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true";
+  const taskSource=notice.kind==="task"?await getDocument<Task>("tasks",notice.sourceId):null;
+  const lead=taskSource?.delegatedFrom&&delegation?await getDocument<Lead>("leads",notice.entityId):await leadFor(staff,notice.entityId);
   if(notice.kind==="appointment"){
    const booking=await getDocument<Appointment>("appointments",notice.sourceId);
    const dueAt=appointmentReminderDueAt(booking,lead,now);
@@ -21,15 +23,16 @@ async function currentNotice(staff:Staff,notice:Notice,now:string){
    if(!dueAt||lead.owner!==staff.$id||notice.sourceVersion!==record.version||notice.dueAt!==dueAt)return null;
    return {...notice,eventAt:record.deadline,title:"Upcoming application deadline",body:`Deadline ${record.deadline}.`};
   }
-  const task=await getDocument<Task>("tasks",notice.sourceId);
+  const task=taskSource||await getDocument<Task>("tasks",notice.sourceId);
   if(notice.kind==='task-escalation'){
    if(process.env.ENABLE_TASK_ESCALATIONS!=="true")return null;
    const current=await getDocument<Staff>('staff',staff.$id),hours=taskEscalationHours(current);
-   if(!hours||notice.escalationHours!==String(hours)||notice.entityId!==lead.$id||notice.sourceId!==task.$id||notice.sourceVersion!==task.version||notice.dueAt!==task.dueAt||!overdueTask(task,lead,now,hours))return null;
+   if(!hours||notice.escalationHours!==String(hours)||notice.entityId!==lead.$id||notice.sourceId!==task.$id||notice.sourceVersion!==task.version||notice.dueAt!==task.dueAt||!overdueTask(task,lead,now,hours,delegation))return null;
    return {...notice,eventAt:task.dueAt,title:`Overdue follow-up escalation: ${task.title}`,body:`Overdue by at least ${hours} hours. Review the enquiry with its assigned counselor.`};
   }
-  if(!currentTaskNotice(notice,task,lead,staff.$id,now))return null;
-  return {...notice,eventAt:task.dueAt,title:`Follow-up due: ${task.title}`,body:`Due ${task.dueAt}. Open the lead to record an outcome.`};
+  if(task.delegatedFrom){const current=await getDocument<Staff>("staff",staff.$id);if(!delegatedTaskGrant(current,task,lead,delegation))return null;}
+  if(!currentTaskNotice(notice,task,lead,staff.$id,now,delegation))return null;
+  return {...notice,eventAt:task.dueAt,title:`Follow-up due: ${task.title}`,body:`Due ${task.dueAt}. Open ${task.delegatedFrom?"the follow-up":"the lead"} to record an outcome.`};
  }catch(error){if((error instanceof Response&&[403,404].includes(error.status))||(error instanceof AppwriteError&&error.status===404))return null;throw error;}
 }
 export async function noticesFor(staff:Staff,cursor="",now=new Date().toISOString()){
@@ -47,7 +50,7 @@ export async function readNotice(staff:Staff,id:string,now=new Date().toISOStrin
   const current=await currentNotice(staff,notice,now);if(!current)throw new Response("This reminder is no longer current. Refresh the inbox.",{status:409});
   await updateDocument("notifications",id,{read:true});
   };
-  return notice.kind==="task-escalation"?serialized(staffAccessLock,mark):mark();
+  return notice.kind==="task-escalation"||(notice.kind==="task"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true")?serialized(staffAccessLock,mark):mark();
  });
 }
 export type WorkerHealth={status:string;startedAt:string;finishedAt:string;lastSuccessAt:string;summary:string;errorCount:number};

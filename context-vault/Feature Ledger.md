@@ -250,3 +250,19 @@ Recurring follow-up checkpoint 830f711 pushed; mobile 999c90b local only. Starte
 ## Next source focus: REMIND-05
 
 Manager escalation source ab286a6 pushed; native 0bba8fb local only. Started [[Sessions/2026-11-30-03]] and `docs/FOLLOW-UP-TASK-DETAILS-PLAN.md` for approved task type, priority and completion metadata across shared/web/native lifecycle. Metadata implementation remains planned. No infrastructure or phone release.
+
+## Next source focus: REMIND-06
+
+Task metadata/completion checkpoint 2cf4112 pushed; native 99f1e6b local only. Started [[Sessions/2026-11-30-04]] and `docs/TASK-DELEGATION-PLAN.md` for approved explicit delegation. Existing owner-equality assumptions require a coherent task-level authorization policy before implementation. No delegation behavior or external release yet.
+
+
+## REMIND-06 observed source drift — 30 November 2026
+
+REMIND-06 is implemented in the uncommitted shared/web/native working trees; the earlier planning-only entry is historical. Local CRM and rendered logs show successful checks, but this documentation review does not change the three pending acceptance criteria. Resume final evidence reconciliation and source checkpointing in an implementation session. No release or infrastructure action performed.
+
+[[Session Wall]] · [[Feature Ledger]] · [[05 Maintenance]]
+
+
+## Task delegation source acceptance
+
+REMIND-06 source acceptance is now complete, superseding the maintenance-only pending observation above. Final CRM verifier `/tmp/proconsulting-delegation-checkpoint.log` passed typecheck/tests/build. Native typecheck/lint, 28 tests and Android/iOS exports passed; rendered web/native workflows and phone-width screenshot reviewed. Native checkpoint 05c0659 is local only (no remote). Tests cover scoped grants, audit/retry failures, current identity, recurrence/handoff, reminders and guarded contact/cache behavior. All three structured source criteria passed. Schema, deployment, worker activation, Android/device acceptance and APK/OTA remain deferred; flag default-off. Next approved source focus is task reminder offsets (section 8).

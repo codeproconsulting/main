@@ -15,6 +15,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     APPWRITE_DATABASE_ID: "fixture", APPWRITE_API_KEY: "fixture",
     SESSION_SECRET: "synthetic-session-key-for-mobile-test", DASHBOARD_URL: "https://crm.example.invalid",
   });
+  let accountId="staff",targetRevocation="";
   let revoked = false;
   let reassignDuringChecklist = false;
   let active = true;
@@ -62,10 +63,10 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     }
     if (url.pathname.endsWith("/account")) {
       assert.equal(options.headers["X-Appwrite-Session"], "synthetic-appwrite-session");
-      return Response.json({ $id: "staff" }, { status: revoked ? 401 : 200 });
+      return Response.json({ $id: accountId }, { status: revoked ? 401 : 200 });
     }
     if (url.pathname.endsWith("/crm_teams/documents/synthetic-team")) return Response.json({$id:"synthetic-team",name:"Synthetic team",status:"active"});
-    if(url.pathname.endsWith("/staff/documents/assignment-target"))return Response.json({$id:"assignment-target",role:"counselor",active:true,name:"Synthetic target"});
+    if(url.pathname.endsWith("/staff/documents/assignment-target"))return Response.json({$id:"assignment-target",role:"counselor",active:true,revocationPending:targetRevocation,name:"Synthetic target"});
     if (url.pathname.endsWith("/staff/documents/staff")) {
       if(options.method==="PATCH"){const {data}=JSON.parse(options.body);assert.deepEqual(Object.keys(data),["overdueHours"]);overdueHours=data.overdueHours;}
       return Response.json({ overdueHours,$id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
@@ -191,7 +192,10 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       return Response.json(row);
     }
     const filters = url.searchParams.getAll("queries[]").map(JSON.parse);
-    if (role === "counselor") assert.ok(filters.some(filter => filter.attribute === "owner" && filter.values[0] === "staff"));
+    if(role==="counselor"){
+      const leadReview=match[1]==="tasks"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true"&&filters.some(filter=>filter.method==="equal"&&filter.attribute==="leadId"&&leads.some(lead=>filter.values.includes(lead.$id)&&lead.owner===accountId));
+      assert.ok(leadReview||filters.some(filter=>filter.attribute==="owner"&&filter.values[0]===accountId));
+    }
     if (deadlineFailure && match[1]==="cases" && filters.some(f=>f.method==="greaterThanEqual")) return Response.json({}, {status:deadlineFailure});
     if (agendaFailure && match[1]==="appointments" && filters.some(f=>f.method==="greaterThanEqual")) return Response.json({}, {status:agendaFailure});
     const documents = rows.filter(row => filters.every(filter => {
@@ -549,6 +553,29 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const {loader:completedWebTasks}=await vite.ssrLoadModule("/app/admin/tasks.tsx");
     const personalCompleted=await completedWebTasks({request:new Request("https://crm.example.invalid/admin/tasks?status=Completed",{headers:{Cookie:cookie}})});assert.equal(personalCompleted.recovery,true);assert.equal(personalCompleted.canRecover,false);assert.ok(personalCompleted.tasks.some(row=>row.$id===detailedTask.id&&row.completedAt===completedDetails.completedAt));assert.ok(personalCompleted.tasks.every(row=>row.leadId==="owned"));
     delete process.env.CRM_TASK_DETAILS_ENABLED;
+    process.env.CRM_TASK_DELEGATION_ENABLED="true";
+    const oldContact={phone:leads[0].phone,country:leads[0].country,details:leads[0].details};Object.assign(leads[0],{phone:"+441234000000",country:"Italy",details:'{"private":"Synthetic original enquiry"}'});
+    additionalStaff.push({$id:"assignment-target",role:"counselor",active:true,name:"Synthetic target"});
+    assert.equal((await send("task-delegation?id=task",auth)).status,403);role="manager";
+    const delegationContext=await(await send("lead?id=owned",auth)).json();const delegateTaskRecord=await(await createFollowUp({...createInput,submissionId:delegationContext.taskSubmissionId,title:"Synthetic delegated task"})).json();
+    const delegationOptions=await(await send(`task-delegation?id=${delegateTaskRecord.id}`,auth)).json();assert.ok(delegationOptions.people.some(person=>person.id==="assignment-target"));assert.ok(delegationOptions.people.every(person=>Object.keys(person).sort().join(',')==='id,name'));
+    const taskPageModule=await vite.ssrLoadModule("/app/admin/task-detail.tsx"),taskURL=`https://crm.example.invalid/admin/tasks/${delegateTaskRecord.id}`;
+    const webDelegation=new FormData();for(const[key,value]of Object.entries({intent:"delegate",version:"1",recipient:"assignment-target",reason:"Synthetic delegation"}))webDelegation.set(key,value);
+    const webDelegate=origin=>taskPageModule.action({request:new Request(taskURL,{method:"POST",headers:{Origin:origin,Cookie:cookie},body:webDelegation}),params:{id:delegateTaskRecord.id}});
+    await assert.rejects(()=>webDelegate("https://other.example.invalid"),error=>error instanceof Response&&error.status===403);assert.equal((await webDelegate("https://crm.example.invalid")).status,303);
+    const webTask=await taskPageModule.loader({request:new Request(taskURL,{headers:{Cookie:cookie}}),params:{id:delegateTaskRecord.id}});assert.equal(webTask.readOnly,false);assert.equal(webTask.task.owner,undefined);assert.equal(webTask.task.delegatedFrom,undefined);assert.equal(webTask.contact.phone,"+441234000000");
+    const delegateWrite=(body)=>send(`task-delegation?id=${delegateTaskRecord.id}`,{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    assert.equal((await delegateWrite({version:1,recipient:"assignment-target",reason:"Synthetic delegation"})).status,200);assert.equal((await delegateWrite({version:1,recipient:"assignment-target",reason:"Changed reason"})).status,409);
+    role="counselor";const review=await(await send(`follow-up?id=${delegateTaskRecord.id}`,auth)).json();assert.equal(review.readOnly,true);assert.equal(review.delegationAvailable,false);
+    const leadReview=await(await send("follow-up-history?leadId=owned&status=Open",auth)).json();assert.ok(leadReview.tasks.some(row=>row.id===delegateTaskRecord.id&&row.readOnly));assert.equal((await changeTask({version:2,intent:"complete",outcome:"Not assigned"},delegateTaskRecord.id)).status,403);
+    const {loader:reviewWebQueue}=await vite.ssrLoadModule("/app/admin/tasks.tsx");const scopedWeb=await reviewWebQueue({request:new Request("https://crm.example.invalid/admin/tasks?leadId=owned",{headers:{Cookie:cookie}})});assert.deepEqual(Object.keys(scopedWeb.reviewLead).sort(),["id","name"]);assert.equal(scopedWeb.viewerId,"staff");assert.equal(scopedWeb.management,false);assert.ok(scopedWeb.tasks.some(row=>row.$id===delegateTaskRecord.id));await assert.rejects(()=>reviewWebQueue({request:new Request("https://crm.example.invalid/admin/tasks?leadId=foreign",{headers:{Cookie:cookie}})}),error=>error instanceof Response&&error.status===403);
+    accountId="assignment-target";const delegatedLogin=await send("session",credentials);assert.equal(delegatedLogin.status,200);const delegateAuth={headers:{Authorization:`Bearer ${(await delegatedLogin.json()).token}`}};
+    const privateTask=await(await send(`follow-up?id=${delegateTaskRecord.id}`,delegateAuth)).json();assert.deepEqual(privateTask.taskContact,{name:"Synthetic lead",email:"fixture@example.invalid",phone:"+441234000000",country:"Italy"});assert.equal(privateTask.readOnly,false);assert.equal(privateTask.delegated,true);assert.equal(privateTask.delegatedFrom,undefined);
+    assert.equal((await send("lead?id=owned",delegateAuth)).status,403);assert.equal((await send("lead-activity?id=owned",delegateAuth)).status,403);assert.equal((await send("task-delegation?id="+delegateTaskRecord.id,delegateAuth)).status,403);
+    const delegatedWorkspace=await(await send("workspace",delegateAuth)).json();assert.equal(delegatedWorkspace.leads.length,0);assert.ok(delegatedWorkspace.tasks.some(row=>row.id===delegateTaskRecord.id));assert.ok(delegatedWorkspace.tasks.every(row=>row.taskContact===undefined&&row.delegatedFrom===undefined));
+    targetRevocation="pending";assert.equal((await send("workspace",delegateAuth)).status,403);targetRevocation="";
+    const finish=await send(`follow-up?id=${delegateTaskRecord.id}`,{method:"PATCH",headers:{...delegateAuth.headers,"Content-Type":"application/json"},body:JSON.stringify({version:2,intent:"complete",outcome:"Synthetic delegated completion"})});assert.equal(finish.status,200);assert.equal((await finish.json()).taskContact,undefined);assert.equal((await send(`follow-up?id=${delegateTaskRecord.id}`,delegateAuth)).status,403);
+    accountId="staff";role="counselor";additionalStaff.pop();Object.assign(leads[0],oldContact);delete process.env.CRM_TASK_DELEGATION_ENABLED;
     assert.equal(newTaskContext.recurrenceAvailable,false);
     assert.equal((await createFollowUp({...createInput,recurrence:42})).status,400);
     assert.equal((await createFollowUp({...createInput,recurrence:"daily"})).status,503);

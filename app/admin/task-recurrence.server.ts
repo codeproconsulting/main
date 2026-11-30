@@ -1,6 +1,7 @@
 import {createHash} from "node:crypto";
 import {AppwriteError,createDocument,getDocument,updateDocument} from "~/lib/appwrite.server";
-import type {Activity,Task} from "./domain";
+import type {Activity,Lead,Task} from "./domain";
+import {currentTaskAssignment} from "./reminder-policy";
 import {nextRecurringDue,pendingRecurrenceStatus,recurrenceCanActivate} from "./task-recurrence";
 
 // Caller must hold the lead/staff locks and verify the current actor, lead and task version.
@@ -9,7 +10,7 @@ export async function prepareRecurringSuccessor(task:Task,actorId:string,outcome
  const childId=createHash("sha256").update(`task-recurrence:${task.$id}:${task.version}`).digest("hex").slice(0,36);
  const dueAt=nextRecurringDue(task.recurrenceAnchor,task.recurrence,task.dueAt,now);
  if(!dueAt)throw new Response("Invalid recurrence schedule.",{status:400});
- const candidate={...(task.taskType?{taskType:task.taskType}:{}),...(task.taskPriority?{taskPriority:task.taskPriority}:{}),leadId:task.leadId,title:task.title,owner:task.owner,dueAt,status:pendingRecurrenceStatus,outcome:"",version:1,recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceParent:task.$id,recurrenceParentVersion:task.version+1};
+ const candidate={...(task.delegatedFrom?{delegatedFrom:task.delegatedFrom,delegatedTeam:task.delegatedTeam,delegatedBy:task.delegatedBy,delegatedAt:task.delegatedAt}:{}),...(task.taskType?{taskType:task.taskType}:{}),...(task.taskPriority?{taskPriority:task.taskPriority}:{}),leadId:task.leadId,title:task.title,owner:task.owner,dueAt,status:pendingRecurrenceStatus,outcome:"",version:1,recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceParent:task.$id,recurrenceParentVersion:task.version+1};
  let journal:Activity;
  try{journal=await createDocument("activities",{actor:actorId,entityId:task.leadId,entityType:"lead",event:"Recurring completion requested",details:JSON.stringify({parentId:task.$id,parentVersion:task.version,requestedAt:now,outcome:outcome.trim(),childId,child:candidate})},childId);}
  catch(error){journal=await getDocument<Activity>("activities",childId).catch(()=>{throw error;});}
@@ -37,7 +38,12 @@ export async function activateRecurringSuccessor(parentId:string,owner:string){
  const saved=JSON.parse(journal.details);
  if(journal.entityId!==parent.leadId||journal.entityType!=="lead"||saved.parentId!==parentId||saved.childId!==child.$id||saved.parentVersion+1!==parent.version||parent.status!=="Completed"||child.leadId!==parent.leadId||child.recurrenceParent!==parentId||child.recurrenceParentVersion!==parent.version)throw new Error("Recurring successor linkage needs reconciliation.");
  if(child.status===pendingRecurrenceStatus){
-  if(!recurrenceCanActivate(parent,child)||Object.entries(saved.child).some(([key,value])=>!["owner","version"].includes(key)&&child[key as keyof Task]!==value))throw new Error("Pending recurrence payload changed.");
+  const lead=await getDocument<Lead>("leads",parent.leadId);
+  const assignmentFields=["owner","delegatedFrom","delegatedTeam","delegatedBy","delegatedAt"] as const;
+  const unchanged=assignmentFields.every(key=>(child[key]||"")===(saved.child[key]||""));
+  const handedOff=child.owner===lead.owner&&!child.delegatedFrom&&!child.delegatedTeam&&!child.delegatedBy&&!child.delegatedAt;
+  if(child.owner!==owner||!currentTaskAssignment(child,lead,process.env.CRM_TASK_DELEGATION_ENABLED==="true")||(!unchanged&&!handedOff))throw new Error("Pending recurrence assignment needs reconciliation.");
+  if(!recurrenceCanActivate(parent,child)||Object.entries(saved.child).some(([key,value])=>!["owner","version","delegatedFrom","delegatedTeam","delegatedBy","delegatedAt"].includes(key)&&child[key as keyof Task]!==value))throw new Error("Pending recurrence payload changed.");
   const changes={status:"Open",owner,version:child.version+1};
   try{child=await updateDocument<Task>("tasks",child.$id,changes);}
   catch(error){const current=await getDocument<Task>("tasks",child.$id).catch(()=>null);if(!current||Object.entries(changes).some(([key,value])=>current[key as keyof Task]!==value))throw error;child=current;}

@@ -69,6 +69,7 @@ before(async()=>{
    if(collection==='leads'&&options.loseAck)throw new Error('Synthetic lost acknowledgement');
    return Response.json(row);
   }
+  if(collection==='tasks'&&options.failTaskActivation&&data.status==='Open')return Response.json({}, {status:503});
   if (options.failPatch === collection) return Response.json({}, {status:503});
   const row={...store.get(id),...data};
   store.set(id,row);
@@ -768,4 +769,38 @@ test('unconfirmed audit after task transfer requires reconciliation and leaves t
  assert.equal(dependencies.tasks.get('task').leadId,'retained');
  assert.equal(leads.get('source').duplicateOf,undefined);
  assert.equal([...activities.values()][0].event,'Duplicate follow-up move requested');
+});
+
+test('closure and handoff revoke open/pending delegation without altering completed recurrence parent versions',async()=>{
+ for(const mode of ['closure','handoff']){
+  const taskKey=status=>mode+'-'+status.replaceAll(' ','-');
+  const id='delegation-'+mode;leads.set(id,{$id:id,owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'',version:1});
+  for(const status of ['Open','Pending recurrence','Completed'])dependencies.tasks.set(taskKey(status),{$id:taskKey(status),leadId:id,owner:'synthetic-delegate',status,version:2,delegatedFrom:counselor.$id,delegatedTeam:'',delegatedBy:manager.$id,delegatedAt:'2030-01-01T10:00Z'});
+  const change=(version,owner,stage)=>crm.updateLead(manager,id,form({version:String(version),owner,stage,priority:'Normal',nextFollowUp:'',reason:'Synthetic assignment review'}));
+  await change(1,mode==='handoff'?manager.$id:counselor.$id,mode==='closure'?'Lost':'New');
+  for(const status of ['Open','Pending recurrence']){const task=dependencies.tasks.get(taskKey(status));assert.equal(task.owner,mode==='handoff'?manager.$id:counselor.$id);assert.equal(task.delegatedFrom,'');assert.equal(task.delegatedAt,'');assert.equal(task.version,3);}
+  assert.equal(dependencies.tasks.get(taskKey('Completed')).version,2);
+  await change(2,counselor.$id,'New');assert.equal(dependencies.tasks.get(taskKey('Open')).delegatedFrom,'');assert.equal(dependencies.tasks.get(taskKey('Open')).owner,counselor.$id);
+ }
+});
+
+test('personal task queues and detail accept only explicit current delegation, not general lead access',async()=>{
+ const delegate={...counselor,$id:'synthetic-delegate'};profiles.set(delegate.$id,delegate);leads.set('delegated-lead',{$id:'delegated-lead',owner:counselor.$id,stage:'New'});
+ const task={$id:'delegated-task',leadId:'delegated-lead',owner:delegate.$id,status:'Open',version:2,delegatedFrom:counselor.$id,delegatedTeam:'',delegatedBy:manager.$id,delegatedAt:'2030-01-01T10:00Z'};dependencies.tasks.set(task.$id,task);dependencies.tasks.set('unbound',{...task,$id:'unbound',delegatedFrom:''});
+ process.env.CRM_TASK_DELEGATION_ENABLED='true';try{
+  assert.deepEqual((await crm.taskPage(delegate,1)).records.map(row=>row.$id),['delegated-task']);assert.equal((await crm.followUpFor(delegate,task.$id)).$id,task.$id);await assert.rejects(()=>crm.leadFor(delegate,'delegated-lead'),errorStatus(403));
+  delete process.env.CRM_TASK_DELEGATION_ENABLED;assert.deepEqual((await crm.taskPage(delegate,1)).records,[]);await assert.rejects(()=>crm.followUpFor(delegate,task.$id),errorStatus(403));
+ }finally{delete process.env.CRM_TASK_DELEGATION_ENABLED;}
+});
+
+test('delegated pending successor recovers to new lead owner after a handoff without reopening old grant',async()=>{
+ const delegate={...counselor,$id:'synthetic-delegate'};profiles.set(delegate.$id,delegate);const id='recurrence-handoff';leads.set(id,{$id:id,owner:counselor.$id,stage:'New',priority:'Normal',version:1,nextFollowUp:''});
+ const delegation=await vite.ssrLoadModule('/app/admin/task-delegation.server.ts');process.env.CRM_TASK_DELEGATION_ENABLED=process.env.CRM_TASK_RECURRENCE_ENABLED='true';
+ try{
+  const task=await crm.createTask(manager,id,form({title:'Synthetic delegated recurrence',dueAt:'2030-01-01T10:00Z',recurrence:'daily'}));await delegation.delegateTask(manager,task.$id,1,delegate.$id,'Synthetic delegation');options.failTaskActivation=true;
+  await assert.rejects(()=>crm.changeTask(delegate,task.$id,'complete','2','Synthetic completed call'),error=>error instanceof crm.UnconfirmedMutation);
+  const parent=dependencies.tasks.get(task.$id),child=dependencies.tasks.get(parent.recurrenceNext);assert.equal(parent.version,3);assert.equal(child.status,'Pending recurrence');
+  options.failTaskActivation=false;await crm.updateLead(manager,id,form({version:'1',owner:manager.$id,stage:'New',priority:'Normal',reason:'Synthetic handoff'}));assert.equal(child.status,'Pending recurrence');assert.equal(dependencies.tasks.get(child.$id).owner,manager.$id);assert.equal(dependencies.tasks.get(task.$id).version,3);
+  const recovered=await crm.recoverRecurringTask(manager,task.$id,3);assert.equal(recovered.status,'Open');assert.equal(recovered.owner,manager.$id);assert.equal(recovered.delegatedFrom,'');await assert.rejects(()=>crm.followUpFor(delegate,recovered.$id),errorStatus(403));
+ }finally{delete process.env.CRM_TASK_DELEGATION_ENABLED;delete process.env.CRM_TASK_RECURRENCE_ENABLED;}
 });

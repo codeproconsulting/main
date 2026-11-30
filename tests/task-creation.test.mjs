@@ -6,13 +6,13 @@ const root=fileURLToPath(new URL('../',import.meta.url)),originalFetch=globalThi
 const manager={$id:'manager',role:'manager',name:'Synthetic manager',active:true};
 const counselor={$id:'counselor',role:'counselor',name:'Synthetic counselor',active:true};
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
-let vite,crm,recurrenceStore,stores,loseIntentAck,loseTaskAck,failFinish,failCreate,failActivation,losePatchAck,failParent,failRecurrenceJournal,missingRecurrenceSchema,failTaskPatch;
+let vite,crm,recurrenceStore,delegationStore,stores,loseIntentAck,loseTaskAck,failFinish,failCreate,failActivation,losePatchAck,failParent,failRecurrenceJournal,missingRecurrenceSchema,failTaskPatch;
 const rejects=status=>error=>error instanceof Response&&error.status===status;
 function form(values={}){const result=new FormData();for(const [key,value] of Object.entries({submissionId:token,title:'Synthetic follow-up',dueAt:'2026-12-01T10:00:00+05:00',...values}))result.set(key,value);return result;}
 before(async()=>{
  Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_DATABASE_ID:'synthetic',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic'});
  vite=await createServer({configFile:false,root,resolve:{alias:{'~':root+'app'}},server:{middlewareMode:true,hmr:false,ws:false},logLevel:'error'});
- crm=await vite.ssrLoadModule('/app/admin/crm.server.ts');recurrenceStore=await vite.ssrLoadModule('/app/admin/task-recurrence.server.ts');
+ crm=await vite.ssrLoadModule('/app/admin/crm.server.ts');recurrenceStore=await vite.ssrLoadModule('/app/admin/task-recurrence.server.ts');delegationStore=await vite.ssrLoadModule('/app/admin/task-delegation.server.ts');
  globalThis.fetch=async(input,options={})=>{
   const [,collection,id]=new URL(input).pathname.match(/\/collections\/(\w+)\/documents(?:\/([^/]+))?$/)??[];
   const store=stores[collection];assert.ok(store,'unexpected collection');
@@ -37,6 +37,7 @@ before(async()=>{
  };
 });
 beforeEach(()=>{
+ delete process.env.CRM_TASK_DELEGATION_ENABLED;
  delete process.env.CRM_TASK_DETAILS_ENABLED;
  delete process.env.CRM_TASK_RECURRENCE_ENABLED;
  stores={staff:new Map([manager,counselor].map(row=>[row.$id,{...row}])),leads:new Map([['lead',{$id:'lead',owner:'counselor',stage:'New'}]]),tasks:new Map(),activities:new Map()};
@@ -218,4 +219,48 @@ test('classification confirms lost writes and fails closed on unknown patch or a
  process.env.CRM_TASK_DETAILS_ENABLED='true';const task=await crm.createTask(manager,'lead',form());const metadata={taskType:'Call',taskPriority:'High'};
  failTaskPatch=true;await assert.rejects(()=>crm.changeTask(manager,task.$id,'classify','1','Synthetic triage','',metadata),error=>error instanceof crm.UnconfirmedMutation);assert.equal(stores.tasks.get(task.$id).version,1);
  failTaskPatch=false;losePatchAck=true;failFinish=true;await assert.rejects(()=>crm.changeTask(manager,task.$id,'classify','1','Synthetic triage','',metadata),error=>error instanceof crm.UnconfirmedMutation);assert.equal(stores.tasks.get(task.$id).version,2);assert.equal(stores.tasks.get(task.$id).taskType,'Call');
+});
+
+test('delegation is default-off and manager-only with current recipient/lead checks',async()=>{
+ const task=await crm.createTask(manager,'lead',form());stores.staff.set('delegate',{...counselor,$id:'delegate'});
+ await assert.rejects(()=>delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation'),rejects(503));process.env.CRM_TASK_DELEGATION_ENABLED='true';
+ await assert.rejects(()=>delegationStore.delegateTask(counselor,task.$id,1,'delegate','Synthetic delegation'),rejects(403));
+ await assert.rejects(()=>delegationStore.delegateTask(manager,task.$id,1,'delegate',''),rejects(400));
+ stores.staff.get('delegate').active=false;await assert.rejects(()=>delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation'),rejects(403));stores.staff.get('delegate').active=true;
+ stores.leads.get('lead').stage='Lost';await assert.rejects(()=>delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation'),rejects(409));
+});
+test('delegation changes only task assignment, binds retries and reads back lost acknowledgements',async()=>{
+ const task=await crm.createTask(manager,'lead',form());stores.staff.set('delegate',{...counselor,$id:'delegate'});process.env.CRM_TASK_DELEGATION_ENABLED='true';loseIntentAck=losePatchAck=true;
+ const delegated=await delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation');assert.equal(delegated.owner,'delegate');assert.equal(delegated.delegatedFrom,'counselor');assert.equal(delegated.version,2);assert.equal(delegated.dueAt,task.dueAt);assert.equal(stores.leads.get('lead').owner,'counselor');
+ const replay=await delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation');assert.equal(replay.delegatedAt,delegated.delegatedAt);assert.equal(replay.version,2);
+ await assert.rejects(()=>delegationStore.delegateTask(manager,task.$id,1,'delegate','Changed reason'),rejects(409));
+ const returned=await delegationStore.delegateTask(manager,task.$id,2,'counselor','Synthetic return');assert.equal(returned.owner,'counselor');assert.equal(returned.delegatedFrom,'');assert.equal(returned.delegatedAt,'');assert.equal(returned.version,3);
+});
+test('delegation retains unknown-write/audit failures and rejects changed ownership on retry',async()=>{
+ const task=await crm.createTask(manager,'lead',form());stores.staff.set('delegate',{...counselor,$id:'delegate'});process.env.CRM_TASK_DELEGATION_ENABLED='true';failTaskPatch=true;
+ await assert.rejects(()=>delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation'),error=>error instanceof crm.UnconfirmedMutation);assert.equal(stores.tasks.get(task.$id).owner,'counselor');
+ failTaskPatch=false;failFinish=true;await assert.rejects(()=>delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation'),error=>error instanceof crm.UnconfirmedMutation);assert.equal(stores.tasks.get(task.$id).owner,'delegate');
+ failFinish=false;stores.leads.get('lead').owner='manager';await assert.rejects(()=>delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation'),rejects(409));
+});
+
+test('delegated contact context exposes only minimum fields and never grants the lead',async()=>{
+ const task=await crm.createTask(manager,'lead',form());const delegate={...counselor,$id:'delegate'};stores.staff.set('delegate',delegate);Object.assign(stores.leads.get('lead'),{name:'Synthetic contact',email:'contact@example.invalid',phone:'+441234000000',country:'Italy',details:'Synthetic private enquiry',contactGroup:'synthetic-group'});process.env.CRM_TASK_DELEGATION_ENABLED='true';
+ await delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation');
+ const context=await delegationStore.taskContactContext(delegate,task.$id);assert.deepEqual(context,{taskId:task.$id,version:2,contact:{name:'Synthetic contact',email:'contact@example.invalid',phone:'+441234000000',country:'Italy'}});
+ await assert.rejects(()=>crm.leadFor(delegate,'lead'),rejects(403));assert.doesNotMatch(JSON.stringify(context),/details|contactGroup|owner|synthetic-group/);
+ stores.tasks.get(task.$id).status='Completed';await assert.rejects(()=>delegationStore.taskContactContext(delegate,task.$id),rejects(403));stores.tasks.get(task.$id).status='Pending recurrence';await assert.rejects(()=>delegationStore.taskContactContext(delegate,task.$id),rejects(404));stores.tasks.get(task.$id).status='Open';
+ stores.staff.get('delegate').active=false;await assert.rejects(()=>delegationStore.taskContactContext(delegate,task.$id),rejects(403));
+});
+
+test('current delegate can classify and complete recurrence without lead access and successor retains grant',async()=>{
+ process.env.CRM_TASK_DELEGATION_ENABLED=process.env.CRM_TASK_RECURRENCE_ENABLED=process.env.CRM_TASK_DETAILS_ENABLED='true';const delegate={...counselor,$id:'delegate'};stores.staff.set('delegate',delegate);
+ const task=await crm.createTask(manager,'lead',form({recurrence:'daily'}));await delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation');
+ const classified=await crm.changeTask(delegate,task.$id,'classify','2','Synthetic triage','',{taskType:'Call',taskPriority:'High'});assert.equal(classified.version,3);assert.equal(classified.owner,'delegate');
+ const completed=await crm.changeTask(delegate,task.$id,'complete','3','Synthetic completed call');assert.equal(completed.status,'Completed');const child=stores.tasks.get(completed.recurrenceNext);assert.equal(child.owner,'delegate');assert.equal(child.delegatedFrom,'counselor');assert.equal(child.taskType,'Call');assert.equal(child.status,'Open');
+ await assert.rejects(()=>crm.followUpFor(delegate,task.$id),rejects(403));assert.equal((await crm.followUpFor(delegate,child.$id)).$id,child.$id);await assert.rejects(()=>crm.leadFor(delegate,'lead'),rejects(403));
+});
+
+test('concurrent delegation requests cannot assign the same version to two people',async()=>{
+ const task=await crm.createTask(manager,'lead',form());for(const id of ['delegate-one','delegate-two'])stores.staff.set(id,{...counselor,$id:id});process.env.CRM_TASK_DELEGATION_ENABLED='true';
+ const attempts=await Promise.allSettled(['delegate-one','delegate-two'].map(id=>delegationStore.delegateTask(manager,task.$id,1,id,'Synthetic delegation')));assert.equal(attempts.filter(row=>row.status==='fulfilled').length,1);assert.equal(stores.tasks.get(task.$id).version,2);assert.equal(stores.tasks.size,1);
 });

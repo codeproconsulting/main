@@ -40,7 +40,7 @@ function fixture(tasks=[task()]){
   assert.equal(collection,'tasks');if(failQuery)throw failure(503);assert.ok(queries.map(JSON.parse).some(q=>q.method==='equal'&&q.attribute==='status'&&q.values[0]==='Open'));
   const rows=[...stores.tasks.values()].filter(t=>t.status==='Open'&&t.dueAt<=now).map(t=>structuredClone(t));if(afterList){afterList(stores);afterList=null;}return rows;
  };
- return {stores,calls,errors,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false)=>remindDueTasks({includeAppointments,includeCases,includeTaskEscalations,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
+ return {stores,calls,errors,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,enqueueStaffReminder)=>remindDueTasks({includeAppointments,includeCases,includeTaskEscalations,includeDelegatedTasks,enqueueStaffReminder,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
 }
 test('due task is delivered once with private metadata and remains read across retry/restart',async()=>{
  const f=fixture([task(),task('future',{dueAt:'2031-01-01T00:00:00.000Z'})]);let result=await f.run();assert.equal(result.created,1);assert.equal(f.stores.notifications.size,1);const notice=[...f.stores.notifications.values()][0];assert.equal(notice.read,false);assert.equal(notice.sourceId,'task-one');assert.equal(notice.sourceVersion,1);assert.equal(notice.recipient,'counselor-one');assert.equal(f.stores.worker_health.get('reminders').status,'healthy');notice.read=true;notice.escalationHours="";
@@ -161,4 +161,14 @@ test('escalation writes recover from lost replies without blocking other recipie
   f.failEscalation(mode);assert.equal((await f.run(false,false,true)).failed,1);assert.ok([...f.stores.notifications.values()].some(row=>row.recipient==='second-manager'));await f.run(false,false,true);assert.equal(f.stores.notifications.size,3);
  }
  const f=fixture();f.failRoster();const result=await f.run(false,false,true);assert.equal(result.created,1);assert.equal(result.failed,1);assert.equal(f.stores.worker_health.get('reminders').status,'degraded');
+});
+
+test('delegated reminders target only the current assignee and never enqueue provider email',async()=>{
+ const delegated=task('delegated',{owner:'delegate',version:2,delegatedFrom:'counselor-one',delegatedTeam:'',delegatedBy:'manager',delegatedAt:'2030-01-01T10:00Z'});
+ const f=fixture([delegated]);f.stores.staff.set('delegate',{$id:'delegate',role:'counselor',active:true});let emails=0;
+ assert.equal((await f.run()).created,0);assert.equal((await f.run(false,false,false,true,async()=>emails++)).created,1);assert.equal(emails,0);
+ const notice=[...f.stores.notifications.values()][0];assert.equal(notice.recipient,'delegate');assert.match(notice.body,/follow-up/);
+ await f.run(false,false,false,true);assert.equal(f.stores.notifications.size,1);
+ f.stores.staff.get('delegate').revocationPending='pending';assert.equal((await f.run(false,false,false,true)).created,0);
+ f.stores.staff.get('delegate').revocationPending='';f.stores.leads.get('lead-one').owner='other';assert.equal((await f.run(false,false,false,true)).created,0);
 });

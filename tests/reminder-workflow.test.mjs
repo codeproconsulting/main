@@ -364,3 +364,13 @@ test('task classification changes invalidate prior reminders without moving the 
  reset();process.env.CRM_TASK_DETAILS_ENABLED='true';
  try{const previousDue=stores.tasks.get('task-one').dueAt;const task=await crm.changeTask(staff('counselor'),'task-one','classify','1','Synthetic triage','',{taskType:'Call',taskPriority:'Urgent'});assert.equal(task.dueAt,previousDue);assert.equal(task.version,2);assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);}finally{delete process.env.CRM_TASK_DETAILS_ENABLED;}
 });
+
+test('delegated inbox validates current task grant without granting the lead',async()=>{
+ reset();process.env.CRM_TASK_DELEGATION_ENABLED='true';const delegate={$id:'delegate',role:'counselor',active:true};stores.staff.set('delegate',delegate);Object.assign(stores.tasks.get('task-one'),{owner:'delegate',version:2,delegatedFrom:'counselor-one',delegatedTeam:'',delegatedBy:'manager-one',delegatedAt:'2030-01-01T10:00Z'});
+ stores.notifications.clear();stores.notifications.set('delegated',{...{recipient:'delegate',entityId:'lead-one',kind:'task',sourceId:'task-one',sourceVersion:2,dueAt:'2030-01-01T11:00:00.000Z',read:false},$id:'delegated'});
+ try{
+  assert.equal((await notices.noticesFor(delegate,'',now)).notices.length,1);await notices.readNotice(delegate,'delegated',now);assert.equal(stores.tasks.get('task-one').status,'Open');await assert.rejects(()=>crm.leadFor(delegate,'lead-one'),rejects(403));
+  stores.staff.get('delegate').active=false;assert.equal((await notices.noticesFor({...delegate,active:true},'',now)).notices.length,0);stores.staff.get('delegate').active=true;
+  stores.tasks.get('task-one').status='Completed';assert.equal((await notices.noticesFor(delegate,'',now)).notices.length,0);await assert.rejects(()=>notices.readNotice(delegate,'delegated',now),rejects(409));
+ }finally{delete process.env.CRM_TASK_DELEGATION_ENABLED;}
+});

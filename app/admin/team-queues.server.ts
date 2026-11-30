@@ -15,7 +15,7 @@ const queueFields = {
 } as const;
 type Collection = keyof typeof queueFields;
 
-export async function teamQueue<T extends { $id: string; leadId: string }>(staff: Staff, collection: Collection, after: string, filters: string[] = [],taskStatus:"Open"|"Completed"="Open") {
+export async function teamQueue<T extends { $id: string; leadId: string }>(staff: Staff, collection: Collection, after: string, filters: string[] = [],taskStatus:"Open"|"Completed"|"Cancelled"="Open") {
   allow(staff.active && isRestrictedManager(staff));
   if (after && !/^[a-z0-9][a-z0-9._-]{0,35}$/i.test(after)) throw new Response("Invalid queue cursor.", { status: 400 });
   await requireActiveTeam(staff);

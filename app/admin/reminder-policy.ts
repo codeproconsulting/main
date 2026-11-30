@@ -1,13 +1,13 @@
 // Shared by server loaders and the Node reminder runner; no credentials or I/O.
 export const closedLeadStages = ["Archived", "Lost", "Not eligible"];
-type ReminderTask = {$id:string;leadId:string;owner:string;status:string;dueAt:string;version:number};
-type ReminderLead = {$id:string;owner:string;stage:string};
-export function dueTask(task:ReminderTask,lead:ReminderLead,now:string){
+export type ReminderTask = {delegatedFrom?:string;delegatedTeam?:string;delegatedBy?:string;delegatedAt?:string;$id:string;leadId:string;owner:string;status:string;dueAt:string;version:number};
+export type ReminderLead = {teamId?:string;$id:string;owner:string;stage:string};
+export function dueTask(task:ReminderTask,lead:ReminderLead,now:string,delegationEnabled=false){
  const due=Date.parse(task.dueAt),time=Date.parse(now);
- return task.leadId===lead.$id&&task.owner===lead.owner&&Boolean(lead.owner)&&!closedLeadStages.includes(lead.stage)&&task.status==="Open"&&Number.isInteger(task.version)&&task.version>0&&Number.isFinite(due)&&Number.isFinite(time)&&due<=time;
+ return currentTaskAssignment(task,lead,delegationEnabled)&&!closedLeadStages.includes(lead.stage)&&task.status==="Open"&&Number.isInteger(task.version)&&task.version>0&&Number.isFinite(due)&&Number.isFinite(time)&&due<=time;
 }
-export function currentTaskNotice(notice:{kind:string;recipient:string;entityId:string;sourceId:string;sourceVersion:number;dueAt:string},task:ReminderTask,lead:ReminderLead,recipient:string,now:string){
- return notice.kind==="task"&&notice.recipient===recipient&&lead.owner===recipient&&notice.entityId===lead.$id&&notice.sourceId===task.$id&&notice.sourceVersion===task.version&&notice.dueAt===task.dueAt&&dueTask(task,lead,now);
+export function currentTaskNotice(notice:{kind:string;recipient:string;entityId:string;sourceId:string;sourceVersion:number;dueAt:string},task:ReminderTask,lead:ReminderLead,recipient:string,now:string,delegationEnabled=false){
+ return notice.kind==="task"&&notice.recipient===recipient&&task.owner===recipient&&notice.entityId===lead.$id&&notice.sourceId===task.$id&&notice.sourceVersion===task.version&&notice.dueAt===task.dueAt&&dueTask(task,lead,now,delegationEnabled);
 }
 
 export const appointmentReminderLeadTime = 60 * 60 * 1000;
@@ -40,6 +40,18 @@ export function taskEscalationHours(staff:{active:boolean;role:string;managerSco
  if(!staff.active||staff.revocationPending||!['owner','admin','manager'].includes(staff.role)||(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global')||!staff.overdueHours||!/^\d{1,3}$/.test(staff.overdueHours))return null;
  const hours=Number(staff.overdueHours);return Number.isInteger(hours)&&hours>=1&&hours<=720?hours:null;
 }
-export function overdueTask(task:ReminderTask,lead:ReminderLead,now:string,hours:number){
- return Number.isInteger(hours)&&hours>=1&&hours<=720&&dueTask(task,lead,now)&&Date.parse(now)-Date.parse(task.dueAt)>=hours*3600000;
+export function overdueTask(task:ReminderTask,lead:ReminderLead,now:string,hours:number,delegationEnabled=false){
+ return Number.isInteger(hours)&&hours>=1&&hours<=720&&dueTask(task,lead,now,delegationEnabled)&&Date.parse(now)-Date.parse(task.dueAt)>=hours*3600000;
+}
+
+export function activeTaskAssignee(staff:{active:boolean;role:string;managerScope?:string;revocationPending?:string}){
+ return staff.active===true&&!staff.revocationPending&&["owner","admin","manager","counselor"].includes(staff.role)&&!(staff.role==="manager"&&staff.managerScope&&staff.managerScope!=="global");
+}
+export function currentTaskAssignment(task:ReminderTask,lead:ReminderLead,delegationEnabled=false){
+ if(task.leadId!==lead.$id||!lead.owner||!task.owner)return false;
+ if(!task.delegatedFrom)return task.owner===lead.owner;
+ return delegationEnabled&&task.owner!==lead.owner&&task.delegatedFrom===lead.owner&&typeof task.delegatedTeam==="string"&&task.delegatedTeam===(lead.teamId||"")&&Boolean(task.delegatedBy)&&Number.isFinite(Date.parse(task.delegatedAt||""))&&!closedLeadStages.includes(lead.stage);
+}
+export function delegatedTaskGrant(staff:{$id:string;active:boolean;role:string;managerScope?:string;revocationPending?:string},task:ReminderTask,lead:ReminderLead,delegationEnabled=false){
+ return activeTaskAssignee(staff)&&task.owner===staff.$id&&task.status==="Open"&&Boolean(task.delegatedFrom)&&currentTaskAssignment(task,lead,delegationEnabled);
 }

@@ -443,3 +443,15 @@ Only current active global owners/admins/managers may configure eligible active 
 ## Task classification and completion source — 30 November 2026
 
 Task classification requires current active CRM role, current lead access/assignment consistency and task version, with a reason. Scope/role changes are rechecked under staff access locking; no arbitrary client completion time is accepted. Completed web history reuses current personal/global/team visibility. Restricted-team queues expose metadata and completion date only, not outcomes; global/personal completed views show recorded outcomes. Native offline task writes/restore discard outcome/completedAt/unrelated fields; no customer contact fields were added.
+
+
+## REMIND-06 observed source drift — 30 November 2026
+
+Delegation source revalidates current actor/assignee and lead owner/team; general lead permissions stay unchanged. Locked task context returns only name/email/phone/country. Revocation-pending staff are denied during session resolution. Native source clears task contact on background, guards racing reads and excludes delegated tasks from offline snapshots/stale lists. Already downloaded information cannot be retroactively erased. These controls require final source and handset acceptance before release.
+
+[[Session Wall]] · [[Feature Ledger]] · [[05 Maintenance]]
+
+
+## Task delegation source acceptance
+
+REMIND-06 source acceptance is now complete, superseding the maintenance-only pending observation above. Final CRM verifier `/tmp/proconsulting-delegation-checkpoint.log` passed typecheck/tests/build. Native typecheck/lint, 28 tests and Android/iOS exports passed; rendered web/native workflows and phone-width screenshot reviewed. Native checkpoint 05c0659 is local only (no remote). Tests cover scoped grants, audit/retry failures, current identity, recurrence/handoff, reminders and guarded contact/cache behavior. All three structured source criteria passed. Schema, deployment, worker activation, Android/device acceptance and APK/OTA remain deferred; flag default-off. Next approved source focus is task reminder offsets (section 8).

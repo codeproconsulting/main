@@ -1,11 +1,11 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {appointmentReminderDueAt,appointmentReminderLeadTime,caseReminderDueAt,caseReminderLeadTime,dueTask,taskEscalationHours,overdueTask} from '../app/admin/reminder-policy.ts';
+import {appointmentReminderDueAt,appointmentReminderLeadTime,caseReminderDueAt,caseReminderLeadTime,dueTask,taskEscalationHours,overdueTask,activeTaskAssignee} from '../app/admin/reminder-policy.ts';
 const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const q=(method,attribute,values)=>JSON.stringify({method,attribute,values});
 export const reminderId=task=>hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}`);
 
 // In-app delivery is the durable notification write itself, not an external send.
-export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,enqueueStaffReminder}){
+export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,enqueueStaffReminder}){
  if(!Number.isFinite(Date.parse(now)))throw new Error('Invalid reminder cycle time');
  const base=`/databases/${encodeURIComponent(databaseId)}/collections`;
  const path=(collection,id)=>`${base}/${collection}/documents${id?'/'+encodeURIComponent(id):''}`;
@@ -57,24 +57,25 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
       const kind=collection==='appointments'?'appointment':collection==='cases'?'case':'task';
       if(!source||!lead){result.skipped++;return;}
       const dueAt=kind==='appointment' ? appointmentReminderDueAt(source,lead,now)
-       : kind==='case' ? caseReminderDueAt(source,lead,now) : dueTask(source,lead,now) && source.dueAt;
+       : kind==='case' ? caseReminderDueAt(source,lead,now) : dueTask(source,lead,now,includeDelegatedTasks) && source.dueAt;
       if(!dueAt){result.skipped++;return;}
-      const staff=await optional('staff',lead.owner);
-      if(!staff?.active||!['owner','admin','manager','counselor'].includes(staff.role)){result.skipped++;return;}
+      const recipient=kind==='task'?source.owner:lead.owner;
+      const staff=await optional('staff',recipient);
+      if(!staff?.active||!['owner','admin','manager','counselor'].includes(staff.role)||(kind==='task'&&source.delegatedFrom&&!activeTaskAssignee(staff))){result.skipped++;return;}
       const documentId=kind==='task'?reminderId(source):hash(`${kind}:${source.$id}:${source.version}:${source.owner}:${dueAt}`);
       const title=(kind==='appointment'?`Upcoming appointment: ${source.title}`:kind==='case'?'Upcoming application deadline':`Follow-up due: ${source.title}`).slice(0,300);
-      const body=kind==='appointment'?`Starts ${source.startsAt}.`:kind==='case'?`Deadline ${source.deadline}.`:`Due ${dueAt}. Open the lead to record an outcome.`;
-      const data={recipient:lead.owner,entityId:lead.$id,kind,sourceId:source.$id,sourceVersion:source.version,dueAt,title,body,read:false};
+      const body=kind==='appointment'?`Starts ${source.startsAt}.`:kind==='case'?`Deadline ${source.deadline}.`:`Due ${dueAt}. Open ${source.delegatedFrom?"the follow-up":"the lead"} to record an outcome.`;
+      const data={recipient,entityId:lead.$id,kind,sourceId:source.$id,sourceVersion:source.version,dueAt,title,body,read:false};
       const notice=await deliver(data,documentId);
       if(kind==='task'&&includeTaskEscalations&&recipients.length){
        const sent=await lock('staff:access',async()=>{
-        const assignee=await optional('staff',lead.owner);
-        if(!assignee?.active||assignee.revocationPending||!['owner','admin','manager','counselor'].includes(assignee.role))return;
+        const assignee=await optional('staff',recipient);
+        if(!assignee||!activeTaskAssignee(assignee))return;
         for(const candidateRecipient of recipients){
          if(signal?.aborted)break;
          try{
           const recipient=await optional('staff',candidateRecipient.$id),hours=recipient&&taskEscalationHours(recipient);
-          if(!hours||!overdueTask(source,lead,now,hours))continue;
+          if(!hours||!overdueTask(source,lead,now,hours,includeDelegatedTasks))continue;
           const escalation={...data,recipient:recipient.$id,kind:'task-escalation',escalationHours:String(hours),title:`Overdue follow-up escalation: ${source.title}`.slice(0,300),body:`Overdue by at least ${hours} hours. Review the enquiry with its assigned counselor.`};
           await deliver(escalation,hash(`escalation:${source.$id}:${source.version}:${source.owner}:${source.dueAt}:${recipient.$id}:${hours}`));
          }catch(error){result.failed++;onError({id:source.$id,status:error.status??'escalation_failed'});}
@@ -82,7 +83,7 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
        });
        if(!sent){result.failed++;onError({id:source.$id,status:'staff_lock_busy'});}
       }
-      if(enqueueStaffReminder) await enqueueStaffReminder(notice,documentId);
+      if(enqueueStaffReminder&&!(kind==='task'&&source.delegatedFrom)) await enqueueStaffReminder(notice,documentId);
      });
      if(!done){result.skipped++;result.failed++;onError({id:candidate.$id,status:'lead_lock_busy'});}
     }catch(error){result.failed++;onError({id:candidate.$id,status:error.status??'operation_failed'});}

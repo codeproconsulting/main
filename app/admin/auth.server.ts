@@ -40,7 +40,7 @@ export async function requireStaff(request: Request, allowTeamManager = false): 
 export async function staffForSession(session: string): Promise<Staff> {
   const account = await appwrite<{ $id: string }>("/account", { session });
   const staff = await getDocument<Staff>("staff", account.$id);
-  if (!staff.active || !roles.includes(staff.role)) throw new Response("Your account does not have active staff access.", { status: 403 });
+  if (!staff.active || staff.revocationPending || !roles.includes(staff.role)) throw new Response("Your account does not have active staff access.", { status: 403 });
   if (isRestrictedManager(staff)) await requireActiveTeam(staff);
   return { $id: account.$id, name: staff.name, role: staff.role, active: staff.active, teamId: staff.teamId, managerScope: staff.managerScope };
 }

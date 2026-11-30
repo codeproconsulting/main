@@ -3,44 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-30-03]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-30-04]].
 
 ## Resume here
 
-**Session:** 2026-11-30-03
+**Session:** 2026-11-30-04
 
-**Active feature:** REMIND-05
+**Active feature:** REMIND-06
 
 **State:** completed
 
-**Objective:** Typed, prioritized follow-ups and reliable completion metadata across shared service, web and native.
+**Objective:** Explicit task delegation across web/native without granting broader lead access.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Optional task type, task priority and server completion timestamp with legacy compatibility
-- Versioned creation/classification editing and recurrence propagation
-- Web/native controls, task projections/offline compatibility and lifecycle acceptance
+- Define current task-assignee authorization separate from lead ownership
+- Reasoned versioned delegation with recurrence, handoff and reminder consistency
+- Web/native delegation and minimal delegated-task context with scoped read/write/failure acceptance
 
 ## Out of scope
 
-- Schema provisioning, VPS/worker activation and deployment
-- Android tooling, physical-device testing, APK/OTA publication
-- Customer outreach, task delegation changes and configurable reminder offsets
+- Changing overall lead assignment, team administration or broad lead visibility
+- Schema provisioning, deployment and worker activation
+- Native tooling, physical-device tests, APK/OTA and provider sends
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| METADATA | Validated task fields, backward-compatible schema gates and versioned audit/retry behavior | passed | Shared/API/web acceptance passed typed/partial/unsupported/gated inputs, deterministic create/retry conflict, reason/current version/current actor/scope, unconfirmed patch/audit retention and client timestamp injection rejection. CRM typecheck, 223 tests/build passed in /tmp/proconsulting-task-details-completed-verifier.log. |
-| LIFECYCLE | Recurring successors preserve classification; completion timestamps survive acknowledgement uncertainty | passed | tests/task-creation.test.mjs verifies successor classification, no inherited completion time, journal-frozen recurring timestamp through failed parent retry, lost ordinary completion reply and stale/closed classification denial. Reminder tests verify version invalidation while due time/anchor remain intact. |
-| CLIENTS | Web/native creation/edit/detail and safe offline projections for new and legacy tasks | passed | Rendered /tmp/proconsulting-web-task-details-accepted.log and /tmp/proconsulting-native-task-details-accepted.log passed creation retry, classification payload/reason, uncertain reload, completion/legacy display and completed history paging. Personal/team scope tested. Native typecheck/lint, 28 tests/both exports; cache allowlist and metadata search passed. No device/release acceptance. |
+| POLICY | One current-assignment policy grants only appropriate task/context access and preserves legacy lead scope | passed | Pure and API tests cover current owner/team binding, default-off legacy policy, closed/pending grants, active/revocation-pending identity and exact four-field contact projection; no general lead grant. |
+| MUTATION | Versioned/audited delegation, recurrence/handoff consistency and stale reminder invalidation | passed | Task/lead/reminder tests pass deterministic concurrent/replayed requests, lost acknowledgements, retained unknown locks, current version/target checks, closure/handoff revocation, delegated recurrence successor recovery and stale notice suppression. No provider sends. |
+| CLIENTS | Web/native management controls, delegated task queue/context and role/failure acceptance | passed | Rendered web and actual Expo Router synthetic logs /tmp/proconsulting-web-delegation-final.log and /tmp/proconsulting-native-delegation-final.log pass management submission, read-only owner review, per-lead paging, legacy capability, draft/cache/uncertain guards, background/racing contact scrub, denial and offline exclusion. Screenshot inspected. Native typecheck/lint, 28 tests and Android/iOS exports passed; mobile 05c0659 local only. Physical-device acceptance deferred. |
 
 ## Exact next actions
 
-1. Start REMIND-06 explicit task delegation from approved section 8. Inspect task-owner vs lead-owner invariants in scope, queues, reminders, recurrence, handoffs and offline metadata before implementation; define a coherent current-assignment authorization model and acceptance. Preserve deferred external releases.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/crm.server.ts`, `app/admin/reminder-policy.ts`, `app/admin/notifications.server.ts`, `scripts/remind-tasks.mjs`, `app/admin/task-recurrence.server.ts`
+1. Start REMIND-07 from approved section 8: configurable task reminder offsets. Preserve this completed source checkpoint; define bounded offset validation, trigger identity/stale notice behavior, worker horizon and shared/web/native editing before implementation. Do not provision, deploy or publish.
+   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`
 
 ## Known risks and unfinished work
 
@@ -63,12 +63,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - Native follow-up writes clear saved offline workspace before submitting. A cache-clear failure prevents the write; uncertain results require detail reload and potentially audit reconciliation.
 - Escalation settings directory uses the first 100 active staff. Global managers only; elapsed hours are not business-hour SLA. Unknown staff-setting writes require targeted lock reconciliation; schema and activation remain deferred.
 - Task classification/date schema remains unapplied. General/Normal are display defaults; historical completion dates are not backfilled. Classification unknown-write/audit locks require operator reconciliation. Native cache drops unrecognized future metadata types.
+- Delegation release requires additive binding fields and coordinated API/native/worker acceptance; legacy downloaded information cannot be retroactively erased. Candidate roster is first 100 active staff plus eligible lead owner; unknown delegation writes retain locks for targeted reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-30T12:23:07.248Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eDZAsb/typecheck.log`
-- **passed**: `npm run test` (2026-11-30T12:23:15.253Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eDZAsb/test.log`
-- **passed**: `npm run build` (2026-11-30T12:23:20.761Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eDZAsb/build.log`
+- **passed**: `npm run typecheck` (2026-11-30T18:33:24.819Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/typecheck.log`
+- **passed**: `npm run test` (2026-11-30T18:33:33.202Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/test.log`
+- **passed**: `npm run build` (2026-11-30T18:33:38.853Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -84,7 +85,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **ownerPassword**: owner must set via Appwrite Console
 - **gitBranch**: codex/crm-workspace
 - **integratedUpstream**: origin/main through 0397d6d; TOEFL and service-location pages preserved
-- **githubCheckpoint**: ab286a6 manager escalation pushed to codex/crm-workspace; native 0bba8fb local only. No main merge or deployment.
+- **githubCheckpoint**: 2cf4112 task metadata/completion source pushed to codex/crm-workspace; native 99f1e6b local only. No main merge or production deployment.
 - **mainMergePolicy**: Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.
 - **rollbackReference**: rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery
 - **scheduleIndex**: posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts
@@ -197,5 +198,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **followUpRecurrence**: REMIND-03 locally accepted; mobile 999c90b local only (no remote). CRM typecheck, 208 tests/build; mobile typecheck/lint, 28 tests/both exports, rendered flows passed. Optional schema unapplied, flag default-off, no deployment/worker/OTA/device acceptance.
 - **taskEscalation**: REMIND-04 locally accepted; native 0bba8fb local only (no remote). CRM typecheck, 217 tests/build; native typecheck/lint, 28 tests/both exports and rendered flows passed. Optional fields unapplied and flag default-off; no worker/VPS/device/OTA release.
 - **taskDetails**: REMIND-05 locally accepted; native 99f1e6b local only (no remote). Optional task fields unapplied, CRM_TASK_DETAILS_ENABLED default-off. CRM typecheck, 223 tests/build; native typecheck/lint, 28 tests/both exports and rendered workflows passed. No deployment/worker/device/APK/OTA.
+- **taskDelegation**: REMIND-06 locally accepted; mobile 05c0659 local only/no remote. Optional task binding fields unapplied; flag default-off. CRM typecheck/tests/build and native typecheck/lint, 28 tests/both exports plus rendered workflows passed. No infrastructure/provider/device/publication changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

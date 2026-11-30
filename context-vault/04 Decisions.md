@@ -547,3 +547,15 @@ Reuse optional per-staff `overdueHours` rather than introduce a general settings
 ## Task classification and completion source — 30 November 2026
 
 Classification uses explicit taskType/taskPriority, distinct from lead priority. Legacy records display General/Normal without backfill; historical completion time remains absent. New writes/options are gated by CRM_TASK_DETAILS_ENABLED. Recurrence uses durable requestedAt for completion time. Existing due-date ordering stays unchanged. Native offline tasks allowlist base cards and recognized classification only; outcomes, completed history and unrelated fields are excluded. Unknown future classification is dropped from cache rather than invalidating base tasks.
+
+
+## REMIND-06 observed source drift — 30 November 2026
+
+Observed REMIND-06 source uses a task-only Open grant bound to the current lead owner/team. Closed tasks revoke delegated contact access; lead owners may review colleague tasks without acquiring mutation rights. Versioned deterministic journals and retained locks handle uncertain writes. Delegated notices do not enqueue provider email. These are implemented source decisions, pending final session acceptance and release.
+
+[[Session Wall]] · [[Feature Ledger]] · [[05 Maintenance]]
+
+
+## Task delegation source acceptance
+
+REMIND-06 source acceptance is now complete, superseding the maintenance-only pending observation above. Final CRM verifier `/tmp/proconsulting-delegation-checkpoint.log` passed typecheck/tests/build. Native typecheck/lint, 28 tests and Android/iOS exports passed; rendered web/native workflows and phone-width screenshot reviewed. Native checkpoint 05c0659 is local only (no remote). Tests cover scoped grants, audit/retry failures, current identity, recurrence/handoff, reminders and guarded contact/cache behavior. All three structured source criteria passed. Schema, deployment, worker activation, Android/device acceptance and APK/OTA remain deferred; flag default-off. Next approved source focus is task reminder offsets (section 8).

@@ -631,3 +631,15 @@ Final REMIND-04 source acceptance: CRM typecheck, 217 tests and build passed in 
 ## Task classification and completion source — 30 November 2026
 
 REMIND-05 source locally accepted: typed/prioritized create/edit, server completion timestamps, recurring propagation, web completed history, native presentation and safe cached task classification. CRM typecheck, 223 tests and build passed. Mobile typecheck/lint, 28 tests and both platform exports passed; rendered web/native workflows passed. Optional attributes are not provisioned; flag remains default-off. No VPS/worker/device/APK/OTA release.
+
+
+## REMIND-06 observed source drift — 30 November 2026
+
+REMIND-06 has substantial uncommitted server/web/native implementation, superseding the initial no-source checkpoint. Existing local log `/tmp/proconsulting-task-delegation-final-main.log` records passing typecheck/tests/build; web and native rendered logs record passing synthetic workflows. This maintenance review did not execute tests or independently accept the feature. Structured session acceptance remains 0/3 pending and needs implementation-session reconciliation; native export completion and physical-device acceptance are not established by this review.
+
+[[Session Wall]] · [[Feature Ledger]] · [[05 Maintenance]]
+
+
+## Task delegation source acceptance
+
+REMIND-06 source acceptance is now complete, superseding the maintenance-only pending observation above. Final CRM verifier `/tmp/proconsulting-delegation-checkpoint.log` passed typecheck/tests/build. Native typecheck/lint, 28 tests and Android/iOS exports passed; rendered web/native workflows and phone-width screenshot reviewed. Native checkpoint 05c0659 is local only (no remote). Tests cover scoped grants, audit/retry failures, current identity, recurrence/handoff, reminders and guarded contact/cache behavior. All three structured source criteria passed. Schema, deployment, worker activation, Android/device acceptance and APK/OTA remain deferred; flag default-off. Next approved source focus is task reminder offsets (section 8).

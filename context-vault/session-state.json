@@ -1,51 +1,51 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-11-30-03",
+  "sessionId": "2026-11-30-04",
   "sessionStatus": "completed",
-  "activeFeature": "REMIND-05",
-  "objective": "Typed, prioritized follow-ups and reliable completion metadata across shared service, web and native.",
+  "activeFeature": "REMIND-06",
+  "objective": "Explicit task delegation across web/native without granting broader lead access.",
   "scope": [
-    "Optional task type, task priority and server completion timestamp with legacy compatibility",
-    "Versioned creation/classification editing and recurrence propagation",
-    "Web/native controls, task projections/offline compatibility and lifecycle acceptance"
+    "Define current task-assignee authorization separate from lead ownership",
+    "Reasoned versioned delegation with recurrence, handoff and reminder consistency",
+    "Web/native delegation and minimal delegated-task context with scoped read/write/failure acceptance"
   ],
   "outOfScope": [
-    "Schema provisioning, VPS/worker activation and deployment",
-    "Android tooling, physical-device testing, APK/OTA publication",
-    "Customer outreach, task delegation changes and configurable reminder offsets"
+    "Changing overall lead assignment, team administration or broad lead visibility",
+    "Schema provisioning, deployment and worker activation",
+    "Native tooling, physical-device tests, APK/OTA and provider sends"
   ],
   "acceptance": [
     {
-      "id": "METADATA",
-      "description": "Validated task fields, backward-compatible schema gates and versioned audit/retry behavior",
+      "id": "POLICY",
+      "description": "One current-assignment policy grants only appropriate task/context access and preserves legacy lead scope",
       "status": "passed",
-      "evidence": "Shared/API/web acceptance passed typed/partial/unsupported/gated inputs, deterministic create/retry conflict, reason/current version/current actor/scope, unconfirmed patch/audit retention and client timestamp injection rejection. CRM typecheck, 223 tests/build passed in /tmp/proconsulting-task-details-completed-verifier.log."
+      "evidence": "Pure and API tests cover current owner/team binding, default-off legacy policy, closed/pending grants, active/revocation-pending identity and exact four-field contact projection; no general lead grant."
     },
     {
-      "id": "LIFECYCLE",
-      "description": "Recurring successors preserve classification; completion timestamps survive acknowledgement uncertainty",
+      "id": "MUTATION",
+      "description": "Versioned/audited delegation, recurrence/handoff consistency and stale reminder invalidation",
       "status": "passed",
-      "evidence": "tests/task-creation.test.mjs verifies successor classification, no inherited completion time, journal-frozen recurring timestamp through failed parent retry, lost ordinary completion reply and stale/closed classification denial. Reminder tests verify version invalidation while due time/anchor remain intact."
+      "evidence": "Task/lead/reminder tests pass deterministic concurrent/replayed requests, lost acknowledgements, retained unknown locks, current version/target checks, closure/handoff revocation, delegated recurrence successor recovery and stale notice suppression. No provider sends."
     },
     {
       "id": "CLIENTS",
-      "description": "Web/native creation/edit/detail and safe offline projections for new and legacy tasks",
+      "description": "Web/native management controls, delegated task queue/context and role/failure acceptance",
       "status": "passed",
-      "evidence": "Rendered /tmp/proconsulting-web-task-details-accepted.log and /tmp/proconsulting-native-task-details-accepted.log passed creation retry, classification payload/reason, uncertain reload, completion/legacy display and completed history paging. Personal/team scope tested. Native typecheck/lint, 28 tests/both exports; cache allowlist and metadata search passed. No device/release acceptance."
+      "evidence": "Rendered web and actual Expo Router synthetic logs /tmp/proconsulting-web-delegation-final.log and /tmp/proconsulting-native-delegation-final.log pass management submission, read-only owner review, per-lead paging, legacy capability, draft/cache/uncertain guards, background/racing contact scrub, denial and offline exclusion. Screenshot inspected. Native typecheck/lint, 28 tests and Android/iOS exports passed; mobile 05c0659 local only. Physical-device acceptance deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Start REMIND-06 explicit task delegation from approved section 8. Inspect task-owner vs lead-owner invariants in scope, queues, reminders, recurrence, handoffs and offline metadata before implementation; define a coherent current-assignment authorization model and acceptance. Preserve deferred external releases.",
+      "action": "Start REMIND-07 from approved section 8: configurable task reminder offsets. Preserve this completed source checkpoint; define bounded offset validation, trigger identity/stale notice behavior, worker horizon and shared/web/native editing before implementation. Do not provision, deploy or publish.",
       "files": [
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
-        "app/admin/crm.server.ts",
         "app/admin/reminder-policy.ts",
-        "app/admin/notifications.server.ts",
         "scripts/remind-tasks.mjs",
-        "app/admin/task-recurrence.server.ts"
+        "app/admin/notifications.server.ts",
+        "app/admin/crm.server.ts",
+        "app/admin/mobile-api.ts"
       ]
     }
   ],
@@ -68,7 +68,8 @@
     "Encrypted cold-start read-only mobile cache and compatible offline OTA are implemented; physical-device acceptance and offline edits remain pending.",
     "Native follow-up writes clear saved offline workspace before submitting. A cache-clear failure prevents the write; uncertain results require detail reload and potentially audit reconciliation.",
     "Escalation settings directory uses the first 100 active staff. Global managers only; elapsed hours are not business-hour SLA. Unknown staff-setting writes require targeted lock reconciliation; schema and activation remain deferred.",
-    "Task classification/date schema remains unapplied. General/Normal are display defaults; historical completion dates are not backfilled. Classification unknown-write/audit locks require operator reconciliation. Native cache drops unrecognized future metadata types."
+    "Task classification/date schema remains unapplied. General/Normal are display defaults; historical completion dates are not backfilled. Classification unknown-write/audit locks require operator reconciliation. Native cache drops unrecognized future metadata types.",
+    "Delegation release requires additive binding fields and coordinated API/native/worker acceptance; legacy downloaded information cannot be retroactively erased. Candidate roster is first 100 active staff plus eligible lead owner; unknown delegation writes retain locks for targeted reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -81,7 +82,7 @@
     "ownerPassword": "owner must set via Appwrite Console",
     "gitBranch": "codex/crm-workspace",
     "integratedUpstream": "origin/main through 0397d6d; TOEFL and service-location pages preserved",
-    "githubCheckpoint": "ab286a6 manager escalation pushed to codex/crm-workspace; native 0bba8fb local only. No main merge or deployment.",
+    "githubCheckpoint": "2cf4112 task metadata/completion source pushed to codex/crm-workspace; native 99f1e6b local only. No main merge or production deployment.",
     "mainMergePolicy": "Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.",
     "rollbackReference": "rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery",
     "scheduleIndex": "posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts",
@@ -193,31 +194,32 @@
     "followUpSnooze": "Mobile c202beb local only. Shared source/API/rendered acceptance passed; CRM typecheck, 194 tests and build passed; mobile typecheck/lint, 28 tests and both exports passed. No rollout.",
     "followUpRecurrence": "REMIND-03 locally accepted; mobile 999c90b local only (no remote). CRM typecheck, 208 tests/build; mobile typecheck/lint, 28 tests/both exports, rendered flows passed. Optional schema unapplied, flag default-off, no deployment/worker/OTA/device acceptance.",
     "taskEscalation": "REMIND-04 locally accepted; native 0bba8fb local only (no remote). CRM typecheck, 217 tests/build; native typecheck/lint, 28 tests/both exports and rendered flows passed. Optional fields unapplied and flag default-off; no worker/VPS/device/OTA release.",
-    "taskDetails": "REMIND-05 locally accepted; native 99f1e6b local only (no remote). Optional task fields unapplied, CRM_TASK_DETAILS_ENABLED default-off. CRM typecheck, 223 tests/build; native typecheck/lint, 28 tests/both exports and rendered workflows passed. No deployment/worker/device/APK/OTA."
+    "taskDetails": "REMIND-05 locally accepted; native 99f1e6b local only (no remote). Optional task fields unapplied, CRM_TASK_DETAILS_ENABLED default-off. CRM typecheck, 223 tests/build; native typecheck/lint, 28 tests/both exports and rendered workflows passed. No deployment/worker/device/APK/OTA.",
+    "taskDelegation": "REMIND-06 locally accepted; mobile 05c0659 local only/no remote. Optional task binding fields unapplied; flag default-off. CRM typecheck/tests/build and native typecheck/lint, 28 tests/both exports plus rendered workflows passed. No infrastructure/provider/device/publication changes."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T12:23:07.248Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eDZAsb/typecheck.log"
+      "checkedAt": "2026-11-30T18:33:24.819Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T12:23:15.253Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eDZAsb/test.log"
+      "checkedAt": "2026-11-30T18:33:33.202Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T12:23:20.761Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eDZAsb/build.log"
+      "checkedAt": "2026-11-30T18:33:38.853Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/build.log"
     }
   ],
-  "updatedAt": "2026-11-30T12:26:03.612Z",
-  "verifiedSourceFingerprint": "d9e919ba2db4bbbb385d09b5b8384bba7f0fd5f5fe3b1d10524636d20afdfba5"
+  "updatedAt": "2026-11-30T18:34:03.140Z",
+  "verifiedSourceFingerprint": "e0f7b3c186acd0e2319d3950f3884a51d9b915151afe7ca3fad848ec3abe66cd"
 }

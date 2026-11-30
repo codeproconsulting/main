@@ -585,3 +585,14 @@ Manager escalation source ab286a6 pushed; native 0bba8fb local only. Started [[S
 ## Task classification and completion source — 30 November 2026
 
 Task metadata touches domain.ts, crm.server.ts, task-recurrence.server.ts, lead.tsx, tasks.tsx, mobile-api.ts and team-queues.server.ts. Completed task queues retain personal/team scope and status through paging. Additive schema is in scripts/appwrite-schema.mjs; release contract is docs/FOLLOW-UP-TASK-DETAILS-PLAN.md. Native changes are in FollowUpCreate/Editor/History, NativeWorkspace, mobile-api, offline-cache and offline-search in its separate checkout.
+
+## Next source focus: REMIND-06
+
+Task metadata/completion checkpoint 2cf4112 pushed; native 99f1e6b local only. Started [[Sessions/2026-11-30-04]] and `docs/TASK-DELEGATION-PLAN.md` for approved explicit delegation. Existing owner-equality assumptions require a coherent task-level authorization policy before implementation. No delegation behavior or external release yet.
+
+
+## REMIND-06 observed source drift — 30 November 2026
+
+`app/admin/task-delegation.server.ts` owns versioned delegation/audit and minimal contact/options reads. `task-detail.tsx` supplies the scoped web task workspace; `task-action-form.tsx` reuses existing actions. `tests/task-delegation-policy.test.mjs` covers pure grant rules; existing task, lead, API and reminder tests cover integration. Separate native `src/TaskDelegation.tsx`, `FollowUpEditor.tsx`, `NativeWorkspace.tsx`, `mobile-api.ts` and `offline-cache.ts` contain matching controls and cache boundaries; that checkout is outside the generated inventory.
+
+[[Session Wall]] · [[Feature Ledger]] · [[05 Maintenance]]
