@@ -3,25 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-30-04]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-30-05]].
 
 ## Resume here
 
-**Session:** 2026-11-30-04
+**Session:** 2026-11-30-05
 
-**Active feature:** REMIND-06
+**Active feature:** REMIND-07
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Explicit task delegation across web/native without granting broader lead access.
+**Objective:** Configurable advance task reminder times across shared lifecycle, web and native without changing overdue semantics.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Define current task-assignee authorization separate from lead ownership
-- Reasoned versioned delegation with recurrence, handoff and reminder consistency
-- Web/native delegation and minimal delegated-task context with scoped read/write/failure acceptance
+- Finite canonical task reminder offsets and shared trigger/current-notice policy
+- Versioned creation/edit persistence, recurrence and bounded worker delivery
+- Capability-gated web/native controls and synthetic workflow acceptance
 
 ## Out of scope
 
@@ -33,14 +33,14 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| POLICY | One current-assignment policy grants only appropriate task/context access and preserves legacy lead scope | passed | Pure and API tests cover current owner/team binding, default-off legacy policy, closed/pending grants, active/revocation-pending identity and exact four-field contact projection; no general lead grant. |
-| MUTATION | Versioned/audited delegation, recurrence/handoff consistency and stale reminder invalidation | passed | Task/lead/reminder tests pass deterministic concurrent/replayed requests, lost acknowledgements, retained unknown locks, current version/target checks, closure/handoff revocation, delegated recurrence successor recovery and stale notice suppression. No provider sends. |
-| CLIENTS | Web/native management controls, delegated task queue/context and role/failure acceptance | passed | Rendered web and actual Expo Router synthetic logs /tmp/proconsulting-web-delegation-final.log and /tmp/proconsulting-native-delegation-final.log pass management submission, read-only owner review, per-lead paging, legacy capability, draft/cache/uncertain guards, background/racing contact scrub, denial and offline exclusion. Screenshot inspected. Native typecheck/lint, 28 tests and Android/iOS exports passed; mobile 05c0659 local only. Physical-device acceptance deferred. |
+| POLICY | Canonical offset and trigger boundary/current-assignment validation | pending | Pure parser/trigger/notice implementation added; 43 targeted tests passed in /tmp/proconsulting-offset-policy.log including four new offset tests. Worker/service/client integration remains pending; criterion not yet complete. General prerequisite verification passed: typecheck, 241 CRM tests and build in /tmp/proconsulting-offset-prerequisite.log. This does not accept the unfinished integrated feature. |
+| LIFECYCLE | Versioned settings, retry/recurrence retention and worker/inbox invalidation | pending | Contract defined; connected implementation and acceptance pending. |
+| CLIENTS | Web/native creation and edit controls with failure/compatibility acceptance | pending | Contract defined; connected implementation and acceptance pending. |
 
 ## Exact next actions
 
-1. Start REMIND-07 from approved section 8: configurable task reminder offsets. Preserve this completed source checkpoint; define bounded offset validation, trigger identity/stale notice behavior, worker horizon and shared/web/native editing before implementation. Do not provision, deploy or publish.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`
+1. Wire reminderOffsets through task schema, deterministic creation and reasoned versioned settings edit; preserve recurring successor settings. Then add default-off offset capability to worker (24-hour horizon, legacy due identity and distinct advance identity), current inbox validation and web/native controls. Pure parser/trigger/current-notice tests already pass; do not repeat without source change. No provisioning, release or provider sends.
+   Files: `docs/TASK-REMINDER-OFFSETS-PLAN.md`, `app/admin/reminder-policy.ts`, `app/admin/crm.server.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `app/admin/mobile-api.ts`
 
 ## Known risks and unfinished work
 
@@ -67,9 +67,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-30T18:33:24.819Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/typecheck.log`
-- **passed**: `npm run test` (2026-11-30T18:33:33.202Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/test.log`
-- **passed**: `npm run build` (2026-11-30T18:33:38.853Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/build.log`
+- **passed**: `npm run typecheck` (2026-11-30T18:36:02.768Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RxuUgR/typecheck.log`
+- **passed**: `npm run test` (2026-11-30T18:36:11.151Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RxuUgR/test.log`
+- **passed**: `npm run build` (2026-11-30T18:36:17.135Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RxuUgR/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -85,7 +85,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **ownerPassword**: owner must set via Appwrite Console
 - **gitBranch**: codex/crm-workspace
 - **integratedUpstream**: origin/main through 0397d6d; TOEFL and service-location pages preserved
-- **githubCheckpoint**: 2cf4112 task metadata/completion source pushed to codex/crm-workspace; native 99f1e6b local only. No main merge or production deployment.
+- **githubCheckpoint**: 7696a76 scoped delegation source pushed to codex/crm-workspace; native 05c0659 local only. No main merge or deployment.
 - **mainMergePolicy**: Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.
 - **rollbackReference**: rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery
 - **scheduleIndex**: posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts

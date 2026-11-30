@@ -1,14 +1,14 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-11-30-04",
-  "sessionStatus": "completed",
-  "activeFeature": "REMIND-06",
-  "objective": "Explicit task delegation across web/native without granting broader lead access.",
+  "sessionId": "2026-11-30-05",
+  "sessionStatus": "in_progress",
+  "activeFeature": "REMIND-07",
+  "objective": "Configurable advance task reminder times across shared lifecycle, web and native without changing overdue semantics.",
   "scope": [
-    "Define current task-assignee authorization separate from lead ownership",
-    "Reasoned versioned delegation with recurrence, handoff and reminder consistency",
-    "Web/native delegation and minimal delegated-task context with scoped read/write/failure acceptance"
+    "Finite canonical task reminder offsets and shared trigger/current-notice policy",
+    "Versioned creation/edit persistence, recurrence and bounded worker delivery",
+    "Capability-gated web/native controls and synthetic workflow acceptance"
   ],
   "outOfScope": [
     "Changing overall lead assignment, team administration or broad lead visibility",
@@ -18,33 +18,33 @@
   "acceptance": [
     {
       "id": "POLICY",
-      "description": "One current-assignment policy grants only appropriate task/context access and preserves legacy lead scope",
-      "status": "passed",
-      "evidence": "Pure and API tests cover current owner/team binding, default-off legacy policy, closed/pending grants, active/revocation-pending identity and exact four-field contact projection; no general lead grant."
+      "description": "Canonical offset and trigger boundary/current-assignment validation",
+      "status": "pending",
+      "evidence": "Pure parser/trigger/notice implementation added; 43 targeted tests passed in /tmp/proconsulting-offset-policy.log including four new offset tests. Worker/service/client integration remains pending; criterion not yet complete. General prerequisite verification passed: typecheck, 241 CRM tests and build in /tmp/proconsulting-offset-prerequisite.log. This does not accept the unfinished integrated feature."
     },
     {
-      "id": "MUTATION",
-      "description": "Versioned/audited delegation, recurrence/handoff consistency and stale reminder invalidation",
-      "status": "passed",
-      "evidence": "Task/lead/reminder tests pass deterministic concurrent/replayed requests, lost acknowledgements, retained unknown locks, current version/target checks, closure/handoff revocation, delegated recurrence successor recovery and stale notice suppression. No provider sends."
+      "id": "LIFECYCLE",
+      "description": "Versioned settings, retry/recurrence retention and worker/inbox invalidation",
+      "status": "pending",
+      "evidence": "Contract defined; connected implementation and acceptance pending."
     },
     {
       "id": "CLIENTS",
-      "description": "Web/native management controls, delegated task queue/context and role/failure acceptance",
-      "status": "passed",
-      "evidence": "Rendered web and actual Expo Router synthetic logs /tmp/proconsulting-web-delegation-final.log and /tmp/proconsulting-native-delegation-final.log pass management submission, read-only owner review, per-lead paging, legacy capability, draft/cache/uncertain guards, background/racing contact scrub, denial and offline exclusion. Screenshot inspected. Native typecheck/lint, 28 tests and Android/iOS exports passed; mobile 05c0659 local only. Physical-device acceptance deferred."
+      "description": "Web/native creation and edit controls with failure/compatibility acceptance",
+      "status": "pending",
+      "evidence": "Contract defined; connected implementation and acceptance pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Start REMIND-07 from approved section 8: configurable task reminder offsets. Preserve this completed source checkpoint; define bounded offset validation, trigger identity/stale notice behavior, worker horizon and shared/web/native editing before implementation. Do not provision, deploy or publish.",
+      "action": "Wire reminderOffsets through task schema, deterministic creation and reasoned versioned settings edit; preserve recurring successor settings. Then add default-off offset capability to worker (24-hour horizon, legacy due identity and distinct advance identity), current inbox validation and web/native controls. Pure parser/trigger/current-notice tests already pass; do not repeat without source change. No provisioning, release or provider sends.",
       "files": [
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
+        "docs/TASK-REMINDER-OFFSETS-PLAN.md",
         "app/admin/reminder-policy.ts",
+        "app/admin/crm.server.ts",
         "scripts/remind-tasks.mjs",
         "app/admin/notifications.server.ts",
-        "app/admin/crm.server.ts",
         "app/admin/mobile-api.ts"
       ]
     }
@@ -82,7 +82,7 @@
     "ownerPassword": "owner must set via Appwrite Console",
     "gitBranch": "codex/crm-workspace",
     "integratedUpstream": "origin/main through 0397d6d; TOEFL and service-location pages preserved",
-    "githubCheckpoint": "2cf4112 task metadata/completion source pushed to codex/crm-workspace; native 99f1e6b local only. No main merge or production deployment.",
+    "githubCheckpoint": "7696a76 scoped delegation source pushed to codex/crm-workspace; native 05c0659 local only. No main merge or deployment.",
     "mainMergePolicy": "Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.",
     "rollbackReference": "rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery",
     "scheduleIndex": "posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts",
@@ -202,24 +202,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T18:33:24.819Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/typecheck.log"
+      "checkedAt": "2026-11-30T18:36:02.768Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RxuUgR/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T18:33:33.202Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/test.log"
+      "checkedAt": "2026-11-30T18:36:11.151Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RxuUgR/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T18:33:38.853Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BHRnvc/build.log"
+      "checkedAt": "2026-11-30T18:36:17.135Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RxuUgR/build.log"
     }
   ],
-  "updatedAt": "2026-11-30T18:34:03.140Z",
-  "verifiedSourceFingerprint": "e0f7b3c186acd0e2319d3950f3884a51d9b915151afe7ca3fad848ec3abe66cd"
+  "updatedAt": "2026-11-30T18:36:42.436Z",
+  "verifiedSourceFingerprint": "8c03659ed53a577e6b47442920711416ed7ba694064795ac9245270861d16990"
 }

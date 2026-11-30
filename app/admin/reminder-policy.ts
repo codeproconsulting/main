@@ -1,13 +1,15 @@
 // Shared by server loaders and the Node reminder runner; no credentials or I/O.
 export const closedLeadStages = ["Archived", "Lost", "Not eligible"];
-export type ReminderTask = {delegatedFrom?:string;delegatedTeam?:string;delegatedBy?:string;delegatedAt?:string;$id:string;leadId:string;owner:string;status:string;dueAt:string;version:number};
+export type ReminderTask = {delegatedFrom?:string;delegatedTeam?:string;delegatedBy?:string;delegatedAt?:string;$id:string;leadId:string;owner:string;status:string;dueAt:string;version:number;reminderOffsets?:string};
 export type ReminderLead = {teamId?:string;$id:string;owner:string;stage:string};
 export function dueTask(task:ReminderTask,lead:ReminderLead,now:string,delegationEnabled=false){
  const due=Date.parse(task.dueAt),time=Date.parse(now);
  return currentTaskAssignment(task,lead,delegationEnabled)&&!closedLeadStages.includes(lead.stage)&&task.status==="Open"&&Number.isInteger(task.version)&&task.version>0&&Number.isFinite(due)&&Number.isFinite(time)&&due<=time;
 }
-export function currentTaskNotice(notice:{kind:string;recipient:string;entityId:string;sourceId:string;sourceVersion:number;dueAt:string},task:ReminderTask,lead:ReminderLead,recipient:string,now:string,delegationEnabled=false){
- return notice.kind==="task"&&notice.recipient===recipient&&task.owner===recipient&&notice.entityId===lead.$id&&notice.sourceId===task.$id&&notice.sourceVersion===task.version&&notice.dueAt===task.dueAt&&dueTask(task,lead,now,delegationEnabled);
+export function currentTaskNotice(notice:{kind:string;recipient:string;entityId:string;sourceId:string;sourceVersion:number;dueAt:string;reminderOffset?:string},task:ReminderTask,lead:ReminderLead,recipient:string,now:string,delegationEnabled=false,offsetsEnabled=false){
+ const offset=notice.reminderOffset===undefined||notice.reminderOffset===''?0:Number(notice.reminderOffset);
+ if(notice.reminderOffset&&!['0','60','1440'].includes(notice.reminderOffset))return false;
+ return notice.kind==="task"&&notice.recipient===recipient&&task.owner===recipient&&notice.entityId===lead.$id&&notice.sourceId===task.$id&&notice.sourceVersion===task.version&&notice.dueAt===task.dueAt&&currentTaskReminderOffsets(task,lead,now,delegationEnabled,offsetsEnabled).includes(offset);
 }
 
 export const appointmentReminderLeadTime = 60 * 60 * 1000;
@@ -54,4 +56,20 @@ export function currentTaskAssignment(task:ReminderTask,lead:ReminderLead,delega
 }
 export function delegatedTaskGrant(staff:{$id:string;active:boolean;role:string;managerScope?:string;revocationPending?:string},task:ReminderTask,lead:ReminderLead,delegationEnabled=false){
  return activeTaskAssignee(staff)&&task.owner===staff.$id&&task.status==="Open"&&Boolean(task.delegatedFrom)&&currentTaskAssignment(task,lead,delegationEnabled);
+}
+
+export const taskReminderOffsets = [0,60,1440] as const;
+// Persist one bounded canonical string; absence preserves the legacy due-only policy.
+export function parseTaskReminderOffsets(value:unknown):number[]|null {
+ if(value===undefined||value==='')return [0];
+ if(typeof value!=='string'||value.length>16||! /^(0|60|1440)(,(0|60|1440))*$/.test(value))return null;
+ const values=value.split(',').map(Number);
+ if(new Set(values).size!==values.length||!values.includes(0))return null;
+ return values.sort((a,b)=>a-b);
+}
+export function currentTaskReminderOffsets(task:ReminderTask&{reminderOffsets?:string},lead:ReminderLead,now:string,delegationEnabled=false,offsetsEnabled=false){
+ const offsets=offsetsEnabled?parseTaskReminderOffsets(task.reminderOffsets):[0];
+ const due=Date.parse(task.dueAt),time=Date.parse(now);
+ if(!offsets||!currentTaskAssignment(task,lead,delegationEnabled)||closedLeadStages.includes(lead.stage)||task.status!=='Open'||!Number.isInteger(task.version)||task.version<1||!Number.isFinite(due)||!Number.isFinite(time))return [];
+ return offsets.filter(offset=>offset===0?time>=due:time>=due-offset*60000&&time<due);
 }

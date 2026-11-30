@@ -596,3 +596,8 @@ Task metadata/completion checkpoint 2cf4112 pushed; native 99f1e6b local only. S
 `app/admin/task-delegation.server.ts` owns versioned delegation/audit and minimal contact/options reads. `task-detail.tsx` supplies the scoped web task workspace; `task-action-form.tsx` reuses existing actions. `tests/task-delegation-policy.test.mjs` covers pure grant rules; existing task, lead, API and reminder tests cover integration. Separate native `src/TaskDelegation.tsx`, `FollowUpEditor.tsx`, `NativeWorkspace.tsx`, `mobile-api.ts` and `offline-cache.ts` contain matching controls and cache boundaries; that checkout is outside the generated inventory.
 
 [[Session Wall]] · [[Feature Ledger]] · [[05 Maintenance]]
+
+
+## REMIND-07 policy prerequisite
+
+Started REMIND-07 configurable task reminder times from approved section 8 after pushed delegation 7696a76 (native 05c0659 local only). Contract `docs/TASK-REMINDER-OFFSETS-PLAN.md`; pure parser accepts bounded canonical 0/60/1440-minute offsets with mandatory due reminder, shared trigger windows suppress missed advance reminders at/after due, and optional notice validation preserves legacy due behavior. Targeted 43 tests passed in `/tmp/proconsulting-offset-policy.log`. This prerequisite is not wired into persistence, worker, inbox capability or clients; feature acceptance stays pending. No schema, deployment or publication.
