@@ -19,3 +19,11 @@ Creation and reasoned/versioned reminder-setting edits use existing task lifecyc
 3. Web/native rendered controls prove creation/edit/preservation, old-server compatibility, draft/cache/uncertain guards. Required CRM checks and native typecheck/lint/tests/exports pass.
 
 Do not enable a release flag or apply optional schema until all source criteria and separate coordinated release acceptance pass.
+
+## Implemented source and local evidence
+
+Shared settings parser and current-notice policy, versioned reasoned edits, canonical creation retry binding and recurring successor retention are implemented. Optional schema is source-only: tasks.reminderOffsets(16), notifications.reminderOffset(4). Capability and worker gate is CRM_TASK_REMINDER_OFFSETS_ENABLED, default off. Worker scans through one day, rechecks source under lead locks and uses offset-specific deterministic advance IDs while preserving the legacy due ID. Actual due time remains the escalation basis. Advance notices are in-app only; existing optional due email remains separately gated.
+
+95 connected service/API/reminder tests passed in `/tmp/proconsulting-offset-connected.log`. Rendered web `/tmp/proconsulting-web-offsets.log` and actual Expo Router synthetic native `/tmp/proconsulting-native-offsets.log` pass reason/version payload, selected setting after reload, unknown-write freeze, old-server hiding and creation stable retry. Screenshots inspected with repository web styles and native branding. Initial test-only failures were corrected: a wrong service name, an ambiguous web label and asynchronous/ARIA assumptions in native assertions. No application failure was concealed by those fixture fixes.
+
+Native typecheck/lint, 28 tests and Android/iOS exports passed. Final general checks and exact checkpoints live in the session wall. These tests use synthetic fixtures, not customer data or real provider delivery. Schema provisioning, deployment, worker activation, physical-device acceptance and mobile publication remain deferred.

@@ -106,7 +106,7 @@ function editableLead(lead: Lead,staff?:Staff) {
   const { $id: id, name, stage, priority, version } = lead;
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
     enquiry:enquiryFields(lead.details),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
-  return {...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+  return {...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
 function taskDisplay(task:Task){
@@ -115,7 +115,7 @@ function taskDisplay(task:Task){
 function mobileTask(task:Task){return {id:task.$id,title:task.title,dueAt:task.dueAt,...(task.delegatedFrom?{delegated:true}:{}),...taskDisplay(task)};}
 function editableFollowUp(task: Task,staff?:Staff) {
   const { $id: id, title, leadId, dueAt, status, outcome, version } = task;
-  return {...(process.env.CRM_TASK_DELEGATION_ENABLED==="true"?{delegationAvailable:Boolean(staff&&canManage(staff)&&task.status==="Open"),readOnly:Boolean(staff&&!canManage(staff)&&task.owner!==staff.$id),delegated:Boolean(task.delegatedFrom)}:{}),...taskDisplay(task),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),...(task.recurrence?{recurrenceRecoveryAvailable:Boolean(staff&&canManage(staff)&&task.status==="Completed"&&task.recurrenceNext&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"),recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceNext:task.recurrenceNext}:{}),snoozeAvailable:true, id, title, leadId, dueAt, status, outcome, version };
+  return {...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:task.reminderOffsets||"0"}:{}),...(process.env.CRM_TASK_DELEGATION_ENABLED==="true"?{delegationAvailable:Boolean(staff&&canManage(staff)&&task.status==="Open"),readOnly:Boolean(staff&&!canManage(staff)&&task.owner!==staff.$id),delegated:Boolean(task.delegatedFrom)}:{}),...taskDisplay(task),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),...(task.recurrence?{recurrenceRecoveryAvailable:Boolean(staff&&canManage(staff)&&task.status==="Completed"&&task.recurrenceNext&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"),recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceNext:task.recurrenceNext}:{}),snoozeAvailable:true, id, title, leadId, dueAt, status, outcome, version };
 }
 
 function isJson(request: Request) {
@@ -544,7 +544,7 @@ export function action({ request, params }: ActionFunctionArgs) {
         if (typeof body[key] !== "string") return reply({ error: "Invalid follow-up fields." }, 400);
         form.set(key, body[key]);
       }
-      for(const key of ["taskType","taskPriority"]){if(body[key]!==undefined){if(typeof body[key]!=="string")return reply({error:"Invalid task classification."},400);form.set(key,body[key]);}}
+      for(const key of ["taskType","taskPriority","reminderOffsets"]){if(body[key]!==undefined){if(typeof body[key]!=="string")return reply({error:"Invalid task classification."},400);form.set(key,body[key]);}}
       if(body.recurrence!==undefined){if(typeof body.recurrence!=="string")return reply({error:"Invalid recurrence."},400);form.set("recurrence",body.recurrence);}
       return reply(editableFollowUp(await createTask(staff, id, form),staff));
     }
@@ -557,11 +557,11 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body = (() => { try { return JSON.parse(text); } catch { return null; } })();
       if (!body || typeof body !== "object" || Array.isArray(body) ||
           !Number.isSafeInteger(body.version) || body.version < 0 ||
-          !["complete", "cancel", "reschedule", "snooze", "classify"].includes(body.intent) || typeof body.outcome !== "string" ||
+          !["complete", "cancel", "reschedule", "snooze", "classify", "reminders"].includes(body.intent) || typeof body.outcome !== "string" ||
           (body.dueAt !== undefined && (typeof body.dueAt !== "string" || body.dueAt.length > 40))) {
         return reply({ error: "Invalid follow-up update." }, 400);
       }
-      return reply(editableFollowUp(await changeTask(staff, id, body.intent, String(body.version), body.outcome, body.dueAt ?? "",body.intent==="classify"?{taskType:body.taskType,taskPriority:body.taskPriority}:undefined),staff));
+      return reply(editableFollowUp(await changeTask(staff, id, body.intent, String(body.version), body.outcome, body.dueAt ?? "",body.intent==="classify"?{taskType:body.taskType,taskPriority:body.taskPriority}:undefined,body.intent==="reminders"?body.reminderOffsets:undefined),staff));
     }
     if (params.resource === "consultations") {
       if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);

@@ -449,3 +449,7 @@ Keep `CRM_TASK_DELEGATION_ENABLED=false`. The local schema defines four optional
 ### Delegation source acceptance versus release
 
 REMIND-06 shared/web/native source now has local synthetic acceptance (see `docs/TASK-DELEGATION-PLAN.md` and the session wall). Earlier in-progress release warnings remain historical; production readiness is still unproven. Keep `CRM_TASK_DELEGATION_ENABLED=false` until the four optional task fields are provisioned and matching API/native/worker releases pass scoped acceptance. Never enable only the worker or ship an older contact-caching client as the accepted delegation client. No schema, VPS, worker, device or OTA changes were performed.
+
+### Configurable task reminder times (REMIND-07)
+
+Source adds optional `tasks.reminderOffsets` (string, 16) and `notifications.reminderOffset` (string, 4); neither is provisioned by source edits. `CRM_TASK_REMINDER_OFFSETS_ENABLED` defaults off and must match across API and worker after coordinated acceptance. New native controls are advertised only by the updated API. Existing due-only reminder IDs and actual-due escalation remain unchanged. Advance notices are in-app only; existing optional Resend due-reminder delivery remains separately gated. No sends, schema setup, worker activation or application deployment performed here. Do not enable an unfinished source feature; consult the session wall and `docs/TASK-REMINDER-OFFSETS-PLAN.md` first.

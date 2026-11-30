@@ -374,3 +374,16 @@ test('delegated inbox validates current task grant without granting the lead',as
   stores.tasks.get('task-one').status='Completed';assert.equal((await notices.noticesFor(delegate,'',now)).notices.length,0);await assert.rejects(()=>notices.readNotice(delegate,'delegated',now),rejects(409));
  }finally{delete process.env.CRM_TASK_DELEGATION_ENABLED;}
 });
+
+test('advance inbox reminders expire at due and after settings edits without marking tasks complete',async()=>{
+ reset();const task=stores.tasks.get('task-one'),notice=stores.notifications.get('notice-one');Object.assign(task,{dueAt:'2030-01-01T13:00:00.000Z',reminderOffsets:'0,60'});Object.assign(notice,{dueAt:task.dueAt,reminderOffset:'60'});
+ assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);
+ process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED='true';
+ try{
+ let rows=(await notices.noticesFor(staff('counselor'),'',now)).notices;assert.equal(rows.length,1);assert.match(rows[0].title,/Upcoming follow-up/);assert.equal(rows[0].eventAt,task.dueAt);
+ await notices.readNotice(staff('counselor'),'notice-one',now);assert.equal(stores.tasks.get('task-one').status,'Open');
+ assert.equal((await notices.noticesFor(staff('counselor'),'',task.dueAt)).notices.length,0);
+ await crm.changeTask(staff('counselor'),'task-one','reminders','1','Synthetic new preference','',undefined,'0');
+ assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);
+ }finally{delete process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED;}
+});

@@ -4,7 +4,7 @@ import {canManage,canUseCRM,type Lead,type Staff,type Task} from "./domain";
 import type {CaseRecord} from "./operations.server";
 import type {Appointment} from "./calendar.server";
 import {appointmentReminderDueAt,caseReminderDueAt,currentTaskNotice,overdueTask,taskEscalationHours,delegatedTaskGrant} from "./reminder-policy";
-export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string;escalationHours?:string};
+export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string;escalationHours?:string;reminderOffset?:string};
 async function currentNotice(staff:Staff,notice:Notice,now:string){
  if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case"].includes(notice.kind)||!notice.sourceId)return null;
  try{
@@ -31,8 +31,8 @@ async function currentNotice(staff:Staff,notice:Notice,now:string){
    return {...notice,eventAt:task.dueAt,title:`Overdue follow-up escalation: ${task.title}`,body:`Overdue by at least ${hours} hours. Review the enquiry with its assigned counselor.`};
   }
   if(task.delegatedFrom){const current=await getDocument<Staff>("staff",staff.$id);if(!delegatedTaskGrant(current,task,lead,delegation))return null;}
-  if(!currentTaskNotice(notice,task,lead,staff.$id,now,delegation))return null;
-  return {...notice,eventAt:task.dueAt,title:`Follow-up due: ${task.title}`,body:`Due ${task.dueAt}. Open ${task.delegatedFrom?"the follow-up":"the lead"} to record an outcome.`};
+  if(!currentTaskNotice(notice,task,lead,staff.$id,now,delegation,process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"))return null;
+  return {...notice,eventAt:task.dueAt,title:`${notice.reminderOffset&&notice.reminderOffset!=="0"?"Upcoming follow-up":"Follow-up due"}: ${task.title}`,body:`Due ${task.dueAt}. Open ${task.delegatedFrom?"the follow-up":"the lead"} to record an outcome.`};
  }catch(error){if((error instanceof Response&&[403,404].includes(error.status))||(error instanceof AppwriteError&&error.status===404))return null;throw error;}
 }
 export async function noticesFor(staff:Staff,cursor="",now=new Date().toISOString()){

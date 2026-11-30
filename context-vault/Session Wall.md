@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** REMIND-07
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Configurable advance task reminder times across shared lifecycle, web and native without changing overdue semantics.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -33,14 +33,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| POLICY | Canonical offset and trigger boundary/current-assignment validation | pending | Pure parser/trigger/notice implementation added; 43 targeted tests passed in /tmp/proconsulting-offset-policy.log including four new offset tests. Worker/service/client integration remains pending; criterion not yet complete. General prerequisite verification passed: typecheck, 241 CRM tests and build in /tmp/proconsulting-offset-prerequisite.log. This does not accept the unfinished integrated feature. |
-| LIFECYCLE | Versioned settings, retry/recurrence retention and worker/inbox invalidation | pending | Contract defined; connected implementation and acceptance pending. |
-| CLIENTS | Web/native creation and edit controls with failure/compatibility acceptance | pending | Contract defined; connected implementation and acceptance pending. |
+| POLICY | Canonical offset and trigger boundary/current-assignment validation | passed | Finite canonical 0/60/1440 validation, exact trigger/due boundaries, invalid persisted values, current assignment/delegation and stale notice offset/version checks pass in tests/task-reminder-offsets.test.mjs. Due/overdue semantics unchanged. |
+| LIFECYCLE | Versioned settings, retry/recurrence retention and worker/inbox invalidation | passed | 95 connected service/API/worker/inbox tests passed in /tmp/proconsulting-offset-connected.log: creation canonical retry binding, reason/version/current identity, unknown writes, recurring retention, bounded horizon, distinct IDs/retry dedup, completion/reschedule/settings invalidation and no advance provider sends. Final CRM typecheck, 247 tests and build passed in /tmp/proconsulting-offset-checkpoint.log. |
+| CLIENTS | Web/native creation and edit controls with failure/compatibility acceptance | passed | Rendered web /tmp/proconsulting-web-offsets.log and actual Expo Router native /tmp/proconsulting-native-offsets.log pass reason/version payload, selected setting after uncertain reload, legacy capability and creation stable retry; styled screenshots inspected. Native typecheck/lint, 28 tests and Android/iOS exports passed; 22b6cbe local only/no remote. No device/release acceptance. |
 
 ## Exact next actions
 
-1. Wire reminderOffsets through task schema, deterministic creation and reasoned versioned settings edit; preserve recurring successor settings. Then add default-off offset capability to worker (24-hour horizon, legacy due identity and distinct advance identity), current inbox validation and web/native controls. Pure parser/trigger/current-notice tests already pass; do not repeat without source change. No provisioning, release or provider sends.
-   Files: `docs/TASK-REMINDER-OFFSETS-PLAN.md`, `app/admin/reminder-policy.ts`, `app/admin/crm.server.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `app/admin/mobile-api.ts`
+1. Start REMIND-08 approved appointment reminder timing (plan section 8: initial 24-hour and one-hour offsets configurable by management). Inventory current one-hour-only policy, worker identity/query, inbox, booking/reschedule/handoff and native compatibility. Define a coherent bounded settings contract and tests before changing delivery. Keep task offsets separate and all provisioning/deployment/provider/device/publication deferred.
+   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `app/admin/calendar.server.ts`, `app/admin/mobile-api.ts`
 
 ## Known risks and unfinished work
 
@@ -64,12 +64,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Escalation settings directory uses the first 100 active staff. Global managers only; elapsed hours are not business-hour SLA. Unknown staff-setting writes require targeted lock reconciliation; schema and activation remain deferred.
 - Task classification/date schema remains unapplied. General/Normal are display defaults; historical completion dates are not backfilled. Classification unknown-write/audit locks require operator reconciliation. Native cache drops unrecognized future metadata types.
 - Delegation release requires additive binding fields and coordinated API/native/worker acceptance; legacy downloaded information cannot be retroactively erased. Candidate roster is first 100 active staff plus eligible lead owner; unknown delegation writes retain locks for targeted reconciliation.
+- Task advance reminder offsets require optional task/notice attributes and coordinated API/worker/native acceptance before enabling. Advance delivery is in-app only; native settings require online detail access.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-30T18:36:02.768Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RxuUgR/typecheck.log`
-- **passed**: `npm run test` (2026-11-30T18:36:11.151Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RxuUgR/test.log`
-- **passed**: `npm run build` (2026-11-30T18:36:17.135Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RxuUgR/build.log`
+- **passed**: `npm run typecheck` (2026-11-30T18:45:41.776Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kaiHXW/typecheck.log`
+- **passed**: `npm run test` (2026-11-30T18:45:50.525Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kaiHXW/test.log`
+- **passed**: `npm run build` (2026-11-30T18:45:56.255Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kaiHXW/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -199,5 +200,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **taskEscalation**: REMIND-04 locally accepted; native 0bba8fb local only (no remote). CRM typecheck, 217 tests/build; native typecheck/lint, 28 tests/both exports and rendered flows passed. Optional fields unapplied and flag default-off; no worker/VPS/device/OTA release.
 - **taskDetails**: REMIND-05 locally accepted; native 99f1e6b local only (no remote). Optional task fields unapplied, CRM_TASK_DETAILS_ENABLED default-off. CRM typecheck, 223 tests/build; native typecheck/lint, 28 tests/both exports and rendered workflows passed. No deployment/worker/device/APK/OTA.
 - **taskDelegation**: REMIND-06 locally accepted; mobile 05c0659 local only/no remote. Optional task binding fields unapplied; flag default-off. CRM typecheck/tests/build and native typecheck/lint, 28 tests/both exports plus rendered workflows passed. No infrastructure/provider/device/publication changes.
+- **taskReminderOffsets**: REMIND-07 source locally accepted. Optional task/notification attributes unapplied; CRM_TASK_REMINDER_OFFSETS_ENABLED default-off. CRM typecheck/247 tests/build and native typecheck/lint/28 tests/both exports plus rendered flows passed. Native 22b6cbe local only. No release/worker/provider/device/publication actions.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -38,9 +38,10 @@ function fixture(tasks=[task()]){
    return [...stores.cases.values()];
   }
   assert.equal(collection,'tasks');if(failQuery)throw failure(503);assert.ok(queries.map(JSON.parse).some(q=>q.method==='equal'&&q.attribute==='status'&&q.values[0]==='Open'));
-  const rows=[...stores.tasks.values()].filter(t=>t.status==='Open'&&t.dueAt<=now).map(t=>structuredClone(t));if(afterList){afterList(stores);afterList=null;}return rows;
+  const horizon=queries.map(JSON.parse).find(q=>q.attribute==='dueAt'&&q.method==='lessThanEqual').values[0];assert.ok([now,'2030-01-02T12:00:00.000Z'].includes(horizon));
+  const rows=[...stores.tasks.values()].filter(t=>t.status==='Open'&&t.dueAt<=horizon).map(t=>structuredClone(t));if(afterList){afterList(stores);afterList=null;}return rows;
  };
- return {stores,calls,errors,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,enqueueStaffReminder)=>remindDueTasks({includeAppointments,includeCases,includeTaskEscalations,includeDelegatedTasks,enqueueStaffReminder,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
+ return {stores,calls,errors,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,enqueueStaffReminder,includeTaskOffsets=false)=>remindDueTasks({includeTaskOffsets,includeAppointments,includeCases,includeTaskEscalations,includeDelegatedTasks,enqueueStaffReminder,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
 }
 test('due task is delivered once with private metadata and remains read across retry/restart',async()=>{
  const f=fixture([task(),task('future',{dueAt:'2031-01-01T00:00:00.000Z'})]);let result=await f.run();assert.equal(result.created,1);assert.equal(f.stores.notifications.size,1);const notice=[...f.stores.notifications.values()][0];assert.equal(notice.read,false);assert.equal(notice.sourceId,'task-one');assert.equal(notice.sourceVersion,1);assert.equal(notice.recipient,'counselor-one');assert.equal(f.stores.worker_health.get('reminders').status,'healthy');notice.read=true;notice.escalationHours="";
@@ -171,4 +172,19 @@ test('delegated reminders target only the current assignee and never enqueue pro
  await f.run(false,false,false,true);assert.equal(f.stores.notifications.size,1);
  f.stores.staff.get('delegate').revocationPending='pending';assert.equal((await f.run(false,false,false,true)).created,0);
  f.stores.staff.get('delegate').revocationPending='';f.stores.leads.get('lead-one').owner='other';assert.equal((await f.run(false,false,false,true)).created,0);
+});
+
+test('advance task notices use bounded horizon and distinct idempotent identities without provider sends',async()=>{
+ const upcoming=task('upcoming',{dueAt:'2030-01-01T13:00:00.000Z',reminderOffsets:'0,60,1440'}),f=fixture([upcoming]);let sends=0;
+ const run=()=>f.run(false,false,false,false,()=>{sends++;},true);
+ let result=await run();assert.equal(result.created,2);assert.equal(sends,0);
+ const rows=[...f.stores.notifications.values()];assert.deepEqual(rows.map(row=>row.reminderOffset).sort(),['1440','60']);assert.ok(rows.every(row=>row.dueAt===upcoming.dueAt&&row.title.startsWith('Upcoming follow-up:')));assert.notEqual(reminderId(upcoming,60),reminderId(upcoming,1440));
+ result=await run();assert.equal(result.created,0);assert.equal(result.duplicate,2);
+ f.stores.tasks.get('upcoming').reminderOffsets='0';result=await run();assert.equal(result.created,0);
+});
+test('advance scans revalidate current task and do not create missed advance notices for overdue work',async()=>{
+ for(const changes of [{status:'Completed'},{reminderOffsets:'0'},{dueAt:'2030-01-03T00:00:00.000Z',version:2}]){
+ const f=fixture([task('upcoming',{dueAt:'2030-01-01T13:00:00.000Z',reminderOffsets:'0,60,1440'})]);f.afterList(stores=>Object.assign(stores.tasks.get('upcoming'),changes));assert.equal((await f.run(false,false,false,false,undefined,true)).created,0);
+ }
+ const f=fixture([task('overdue',{reminderOffsets:'0,60,1440'})]);assert.equal((await f.run(false,false,false,false,undefined,true)).created,1);assert.equal([...f.stores.notifications.values()][0].reminderOffset,undefined);
 });

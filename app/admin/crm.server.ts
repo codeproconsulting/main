@@ -7,6 +7,7 @@ import { requireActiveTeam } from "./team-scope.server";
 import { appointmentCalendarLock, appointmentsForHandoff } from "./calendar.server";
 import { createHash, randomUUID } from "node:crypto";
 import { AppwriteError, appwrite, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
+import {parseTaskReminderOffsets} from "./reminder-policy";
 import { canAccessLead, canManage, canUseCRM, isRestrictedManager, taskTypes, priorities, requiresClosureReason, stages, type Activity, type Lead, type Staff, type Task } from "./domain";
 
 export function allow(condition: boolean) { if (!condition) throw new Response("Access denied", { status: 403 }); }
@@ -608,6 +609,12 @@ export async function addNote(staff: Staff, id: string, note: string, submission
     }
   }));
 }
+function taskReminderSetting(value:unknown){
+ if(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED!=="true")throw new Response("Task reminder settings are not enabled.",{status:503});
+ const offsets=parseTaskReminderOffsets(value);
+ if(typeof value!=="string"||!offsets)throw new Response("Choose supported task reminder times.",{status:400});
+ return {reminderOffsets:offsets.join(',')};
+}
 function taskClassification(taskType:unknown,taskPriority:unknown){
  if(typeof taskType!=="string"||!taskTypes.some(value=>value===taskType)||typeof taskPriority!=="string"||!priorities.some(value=>value===taskPriority))throw new Response("Choose a supported task type and priority.",{status:400});
  if(process.env.CRM_TASK_DETAILS_ENABLED!=="true")throw new Response("Task classification is not enabled.",{status:503});
@@ -621,6 +628,7 @@ export async function createTask(staff: Staff, id: string, form: FormData) {
     const lead = await writableEnquiry(actor, id);
     const title = field(form, "title", 300), dueAt = dateField(field(form, "dueAt", 40));
     const classification=form.has("taskType")||form.has("taskPriority")?taskClassification(field(form,"taskType",40),field(form,"taskPriority",20)):undefined;
+    const reminderSetting=form.has("reminderOffsets")?taskReminderSetting(field(form,"reminderOffsets",16)):undefined;
     const recurrence=field(form,"recurrence",20);
     if(recurrence&&!["daily","weekly","monthly"].includes(recurrence))throw new Response("Choose a supported follow-up recurrence.",{status:400});
     if(recurrence&&process.env.CRM_TASK_RECURRENCE_ENABLED!=="true")throw new Response("Recurring follow-ups are not enabled.",{status:503});
@@ -635,15 +643,15 @@ export async function createTask(staff: Staff, id: string, form: FormData) {
     let event: Activity;
     try {
       event = await createDocument("activities", { actor: actor.$id, entityId: id, entityType: "lead",
-        event: "Follow-up creation requested", details: JSON.stringify({ state: "pending", taskId, title, dueAt, ...(recurrence?{recurrence}:{}),...classification, owner: lead.owner }),
+        event: "Follow-up creation requested", details: JSON.stringify({ state: "pending", taskId, title, dueAt, ...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: lead.owner }),
       }, taskId);
     } catch (error) {
       event = await getDocument<Activity>("activities", taskId).catch(() => { throw error; });
     }
-    let original: { title: string; dueAt: string; owner: string; taskId: string;recurrence?:string;taskType?:string;taskPriority?:string };
+    let original: { title: string; dueAt: string; owner: string; taskId: string;recurrence?:string;taskType?:string;taskPriority?:string;reminderOffsets?:string };
     try { original = JSON.parse(event.details); } catch { throw new Response("Follow-up creation needs administrator reconciliation.", { status: 409 }); }
     if (event.actor !== actor.$id || event.entityId !== id || event.entityType !== "lead" ||
-        original?.taskId !== taskId || original.title !== title || original.dueAt !== dueAt || (original.recurrence||"")!==recurrence || (original.taskType||"General")!==(classification?.taskType||"General") || (original.taskPriority||"Normal")!==(classification?.taskPriority||"Normal") || typeof original.owner !== "string") {
+        original?.taskId !== taskId || original.title !== title || original.dueAt !== dueAt || (original.recurrence||"")!==recurrence || (original.reminderOffsets||"0")!==(reminderSetting?.reminderOffsets||"0") || (original.taskType||"General")!==(classification?.taskType||"General") || (original.taskPriority||"Normal")!==(classification?.taskPriority||"Normal") || typeof original.owner !== "string") {
       throw new Response("This form already requested a different follow-up. Check its history before opening another form.", { status: 409 });
     }
     const readTask = () => getDocument<Task>("tasks", taskId).catch(error => {
@@ -654,7 +662,7 @@ export async function createTask(staff: Staff, id: string, form: FormData) {
     if (!task) {
       if (original.owner !== lead.owner) throw new Response("The assignment changed before creation completed. Ask an administrator to reconcile the request.", { status: 409 });
       try {
-        task = await createDocument("tasks", { leadId: id, title, dueAt, owner: lead.owner, status: "Open", outcome: "", version: 1,...classification,...(recurrence?{recurrence,recurrenceAnchor:dueAt}:{}) }, taskId);
+        task = await createDocument("tasks", { leadId: id, title, dueAt, owner: lead.owner, status: "Open", outcome: "", version: 1,...classification,...reminderSetting,...(recurrence?{recurrence,recurrenceAnchor:dueAt}:{}) }, taskId);
       } catch (error) {
         task = await readTask().catch(() => null);
         if (!task) {
@@ -665,12 +673,12 @@ export async function createTask(staff: Staff, id: string, form: FormData) {
     }
     if (task.leadId !== id) throw new UnconfirmedMutation("Follow-up creation needs administrator reconciliation.");
     await updateDocument("activities", event.$id, {
-      event: "Follow-up created", details: JSON.stringify({ state: "completed", taskId, title, dueAt,...(recurrence?{recurrence}:{}),...classification, owner: original.owner }),
+      event: "Follow-up created", details: JSON.stringify({ state: "completed", taskId, title, dueAt,...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: original.owner }),
     });
     return task;
   }));
 }
-export async function changeTask(staff: Staff, id: string, intent: string, expectedVersion: string, outcome: string, dueAt = "",classification?:{taskType:unknown;taskPriority:unknown}) {
+export async function changeTask(staff: Staff, id: string, intent: string, expectedVersion: string, outcome: string, dueAt = "",classification?:{taskType:unknown;taskPriority:unknown},reminderOffsets?:unknown) {
   allow(staff.active && canUseCRM(staff));
   const teamManager = isRestrictedManager(staff);
   const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true",staffLocked=teamManager||delegation;
@@ -698,11 +706,11 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
       if (!expectedVersion || Number(expectedVersion) !== task.version || task.status !== "Open") {
         throw new Response("This follow-up changed. Refresh before saving.", { status: 409 });
       }
-      if (!["complete", "cancel", "reschedule", "snooze", "classify"].includes(intent)) throw new Response("Unknown follow-up action", { status: 400 });
+      if (!["complete", "cancel", "reschedule", "snooze", "classify", "reminders"].includes(intent)) throw new Response("Unknown follow-up action", { status: 400 });
       if (!outcome.trim() || outcome.length > 2000) {
         throw new Response("Record an outcome or change reason (up to 2000 characters).", { status: 400 });
       }
-      const metadata=intent==="classify"?taskClassification(classification?.taskType,classification?.taskPriority):undefined;
+      const metadata=intent==="reminders"?taskReminderSetting(reminderOffsets):intent==="classify"?taskClassification(classification?.taskType,classification?.taskPriority):undefined;
       if(intent==="complete"&&task.recurrence){
         if(process.env.CRM_TASK_RECURRENCE_ENABLED!=="true")throw new Response("Recurring follow-ups are not enabled.",{status:503});
         const finish=async()=>{
@@ -727,27 +735,27 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
        const changes = { ...metadata,...(intent==="complete"&&process.env.CRM_TASK_DETAILS_ENABLED==="true"?{completedAt:new Date().toISOString()}:{}),status: intent === "complete" ? "Completed" : intent === "cancel" ? "Cancelled" : "Open",
          dueAt: nextDue, outcome: outcome.trim(), version: task.version + 1 };
        const event = await audit(staff, task.leadId, "lead", "Follow-up change requested", {
-         state: "pending", taskId: id, intent, before: { ...(metadata?{taskType:task.taskType||"General",taskPriority:task.taskPriority||"Normal"}:{}),status: task.status, dueAt: task.dueAt, version: task.version }, after: changes,
+         state: "pending", taskId: id, intent, before: { ...(intent==="reminders"?{reminderOffsets:task.reminderOffsets||"0"}:metadata?{taskType:task.taskType||"General",taskPriority:task.taskPriority||"Normal"}:{}),status: task.status, dueAt: task.dueAt, version: task.version }, after: changes,
        });
        const updated = await updateDocument<Task>("tasks", id, changes).catch(async error => {
-         if(task.delegatedFrom||intent==="classify"||(intent==="complete"&&"completedAt" in changes)){const current=await getDocument<Task>("tasks",id).catch(()=>null);if(current&&Object.entries(changes).every(([key,value])=>current[key as keyof Task]===value))return current;}
-         if ((teamManager||intent==="classify"||Boolean(task.delegatedFrom)) && !definitiveWriteRejection(error)) {
+         if(task.delegatedFrom||["classify","reminders"].includes(intent)||(intent==="complete"&&"completedAt" in changes)){const current=await getDocument<Task>("tasks",id).catch(()=>null);if(current&&Object.entries(changes).every(([key,value])=>current[key as keyof Task]===value))return current;}
+         if ((teamManager||["classify","reminders"].includes(intent)||Boolean(task.delegatedFrom)) && !definitiveWriteRejection(error)) {
            throw new UnconfirmedMutation("The follow-up change may have saved. Ask an administrator to reconcile it before retrying.");
          }
          throw error;
        });
        const completion={
-         event: intent === "classify"?"Follow-up classification changed":intent === "complete" ? "Follow-up completed" : intent === "cancel" ? "Follow-up cancelled" : intent === "snooze" ? "Follow-up snoozed" : "Follow-up rescheduled",
+         event: intent === "reminders"?"Follow-up reminder times changed":intent === "classify"?"Follow-up classification changed":intent === "complete" ? "Follow-up completed" : intent === "cancel" ? "Follow-up cancelled" : intent === "snooze" ? "Follow-up snoozed" : "Follow-up rescheduled",
          details: JSON.stringify({ state: "completed", taskId: id, intent, after: changes }),
        };
        try{await updateDocument("activities",event.$id,completion);}catch(error){
-        if(intent!=="classify"&&!task.delegatedFrom)throw error;
+        if(!["classify","reminders"].includes(intent)&&!task.delegatedFrom)throw error;
         const current=await getDocument<Activity>("activities",event.$id).catch(()=>null);
-        if(current?.event!==completion.event||current.details!==completion.details)throw new UnconfirmedMutation("Task classification saved but its audit needs reconciliation.");
+        if(current?.event!==completion.event||current.details!==completion.details)throw new UnconfirmedMutation("Task change saved but its audit needs reconciliation.");
        }
        return updated;
       };
-      if(intent!=="classify")return save();
+      if(!["classify","reminders"].includes(intent))return save();
       const classify=async()=>{
        const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canUseCRM(actor)&&!actor.revocationPending&&actor.role===staff.role&&actor.managerScope===staff.managerScope&&actor.teamId===staff.teamId);
        const currentLead=await taskLeadFor(actor,task);allow(canManage(actor)||isRestrictedManager(actor)||(task.owner===actor.$id&&currentLead.owner===actor.$id)||delegatedTaskGrant(actor,task,currentLead,delegation));

@@ -37,6 +37,7 @@ before(async()=>{
  };
 });
 beforeEach(()=>{
+ delete process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED;
  delete process.env.CRM_TASK_DELEGATION_ENABLED;
  delete process.env.CRM_TASK_DETAILS_ENABLED;
  delete process.env.CRM_TASK_RECURRENCE_ENABLED;
@@ -263,4 +264,30 @@ test('current delegate can classify and complete recurrence without lead access 
 test('concurrent delegation requests cannot assign the same version to two people',async()=>{
  const task=await crm.createTask(manager,'lead',form());for(const id of ['delegate-one','delegate-two'])stores.staff.set(id,{...counselor,$id:id});process.env.CRM_TASK_DELEGATION_ENABLED='true';
  const attempts=await Promise.allSettled(['delegate-one','delegate-two'].map(id=>delegationStore.delegateTask(manager,task.$id,1,id,'Synthetic delegation')));assert.equal(attempts.filter(row=>row.status==='fulfilled').length,1);assert.equal(stores.tasks.get(task.$id).version,2);assert.equal(stores.tasks.size,1);
+});
+
+test('reminder settings creation binds canonical retries and recurring successors',async()=>{
+ await assert.rejects(()=>crm.createTask(manager,'lead',form({reminderOffsets:'0,60'})),rejects(503));
+ process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED='true';process.env.CRM_TASK_RECURRENCE_ENABLED='true';
+ await assert.rejects(()=>crm.createTask(manager,'lead',form({reminderOffsets:'60'})),rejects(400));
+ const parent=await crm.createTask(manager,'lead',form({reminderOffsets:'1440,0,60',recurrence:'daily'}));assert.equal(parent.reminderOffsets,'0,60,1440');
+ assert.equal((await crm.createTask(manager,'lead',form({reminderOffsets:'0,60,1440',recurrence:'daily'}))).$id,parent.$id);
+ await assert.rejects(()=>crm.createTask(manager,'lead',form({reminderOffsets:'0',recurrence:'daily'})),rejects(409));
+ await crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion');
+ assert.equal([...stores.tasks.values()].find(row=>row.recurrenceParent===parent.$id).reminderOffsets,'0,60,1440');
+});
+test('reminder setting edits require reason/version/current identity and read back ambiguous writes',async()=>{
+ const task=await crm.createTask(manager,'lead',form());
+ await assert.rejects(()=>crm.changeTask(manager,task.$id,'reminders','1','Reason','',undefined,'0,60'),rejects(503));
+ process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED='true';
+ for(const [reason,value] of [['','0'],['Reason','60'],['Reason','0,0']])await assert.rejects(()=>crm.changeTask(manager,task.$id,'reminders','1',reason,'',undefined,value),rejects(400));
+ losePatchAck=true;const changed=await crm.changeTask(manager,task.$id,'reminders','1','Synthetic reminder preference','',undefined,'60,0');assert.equal(changed.reminderOffsets,'0,60');assert.equal(changed.version,2);assert.equal(changed.dueAt,task.dueAt);
+ await assert.rejects(()=>crm.changeTask(manager,task.$id,'reminders','1','Stale','',undefined,'0'),rejects(409));
+ assert.ok([...stores.activities.values()].some(row=>row.event==='Follow-up reminder times changed'));
+});
+
+test('unknown reminder setting and audit writes retain reconciliation locks',async()=>{
+ process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED='true';const task=await crm.createTask(manager,'lead',form());failTaskPatch=true;
+ await assert.rejects(()=>crm.changeTask(manager,task.$id,'reminders','1','Synthetic preference','',undefined,'0,60'),error=>error instanceof crm.UnconfirmedMutation);
+ assert.equal(stores.tasks.get(task.$id).version,1);
 });
