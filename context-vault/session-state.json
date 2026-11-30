@@ -1,49 +1,48 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-11-29-08",
+  "sessionId": "2026-11-30-01",
   "sessionStatus": "completed",
-  "activeFeature": "REMIND-02",
-  "objective": "Shared web/native follow-up snooze with scoped versioned writes and reminder invalidation.",
+  "activeFeature": "REMIND-03",
+  "objective": "Recoverable recurring follow-ups across shared service, web and native.",
   "scope": [
-    "Server-defined snooze durations and audited task mutation",
-    "Web/native snooze controls and compatibility flag",
-    "Permission/stale/closed-task, time and reminder lifecycle acceptance"
+    "Calendar recurrence policy and retry/recovery contract",
+    "Additive task schema and complete creation/completion/cancellation flow",
+    "Web/native controls plus scope, failure and reminder acceptance"
   ],
   "outOfScope": [
-    "Recurrence and escalation remain separate approved backlog",
-    "Schema provisioning, deployment, device tooling and OTA"
+    "Applying schema or activating workers in production",
+    "Device tooling, deployment and OTA"
   ],
   "acceptance": [
     {
-      "id": "SNOOZE-SERVICE",
-      "description": "Finite presets, never earlier due, scoped/versioned audited write",
+      "id": "CALENDAR",
+      "description": "Daily/weekly/monthly anchored schedule with missed-date and month-end rules",
       "status": "passed",
-      "evidence": "REMIND-02 snooze is locally accepted on web/native. Shared task mutation accepts finite 1h/1d/3d presets, advances from later of due/server now, requires a reason, increments version and records Follow-up snoozed. API tests reject invalid presets, stale/closed tasks and exclude old-version reminders. Web conditional form duration/reason submission and native reason/payload/uncertain reload checks passed; screenshot inspected. Mobile capability flag hides snooze on older servers. No schema, native dependency, provider activation or release changes. Recurrence and escalation remain separate backlog."
+      "evidence": "tests/task-recurrence.test.mjs passes anchored daily/weekly/monthly, missed dates, early completion, Karachi month-end, leap year and invalid input checks."
     },
     {
-      "id": "SNOOZE-UI",
-      "description": "Web/native reason and duration controls with safe failures",
+      "id": "PERSISTENCE",
+      "description": "Idempotent successor generation and fail-closed partial recovery",
       "status": "passed",
-      "evidence": "REMIND-02 snooze is locally accepted on web/native. Shared task mutation accepts finite 1h/1d/3d presets, advances from later of due/server now, requires a reason, increments version and records Follow-up snoozed. API tests reject invalid presets, stale/closed tasks and exclude old-version reminders. Web conditional form duration/reason submission and native reason/payload/uncertain reload checks passed; screenshot inspected. Mobile capability flag hides snooze on older servers. No schema, native dependency, provider activation or release changes. Recurrence and escalation remain separate backlog."
+      "evidence": "tests/task-creation.test.mjs passes deterministic journal/successor, each write outage, lost acknowledgements, missing schema, concurrent completion, cancellation/snooze, current-owner/version/role recovery. Synthetic storage only; retained production locks require targeted reconciliation."
     },
     {
-      "id": "REMINDERS",
-      "description": "Old notifications invalidate after snooze; closed/stale tasks reject",
+      "id": "WORKFLOW",
+      "description": "Web/native recurrence lifecycle with scoped reminder behavior",
       "status": "passed",
-      "evidence": "REMIND-02 snooze is locally accepted on web/native. Shared task mutation accepts finite 1h/1d/3d presets, advances from later of due/server now, requires a reason, increments version and records Follow-up snoozed. API tests reject invalid presets, stale/closed tasks and exclude old-version reminders. Web conditional form duration/reason submission and native reason/payload/uncertain reload checks passed; screenshot inspected. Mobile capability flag hides snooze on older servers. No schema, native dependency, provider activation or release changes. Recurrence and escalation remain separate backlog."
+      "evidence": "Shared API/web actions, pending handoff/duplicate/inbox tests pass. Rendered web and actual Expo Router native creation/retry/recovery/capability checks pass in /tmp/proconsulting-web-recurrence.log and /tmp/proconsulting-native-recurrence-final.log. Mobile typecheck/lint, 28 tests, Android/iOS exports passed. Device/production release deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue remaining approved follow-up recurrence requirements: inspect current task schema, retry/audit/lock model and reminder runner; define a complete recurrence contract before implementing schema/setup and web/native workflow. Preserve external deployment/device/OTA deferrals.",
+      "action": "Start REMIND-04 overdue escalation source planning from the approved task/reminder requirements. Specify recipient/current-scope policy, deduplication, recovery, default-off configuration and acceptance before changing worker delivery. Keep deployment and native device/OTA deferred.",
       "files": [
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
-        "app/admin/domain.ts",
-        "app/admin/crm.server.ts",
-        "app/admin/reminder-policy.ts",
-        "scripts/setup-appwrite.mjs"
+        "scripts/remind-tasks.mjs",
+        "app/admin/notifications.server.ts",
+        "context-vault/Feature Ledger.md"
       ]
     }
   ],
@@ -51,7 +50,7 @@
     "Appointment/case reminder adapters remain separately gated; external provider delivery is not configured.",
     "Crash-left cycle/lead locks fail closed; recovery requires stopping their owners before targeted operator removal. No expiry takeover.",
     "Task creation/change audit acknowledgments can be ambiguous; inspect recorded task ID/current version before retrying to avoid duplicate work.",
-    "Reminder inbox scans 25 stored records per page; task lists still cap at 100. Recurrence/escalation/snooze and provider outbox remain follow-up features.",
+    "Reminder inbox scans 25 stored records per page; task lists still cap at 100. Escalation remains a follow-up source feature; recurrence and snooze are locally accepted, release remains gated.",
     "Runtime health is stale after three minutes without a recorded cycle; a long cycle or delayed clock can also cause stale status. No external alerting provider is configured.",
     "VPS deployment, Nginx/TLS/PM2 reboot smoke checks and production worker activation remain unperformed.",
     "Application ownership transfer is multi-record and not transactional; an interrupted handoff can leave metadata ahead of the lead owner. Existing current-lead scope checks hide records from the wrong counselor; retry/reconciliation still needs feature acceptance.",
@@ -186,31 +185,32 @@
     "nativeAssignment": "Source locally accepted; shared/API 38 tests, mobile 27 tests and exports, synthetic Router accepted. No rollout; directory shares existing 100-active-staff cap. Mobile commit e787069 local only; final CRM typecheck, 193 tests and build passed.",
     "nativeOwnerFiltering": "Mobile ba013e5 local; server/client/rendered acceptance and both platform exports passed. No deployment/OTA/schema change.",
     "nativeContactEnquiries": "Mobile d73b853 local only. CRM typecheck, 193 tests/build; mobile typecheck/lint, 28 tests/both exports and rendered workflow accepted. No rollout.",
-    "followUpSnooze": "Mobile c202beb local only. Shared source/API/rendered acceptance passed; CRM typecheck, 194 tests and build passed; mobile typecheck/lint, 28 tests and both exports passed. No rollout."
+    "followUpSnooze": "Mobile c202beb local only. Shared source/API/rendered acceptance passed; CRM typecheck, 194 tests and build passed; mobile typecheck/lint, 28 tests and both exports passed. No rollout.",
+    "followUpRecurrence": "REMIND-03 locally accepted; mobile 999c90b local only (no remote). CRM typecheck, 208 tests/build; mobile typecheck/lint, 28 tests/both exports, rendered flows passed. Optional schema unapplied, flag default-off, no deployment/worker/OTA/device acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T11:07:52.677Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h0wK3D/typecheck.log"
+      "checkedAt": "2026-11-30T11:31:37.496Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BmQEhk/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T11:08:00.146Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h0wK3D/test.log"
+      "checkedAt": "2026-11-30T11:31:44.891Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BmQEhk/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T11:08:05.627Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h0wK3D/build.log"
+      "checkedAt": "2026-11-30T11:31:50.200Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BmQEhk/build.log"
     }
   ],
-  "updatedAt": "2026-11-30T11:08:16.695Z",
-  "verifiedSourceFingerprint": "abe22f2bea2b4057c2b418a0dd3f08a5503e8238cf30ad8b14bb4b5089c189a2"
+  "updatedAt": "2026-11-30T11:32:03.908Z",
+  "verifiedSourceFingerprint": "bf1ea99f9cac4e56cdcf714c5b74fa525ccea81a2271efb770766dcd5ec86dd3"
 }

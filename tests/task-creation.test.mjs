@@ -6,34 +6,39 @@ const root=fileURLToPath(new URL('../',import.meta.url)),originalFetch=globalThi
 const manager={$id:'manager',role:'manager',name:'Synthetic manager',active:true};
 const counselor={$id:'counselor',role:'counselor',name:'Synthetic counselor',active:true};
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
-let vite,crm,stores,loseIntentAck,loseTaskAck,failFinish,failCreate;
+let vite,crm,recurrenceStore,stores,loseIntentAck,loseTaskAck,failFinish,failCreate,failActivation,losePatchAck,failParent,failRecurrenceJournal,missingRecurrenceSchema;
 const rejects=status=>error=>error instanceof Response&&error.status===status;
 function form(values={}){const result=new FormData();for(const [key,value] of Object.entries({submissionId:token,title:'Synthetic follow-up',dueAt:'2026-12-01T10:00:00+05:00',...values}))result.set(key,value);return result;}
 before(async()=>{
  Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_DATABASE_ID:'synthetic',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic'});
  vite=await createServer({configFile:false,root,resolve:{alias:{'~':root+'app'}},server:{middlewareMode:true,hmr:false,ws:false},logLevel:'error'});
- crm=await vite.ssrLoadModule('/app/admin/crm.server.ts');
+ crm=await vite.ssrLoadModule('/app/admin/crm.server.ts');recurrenceStore=await vite.ssrLoadModule('/app/admin/task-recurrence.server.ts');
  globalThis.fetch=async(input,options={})=>{
   const [,collection,id]=new URL(input).pathname.match(/\/collections\/(\w+)\/documents(?:\/([^/]+))?$/)??[];
   const store=stores[collection];assert.ok(store,'unexpected collection');
   if(options.method==='POST'){
    const {documentId,data,permissions}=JSON.parse(options.body);assert.deepEqual(permissions,[]);
    if(store.has(documentId))return Response.json({}, {status:409});
+   if(collection==='activities'&&failRecurrenceJournal&&data.event==='Recurring completion requested')throw Error('Synthetic journal outage');
+   if(collection==='tasks'&&missingRecurrenceSchema&&data.recurrence)return Response.json({}, {status:400});
    if(collection==='tasks'&&failCreate)throw Error('synthetic unavailable write');
    const row={...data,$id:documentId};store.set(documentId,row);
    if((collection==='tasks'&&loseTaskAck)||(collection==='activities'&&loseIntentAck))throw Error('synthetic lost acknowledgement');
    return Response.json(row);
   }
   if(options.method==='PATCH'){
+   if(collection==='tasks'&&failParent&&JSON.parse(options.body).data.status==='Completed')throw Error('Synthetic parent failure');
+   if(collection==='tasks'&&failActivation&&JSON.parse(options.body).data.status==='Open')throw Error('Synthetic activation failure');
    if(collection==='activities'&&failFinish)throw Error('synthetic audit completion failure');
-   assert.ok(store.has(id));Object.assign(store.get(id),JSON.parse(options.body).data);return Response.json(store.get(id));
+   assert.ok(store.has(id));Object.assign(store.get(id),JSON.parse(options.body).data);if(collection==='tasks'&&losePatchAck)throw Error('Synthetic lost patch acknowledgement');return Response.json(store.get(id));
   }
   return store.has(id)?Response.json(store.get(id)):Response.json({}, {status:404});
  };
 });
 beforeEach(()=>{
+ delete process.env.CRM_TASK_RECURRENCE_ENABLED;
  stores={staff:new Map([manager,counselor].map(row=>[row.$id,{...row}])),leads:new Map([['lead',{$id:'lead',owner:'counselor',stage:'New'}]]),tasks:new Map(),activities:new Map()};
- loseIntentAck=loseTaskAck=failFinish=failCreate=false;
+ loseIntentAck=loseTaskAck=failFinish=failCreate=failActivation=losePatchAck=failParent=failRecurrenceJournal=missingRecurrenceSchema=false;
 });
 after(async()=>{globalThis.fetch=originalFetch;await vite.close();for(const key of Object.keys(process.env))if(!(key in originalEnv))delete process.env[key];Object.assign(process.env,originalEnv);});
 
@@ -76,4 +81,102 @@ test('creation validates current actor, lead, assignee and submission before wri
  stores.leads.get('lead').owner='manager';await assert.rejects(()=>crm.createTask(counselor,'lead',form()),rejects(403));
  stores.leads.get('lead').owner='';await assert.rejects(()=>crm.createTask(manager,'lead',form()),rejects(400));
  assert.equal(stores.tasks.size,0);assert.equal(stores.activities.size,0);
+});
+
+test('recurrence creation is gated and binds the original rule and anchor across retries',async()=>{
+ await assert.rejects(()=>crm.createTask(manager,'lead',form({recurrence:'daily'})),rejects(503));
+ assert.equal(stores.tasks.size,0);
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';
+ await assert.rejects(()=>crm.createTask(manager,'lead',form({recurrence:'yearly'})),rejects(400));
+ const first=await crm.createTask(manager,'lead',form({recurrence:'monthly'}));
+ assert.equal(first.recurrence,'monthly');assert.equal(first.recurrenceAnchor,'2026-12-01T05:00:00.000Z');
+ const replay=await crm.createTask(manager,'lead',form({recurrence:'monthly'}));assert.equal(replay.$id,first.$id);assert.equal(stores.tasks.size,1);
+ await assert.rejects(()=>crm.createTask(manager,'lead',form({recurrence:'weekly'})),rejects(409));
+ await assert.rejects(()=>crm.createTask(manager,'lead',form()),rejects(409));
+ assert.equal(JSON.parse(stores.activities.get(first.$id).details).recurrence,'monthly');
+});
+
+test('recurrence journal freezes successor deadline and payload across retries and lost acknowledgements',async()=>{
+ const parent={$id:'parent',leadId:'lead',title:'Synthetic recurring task',owner:'counselor',status:'Open',dueAt:'2030-01-01T10:00Z',outcome:'',version:1,recurrence:'daily',recurrenceAnchor:'2030-01-01T10:00Z'};
+ loseIntentAck=true;loseTaskAck=true;
+ const first=await recurrenceStore.prepareRecurringSuccessor(parent,'manager','Synthetic completed call',Date.parse('2030-01-02T12:00Z'));
+ assert.equal(first.child.status,'Pending recurrence');assert.equal(first.child.dueAt,'2030-01-03T10:00:00.000Z');
+ loseIntentAck=loseTaskAck=false;
+ const retry=await recurrenceStore.prepareRecurringSuccessor(parent,'manager','Synthetic completed call',Date.parse('2030-01-10T12:00Z'));
+ assert.equal(retry.child.$id,first.child.$id);assert.equal(retry.child.dueAt,first.child.dueAt);assert.equal(stores.tasks.size,1);assert.equal(stores.activities.size,1);
+ await assert.rejects(()=>recurrenceStore.prepareRecurringSuccessor(parent,'manager','Different outcome'),rejects(409));
+ await assert.rejects(()=>recurrenceStore.prepareRecurringSuccessor({...parent,owner:'other'},'manager','Synthetic completed call'),rejects(409));
+ assert.equal(parent.status,'Open');
+});
+
+test('recurring completion closes one parent and activates exactly one successor',async()=>{
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';
+ const parent=await crm.createTask(manager,'lead',form({recurrence:'weekly'}));
+ const completed=await crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion');
+ assert.equal(completed.status,'Completed');assert.ok(completed.recurrenceNext);
+ const child=stores.tasks.get(completed.recurrenceNext);assert.equal(child.status,'Open');assert.equal(child.owner,'counselor');assert.equal(child.recurrenceParent,parent.$id);assert.equal(child.version,2);assert.equal(stores.tasks.size,2);
+ await assert.rejects(()=>crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'),rejects(409));assert.equal(stores.tasks.size,2);
+ const replay=await recurrenceStore.activateRecurringSuccessor(parent.$id,'counselor');assert.equal(replay.$id,child.$id);assert.equal(stores.tasks.size,2);assert.equal(child.version,2);
+ child.status='Completed';child.version=3;await recurrenceStore.activateRecurringSuccessor(parent.$id,'counselor');assert.equal(child.status,'Completed');
+});
+
+test('manager recovery activates a confirmed pending successor after an activation outage',async()=>{
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';const parent=await crm.createTask(manager,'lead',form({recurrence:'daily'}));failActivation=true;
+ await assert.rejects(()=>crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'),error=>error instanceof crm.UnconfirmedMutation);
+ const saved=stores.tasks.get(parent.$id),pending=stores.tasks.get(saved.recurrenceNext);assert.equal(saved.status,'Completed');assert.equal(pending.status,'Pending recurrence');
+ await assert.rejects(()=>crm.followUpFor(manager,pending.$id),rejects(404));
+ await assert.rejects(()=>crm.recoverRecurringTask(counselor,parent.$id,2),rejects(403));
+ failActivation=false;const recovered=await crm.recoverRecurringTask(manager,parent.$id,2);assert.equal(recovered.status,'Open');assert.equal(stores.tasks.size,2);
+ await assert.rejects(()=>crm.recoverRecurringTask(manager,parent.$id,1),rejects(409));
+ await crm.recoverRecurringTask(manager,parent.$id,2);assert.equal(stores.tasks.size,2);assert.equal(stores.tasks.get(recovered.$id).version,2);
+});
+
+test('lost parent and activation acknowledgements still confirm one successor',async()=>{
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';const parent=await crm.createTask(manager,'lead',form({recurrence:'daily'}));losePatchAck=true;
+ const completed=await crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion');
+ assert.equal(completed.status,'Completed');assert.equal(stores.tasks.size,2);assert.equal(stores.tasks.get(completed.recurrenceNext).status,'Open');
+});
+test('failed parent write leaves an invisible successor and retries the original journal',async()=>{
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';const parent=await crm.createTask(manager,'lead',form({recurrence:'daily'}));failParent=true;
+ await assert.rejects(()=>crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'),error=>error instanceof crm.UnconfirmedMutation);
+ assert.equal(stores.tasks.get(parent.$id).status,'Open');const child=[...stores.tasks.values()].find(row=>row.$id!==parent.$id);assert.equal(child.status,'Pending recurrence');
+ await assert.rejects(()=>crm.recoverRecurringTask(manager,parent.$id,1),rejects(409));
+ failParent=false;await crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion');assert.equal(stores.tasks.size,2);assert.equal(child.status,'Open');
+});
+test('snooze keeps recurrence anchor and cancellation creates no successor',async()=>{
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';const parent=await crm.createTask(manager,'lead',form({recurrence:'monthly'}));
+ const snoozed=await crm.changeTask(manager,parent.$id,'snooze','1','Synthetic postpone','1d');assert.equal(snoozed.recurrenceAnchor,parent.recurrenceAnchor);
+ await crm.changeTask(manager,parent.$id,'cancel','2','Synthetic stop');assert.equal(stores.tasks.size,1);assert.equal(stores.tasks.get(parent.$id).status,'Cancelled');
+});
+test('recovery rejects disabled feature, closed lead and revoked management',async()=>{
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';const parent=await crm.createTask(manager,'lead',form({recurrence:'daily'}));failActivation=true;
+ await assert.rejects(()=>crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'));failActivation=false;
+ delete process.env.CRM_TASK_RECURRENCE_ENABLED;await assert.rejects(()=>crm.recoverRecurringTask(manager,parent.$id,2),rejects(503));process.env.CRM_TASK_RECURRENCE_ENABLED='true';
+ stores.leads.get('lead').stage='Lost';await assert.rejects(()=>crm.recoverRecurringTask(manager,parent.$id,2),rejects(409));stores.leads.get('lead').stage='New';
+ stores.staff.get('manager').active=false;await assert.rejects(()=>crm.recoverRecurringTask(manager,parent.$id,2),rejects(403));
+});
+
+test('completion rejects inactive assignee and concurrent requests activate one child',async()=>{
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';const parent=await crm.createTask(manager,'lead',form({recurrence:'weekly'}));
+ stores.staff.get('counselor').active=false;await assert.rejects(()=>crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'),rejects(403));assert.equal(stores.tasks.size,1);stores.staff.get('counselor').active=true;
+ const attempts=await Promise.allSettled([crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'),crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion')]);
+ assert.equal(attempts.filter(row=>row.status==='fulfilled').length,1);assert.equal(stores.tasks.size,2);
+});
+test('journal finish outage recovers without reactivating or reopening the child',async()=>{
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';const parent=await crm.createTask(manager,'lead',form({recurrence:'daily'}));failFinish=true;
+ await assert.rejects(()=>crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'),error=>error instanceof crm.UnconfirmedMutation);
+ const saved=stores.tasks.get(parent.$id),child=stores.tasks.get(saved.recurrenceNext);assert.equal(saved.status,'Completed');assert.equal(child.status,'Open');assert.equal(child.version,2);
+ failFinish=false;await crm.recoverRecurringTask(manager,parent.$id,2);assert.equal(child.version,2);assert.equal(stores.tasks.size,2);assert.equal(stores.activities.get(child.$id).event,'Recurring follow-up completed');
+});
+
+test('missing schema fails without task creation and identical request can resume after setup',async()=>{
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';missingRecurrenceSchema=true;
+ await assert.rejects(()=>crm.createTask(manager,'lead',form({recurrence:'daily'})));assert.equal(stores.tasks.size,0);assert.equal(stores.activities.size,1);
+ missingRecurrenceSchema=false;await crm.createTask(manager,'lead',form({recurrence:'daily'}));assert.equal(stores.tasks.size,1);assert.equal(stores.activities.size,1);
+});
+test('journal and pending-child outages keep the parent open and resume one durable request',async()=>{
+ process.env.CRM_TASK_RECURRENCE_ENABLED='true';const parent=await crm.createTask(manager,'lead',form({recurrence:'daily'}));failRecurrenceJournal=true;
+ await assert.rejects(()=>crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'));assert.equal(stores.tasks.size,1);assert.equal(stores.tasks.get(parent.$id).status,'Open');
+ failRecurrenceJournal=false;failCreate=true;await assert.rejects(()=>crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'));assert.equal(stores.tasks.size,1);assert.equal(stores.tasks.get(parent.$id).status,'Open');
+ failCreate=false;await crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion');assert.equal(stores.tasks.size,2);
 });

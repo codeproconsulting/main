@@ -507,3 +507,35 @@ REMIND-02 snooze is in progress across shared service, web and native. Added fin
 ## Shared snooze acceptance — 30 November 2026
 
 REMIND-02 snooze is locally accepted on web/native. Shared task mutation accepts finite 1h/1d/3d presets, advances from later of due/server now, requires a reason, increments version and records Follow-up snoozed. API tests reject invalid presets, stale/closed tasks and exclude old-version reminders. Web conditional form duration/reason submission and native reason/payload/uncertain reload checks passed; screenshot inspected. Mobile capability flag hides snooze on older servers. No schema, native dependency, provider activation or release changes. Recurrence and escalation remain separate backlog.
+
+## Recurrence contract and calendar prerequisite
+
+REMIND-03 recurrence is in progress. Added docs/FOLLOW-UP-RECURRENCE-PLAN.md with anchored calendar, cancellation, idempotent successor/pending visibility and partial-write recovery requirements. Added isolated task-recurrence calendar helper/tests for missed dates, early completion, office timezone, month-end clamp and leap-year behavior. This helper is not wired into task creation/completion: persistence, schema, worker/read-side gates and web/native controls remain unimplemented. No schema or deployment changes.
+
+## Recurrence schema/state prerequisite
+
+REMIND-03 schema/state prerequisite added: optional task recurrence rule, anchor, parent ID/version and next ID in the local schema definition and Task type. No schema was applied. Pending recurrence uses a distinct status so existing Open-only queue/reminder queries exclude it. A tested pure activation gate checks confirmed completed parent, IDs, version, lead, supported frequency and anchor. This is not yet wired to task persistence or readers; pending handoff handling, operation journal/recovery and UI remain required before enabling recurrence.
+
+## Recurrence creation persistence in progress
+
+Recurring task creation is now wired behind the default-off CRM_TASK_RECURRENCE_ENABLED gate. The shared service validates daily/weekly/monthly, binds rule to the existing deterministic submission/audit identity and stores the original normalized due timestamp as recurrenceAnchor. Tests pass disabled/invalid rules, identical replay, one task only and changed/removed-rule rejection. Mobile creation adapter forwards and validates an explicit recurrence field rather than silently discarding it. Recurring completion intentionally fails closed until successor persistence/recovery is wired. Do not enable the flag or deploy this incomplete feature.
+
+## Recurrence successor journal prerequisite
+
+Recurrence persistence prerequisite: task-recurrence.server.ts now prepares a deterministic pending successor through a durable completion journal. It freezes the first requested deadline and verifies retries against actor, parent/version, outcome, owner and calendar payload. Lost journal/task acknowledgements are read back; one task/journal remains. A later retry cannot shift the due time. Tests pass replay and changed-context rejection. Parent completion/activation/recovery are still unwired; recurring completion remains fail-closed and recurrence remains off by default. No production writes or deployment.
+
+## Recurrence completion/activation in progress
+
+Recurring completion is now wired behind the existing default-off flag. Under lead/staff locks it revalidates actor and lead ownership, journals/prepares one pending successor, confirms the versioned parent completion (including lost-write readback), then activates the successor and completes its journal. Activation verifies parent/link metadata and never reopens an already active or completed successor. Tests pass complete-once, stale repeated completion, activation replay and closed successor preservation. Partial-write recovery entry points, pending-task handoffs, capability/UI and full failure acceptance remain unfinished; do not enable or deploy recurrence.
+
+## Recurrence recovery and pending handoffs in progress
+
+Recurrence recovery service added: manager-only current-actor/lead/assignee/version checks, completed-parent/pending-successor activation through the same lead/staff locks, explicit audit and fail-closed uncertainty. Tests simulate activation outage after parent completion, verify pending child hidden from ordinary detail reads, deny counsellor/stale recovery and recover without duplicate tasks or version resets. Lead handoffs now include Pending recurrence tasks with Open tasks. Closed leads cannot generate/activate a successor. Production retained locks still require the documented targeted operator reconciliation; recovery never bypasses them. API/UI recovery and remaining failure/handoff acceptance remain pending; feature stays disabled.
+
+## Recurrence UI/API drift review — 30 November 2026
+
+Recurrence creation UI follows an explicit server capability flag; absent capability keeps older-server clients from offering unsupported creation. Recovery transport reuses the manager-only shared service and does not bypass retained mutation locks. This records current source behavior, not completed recovery UI acceptance.
+
+## Recurring follow-up source acceptance — 30 November 2026
+
+REMIND-03 source workflow is locally accepted: anchored daily/weekly/monthly creation, completion with one deterministic pending successor, confirmed activation, manager recovery on web/native, cancellation and anchor-preserving snooze. Failure tests cover each persistence stage, lost acknowledgements, duplicate/concurrent requests, scope/version/active-owner guards, pending handoff, duplicate blockers and stale/pending reminder exclusion. Web rendered controls and actual Expo Router synthetic native flows passed, including uncertain retry/freeze/reload and capability compatibility. Native typecheck/lint, 28 tests and both platform exports passed. General CRM checks are recorded in [[Session Wall]]. No schema provisioning, VPS deployment, worker activation, Android tooling, physical-device acceptance or OTA publication. Default-off flag remains required; retained locks need targeted operator reconciliation after owners stop.

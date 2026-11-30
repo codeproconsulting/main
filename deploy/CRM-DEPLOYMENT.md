@@ -423,3 +423,7 @@ MOB-38 requires GET `/admin/mobile/v1/contact-enquiries?id=...&page=...` plus li
 ### Follow-up snooze prerequisite
 
 REMIND-02 requires the updated task mutation on web and mobile API. Native snoozeAvailable is returned by the updated follow-up API; older servers do not advertise the control. No schema changes. Existing reminder version/due validation rejects pre-snooze notifications automatically. Deploy matching CRM source before mobile publication; verify scoped snooze and reminder invalidation in the approved release environment. No rollout performed.
+
+## Recurring follow-up release gate
+
+Recurring follow-ups are default-off via `CRM_TASK_RECURRENCE_ENABLED`. Provision and verify the five optional task attributes before enabling; do not activate on the strength of source tests alone. Read [the recurrence contract and targeted recovery procedure](../docs/FOLLOW-UP-RECURRENCE-PLAN.md). Current checkpoint has not provisioned schema, deployed, activated workers or published a phone update.

@@ -7,7 +7,7 @@ export const roles = ["owner", "admin", "manager", "counselor", "editor", "publi
 export type Role = typeof roles[number];
 export type Staff = { $id: string; name: string; role: Role; active: boolean; teamId?: string; managerScope?: string; routingAvailability?: string; routingCapacity?: string; revocationPending?: string };
 export type Lead = { $id: string; $createdAt: string; name: string; teamId?: string; email: string; phone: string; phoneKey?: string; contactGroup?: string; intakeRouting?: string; duplicateOf?: string; duplicatePriorStage?: string; emailKey?: string; service: string; source: string; country: string; stage: string; owner: string; priority: string; nextFollowUp: string; details: string; version: number };
-export type Task = { $id: string; leadId: string; title: string; owner: string; dueAt: string; status: string; outcome: string; version: number };
+export type Task = { recurrence?:string;recurrenceAnchor?:string;recurrenceParent?:string;recurrenceParentVersion?:number;recurrenceNext?:string; $id: string; leadId: string; title: string; owner: string; dueAt: string; status: string; outcome: string; version: number };
 export type Activity = { $id: string; $createdAt: string; actor: string; entityId: string; entityType: string; event: string; details: string };
 export type Post = { $id: string; $createdAt: string; title: string; slug: string; section: string; status: string; body: string; excerpt: string; image: string; publishedAt: string; metaTitle: string; metaDescription: string; author: string; legacyId: string; metadata?: string; version: number };
 export const isRestrictedManager = (staff: Staff) =>

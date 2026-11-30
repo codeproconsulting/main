@@ -13,7 +13,7 @@ import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwr
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
-import { linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 
 import { consultationReport, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
 
@@ -103,12 +103,12 @@ function editableLead(lead: Lead,staff?:Staff) {
   const { $id: id, name, stage, priority, version } = lead;
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
     enquiry:enquiryFields(lead.details),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
-  return {linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+  return {recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
-function editableFollowUp(task: Task) {
+function editableFollowUp(task: Task,staff?:Staff) {
   const { $id: id, title, leadId, dueAt, status, outcome, version } = task;
-  return {snoozeAvailable:true, id, title, leadId, dueAt, status, outcome, version };
+  return {...(task.recurrence?{recurrenceRecoveryAvailable:Boolean(staff&&canManage(staff)&&task.status==="Completed"&&task.recurrenceNext&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"),recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceNext:task.recurrenceNext}:{}),snoozeAvailable:true, id, title, leadId, dueAt, status, outcome, version };
 }
 
 function isJson(request: Request) {
@@ -244,7 +244,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "application") return reply(mobileCase(await caseFor(await mobileStaff(request),recordId(request,"application"))));
     if (params.resource === "follow-up") {
-      return reply(editableFollowUp(await followUpFor(await mobileStaff(request), recordId(request, "follow-up"))));
+      const staff=await mobileStaff(request);return reply(editableFollowUp(await followUpFor(staff, recordId(request, "follow-up")),staff));
     }
     if (params.resource === "consultation-report") {
       const result = await consultationReport(await mobileStaff(request), new URL(request.url).searchParams);
@@ -305,9 +305,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const {records,hasMore}=await scopedQueue<Task>(staff,"tasks",[
         ...(leadId ? [query("equal","leadId",[leadId])] : []),
         query("equal","status",[status]),query("orderDesc","$updatedAt"),
-      ],page,25,true);
+      ],page,25,!canManage(staff));
       if(leadId)await leadFor(await mobileStaff(request),leadId);
-      return reply({page,hasMore,leadId:leadId||undefined,tasks:records.map(editableFollowUp)});
+      return reply({page,hasMore,leadId:leadId||undefined,tasks:records.map(task=>editableFollowUp(task,staff))});
     }
     if (params.resource === "follow-ups") {
       const staff = await mobileStaff(request);
@@ -336,6 +336,14 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "follow-up-recovery"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request,"follow-up");
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const raw=await(await boundedBody(request,4096,"Recurring recovery")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||!Number.isSafeInteger(body.version)||body.version<1)return reply({error:"Invalid recovery version."},400);
+      return reply(editableFollowUp(await recoverRecurringTask(staff,id,body.version),staff));
+    }
     if(params.resource === "lead-assignment"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request);
@@ -503,7 +511,8 @@ export function action({ request, params }: ActionFunctionArgs) {
         if (typeof body[key] !== "string") return reply({ error: "Invalid follow-up fields." }, 400);
         form.set(key, body[key]);
       }
-      return reply(editableFollowUp(await createTask(staff, id, form)));
+      if(body.recurrence!==undefined){if(typeof body.recurrence!=="string")return reply({error:"Invalid recurrence."},400);form.set("recurrence",body.recurrence);}
+      return reply(editableFollowUp(await createTask(staff, id, form),staff));
     }
     if (params.resource === "follow-up") {
       if (request.method !== "PATCH") return reply({ error: "Method not allowed." }, 405);
@@ -518,7 +527,7 @@ export function action({ request, params }: ActionFunctionArgs) {
           (body.dueAt !== undefined && (typeof body.dueAt !== "string" || body.dueAt.length > 40))) {
         return reply({ error: "Invalid follow-up update." }, 400);
       }
-      return reply(editableFollowUp(await changeTask(staff, id, body.intent, String(body.version), body.outcome, body.dueAt ?? "")));
+      return reply(editableFollowUp(await changeTask(staff, id, body.intent, String(body.version), body.outcome, body.dueAt ?? ""),staff));
     }
     if (params.resource === "consultations") {
       if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);

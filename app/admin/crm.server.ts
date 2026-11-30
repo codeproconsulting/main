@@ -1,3 +1,5 @@
+import {prepareRecurringSuccessor,activateRecurringSuccessor} from "./task-recurrence.server";
+import {pendingRecurrenceStatus} from "./task-recurrence";
 import {snoozedDue} from "./task-snooze";
 import { emailKey, phoneKey } from "~/lib/lead-contact";
 import { closedLeadStages } from "./reminder-policy";
@@ -114,6 +116,7 @@ export async function followUpFor(staff: Staff, id: string) {
     if (error instanceof AppwriteError && error.status === 404) throw new Response("Follow-up not found", { status: 404 });
     throw error;
   });
+  if(task.status===pendingRecurrenceStatus)throw new Response("Follow-up not found",{status:404});
   const lead = await leadFor(staff, task.leadId);
   allow(canManage(staff) || (task.owner === staff.$id && lead.owner === staff.$id));
   return task;
@@ -257,6 +260,8 @@ const duplicateDependencies = [
     guidance: "Review each reference before repointing it to the retained enquiry." },
   { collection: "tasks", field: "leadId", status: "equal", label: openFollowUpLabel,
     guidance: "Review due dates with the retained counselor and preserve the task history." },
+  { collection: "tasks", field: "leadId", status: "equal", value:pendingRecurrenceStatus,label:"Pending recurring follow-ups",
+    guidance:"Recover or reconcile interrupted recurring completion before archiving or moving follow-ups." },
   { collection: "cases", field: "leadId", label: "Applications and cases",
     guidance: "Review overlapping applications and preserve each case's stage, deadline and history." },
   { collection: "appointments", field: "leadId", label: "Appointments",
@@ -279,7 +284,8 @@ type DuplicateDependency = typeof duplicateDependencies[number] | typeof histori
 function duplicateDependencyQuery(dependency: DuplicateDependency, id: string) {
   return listDocuments(dependency.collection, [
     query("equal", dependency.field, [id]),
-    ...("status" in dependency ? [query(dependency.status, "status", ["Open"])] : []),
+    ...("status" in dependency ? [query(dependency.status, "status", ["value" in dependency?dependency.value:"Open"])] : []),
+    ...("status" in dependency&&dependency.status==="notEqual"?[query("notEqual","status",[pendingRecurrenceStatus])]:[]),
     query("select", undefined, ["$id"]),
     query("limit", undefined, [1]),
   ]);
@@ -502,7 +508,7 @@ export async function updateLead(
           if (transferring) {
             let cursor: string | undefined;
             do {
-              const page = await listDocuments<Task>("tasks", [query("equal", "leadId", [id]), query("equal", "status", ["Open"]), query("orderAsc", "$id"), query("limit", undefined, [100]), ...(cursor ? [query("cursorAfter", undefined, [cursor])] : [])]);
+              const page = await listDocuments<Task>("tasks", [query("equal", "leadId", [id]), query("equal", "status", ["Open",pendingRecurrenceStatus]), query("orderAsc", "$id"), query("limit", undefined, [100]), ...(cursor ? [query("cursorAfter", undefined, [cursor])] : [])]);
               for (const task of page.documents) if (task.owner !== owner) await updateDocument<Task>("tasks", task.$id, { owner, version: task.version + 1 });
               cursor = page.documents.length === 100 ? page.documents[99].$id : undefined;
             } while (cursor);
@@ -587,6 +593,9 @@ export async function createTask(staff: Staff, id: string, form: FormData) {
     if (isRestrictedManager(actor)) await requireActiveTeam(actor);
     const lead = await writableEnquiry(actor, id);
     const title = field(form, "title", 300), dueAt = dateField(field(form, "dueAt", 40));
+    const recurrence=field(form,"recurrence",20);
+    if(recurrence&&!["daily","weekly","monthly"].includes(recurrence))throw new Response("Choose a supported follow-up recurrence.",{status:400});
+    if(recurrence&&process.env.CRM_TASK_RECURRENCE_ENABLED!=="true")throw new Response("Recurring follow-ups are not enabled.",{status:503});
     const token = field(form, "submissionId", 36);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)) {
       throw new Response("Reload the lead to open a fresh follow-up form.", { status: 400 });
@@ -598,15 +607,15 @@ export async function createTask(staff: Staff, id: string, form: FormData) {
     let event: Activity;
     try {
       event = await createDocument("activities", { actor: actor.$id, entityId: id, entityType: "lead",
-        event: "Follow-up creation requested", details: JSON.stringify({ state: "pending", taskId, title, dueAt, owner: lead.owner }),
+        event: "Follow-up creation requested", details: JSON.stringify({ state: "pending", taskId, title, dueAt, ...(recurrence?{recurrence}:{}), owner: lead.owner }),
       }, taskId);
     } catch (error) {
       event = await getDocument<Activity>("activities", taskId).catch(() => { throw error; });
     }
-    let original: { title: string; dueAt: string; owner: string; taskId: string };
+    let original: { title: string; dueAt: string; owner: string; taskId: string;recurrence?:string };
     try { original = JSON.parse(event.details); } catch { throw new Response("Follow-up creation needs administrator reconciliation.", { status: 409 }); }
     if (event.actor !== actor.$id || event.entityId !== id || event.entityType !== "lead" ||
-        original?.taskId !== taskId || original.title !== title || original.dueAt !== dueAt || typeof original.owner !== "string") {
+        original?.taskId !== taskId || original.title !== title || original.dueAt !== dueAt || (original.recurrence||"")!==recurrence || typeof original.owner !== "string") {
       throw new Response("This form already requested a different follow-up. Check its history before opening another form.", { status: 409 });
     }
     const readTask = () => getDocument<Task>("tasks", taskId).catch(error => {
@@ -617,7 +626,7 @@ export async function createTask(staff: Staff, id: string, form: FormData) {
     if (!task) {
       if (original.owner !== lead.owner) throw new Response("The assignment changed before creation completed. Ask an administrator to reconcile the request.", { status: 409 });
       try {
-        task = await createDocument("tasks", { leadId: id, title, dueAt, owner: lead.owner, status: "Open", outcome: "", version: 1 }, taskId);
+        task = await createDocument("tasks", { leadId: id, title, dueAt, owner: lead.owner, status: "Open", outcome: "", version: 1,...(recurrence?{recurrence,recurrenceAnchor:dueAt}:{}) }, taskId);
       } catch (error) {
         task = await readTask().catch(() => null);
         if (!task) {
@@ -628,7 +637,7 @@ export async function createTask(staff: Staff, id: string, form: FormData) {
     }
     if (task.leadId !== id) throw new UnconfirmedMutation("Follow-up creation needs administrator reconciliation.");
     await updateDocument("activities", event.$id, {
-      event: "Follow-up created", details: JSON.stringify({ state: "completed", taskId, title, dueAt, owner: original.owner }),
+      event: "Follow-up created", details: JSON.stringify({ state: "completed", taskId, title, dueAt,...(recurrence?{recurrence}:{}), owner: original.owner }),
     });
     return task;
   }));
@@ -662,6 +671,24 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
       if (!["complete", "cancel", "reschedule", "snooze"].includes(intent)) throw new Response("Unknown follow-up action", { status: 400 });
       if (!outcome.trim() || outcome.length > 2000) {
         throw new Response("Record an outcome or change reason (up to 2000 characters).", { status: 400 });
+      }
+      if(intent==="complete"&&task.recurrence){
+        if(process.env.CRM_TASK_RECURRENCE_ENABLED!=="true")throw new Response("Recurring follow-ups are not enabled.",{status:503});
+        const finish=async()=>{
+          const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canUseCRM(actor)&&!actor.revocationPending);
+          const currentLead=await leadFor(actor,task.leadId);
+          allow(canManage(actor)||isRestrictedManager(actor)||(task.owner===actor.$id&&currentLead.owner===actor.$id));
+          if(!currentLead.owner||closedLeadStages.includes(currentLead.stage)||task.owner!==currentLead.owner)throw new Response("Reconcile this follow-up assignment before completing it.",{status:409});
+          const assignee=await getDocument<Staff>("staff",currentLead.owner);allow(assignee.active&&canUseCRM(assignee)&&!assignee.revocationPending);
+          try{
+            const {child}=await prepareRecurringSuccessor(task,actor.$id,outcome);
+            const changes={status:"Completed",outcome:outcome.trim(),version:task.version+1,recurrenceNext:child.$id};
+            let updated:Task;
+            try{updated=await updateDocument<Task>("tasks",id,changes);}catch(error){const confirmed=await getDocument<Task>("tasks",id).catch(()=>null);if(!confirmed||Object.entries(changes).some(([key,value])=>confirmed[key as keyof Task]!==value))throw error;updated=confirmed;}
+            await activateRecurringSuccessor(id,currentLead.owner);return updated;
+          }catch(error){if(error instanceof Response&&error.status===400)throw error;throw new UnconfirmedMutation("Recurring completion needs reconciliation. Check the parent and pending successor before retrying.");}
+        };
+        return teamManager?finish():serialized(staffAccessLock,finish);
       }
       const nextDue = intent === "snooze" ? snoozedDue(task.dueAt,dueAt) : intent === "reschedule" ? dateField(dueAt) : task.dueAt;
       if (!nextDue) throw new Response("Enter a due date with timezone.", { status: 400 });
@@ -704,4 +731,18 @@ export async function activityFor(staff: Staff, lead: Lead) {
       dueAt: typeof detail?.dueAt === "string" ? detail.dueAt : "",
     };
   });
+}
+
+export async function recoverRecurringTask(staff:Staff,id:string,expectedVersion:number){
+ if(process.env.CRM_TASK_RECURRENCE_ENABLED!=="true")throw new Response("Recurring follow-ups are unavailable.",{status:503});
+ allow(staff.active&&canManage(staff));
+ const initial=await getDocument<Task>("tasks",id);
+ return serialized(`lead:${initial.leadId}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canManage(actor)&&!actor.revocationPending);
+  const parent=await getDocument<Task>("tasks",id),lead=await writableEnquiry(actor,parent.leadId);
+  if(parent.leadId!==initial.leadId||parent.version!==expectedVersion||parent.status!=="Completed"||!parent.recurrenceNext||!lead.owner||closedLeadStages.includes(lead.stage))throw new Response("Recurring recovery context changed. Review the lead and task.",{status:409});
+  const assignee=await getDocument<Staff>("staff",lead.owner);allow(assignee.active&&canUseCRM(assignee)&&!assignee.revocationPending);
+  try{const child=await activateRecurringSuccessor(id,lead.owner);await audit(actor,parent.leadId,"lead","Recurring follow-up recovered",{taskId:id,successorId:child.$id});return child;}
+  catch{throw new UnconfirmedMutation("Recurring recovery needs reconciliation before its locks can be released.");}
+ }));
 }

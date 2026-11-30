@@ -238,7 +238,7 @@ test('duplicate decisions require confirmation and no dependent work, and restor
  const clear = await preview();
  assert.equal(clear.source.version,1);
  assert.equal(clear.retained.$id,second.$id);
- assert.equal(clear.checks.length,7);
+ assert.equal(clear.checks.length,8);
  assert.ok(clear.checks.every(check=>!check.blocked));
  assert.doesNotMatch(JSON.stringify(clear),/contactGroup|email|phone|owner|synthetic-group/);
  for (const [name,store] of Object.entries(dependencies)) {
@@ -334,6 +334,7 @@ test('bulk handoff transfers linked work, reports calendar conflicts, and clears
  dependencies.appointments.set('second-slot',{$id:'second-slot',leadId:second.$id,...slot});
  dependencies.tasks.set('open',{$id:'open',leadId:first.$id,status:'Open',owner:'',version:1});
  dependencies.tasks.set('complete',{$id:'complete',leadId:first.$id,status:'Completed',owner:'',version:1});
+ dependencies.tasks.set('pending-recurring',{$id:'pending-recurring',leadId:first.$id,status:'Pending recurrence',owner:'',version:1});
  dependencies.cases.set('case',{$id:'case',leadId:first.$id,owner:'',version:1});
  const fields=form({bulkOwner:counselor.$id,reason:'Capacity handoff'});
  fields.append('selected',first.$id+':1');
@@ -346,6 +347,7 @@ test('bulk handoff transfers linked work, reports calendar conflicts, and clears
  assert.equal(leads.get(second.$id).owner,'');
  assert.equal(dependencies.tasks.get('open').owner,counselor.$id);
  assert.equal(dependencies.tasks.get('complete').owner,'');
+ assert.equal(dependencies.tasks.get('pending-recurring').owner,counselor.$id);assert.equal(dependencies.tasks.get('pending-recurring').version,2);
  assert.equal(dependencies.cases.get('case').owner,counselor.$id);
  assert.equal(dependencies.appointments.get('first-slot').owner,counselor.$id);
  assert.equal(dependencies.appointments.get('second-slot').owner,'');
@@ -731,6 +733,9 @@ test('duplicate follow-up moves preserve the task, reject stale or mixed work an
  dependencies.cases.set('case',{$id:'case',leadId:'source'});
  await assert.rejects(()=>move(),errorStatus(409));
  dependencies.cases.clear();
+ dependencies.tasks.set('pending',{...task,$id:'pending',status:'Pending recurrence'});
+ const pendingPreview=await crm.previewDuplicate(manager,'source','retained',true);assert.equal(pendingPreview.checks.find(row=>row.label==='Pending recurring follow-ups').blocked,true);assert.deepEqual(pendingPreview.movableTasks,[]);
+ await assert.rejects(()=>move(),errorStatus(409));dependencies.tasks.delete('pending');
  options.failAudit=true;
  await assert.rejects(()=>move(),error=>error.status===503);
  assert.deepEqual(dependencies.tasks.get('task'),task);
