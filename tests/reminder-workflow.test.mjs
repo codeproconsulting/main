@@ -359,3 +359,8 @@ test('manager escalations are current-config scoped and acknowledgement never co
  }
  escalation();await assert.rejects(()=>notices.readNotice(staff('counselor'),'escalation',now),rejects(403));delete process.env.ENABLE_TASK_ESCALATIONS;
 });
+
+test('task classification changes invalidate prior reminders without moving the due time',async()=>{
+ reset();process.env.CRM_TASK_DETAILS_ENABLED='true';
+ try{const previousDue=stores.tasks.get('task-one').dueAt;const task=await crm.changeTask(staff('counselor'),'task-one','classify','1','Synthetic triage','',{taskType:'Call',taskPriority:'Urgent'});assert.equal(task.dueAt,previousDue);assert.equal(task.version,2);assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);}finally{delete process.env.CRM_TASK_DETAILS_ENABLED;}
+});

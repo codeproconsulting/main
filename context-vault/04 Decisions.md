@@ -543,3 +543,7 @@ REMIND-03 source workflow is locally accepted: anchored daily/weekly/monthly cre
 ## Overdue escalation source — 30 November 2026
 
 Reuse optional per-staff `overdueHours` rather than introduce a general settings collection. Notifications bind the threshold in optional `escalationHours`; re-enabling the same threshold preserves the original read state. A dedicated minimal directory reader is required because shared listStaff intentionally omits settings fields. Global management only; the existing first-100-active-staff settings directory limit remains explicit. Email remains a separate Resend opt-in and escalation does not enqueue it.
+
+## Task classification and completion source — 30 November 2026
+
+Classification uses explicit taskType/taskPriority, distinct from lead priority. Legacy records display General/Normal without backfill; historical completion time remains absent. New writes/options are gated by CRM_TASK_DETAILS_ENABLED. Recurrence uses durable requestedAt for completion time. Existing due-date ordering stays unchanged. Native offline tasks allowlist base cards and recognized classification only; outcomes, completed history and unrelated fields are excluded. Unknown future classification is dropped from cache rather than invalidating base tasks.

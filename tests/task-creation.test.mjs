@@ -6,7 +6,7 @@ const root=fileURLToPath(new URL('../',import.meta.url)),originalFetch=globalThi
 const manager={$id:'manager',role:'manager',name:'Synthetic manager',active:true};
 const counselor={$id:'counselor',role:'counselor',name:'Synthetic counselor',active:true};
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
-let vite,crm,recurrenceStore,stores,loseIntentAck,loseTaskAck,failFinish,failCreate,failActivation,losePatchAck,failParent,failRecurrenceJournal,missingRecurrenceSchema;
+let vite,crm,recurrenceStore,stores,loseIntentAck,loseTaskAck,failFinish,failCreate,failActivation,losePatchAck,failParent,failRecurrenceJournal,missingRecurrenceSchema,failTaskPatch;
 const rejects=status=>error=>error instanceof Response&&error.status===status;
 function form(values={}){const result=new FormData();for(const [key,value] of Object.entries({submissionId:token,title:'Synthetic follow-up',dueAt:'2026-12-01T10:00:00+05:00',...values}))result.set(key,value);return result;}
 before(async()=>{
@@ -27,6 +27,7 @@ before(async()=>{
    return Response.json(row);
   }
   if(options.method==='PATCH'){
+   if(collection==='tasks'&&failTaskPatch)throw Error('Synthetic unconfirmed task patch');
    if(collection==='tasks'&&failParent&&JSON.parse(options.body).data.status==='Completed')throw Error('Synthetic parent failure');
    if(collection==='tasks'&&failActivation&&JSON.parse(options.body).data.status==='Open')throw Error('Synthetic activation failure');
    if(collection==='activities'&&failFinish)throw Error('synthetic audit completion failure');
@@ -36,9 +37,10 @@ before(async()=>{
  };
 });
 beforeEach(()=>{
+ delete process.env.CRM_TASK_DETAILS_ENABLED;
  delete process.env.CRM_TASK_RECURRENCE_ENABLED;
  stores={staff:new Map([manager,counselor].map(row=>[row.$id,{...row}])),leads:new Map([['lead',{$id:'lead',owner:'counselor',stage:'New'}]]),tasks:new Map(),activities:new Map()};
- loseIntentAck=loseTaskAck=failFinish=failCreate=failActivation=losePatchAck=failParent=failRecurrenceJournal=missingRecurrenceSchema=false;
+ loseIntentAck=loseTaskAck=failFinish=failCreate=failActivation=losePatchAck=failParent=failRecurrenceJournal=missingRecurrenceSchema=failTaskPatch=false;
 });
 after(async()=>{globalThis.fetch=originalFetch;await vite.close();for(const key of Object.keys(process.env))if(!(key in originalEnv))delete process.env[key];Object.assign(process.env,originalEnv);});
 
@@ -179,4 +181,41 @@ test('journal and pending-child outages keep the parent open and resume one dura
  await assert.rejects(()=>crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'));assert.equal(stores.tasks.size,1);assert.equal(stores.tasks.get(parent.$id).status,'Open');
  failRecurrenceJournal=false;failCreate=true;await assert.rejects(()=>crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion'));assert.equal(stores.tasks.size,1);assert.equal(stores.tasks.get(parent.$id).status,'Open');
  failCreate=false;await crm.changeTask(manager,parent.$id,'complete','1','Synthetic completion');assert.equal(stores.tasks.size,2);
+});
+
+test('task classification is gated, validates values and binds creation retries',async()=>{
+ const classification={taskType:'Call',taskPriority:'High'};
+ await assert.rejects(()=>crm.createTask(manager,'lead',form(classification)),rejects(503));assert.equal(stores.tasks.size,0);
+ process.env.CRM_TASK_DETAILS_ENABLED='true';
+ for(const values of [{taskType:'Other',taskPriority:'High'},{taskType:'Call',taskPriority:'Low'},{taskType:'Call'}])await assert.rejects(()=>crm.createTask(manager,'lead',form(values)),rejects(400));
+ const task=await crm.createTask(manager,'lead',form(classification));assert.equal(task.taskType,'Call');assert.equal(task.taskPriority,'High');assert.equal(task.completedAt,undefined);
+ assert.equal((await crm.createTask(manager,'lead',form(classification))).$id,task.$id);assert.equal(stores.tasks.size,1);
+ await assert.rejects(()=>crm.createTask(manager,'lead',form({...classification,taskPriority:'Urgent'})),rejects(409));await assert.rejects(()=>crm.createTask(manager,'lead',form()),rejects(409));
+});
+test('classification edits preserve schedule and recurrence, version/audit changes and reject closed or stale edits',async()=>{
+ process.env.CRM_TASK_DETAILS_ENABLED=process.env.CRM_TASK_RECURRENCE_ENABLED='true';const task=await crm.createTask(manager,'lead',form({recurrence:'monthly',taskType:'Call',taskPriority:'Normal'}));
+ const updated=await crm.changeTask(manager,task.$id,'classify','1','Synthetic task triage','',{taskType:'Document request',taskPriority:'Urgent'});
+ assert.equal(updated.taskType,'Document request');assert.equal(updated.taskPriority,'Urgent');assert.equal(updated.version,2);assert.equal(updated.dueAt,task.dueAt);assert.equal(updated.recurrenceAnchor,task.recurrenceAnchor);assert.equal(updated.status,'Open');
+ assert.ok([...stores.activities.values()].some(row=>row.event==='Follow-up classification changed'));
+ await assert.rejects(()=>crm.changeTask(manager,task.$id,'classify','1','Stale','',{taskType:'Call',taskPriority:'High'}),rejects(409));
+ await crm.changeTask(manager,task.$id,'cancel','2','Synthetic stop');await assert.rejects(()=>crm.changeTask(manager,task.$id,'classify','3','Closed','',{taskType:'Call',taskPriority:'High'}),rejects(409));
+});
+test('recurrence preserves classification and freezes server completion time through parent write retry',async()=>{
+ process.env.CRM_TASK_DETAILS_ENABLED=process.env.CRM_TASK_RECURRENCE_ENABLED='true';const task=await crm.createTask(manager,'lead',form({recurrence:'daily',taskType:'Email',taskPriority:'High'}));failParent=true;
+ await assert.rejects(()=>crm.changeTask(manager,task.$id,'complete','1','Synthetic completion'));
+ const journal=[...stores.activities.values()].find(row=>row.event==='Recurring completion requested'),requestedAt=JSON.parse(journal.details).requestedAt;
+ failParent=false;losePatchAck=true;const completed=await crm.changeTask(manager,task.$id,'complete','1','Synthetic completion');assert.equal(completed.completedAt,new Date(requestedAt).toISOString());
+ const child=stores.tasks.get(completed.recurrenceNext);assert.equal(child.taskType,'Email');assert.equal(child.taskPriority,'High');assert.equal(child.completedAt,undefined);
+ await assert.rejects(()=>crm.changeTask(manager,task.$id,'complete','1','Synthetic completion'),rejects(409));assert.equal(stores.tasks.get(task.$id).completedAt,completed.completedAt);
+});
+test('ordinary completion confirms lost acknowledgement and classification rechecks current actor',async()=>{
+ process.env.CRM_TASK_DETAILS_ENABLED='true';const task=await crm.createTask(manager,'lead',form());stores.staff.get('manager').active=false;
+ await assert.rejects(()=>crm.changeTask(manager,task.$id,'classify','1','Synthetic triage','',{taskType:'Call',taskPriority:'High'}),rejects(403));stores.staff.get('manager').active=true;
+ losePatchAck=true;const completed=await crm.changeTask(manager,task.$id,'complete','1','Synthetic completion');assert.ok(Number.isFinite(Date.parse(completed.completedAt)));assert.equal(completed.version,2);
+});
+
+test('classification confirms lost writes and fails closed on unknown patch or audit finalization',async()=>{
+ process.env.CRM_TASK_DETAILS_ENABLED='true';const task=await crm.createTask(manager,'lead',form());const metadata={taskType:'Call',taskPriority:'High'};
+ failTaskPatch=true;await assert.rejects(()=>crm.changeTask(manager,task.$id,'classify','1','Synthetic triage','',metadata),error=>error instanceof crm.UnconfirmedMutation);assert.equal(stores.tasks.get(task.$id).version,1);
+ failTaskPatch=false;losePatchAck=true;failFinish=true;await assert.rejects(()=>crm.changeTask(manager,task.$id,'classify','1','Synthetic triage','',metadata),error=>error instanceof crm.UnconfirmedMutation);assert.equal(stores.tasks.get(task.$id).version,2);assert.equal(stores.tasks.get(task.$id).taskType,'Call');
 });

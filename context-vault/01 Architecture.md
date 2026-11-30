@@ -505,3 +505,7 @@ REMIND-03 source workflow is locally accepted: anchored daily/weekly/monthly cre
 ## Overdue escalation source — 30 November 2026
 
 Overdue escalation reuses the reminder worker and private notifications. Per-recipient staff thresholds are read under lead → staff locks; deterministic notification identities bind source version, owner, deadline, recipient and policy. Current-role/policy/source validation suppresses stale escalations. Native maps the new kind to the existing task target. Delivery stays default-off.
+
+## Task classification and completion source — 30 November 2026
+
+REMIND-05 adds optional taskType/taskPriority/completedAt. Shared create and classify paths validate canonical values and bind creation retries. Classification runs under lead/staff checks, requires reason/current version, preserves schedule/anchor and invalidates stale reminders. Recurring journal time supplies parent completion timestamp and successor payload retains classification without completion history. Web/native consume gated option lists and legacy display defaults.

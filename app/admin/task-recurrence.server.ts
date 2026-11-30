@@ -9,7 +9,7 @@ export async function prepareRecurringSuccessor(task:Task,actorId:string,outcome
  const childId=createHash("sha256").update(`task-recurrence:${task.$id}:${task.version}`).digest("hex").slice(0,36);
  const dueAt=nextRecurringDue(task.recurrenceAnchor,task.recurrence,task.dueAt,now);
  if(!dueAt)throw new Response("Invalid recurrence schedule.",{status:400});
- const candidate={leadId:task.leadId,title:task.title,owner:task.owner,dueAt,status:pendingRecurrenceStatus,outcome:"",version:1,recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceParent:task.$id,recurrenceParentVersion:task.version+1};
+ const candidate={...(task.taskType?{taskType:task.taskType}:{}),...(task.taskPriority?{taskPriority:task.taskPriority}:{}),leadId:task.leadId,title:task.title,owner:task.owner,dueAt,status:pendingRecurrenceStatus,outcome:"",version:1,recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceParent:task.$id,recurrenceParentVersion:task.version+1};
  let journal:Activity;
  try{journal=await createDocument("activities",{actor:actorId,entityId:task.leadId,entityType:"lead",event:"Recurring completion requested",details:JSON.stringify({parentId:task.$id,parentVersion:task.version,requestedAt:now,outcome:outcome.trim(),childId,child:candidate})},childId);}
  catch(error){journal=await getDocument<Activity>("activities",childId).catch(()=>{throw error;});}
@@ -25,7 +25,7 @@ export async function prepareRecurringSuccessor(task:Task,actorId:string,outcome
   catch(error){child=await getDocument<Task>("tasks",childId).catch(()=>{throw error;});}
  }
  if(Object.entries(saved.child).some(([key,value])=>child![key as keyof Task]!==value))throw new Error("Pending recurrence needs reconciliation.");
- return {child,journalId:childId};
+ return {child,journalId:childId,completedAt:new Date(saved.requestedAt).toISOString()};
 }
 
 // Caller must hold the lead/staff locks and validate current lead ownership.

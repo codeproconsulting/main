@@ -577,3 +577,11 @@ Recurring follow-up checkpoint 830f711 pushed; mobile 999c90b local only. Starte
 ## Overdue escalation source — 30 November 2026
 
 `app/admin/task-escalation.server.ts` owns bounded minimal recipient reads and optimistic/audited configuration. `reminder-policy.ts` owns pure threshold/eligibility checks. `settings.tsx`, `mobile-api.ts`, `notifications.server.ts` and `notifications.tsx` connect both clients and inbox policy. `scripts/remind-tasks.mjs`/`worker.mjs` add opt-in delivery. `tests/task-escalation.test.mjs` plus reminder/API suites cover policy, failures and stale state. Contract: `docs/OVERDUE-ESCALATION-PLAN.md`. Native adds `TaskEscalations.tsx` and the `escalations` route in its separate checkout.
+
+## Next source focus: REMIND-05
+
+Manager escalation source ab286a6 pushed; native 0bba8fb local only. Started [[Sessions/2026-11-30-03]] and `docs/FOLLOW-UP-TASK-DETAILS-PLAN.md` for approved task type, priority and completion metadata across shared/web/native lifecycle. Metadata implementation remains planned. No infrastructure or phone release.
+
+## Task classification and completion source — 30 November 2026
+
+Task metadata touches domain.ts, crm.server.ts, task-recurrence.server.ts, lead.tsx, tasks.tsx, mobile-api.ts and team-queues.server.ts. Completed task queues retain personal/team scope and status through paging. Additive schema is in scripts/appwrite-schema.mjs; release contract is docs/FOLLOW-UP-TASK-DETAILS-PLAN.md. Native changes are in FollowUpCreate/Editor/History, NativeWorkspace, mobile-api, offline-cache and offline-search in its separate checkout.

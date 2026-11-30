@@ -174,3 +174,7 @@ REMIND-03 source workflow is locally accepted: anchored daily/weekly/monthly cre
 ## Overdue escalation source — 30 November 2026
 
 REMIND-04 overdue escalation source is connected across worker, web and native; final general acceptance/checkpoint remains to record. Source-dependent tests run synthetically. Provisioning, worker activation, deployment, physical-device and OTA checks remain separate deferred gates. Task types/priority/completion metadata remain approved follow-up source work in section 8.
+
+## Task classification and completion source — 30 November 2026
+
+REMIND-05 is locally verified for task classification and completion metadata across web/native, including recurring successors and scoped completed history. General/feature checks passed; schema and releases remain separately deferred. Delegation and configurable reminder offsets remain approved task-workflow backlog from section 8.

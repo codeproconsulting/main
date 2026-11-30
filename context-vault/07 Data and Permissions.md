@@ -439,3 +439,7 @@ REMIND-03 source workflow is locally accepted: anchored daily/weekly/monthly cre
 ## Overdue escalation source — 30 November 2026
 
 Only current active global owners/admins/managers may configure eligible active global management recipients; revocation-pending/team-scoped profiles are denied. Configuration checks the observed prior setting under staff:access, audits before writing and readbacks lost acknowledgements. Unknown writes retain locks. Directory exposes only ID/name/hours. Escalation notices remain private per recipient and revalidate task version/current owner/lead status/deadline/policy/current role; mark-read takes lead and staff locks and never closes the task. No settings drafts or roster added to native offline snapshots.
+
+## Task classification and completion source — 30 November 2026
+
+Task classification requires current active CRM role, current lead access/assignment consistency and task version, with a reason. Scope/role changes are rechecked under staff access locking; no arbitrary client completion time is accepted. Completed web history reuses current personal/global/team visibility. Restricted-team queues expose metadata and completion date only, not outcomes; global/personal completed views show recorded outcomes. Native offline task writes/restore discard outcome/completedAt/unrelated fields; no customer contact fields were added.

@@ -479,6 +479,8 @@ test('team queues paginate only matching parent teams and hide work after a team
  const second=await teamQueues.teamQueue(actor,'tasks',first.next);
  assert.deepEqual(second.records.map(row=>row.$id),['task-26']);
  assert.equal(second.next,'');
+ process.env.CRM_TASK_DETAILS_ENABLED='true';
+ try{Object.assign(dependencies.tasks.get('task-27'),{taskType:'Email',taskPriority:'High',completedAt:'2030-01-01T10:00Z',outcome:'Private'});const completed=await teamQueues.teamQueue(actor,'tasks','',[],'Completed');assert.deepEqual(completed.records.map(row=>row.$id),['task-27']);assert.equal(completed.records[0].taskType,'Email');assert.equal(completed.records[0].completedAt,'2030-01-01T10:00Z');assert.equal(completed.records[0].outcome,undefined);}finally{delete process.env.CRM_TASK_DETAILS_ENABLED;}
  await assert.rejects(()=>teamQueues.teamQueue(actor,'tasks','invalid/cursor'),errorStatus(400));
  options.moveParent='alpha';
  assert.deepEqual(await teamQueues.teamQueue(actor,'tasks',''),{records:[],next:''});

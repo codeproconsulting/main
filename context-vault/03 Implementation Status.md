@@ -627,3 +627,7 @@ REMIND-03 source workflow is locally accepted: anchored daily/weekly/monthly cre
 REMIND-04 implementation and feature-specific synthetic/rendered acceptance passed; final general verifier is still required at this entry. Web/native configure responsible global managers with 0/off or 1–720 elapsed overdue hours. Stale edits, unknown writes, identity conflicts, role/config/source changes, pending recurrence and worker failure paths are checked. Native typecheck/lint, 28 tests and both exports passed. Nothing provisioned, activated, deployed or published.
 
 Final REMIND-04 source acceptance: CRM typecheck, 217 tests and build passed in `/tmp/proconsulting-escalation-checkpoint.log`. Native typecheck/lint, 28 tests and both platform exports passed, with rendered settings/inbox/detail acceptance. All three source criteria passed. Provisioning, worker activation, deployment, physical-device and OTA remain explicitly deferred.
+
+## Task classification and completion source — 30 November 2026
+
+REMIND-05 source locally accepted: typed/prioritized create/edit, server completion timestamps, recurring propagation, web completed history, native presentation and safe cached task classification. CRM typecheck, 223 tests and build passed. Mobile typecheck/lint, 28 tests and both platform exports passed; rendered web/native workflows passed. Optional attributes are not provisioned; flag remains default-off. No VPS/worker/device/APK/OTA release.

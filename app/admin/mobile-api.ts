@@ -1,3 +1,4 @@
+import {taskTypes} from "./domain";
 import {saveTaskEscalation,taskEscalationSettings} from "./task-escalation.server";
 import {leadViews,changeLeadView} from "./lead-views.server";
 import {createManualLead} from "./manual-leads.server";
@@ -104,12 +105,16 @@ function editableLead(lead: Lead,staff?:Staff) {
   const { $id: id, name, stage, priority, version } = lead;
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
     enquiry:enquiryFields(lead.details),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
-  return {recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+  return {...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
+function taskDisplay(task:Task){
+ return {...(process.env.CRM_TASK_DETAILS_ENABLED==="true"||task.taskType||task.taskPriority?{taskType:task.taskType||"General",taskPriority:task.taskPriority||"Normal"}:{}),...(task.status==="Completed"&&task.completedAt?{completedAt:task.completedAt}:{})};
+}
+function mobileTask(task:Task){return {id:task.$id,title:task.title,dueAt:task.dueAt,...taskDisplay(task)};}
 function editableFollowUp(task: Task,staff?:Staff) {
   const { $id: id, title, leadId, dueAt, status, outcome, version } = task;
-  return {...(task.recurrence?{recurrenceRecoveryAvailable:Boolean(staff&&canManage(staff)&&task.status==="Completed"&&task.recurrenceNext&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"),recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceNext:task.recurrenceNext}:{}),snoozeAvailable:true, id, title, leadId, dueAt, status, outcome, version };
+  return {...taskDisplay(task),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),...(task.recurrence?{recurrenceRecoveryAvailable:Boolean(staff&&canManage(staff)&&task.status==="Completed"&&task.recurrenceNext&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"),recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceNext:task.recurrenceNext}:{}),snoozeAvailable:true, id, title, leadId, dueAt, status, outcome, version };
 }
 
 function isJson(request: Request) {
@@ -320,7 +325,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const staff = await mobileStaff(request);
       const page = queuePage(new URL(request.url).searchParams.get("page"));
       const { records, hasMore } = await taskPage(staff, page);
-      return reply({ page, hasMore, tasks: records.map(({ $id, title, dueAt }) => ({ id: $id, title, dueAt })) });
+      return reply({ page, hasMore, tasks: records.map(mobileTask) });
     }
     if (params.resource !== "workspace") return reply({ error: "Unknown resource." }, 404);
     const staff = await mobileStaff(request);
@@ -336,7 +341,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       ...mobileLeads(leads),
       leadsHaveMore: leads.total > 25,
       tasksHaveMore: hasMore,
-      tasks: tasks.map(({ $id, title, dueAt }) => ({ id: $id, title, dueAt })),
+      tasks: tasks.map(mobileTask),
     });
   });
 }
@@ -526,6 +531,7 @@ export function action({ request, params }: ActionFunctionArgs) {
         if (typeof body[key] !== "string") return reply({ error: "Invalid follow-up fields." }, 400);
         form.set(key, body[key]);
       }
+      for(const key of ["taskType","taskPriority"]){if(body[key]!==undefined){if(typeof body[key]!=="string")return reply({error:"Invalid task classification."},400);form.set(key,body[key]);}}
       if(body.recurrence!==undefined){if(typeof body.recurrence!=="string")return reply({error:"Invalid recurrence."},400);form.set("recurrence",body.recurrence);}
       return reply(editableFollowUp(await createTask(staff, id, form),staff));
     }
@@ -538,11 +544,11 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body = (() => { try { return JSON.parse(text); } catch { return null; } })();
       if (!body || typeof body !== "object" || Array.isArray(body) ||
           !Number.isSafeInteger(body.version) || body.version < 0 ||
-          !["complete", "cancel", "reschedule", "snooze"].includes(body.intent) || typeof body.outcome !== "string" ||
+          !["complete", "cancel", "reschedule", "snooze", "classify"].includes(body.intent) || typeof body.outcome !== "string" ||
           (body.dueAt !== undefined && (typeof body.dueAt !== "string" || body.dueAt.length > 40))) {
         return reply({ error: "Invalid follow-up update." }, 400);
       }
-      return reply(editableFollowUp(await changeTask(staff, id, body.intent, String(body.version), body.outcome, body.dueAt ?? ""),staff));
+      return reply(editableFollowUp(await changeTask(staff, id, body.intent, String(body.version), body.outcome, body.dueAt ?? "",body.intent==="classify"?{taskType:body.taskType,taskPriority:body.taskPriority}:undefined),staff));
     }
     if (params.resource === "consultations") {
       if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);

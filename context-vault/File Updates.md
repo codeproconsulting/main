@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Nov 30, 2026, 4:45 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Nov 30, 2026, 5:22 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,10 +8,8 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `app/admin/mobile-api.ts`
-- `app/admin/settings.tsx`
-- `app/admin/task-escalation.server.ts`
-- `deploy/CRM-DEPLOYMENT.md`
-- `scripts/remind-tasks.mjs`
-- `tests/reminders.test.mjs`
-- `tests/task-escalation.test.mjs`
+- `app/admin/tasks.tsx`
+- `app/admin/team-queues.server.ts`
+- `docs/FOLLOW-UP-TASK-DETAILS-PLAN.md`
+- `tests/manual-leads.test.mjs`
+- `tests/mobile-api.test.mjs`

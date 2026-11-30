@@ -15,6 +15,7 @@ Only **one feature** is the active session focus. “Code staged” means implem
 | MEDIA-01 | Editorial image uploads/publication | Verified locally + isolated Appwrite | Upload/permission/failure tests and browser toggle flow pass; private schema/default and real disposable storage check verified. Public website route rollout and VPS checks remain separate |
 | REMIND-01 | In-app background reminders | Verified locally + isolated Appwrite schema | Due-task-only delivery, retries/dedup, current-scope inbox, task lifecycle, health and fail-closed recovery tested. VPS activation pending; appointment reminders verified in isolated worker and Chrome; case reminders verified in isolated worker and Chrome; provider reminders gated |
 | REMIND-04 | Configurable overdue task escalation | Locally verified | Global management settings on web/native, deterministic private notifications and current-scope inbox; schema/worker/rollout/device/OTA deferred |
+| REMIND-05 | Task classification and completion tracking | Locally verified | Web/native create/edit, recurring propagation, completion times, scoped completed history and safe offline classification; schema/rollout/device/OTA deferred |
 | CASE-01 | Applications and immigration cases | Verified locally | Required fields/service stages, scoped lifecycle, handoff/recovery and built-app browser acceptance pass; VPS rollout and case reminder adapter pending |
 | CAL-01 | Appointment booking | Verified locally | Conflict, timezone, outcome, scoped handoff and recovery tests plus built-app browser acceptance passed. Production rollout and reminder adapter pending |
 | DOC-01 | Private client documents | Verified locally + isolated Appwrite storage | Synthetic scanner and built-app workflow passed. Real daemon acceptance, additive schema and VPS rollout pending |
@@ -245,3 +246,7 @@ REMIND-03 source workflow is locally accepted: anchored daily/weekly/monthly cre
 ## Next source focus: REMIND-04
 
 Recurring follow-up checkpoint 830f711 pushed; mobile 999c90b local only. Started [[Sessions/2026-11-30-02]] for approved overdue task escalation. `docs/OVERDUE-ESCALATION-PLAN.md` specifies configuration, responsible management recipients, deduplication and current-scope web/native requirements; no escalation delivery implemented. Release gates remain deferred.
+
+## Next source focus: REMIND-05
+
+Manager escalation source ab286a6 pushed; native 0bba8fb local only. Started [[Sessions/2026-11-30-03]] and `docs/FOLLOW-UP-TASK-DETAILS-PLAN.md` for approved task type, priority and completion metadata across shared/web/native lifecycle. Metadata implementation remains planned. No infrastructure or phone release.

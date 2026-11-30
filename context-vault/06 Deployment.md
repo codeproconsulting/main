@@ -559,3 +559,7 @@ REMIND-03 source workflow is locally accepted: anchored daily/weekly/monthly cre
 ## Overdue escalation source — 30 November 2026
 
 New optional schema definitions: staff.overdueHours and notifications.escalationHours (strings, length 3). Existing active-staff index suffices; no added index. ENABLE_TASK_ESCALATIONS defaults false; both CRM and worker require matching configuration and separately approved rollout. Settings do not activate workers. Native must follow the matching API rollout. Actual schema, target queries, VPS/worker activation and phone/OTA checks remain deferred; see deploy/CRM-DEPLOYMENT.md.
+
+## Task classification and completion source — 30 November 2026
+
+CRM_TASK_DETAILS_ENABLED defaults false. Verify optional taskType(40), taskPriority(20), completedAt(40) attributes before enabling. No new index or historical backfill. Compatible CRM API must precede native publication. Team metadata projections follow the schema gate; disabling hides those fields. Unknown classification/audit results may retain existing locks and require targeted operator reconciliation. All live schema, deployment and physical-device/OTA gates remain deferred.
