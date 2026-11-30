@@ -4,7 +4,7 @@ import {AppwriteError,createDocument,getDocument,listDocuments,query,updateDocum
 import {caseStagesFor,canManage,canUseCRM,isRestrictedManager,type Activity,type Staff} from "./domain";
 import {allow,audit,dateField,definitiveWriteRejection,field,leadFor,writableEnquiry,scopedQueue,staffAccessLock,serialized,UnconfirmedMutation,withCurrentTeamManager} from "./crm.server";
 export type CaseRecord={$id:string;leadId:string;owner:string;kind:string;institution:string;course:string;country:string;intake:string;stage:string;deadline:string;notes:string;version:number};
-import {appointmentCalendarLock,appointmentTime,assertCalendarAvailable,type Appointment} from "./calendar.server";
+import {appointmentReminderSetting,appointmentCalendarLock,appointmentTime,assertCalendarAvailable,type Appointment} from "./calendar.server";
 export type {Appointment} from "./calendar.server";
 
 export const caseDeadlineFilters = ["overdue", "today", "week"] as const;
@@ -160,7 +160,7 @@ export async function appointmentFor(staff: Staff,id: string){
  allow(canManage(staff)||(record.owner===staff.$id&&lead.owner===staff.$id));
  return record;
 }
-export async function saveAppointment(staff: Staff, form: FormData, teamRecordId?: string, mobileEdit?: "outcome" | "reschedule") {
+export async function saveAppointment(staff: Staff, form: FormData, teamRecordId?: string, mobileEdit?: "outcome" | "reschedule" | "reminders") {
   const teamManager = isRestrictedManager(staff);
   allow(staff.active && canUseCRM(staff) && (!teamManager || Boolean(teamRecordId)));
   const id = teamManager ? teamRecordId! : field(form, "id", 36);
@@ -175,11 +175,14 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     throw error;
   });
   if (teamManager) await readLead();
+  const reminderEdit=mobileEdit==="reminders"||form.has("reminderOffsets");
   const save = () => serialized(appointmentCalendarLock, async () => {
-    if (mobileEdit) {
+    if (mobileEdit||reminderEdit) {
       staff=await getDocument<Staff>("staff",staff.$id);
       allow(staff.active&&canUseCRM(staff)&&!isRestrictedManager(staff)&&!staff.revocationPending);
     }
+    const reminderSetting=reminderEdit?appointmentReminderSetting(field(form,"reminderOffsets",16)):undefined;
+    if(reminderEdit)allow(canManage(staff)&&!teamManager);
     const lead = await readLead();
     if (!lead.owner) throw new Response("Assign the lead before booking an appointment.", { status: 400 });
     const assignee = await getDocument<Staff>("staff", lead.owner);
@@ -194,11 +197,12 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
       if (current.version !== Number(field(form, "version"))) throw new Response("Appointment changed. Refresh before saving.", { status: 409 });
     }
 
-    const startsAt = appointmentTime(mobileEdit === "outcome" ? current!.startsAt : field(form, "startsAt", 40));
-    const endsAt = appointmentTime(mobileEdit === "outcome" ? current!.endsAt : field(form, "endsAt", 40));
-    const status = field(form, "status", 30);
+    const startsAt = appointmentTime(mobileEdit === "outcome"||mobileEdit === "reminders" ? current!.startsAt : field(form, "startsAt", 40));
+    const endsAt = appointmentTime(mobileEdit === "outcome"||mobileEdit === "reminders" ? current!.endsAt : field(form, "endsAt", 40));
+    const status = mobileEdit === "reminders"?current!.status:field(form, "status", 30);
     const title = (teamManager || mobileEdit) ? current!.title : field(form, "title", 300);
     const reason = field(form, "reason", 2000);
+    if(reminderEdit&&!reason)throw new Response("Record a reason for changing reminder times.",{status:400});
     if (!title || endsAt <= startsAt || !["Booked", "Completed", "Cancelled", "No show"].includes(status)) {
       throw new Response("Enter a title, a valid time range and a booking status.", { status: 400 });
     }
@@ -208,7 +212,7 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     }
     const changedStatus = current?.status !== status;
     if (!current && status !== "Booked") throw new Response("New appointments must start as Booked.", { status: 400 });
-    if (current && current.status !== "Booked" && (teamManager || mobileEdit || moved || changedStatus)) {
+    if (current && current.status !== "Booked" && (reminderEdit || teamManager || mobileEdit || moved || changedStatus)) {
       throw new Response("This appointment is closed. Create a new booking to schedule another meeting.", { status: 400 });
     }
     if (moved && status !== "Booked") throw new Response("Save a reschedule separately from an outcome.", { status: 400 });
@@ -220,27 +224,29 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     }
     if (status === "Booked") await assertCalendarAvailable(lead.owner, [{ startsAt, endsAt }], new Set(id ? [id] : []));
 
-    const payload = { leadId, owner: lead.owner, title, startsAt, endsAt, status, location: teamManager || mobileEdit ? current!.location : field(form, "location", 1000), notes: teamManager || mobileEdit ? current!.notes : field(form, "notes", 10000), version: (current?.version ?? 0) + 1 };
+    const payload = { ...reminderSetting,leadId, owner: lead.owner, title, startsAt, endsAt, status, location: teamManager || mobileEdit ? current!.location : field(form, "location", 1000), notes: teamManager || mobileEdit ? current!.notes : field(form, "notes", 10000), version: (current?.version ?? 0) + 1 };
     const appointmentId = current?.$id ?? randomUUID();
-    const details = { appointmentId, fromVersion: current?.version ?? 0, toVersion: payload.version, status, startsAt, endsAt, reason };
+    const details = { appointmentId, fromVersion: current?.version ?? 0, toVersion: payload.version, status, startsAt, endsAt, reason,...(reminderSetting?{beforeReminderOffsets:current?.reminderOffsets||"60,1440",...reminderSetting}:{}) };
     const event = await audit(staff, leadId, "lead", "Appointment save requested", { ...details, state: "pending" });
     let record;
     try {
       record = current
         ? await updateDocument<Appointment>("appointments", appointmentId, teamManager || mobileEdit
-          ? { startsAt, endsAt, status, version: payload.version }
+          ? { ...reminderSetting,startsAt, endsAt, status, version: payload.version }
           : payload)
         : await createDocument("appointments", payload, appointmentId);
     } catch (error) {
-      if ((teamManager || mobileEdit) && !definitiveWriteRejection(error)) {
+      if(reminderEdit&&current){const confirmed=await getDocument<Appointment>("appointments",appointmentId).catch(()=>null);if(confirmed&&confirmed.version===payload.version&&confirmed.reminderOffsets===reminderSetting?.reminderOffsets&&confirmed.startsAt===startsAt&&confirmed.endsAt===endsAt&&confirmed.status===status)record=confirmed;else if(definitiveWriteRejection(error))throw error;else throw new UnconfirmedMutation("Appointment reminder settings need reconciliation before retrying.");}
+      else if ((teamManager || mobileEdit) && !definitiveWriteRejection(error)) {
         throw new UnconfirmedMutation("The appointment change may have saved. Ask an administrator to reconcile it before retrying.");
       }
-      throw error;
+      else throw error;
     }
     const complete = updateDocument("activities", event.$id, { event: "Appointment saved", details: JSON.stringify({ ...details, state: "completed" }) });
     if (teamManager) await complete.catch(() => undefined);
+    else if(reminderEdit)await complete.catch(()=>{throw new UnconfirmedMutation("Appointment reminder settings saved but their audit needs reconciliation.");});
     else await complete;
     return record;
   });
-  return serialized(`lead:${leadId}`, () => teamManager ? withCurrentTeamManager(staff, save) : mobileEdit ? serialized(staffAccessLock,save) : save());
+  return serialized(`lead:${leadId}`, () => teamManager ? withCurrentTeamManager(staff, save) : mobileEdit||reminderEdit ? serialized(staffAccessLock,save) : save());
 }

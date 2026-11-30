@@ -1,14 +1,14 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-11-30-05",
+  "sessionId": "2026-11-30-06",
   "sessionStatus": "completed",
-  "activeFeature": "REMIND-07",
-  "objective": "Configurable advance task reminder times across shared lifecycle, web and native without changing overdue semantics.",
+  "activeFeature": "REMIND-08",
+  "objective": "Configurable appointment reminder timing across web/native with current-scope delivery and legacy one-hour compatibility.",
   "scope": [
-    "Finite canonical task reminder offsets and shared trigger/current-notice policy",
-    "Versioned creation/edit persistence, recurrence and bounded worker delivery",
-    "Capability-gated web/native controls and synthetic workflow acceptance"
+    "Bounded appointment reminder timing and current-source policy",
+    "Management-controlled booking/edit persistence and worker/inbox compatibility",
+    "Capability-gated web/native controls and failure acceptance"
   ],
   "outOfScope": [
     "Changing overall lead assignment, team administration or broad lead visibility",
@@ -18,33 +18,34 @@
   "acceptance": [
     {
       "id": "POLICY",
-      "description": "Canonical offset and trigger boundary/current-assignment validation",
+      "description": "Finite settings, trigger boundaries and legacy one-hour compatibility",
       "status": "passed",
-      "evidence": "Finite canonical 0/60/1440 validation, exact trigger/due boundaries, invalid persisted values, current assignment/delegation and stale notice offset/version checks pass in tests/task-reminder-offsets.test.mjs. Due/overdue semantics unchanged."
+      "evidence": "Two pure tests cover finite/canonical 60/1440 settings, enabled defaults, disabled legacy behavior, exact triggers/start expiry, bad fields and current assignment. Actual due/source policy remains shared."
     },
     {
       "id": "LIFECYCLE",
-      "description": "Versioned settings, retry/recurrence retention and worker/inbox invalidation",
+      "description": "Manager role/reason/version/retry protections and worker/inbox invalidation",
       "status": "passed",
-      "evidence": "95 connected service/API/worker/inbox tests passed in /tmp/proconsulting-offset-connected.log: creation canonical retry binding, reason/version/current identity, unknown writes, recurring retention, bounded horizon, distinct IDs/retry dedup, completion/reschedule/settings invalidation and no advance provider sends. Final CRM typecheck, 247 tests and build passed in /tmp/proconsulting-offset-checkpoint.log."
+      "evidence": "Service/API/worker/inbox tests cover canonical booking retries, manager-only current identity, reason/version, closed meetings, reschedule and handoff preservation, previous-recipient invalidation, lost patch readback and retained unknown/audit failures. Final CRM typecheck, 256 tests and build passed in /tmp/proconsulting-appointment-offset-final.log."
     },
     {
       "id": "CLIENTS",
-      "description": "Web/native creation and edit controls with failure/compatibility acceptance",
+      "description": "Web/native controls, compatibility and failure acceptance",
       "status": "passed",
-      "evidence": "Rendered web /tmp/proconsulting-web-offsets.log and actual Expo Router native /tmp/proconsulting-native-offsets.log pass reason/version payload, selected setting after uncertain reload, legacy capability and creation stable retry; styled screenshots inspected. Native typecheck/lint, 28 tests and Android/iOS exports passed; 22b6cbe local only/no remote. No device/release acceptance."
+      "evidence": "Rendered web /tmp/proconsulting-web-appointment-offsets.log and actual Expo Router native /tmp/proconsulting-native-appointment-offsets.log pass reason/version payload, uncertain reload, legacy hiding and booking retry. Styled screenshots inspected. Native typecheck/lint, 28 tests, Android/iOS exports pass; eb98bc0 local only/no remote. Device acceptance deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Start REMIND-08 approved appointment reminder timing (plan section 8: initial 24-hour and one-hour offsets configurable by management). Inventory current one-hour-only policy, worker identity/query, inbox, booking/reschedule/handoff and native compatibility. Define a coherent bounded settings contract and tests before changing delivery. Keep task offsets separate and all provisioning/deployment/provider/device/publication deferred.",
+      "action": "Start REMIND-09 from approved section 8: selected application deadline reminder offsets and responsible management review. Inventory current one-day owner-only policy and current case/team access. Define recipient selection/current-scope rules before implementing delivery; never broadcast private case details to an unconfigured directory. Preserve appointment/task checkpoints and defer release gates.",
       "files": [
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
         "app/admin/reminder-policy.ts",
+        "app/admin/operations.server.ts",
         "scripts/remind-tasks.mjs",
         "app/admin/notifications.server.ts",
-        "app/admin/calendar.server.ts",
+        "app/admin/domain.ts",
         "app/admin/mobile-api.ts"
       ]
     }
@@ -70,7 +71,8 @@
     "Escalation settings directory uses the first 100 active staff. Global managers only; elapsed hours are not business-hour SLA. Unknown staff-setting writes require targeted lock reconciliation; schema and activation remain deferred.",
     "Task classification/date schema remains unapplied. General/Normal are display defaults; historical completion dates are not backfilled. Classification unknown-write/audit locks require operator reconciliation. Native cache drops unrecognized future metadata types.",
     "Delegation release requires additive binding fields and coordinated API/native/worker acceptance; legacy downloaded information cannot be retroactively erased. Candidate roster is first 100 active staff plus eligible lead owner; unknown delegation writes retain locks for targeted reconciliation.",
-    "Task advance reminder offsets require optional task/notice attributes and coordinated API/worker/native acceptance before enabling. Advance delivery is in-app only; native settings require online detail access."
+    "Task advance reminder offsets require optional task/notice attributes and coordinated API/worker/native acceptance before enabling. Advance delivery is in-app only; native settings require online detail access.",
+    "Appointment timing rollout requires additive appointment/notice fields and matched API/worker/native versions. Enabled default is one day and one hour; bounded catch-up may create two configured notices before start. One-day notices remain in-app only. Unknown settings writes/audit failures retain locks for targeted reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -83,7 +85,7 @@
     "ownerPassword": "owner must set via Appwrite Console",
     "gitBranch": "codex/crm-workspace",
     "integratedUpstream": "origin/main through 0397d6d; TOEFL and service-location pages preserved",
-    "githubCheckpoint": "7696a76 scoped delegation source pushed to codex/crm-workspace; native 05c0659 local only. No main merge or deployment.",
+    "githubCheckpoint": "de74fe0 task reminder timing source pushed to codex/crm-workspace; native 22b6cbe local only. No main merge or release.",
     "mainMergePolicy": "Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.",
     "rollbackReference": "rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery",
     "scheduleIndex": "posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts",
@@ -197,31 +199,32 @@
     "taskEscalation": "REMIND-04 locally accepted; native 0bba8fb local only (no remote). CRM typecheck, 217 tests/build; native typecheck/lint, 28 tests/both exports and rendered flows passed. Optional fields unapplied and flag default-off; no worker/VPS/device/OTA release.",
     "taskDetails": "REMIND-05 locally accepted; native 99f1e6b local only (no remote). Optional task fields unapplied, CRM_TASK_DETAILS_ENABLED default-off. CRM typecheck, 223 tests/build; native typecheck/lint, 28 tests/both exports and rendered workflows passed. No deployment/worker/device/APK/OTA.",
     "taskDelegation": "REMIND-06 locally accepted; mobile 05c0659 local only/no remote. Optional task binding fields unapplied; flag default-off. CRM typecheck/tests/build and native typecheck/lint, 28 tests/both exports plus rendered workflows passed. No infrastructure/provider/device/publication changes.",
-    "taskReminderOffsets": "REMIND-07 source locally accepted. Optional task/notification attributes unapplied; CRM_TASK_REMINDER_OFFSETS_ENABLED default-off. CRM typecheck/247 tests/build and native typecheck/lint/28 tests/both exports plus rendered flows passed. Native 22b6cbe local only. No release/worker/provider/device/publication actions."
+    "taskReminderOffsets": "REMIND-07 source locally accepted. Optional task/notification attributes unapplied; CRM_TASK_REMINDER_OFFSETS_ENABLED default-off. CRM typecheck/247 tests/build and native typecheck/lint/28 tests/both exports plus rendered flows passed. Native 22b6cbe local only. No release/worker/provider/device/publication actions.",
+    "appointmentReminderOffsets": "REMIND-08 locally accepted; native eb98bc0 local only/no remote. Optional appointments reminder field unapplied; CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED default-off. CRM typecheck/256 tests/build and native checks/28 tests/both exports plus rendered flows passed. No schema, deployment, worker, provider, device or publication changes."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T18:45:41.776Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kaiHXW/typecheck.log"
+      "checkedAt": "2026-11-30T18:59:57.188Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WOufa4/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T18:45:50.525Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kaiHXW/test.log"
+      "checkedAt": "2026-11-30T19:00:05.536Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WOufa4/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-30T18:45:56.255Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kaiHXW/build.log"
+      "checkedAt": "2026-11-30T19:00:11.260Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WOufa4/build.log"
     }
   ],
-  "updatedAt": "2026-11-30T18:46:31.836Z",
-  "verifiedSourceFingerprint": "9230ad50ca2519e3f02f85f07e1009e04c98d3107ecb3917b1654cf0869d5a75"
+  "updatedAt": "2026-11-30T19:00:35.194Z",
+  "verifiedSourceFingerprint": "c6b6db300c4860e231d2eb7cc07e214dfe795736289ed5b85d0e30c350a637b4"
 }

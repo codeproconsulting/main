@@ -387,3 +387,68 @@ test('advance inbox reminders expire at due and after settings edits without mar
  assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);
  }finally{delete process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED;}
 });
+
+test('appointment reminder management enforces current identity, reason/version and preserves schedule',async()=>{
+ reset();const operations=await vite.ssrLoadModule('/app/admin/operations.server.ts');
+ const record=await operations.saveAppointment(staff('counselor'),bookingForm());
+ const edit=(actor,changes={})=>operations.saveAppointment(actor,bookingForm({id:record.$id,version:1,reason:'Synthetic reminder preference',reminderOffsets:'1440,60',...changes}),undefined,'reminders');
+ await assert.rejects(()=>edit(staff('manager')),rejects(503));process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED='true';
+ try{
+ await assert.rejects(()=>edit(staff('counselor')),rejects(403));await assert.rejects(()=>edit(staff('manager'),{reason:''}),rejects(400));await assert.rejects(()=>edit(staff('manager'),{reminderOffsets:'0'}),rejects(400));
+ const changed=await edit(staff('manager'));assert.equal(changed.reminderOffsets,'60,1440');assert.equal(changed.version,2);assert.equal(changed.startsAt,record.startsAt);assert.equal(changed.endsAt,record.endsAt);
+ await assert.rejects(()=>edit(staff('manager')),rejects(409));
+ const moved=await operations.saveAppointment(staff('counselor'),bookingForm({id:record.$id,version:2,startsAt:'2030-02-02T10:00:00+05:00',endsAt:'2030-02-02T11:00:00+05:00',reason:'Synthetic reschedule'}),undefined,'reschedule');assert.equal(moved.reminderOffsets,'60,1440');
+ stores.staff.get('manager-one').revocationPending='pending';await assert.rejects(()=>edit(staff('manager'),{version:3}),rejects(403));
+ }finally{delete process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED;}
+});
+test('appointment booking binds manager reminder choices to canonical retry identity',async()=>{
+ reset();const booking=await vite.ssrLoadModule('/app/admin/appointment-booking.server.ts');process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED='true';
+ const input=changes=>bookingForm({submissionId:'d21265d0-363f-4a4c-b777-0e67b36930da',reminderOffsets:'1440,60',...changes});
+ try{
+ await assert.rejects(()=>booking.bookAppointment(staff('counselor'),'lead-one',input()),rejects(403));
+ const record=await booking.bookAppointment(staff('manager'),'lead-one',input());assert.equal(record.reminderOffsets,'60,1440');
+ assert.equal((await booking.bookAppointment(staff('manager'),'lead-one',input({reminderOffsets:'60,1440'}))).$id,record.$id);assert.equal(stores.appointments.size,1);
+ await assert.rejects(()=>booking.bookAppointment(staff('manager'),'lead-one',input({reminderOffsets:'60'})),rejects(409));
+ }finally{delete process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED;}
+});
+test('one-day appointment inbox validates configured offset and suppresses changed or started meetings',async()=>{
+ reset();const booking={$id:'booking',leadId:'lead-one',owner:'counselor-one',status:'Booked',startsAt:'2030-01-02T12:00:00.000Z',title:'Synthetic booking',version:1,reminderOffsets:'60,1440'};stores.appointments.set('booking',booking);Object.assign(stores.notifications.get('notice-one'),{kind:'appointment',sourceId:'booking',dueAt:now,reminderOffset:'1440'});
+ assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED='true';
+ try{assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,1);await notices.readNotice(staff('counselor'),'notice-one',now);assert.equal(booking.status,'Booked');
+ booking.reminderOffsets='60';assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);booking.reminderOffsets='60,1440';booking.version++;assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);booking.version--;assert.equal((await notices.noticesFor(staff('counselor'),'',booking.startsAt)).notices.length,0);
+ }finally{delete process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED;}
+});
+
+test('appointment reminder edits recover lost patches and retain unknown/audit failures',async()=>{
+ reset();process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED='true';const operations=await vite.ssrLoadModule('/app/admin/operations.server.ts'),transport=globalThis.fetch;
+ try{
+ const record=await operations.saveAppointment(staff('counselor'),bookingForm());const edit=version=>operations.saveAppointment(staff('manager'),bookingForm({id:record.$id,version,reason:'Synthetic preference',reminderOffsets:'60'}),undefined,'reminders');
+ globalThis.fetch=async(input,options)=>{if(options?.method==='PATCH'&&String(input).includes('/appointments/documents/')){await transport(input,options);throw Error('Synthetic lost patch');}return transport(input,options);};
+ assert.equal((await edit(1)).reminderOffsets,'60');globalThis.fetch=transport;
+ stores.appointments.get(record.$id).status='Cancelled';await assert.rejects(()=>edit(2),rejects(400));stores.appointments.get(record.$id).status='Booked';
+ globalThis.fetch=async(input,options)=>{if(options?.method==='PATCH'&&String(input).includes('/appointments/documents/'))throw Error('Synthetic unknown patch');return transport(input,options);};
+ await assert.rejects(()=>edit(2),error=>error instanceof crm.UnconfirmedMutation);
+ }finally{globalThis.fetch=transport;delete process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED;}
+});
+
+test('appointment reminder audit failure retains reconciliation state after settings save',async()=>{
+ reset();process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED='true';const operations=await vite.ssrLoadModule('/app/admin/operations.server.ts'),transport=globalThis.fetch;
+ try{
+ const record=await operations.saveAppointment(staff('counselor'),bookingForm());
+ globalThis.fetch=async(input,options)=>options?.method==='PATCH'&&String(input).includes('/activities/documents/')?reply({},503):transport(input,options);
+ await assert.rejects(()=>operations.saveAppointment(staff('manager'),bookingForm({id:record.$id,version:1,reason:'Synthetic preference',reminderOffsets:'1440'}),undefined,'reminders'),error=>error instanceof crm.UnconfirmedMutation);
+ assert.equal(stores.appointments.get(record.$id).reminderOffsets,'1440');assert.equal(stores.appointments.get(record.$id).version,2);
+ assert.ok([...stores.activities.values()].some(row=>row.event==='Appointment save requested'));
+ }finally{globalThis.fetch=transport;delete process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED;}
+});
+
+test('appointment handoff preserves selected reminder times and invalidates previous-recipient notices',async()=>{
+ reset();process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED='true';const operations=await vite.ssrLoadModule('/app/admin/operations.server.ts');
+ try{
+ const record=await operations.saveAppointment(staff('manager'),bookingForm({reminderOffsets:'1440',reason:'Synthetic preference',startsAt:'2030-01-02T12:00Z',endsAt:'2030-01-02T13:00Z'}));
+ Object.assign(stores.notifications.get('notice-one'),{kind:'appointment',sourceId:record.$id,sourceVersion:record.version,dueAt:now,reminderOffset:'1440'});
+ assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,1);
+ await crm.updateLead(staff('manager'),'lead-one',handoffForm());assert.equal(stores.appointments.get(record.$id).owner,'counselor-two');assert.equal(stores.appointments.get(record.$id).reminderOffsets,'1440');
+ assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);
+ }finally{delete process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED;}
+});

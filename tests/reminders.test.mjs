@@ -30,7 +30,7 @@ function fixture(tasks=[task()]){
   if(collection==='appointments'){
    const constraints=queries.map(JSON.parse);
    assert.ok(constraints.some(q=>q.attribute==='startsAt'&&q.method==='greaterThan'&&q.values[0]===now));
-   assert.ok(constraints.some(q=>q.attribute==='startsAt'&&q.method==='lessThanEqual'&&q.values[0]==='2030-01-01T13:00:00.000Z'));
+   assert.ok(constraints.some(q=>q.attribute==='startsAt'&&q.method==='lessThanEqual'&&['2030-01-01T13:00:00.000Z','2030-01-02T12:00:00.000Z'].includes(q.values[0])));
    return [...stores.appointments.values()];
   }
   if(collection==='cases'){
@@ -41,7 +41,7 @@ function fixture(tasks=[task()]){
   const horizon=queries.map(JSON.parse).find(q=>q.attribute==='dueAt'&&q.method==='lessThanEqual').values[0];assert.ok([now,'2030-01-02T12:00:00.000Z'].includes(horizon));
   const rows=[...stores.tasks.values()].filter(t=>t.status==='Open'&&t.dueAt<=horizon).map(t=>structuredClone(t));if(afterList){afterList(stores);afterList=null;}return rows;
  };
- return {stores,calls,errors,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,enqueueStaffReminder,includeTaskOffsets=false)=>remindDueTasks({includeTaskOffsets,includeAppointments,includeCases,includeTaskEscalations,includeDelegatedTasks,enqueueStaffReminder,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
+ return {stores,calls,errors,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,enqueueStaffReminder,includeTaskOffsets=false,includeAppointmentOffsets=false)=>remindDueTasks({includeAppointmentOffsets,includeTaskOffsets,includeAppointments,includeCases,includeTaskEscalations,includeDelegatedTasks,enqueueStaffReminder,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
 }
 test('due task is delivered once with private metadata and remains read across retry/restart',async()=>{
  const f=fixture([task(),task('future',{dueAt:'2031-01-01T00:00:00.000Z'})]);let result=await f.run();assert.equal(result.created,1);assert.equal(f.stores.notifications.size,1);const notice=[...f.stores.notifications.values()][0];assert.equal(notice.read,false);assert.equal(notice.sourceId,'task-one');assert.equal(notice.sourceVersion,1);assert.equal(notice.recipient,'counselor-one');assert.equal(f.stores.worker_health.get('reminders').status,'healthy');notice.read=true;notice.escalationHours="";
@@ -187,4 +187,12 @@ test('advance scans revalidate current task and do not create missed advance not
  const f=fixture([task('upcoming',{dueAt:'2030-01-01T13:00:00.000Z',reminderOffsets:'0,60,1440'})]);f.afterList(stores=>Object.assign(stores.tasks.get('upcoming'),changes));assert.equal((await f.run(false,false,false,false,undefined,true)).created,0);
  }
  const f=fixture([task('overdue',{reminderOffsets:'0,60,1440'})]);assert.equal((await f.run(false,false,false,false,undefined,true)).created,1);assert.equal([...f.stores.notifications.values()][0].reminderOffset,undefined);
+});
+
+test('appointment offsets scan one day and deduplicate separately while preserving legacy hour identity',async()=>{
+ const f=fixture([]);const appointment={$id:'meeting',leadId:'lead-one',owner:'counselor-one',status:'Booked',title:'Synthetic meeting',startsAt:'2030-01-01T13:00:00.000Z',version:1,reminderOffsets:'60,1440'};f.stores.appointments.set('meeting',appointment);let sends=0;
+ const run=()=>f.run(true,false,false,false,()=>{sends++;},false,true);
+ assert.equal((await run()).created,2);assert.equal(sends,1);const notices=[...f.stores.notifications.values()];assert.equal(notices.filter(row=>row.reminderOffset==='1440').length,1);
+ assert.ok(f.stores.notifications.has(hash('appointment:meeting:1:counselor-one:2030-01-01T12:00:00.000Z')));
+ assert.equal((await run()).duplicate,2);appointment.reminderOffsets='60';assert.equal((await run()).duplicate,1);
 });

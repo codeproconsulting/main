@@ -14,9 +14,10 @@ export function currentTaskNotice(notice:{kind:string;recipient:string;entityId:
 
 export const appointmentReminderLeadTime = 60 * 60 * 1000;
 type ReminderAppointment = {$id:string;leadId:string;owner:string;status:string;startsAt:string;version:number};
-export function appointmentReminderDueAt(appointment:ReminderAppointment,lead:ReminderLead,now:string){
+export function appointmentReminderDueAt(appointment:ReminderAppointment,lead:ReminderLead,now:string,offset=60){
+ if(![60,1440].includes(offset))return null;
  const starts=Date.parse(appointment.startsAt),time=Date.parse(now);
- const due=starts-appointmentReminderLeadTime;
+ const due=starts-offset*60000;
  if(appointment.leadId!==lead.$id||!lead.owner||appointment.owner!==lead.owner||
     closedLeadStages.includes(lead.stage)||appointment.status!=="Booked"||
     !Number.isInteger(appointment.version)||appointment.version<1||!Number.isFinite(time)||
@@ -72,4 +73,15 @@ export function currentTaskReminderOffsets(task:ReminderTask&{reminderOffsets?:s
  const due=Date.parse(task.dueAt),time=Date.parse(now);
  if(!offsets||!currentTaskAssignment(task,lead,delegationEnabled)||closedLeadStages.includes(lead.stage)||task.status!=='Open'||!Number.isInteger(task.version)||task.version<1||!Number.isFinite(due)||!Number.isFinite(time))return [];
  return offsets.filter(offset=>offset===0?time>=due:time>=due-offset*60000&&time<due);
+}
+
+export function parseAppointmentReminderOffsets(value:unknown):number[]|null {
+ if(value===undefined||value==='')return [60,1440];
+ if(typeof value!=='string'||! /^(60|1440)(,(60|1440))?$/.test(value))return null;
+ const offsets=value.split(',').map(Number);
+ return new Set(offsets).size===offsets.length?offsets.sort((a,b)=>a-b):null;
+}
+export function currentAppointmentReminderOffsets(appointment:ReminderAppointment&{reminderOffsets?:string},lead:ReminderLead,now:string,enabled=false){
+ const offsets=enabled?parseAppointmentReminderOffsets(appointment.reminderOffsets):[60];
+ return offsets?.filter(offset=>appointmentReminderDueAt(appointment,lead,now,offset)!==null)||[];
 }

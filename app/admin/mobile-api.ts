@@ -106,7 +106,7 @@ function editableLead(lead: Lead,staff?:Staff) {
   const { $id: id, name, stage, priority, version } = lead;
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
     enquiry:enquiryFields(lead.details),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
-  return {...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+  return {...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)?{appointmentReminderOffsetsAvailable:true}:{}),...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
 function taskDisplay(task:Task){
@@ -138,9 +138,9 @@ function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>)
   };
 }
 
-function mobileAppointment(record: Appointment){
+function mobileAppointment(record: Appointment,staff?:Staff){
  const {$id:id,leadId,title,startsAt,endsAt,status,location,version}=record;
- return {id,leadId,title,startsAt,endsAt,status,location,version};
+ return {...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsets:record.reminderOffsets||"60,1440",reminderOffsetsAvailable:Boolean(staff&&canManage(staff))}:{}),id,leadId,title,startsAt,endsAt,status,location,version};
 }
 
 async function personalAgenda(staff:Staff,updatedAt:string) {
@@ -241,9 +241,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource === "appointments"){
       const page=queuePage(new URL(request.url).searchParams.get("page"));
       const {records,hasMore,leadId}=await schedulePage<Appointment>(await mobileStaff(request),request,"appointments",page);
-      return reply({page,hasMore,leadId,appointments:records.map(mobileAppointment)});
+      return reply({page,hasMore,leadId,appointments:records.map(record=>mobileAppointment(record))});
     }
-    if(params.resource === "appointment")return reply(mobileAppointment(await appointmentFor(await mobileStaff(request),recordId(request,"appointment"))));
+    if(params.resource === "appointment"){const staff=await mobileStaff(request);return reply(mobileAppointment(await appointmentFor(staff,recordId(request,"appointment")),staff));}
     if (params.resource === "applications") {
       const page=queuePage(new URL(request.url).searchParams.get("page"));
       const {records,hasMore,leadId}=await schedulePage<CaseRecord>(await mobileStaff(request),request,"cases",page);
@@ -466,7 +466,8 @@ export function action({ request, params }: ActionFunctionArgs) {
         if (typeof body?.[key] !== "string") return reply({error:"Invalid booking details."},400);
         form.set(key,body[key]);
       }
-      return reply(mobileAppointment(await bookAppointment(staff,leadId,form)));
+      if(body.reminderOffsets!==undefined){if(typeof body.reminderOffsets!=="string")return reply({error:"Invalid reminder settings."},400);form.set("reminderOffsets",body.reminderOffsets);}
+      return reply(mobileAppointment(await bookAppointment(staff,leadId,form),staff));
     }
     if(params.resource === "appointment"){
       if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);
@@ -477,9 +478,10 @@ export function action({ request, params }: ActionFunctionArgs) {
       if (!body || !Number.isSafeInteger(body.version) || body.version < 0 || typeof body.reason !== "string") {
         return reply({error:"Invalid appointment update."},400);
       }
-      const reschedule = body.action === "reschedule";
+      const reschedule = body.action === "reschedule",reminders=body.action === "reminders";
       const form = new FormData();
-      if (reschedule) {
+      if(reminders){if(typeof body.reminderOffsets!=="string"||body.status!==undefined||body.startsAt!==undefined||body.endsAt!==undefined)return reply({error:"Invalid reminder settings."},400);form.set("reminderOffsets",body.reminderOffsets);}
+      else if (reschedule) {
         if (typeof body.startsAt !== "string" || typeof body.endsAt !== "string" || body.status !== undefined) {
           return reply({error:"Provide a start and end time for the reschedule."},400);
         }
@@ -495,7 +497,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       form.set("leadId",current.leadId);
       form.set("version",String(body.version));
       form.set("reason",body.reason);
-      return reply(mobileAppointment(await saveAppointment(staff,form,undefined,reschedule ? "reschedule" : "outcome")));
+      return reply(mobileAppointment(await saveAppointment(staff,form,undefined,reminders?"reminders":reschedule ? "reschedule" : "outcome"),staff));
     }
     if (params.resource === "application-create") {
       if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);

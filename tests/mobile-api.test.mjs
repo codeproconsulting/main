@@ -876,6 +876,22 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const racing=await Promise.all([book({...booking,submissionId:newToken}),book({...booking,submissionId:secondToken})]);
     assert.deepEqual(racing.map(response=>response.status).sort(),[200,409]);
     assert.equal(appointments.length,count+2);
+    process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED='true';
+    assert.equal((await(await send('lead?id=owned',auth)).json()).appointmentReminderOffsetsAvailable,undefined);
+    const offsetToken=(await(await send('lead?id=owned',auth)).json()).bookingSubmissionId;
+    const offsetBooking={...booking,submissionId:offsetToken,startsAt:'2037-01-01T10:00Z',endsAt:'2037-01-01T11:00Z',reminderOffsets:'1440,60'};
+    assert.equal((await book(offsetBooking)).status,403);const savedRole=role;role='manager';
+    assert.equal((await(await send('lead?id=owned',auth)).json()).appointmentReminderOffsetsAvailable,true);
+    assert.equal((await book({...offsetBooking,reminderOffsets:1440})).status,400);
+    const offsetMeeting=await(await book(offsetBooking)).json();assert.equal(offsetMeeting.reminderOffsets,'60,1440');assert.equal(offsetMeeting.reminderOffsetsAvailable,true);
+    assert.equal((await book({...offsetBooking,reminderOffsets:'60'})).status,409);
+    const setMeetingReminder=body=>send('appointment?id='+offsetMeeting.id,{method:'PATCH',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const reminderChange={action:'reminders',version:1,reason:'Synthetic reminder preference',reminderOffsets:'60'};
+    assert.equal((await setMeetingReminder({...reminderChange,status:'Cancelled'})).status,400);assert.equal((await setMeetingReminder({...reminderChange,reason:''})).status,400);
+    const savedReminders=await(await setMeetingReminder(reminderChange)).json();assert.equal(savedReminders.reminderOffsets,'60');assert.equal(savedReminders.startsAt,offsetMeeting.startsAt);assert.equal(savedReminders.version,2);
+    assert.equal((await setMeetingReminder(reminderChange)).status,409);role=savedRole;
+    assert.equal((await setMeetingReminder({...reminderChange,version:2})).status,403);assert.equal((await(await send('appointment?id='+offsetMeeting.id,auth)).json()).reminderOffsetsAvailable,false);
+    delete process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED;
     const {applicationSubmissionId} = await (await send("lead?id=owned",auth)).json();
     const application = {submissionId:applicationSubmissionId,kind:"Education",institution:"Example institution",
       course:"Example course",country:"Italy",intake:"Autumn",deadline:"2036-01-03T09:00+05:00",notes:"Example note"};

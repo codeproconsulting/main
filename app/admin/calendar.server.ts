@@ -1,6 +1,8 @@
+import {parseAppointmentReminderOffsets} from "./reminder-policy";
 import { listDocuments, query } from "~/lib/appwrite.server";
 
 export type Appointment = {
+  reminderOffsets?:string;
   $id: string;
   leadId: string;
   owner: string;
@@ -75,4 +77,11 @@ export async function appointmentsForHandoff(leadId: string, owner: string) {
   }
   await assertCalendarAvailable(owner, booked, new Set(linked.map(appointment => appointment.$id)));
   return linked;
+}
+
+export function appointmentReminderSetting(value:unknown){
+ if(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED!=="true")throw new Response("Appointment reminder settings are not enabled.",{status:503});
+ const offsets=parseAppointmentReminderOffsets(value);
+ if(typeof value!=="string"||!offsets)throw new Response("Choose supported appointment reminder times.",{status:400});
+ return {reminderOffsets:offsets.join(',')};
 }

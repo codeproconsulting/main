@@ -3,7 +3,7 @@ import {allow,leadFor,serialized,staffAccessLock} from "./crm.server";
 import {canManage,canUseCRM,type Lead,type Staff,type Task} from "./domain";
 import type {CaseRecord} from "./operations.server";
 import type {Appointment} from "./calendar.server";
-import {appointmentReminderDueAt,caseReminderDueAt,currentTaskNotice,overdueTask,taskEscalationHours,delegatedTaskGrant} from "./reminder-policy";
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,caseReminderDueAt,currentTaskNotice,overdueTask,taskEscalationHours,delegatedTaskGrant} from "./reminder-policy";
 export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string;escalationHours?:string;reminderOffset?:string};
 async function currentNotice(staff:Staff,notice:Notice,now:string){
  if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case"].includes(notice.kind)||!notice.sourceId)return null;
@@ -13,7 +13,10 @@ async function currentNotice(staff:Staff,notice:Notice,now:string){
   const lead=taskSource?.delegatedFrom&&delegation?await getDocument<Lead>("leads",notice.entityId):await leadFor(staff,notice.entityId);
   if(notice.kind==="appointment"){
    const booking=await getDocument<Appointment>("appointments",notice.sourceId);
-   const dueAt=appointmentReminderDueAt(booking,lead,now);
+   const offset=notice.reminderOffset?Number(notice.reminderOffset):60;
+   if(notice.reminderOffset&&!["60","1440"].includes(notice.reminderOffset))return null;
+   if(!currentAppointmentReminderOffsets(booking,lead,now,process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true").includes(offset))return null;
+   const dueAt=appointmentReminderDueAt(booking,lead,now,offset);
    if(!dueAt||lead.owner!==staff.$id||notice.sourceVersion!==booking.version||notice.dueAt!==dueAt)return null;
    return {...notice,eventAt:booking.startsAt,title:`Upcoming appointment: ${booking.title}`,body:`Starts ${booking.startsAt}.`};
   }

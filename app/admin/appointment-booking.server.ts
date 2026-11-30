@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { AppwriteError, createDocument, getDocument, updateDocument } from "~/lib/appwrite.server";
-import { appointmentCalendarLock, appointmentTime, assertCalendarAvailable, type Appointment } from "./calendar.server";
+import { appointmentReminderSetting, appointmentCalendarLock, appointmentTime, assertCalendarAvailable, type Appointment } from "./calendar.server";
 import { allow, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation, writableEnquiry } from "./crm.server";
-import { canUseCRM, isRestrictedManager, type Activity, type Staff } from "./domain";
+import { canManage, canUseCRM, isRestrictedManager, type Activity, type Staff } from "./domain";
 
 async function readIfPresent<T>(collection:string,id:string) {
   try { return await getDocument<T>(collection,id); }
@@ -18,11 +18,13 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
   const startsAt = appointmentTime(field(form,"startsAt",40)), endsAt = appointmentTime(field(form,"endsAt",40));
   if (!title || endsAt <= startsAt) throw new Response("Enter a title and an end time after the start.",{status:400});
   const appointmentId = createHash("sha256").update(`booking:${staff.$id}:${leadId}:${submissionId}`).digest("hex").slice(0,36);
-  const fingerprint = createHash("sha256").update(JSON.stringify([title,startsAt,endsAt,location])).digest("hex");
+  const reminderSetting=form.has("reminderOffsets")?appointmentReminderSetting(field(form,"reminderOffsets",16)):undefined;
+  const fingerprint = createHash("sha256").update(JSON.stringify([title,startsAt,endsAt,location,...(reminderSetting?[reminderSetting.reminderOffsets]:[])])).digest("hex");
 
   const book = async () => {
     const actor = await getDocument<Staff>("staff",staff.$id);
     allow(actor.active && canUseCRM(actor) && !isRestrictedManager(actor) && !actor.revocationPending);
+    if(reminderSetting)allow(canManage(actor));
     const lead = await writableEnquiry(actor,leadId);
     if (!lead.owner) throw new Response("Assign the enquiry before booking an appointment.",{status:400});
     const owner = await getDocument<Staff>("staff",lead.owner);
@@ -52,7 +54,7 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
           details:JSON.stringify({...details,state:"pending"})},appointmentId);
       }
       try {
-        record = await createDocument("appointments",{leadId,owner:lead.owner,title,startsAt,endsAt,location,notes:"",status:"Booked",version:1},appointmentId);
+        record = await createDocument("appointments",{leadId,owner:lead.owner,title,startsAt,endsAt,location,notes:"",status:"Booked",version:1,...reminderSetting},appointmentId);
       } catch (error) {
         if (definitiveWriteRejection(error)) throw error;
         record = await readIfPresent<Appointment>("appointments",appointmentId).catch(()=>null);

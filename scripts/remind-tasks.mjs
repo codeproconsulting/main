@@ -1,11 +1,11 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {appointmentReminderDueAt,appointmentReminderLeadTime,caseReminderDueAt,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee} from '../app/admin/reminder-policy.ts';
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee} from '../app/admin/reminder-policy.ts';
 const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const q=(method,attribute,values)=>JSON.stringify({method,attribute,values});
 export const reminderId=(task,offset=0)=>offset===0?hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}`):hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}:offset:${offset}`);
 
 // In-app delivery is the durable notification write itself, not an external send.
-export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,includeTaskOffsets=false,enqueueStaffReminder}){
+export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,includeTaskOffsets=false,includeAppointmentOffsets=false,enqueueStaffReminder}){
  if(!Number.isFinite(Date.parse(now)))throw new Error('Invalid reminder cycle time');
  const base=`/databases/${encodeURIComponent(databaseId)}/collections`;
  const path=(collection,id)=>`${base}/${collection}/documents${id?'/'+encodeURIComponent(id):''}`;
@@ -42,21 +42,21 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
    const tasks=await allDocuments('tasks',[q('equal','status',['Open']),q('lessThanEqual','dueAt',[includeTaskOffsets?new Date(Date.parse(now)+86400000).toISOString():now])]);
    const appointments=includeAppointments ? await allDocuments('appointments',[
     q('equal','status',['Booked']),q('greaterThan','startsAt',[now]),
-    q('lessThanEqual','startsAt',[new Date(Date.parse(now)+appointmentReminderLeadTime).toISOString()]),
+    q('lessThanEqual','startsAt',[new Date(Date.parse(now)+(includeAppointmentOffsets?86400000:appointmentReminderLeadTime)).toISOString()]),
    ]).catch(() => { result.failed++; return []; }) : [];
    const cases=includeCases ? await allDocuments('cases',[
     q('greaterThan','deadline',[now]),
     q('lessThanEqual','deadline',[new Date(Date.parse(now)+caseReminderLeadTime).toISOString()]),
    ]).catch(() => { result.failed++; return []; }) : [];
    result.checked=tasks.length+appointments.length+cases.length;
-   for(const [collection,candidate,offset=0] of [...tasks.flatMap(row=>(includeTaskOffsets?[0,60,1440]:[0]).map(offset=>['tasks',row,offset])),...appointments.map(row=>['appointments',row]),...cases.map(row=>['cases',row])]){
+   for(const [collection,candidate,offset=0] of [...tasks.flatMap(row=>(includeTaskOffsets?[0,60,1440]:[0]).map(offset=>['tasks',row,offset])),...appointments.flatMap(row=>(includeAppointmentOffsets?[60,1440]:[60]).map(offset=>['appointments',row,offset])),...cases.map(row=>['cases',row])]){
     if(signal?.aborted){result.stopped=true;break;}
     try{
      const done=await lock(`lead:${candidate.leadId}`,async()=>{
       const [source,lead]=await Promise.all([optional(collection,candidate.$id),optional('leads',candidate.leadId)]);
       const kind=collection==='appointments'?'appointment':collection==='cases'?'case':'task';
       if(!source||!lead){result.skipped++;return;}
-      const dueAt=kind==='appointment' ? appointmentReminderDueAt(source,lead,now)
+      const dueAt=kind==='appointment' ? currentAppointmentReminderOffsets(source,lead,now,includeAppointmentOffsets).includes(offset)&&appointmentReminderDueAt(source,lead,now,offset)
        : kind==='case' ? caseReminderDueAt(source,lead,now) : currentTaskReminderOffsets(source,lead,now,includeDelegatedTasks,includeTaskOffsets).includes(offset) && source.dueAt;
       if(!dueAt){result.skipped++;return;}
       const recipient=kind==='task'?source.owner:lead.owner;
@@ -65,7 +65,7 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
       const documentId=kind==='task'?reminderId(source,offset):hash(`${kind}:${source.$id}:${source.version}:${source.owner}:${dueAt}`);
       const title=(kind==='appointment'?`Upcoming appointment: ${source.title}`:kind==='case'?'Upcoming application deadline':`${offset?"Upcoming follow-up":"Follow-up due"}: ${source.title}`).slice(0,300);
       const body=kind==='appointment'?`Starts ${source.startsAt}.`:kind==='case'?`Deadline ${source.deadline}.`:`Due ${dueAt}. Open ${source.delegatedFrom?"the follow-up":"the lead"} to record an outcome.`;
-      const data={...(kind==='task'&&offset?{reminderOffset:String(offset)}:{}),recipient,entityId:lead.$id,kind,sourceId:source.$id,sourceVersion:source.version,dueAt,title,body,read:false};
+      const data={...((kind==='task'&&offset)||(kind==='appointment'&&offset!==60)?{reminderOffset:String(offset)}:{}),recipient,entityId:lead.$id,kind,sourceId:source.$id,sourceVersion:source.version,dueAt,title,body,read:false};
       const notice=await deliver(data,documentId);
       if(kind==='task'&&offset===0&&includeTaskEscalations&&recipients.length){
        const sent=await lock('staff:access',async()=>{
@@ -83,7 +83,7 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
        });
        if(!sent){result.failed++;onError({id:source.$id,status:'staff_lock_busy'});}
       }
-      if(enqueueStaffReminder&&!(kind==='task'&&(source.delegatedFrom||offset))) await enqueueStaffReminder(notice,documentId);
+      if(enqueueStaffReminder&&!(kind==='task'&&(source.delegatedFrom||offset))&&!(kind==='appointment'&&offset!==60)) await enqueueStaffReminder(notice,documentId);
      });
      if(!done){result.skipped++;result.failed++;onError({id:candidate.$id,status:'lead_lock_busy'});}
     }catch(error){result.failed++;onError({id:candidate.$id,status:error.status??'operation_failed'});}

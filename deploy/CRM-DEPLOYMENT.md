@@ -453,3 +453,9 @@ REMIND-06 shared/web/native source now has local synthetic acceptance (see `docs
 ### Configurable task reminder times (REMIND-07)
 
 Source adds optional `tasks.reminderOffsets` (string, 16) and `notifications.reminderOffset` (string, 4); neither is provisioned by source edits. `CRM_TASK_REMINDER_OFFSETS_ENABLED` defaults off and must match across API and worker after coordinated acceptance. New native controls are advertised only by the updated API. Existing due-only reminder IDs and actual-due escalation remain unchanged. Advance notices are in-app only; existing optional Resend due-reminder delivery remains separately gated. No sends, schema setup, worker activation or application deployment performed here. Do not enable an unfinished source feature; consult the session wall and `docs/TASK-REMINDER-OFFSETS-PLAN.md` first.
+
+### Appointment reminder timing (REMIND-08)
+
+Source adds optional `appointments.reminderOffsets` (string, 16), using the optional `notifications.reminderOffset` (string, 4) from task timing. No schema was provisioned. `CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED` defaults off; existing one-hour behavior and notification IDs remain unchanged while disabled. After coordinated schema/API/worker/native acceptance, enabled defaults are one day and one hour. Management can select per-appointment settings; ordinary staff retain existing booking/outcome/reschedule rights. The one-day notice is in-app only; existing optional one-hour Resend behavior stays separately gated. No provider setup, sends, worker activation, deployment, device acceptance or publication occurred here.
+
+Reminder setting writes revalidate current staff under locks. Unknown writes or audit failures retain reconciliation state; reloading a client does not release retained locks. Use existing targeted lock recovery only after stopping lock owners and inspecting the appointment version and audit. Never retry as a fresh booking to bypass uncertainty.
