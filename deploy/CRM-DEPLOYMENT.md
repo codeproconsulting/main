@@ -419,3 +419,7 @@ MOB-36 requires GET/POST `/admin/mobile/v1/lead-assignment` and assignmentAvaila
 ### Native confirmed-contact browsing prerequisite
 
 MOB-38 requires GET `/admin/mobile/v1/contact-enquiries?id=...&page=...` plus linkedContactAvailable in lead responses. Reuses existing contactGroup schema and manager permissions. Deploy matching server before native publication; verify scope/projection and group-change rejection in an approved environment. No migration, schema provision or release performed.
+
+### Follow-up snooze prerequisite
+
+REMIND-02 requires the updated task mutation on web and mobile API. Native snoozeAvailable is returned by the updated follow-up API; older servers do not advertise the control. No schema changes. Existing reminder version/due validation rejects pre-snooze notifications automatically. Deploy matching CRM source before mobile publication; verify scoped snooze and reminder invalidation in the approved release environment. No rollout performed.

@@ -1,3 +1,4 @@
+import {snoozedDue} from "./task-snooze";
 import { emailKey, phoneKey } from "~/lib/lead-contact";
 import { closedLeadStages } from "./reminder-policy";
 import { requireActiveTeam } from "./team-scope.server";
@@ -658,11 +659,11 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
       if (!expectedVersion || Number(expectedVersion) !== task.version || task.status !== "Open") {
         throw new Response("This follow-up changed. Refresh before saving.", { status: 409 });
       }
-      if (!["complete", "cancel", "reschedule"].includes(intent)) throw new Response("Unknown follow-up action", { status: 400 });
+      if (!["complete", "cancel", "reschedule", "snooze"].includes(intent)) throw new Response("Unknown follow-up action", { status: 400 });
       if (!outcome.trim() || outcome.length > 2000) {
         throw new Response("Record an outcome or change reason (up to 2000 characters).", { status: 400 });
       }
-      const nextDue = intent === "reschedule" ? dateField(dueAt) : task.dueAt;
+      const nextDue = intent === "snooze" ? snoozedDue(task.dueAt,dueAt) : intent === "reschedule" ? dateField(dueAt) : task.dueAt;
       if (!nextDue) throw new Response("Enter a due date with timezone.", { status: 400 });
       const changes = { status: intent === "complete" ? "Completed" : intent === "cancel" ? "Cancelled" : "Open",
         dueAt: nextDue, outcome: outcome.trim(), version: task.version + 1 };
@@ -676,7 +677,7 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
         throw error;
       });
       await updateDocument("activities", event.$id, {
-        event: intent === "complete" ? "Follow-up completed" : intent === "cancel" ? "Follow-up cancelled" : "Follow-up rescheduled",
+        event: intent === "complete" ? "Follow-up completed" : intent === "cancel" ? "Follow-up cancelled" : intent === "snooze" ? "Follow-up snoozed" : "Follow-up rescheduled",
         details: JSON.stringify({ state: "completed", taskId: id, intent, after: changes }),
       });
       return updated;

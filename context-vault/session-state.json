@@ -1,42 +1,49 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-11-29-07",
+  "sessionId": "2026-11-29-08",
   "sessionStatus": "completed",
-  "activeFeature": "MOB-38",
-  "objective": "Native manager browsing of confirmed contact enquiries.",
+  "activeFeature": "REMIND-02",
+  "objective": "Shared web/native follow-up snooze with scoped versioned writes and reminder invalidation.",
   "scope": [
-    "Manager-only linked-contact read API with minimal projection",
-    "Native paginated linked enquiries and record return",
-    "Permission, group-change and privacy acceptance"
+    "Server-defined snooze durations and audited task mutation",
+    "Web/native snooze controls and compatibility flag",
+    "Permission/stale/closed-task, time and reminder lifecycle acceptance"
   ],
   "outOfScope": [
-    "Contact mutation or merge execution",
-    "Offline linked-contact cache, deployment, device tooling and OTA"
+    "Recurrence and escalation remain separate approved backlog",
+    "Schema provisioning, deployment, device tooling and OTA"
   ],
   "acceptance": [
     {
-      "id": "API",
-      "description": "Manager-only scope, stable contact group and safe row projection",
+      "id": "SNOOZE-SERVICE",
+      "description": "Finite presets, never earlier due, scoped/versioned audited write",
       "status": "passed",
-      "evidence": "MOB-38 native confirmed-contact enquiry browsing is locally accepted. Manager-only GET contact-enquiries reuses linkedContactProfile and revalidates anchor contact group/version and current staff after read. Projection excludes other enquiry phone/email, raw owner IDs and internal details. Native read-only list supports paging, empty-page continuation, guarded detail and return to the original anchor/page, reload and access-denial cleanup. Actual Router synthetic scope/error/return checks passed; preview inspected. No contact mutation, merge, offline storage, schema changes, deployment or publication."
+      "evidence": "REMIND-02 snooze is locally accepted on web/native. Shared task mutation accepts finite 1h/1d/3d presets, advances from later of due/server now, requires a reason, increments version and records Follow-up snoozed. API tests reject invalid presets, stale/closed tasks and exclude old-version reminders. Web conditional form duration/reason submission and native reason/payload/uncertain reload checks passed; screenshot inspected. Mobile capability flag hides snooze on older servers. No schema, native dependency, provider activation or release changes. Recurrence and escalation remain separate backlog."
     },
     {
-      "id": "NATIVE",
-      "description": "Linked enquiry paging, guarded drill-down and return",
+      "id": "SNOOZE-UI",
+      "description": "Web/native reason and duration controls with safe failures",
       "status": "passed",
-      "evidence": "MOB-38 native confirmed-contact enquiry browsing is locally accepted. Manager-only GET contact-enquiries reuses linkedContactProfile and revalidates anchor contact group/version and current staff after read. Projection excludes other enquiry phone/email, raw owner IDs and internal details. Native read-only list supports paging, empty-page continuation, guarded detail and return to the original anchor/page, reload and access-denial cleanup. Actual Router synthetic scope/error/return checks passed; preview inspected. No contact mutation, merge, offline storage, schema changes, deployment or publication."
+      "evidence": "REMIND-02 snooze is locally accepted on web/native. Shared task mutation accepts finite 1h/1d/3d presets, advances from later of due/server now, requires a reason, increments version and records Follow-up snoozed. API tests reject invalid presets, stale/closed tasks and exclude old-version reminders. Web conditional form duration/reason submission and native reason/payload/uncertain reload checks passed; screenshot inspected. Mobile capability flag hides snooze on older servers. No schema, native dependency, provider activation or release changes. Recurrence and escalation remain separate backlog."
+    },
+    {
+      "id": "REMINDERS",
+      "description": "Old notifications invalidate after snooze; closed/stale tasks reject",
+      "status": "passed",
+      "evidence": "REMIND-02 snooze is locally accepted on web/native. Shared task mutation accepts finite 1h/1d/3d presets, advances from later of due/server now, requires a reason, increments version and records Follow-up snoozed. API tests reject invalid presets, stale/closed tasks and exclude old-version reminders. Web conditional form duration/reason submission and native reason/payload/uncertain reload checks passed; screenshot inspected. Mobile capability flag hides snooze on older servers. No schema, native dependency, provider activation or release changes. Recurrence and escalation remain separate backlog."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Audit remaining approved native/web parity against the implementation plan and feature ledger, select the next substantive source workflow, and preserve release/device deferrals. Prioritize remaining follow-up lifecycle features rather than inventing modules.",
+      "action": "Continue remaining approved follow-up recurrence requirements: inspect current task schema, retry/audit/lock model and reminder runner; define a complete recurrence contract before implementing schema/setup and web/native workflow. Preserve external deployment/device/OTA deferrals.",
       "files": [
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
-        "context-vault/Feature Ledger.md",
-        "app/admin/tasks.tsx",
-        "app/admin/crm.server.ts"
+        "app/admin/domain.ts",
+        "app/admin/crm.server.ts",
+        "app/admin/reminder-policy.ts",
+        "scripts/setup-appwrite.mjs"
       ]
     }
   ],
@@ -178,31 +185,32 @@
     "nativeSavedViews": "Source and synthetic acceptance passed; no rollout or schema change. Mobile source local only; matching server endpoints required before publication. Mobile checkpoint 546d9ba; CRM typecheck, 193 tests and build passed.",
     "nativeAssignment": "Source locally accepted; shared/API 38 tests, mobile 27 tests and exports, synthetic Router accepted. No rollout; directory shares existing 100-active-staff cap. Mobile commit e787069 local only; final CRM typecheck, 193 tests and build passed.",
     "nativeOwnerFiltering": "Mobile ba013e5 local; server/client/rendered acceptance and both platform exports passed. No deployment/OTA/schema change.",
-    "nativeContactEnquiries": "Mobile d73b853 local only. CRM typecheck, 193 tests/build; mobile typecheck/lint, 28 tests/both exports and rendered workflow accepted. No rollout."
+    "nativeContactEnquiries": "Mobile d73b853 local only. CRM typecheck, 193 tests/build; mobile typecheck/lint, 28 tests/both exports and rendered workflow accepted. No rollout.",
+    "followUpSnooze": "Mobile c202beb local only. Shared source/API/rendered acceptance passed; CRM typecheck, 194 tests and build passed; mobile typecheck/lint, 28 tests and both exports passed. No rollout."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-29T18:51:32.644Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nD8sqR/typecheck.log"
+      "checkedAt": "2026-11-30T11:07:52.677Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h0wK3D/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-29T18:51:40.072Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nD8sqR/test.log"
+      "checkedAt": "2026-11-30T11:08:00.146Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h0wK3D/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-11-29T18:51:45.666Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nD8sqR/build.log"
+      "checkedAt": "2026-11-30T11:08:05.627Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h0wK3D/build.log"
     }
   ],
-  "updatedAt": "2026-11-29T18:51:54.591Z",
-  "verifiedSourceFingerprint": "eac5920baf9b7a1ffff0a83d0270d6d56002b274297873fd5790f50a03088f19"
+  "updatedAt": "2026-11-30T11:08:16.695Z",
+  "verifiedSourceFingerprint": "abe22f2bea2b4057c2b418a0dd3f08a5503e8238cf30ad8b14bb4b5089c189a2"
 }

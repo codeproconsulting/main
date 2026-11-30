@@ -440,9 +440,20 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const taskDetail = await send("follow-up?id=task",auth);
     assert.equal(taskDetail.status,200);
     assert.match(taskDetail.headers.get("Cache-Control"),/private, no-store/);
-    assert.deepEqual(Object.keys(await taskDetail.json()).sort(),["dueAt","id","leadId","outcome","status","title","version"]);
+    assert.deepEqual(Object.keys(await taskDetail.json()).sort(),["dueAt","id","leadId","outcome","snoozeAvailable","status","title","version"]);
     const changeTask = (changes,id="task",headers={})=>send(`follow-up?id=${id}`,{method:"PATCH",headers:{...auth.headers,"Content-Type":"application/json",...headers},body:JSON.stringify(changes)});
     const taskChanges = {version:1,intent:"complete",outcome:"Synthetic call completed"};
+    tasks.push({$id:"snooze-task",leadId:"owned",owner:"staff",title:"Synthetic snooze",status:"Open",dueAt:"2036-01-01T10:00:00Z",outcome:"",version:1});
+    const snooze={version:1,intent:"snooze",outcome:"Synthetic customer requested a later call",dueAt:"1h"};
+    assert.equal((await changeTask({...snooze,dueAt:"2h"},"snooze-task")).status,400);
+    const snoozed=await(await changeTask(snooze,"snooze-task")).json();assert.equal(snoozed.dueAt,"2036-01-01T11:00:00.000Z");assert.equal(snoozed.status,"Open");assert.equal(snoozed.version,2);assert.equal(snoozed.snoozeAvailable,true);
+    assert.equal((await changeTask(snooze,"snooze-task")).status,409);
+    tasks.find(row=>row.$id==="snooze-task").status="Completed";assert.equal((await changeTask({...snooze,version:2},"snooze-task")).status,409);tasks.find(row=>row.$id==="snooze-task").status="Open";
+    notifications.push({$id:"snooze-old",recipient:"staff",entityId:"owned",kind:"task",sourceId:"snooze-task",sourceVersion:1,dueAt:"2036-01-01T10:00:00Z",read:false,title:"Synthetic old snooze alert",body:"Synthetic"});
+    let snoozeCursor="";do{const page=await(await send("reminders?after="+encodeURIComponent(snoozeCursor),auth)).json();assert.ok(page.reminders.every(row=>row.id!=="snooze-old"));snoozeCursor=page.next;}while(snoozeCursor);
+
+    assert.ok(events.some(event=>event.event==="Follow-up change requested"&&JSON.parse(event.details).intent==="snooze"));
+
     assert.equal((await changeTask(taskChanges,"transferred")).status,403);
     assert.equal((await changeTask(taskChanges,"task",{"Content-Type":"text/plain"})).status,415);
     assert.equal((await send("follow-up?id=task",{...auth,method:"POST"})).status,405);

@@ -581,3 +581,11 @@ MOB-38 linked-contact browsing is in progress. Added a manager-only native GET c
 ## Confirmed-contact native acceptance
 
 MOB-38 native confirmed-contact enquiry browsing is locally accepted. Manager-only GET contact-enquiries reuses linkedContactProfile and revalidates anchor contact group/version and current staff after read. Projection excludes other enquiry phone/email, raw owner IDs and internal details. Native read-only list supports paging, empty-page continuation, guarded detail and return to the original anchor/page, reload and access-denial cleanup. Actual Router synthetic scope/error/return checks passed; preview inspected. No contact mutation, merge, offline storage, schema changes, deployment or publication.
+
+## Shared follow-up snooze in progress
+
+REMIND-02 snooze is in progress across shared service, web and native. Added finite 1h/1d/3d deadlines from max(current due, server now), required reasons, task version increments and distinct audit event. Web form shows duration only for snooze; native capability flag avoids offering it on older servers. API/time tests pass valid/invalid presets, future deadline preservation and stale version rejection. Native typecheck/lint pass. Reminder invalidation and rendered UI acceptance remain pending; no schema or release changes.
+
+## Shared snooze acceptance — 30 November 2026
+
+REMIND-02 snooze is locally accepted on web/native. Shared task mutation accepts finite 1h/1d/3d presets, advances from later of due/server now, requires a reason, increments version and records Follow-up snoozed. API tests reject invalid presets, stale/closed tasks and exclude old-version reminders. Web conditional form duration/reason submission and native reason/payload/uncertain reload checks passed; screenshot inspected. Mobile capability flag hides snooze on older servers. No schema, native dependency, provider activation or release changes. Recurrence and escalation remain separate backlog.

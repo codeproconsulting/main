@@ -108,7 +108,7 @@ function editableLead(lead: Lead,staff?:Staff) {
 
 function editableFollowUp(task: Task) {
   const { $id: id, title, leadId, dueAt, status, outcome, version } = task;
-  return { id, title, leadId, dueAt, status, outcome, version };
+  return {snoozeAvailable:true, id, title, leadId, dueAt, status, outcome, version };
 }
 
 function isJson(request: Request) {
@@ -514,7 +514,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body = (() => { try { return JSON.parse(text); } catch { return null; } })();
       if (!body || typeof body !== "object" || Array.isArray(body) ||
           !Number.isSafeInteger(body.version) || body.version < 0 ||
-          !["complete", "cancel", "reschedule"].includes(body.intent) || typeof body.outcome !== "string" ||
+          !["complete", "cancel", "reschedule", "snooze"].includes(body.intent) || typeof body.outcome !== "string" ||
           (body.dueAt !== undefined && (typeof body.dueAt !== "string" || body.dueAt.length > 40))) {
         return reply({ error: "Invalid follow-up update." }, 400);
       }
