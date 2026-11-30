@@ -170,3 +170,7 @@ REMIND-02 snooze is locally accepted on web/native. Shared task mutation accepts
 ## Recurring follow-up source acceptance — 30 November 2026
 
 REMIND-03 source workflow is locally accepted: anchored daily/weekly/monthly creation, completion with one deterministic pending successor, confirmed activation, manager recovery on web/native, cancellation and anchor-preserving snooze. Failure tests cover each persistence stage, lost acknowledgements, duplicate/concurrent requests, scope/version/active-owner guards, pending handoff, duplicate blockers and stale/pending reminder exclusion. Web rendered controls and actual Expo Router synthetic native flows passed, including uncertain retry/freeze/reload and capability compatibility. Native typecheck/lint, 28 tests and both platform exports passed. General CRM checks are recorded in [[Session Wall]]. No schema provisioning, VPS deployment, worker activation, Android tooling, physical-device acceptance or OTA publication. Default-off flag remains required; retained locks need targeted operator reconciliation after owners stop.
+
+## Overdue escalation source — 30 November 2026
+
+REMIND-04 overdue escalation source is connected across worker, web and native; final general acceptance/checkpoint remains to record. Source-dependent tests run synthetically. Provisioning, worker activation, deployment, physical-device and OTA checks remain separate deferred gates. Task types/priority/completion metadata remain approved follow-up source work in section 8.

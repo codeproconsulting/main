@@ -1,3 +1,4 @@
+import {saveTaskEscalation,taskEscalationSettings} from "./task-escalation.server";
 import {leadViews,changeLeadView} from "./lead-views.server";
 import {createManualLead} from "./manual-leads.server";
 import {leadServices} from "~/lib/lead-contact";
@@ -207,6 +208,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const people=(await listStaff()).filter(person=>person.active&&canUseCRM(person)&&!isRestrictedManager(person));
       return reply({id:lead.$id,owner:lead.owner,version:lead.version,people:people.map(person=>({id:person.$id,name:person.name}))});
     }
+    if(params.resource === "task-escalations"){
+      const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
+      const people=await taskEscalationSettings(staff);
+      if(!canManage(await mobileStaff(request)))return reply({error:"Management access changed."},403);
+      return reply({workerEnabled:process.env.ENABLE_TASK_ESCALATIONS==="true",people});
+    }
     if(params.resource === "lead-views"){
       const views=await leadViews(await mobileStaff(request));
       return reply({views:views?.map(({stage,priority})=>({stage,priority}))??null});
@@ -221,7 +228,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const { notices, next } = await noticesFor(await mobileStaff(request), after);
       return reply({next, reminders:notices.map(notice=>({
         id:notice.$id, title:notice.title, eventAt:notice.eventAt, read:notice.read,
-        target:notice.kind, targetId:notice.sourceId,
+        ...(notice.kind==="task-escalation"?{escalation:true}:{}),target:notice.kind==="task-escalation"?"task":notice.kind, targetId:notice.sourceId,
       }))});
     }
     if(params.resource === "appointments"){
@@ -325,7 +332,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       new URL(request.url).searchParams.get("applications")==="1" ? personalApplications(staff) : undefined,
     ]);
     return reply({
-      updatedAt, agenda, deadlines, applications,
+      escalationSettingsAvailable:canManage(staff),updatedAt, agenda, deadlines, applications,
       ...mobileLeads(leads),
       leadsHaveMore: leads.total > 25,
       tasksHaveMore: hasMore,
@@ -336,6 +343,14 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "task-escalations"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request);if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const raw=await(await boundedBody(request,4096,"Escalation settings")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||["recipient","overdueHours","expectedHours"].some(key=>typeof body[key]!=="string"))return reply({error:"Invalid escalation fields."},400);
+      const form=new FormData();for(const key of ["recipient","overdueHours","expectedHours"])form.set(key,body[key]);
+      await saveTaskEscalation(staff,form);return reply({success:true});
+    }
     if(params.resource === "follow-up-recovery"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request),id=recordId(request,"follow-up");

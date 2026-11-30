@@ -569,3 +569,11 @@ Recurrence recovery service added: manager-only current-actor/lead/assignee/vers
 ## Recurrence workflow files
 
 `app/admin/task-recurrence.ts` handles calendar/activation policy; `task-recurrence.server.ts` handles durable preparation/activation. Shared CRM owns authorization, locks, completion, recovery and pending dependencies. `lead.tsx`, `tasks.tsx` and `mobile-api.ts` connect creation/recovery. Tests span task creation, recurrence calendar, mobile API, manual leads and reminders. Deployment gate/reconciliation: `docs/FOLLOW-UP-RECURRENCE-PLAN.md`. Native controls remain in the separate mobile checkout.
+
+## Next source focus: REMIND-04
+
+Recurring follow-up checkpoint 830f711 pushed; mobile 999c90b local only. Started [[Sessions/2026-11-30-02]] for approved overdue task escalation. `docs/OVERDUE-ESCALATION-PLAN.md` specifies configuration, responsible management recipients, deduplication and current-scope web/native requirements; no escalation delivery implemented. Release gates remain deferred.
+
+## Overdue escalation source — 30 November 2026
+
+`app/admin/task-escalation.server.ts` owns bounded minimal recipient reads and optimistic/audited configuration. `reminder-policy.ts` owns pure threshold/eligibility checks. `settings.tsx`, `mobile-api.ts`, `notifications.server.ts` and `notifications.tsx` connect both clients and inbox policy. `scripts/remind-tasks.mjs`/`worker.mjs` add opt-in delivery. `tests/task-escalation.test.mjs` plus reminder/API suites cover policy, failures and stale state. Contract: `docs/OVERDUE-ESCALATION-PLAN.md`. Native adds `TaskEscalations.tsx` and the `escalations` route in its separate checkout.

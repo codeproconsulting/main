@@ -34,3 +34,12 @@ export function caseReminderDueAt(record:ReminderCase,lead:ReminderLead,now:stri
     !Number.isFinite(due)||time<due||time>=deadline)return null;
  return new Date(due).toISOString();
 }
+
+// Empty/zero disables delivery; malformed persisted settings also fail closed.
+export function taskEscalationHours(staff:{active:boolean;role:string;managerScope?:string;revocationPending?:string;overdueHours?:string}){
+ if(!staff.active||staff.revocationPending||!['owner','admin','manager'].includes(staff.role)||(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global')||!staff.overdueHours||!/^\d{1,3}$/.test(staff.overdueHours))return null;
+ const hours=Number(staff.overdueHours);return Number.isInteger(hours)&&hours>=1&&hours<=720?hours:null;
+}
+export function overdueTask(task:ReminderTask,lead:ReminderLead,now:string,hours:number){
+ return Number.isInteger(hours)&&hours>=1&&hours<=720&&dueTask(task,lead,now)&&Date.parse(now)-Date.parse(task.dueAt)>=hours*3600000;
+}

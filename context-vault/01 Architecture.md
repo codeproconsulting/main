@@ -501,3 +501,7 @@ Creation capability is now advertised by the lead web loader and native API from
 ## Recurring follow-up source acceptance — 30 November 2026
 
 REMIND-03 source workflow is locally accepted: anchored daily/weekly/monthly creation, completion with one deterministic pending successor, confirmed activation, manager recovery on web/native, cancellation and anchor-preserving snooze. Failure tests cover each persistence stage, lost acknowledgements, duplicate/concurrent requests, scope/version/active-owner guards, pending handoff, duplicate blockers and stale/pending reminder exclusion. Web rendered controls and actual Expo Router synthetic native flows passed, including uncertain retry/freeze/reload and capability compatibility. Native typecheck/lint, 28 tests and both platform exports passed. General CRM checks are recorded in [[Session Wall]]. No schema provisioning, VPS deployment, worker activation, Android tooling, physical-device acceptance or OTA publication. Default-off flag remains required; retained locks need targeted operator reconciliation after owners stop.
+
+## Overdue escalation source — 30 November 2026
+
+Overdue escalation reuses the reminder worker and private notifications. Per-recipient staff thresholds are read under lead → staff locks; deterministic notification identities bind source version, owner, deadline, recipient and policy. Current-role/policy/source validation suppresses stale escalations. Native maps the new kind to the existing task target. Delivery stays default-off.

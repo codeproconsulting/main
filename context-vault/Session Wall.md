@@ -3,43 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-30-01]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-30-02]].
 
 ## Resume here
 
-**Session:** 2026-11-30-01
+**Session:** 2026-11-30-02
 
-**Active feature:** REMIND-03
+**Active feature:** REMIND-04
 
 **State:** completed
 
-**Objective:** Recoverable recurring follow-ups across shared service, web and native.
+**Objective:** Configurable overdue task escalation with current-scope in-app manager notifications across web and native.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Calendar recurrence policy and retry/recovery contract
-- Additive task schema and complete creation/completion/cancellation flow
-- Web/native controls plus scope, failure and reminder acceptance
+- Specify management configuration, recipients, threshold and idempotent source policy
+- Implement worker delivery and current-role/current-task inbox validation
+- Web/native presentation, failure acceptance and continuation evidence
 
 ## Out of scope
 
-- Applying schema or activating workers in production
-- Device tooling, deployment and OTA
+- Production schema/setup, worker activation, VPS deployment and Resend sends
+- Android tooling, physical-device acceptance and OTA publication
+- Unassigned-lead/first-contact SLA and client outreach sequences
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CALENDAR | Daily/weekly/monthly anchored schedule with missed-date and month-end rules | passed | tests/task-recurrence.test.mjs passes anchored daily/weekly/monthly, missed dates, early completion, Karachi month-end, leap year and invalid input checks. |
-| PERSISTENCE | Idempotent successor generation and fail-closed partial recovery | passed | tests/task-creation.test.mjs passes deterministic journal/successor, each write outage, lost acknowledgements, missing schema, concurrent completion, cancellation/snooze, current-owner/version/role recovery. Synthetic storage only; retained production locks require targeted reconciliation. |
-| WORKFLOW | Web/native recurrence lifecycle with scoped reminder behavior | passed | Shared API/web actions, pending handoff/duplicate/inbox tests pass. Rendered web and actual Expo Router native creation/retry/recovery/capability checks pass in /tmp/proconsulting-web-recurrence.log and /tmp/proconsulting-native-recurrence-final.log. Mobile typecheck/lint, 28 tests, Android/iOS exports passed. Device/production release deferred. |
+| POLICY | Management configuration and current-role/overdue threshold validation | passed | tests/task-escalation.test.mjs: finite bounds/elapsed boundary, current actor/recipient, directory projection, stale observed setting, confirmed lost writes and retained uncertainty passed. Web/API role/content-type/input checks passed. |
+| DELIVERY | Deduplicated recoverable escalation with task/lead/staff locking and stale suppression | passed | tests/reminders.test.mjs and reminder-workflow.test.mjs: default-off, deterministic policy-bound dedup/read preservation, per-recipient failures/lost replies, roster outage, staff-lock contention, pending/stale/closed/ownership/config/role suppression and non-completing acknowledgement passed. No real provider/storage activation. |
+| CROSS_PLATFORM | Web/native escalation visibility and source lifecycle/failure acceptance | passed | Rendered web /tmp/proconsulting-web-escalations-final.log and actual Router native /tmp/proconsulting-native-escalations-acceptance.log passed settings, guards, acknowledgement/detail and role exclusion. Native typecheck/lint, 28 tests/both exports; CRM typecheck, 217 tests/build passed via /tmp/proconsulting-escalation-checkpoint.log. |
 
 ## Exact next actions
 
-1. Start REMIND-04 overdue escalation source planning from the approved task/reminder requirements. Specify recipient/current-scope policy, deduplication, recovery, default-off configuration and acceptance before changing worker delivery. Keep deployment and native device/OTA deferred.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `context-vault/Feature Ledger.md`
+1. Start REMIND-05 typed/prioritized task metadata from approved section 8: inspect create/change/successor/task read/cache consumers, plan additive optional metadata and backward compatibility, then implement shared web/native fields and lifecycle acceptance. Keep release gates deferred.
+   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/crm.server.ts`, `app/admin/task-recurrence.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`
 
 ## Known risks and unfinished work
 
@@ -60,12 +61,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - Finance application rollout remains pending despite the live base CRM. Mobile Finance is not in the published OTA.
 - Encrypted cold-start read-only mobile cache and compatible offline OTA are implemented; physical-device acceptance and offline edits remain pending.
 - Native follow-up writes clear saved offline workspace before submitting. A cache-clear failure prevents the write; uncertain results require detail reload and potentially audit reconciliation.
+- Escalation settings directory uses the first 100 active staff. Global managers only; elapsed hours are not business-hour SLA. Unknown staff-setting writes require targeted lock reconciliation; schema and activation remain deferred.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-30T11:31:37.496Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BmQEhk/typecheck.log`
-- **passed**: `npm run test` (2026-11-30T11:31:44.891Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BmQEhk/test.log`
-- **passed**: `npm run build` (2026-11-30T11:31:50.200Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BmQEhk/build.log`
+- **passed**: `npm run typecheck` (2026-11-30T11:45:40.969Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fuALZW/typecheck.log`
+- **passed**: `npm run test` (2026-11-30T11:45:48.764Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fuALZW/test.log`
+- **passed**: `npm run build` (2026-11-30T11:50:58.799Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fuALZW/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -81,7 +83,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **ownerPassword**: owner must set via Appwrite Console
 - **gitBranch**: codex/crm-workspace
 - **integratedUpstream**: origin/main through 0397d6d; TOEFL and service-location pages preserved
-- **githubCheckpoint**: Owner office expense web/API checkpoint on codex/crm-workspace.
+- **githubCheckpoint**: Recurring follow-ups source 830f711 pushed to codex/crm-workspace; no main merge or deployment.
 - **mainMergePolicy**: Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.
 - **rollbackReference**: rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery
 - **scheduleIndex**: posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts
@@ -192,5 +194,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeContactEnquiries**: Mobile d73b853 local only. CRM typecheck, 193 tests/build; mobile typecheck/lint, 28 tests/both exports and rendered workflow accepted. No rollout.
 - **followUpSnooze**: Mobile c202beb local only. Shared source/API/rendered acceptance passed; CRM typecheck, 194 tests and build passed; mobile typecheck/lint, 28 tests and both exports passed. No rollout.
 - **followUpRecurrence**: REMIND-03 locally accepted; mobile 999c90b local only (no remote). CRM typecheck, 208 tests/build; mobile typecheck/lint, 28 tests/both exports, rendered flows passed. Optional schema unapplied, flag default-off, no deployment/worker/OTA/device acceptance.
+- **taskEscalation**: REMIND-04 locally accepted; native 0bba8fb local only (no remote). CRM typecheck, 217 tests/build; native typecheck/lint, 28 tests/both exports and rendered flows passed. Optional fields unapplied and flag default-off; no worker/VPS/device/OTA release.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

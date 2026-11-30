@@ -2,7 +2,7 @@
 export const schema = {
  expense_budgets: {fields:{month:7,amountMinor:16,version:"integer",updatedBy:36},indexes:{}},
  expenses: {fields:{description:500,category:40,spentOn:10,amountMinor:16,currency:3,recordedBy:36,voidedAt:40,voidedBy:36,voidReason:500,payee:200,paymentMethod:30,reference:100,receiptFileId:36,receiptName:200,receiptMime:100,receiptChecksum:64,receiptScannedAt:40},indexes:{spent:['spentOn']}},
- staff: { fields: {name:200,role:30,active:'boolean',teamId:36,managerScope:12,revocationPending:40,routingAvailability:12,routingCapacity:3,reminderEmail:12}, indexes: {active:['active'],role_active:['role','active']} },
+ staff: { fields: {name:200,role:30,active:'boolean',teamId:36,managerScope:12,revocationPending:40,routingAvailability:12,routingCapacity:3,reminderEmail:12,overdueHours:3}, indexes: {active:['active'],role_active:['role','active']} },
  crm_teams: {fields:{name:200,branch:150,status:12},indexes:{}},
  leads: { fields: {name:200,email:254,phone:80,emailKey:254,phoneKey:15,contactGroup:36,teamId:36,duplicateOf:36,duplicatePriorStage:50,routedAt:40,routedCounselor:36,intakeRouting:12,service:100,source:500,country:150,stage:50,owner:36,priority:20,nextFollowUp:40,details:65536,version:'integer'}, indexes: {team:['teamId'],owner:['owner'],stage:['stage'],name_search:{type:'fulltext',attributes:['name']},email:['email'],email_key:['emailKey'],phone_key:['phoneKey'],contact_group:['contactGroup'],duplicate_of:['duplicateOf'],priority:['priority'],routed_at:['routedAt'],intake_routing:['intakeRouting']} },
  lead_views: {fields:{staffId:36,stage:50,priority:20},indexes:{staff:['staffId']}},
@@ -12,7 +12,7 @@ export const schema = {
  content_sources: {fields:{kind:30,checksum:64,payload:1000000},indexes:{kind:["kind"]}},
  email_outbox: {fields:{noticeId:36,payload:8000,status:20,nextAt:40,attempts:'integer',providerId:100},indexes:{due:['status','nextAt'],provider:['providerId']}},
  email_events: {fields:{providerId:100,kind:30,occurredAt:40,recipientKey:64},indexes:{provider:['providerId'],suppression:['recipientKey','kind']}},
- notifications: {fields:{recipient:36,entityId:36,title:300,body:2000,kind:30,read:'boolean',sourceId:36,sourceVersion:'integer',dueAt:40},indexes:{recipient:['recipient']}},
+ notifications: {fields:{recipient:36,entityId:36,title:300,body:2000,kind:30,read:'boolean',sourceId:36,sourceVersion:'integer',dueAt:40,escalationHours:3},indexes:{recipient:['recipient']}},
  cases: {fields:{leadId:36,owner:36,kind:30,institution:300,course:300,country:150,intake:100,stage:80,deadline:40,notes:65536,version:'integer'},indexes:{lead:['leadId'],owner:['owner'],deadline:['deadline']}},
  consultations: {fields:{leadId:36,counselor:36,counselorName:200,destination:150,destinationKey:100,heldOn:10,recordedBy:36},indexes:{held:['heldOn'],lead_held:['leadId','heldOn'],counselor_held:['counselor','heldOn'],destination_held:['destinationKey','heldOn'],destination_counselor_held:['destinationKey','counselor','heldOn']}},
  appointments: {fields:{leadId:36,owner:36,title:300,startsAt:40,endsAt:40,status:30,location:1000,notes:65536,version:'integer'},indexes:{lead:['leadId'],owner_start:['owner','startsAt']}},

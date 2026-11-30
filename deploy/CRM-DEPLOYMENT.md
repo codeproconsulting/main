@@ -427,3 +427,11 @@ REMIND-02 requires the updated task mutation on web and mobile API. Native snooz
 ## Recurring follow-up release gate
 
 Recurring follow-ups are default-off via `CRM_TASK_RECURRENCE_ENABLED`. Provision and verify the five optional task attributes before enabling; do not activate on the strength of source tests alone. Read [the recurrence contract and targeted recovery procedure](../docs/FOLLOW-UP-RECURRENCE-PLAN.md). Current checkpoint has not provisioned schema, deployed, activated workers or published a phone update.
+
+## Overdue task escalation (release gated)
+
+`ENABLE_TASK_ESCALATIONS=false` preserves ordinary assignee reminders. The new local schema definition adds optional `staff.overdueHours` and `notifications.escalationHours` strings (three characters each). Verify these and existing staff active query index before enabling. No setup or activation was performed by this feature checkpoint.
+
+After an explicitly approved rollout, global management configures each responsible manager at Workspace setup or native More → Task escalation settings: zero/off, or 1–720 elapsed overdue hours. The directory uses the existing first-100-active-staff listing. Team-restricted managers are excluded. Enabling the flag does not start a worker; the existing background worker must separately be running. CRM and worker must share the same flag so inbox validation agrees with delivery. Deploy the compatible API before publishing native source.
+
+Escalations remain internal in-app notifications. Resend remains the email provider, but escalation does not enqueue provider email. Ordinary assignee reminder email remains governed by its separate consent/outbox gates. Test one synthetic open task and configured recipient, exactly one escalation across retries, current-role/owner revocation, threshold changes, stale reminders and mark-read without task completion. Do not include customer records in release evidence. Lost notification acknowledgements deduplicate on retry. Unknown staff-setting writes retain the existing staff lock; stop its owners and reconcile the targeted setting before operator lock removal.

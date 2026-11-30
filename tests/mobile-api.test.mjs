@@ -20,6 +20,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   let active = true;
   let role = "counselor";
   let managerScope = "";
+  let overdueHours="0";
   const events = [];
   const activities = new Map();
   const additionalStaff = [];
@@ -66,10 +67,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     if (url.pathname.endsWith("/crm_teams/documents/synthetic-team")) return Response.json({$id:"synthetic-team",name:"Synthetic team",status:"active"});
     if(url.pathname.endsWith("/staff/documents/assignment-target"))return Response.json({$id:"assignment-target",role:"counselor",active:true,name:"Synthetic target"});
     if (url.pathname.endsWith("/staff/documents/staff")) {
-      return Response.json({ $id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
+      if(options.method==="PATCH"){const {data}=JSON.parse(options.body);assert.deepEqual(Object.keys(data),["overdueHours"]);overdueHours=data.overdueHours;}
+      return Response.json({ overdueHours,$id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
     }
     if (url.pathname.endsWith("/staff/documents")) return Response.json({documents:[
-      {$id:"staff",role,name:"Synthetic counselor",active},
+      {$id:"staff",role,managerScope,overdueHours,name:"Synthetic counselor",active},
       {$id:"other",role:"counselor",name:"Former counselor",active:false}, ...additionalStaff,
     ]});
     if(url.pathname.includes("/lead_views/documents")){
@@ -242,6 +244,20 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await currentPage())[0].read,true);
     assert.equal(tasks[0].status,"Open");
     leads[0].owner="other";assert.deepEqual(await currentPage(),[]);assert.equal((await mark("notice")).status,409);
+    leads[0].owner="staff";
+    assert.equal((await send("task-escalations",auth)).status,403);
+    const configureEscalation=body=>send("task-escalations",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    assert.equal((await configureEscalation({recipient:"staff",overdueHours:"1",expectedHours:"0"})).status,403);
+    role="manager";
+    const escalationSettings=await(await send("task-escalations",auth)).json();assert.equal(escalationSettings.workerEnabled,false);assert.deepEqual(escalationSettings.people,[{id:"staff",name:"Synthetic counselor",hours:"0"}]);
+    assert.equal((await configureEscalation({recipient:"staff",overdueHours:1,expectedHours:"0"})).status,400);
+    assert.equal((await configureEscalation({recipient:"staff",overdueHours:"1",expectedHours:"0"})).status,200);
+    assert.equal((await configureEscalation({recipient:"staff",overdueHours:"2",expectedHours:"0"})).status,409);
+    const escalationNotice={...reminder,$id:"escalation",kind:"task-escalation",escalationHours:"1"};notifications.push(escalationNotice);process.env.ENABLE_TASK_ESCALATIONS="true";
+    const escalationRows=await currentPage();const nativeEscalation=escalationRows.find(row=>row.id==="escalation");assert.ok(nativeEscalation);assert.equal(nativeEscalation.target,"task");assert.equal(nativeEscalation.escalation,true);assert.equal(nativeEscalation.targetId,"task");
+    assert.equal((await mark("escalation")).status,204);assert.equal(tasks[0].status,"Open");
+    managerScope="team";assert.equal((await send("task-escalations",auth)).status,403);managerScope="";
+    delete process.env.ENABLE_TASK_ESCALATIONS;overdueHours="0";notifications.pop();role="counselor";
     leads[0].owner="staff";tasks[0].dueAt=taskDue;
     const now=Date.now();
     const start=new Date(now+1800000).toISOString(), deadline=new Date(now+14400000).toISOString();

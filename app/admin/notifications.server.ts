@@ -1,12 +1,12 @@
 import {AppwriteError,getDocument,listDocuments,query,updateDocument} from "~/lib/appwrite.server";
-import {allow,leadFor,serialized} from "./crm.server";
+import {allow,leadFor,serialized,staffAccessLock} from "./crm.server";
 import {canManage,canUseCRM,type Staff,type Task} from "./domain";
 import type {CaseRecord} from "./operations.server";
 import type {Appointment} from "./calendar.server";
-import {appointmentReminderDueAt,caseReminderDueAt,currentTaskNotice} from "./reminder-policy";
-export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string};
+import {appointmentReminderDueAt,caseReminderDueAt,currentTaskNotice,overdueTask,taskEscalationHours} from "./reminder-policy";
+export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string;escalationHours?:string};
 async function currentNotice(staff:Staff,notice:Notice,now:string){
- if(notice.recipient!==staff.$id||!["task","appointment","case"].includes(notice.kind)||!notice.sourceId)return null;
+ if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case"].includes(notice.kind)||!notice.sourceId)return null;
  try{
   const lead=await leadFor(staff,notice.entityId);
   if(notice.kind==="appointment"){
@@ -22,6 +22,12 @@ async function currentNotice(staff:Staff,notice:Notice,now:string){
    return {...notice,eventAt:record.deadline,title:"Upcoming application deadline",body:`Deadline ${record.deadline}.`};
   }
   const task=await getDocument<Task>("tasks",notice.sourceId);
+  if(notice.kind==='task-escalation'){
+   if(process.env.ENABLE_TASK_ESCALATIONS!=="true")return null;
+   const current=await getDocument<Staff>('staff',staff.$id),hours=taskEscalationHours(current);
+   if(!hours||notice.escalationHours!==String(hours)||notice.entityId!==lead.$id||notice.sourceId!==task.$id||notice.sourceVersion!==task.version||notice.dueAt!==task.dueAt||!overdueTask(task,lead,now,hours))return null;
+   return {...notice,eventAt:task.dueAt,title:`Overdue follow-up escalation: ${task.title}`,body:`Overdue by at least ${hours} hours. Review the enquiry with its assigned counselor.`};
+  }
   if(!currentTaskNotice(notice,task,lead,staff.$id,now))return null;
   return {...notice,eventAt:task.dueAt,title:`Follow-up due: ${task.title}`,body:`Due ${task.dueAt}. Open the lead to record an outcome.`};
  }catch(error){if((error instanceof Response&&[403,404].includes(error.status))||(error instanceof AppwriteError&&error.status===404))return null;throw error;}
@@ -37,8 +43,11 @@ export async function readNotice(staff:Staff,id:string,now=new Date().toISOStrin
  try{notice=await getDocument<Notice>("notifications",id);}catch(error){if(error instanceof AppwriteError&&error.status===404)throw new Response("Reminder not found",{status:404});throw error;}
  allow(notice.recipient===staff.$id);
  return serialized(`lead:${notice.entityId}`,async()=>{
+  const mark=async()=>{
   const current=await currentNotice(staff,notice,now);if(!current)throw new Response("This reminder is no longer current. Refresh the inbox.",{status:409});
   await updateDocument("notifications",id,{read:true});
+  };
+  return notice.kind==="task-escalation"?serialized(staffAccessLock,mark):mark();
  });
 }
 export type WorkerHealth={status:string;startedAt:string;finishedAt:string;lastSuccessAt:string;summary:string;errorCount:number};

@@ -8,7 +8,7 @@ const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const task=(id='task-one',changes={})=>({$id:id,leadId:'lead-one',owner:'counselor-one',status:'Open',title:'Synthetic follow-up',dueAt:'2030-01-01T11:00:00.000Z',version:1,...changes});
 function fixture(tasks=[task()]){
  const stores={cases:new Map(),appointments:new Map(),tasks:new Map(tasks.map(row=>[row.$id,row])),leads:new Map([['lead-one',{$id:'lead-one',owner:'counselor-one',stage:'New'}]]),staff:new Map([['counselor-one',{$id:'counselor-one',role:'counselor',active:true}]]),notifications:new Map(),locks:new Map(),worker_health:new Map()},calls=[],errors=[];
- let beforeNotification=false,afterNotification=false,afterList=null,failQuery=false,failHealth=false,releaseFailure=false,signal;
+ let beforeNotification=false,afterNotification=false,afterList=null,failQuery=false,failHealth=false,releaseFailure=false,signal,escalationFailure='',failRoster=false;
  const failure=status=>Object.assign(new Error('Synthetic failure'),{status});
  const api=async(path,method='GET',payload)=>{
   const [,collection,id]=path.match(/\/collections\/(\w+)\/documents(?:\/([^/]+))?$/)||[],store=stores[collection];if(!store)throw new Error('Unexpected collection');calls.push({collection,id,method});
@@ -17,13 +17,16 @@ function fixture(tasks=[task()]){
   if(method==='POST'){
    assert.deepEqual(payload.permissions,[]);if(store.has(payload.documentId))throw failure(409);
    if(collection==='notifications'&&beforeNotification){beforeNotification=false;throw failure(503);}
+   if(collection==='notifications'&&payload.data.kind==='task-escalation'&&escalationFailure==='before'){escalationFailure='';throw failure(503);}
    const row={$id:payload.documentId,...structuredClone(payload.data)};store.set(row.$id,row);
+   if(collection==='notifications'&&payload.data.kind==='task-escalation'&&escalationFailure==='after'){escalationFailure='';throw failure(503);}
    if(collection==='notifications'&&afterNotification){afterNotification=false;throw failure(503);}return structuredClone(row);
   }
   if(method==='PATCH'){if(!store.has(id))throw failure(404);const row={...store.get(id),...structuredClone(payload.data)};store.set(id,row);return structuredClone(row);}
   if(method==='DELETE'){if(releaseFailure&&collection==='locks')throw failure(503);store.delete(id);return;}
  };
  const allDocuments=async(collection,queries)=>{
+  if(collection==='staff'){if(failRoster)throw failure(503);return [...stores.staff.values()].filter(row=>row.active&&['owner','admin','manager'].includes(row.role));}
   if(collection==='appointments'){
    const constraints=queries.map(JSON.parse);
    assert.ok(constraints.some(q=>q.attribute==='startsAt'&&q.method==='greaterThan'&&q.values[0]===now));
@@ -37,10 +40,10 @@ function fixture(tasks=[task()]){
   assert.equal(collection,'tasks');if(failQuery)throw failure(503);assert.ok(queries.map(JSON.parse).some(q=>q.method==='equal'&&q.attribute==='status'&&q.values[0]==='Open'));
   const rows=[...stores.tasks.values()].filter(t=>t.status==='Open'&&t.dueAt<=now).map(t=>structuredClone(t));if(afterList){afterList(stores);afterList=null;}return rows;
  };
- return {stores,calls,errors,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false)=>remindDueTasks({includeAppointments,includeCases,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
+ return {stores,calls,errors,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false)=>remindDueTasks({includeAppointments,includeCases,includeTaskEscalations,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
 }
 test('due task is delivered once with private metadata and remains read across retry/restart',async()=>{
- const f=fixture([task(),task('future',{dueAt:'2031-01-01T00:00:00.000Z'})]);let result=await f.run();assert.equal(result.created,1);assert.equal(f.stores.notifications.size,1);const notice=[...f.stores.notifications.values()][0];assert.equal(notice.read,false);assert.equal(notice.sourceId,'task-one');assert.equal(notice.sourceVersion,1);assert.equal(notice.recipient,'counselor-one');assert.equal(f.stores.worker_health.get('reminders').status,'healthy');notice.read=true;
+ const f=fixture([task(),task('future',{dueAt:'2031-01-01T00:00:00.000Z'})]);let result=await f.run();assert.equal(result.created,1);assert.equal(f.stores.notifications.size,1);const notice=[...f.stores.notifications.values()][0];assert.equal(notice.read,false);assert.equal(notice.sourceId,'task-one');assert.equal(notice.sourceVersion,1);assert.equal(notice.recipient,'counselor-one');assert.equal(f.stores.worker_health.get('reminders').status,'healthy');notice.read=true;notice.escalationHours="";
  result=await f.run();assert.equal(result.created,0);assert.equal(result.duplicate,1);assert.equal(f.stores.notifications.get(notice.$id).read,true);assert.equal(f.stores.locks.size,0);
 });
 test('worker rechecks completion, cancellation, future rescheduling and deleted source after candidate query',async()=>{
@@ -128,4 +131,34 @@ test('case reminders coexist with follow-ups and bookings and suppress closed, e
  const notice=[...f.stores.notifications.values()].find(row=>row.kind==='case');
  assert.equal(notice.sourceId,'case-one');
  assert.equal(notice.dueAt,now);
+});
+
+test('escalation is default-off, targets configured management and deduplicates independently',async()=>{
+ const f=fixture();f.stores.staff.set('manager',{$id:'manager',role:'manager',active:true,overdueHours:'1'});f.stores.staff.set('unconfigured',{$id:'unconfigured',role:'admin',active:true});f.stores.staff.set('scoped',{$id:'scoped',role:'manager',active:true,managerScope:'team',overdueHours:'1'});
+ await f.run();assert.equal(f.stores.notifications.size,1);
+ let result=await f.run(false,false,true);assert.equal(result.created,1);assert.equal(f.stores.notifications.size,2);
+ const escalation=[...f.stores.notifications.values()].find(row=>row.kind==='task-escalation');assert.equal(escalation.recipient,'manager');assert.equal(escalation.escalationHours,'1');escalation.read=true;
+ result=await f.run(false,false,true);assert.equal(result.created,0);assert.equal(result.duplicate,2);assert.equal(f.stores.notifications.get(escalation.$id).read,true);
+});
+test('escalation revalidates role, setting and staff lock after candidate discovery',async()=>{
+ for(const change of [{active:false},{overdueHours:'0'},{overdueHours:'2'},{revocationPending:'pending'},{managerScope:'team'},{role:'editor'}]){
+  const f=fixture();f.stores.staff.set('manager',{$id:'manager',active:true,role:'manager',overdueHours:'1'});f.afterList(stores=>Object.assign(stores.staff.get('manager'),change));
+  await f.run(false,false,true);assert.equal(f.stores.notifications.size,1);
+ }
+ const f=fixture();f.stores.staff.set('manager',{$id:'manager',active:true,role:'manager',overdueHours:'1'});f.stores.locks.set(hash('staff:access'),{owner:'synthetic-owner'});
+ assert.equal((await f.run(false,false,true)).failed,1);assert.equal(f.stores.notifications.size,1);assert.equal(f.stores.locks.get(hash('staff:access')).owner,'synthetic-owner');
+});
+test('escalation threshold and identity follow current task version and ownership',async()=>{
+ const f=fixture();f.stores.staff.set('manager',{$id:'manager',active:true,role:'admin',overdueHours:'2'});await f.run(false,false,true);assert.equal(f.stores.notifications.size,1);
+ f.stores.staff.get('manager').overdueHours='1';await f.run(false,false,true);assert.equal(f.stores.notifications.size,2);
+ f.stores.tasks.get('task-one').version=2;await f.run(false,false,true);assert.equal(f.stores.notifications.size,4);
+ f.stores.tasks.get('task-one').status='Pending recurrence';assert.equal((await f.run(false,false,true)).created,0);
+});
+
+test('escalation writes recover from lost replies without blocking other recipients or assignee notices',async()=>{
+ for(const mode of ['before','after']){
+  const f=fixture();for(const id of ['first-manager','second-manager'])f.stores.staff.set(id,{$id:id,active:true,role:'manager',overdueHours:'1'});
+  f.failEscalation(mode);assert.equal((await f.run(false,false,true)).failed,1);assert.ok([...f.stores.notifications.values()].some(row=>row.recipient==='second-manager'));await f.run(false,false,true);assert.equal(f.stores.notifications.size,3);
+ }
+ const f=fixture();f.failRoster();const result=await f.run(false,false,true);assert.equal(result.created,1);assert.equal(result.failed,1);assert.equal(f.stores.worker_health.get('reminders').status,'degraded');
 });

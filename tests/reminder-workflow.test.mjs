@@ -349,3 +349,13 @@ test('case deadline inbox follows current version, deadline, stage and owner',as
   await assert.rejects(()=>notices.readNotice(staff('counselor'),'notice-one',now),rejects(409));
  }
 });
+
+test('manager escalations are current-config scoped and acknowledgement never completes task',async()=>{
+ function escalation(){reset();process.env.ENABLE_TASK_ESCALATIONS='true';stores.staff.get('manager-one').overdueHours='1';stores.notifications.set('escalation',{...stores.notifications.get('notice-one'),$id:'escalation',kind:'task-escalation',recipient:'manager-one',escalationHours:'1'});}
+ escalation();const page=await notices.noticesFor(staff('manager'),'',now);assert.equal(page.notices.length,1);assert.match(page.notices[0].title,/escalation/);
+ await notices.readNotice(staff('manager'),'escalation',now);assert.equal(stores.notifications.get('escalation').read,true);assert.equal(stores.tasks.get('task-one').status,'Open');
+ for(const mutate of [()=>delete process.env.ENABLE_TASK_ESCALATIONS,()=>stores.staff.get('manager-one').overdueHours='0',()=>stores.staff.get('manager-one').overdueHours='2',()=>stores.staff.get('manager-one').active=false,()=>stores.staff.get('manager-one').role='counselor',()=>stores.staff.get('manager-one').managerScope='team',()=>stores.staff.get('manager-one').revocationPending='pending',()=>stores.tasks.get('task-one').status='Pending recurrence',()=>stores.tasks.get('task-one').version=2,()=>stores.leads.get('lead-one').owner='counselor-two']){
+  escalation();mutate();assert.equal((await notices.noticesFor(staff('manager'),'',now)).notices.length,0);await assert.rejects(()=>notices.readNotice(staff('manager'),'escalation',now),rejects(409));
+ }
+ escalation();await assert.rejects(()=>notices.readNotice(staff('counselor'),'escalation',now),rejects(403));delete process.env.ENABLE_TASK_ESCALATIONS;
+});
