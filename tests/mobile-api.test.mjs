@@ -223,12 +223,14 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("session", credentials, "https://other.example.invalid")).status, 403);
     assert.equal((await send("session", { ...credentials, headers: { ...credentials.headers, Origin: "https://crm.example.invalid" } })).status, 403);
     assert.equal((await send("workspace")).status, 401);
+    assert.equal((await send("identity")).status,401);
     const login = await send("session", credentials);
     assert.equal(login.status, 200);
     assert.match(login.headers.get("Cache-Control"), /no-store/);
-    const { token } = await login.json();
+    const { token,staffId } = await login.json();assert.equal(staffId,"staff");
     assert.ok(!Buffer.from(token, "base64url").includes(Buffer.from("synthetic-appwrite-session")));
     const auth = { headers: { Authorization: `Bearer ${token}` } };
+    assert.deepEqual(await(await send('identity',auth)).json(),{staffId:'staff',role:'counselor'});
     const taskDue=tasks[0].dueAt;
     tasks[0].dueAt="2020-01-01T10:00:00.000Z";
     const reminder={$id:"notice",recipient:"staff",entityId:"owned",kind:"task",sourceId:"task",sourceVersion:1,dueAt:tasks[0].dueAt,read:false,title:"Stored title",body:"Stored text"};

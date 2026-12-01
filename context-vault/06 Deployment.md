@@ -607,3 +607,8 @@ REMIND-09 source is connected across shared settings/policy, worker/inbox, web a
 ## Scoped web reminder navigation
 
 REMIND-10 fixes the ledger-recorded web task reminder navigation gap. `notification-links.ts` routes task/escalation notices to `/admin/tasks/:id` only when the existing task-workspace capability is enabled; legacy disabled mode keeps lead links, and appointment/case/review targets remain their scoped record routes. `requireStaff` continues denying restricted managers at the inbox boundary (the initial test assumption that they could load legacy links was corrected; no permissions widened). IDs are URL-encoded. Targeted 48 tests passed in `/tmp/proconsulting-reminder-links-scope-accepted.log`; rendered actual Notifications view verifies all five targets, task click and disabled fallback (`/tmp/proconsulting-reminder-links-rendered.log`). No native source, schema, worker, provider or release change. General verification pending.
+
+
+## MOB-39 durable note prerequisites
+
+MOB-39 identity endpoints are source-only. Matching API must reach the VPS before any future mobile queue publication. Native 3710370 contains unwired prerequisites, not a released queue. No schema, native dependency/runtime change, infrastructure, provider, APK or OTA action occurred.

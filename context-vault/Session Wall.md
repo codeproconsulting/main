@@ -3,24 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-02]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-03]].
 
 ## Resume here
 
-**Session:** 2026-12-01-02
+**Session:** 2026-12-01-03
 
-**Active feature:** REMIND-10
+**Active feature:** MOB-39
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Route current web task reminders to their scoped task workspace without breaking legacy or restricted-manager links.
+**Objective:** Durable encrypted queued native internal notes with stable identity and safe foreground delivery.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Capability/role-aware web reminder targets
-- Task/appointment/case/review link and access regression acceptance
+- Stable staff identity and per-account atomic encrypted pending-note storage
+- Idempotent foreground sync with current access/failure recovery
+- Native queue/retry/discard and account/background/draft guards
 
 ## Out of scope
 
@@ -32,13 +33,14 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ROUTING | Task workspace links respect capability and role; legacy/appointment/case links remain correct | passed | Pure helper test covers task/escalation capability fallback and appointment/case/review targets, including encoded IDs. Actual Notifications rendered test /tmp/proconsulting-reminder-links-rendered.log passes five targets, task click and disabled fallback. |
-| SCOPE | Existing source/role suppression and rendered link behavior pass with general checks | passed | 48 targeted API/workflow/link tests pass in /tmp/proconsulting-reminder-links-scope-accepted.log: source/stale/privacy regressions, enabled/disabled loader capability and existing restricted-manager403. General typecheck, 264 tests and build pass in /tmp/proconsulting-reminder-links-checkpoint.log. No native, schema or permission changes. |
+| STORAGE | Stable account identity, durable bounded atomic encrypted queue and failure/account/expiry tests | passed | Stable login/identity projection passes API test. Native queued-notes tests pass account/origin/expiry, Unicode/capacity, immutable identity, restart/serialization and chunk/manifest failure preservation. Mock-backed source acceptance only; root/UI and physical device are separate. |
+| SYNC | Idempotent dispatch/recovery with current permission and foreground/session boundaries | pending | sync-queued-notes helper tests pass lost replies/local removal, current identity mismatch, review holds, invalid acknowledgements, foreground/expiry and concurrent-worker guards. Actual root lifecycle/transport/UI integration remains pending. |
+| UI | Native queue/restart/retry/discard, drafts/account/update/compatibility and required checks | pending | Not wired yet. Native 3710370 prerequisites pass typecheck/lint/test suite and both exports; CRM typecheck, 264 tests/build pass in /tmp/proconsulting-offline-notes-prerequisite.log. These do not prove queue UI acceptance. |
 
 ## Exact next actions
 
-1. Start MOB-39 from the user-approved standalone/offline mobile scope: durable queued internal lead notes. First write the connected contract after inspecting existing NoteDraft lifecycle, server-issued idempotency token/addNote replay, encrypted cache serialization and signout/account/expiry/background guards. Implement an explicit encrypted pending-note workflow and safe foreground sync, not broad unversioned offline edits. Cover uncertain delivery, current permission denial and no cross-account/cache leaks; keep physical-device, OTA and VPS gates deferred.
-   Files: `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `context-vault/Feature Ledger.md`, `context-vault/08 Roadmap.md`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/offline-cache.ts`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`
+1. Connect the native workflow: pass Session into LeadEditor/LeadTimeline; explicit queue action must preserve text/token until secure commit confirms, then stop reusing that token. Add a pending-note native view under Account/More with same-account recovery, review/reset/retry and confirmed discard. Wire foreground-only sync through generation/session/expiry guards, pause new sends on background, and protect navigation/restart/signout while writes run. Preserve unsent notes when clearing snapshots/signing out. Then test actual Router cold restart, unknown delivery/cache/account flows and repeat exports/general checks as source changes require.
+   Files: `docs/OFFLINE-NOTE-QUEUE-PLAN.md`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/AccountUpdates.tsx`, `/Users/fidaali/Proconsulting-App/src/queued-notes.ts`, `/Users/fidaali/Proconsulting-App/src/sync-queued-notes.ts`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`
 
 ## Known risks and unfinished work
 
@@ -68,9 +70,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T04:46:02.946Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FTeaMN/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T04:46:11.528Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FTeaMN/test.log`
-- **passed**: `npm run build` (2026-12-01T04:46:17.081Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FTeaMN/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T04:56:35.246Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vhO02F/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T04:56:44.136Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vhO02F/test.log`
+- **passed**: `npm run build` (2026-12-01T04:56:49.537Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vhO02F/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -86,7 +88,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **ownerPassword**: owner must set via Appwrite Console
 - **gitBranch**: codex/crm-workspace
 - **integratedUpstream**: origin/main through 0397d6d; TOEFL and service-location pages preserved
-- **githubCheckpoint**: 329c435 application deadline reminder source pushed to codex/crm-workspace; native 11a3160 local only. No main merge or release.
+- **githubCheckpoint**: 7e936fd scoped reminder routing pushed to codex/crm-workspace; native 11a3160 local only. No main merge or release.
 - **mainMergePolicy**: Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.
 - **rollbackReference**: rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery
 - **scheduleIndex**: posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts
@@ -204,5 +206,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **appointmentReminderOffsets**: REMIND-08 locally accepted; native eb98bc0 local only/no remote. Optional appointments reminder field unapplied; CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED default-off. CRM typecheck/256 tests/build and native checks/28 tests/both exports plus rendered flows passed. No schema, deployment, worker, provider, device or publication changes.
 - **caseReminderDraft**: REMIND-09 source locally accepted; native 11a3160 local only/no remote. Optional case fields unapplied and CRM_CASE_REMINDER_OFFSETS_ENABLED default-off. CRM general checks and native checks/29 tests/both exports plus rendered flows pass. No schema, worker, provider, device, deployment or publication actions.
 - **reminderNavigation**: REMIND-10 locally accepted: web task/escalation links use existing enabled scoped task workspace; legacy fallback intact; restricted managers retain existing403. 264 CRM tests/typecheck/build and rendered routing pass. No new schema, native changes or release.
+- **offlineNotePrerequisites**: Native 3710370 local only (no remote), storage and sync primitives unwired. Main stable identity source tested; 264 CRM tests/typecheck/build pass. Native checks and both exports passed. No schema, VPS, Android/device or APK/OTA release.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

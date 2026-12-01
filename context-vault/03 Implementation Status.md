@@ -695,3 +695,8 @@ REMIND-10 fixes the ledger-recorded web task reminder navigation gap. `notificat
 ## Scoped reminder navigation source acceptance
 
 REMIND-10 source locally accepted. Enabled task/escalation notices now open the scoped task workspace; disabled legacy mode keeps lead links. Appointment/case/review destinations are unchanged. Restricted managers retain their existing web-inbox403; no access widened. Pure/API/workflow 48 tests and rendered Notifications targets/click/fallback checks pass. Final typecheck, 264 CRM tests and build passed (`/tmp/proconsulting-reminder-links-checkpoint.log`). No native, infrastructure or publication changes. Next approved source focus is durable queued native internal notes, with a contract required before implementation.
+
+
+## MOB-39 durable note prerequisites
+
+Storage primitive and identity tests pass; the sync primitive is mock-tested. Native typecheck/lint/test suite and both exports passed; CRM typecheck, 264 tests and build passed in `/tmp/proconsulting-offline-notes-prerequisite.log`. Native 3710370 is local only. Queue controls, pending view and actual foreground/account/root integration remain unimplemented; MOB-39 is not accepted.
