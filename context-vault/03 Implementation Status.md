@@ -730,3 +730,8 @@ All three criteria pass. Dedicated actual Router lifecycle checks verify form ex
 ## MOB-41 online document review
 
 MOB-40 is locally source-accepted. MOB-41 native 0b6dfa1 adds online list/versioned review. Targeted API and rendered workflow checks pass; native typecheck/lint, 40 tests and both exports passed. Final checkpoint checks and lifecycle edge assertions are recorded in the active session; publication and physical-device acceptance remain deferred.
+
+
+## MOB-41 local source acceptance
+
+MOB-41 source accepted with all three criteria passed. Lifecycle acceptance found and fixed a real background-unmount draft loss: the private review panel now remains mounted while its content is hidden and fresh access reload is required. Actual Router review/lifecycle tests pass legacy scan-required disable, delayed review navigation/update guard, background completion, saved reload, uncertain response and old-server fail-closed behavior. Phone-width screenshot inspected. Native cb1a0b5 local only: typecheck/lint, 41 tests and both exports pass. CRM general checks pass in /tmp/proconsulting-document-review-final-crm.log. No new dependency/runtime or infrastructure/publication action. Native upload/download parity is unfinished; next focus MOB-42 upload.

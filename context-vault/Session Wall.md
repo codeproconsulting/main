@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** MOB-41
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Native online private-document list and versioned review using existing scoped document service.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -34,13 +34,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | API | Scoped minimal document list and shared versioned review | passed | API scope/no-store/minimal projection, reassignment during read, successful shared review, stale version, invalid date and post-transfer denial tests pass: /tmp/proconsulting-native-documents-api.log. Shared document service retains audit/scan/version rules. |
-| NATIVE | Online list/review with draft, background and uncertain-write guards | pending | Native 0b6dfa1 local only implements Documents tab and list/review. Actual Router /tmp/proconsulting-native-document-review.log passes load/save/reload, retained draft, unknown response and background privacy. Dedicated delayed-review, legacy and cross-draft lifecycle checks remain. |
-| CHECKS | Connected permission/failure tests and required checks | pending | CRM session:verify passes in /tmp/proconsulting-native-documents-general.log. Native typecheck/lint, 40 tests and both platform exports pass. Final connected edge acceptance remains before completion. |
+| NATIVE | Online list/review with draft, background and uncertain-write guards | passed | Native cb1a0b5 (local only): actual Router /tmp/proconsulting-native-document-lifecycle.log verifies legacy scan-required disable, delayed review navigation/update guard, background completion/fresh access reload and old-server denial. Background-unmount draft loss found and fixed by keeping the panel mounted while hidden. Earlier review/draft/unknown checks pass; phone-width screenshot inspected. |
+| CHECKS | Connected permission/failure tests and required checks | passed | CRM session:verify passed in /tmp/proconsulting-document-review-final-crm.log. Native typecheck/lint, 41 tests and Android/iOS exports pass; client payload projection/error tests added. Rendered review/lifecycle regressions pass. No physical-device/release acceptance. |
 
 ## Exact next actions
 
-1. Finish MOB-41 delayed-review navigation/background completion, legacy scan-required disabled review, and cross-draft guard tests; fix any failures and rerun appropriate checks. Audit minimal API roles and native old-server fallback. Keep upload/download native transport on remaining approved backlog, not falsely complete. No publication or device tooling.
-   Files: `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx`
+1. Start MOB-42 native private document upload: define picker/file lifetime, bounded bearer multipart/scan pipeline, ambiguous-write and background/account guards, plus runtime compatibility gates. Reuse shared upload service and test real synthetic multipart path before native integration. Native download/export remains following parity work. No tooling or release.
+   Files: `app/admin/mobile-api.ts`, `app/admin/documents.server.ts`, `app/admin/storage.server.ts`, `tests/mobile-api.test.mjs`, `/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx`
 
 ## Known risks and unfinished work
 
@@ -71,9 +71,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T05:46:49.901Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wgC601/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T05:46:58.293Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wgC601/test.log`
-- **passed**: `npm run build` (2026-12-01T05:47:03.907Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wgC601/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T05:50:22.951Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AC1Qgn/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T05:50:31.337Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AC1Qgn/test.log`
+- **passed**: `npm run build` (2026-12-01T05:50:36.735Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AC1Qgn/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -209,6 +209,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **reminderNavigation**: REMIND-10 locally accepted: web task/escalation links use existing enabled scoped task workspace; legacy fallback intact; restricted managers retain existing403. 264 CRM tests/typecheck/build and rendered routing pass. No new schema, native changes or release.
 - **offlineNotePrerequisites**: MOB-39 connected source locally accepted in native 99c8c01 (local only/no remote), extending 3710370 primitives. Stable identity API source already on feature branch. CRM typecheck/264 tests/build; native typecheck/lint/35 tests/both exports plus actual Router synthetic workflows pass. No schema, VPS, device or APK/OTA publication.
 - **savedEnquiryOfflineNotes**: Native e493050 committed locally with no remote; connected source/API/cache/storage tests pass. Final dedicated UI lifecycle acceptance remains pending. No APK/OTA, device or VPS action.
-- **nativeDocumentReview**: Native 0b6dfa1 committed locally with no remote. API/native source checkpoint only; final lifecycle acceptance pending. No release.
+- **nativeDocumentReview**: Native cb1a0b5 local only/no remote: review source accepted with 41 tests/exports and rendered lifecycle coverage. CRM matching API on feature branch; no deployment, device or publication.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

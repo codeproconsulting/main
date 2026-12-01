@@ -363,3 +363,8 @@ All three criteria pass. Dedicated actual Router lifecycle checks verify form ex
 ## MOB-41 native document review
 
 Online enquiry document listing and shared versioned review are implemented in native 0b6dfa1 (local only) and matching uncommitted CRM API. API tests cover minimal scope, reassignment during list, saved review, stale version and invalid date/owner rejection. Rendered native list/edit/save/reload, draft, uncertain response and background checks pass. Native upload/download transport remains required parity work; no additional native dependencies or publication in this workflow. Resume [[Sessions/2026-12-01-05]].
+
+
+## MOB-41 local source acceptance
+
+MOB-41 source accepted with all three criteria passed. Lifecycle acceptance found and fixed a real background-unmount draft loss: the private review panel now remains mounted while its content is hidden and fresh access reload is required. Actual Router review/lifecycle tests pass legacy scan-required disable, delayed review navigation/update guard, background completion, saved reload, uncertain response and old-server fail-closed behavior. Phone-width screenshot inspected. Native cb1a0b5 local only: typecheck/lint, 41 tests and both exports pass. CRM general checks pass in /tmp/proconsulting-document-review-final-crm.log. No new dependency/runtime or infrastructure/publication action. Native upload/download parity is unfinished; next focus MOB-42 upload.

@@ -578,3 +578,6 @@ MOB-40 now connects saved-enquiry composition to NativeWorkspace. Automatic offl
 ## MOB-41 online document review
 
 MOB-41 adds authenticated online-only lead document metadata and shared versioned review through mobile API. Native Lead Documents uses the existing private document workflow; it excludes file IDs/checksums/storage keys and never adds document records to workspace snapshots. Backgrounding hides rows and requires reload before further review.
+
+
+MOB-41 lifecycle refinement: private review state remains mounted across foreground changes; visible metadata is cleared and review controls stay unavailable until an explicit fresh load. A delayed write cannot restore stale visible rows. Native file transfer remains outside this accepted review workflow.
