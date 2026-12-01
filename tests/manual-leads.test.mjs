@@ -804,3 +804,13 @@ test('delegated pending successor recovers to new lead owner after a handoff wit
   const recovered=await crm.recoverRecurringTask(manager,task.$id,3);assert.equal(recovered.status,'Open');assert.equal(recovered.owner,manager.$id);assert.equal(recovered.delegatedFrom,'');await assert.rejects(()=>crm.followUpFor(delegate,recovered.$id),errorStatus(403));
  }finally{delete process.env.CRM_TASK_DELEGATION_ENABLED;delete process.env.CRM_TASK_RECURRENCE_ENABLED;}
 });
+
+test('duplicate follow-up review paginates eligible tasks without widening access',async()=>{
+ const owner=counselor.$id,lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner};
+ leads.set('source',{...lead,$id:'source'});leads.set('retained',{...lead,$id:'retained'});
+ for(let i=0;i<30;i++){const id=`task-${String(i).padStart(2,'0')}`;dependencies.tasks.set(id,{$id:id,leadId:'source',owner,status:'Open',title:'Synthetic follow-up',version:1,dueAt:'2030-01-01T00:00:00Z'});}
+ dependencies.tasks.set('other-owner',{$id:'other-owner',leadId:'source',owner:'other',status:'Open',title:'Not movable',version:1});
+ const first=await crm.previewDuplicate(manager,'source','retained',true,1),second=await crm.previewDuplicate(manager,'source','retained',true,2);
+ assert.equal(first.taskTotal,30);assert.equal(first.movableTasks.length,25);assert.equal(second.taskPage,2);assert.equal(second.movableTasks.length,5);assert.equal(new Set([...first.movableTasks,...second.movableTasks].map(row=>row.$id)).size,30);assert.ok(!second.movableTasks.some(row=>row.$id==='other-owner'));
+ assert.equal((await crm.previewDuplicate(manager,'source','retained',true,-1)).taskPage,1);await assert.rejects(()=>crm.previewDuplicate(counselor,'source','retained',true,2),errorStatus(403));
+});

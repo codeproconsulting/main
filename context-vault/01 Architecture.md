@@ -616,3 +616,8 @@ CRM-04 shared contact corrections use a private contact_profiles record keyed by
 ## Native expense receipt progress
 
 MOB-44 source exposes owner-scoped receipt metadata, scanned attachment and private binary access to native Finance. Stable submission fingerprints guard retries; receipt temporary files have separate namespaces and a 5 MiB limit.
+
+
+## Duplicate follow-up pagination
+
+CRM-05 adds bounded 25-item pages to management duplicate review; pair, merge context, owner scope and versioned move guards remain intact. Targeted synthetic 30-item paging/access test passes. Rendered interface acceptance remains pending.

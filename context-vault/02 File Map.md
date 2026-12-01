@@ -693,3 +693,8 @@ app/admin/contact-master.server.ts owns shared contact access/version/audit/lock
 ## Native expense receipt progress
 
 Expense receipt service and mobile-api.ts handle owner authorization, scanning and binary delivery. Native ExpenseReceipt.tsx connects Finance to receipt-specific document-files.ts/document-preview.ts paths; expense-receipts and native file tests cover boundaries.
+
+
+## Duplicate follow-up pagination
+
+CRM-05 adds bounded 25-item pages to management duplicate review; pair, merge context, owner scope and versioned move guards remain intact. Targeted synthetic 30-item paging/access test passes. Rendered interface acceptance remains pending.

@@ -435,3 +435,8 @@ Discovered approved parity gap: FIN-01 native Finance still opens expense receip
 ## Native expense receipt source acceptance
 
 MOB-44 local source criteria pass: owner-scoped metadata/binary and scanned immutable retry; separate bounded receipt picker/preview storage; rendered draft, lost reply, background, denied access, late picker and viewer cleanup/failure checks. Native typecheck/lint, 52 tests and Android/iOS exports pass; CRM verifier passed. Deployment/actual scanner, authenticated target, phone and OTA remain separate gates. No production action.
+
+
+## Duplicate follow-up paging acceptance
+
+CRM-05 local source acceptance passes: 30 synthetic tasks verify 25/5 pages and management scope; rendered duplicate-review component verifies next/previous navigation preserves pair, merge context and current task form (/tmp/proconsulting-duplicate-pages.log). No schema or deployment action.

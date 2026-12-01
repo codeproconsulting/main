@@ -780,3 +780,8 @@ CRM-04 connected service/web/native shared contact correction source is implemen
 ## Native expense receipt progress
 
 MOB-44 receipt source is implemented with synthetic API, file helper and rendered panel tests. Final source acceptance and release verification remain pending; target scanner/host, physical phone and OTA not verified.
+
+
+## Duplicate follow-up pagination
+
+CRM-05 adds bounded 25-item pages to management duplicate review; pair, merge context, owner scope and versioned move guards remain intact. Targeted synthetic 30-item paging/access test passes. Rendered interface acceptance remains pending.

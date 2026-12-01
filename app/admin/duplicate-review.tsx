@@ -1,14 +1,14 @@
 import { Form, Link, data, useActionData, useLoaderData } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
-import { field, moveDuplicateTask, previewDuplicate, UnconfirmedMutation } from "./crm.server";
+import { field, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
 import { displayDate } from "./domain";
 import { ActionError, Back, PageHeading, Submit } from "./ui";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const staff = await requireStaff(request);
   const search = new URL(request.url).searchParams;
-  return data(await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1"), {
+  return data(await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1", queuePage(search.get("taskPage"))), {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
@@ -36,7 +36,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function DuplicateReview() {
-  const { source, retained, checks, mergePlan, moveBlocker, movableTasks } = useLoaderData<typeof loader>();
+  const { source, retained, checks, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;
   const blocked = checks.some(check => check.blocked);
@@ -105,7 +105,12 @@ export default function DuplicateReview() {
         </select></label>
         <label>Reason for moving<textarea name="reason" required maxLength={2000}/></label>
         <div><Submit>Move to retained enquiry</Submit></div>
-      </Form> : <p>No open follow-ups match the current assignment.</p>}
+      </Form> : <p>No open follow-ups match this page.</p>}
+      {!moveBlocker && taskTotal > 25 && <nav aria-label="Follow-up pages" className="crm-pagination">
+        {taskPage > 1 && <Link to={`?retain=${encodeURIComponent(retained.$id)}&merge=1&taskPage=${taskPage-1}`}>Previous follow-ups</Link>}
+        <span>Page {taskPage}</span>
+        {taskPage < 10000 && taskPage * 25 < taskTotal && <Link to={`?retain=${encodeURIComponent(retained.$id)}&merge=1&taskPage=${taskPage+1}`}>Next follow-ups</Link>}
+      </nav>}
     </section>}
   </>;
 }

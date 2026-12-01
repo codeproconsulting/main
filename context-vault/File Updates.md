@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 1, 2026, 9:11 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 1, 2026, 9:17 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,4 +8,6 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `tests/expense-receipts.test.mjs`
+- `app/admin/crm.server.ts`
+- `app/admin/duplicate-review.tsx`
+- `tests/manual-leads.test.mjs`

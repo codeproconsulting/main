@@ -397,7 +397,7 @@ export async function moveDuplicateTask(staff: Staff, sourceId: string, form: Fo
   })));
 }
 
-export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false) {
+export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false, requestedPage = 1) {
   allow(staff.active && !staff.revocationPending && canManage(staff));
   if (!enquiryIdPattern.test(sourceId) || !enquiryIdPattern.test(retainedId) || sourceId === retainedId) {
     throw new Response("Choose two different enquiries.", { status: 400 });
@@ -411,16 +411,16 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
     includePlan ? duplicateMergePlan(source, retained) : null,
   ]);
   const moveBlocker = includePlan ? taskMoveBlocker(source, retained, checks) : null;
-  // shortcut: show the first 25 movable tasks, add pagination if operators need to choose beyond this batch.
+  const taskPage = queuePage(String(requestedPage));
   const tasks = includePlan && !moveBlocker && checks.some(check => check.label === openFollowUpLabel && check.blocked)
     ? await listDocuments<Pick<Task, "$id" | "title" | "dueAt" | "version">>("tasks", [
         query("equal", "leadId", [source.$id]), query("equal", "owner", [source.owner]), query("equal", "status", ["Open"]),
         query("orderAsc", "$id"), query("select", undefined, ["$id", "title", "dueAt", "version"]),
-        query("limit", undefined, [25]),
+        query("limit", undefined, [25]), query("offset", undefined, [(taskPage - 1) * 25]),
       ])
     : null;
   return {
-    source: summary(source), retained: summary(retained), checks, mergePlan, moveBlocker,
+    source: summary(source), retained: summary(retained), checks, mergePlan, moveBlocker, taskPage, taskTotal: tasks?.total ?? 0,
     movableTasks: tasks?.documents.map(({ $id, title, dueAt, version }) => ({ $id, title, dueAt, version })) ?? [],
   };
 }

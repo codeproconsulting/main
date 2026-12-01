@@ -3,44 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-11]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-12]].
 
 ## Resume here
 
-**Session:** 2026-12-01-11
+**Session:** 2026-12-01-12
 
-**Active feature:** MOB-44
+**Active feature:** CRM-05
 
 **State:** completed
 
-**Objective:** Native owner expense receipt attachment and preview replacing the current browser handoff.
+**Objective:** Paginate duplicate reconciliation follow-ups so all eligible work can be reviewed and moved.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Current-owner authenticated receipt metadata, bounded scanned attachment and private binary download
-- Native receipt picker/preview with owned temporary lifetime and draft/lifecycle guards
-- Retry/uncertain outcomes, owner revocation, capability compatibility and cross-platform source verification
+- Bounded deterministic pagination of eligible follow-ups in duplicate merge review
+- Preserve authorization, version checks, draft safety and existing merge boundaries
 
 ## Out of scope
 
-- Production deployment, schema application or OTA/APK publication
-- Physical-phone or iOS acceptance inferred from Android evidence
-- Public receipt URLs, external payment providers and unrelated finance reporting
+- Automatic merge or movement of cases, appointments, documents and history
+- Production deployment and schema changes
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| API | Owner-scoped minimal metadata, scanned bounded attachment and binary delivery with retry/failure checks | passed | Synthetic owner/auth, scan/type, immutable multipart retry, missing submission, lost audit/storage/metadata acknowledgement and binary tests pass in /tmp/proconsulting-receipt-ambiguity.log. |
-| FILES | Native picker, bounded receipt transfer and owned temporary cleanup without original deletion | passed | 52 native tests, typecheck/lint and both exports pass. Receipt-specific size/type/cache isolation and shared document regressions pass. |
-| UI | Native Finance receipt workflow, navigation/background/access guards and connected acceptance | passed | Actual rendered panel under mocked boundaries verifies guarded selection, same-submission retry, background hiding, denied access, viewer return, cleanup failure/retry and picker completion after unmount in /tmp/proconsulting-receipt-rendered.log, /tmp/proconsulting-receipt-lifecycle.log and /tmp/proconsulting-receipt-cleanup.log. Real device and target server remain release gates. |
+| PAGE | Deterministic bounded query and safe page input | passed | Synthetic 30 eligible tasks test verifies two disjoint bounded pages, other-owner exclusion, invalid page fallback and counselor denial; manual-leads test suite passes. |
+| UI | Review navigation preserves selected pair and merge context | passed | Rendered actual duplicate-review component using synthetic loader verifies next/previous navigation retains enquiry pair, merge context and current task form (/tmp/proconsulting-duplicate-pages.log). |
 
 ## Exact next actions
 
-1. Select next unfinished approved source workflow from Feature Ledger; preserve mobile receipt release gates.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Choose next unfinished approved CRM/mobile source workflow from Feature Ledger.
+   Files: `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -73,9 +70,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T16:13:25.412Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ktpLU/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T16:13:34.640Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ktpLU/test.log`
-- **passed**: `npm run build` (2026-12-01T16:13:40.131Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ktpLU/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T16:22:26.003Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ATtO2l/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T16:22:35.262Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ATtO2l/test.log`
+- **passed**: `npm run build` (2026-12-01T16:22:41.151Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ATtO2l/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
