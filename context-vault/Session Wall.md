@@ -3,44 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-10]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-11]].
 
 ## Resume here
 
-**Session:** 2026-12-01-10
+**Session:** 2026-12-01-11
 
-**Active feature:** CRM-04
+**Active feature:** MOB-44
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Versioned shared contact master editing for confirmed contact groups, preserving original enquiries.
+**Objective:** Native owner expense receipt attachment and preview replacing the current browser handoff.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Global management contact profile read/edit using confirmed contact-group membership
-- Version conflict, audit and ambiguous-write safety; web/native capabilities
-- Additive private schema and default-off coordinated rollout
+- Current-owner authenticated receipt metadata, bounded scanned attachment and private binary download
+- Native receipt picker/preview with owned temporary lifetime and draft/lifecycle guards
+- Retry/uncertain outcomes, owner revocation, capability compatibility and cross-platform source verification
 
 ## Out of scope
 
-- Automatic fan-out edits to original enquiries or outbound recipient/consent changes
-- Production schema provisioning/deployment, customer data and OTA publication
-- Contact merge execution or broader unrelated lead fields
+- Production deployment, schema application or OTA/APK publication
+- Physical-phone or iOS acceptance inferred from Android evidence
+- Public receipt URLs, external payment providers and unrelated finance reporting
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Current management/group access, strict validation, versions, audit and ambiguous persistence | passed | Seven service/API/web-action tests pass: current global-management/revocation/group/anchor guards, validation, no enquiry fan-out, versions/concurrent creation, audit/write ambiguity retaining three production locks, deterministic rejection release, bearer/same-origin boundaries. /tmp/proconsulting-contact-master-service.log |
-| WEB | Versioned contact edit form, explicit original details, conflict and uncertain reload | passed | Actual route component with memory-router synthetic service boundary passes original identity preservation, version0 save/current version, success and conflict freeze/reload path. Styled screenshot inspected. Web action same-origin, version conflicts, invalid fields and uncertain status verified. /tmp/proconsulting-shared-contact-web.log |
-| NATIVE | Capability-gated native shared contact profile and edit workflow with lifecycle/failure checks | passed | Connected native components pass mocked service/AppState tests: parent navigation draft guards, delayed save/cache-before-write, version binding, validation preservation, uncertain freeze/reload, background draft, denied access, older-server hiding and cache-clear failure with zero dispatched writes. Typecheck/lint,50 tests and Android/iOS exports pass; screenshot inspected. No physical/iOS/production acceptance. |
+| API | Owner-scoped minimal metadata, scanned bounded attachment and binary delivery with retry/failure checks | pending | Existing expenseReceipt/attachExpenseReceipt/downloadExpenseReceipt services and FIN-01 browser handoff inventoried. Implementation not started. |
+| FILES | Native picker, bounded receipt transfer and owned temporary cleanup without original deletion | pending | Existing expenseReceipt/attachExpenseReceipt/downloadExpenseReceipt services and FIN-01 browser handoff inventoried. Implementation not started. |
+| UI | Native Finance receipt workflow, navigation/background/access guards and connected acceptance | pending | Existing expenseReceipt/attachExpenseReceipt/downloadExpenseReceipt services and FIN-01 browser handoff inventoried. Implementation not started. |
 
 ## Exact next actions
 
-1. Start MOB-44 native owner expense receipt parity: existing Finance receipt action still hands off to browser. Inventory shared owner/scanner/receipt API and reuse bounded temporary viewer/picker helpers before implementing authenticated native receipts.
-   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `app/admin/expense-receipts.server.ts`, `app/admin/mobile-api.ts`, `context-vault/Feature Ledger.md`
+1. Add minimal capability-gated native receipt API using shared owner/scanner services. Define retry reconciliation for ambiguous attachments before exposing picker. Reuse bounded temporary file primitives with explicit receipt limit/type/namespace isolation; add API/helper/lifecycle tests.
+   Files: `app/admin/expense-receipts.server.ts`, `app/admin/mobile-api.ts`, `tests/expense-receipts.test.mjs`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/src/document-preview.ts`, `/Users/fidaali/Proconsulting-App/src/document-files.ts`
 
 ## Known risks and unfinished work
 
@@ -72,11 +72,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T11:58:43.368Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sjabGe/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T11:58:52.508Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sjabGe/test.log`
-- **passed**: `npm run build` (2026-12-01T11:58:58.175Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sjabGe/build.log`
+No checks recorded for this checkpoint.
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -90,7 +88,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **ownerPassword**: owner must set via Appwrite Console
 - **gitBranch**: codex/crm-workspace
 - **integratedUpstream**: origin/main through 0397d6d; TOEFL and service-location pages preserved
-- **githubCheckpoint**: f325e1e connected offline-note acceptance/guide pushed; native 99c8c01 local only. No main merge, deployment or publication.
+- **githubCheckpoint**: f907ed3 CRM-04 web/API source pushed on codex/crm-workspace; native227db73 local only (no remote). No main merge or deployment/publication.
 - **mainMergePolicy**: Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.
 - **rollbackReference**: rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery
 - **scheduleIndex**: posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts
@@ -218,5 +216,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **androidTooling**: Installed and verified: Studio2026.2.2.11/JBR25.0.4.1, SDK command tools22, platform tools37.0.3, emulator37.3.10, API36/build tools36/image ARM64r7. Isolated Pixel7 ProConsulting_API_36 booted with HVF; adb ready and boot_completed1; SDK58 Expo Go installed. Shell setup appended without replacing existing content.
 - **emulatorControl**: User explicitly authorized ADB capture/input only for ProConsulting emulator-5554. Native blank sign-in and keyboard/Back locally accepted; authenticated/device feature acceptance remains pending.
 - **contactMaster**: CRM-04 locally accepted source only. Private contact_profiles unapplied; default-off feature gate. No production/device/OTA action.
+- **nativeDocumentPreview**: MOB-43 locally accepted with actual synthetic Android image/panel return cleanup. Native5c838d7 local only; production/iOS/phone remain unverified.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
