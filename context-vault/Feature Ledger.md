@@ -353,3 +353,8 @@ Saved-enquiry cold-offline notes are partially implemented, not accepted. API/ca
 ## MOB-40 connected source checkpoint
 
 MOB-40 connected source checkpoint: CACHE and TOKENS accepted locally; UI remains pending final dedicated expiry/account/update tests. Native e493050 local only. Continue [[Sessions/2026-12-01-04]], without release actions.
+
+
+## MOB-40 local source acceptance
+
+All three criteria pass. Dedicated actual Router lifecycle checks verify form expiry clearing, delayed-write navigation/update guard, background completion and account isolation in `/tmp/proconsulting-native-cold-lifecycle.log`. Prior cache/token/API checks and native 40 tests/typecheck/lint/exports plus CRM checks remain valid; no source changes since their checkpoint. Native e493050 local only, matching CRM 87bb893 pushed; no deployment/device/publication claim. Next source workflow: MOB-41 native private-document list and versioned review.

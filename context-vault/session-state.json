@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "project": "ProConsulting",
   "sessionId": "2026-12-01-04",
-  "sessionStatus": "in_progress",
+  "sessionStatus": "completed",
   "activeFeature": "MOB-40",
   "objective": "Compose and safely queue an internal note from a saved enquiry after cold offline restore.",
   "scope": [
@@ -31,23 +31,18 @@
     {
       "id": "UI",
       "description": "Cold-offline saved form, queue/restart/used denial and lifecycle/sync acceptance",
-      "status": "pending",
-      "evidence": "Connected native e493050 local only: actual Router cold offline compose, draft/back/background, storage failure, consumed form and restart tests pass; screenshot inspected. MOB-39 connected regression passes. Native typecheck/lint/40 tests/both exports and CRM general checks pass. Dedicated new-form expiry/account/update lifecycle assertions remain to finish before UI acceptance."
+      "status": "passed",
+      "evidence": "Connected native e493050 local only: actual Router cold offline compose, draft/back/background, storage failure, consumed form and restart tests pass; screenshot inspected. MOB-39 connected regression passes. Native typecheck/lint/40 tests/both exports and CRM general checks pass. Dedicated /tmp/proconsulting-native-cold-lifecycle.log passes expiry draft clearing, delayed queue navigation/update guard, background completion and account isolation. No physical-device acceptance."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Finish MOB-40 actual Router assertions for saved-form expiry while editing, account change and update/navigation guard during delayed local queue publication; rerun relevant regressions after any fixes. Then record UI acceptance and select next approved ledger source workflow. No tooling, deployment or publication.",
+      "action": "Start MOB-41 native private-document list and versioned review, reusing document service and keeping metadata online only; retain separate scanner/file-transfer release gates.",
       "files": [
-        "docs/COLD-OFFLINE-NOTES-PLAN.md",
         "app/admin/mobile-api.ts",
-        "tests/mobile-api.test.mjs",
-        "/Users/fidaali/Proconsulting-App/src/mobile-api.ts",
-        "/Users/fidaali/Proconsulting-App/src/offline-cache.ts",
-        "/Users/fidaali/Proconsulting-App/src/queued-notes.ts",
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx",
-        "/Users/fidaali/Proconsulting-App/src/SavedNoteForm.tsx"
+        "app/admin/documents.server.ts",
+        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     }
   ],
@@ -232,6 +227,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Bqp9Ss/build.log"
     }
   ],
-  "updatedAt": "2026-12-01T05:41:44.077Z",
+  "updatedAt": "2026-12-01T05:43:03.117Z",
   "verifiedSourceFingerprint": "dc49656e6ecc618905cc4685e3531b3995acd725ec3cfc3a2cd64f184368c2a1"
 }

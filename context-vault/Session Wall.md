@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** MOB-40
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Compose and safely queue an internal note from a saved enquiry after cold offline restore.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -35,12 +35,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | CACHE | Scoped opt-in metadata, allowlist/expiry/actor and legacy/capacity compatibility | passed | Opt-in API test verifies counselor scope, staff binding, UUIDs and minimal projection; cache tests verify metadata clamping/actor rejection, legacy behavior and optional metadata dropped before saved enquiry capacity. Native 40 tests pass. |
 | TOKENS | Atomic consumed history, legacy migration and cache-before-compaction safety | passed | Queue tests verify consumed IDs after removal/restart, immutable payload, failed publication, expiry during chunks and v1 migration. Actual Router test verifies failed cache publication retains consumed history and successful fresh publication compacts it without losing notes: /tmp/proconsulting-native-cold-notes.log. |
-| UI | Cold-offline saved form, queue/restart/used denial and lifecycle/sync acceptance | pending | Connected native e493050 local only: actual Router cold offline compose, draft/back/background, storage failure, consumed form and restart tests pass; screenshot inspected. MOB-39 connected regression passes. Native typecheck/lint/40 tests/both exports and CRM general checks pass. Dedicated new-form expiry/account/update lifecycle assertions remain to finish before UI acceptance. |
+| UI | Cold-offline saved form, queue/restart/used denial and lifecycle/sync acceptance | passed | Connected native e493050 local only: actual Router cold offline compose, draft/back/background, storage failure, consumed form and restart tests pass; screenshot inspected. MOB-39 connected regression passes. Native typecheck/lint/40 tests/both exports and CRM general checks pass. Dedicated /tmp/proconsulting-native-cold-lifecycle.log passes expiry draft clearing, delayed queue navigation/update guard, background completion and account isolation. No physical-device acceptance. |
 
 ## Exact next actions
 
-1. Finish MOB-40 actual Router assertions for saved-form expiry while editing, account change and update/navigation guard during delayed local queue publication; rerun relevant regressions after any fixes. Then record UI acceptance and select next approved ledger source workflow. No tooling, deployment or publication.
-   Files: `docs/COLD-OFFLINE-NOTES-PLAN.md`, `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/offline-cache.ts`, `/Users/fidaali/Proconsulting-App/src/queued-notes.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/SavedNoteForm.tsx`
+1. Start MOB-41 native private-document list and versioned review, reusing document service and keeping metadata online only; retain separate scanner/file-transfer release gates.
+   Files: `app/admin/mobile-api.ts`, `app/admin/documents.server.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
