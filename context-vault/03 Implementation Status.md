@@ -775,3 +775,8 @@ DEV-PREVIEW-01 local tooling/sign-in acceptance passed using authorized emulator
 ## Shared contact correction source — 1 December
 
 CRM-04 connected service/web/native shared contact correction source is implemented. Seven targeted service/API/web action tests and rendered native/web component workflows pass. Native50 tests/typecheck/lint/both exports pass. Full final CRM verification is being reconciled; no schema or deployment action.
+
+
+## Native expense receipt progress
+
+MOB-44 receipt source is implemented with synthetic API, file helper and rendered panel tests. Final source acceptance and release verification remain pending; target scanner/host, physical phone and OTA not verified.

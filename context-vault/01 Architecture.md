@@ -611,3 +611,8 @@ Native document preview source uses the shared authenticated binary download ser
 ## Shared contact correction source — 1 December
 
 CRM-04 shared contact corrections use a private contact_profiles record keyed by confirmed group, not multi-enquiry fan-out. Original enquiry/consent/message data is preserved. Global management access, current group/anchor/master versions and existing locks/audit protect edits. Default-off coordinated web/native capability; source-only schema.
+
+
+## Native expense receipt progress
+
+MOB-44 source exposes owner-scoped receipt metadata, scanned attachment and private binary access to native Finance. Stable submission fingerprints guard retries; receipt temporary files have separate namespaces and a 5 MiB limit.

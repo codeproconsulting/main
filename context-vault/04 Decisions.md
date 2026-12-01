@@ -636,3 +636,8 @@ On1December the user resumed Android tooling/live preview and confirmed same Wi-
 ## Shared contact correction source — 1 December
 
 Shared contact corrections are stored once per confirmed group. Preserve original enquiries, existing message recipients and consent rather than silently applying identity changes across historical records. Existing management-only contact scope remains unchanged. Rollout is gated until private schema and matched API are verified.
+
+
+## Native expense receipt progress
+
+Receipt uploads retain a stable submission and immutable file fingerprint for safe retry; unresolved writes keep locks for targeted reconciliation. Existing receipt limits and owner-only access remain authoritative.

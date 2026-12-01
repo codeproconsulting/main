@@ -688,3 +688,8 @@ MOB-43: app/admin/mobile-api.ts exposes scoped binary document-download; documen
 ## Shared contact correction source — 1 December
 
 app/admin/contact-master.server.ts owns shared contact access/version/audit/locks; contact-profile.tsx wires web form. Mobile contact-master resource and optional linked-contact capability connect native SharedContact.tsx inside ContactEnquiries.tsx. tests/contact-master.test.mjs covers service/API/web action failures; native contact-enquiries-api tests cover transport. deploy/env.example declares default-off gate.
+
+
+## Native expense receipt progress
+
+Expense receipt service and mobile-api.ts handle owner authorization, scanning and binary delivery. Native ExpenseReceipt.tsx connects Finance to receipt-specific document-files.ts/document-preview.ts paths; expense-receipts and native file tests cover boundaries.

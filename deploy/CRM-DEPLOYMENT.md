@@ -491,3 +491,10 @@ Source introduces private `contact_profiles`, keyed by existing confirmed contac
 Deploy matched web/mobile API source before enabling native capability. Existing linked contact reads remain compatible while disabled. Global management only; no counselor or restricted-manager grant. Shared corrections preserve original enquiry records, contact consent and message recipient behavior. They do not silently change search keys or send messages.
 
 Writes lock anchor lead, staff access and contact group. An uncertain audit/persistence outcome retains those locks. Stop their owners, inspect master version and private audit record, reconcile the requested correction, then remove only the verified locks using existing targeted recovery guidance. Do not blind-retry or remove locks from active processes. Test create/version conflict, relinking, deactivation and synthetic audit/write failures before rollout. Source tests and Git checkpoints are not production acceptance.
+
+
+### Native expense receipts (MOB-44 source)
+
+Native receipt metadata, upload and private binary download reuse the owner-only expense service and scanner. Matched server/mobile source is required; older servers retain the secure-browser handoff. Only scanned PDF/JPEG/PNG up to 5 MiB are accepted. Upload submissions bind the actor, expense and immutable file fingerprint; an unresolved write retains expense/staff locks. Stop lock owners and reconcile the private activity, expense metadata and storage before targeted lock removal or another submission. No automatic retry with a new submission or public file URLs.
+
+Verify configured scanner and owner access before rollout; exercise synthetic upload, retry, denied access and download on the target host. Native viewer, actual phone and OTA acceptance are separate gates. No infrastructure or deployment was changed by this source work.

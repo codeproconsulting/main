@@ -21,6 +21,7 @@ import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
 import {recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
+import {nativeExpenseReceipt,attachExpenseReceipt,downloadExpenseReceipt,receiptLimit} from "./expense-receipts.server";
 
 import { consultationReport, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
 
@@ -197,6 +198,11 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==="expense-receipt")return reply(await nativeExpenseReceipt(await mobileStaff(request),recordId(request)));
+    if(params.resource==="expense-receipt-upload")return reply({error:"Method not allowed."},405);
+    if(params.resource==="expense-receipt-download"){
+      const response=await downloadExpenseReceipt(await mobileStaff(request),recordId(request));response.headers.set("X-Robots-Tag","noindex, nofollow");return response;
+    }
     if(params.resource === "contact-master"){
       const staff=await mobileStaff(request),id=recordId(request);
       return reply({available:contactMasterEnabled(),master:await contactMasterFor(staff,id)});
@@ -314,7 +320,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource === "finance") {
       const staff = await mobileStaff(request);
       const month = new URL(request.url).searchParams.get("month") || new Date().toISOString().slice(0, 7);
-      return reply({ ...await expenseMonth(staff, month), categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
+      return reply({ ...await expenseMonth(staff, month),receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
     }
     if (params.resource === "lead-activity") {
       const staff = await mobileStaff(request);
@@ -377,6 +383,13 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==="expense-receipt-upload"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request);await nativeExpenseReceipt(staff,id);
+      const form=await boundedUploadForm(request,receiptLimit+65536,"Receipt"),file=form.get("receipt"),submissionId=form.get("submissionId");
+      if(!(file instanceof File)||typeof submissionId!=="string")return reply({error:"Choose a receipt and current submission."},400);
+      await attachExpenseReceipt(staff,id,file,submissionId);return reply({saved:true});
+    }
     if(params.resource === "contact-master"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request),id=recordId(request);if(!isJson(request))return reply({error:"Expected JSON."},415);

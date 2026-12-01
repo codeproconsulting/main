@@ -657,3 +657,8 @@ Android development preview is now available locally through SDK58 Expo Go and a
 ## Shared contact correction source — 1 December
 
 CRM-04 requires private additive contact_profiles and CRM_CONTACT_MASTER_ENABLED default-off. No provisioning or deployment performed. Audit/write uncertainty retains lead/staff/contact locks for targeted operator reconciliation; native capability remains absent until enabled. See canonical deployment guide.
+
+
+## Native expense receipt progress
+
+Native receipt rollout requires matched API/native source and configured scanner. Uncertain attachment requires operator reconciliation; see deploy/CRM-DEPLOYMENT.md. No deployment or OTA action performed.

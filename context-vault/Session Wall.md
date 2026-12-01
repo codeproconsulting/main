@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** MOB-44
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Native owner expense receipt attachment and preview replacing the current browser handoff.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -33,14 +33,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| API | Owner-scoped minimal metadata, scanned bounded attachment and binary delivery with retry/failure checks | pending | Existing expenseReceipt/attachExpenseReceipt/downloadExpenseReceipt services and FIN-01 browser handoff inventoried. Implementation not started. |
-| FILES | Native picker, bounded receipt transfer and owned temporary cleanup without original deletion | pending | Existing expenseReceipt/attachExpenseReceipt/downloadExpenseReceipt services and FIN-01 browser handoff inventoried. Implementation not started. |
-| UI | Native Finance receipt workflow, navigation/background/access guards and connected acceptance | pending | Existing expenseReceipt/attachExpenseReceipt/downloadExpenseReceipt services and FIN-01 browser handoff inventoried. Implementation not started. |
+| API | Owner-scoped minimal metadata, scanned bounded attachment and binary delivery with retry/failure checks | passed | Synthetic owner/auth, scan/type, immutable multipart retry, missing submission, lost audit/storage/metadata acknowledgement and binary tests pass in /tmp/proconsulting-receipt-ambiguity.log. |
+| FILES | Native picker, bounded receipt transfer and owned temporary cleanup without original deletion | passed | 52 native tests, typecheck/lint and both exports pass. Receipt-specific size/type/cache isolation and shared document regressions pass. |
+| UI | Native Finance receipt workflow, navigation/background/access guards and connected acceptance | passed | Actual rendered panel under mocked boundaries verifies guarded selection, same-submission retry, background hiding, denied access, viewer return, cleanup failure/retry and picker completion after unmount in /tmp/proconsulting-receipt-rendered.log, /tmp/proconsulting-receipt-lifecycle.log and /tmp/proconsulting-receipt-cleanup.log. Real device and target server remain release gates. |
 
 ## Exact next actions
 
-1. Add minimal capability-gated native receipt API using shared owner/scanner services. Define retry reconciliation for ambiguous attachments before exposing picker. Reuse bounded temporary file primitives with explicit receipt limit/type/namespace isolation; add API/helper/lifecycle tests.
-   Files: `app/admin/expense-receipts.server.ts`, `app/admin/mobile-api.ts`, `tests/expense-receipts.test.mjs`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/src/document-preview.ts`, `/Users/fidaali/Proconsulting-App/src/document-files.ts`
+1. Select next unfinished approved source workflow from Feature Ledger; preserve mobile receipt release gates.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -69,12 +69,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Case review rollout requires additive offset/reviewer fields and matched API/worker/native versions. Reviewer must be explicitly nominated active global management; restricted reviewer support remains unimplemented. Invalid assignment/deadline hides settings while application view remains available. Unknown writes/audit failures retain reconciliation locks.
 - MOB-39 creates queued work only from an online-loaded enquiry form. Saved-enquiry cold-offline creation is separate MOB-40. Queue holds five immutable notes, is not a backup, and requires matching identity API plus sign-in for legacy sessions; sync is explicit foreground-only. Native source remains local without a remote; handset and publication gates are deferred.
 - CRM-04 contact_profiles schema is source-only and CRM_CONTACT_MASTER_ENABLED stays default-off. Shared corrections do not propagate to original enquiries/search keys/consent/outbound recipients. Ambiguous audit/write retains anchor/staff/contact locks requiring targeted reconciliation.
+- MOB-44 target scanner/owner API, physical device and OTA acceptance remain pending; uncertain receipt attachment requires targeted lock reconciliation.
 
 ## Verification
 
-No checks recorded for this checkpoint.
+- **passed**: `npm run typecheck` (2026-12-01T16:13:25.412Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ktpLU/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T16:13:34.640Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ktpLU/test.log`
+- **passed**: `npm run build` (2026-12-01T16:13:40.131Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ktpLU/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

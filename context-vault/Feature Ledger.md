@@ -430,3 +430,8 @@ Resumes approved CRM-02 contact master editing. Versioned private profiles, mana
 Versioned shared contact corrections are locally accepted across service/web/native (3/3). Seven service/API/web-action tests; rendered web/native workflow checks and inspected screenshots pass. Native typecheck/lint,50 tests/both exports pass. CRM final verifier passes typecheck/tests/build in /tmp/proconsulting-contact-master-checkpoint.log. Initial test assertions were corrected to use React Router data.init.status and wait for committed React visibility; no failures remain. Schema/feature flag remain unapplied/default-off; no production, physical-device or OTA claim. Shared corrections preserve historical enquiries and existing consent/recipient behavior.
 
 Discovered approved parity gap: FIN-01 native Finance still opens expense receipts in a secure browser. Next named feature MOB-44 is native owner receipt upload/preview, reusing shared private scanner/owner controls and bounded temporary files. No native receipt behavior implemented yet.
+
+
+## Native expense receipt source acceptance
+
+MOB-44 local source criteria pass: owner-scoped metadata/binary and scanned immutable retry; separate bounded receipt picker/preview storage; rendered draft, lost reply, background, denied access, late picker and viewer cleanup/failure checks. Native typecheck/lint, 52 tests and Android/iOS exports pass; CRM verifier passed. Deployment/actual scanner, authenticated target, phone and OTA remain separate gates. No production action.
