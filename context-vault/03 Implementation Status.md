@@ -760,3 +760,8 @@ SEC-DEP-01 native3457bdf is committed locally with no remote. Critical/moderate 
 ## SEC-DEP-01 local source acceptance
 
 SEC-DEP-01 source acceptance complete (3/3). Native3457bdf local only: clean install/audit0, SDK58 compatibility, 46 tests/typecheck/lint/both exports and actual Router regression pass. CRM required checks pass in /tmp/proconsulting-security-checkpoint-crm.log. Branded manifest, Windows execution and release acceptance are not claimed. User-requested DEV-PREVIEW-01 now resumes Android tooling/native preview; live installer and Metro must be resumed, not duplicated.
+
+
+## Installed live preview environment
+
+DEV-PREVIEW-01 TOOL and LAN criteria pass: Android Studio welcome, Java/SDK binaries, HVF, AVD boot and official Expo Go installation verified; Metro LAN8081 served Android code and QR shared. NATIVE app-screen inspection is still pending explicit ADB screen/input permission. Do not count browser mocks, package install or boot as app-screen acceptance.

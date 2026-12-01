@@ -642,3 +642,8 @@ MOB-42 native f0c10b4 is local only. Source app/runtime is now 1.0.5, Android ve
 ## Native dependency and preview preparation
 
 Native security checkpoint is local source only. Clean npm ci, current audit0, SDK compatibility, typecheck/lint, 46 tests, both exports and rendered Router regression pass. Source remains future runtime1.0.5/Android6/iOS6, not an installed binary. On 1 December the user explicitly resumed Android Studio/SDK/emulator and same-Wi-Fi Expo Go preview setup; installation is in progress. Production deployment and OTA publication remain deferred.
+
+
+## Installed live preview environment
+
+Local Android tooling and Expo Go development preview are installed/running. This is not a VPS deployment, branded APK release or OTA publication. SDK58 Expo Go can preview the source while the Mac serves Metro; currently installed1.0.4 CRM APK is unchanged. The separate future1.0.5 binary and matched-server release gates remain. Native app-screen testing is awaiting the requested ADB authorization.

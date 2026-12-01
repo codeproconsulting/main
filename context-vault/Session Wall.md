@@ -3,44 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-07]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-08]].
 
 ## Resume here
 
-**Session:** 2026-12-01-07
+**Session:** 2026-12-01-08
 
-**Active feature:** SEC-DEP-01
+**Active feature:** DEV-PREVIEW-01
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Remediate verified native dependency advisories with compatible targeted updates.
+**Objective:** Install Android development tooling and provide a working Expo Go phone/emulator live preview.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Primary advisory and exact installed dependency inventory
-- Compatible targeted dependency resolution without forced framework upgrades
-- Audit, native checks/exports and CRM checkpoint evidence
+- Android Studio, bundled Java, SDK/ADB/emulator and isolated ProConsulting AVD
+- Existing native app through SDK58 Expo Go and same-Wi-Fi LAN Metro
+- Observed native launch/interaction and reproducible preview instructions
 
 ## Out of scope
 
-- Changing overall lead assignment, team administration or broad lead visibility
-- Schema provisioning, deployment and worker activation
-- Native tooling, physical-device tests, APK/OTA and provider sends
+- Production deployment, provider sends and OTA publication
+- Account provisioning, customer-data fixtures or credential collection
+- Unrelated product feature work during preview setup
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FIX | Remove critical cross-spawn advisory and compatible moderate fixes | passed | Clean npm ci and current full npm audit report zero findings. cross-spawn7.1.2, compatible ESLint/CLI/fingerprint updates and fingerprint-scoped minimatch11.0.10 override remove all starting findings; primary advisories and override lifecycle documented. |
-| COMPAT | Preserve native SDK/runtime configuration and verify toolchain | passed | Official Expo SDK compatibility now passes after SDK58 recommended package alignment. Runtime1.0.5 remains source-only; React Native0.88.1 unchanged. Android legacy storage permission removal directives verified by config introspection; actual branded APK manifest remains unverified. |
-| CHECKS | Audit exact residual exposure and required checks | passed | Native3457bdf local only: typecheck/lint, 46 tests, both exports and actual Router upload regression pass. Fingerprint real-consumer and amplification tests pass. CRM checks pass in /tmp/proconsulting-security-checkpoint-crm.log. Windows exploit/device binary acceptance not claimed. |
+| TOOLS | Installed Android Studio/JDK, SDK platform tools and bootable AVD | passed | Android Studio welcome screen verified via computer use. JBR25.0.4.1/sdkmanager22/platform tools37.0.3/emulator37.3.10/API36/build tools36/image ARM64r7 installed. ProConsulting_API_36 Pixel7 AVD exists; Hypervisor.Framework acceleration, adb ready and sys.boot_completed=1 verified. SDK58 Expo Go installed successfully. SDK install34090 and APK install99620 completed terminal0. |
+| LAN | Working phone preview server and usable SDK58 Expo Go QR | passed | Existing Metro71973 listens on LAN8081; status endpoint confirms running and Android bundle served. SDK58 Expo Go QR shared in chat, same Wi-Fi confirmed. Phone render/authenticated walkthrough not yet reported; no tunnel or production publication. |
+| NATIVE | Launch and inspect actual native app in the isolated emulator | pending | Emulator is booted and Expo Go installed, but app-screen inspection is pending. Cua cannot bind standalone Qt process; explicit ADB screen/input authorization requested asynchronously. Do not use ADB UI control before a reply. |
 
 ## Exact next actions
 
-1. User explicitly authorized Android tooling/live native preview. Start DEV-PREVIEW-01: resume existing Homebrew install session59337 and Metro session71973; install SDK/API36 emulator using Android Studio bundled Java, boot an isolated ProConsulting AVD and open this app in SDK58 Expo Go. Same-Wi-Fi LAN preview and QR already provided. Do not restart live installers or Metro, publish OTA or deploy production. Then resume remaining native document download/export parity.
-   Files: `/Users/fidaali/Proconsulting-App/package.json`, `context-vault/Feature Ledger.md`
+1. Await the pending explicit ADB screen/input permission (computer-use policy requires a specific alternative UI technology). If granted, use only emulator-5554 / ProConsulting_API_36; open existing Metro in installed SDK58 Expo Go and inspect blank native sign-in/keyboard without credentials/customer output. Emulator39114 and Metro71973 are live. Installers59337/34090/99620 already completed; do not restart or create another AVD. If declined, continue using computer-use-accessible Android Studio surfaces. Document actual native acceptance and keep production/OTA gates separate.
+   Files: `/Users/fidaali/Proconsulting-App/docs/LIVE-PREVIEW.md`, `/Users/fidaali/Proconsulting-App/docs/DEVICE-ACCEPTANCE.md`, `context-vault/Sessions/2026-12-01-08.md`
 
 ## Known risks and unfinished work
 
@@ -71,9 +71,7 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T10:48:15.619Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9A7zQ5/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T10:48:24.315Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9A7zQ5/test.log`
-- **passed**: `npm run build` (2026-12-01T10:48:30.033Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9A7zQ5/build.log`
+No checks recorded for this checkpoint.
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -213,5 +211,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeDocumentUpload**: Native f0c10b4 local only/no remote: upload source accepted; 44 tests/typecheck/lint/exports and Router mocks pass. Version/runtime1.0.5, Android6/iOS6 source configuration only, no APK/OTA/device/VPS action.
 - **nativeDependencies**: Native3457bdf local only: clean install/audit0, SDK58 compatibility, 46 tests/typecheck/lint/both exports and Router regression passed. Expo58.1.0, React Native0.88.1, runtime1.0.5 source; no release.
 - **androidPreviewAuthorization**: User explicitly authorized Android Studio/SDK/emulator and native live preview on1December; same Wi-Fi confirmed. Homebrew installation is in progress, not yet verified installed. Production deployment/OTA publication remain deferred.
+- **livePreview**: Metro71973 LAN8081 live with Android bundle served; QR shared. Emulator39114 is live. Specific ADB UI permission question is pending; no native app-screen or phone render acceptance yet.
+- **androidTooling**: Installed and verified: Studio2026.2.2.11/JBR25.0.4.1, SDK command tools22, platform tools37.0.3, emulator37.3.10, API36/build tools36/image ARM64r7. Isolated Pixel7 ProConsulting_API_36 booted with HVF; adb ready and boot_completed1; SDK58 Expo Go installed. Shell setup appended without replacing existing content.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -673,3 +673,8 @@ Native `src/document-files.ts` owns SDK picker/temp lifetime and Expo multipart 
 ## Native dependency and preview preparation
 
 Native `package.json`/lockfile contain targeted security and SDK58 compatibility updates. `tests/fingerprint-compat.test.mjs` verifies the actual fingerprint consumer and bounded matcher preprocessing. `docs/DEPENDENCY-REMEDIATION.md` records primary advisories, override removal conditions and verification. `app.json` retains future runtime1.0.5, adds recommended StatusBar plugin and blocks unnecessary legacy storage permissions.
+
+
+## Installed live preview environment
+
+Native `docs/LIVE-PREVIEW.md` records installed tools, canonical SDK path, LAN startup and pending screen-control permission. `docs/DEVICE-ACCEPTANCE.md` now separates the installed-tooling update from its historical no-SDK baseline. Host SDK/AVD/profile files are outside both application repositories and must not be committed.

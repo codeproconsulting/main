@@ -626,3 +626,8 @@ MOB-42 adds SDK58 DocumentPicker/FileSystem and isolates them under future runti
 ## Native dependency and preview preparation
 
 SEC-DEP-01 uses compatible cross-spawn/ESLint/Expo CLI/fingerprint updates, plus a narrowly scoped fingerprint minimatch override where its declared range remains vulnerable. Override compatibility is tested against actual consumer APIs; remove it after upstream declares a patched range. The official SDK check required aligning recommended SDK58 packages; no SDK-major/React Native upgrade or runtime rollback was forced. No clean-audit result is treated as proof of application security.
+
+
+## Installed live preview environment
+
+On1December the user resumed Android tooling/live preview and confirmed same Wi-Fi. Use local LAN, not a public tunnel. Keep the existing Metro and isolated AVD running; do not duplicate installers or expose ADB over the network. Computer use cannot bind the standalone Qt emulator, so alternative ADB screen/input permission was requested explicitly. This is separate from SDK diagnostic/package installation commands already authorized.

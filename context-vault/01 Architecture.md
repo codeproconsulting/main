@@ -596,3 +596,8 @@ MOB-42 native source now connects selection and multipart upload. The picker cop
 ## Native dependency and preview preparation
 
 SEC-DEP-01 keeps SDK58 and React Native0.88.1 while aligning recommended Expo58.1.0/Router/Linking/Updates/StatusBar tooling. Fingerprint alone receives minimatch11.0.10 through a scoped npm override; real consumer path-selection/amplification tests pass. Android source blocks FileSystem legacy broad read/write storage permissions; configuration introspection confirms removal rules, not an installed APK manifest.
+
+
+## Installed live preview environment
+
+DEV-PREVIEW-01 now has a working local Metro development server, Android Studio/JBR/SDK tools and a booted isolated Android16 ARM64 AVD with SDK58 Expo Go installed. Phone and emulator preview consume development bundles; they do not replace the deployed CRM API or the branded installed APK. The preview server served an Android bundle; native app-screen inspection is pending explicit ADB control authorization.
