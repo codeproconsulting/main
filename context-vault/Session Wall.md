@@ -3,39 +3,39 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-13]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-14]].
 
 ## Resume here
 
-**Session:** 2026-12-01-13
+**Session:** 2026-12-01-14
 
-**Active feature:** CRM-06
+**Active feature:** CRM-07
 
 **State:** completed
 
-**Objective:** Preserve duplicate follow-up move locks on uncertain audit acknowledgement.
+**Objective:** Protect contact links and duplicate decisions against uncertain audit acknowledgements.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Duplicate task transfer audit intent failure and lock reconciliation
-- Targeted regression and deployment documentation
+- Contact-group and duplicate-decision audit intent failures
+- Production lock retention regression
 
 ## Out of scope
 
-- Other duplicate dependency types
+- Other CRM mutations
 - Production deployment
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| AUDIT | Unknown audit outcome retains locks and prevents task mutation | passed | Production-mode synthetic test verifies uncertain audit retains all three locks and leaves task unchanged; definitive 400 releases locks. Targeted manual-leads and full CRM verifier pass (/tmp/proconsulting-duplicate-locks-final.log). |
+| LOCKS | Unknown audit acknowledgements retain locks and do not change enquiries | passed | Production-mode synthetic test verifies contact unlink retains two locks and duplicate decision retains three after uncertain audit; enquiry data remains unchanged. Definitive 400 releases locks. Targeted tests and CRM verifier pass. |
 
 ## Exact next actions
 
-1. Select next unfinished approved CRM/mobile feature from ledger.
+1. Choose next unfinished approved CRM/mobile source workflow from Feature Ledger.
    Files: `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
@@ -69,9 +69,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T16:26:53.986Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z4S9Do/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T16:27:03.225Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z4S9Do/test.log`
-- **passed**: `npm run build` (2026-12-01T16:27:08.953Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z4S9Do/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T19:03:28.847Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rIAmaT/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T19:21:16.808Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rIAmaT/test.log`
+- **passed**: `npm run build` (2026-12-01T19:21:24.694Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rIAmaT/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

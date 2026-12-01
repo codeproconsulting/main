@@ -244,9 +244,12 @@ export async function changeContactGroup(staff: Staff, id: string, form: FormDat
       if (!target.contactGroup) throw new Response("Start a contact group on the other enquiry first.", { status: 400 });
       contactGroup = target.contactGroup;
     }
-    await audit(actor, id, "lead", "Contact link change requested", {
+    try { await audit(actor, id, "lead", "Contact link change requested", {
       operation, previousGroup: lead.contactGroup || "", contactGroup, version: lead.version + 1,
-    });
+    }); } catch (error) {
+      if (definitiveWriteRejection(error)) throw error;
+      throw new UnconfirmedMutation("The contact link audit could not be confirmed. Ask an administrator to reconcile it.");
+    }
     try {
       return await updateDocument("leads", id, { contactGroup, version: lead.version + 1 });
     } catch (error) {
@@ -470,9 +473,12 @@ export async function resolveDuplicate(staff: Staff, id: string, form: FormData)
       stage, duplicateOf: targetId, duplicatePriorStage: restore ? "" : lead.stage,
       version: lead.version + 1,
     };
-    await audit(actor, id, "lead", "Duplicate decision requested", {
+    try { await audit(actor, id, "lead", "Duplicate decision requested", {
       intent, reason, before: { stage: lead.stage, duplicateOf: lead.duplicateOf || "" }, after: changes,
-    });
+    }); } catch (error) {
+      if (definitiveWriteRejection(error)) throw error;
+      throw new UnconfirmedMutation("The duplicate decision audit could not be confirmed. Ask an administrator to reconcile it.");
+    }
     try {
       return await updateDocument("leads", id, changes);
     } catch (error) {

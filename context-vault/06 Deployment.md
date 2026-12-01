@@ -667,3 +667,8 @@ Native receipt rollout requires matched API/native source and configured scanner
 ## Duplicate follow-up audit recovery
 
 CRM-06 source verified: ambiguous audit intent retains both lead locks and staff access lock before task change; definitive rejection releases them. Production-mode synthetic fixture and CRM typecheck/tests/build pass. Reconcile uncertain audit and stop lock owners before targeted lock removal. No deployment.
+
+
+## Contact and duplicate audit recovery
+
+CRM-07 local acceptance: uncertain audit retains contact-link or duplicate-decision locks before enquiry mutation; definite rejection releases them. Production-mode synthetic test and full CRM verifier pass. Stop owners and reconcile audit before targeted lock recovery. No deployment.

@@ -819,3 +819,17 @@ test('duplicate move retains production locks when audit acknowledgement is unce
  const owner=counselor.$id,lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner};leads.set('source',{...lead,$id:'source'});leads.set('retained',{...lead,$id:'retained'});dependencies.tasks.set('task',{$id:'task',leadId:'source',owner,status:'Open',version:1});const fields=form({retainedEnquiry:'retained',taskId:'task',reason:'Synthetic correction',version:'1',targetVersion:'1',taskVersion:'1'});
  dependencies.locks=new Map();process.env.NODE_ENV='production';try{options.failAudit=true;await assert.rejects(()=>crm.moveDuplicateTask(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(dependencies.tasks.get('task').leadId,'source');dependencies.locks.clear();options.auditStatus=400;await assert.rejects(()=>crm.moveDuplicateTask(manager,'source',fields),e=>e.status===400);assert.equal(dependencies.locks.size,0);assert.equal(dependencies.tasks.get('task').leadId,'source');}finally{process.env.NODE_ENV='test';}
 });
+
+test('contact links and duplicate decisions retain production locks on uncertain audit',async()=>{
+ const owner=counselor.$id,base={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner};
+ leads.set('source',{...base,$id:'source'});leads.set('retained',{...base,$id:'retained'});dependencies.locks=new Map();process.env.NODE_ENV='production';
+ try{
+  options.failAudit=true;
+  const unlink=()=>crm.changeContactGroup(manager,'source',form({contactOperation:'unlink',version:'1'}));
+  await assert.rejects(unlink,e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal(leads.get('source').contactGroup,'synthetic-group');
+  dependencies.locks.clear();options.auditStatus=400;await assert.rejects(unlink,e=>e.status===400);assert.equal(dependencies.locks.size,0);
+  options.auditStatus=503;const mark=()=>crm.resolveDuplicate(manager,'source',form({intent:'mark-duplicate',retainedEnquiry:'retained',version:'1',targetVersion:'1',reason:'Synthetic decision'}));
+  await assert.rejects(mark,e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(leads.get('source').stage,'New');assert.equal(leads.get('source').duplicateOf,undefined);
+  dependencies.locks.clear();options.auditStatus=400;await assert.rejects(mark,e=>e.status===400);assert.equal(dependencies.locks.size,0);
+ }finally{process.env.NODE_ENV='test';}
+});
