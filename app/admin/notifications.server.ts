@@ -3,10 +3,10 @@ import {allow,leadFor,serialized,staffAccessLock} from "./crm.server";
 import {canManage,canUseCRM,type Lead,type Staff,type Task} from "./domain";
 import type {CaseRecord} from "./operations.server";
 import type {Appointment} from "./calendar.server";
-import {appointmentReminderDueAt,currentAppointmentReminderOffsets,caseReminderDueAt,currentTaskNotice,overdueTask,taskEscalationHours,delegatedTaskGrant} from "./reminder-policy";
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,currentTaskNotice,overdueTask,taskEscalationHours,delegatedTaskGrant} from "./reminder-policy";
 export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string;escalationHours?:string;reminderOffset?:string};
 async function currentNotice(staff:Staff,notice:Notice,now:string){
- if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case"].includes(notice.kind)||!notice.sourceId)return null;
+ if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case","case-review"].includes(notice.kind)||!notice.sourceId)return null;
  try{
   const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true";
   const taskSource=notice.kind==="task"?await getDocument<Task>("tasks",notice.sourceId):null;
@@ -20,11 +20,17 @@ async function currentNotice(staff:Staff,notice:Notice,now:string){
    if(!dueAt||lead.owner!==staff.$id||notice.sourceVersion!==booking.version||notice.dueAt!==dueAt)return null;
    return {...notice,eventAt:booking.startsAt,title:`Upcoming appointment: ${booking.title}`,body:`Starts ${booking.startsAt}.`};
   }
-  if(notice.kind==="case"){
+  if(notice.kind==="case"||notice.kind==="case-review"){
    const record=await getDocument<CaseRecord>("cases",notice.sourceId);
-   const dueAt=caseReminderDueAt(record,lead,now);
-   if(!dueAt||lead.owner!==staff.$id||notice.sourceVersion!==record.version||notice.dueAt!==dueAt)return null;
-   return {...notice,eventAt:record.deadline,title:"Upcoming application deadline",body:`Deadline ${record.deadline}.`};
+   const feature=process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED==="true",offset=notice.reminderOffset?Number(notice.reminderOffset):1440;
+   if(notice.reminderOffset&&!["1440","4320","10080"].includes(notice.reminderOffset))return null;
+   if(!currentCaseReminderOffsets(record,lead,now,feature).includes(offset))return null;
+   if(feature){const owner=await getDocument<Staff>("staff",record.owner);if(!owner.active||owner.revocationPending||!canUseCRM(owner))return null;}
+   if(notice.kind==="case-review"){const reviewer=await getDocument<Staff>("staff",staff.$id);if(!feature||!activeCaseReviewer(reviewer)||record.reminderReviewer!==reviewer.$id||record.owner===reviewer.$id)return null;}
+   else if(lead.owner!==staff.$id)return null;
+   const dueAt=caseReminderDueAt(record,lead,now,offset);
+   if(!dueAt||notice.sourceVersion!==record.version||notice.dueAt!==dueAt)return null;
+   return {...notice,eventAt:record.deadline,title:notice.kind==="case-review"?"Application deadline review":"Upcoming application deadline",body:`Deadline ${record.deadline}.`};
   }
   const task=taskSource||await getDocument<Task>("tasks",notice.sourceId);
   if(notice.kind==='task-escalation'){
@@ -53,7 +59,7 @@ export async function readNotice(staff:Staff,id:string,now=new Date().toISOStrin
   const current=await currentNotice(staff,notice,now);if(!current)throw new Response("This reminder is no longer current. Refresh the inbox.",{status:409});
   await updateDocument("notifications",id,{read:true});
   };
-  return notice.kind==="task-escalation"||(notice.kind==="task"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true")?serialized(staffAccessLock,mark):mark();
+  return notice.kind==="case-review"||notice.kind==="task-escalation"||(notice.kind==="task"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true")?serialized(staffAccessLock,mark):mark();
  });
 }
 export type WorkerHealth={status:string;startedAt:string;finishedAt:string;lastSuccessAt:string;summary:string;errorCount:number};

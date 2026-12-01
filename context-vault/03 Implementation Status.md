@@ -668,3 +668,20 @@ REMIND-08 appointment reminder timing is connected across shared policy, booking
 ## Appointment timing source acceptance — 1 December 2026
 
 REMIND-08 source locally accepted after explicit handoff regression: final typecheck, 256 CRM tests and build pass in `/tmp/proconsulting-appointment-offset-final.log`. Native eb98bc0 local only; typecheck/lint, 28 tests and both exports passed. Rendered web/native reason/version, legacy hiding, uncertain reload and stable booking retry checks passed; styled screenshots inspected. All three source criteria passed. Schema unapplied, flag default-off; no deployment, worker activation, actual provider sends, device or OTA acceptance. Next approved source focus is application deadline timing/current management review.
+
+
+## REMIND-09 maintenance observation — 1 December 2026
+
+REMIND-09 now has uncommitted shared/web/native settings and delivery source. Existing `/tmp/proconsulting-case-reminder-connected.log` reports 75 passing targeted tests; the later `/tmp/proconsulting-case-reminder-http.log` contains an unresolved HTTP assertion: expected 200, received 409 at `tests/mobile-api.test.mjs:883` (settings GET). Root cause is not established. Typecheck log reports no errors, but complete current-source/general/rendered/export acceptance is not proven. This maintenance ran no tests and leaves all feature criteria pending.
+
+[[Session Wall]] · [[Feature Ledger]]
+
+
+## REMIND-09 connected acceptance progress
+
+REMIND-09 source is connected across shared settings/policy, worker/inbox, web and native controls. Explicit active global reviewer nomination creates no access grant and never broadcasts to the directory. Optional case offset/reviewer fields are source-only; flag remains default-off. Targeted 78 tests passed (`/tmp/proconsulting-case-reminder-guarded.log`), including lost/unknown writes, role guards, handoff and review delivery isolation. Rendered web/native cross-draft/cache/uncertain/reload/legacy checks passed; styled screenshots inspected. The earlier HTTP409 was correct for an empty deadline; the fixture now verifies rejection and sets a deadline through the API. Native typecheck/lint and 29 tests passed; final exports/general checks remain required. No deployment/provider/device/publication changes.
+
+
+## Application deadline reminder source acceptance
+
+REMIND-09 source acceptance is complete (all three criteria passed). Final CRM typecheck/tests/build passed in `/tmp/proconsulting-case-reminder-final.log`; native 11a3160 local only, typecheck/lint, 29 tests and both exports pass. Rendered web/native reviewer/reason/version, cross-draft/cache/uncertain/reload/legacy checks and styled screenshots reviewed. The earlier HTTP409 was correct for a removed deadline; fixture setup now uses the normal API. Partial-handoff application view remains available with settings hidden; auth denials are not suppressed. Optional schema remains unapplied, flag off. No deployment/provider/device/publication. Next focus: REMIND-10 scoped web reminder links from the ledger.

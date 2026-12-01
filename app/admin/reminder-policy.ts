@@ -28,9 +28,10 @@ export function appointmentReminderDueAt(appointment:ReminderAppointment,lead:Re
 export const caseReminderLeadTime = 24 * 60 * 60 * 1000;
 export const closedCaseStages = ["Approved", "Refused", "Enrolled", "Withdrawn"];
 type ReminderCase = {$id:string;leadId:string;owner:string;stage:string;deadline:string;version:number};
-export function caseReminderDueAt(record:ReminderCase,lead:ReminderLead,now:string){
+export function caseReminderDueAt(record:ReminderCase,lead:ReminderLead,now:string,offset=1440){
+ if(![1440,4320,10080].includes(offset))return null;
  const deadline=Date.parse(record.deadline),time=Date.parse(now);
- const due=deadline-caseReminderLeadTime;
+ const due=deadline-offset*60000;
  if(record.leadId!==lead.$id||!lead.owner||record.owner!==lead.owner||
     closedLeadStages.includes(lead.stage)||!record.stage||closedCaseStages.includes(record.stage)||
     !Number.isInteger(record.version)||record.version<1||!Number.isFinite(time)||
@@ -84,4 +85,18 @@ export function parseAppointmentReminderOffsets(value:unknown):number[]|null {
 export function currentAppointmentReminderOffsets(appointment:ReminderAppointment&{reminderOffsets?:string},lead:ReminderLead,now:string,enabled=false){
  const offsets=enabled?parseAppointmentReminderOffsets(appointment.reminderOffsets):[60];
  return offsets?.filter(offset=>appointmentReminderDueAt(appointment,lead,now,offset)!==null)||[];
+}
+
+export function parseCaseReminderOffsets(value:unknown):number[]|null {
+ if(value===undefined||value==='')return [1440];
+ if(typeof value!=='string'||value.length>32||! /^(1440|4320|10080)(,(1440|4320|10080)){0,2}$/.test(value))return null;
+ const offsets=value.split(',').map(Number);
+ return new Set(offsets).size===offsets.length?offsets.sort((a,b)=>a-b):null;
+}
+export function currentCaseReminderOffsets(record:ReminderCase&{reminderOffsets?:string},lead:ReminderLead,now:string,enabled=false){
+ const offsets=enabled?parseCaseReminderOffsets(record.reminderOffsets):[1440];
+ return offsets?.filter(offset=>caseReminderDueAt(record,lead,now,offset)!==null)||[];
+}
+export function activeCaseReviewer(staff:{active:boolean;role:string;managerScope?:string;revocationPending?:string}){
+ return staff.active===true&&!staff.revocationPending&&['owner','admin','manager'].includes(staff.role)&&!(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global');
 }

@@ -13,7 +13,7 @@ export const schema = {
  email_outbox: {fields:{noticeId:36,payload:8000,status:20,nextAt:40,attempts:'integer',providerId:100},indexes:{due:['status','nextAt'],provider:['providerId']}},
  email_events: {fields:{providerId:100,kind:30,occurredAt:40,recipientKey:64},indexes:{provider:['providerId'],suppression:['recipientKey','kind']}},
  notifications: {fields:{recipient:36,entityId:36,title:300,body:2000,kind:30,read:'boolean',sourceId:36,sourceVersion:'integer',dueAt:40,escalationHours:3,reminderOffset:4},indexes:{recipient:['recipient']}},
- cases: {fields:{leadId:36,owner:36,kind:30,institution:300,course:300,country:150,intake:100,stage:80,deadline:40,notes:65536,version:'integer'},indexes:{lead:['leadId'],owner:['owner'],deadline:['deadline']}},
+ cases: {fields:{reminderOffsets:32,reminderReviewer:36,leadId:36,owner:36,kind:30,institution:300,course:300,country:150,intake:100,stage:80,deadline:40,notes:65536,version:'integer'},indexes:{lead:['leadId'],owner:['owner'],deadline:['deadline']}},
  consultations: {fields:{leadId:36,counselor:36,counselorName:200,destination:150,destinationKey:100,heldOn:10,recordedBy:36},indexes:{held:['heldOn'],lead_held:['leadId','heldOn'],counselor_held:['counselor','heldOn'],destination_held:['destinationKey','heldOn'],destination_counselor_held:['destinationKey','counselor','heldOn']}},
  appointments: {fields:{reminderOffsets:16,leadId:36,owner:36,title:300,startsAt:40,endsAt:40,status:30,location:1000,notes:65536,version:'integer'},indexes:{lead:['leadId'],owner_start:['owner','startsAt']}},
  worker_health: {fields:{worker:30,status:30,startedAt:40,finishedAt:40,lastSuccessAt:40,summary:4000,errorCount:'integer'},indexes:{}},

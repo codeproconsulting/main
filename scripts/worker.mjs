@@ -11,7 +11,7 @@ try {
 const controller=new AbortController();
 for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>controller.abort());
 async function tick(){
- const result=await remindDueTasks({api,allDocuments,databaseId:process.env.APPWRITE_DATABASE_ID,includeAppointmentOffsets:process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==='true',includeTaskOffsets:process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==='true',includeDelegatedTasks:process.env.CRM_TASK_DELEGATION_ENABLED==="true",includeTaskEscalations:process.env.ENABLE_TASK_ESCALATIONS==="true",includeAppointments:process.env.ENABLE_APPOINTMENT_REMINDERS==="true",includeCases:process.env.ENABLE_CASE_REMINDERS==="true",enqueueStaffReminder:reminderEmail?.enqueue,signal:controller.signal,onError:({id,status})=>console.error('Task reminder needs attention:',id,status)});
+ const result=await remindDueTasks({api,allDocuments,databaseId:process.env.APPWRITE_DATABASE_ID,includeCaseOffsets:process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED==='true',includeAppointmentOffsets:process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==='true',includeTaskOffsets:process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==='true',includeDelegatedTasks:process.env.CRM_TASK_DELEGATION_ENABLED==="true",includeTaskEscalations:process.env.ENABLE_TASK_ESCALATIONS==="true",includeAppointments:process.env.ENABLE_APPOINTMENT_REMINDERS==="true",includeCases:process.env.ENABLE_CASE_REMINDERS==="true",enqueueStaffReminder:reminderEmail?.enqueue,signal:controller.signal,onError:({id,status})=>console.error('Task reminder needs attention:',id,status)});
  console.log(JSON.stringify({at:new Date().toISOString(),...result}));
  return result;
 }

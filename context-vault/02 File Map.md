@@ -616,3 +616,15 @@ Started REMIND-08 from approved plan section 8: appointment reminder times (24 h
 ## REMIND-08 connected source
 
 REMIND-08 appointment reminder timing is connected across shared policy, booking/settings edits, worker/inbox and web/native controls. Manager-only canonical 60/1440-minute settings preserve retry/version/scope rules and existing one-hour IDs. One-day delivery is in-app only. Connected 72 tests passed, with earlier handoff regression; rendered web/native reason/version, uncertain reload, legacy hiding and booking retry checks passed. Optional appointments.reminderOffsets field and flag remain unapplied/default-off. Final general/native verification still required; no release, provider, device or OTA action.
+
+
+## REMIND-09 maintenance observation — 1 December 2026
+
+New `app/admin/case-reminders.server.ts` supplies settings reads/writes; `case-reminder-select.tsx` is the web selector. `reminder-policy.ts`, `operations.server.ts`, `work.tsx`, `mobile-api.ts`, notification readers/views and reminder worker/schema source are modified. New pure tests are in `tests/case-reminder-offsets.test.mjs`; existing workflow/API/worker tests are extended. Separate native `CaseReminders.tsx`, `Applications.tsx` and transport edits exist outside this inventory and need implementation acceptance.
+
+[[Session Wall]] · [[Feature Ledger]]
+
+
+## REMIND-09 connected acceptance progress
+
+REMIND-09 source is connected across shared settings/policy, worker/inbox, web and native controls. Explicit active global reviewer nomination creates no access grant and never broadcasts to the directory. Optional case offset/reviewer fields are source-only; flag remains default-off. Targeted 78 tests passed (`/tmp/proconsulting-case-reminder-guarded.log`), including lost/unknown writes, role guards, handoff and review delivery isolation. Rendered web/native cross-draft/cache/uncertain/reload/legacy checks passed; styled screenshots inspected. The earlier HTTP409 was correct for an empty deadline; the fixture now verifies rejection and sets a deadline through the API. Native typecheck/lint and 29 tests passed; final exports/general checks remain required. No deployment/provider/device/publication changes.

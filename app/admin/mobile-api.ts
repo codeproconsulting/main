@@ -1,3 +1,5 @@
+import {closedCaseStages} from "./reminder-policy";
+import {caseReminderSettings,saveCaseReminders} from "./case-reminders.server";
 import {delegateTask,taskContactContext,taskDelegationOptions} from "./task-delegation.server";
 import {taskTypes} from "./domain";
 import {saveTaskEscalation,taskEscalationSettings} from "./task-escalation.server";
@@ -186,13 +188,14 @@ async function personalApplications(staff:Staff) {
  }
 }
 
-function mobileCase(record: CaseRecord) {
+function mobileCase(record: CaseRecord,staff?:Staff) {
  const {$id:id,leadId,kind,institution,course,country,intake,stage,deadline,version}=record;
- return {id,leadId,kind,institution,course,country,intake,stage,deadline,version,detailEditing:true,documentChecklistAvailable:true,stages:caseStagesFor(kind)};
+ return {...(process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)&&Number.isFinite(Date.parse(record.deadline))&&!closedCaseStages.includes(record.stage)?{caseRemindersAvailable:true}:{}),id,leadId,kind,institution,course,country,intake,stage,deadline,version,detailEditing:true,documentChecklistAvailable:true,stages:caseStagesFor(kind)};
 }
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "case-reminders")return reply(await caseReminderSettings(await mobileStaff(request),recordId(request,"application")));
     if(params.resource === "contact-enquiries"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
       const id=recordId(request),page=queuePage(new URL(request.url).searchParams.get("page"));
@@ -235,7 +238,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const { notices, next } = await noticesFor(await mobileStaff(request), after);
       return reply({next, reminders:notices.map(notice=>({
         id:notice.$id, title:notice.title, eventAt:notice.eventAt, read:notice.read,
-        ...(notice.kind==="task-escalation"?{escalation:true}:{}),target:notice.kind==="task-escalation"?"task":notice.kind, targetId:notice.sourceId,
+        ...(notice.kind==="task-escalation"?{escalation:true}:{}),target:notice.kind==="case-review"?"case":notice.kind==="task-escalation"?"task":notice.kind, targetId:notice.sourceId,
       }))});
     }
     if(params.resource === "appointments"){
@@ -247,7 +250,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource === "applications") {
       const page=queuePage(new URL(request.url).searchParams.get("page"));
       const {records,hasMore,leadId}=await schedulePage<CaseRecord>(await mobileStaff(request),request,"cases",page);
-      return reply({page,hasMore,leadId,filterStages:caseStages,deadlineFilters:caseDeadlineFilters,applications:records.map(mobileCase)});
+      return reply({page,hasMore,leadId,filterStages:caseStages,deadlineFilters:caseDeadlineFilters,applications:records.map(record=>mobileCase(record))});
     }
     if (params.resource === "application-documents") {
       const staff = await mobileStaff(request), id = recordId(request,"application");
@@ -256,7 +259,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if ((await caseFor(await mobileStaff(request),id)).leadId !== leadId) return reply({error:"Application changed. Reload and try again."},409);
       return reply({checklist:documentChecklist(documents)});
     }
-    if (params.resource === "application") return reply(mobileCase(await caseFor(await mobileStaff(request),recordId(request,"application"))));
+    if (params.resource === "application"){const staff=await mobileStaff(request);return reply(mobileCase(await caseFor(staff,recordId(request,"application")),staff));}
     if (params.resource === "follow-up") {
       const staff=await mobileStaff(request),id=recordId(request,"follow-up"),task=await followUpFor(staff,id);
       if(process.env.CRM_TASK_DELEGATION_ENABLED!=="true")return reply(editableFollowUp(task,staff));
@@ -361,6 +364,15 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(!body||!Number.isSafeInteger(body.version)||typeof body.recipient!=="string"||typeof body.reason!=="string")return reply({error:"Invalid task delegation."},400);
       return reply(editableFollowUp(await delegateTask(staff,id,body.version,body.recipient,body.reason),staff));
     }
+    if(params.resource === "case-reminders"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request,"application");
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const raw=await(await boundedBody(request,4096,"Application reminders")).text();
+      const body=(()=>{try{return JSON.parse(raw);}catch{return null;}})();
+      if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.reminderOffsets!=="string"||typeof body.reviewer!=="string"||typeof body.reason!=="string"||!Number.isSafeInteger(body.version))return reply({error:"Invalid reminder settings."},400);
+      await saveCaseReminders(staff,id,body.version,body.reminderOffsets,body.reviewer,body.reason);return reply({saved:true});
+    }
     if(params.resource === "task-escalations"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request);if(!isJson(request))return reply({error:"Expected JSON."},415);
@@ -434,7 +446,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       const now = Date.now();
       const matching = records.filter(record => (!deadlineFilter || matchesCaseDeadline(record,deadlineFilter,now)) && (!body.stage || record.stage === body.stage) &&
         (!search || [record.institution,record.course,record.country,record.intake].some(value => value?.toLowerCase().includes(search))));
-      return reply({page,hasMore,leadId,filterStages:caseStages,deadlineFilters:caseDeadlineFilters,applications:matching.map(mobileCase)});
+      return reply({page,hasMore,leadId,filterStages:caseStages,deadlineFilters:caseDeadlineFilters,applications:matching.map(record=>mobileCase(record))});
     }
     if (params.resource === "lead-note") {
       if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);
@@ -531,7 +543,7 @@ export function action({ request, params }: ActionFunctionArgs) {
         }
         for (const key of caseDetailFields) form.set(key,body[key]);
       }
-      return reply(mobileCase(await updateCaseProgress(staff,id,form)));
+      return reply(mobileCase(await updateCaseProgress(staff,id,form),staff));
     }
     if (params.resource === "follow-ups") {
       if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);

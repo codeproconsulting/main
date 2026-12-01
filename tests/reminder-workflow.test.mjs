@@ -452,3 +452,46 @@ test('appointment handoff preserves selected reminder times and invalidates prev
  assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);
  }finally{delete process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED;}
 });
+
+test('case reminder settings require current management, reason/version and preserve application details',async()=>{
+ reset();const settings=await vite.ssrLoadModule('/app/admin/case-reminders.server.ts');
+ const record={$id:'case',leadId:'lead-one',owner:'counselor-one',kind:'Education',institution:'Synthetic institution',course:'Synthetic course',country:'Italy',intake:'Autumn',stage:'Submitted',deadline:'2030-01-08T12:00:00.000Z',notes:'Synthetic private notes',version:1};stores.cases.set('case',record);
+ const save=(actor=staff('manager'),changes={})=>settings.saveCaseReminders(actor,'case',changes.version??1,changes.offsets??'10080,1440',changes.reviewer??'manager-one',changes.reason??'Synthetic deadline review');
+ await assert.rejects(()=>save(),rejects(503));process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED='true';
+ try{
+ await assert.rejects(()=>settings.caseReminderSettings(staff('manager'),'../bad'),rejects(400));
+ await assert.rejects(()=>save(staff('counselor')),rejects(403));for(const changes of [{reason:''},{offsets:'60'},{reviewer:'counselor-one'}])await assert.rejects(()=>save(staff('manager'),changes));
+ const changed=await save();assert.equal(changed.version,2);assert.equal(changed.reminderOffsets,'1440,10080');assert.equal(changed.reminderReviewer,'manager-one');for(const key of ['institution','course','notes','deadline','owner','stage'])assert.equal(changed[key],record[key]);
+ await assert.rejects(()=>save(),rejects(409));const options=await settings.caseReminderSettings(staff('manager'),'case');assert.equal(options.version,2);assert.deepEqual(options.people,[{id:'manager-one',name:'Synthetic staff'}]);
+ await crm.updateLead(staff('manager'),'lead-one',handoffForm());assert.equal(stores.cases.get('case').reminderReviewer,'manager-one');assert.equal(stores.cases.get('case').reminderOffsets,'1440,10080');
+ stores.staff.get('manager-one').revocationPending='pending';await assert.rejects(()=>settings.caseReminderSettings(staff('manager'),'case'),rejects(403));
+ }finally{delete process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED;}
+});
+test('case review inbox requires the nominated current manager and never grants application access',async()=>{
+ reset();process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED='true';
+ const record={$id:'case',leadId:'lead-one',owner:'counselor-one',stage:'Submitted',deadline:'2030-01-08T12:00:00.000Z',version:1,reminderOffsets:'1440,10080',reminderReviewer:'manager-one'};stores.cases.set('case',record);Object.assign(stores.notifications.get('notice-one'),{recipient:'manager-one',kind:'case-review',sourceId:'case',sourceVersion:1,dueAt:now,reminderOffset:'10080'});
+ try{
+ assert.equal((await notices.noticesFor(staff('manager'),'',now)).notices.length,1);await notices.readNotice(staff('manager'),'notice-one',now);assert.equal(record.stage,'Submitted');
+ record.reminderReviewer='';assert.equal((await notices.noticesFor(staff('manager'),'',now)).notices.length,0);record.reminderReviewer='manager-one';stores.staff.get('manager-one').managerScope='team';assert.equal((await notices.noticesFor(staff('manager'),'',now)).notices.length,0);
+ }finally{delete process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED;}
+});
+
+test('case reminder writes read back lost acknowledgements and fail closed on unknown persistence',async()=>{
+ const settings=await vite.ssrLoadModule('/app/admin/case-reminders.server.ts'),transport=globalThis.fetch;
+ process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED='true';
+ try{
+ for(const failure of ['lost-patch','unknown-patch','lost-audit','unknown-audit']){
+  reset();stores.cases.set('case',{$id:'case',leadId:'lead-one',owner:'counselor-one',kind:'Education',stage:'Submitted',deadline:'2030-01-08T12:00Z',version:1});
+  globalThis.fetch=async(input,options)=>{
+   const path=String(input),patch=options?.method==='PATCH';
+   if(patch&&((failure.includes('patch')&&path.includes('/cases/documents/'))||(failure.includes('audit')&&path.includes('/activities/documents/')))){
+    if(failure.startsWith('lost'))await transport(input,options);throw Error('Synthetic lost acknowledgement');
+   }
+   return transport(input,options);
+  };
+  const save=()=>settings.saveCaseReminders(staff('manager'),'case',1,'1440,4320','manager-one','Synthetic deadline review');
+  if(failure.startsWith('lost'))assert.equal((await save()).version,2);else await assert.rejects(save,error=>error instanceof crm.UnconfirmedMutation);
+  assert.equal(stores.cases.get('case').version,failure==='unknown-patch'?1:2);globalThis.fetch=transport;
+ }
+ }finally{globalThis.fetch=transport;delete process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED;}
+});

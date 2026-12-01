@@ -3,25 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-11-30-06]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-01]].
 
 ## Resume here
 
-**Session:** 2026-11-30-06
+**Session:** 2026-12-01-01
 
-**Active feature:** REMIND-08
+**Active feature:** REMIND-09
 
 **State:** completed
 
-**Objective:** Configurable appointment reminder timing across web/native with current-scope delivery and legacy one-hour compatibility.
+**Objective:** Selected application deadline reminder times and explicitly responsible management review across shared/web/native source.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Bounded appointment reminder timing and current-source policy
-- Management-controlled booking/edit persistence and worker/inbox compatibility
-- Capability-gated web/native controls and failure acceptance
+- Canonical bounded case offsets and current reviewer policy without access grants
+- Versioned audited settings, worker and inbox current-scope delivery
+- Capability-gated web/native settings and failure acceptance
 
 ## Out of scope
 
@@ -33,14 +33,14 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| POLICY | Finite settings, trigger boundaries and legacy one-hour compatibility | passed | Two pure tests cover finite/canonical 60/1440 settings, enabled defaults, disabled legacy behavior, exact triggers/start expiry, bad fields and current assignment. Actual due/source policy remains shared. |
-| LIFECYCLE | Manager role/reason/version/retry protections and worker/inbox invalidation | passed | Service/API/worker/inbox tests cover canonical booking retries, manager-only current identity, reason/version, closed meetings, reschedule and handoff preservation, previous-recipient invalidation, lost patch readback and retained unknown/audit failures. Final CRM typecheck, 256 tests and build passed in /tmp/proconsulting-appointment-offset-final.log. |
-| CLIENTS | Web/native controls, compatibility and failure acceptance | passed | Rendered web /tmp/proconsulting-web-appointment-offsets.log and actual Expo Router native /tmp/proconsulting-native-appointment-offsets.log pass reason/version payload, uncertain reload, legacy hiding and booking retry. Styled screenshots inspected. Native typecheck/lint, 28 tests, Android/iOS exports pass; eb98bc0 local only/no remote. Device acceptance deferred. |
+| POLICY | Finite trigger/current reviewer rules and legacy compatibility | passed | Pure tests cover canonical 1/3/7-day settings, exact trigger/deadline boundaries, disabled legacy one-day behavior, closed/invalid/current assignment and active global reviewer roles. No reviewer access grant; first100 roster plus eligible selected reviewer. |
+| LIFECYCLE | Reason/version/current identity, retry/handoff and worker/inbox invalidation | passed | Targeted 78 tests pass in /tmp/proconsulting-case-reminder-guarded.log and /tmp/proconsulting-case-reminder-failures.log: manager/current identity/reason/version, preserved details/handoff, lost patch/audit acknowledgements, unknown locks, bounded query/dedup, nominated recipient and reviewer-failure isolation. API deadline409 diagnosis resolved by valid fixture setup; web partial-handoff view regression passes. Final CRM typecheck/tests/build pass in /tmp/proconsulting-case-reminder-final.log. |
+| CLIENTS | Management controls and role/compatibility/failure acceptance | passed | Rendered web /tmp/proconsulting-web-case-reminders.log and actual Expo Router native /tmp/proconsulting-native-case-reminders.log pass reason/version/reviewer payload, capability hiding, cross-draft cancellation, cache-clear failure, uncertain freeze and selected reload; styled screenshots inspected. Native typecheck/lint, 29 tests and Android/iOS exports pass; 11a3160 local only/no remote. No physical-device acceptance. |
 
 ## Exact next actions
 
-1. Start REMIND-09 from approved section 8: selected application deadline reminder offsets and responsible management review. Inventory current one-day owner-only policy and current case/team access. Define recipient selection/current-scope rules before implementing delivery; never broadcast private case details to an unconfigured directory. Preserve appointment/task checkpoints and defer release gates.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/reminder-policy.ts`, `app/admin/operations.server.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `app/admin/domain.ts`, `app/admin/mobile-api.ts`
+1. Start REMIND-10: fix the ledger-recorded web reminder navigation gap. Delegated task notices currently link to the inaccessible full lead; route current task/task-escalation notices to the scoped task workspace only when that source capability is enabled, preserve legacy routes while disabled, and verify task/appointment/case/review links plus existing stale/role suppression. No new data grant, infrastructure or mobile release.
+   Files: `app/admin/notifications.tsx`, `app/admin/notifications.server.ts`, `app/admin/task-detail.tsx`, `tests/reminder-workflow.test.mjs`, `tests/mobile-api.test.mjs`, `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -66,12 +66,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - Delegation release requires additive binding fields and coordinated API/native/worker acceptance; legacy downloaded information cannot be retroactively erased. Candidate roster is first 100 active staff plus eligible lead owner; unknown delegation writes retain locks for targeted reconciliation.
 - Task advance reminder offsets require optional task/notice attributes and coordinated API/worker/native acceptance before enabling. Advance delivery is in-app only; native settings require online detail access.
 - Appointment timing rollout requires additive appointment/notice fields and matched API/worker/native versions. Enabled default is one day and one hour; bounded catch-up may create two configured notices before start. One-day notices remain in-app only. Unknown settings writes/audit failures retain locks for targeted reconciliation.
+- Case review rollout requires additive offset/reviewer fields and matched API/worker/native versions. Reviewer must be explicitly nominated active global management; restricted reviewer support remains unimplemented. Invalid assignment/deadline hides settings while application view remains available. Unknown writes/audit failures retain reconciliation locks.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-11-30T18:59:57.188Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WOufa4/typecheck.log`
-- **passed**: `npm run test` (2026-11-30T19:00:05.536Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WOufa4/test.log`
-- **passed**: `npm run build` (2026-11-30T19:00:11.260Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WOufa4/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T04:42:57.870Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AXqnKR/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T04:43:06.195Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AXqnKR/test.log`
+- **passed**: `npm run build` (2026-12-01T04:43:11.640Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AXqnKR/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -87,7 +88,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **ownerPassword**: owner must set via Appwrite Console
 - **gitBranch**: codex/crm-workspace
 - **integratedUpstream**: origin/main through 0397d6d; TOEFL and service-location pages preserved
-- **githubCheckpoint**: de74fe0 task reminder timing source pushed to codex/crm-workspace; native 22b6cbe local only. No main merge or release.
+- **githubCheckpoint**: 550663e appointment timing source pushed to codex/crm-workspace; native eb98bc0 local only. No main merge or release.
 - **mainMergePolicy**: Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.
 - **rollbackReference**: rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery
 - **scheduleIndex**: posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts
@@ -203,5 +204,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **taskDelegation**: REMIND-06 locally accepted; mobile 05c0659 local only/no remote. Optional task binding fields unapplied; flag default-off. CRM typecheck/tests/build and native typecheck/lint, 28 tests/both exports plus rendered workflows passed. No infrastructure/provider/device/publication changes.
 - **taskReminderOffsets**: REMIND-07 source locally accepted. Optional task/notification attributes unapplied; CRM_TASK_REMINDER_OFFSETS_ENABLED default-off. CRM typecheck/247 tests/build and native typecheck/lint/28 tests/both exports plus rendered flows passed. Native 22b6cbe local only. No release/worker/provider/device/publication actions.
 - **appointmentReminderOffsets**: REMIND-08 locally accepted; native eb98bc0 local only/no remote. Optional appointments reminder field unapplied; CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED default-off. CRM typecheck/256 tests/build and native checks/28 tests/both exports plus rendered flows passed. No schema, deployment, worker, provider, device or publication changes.
+- **caseReminderDraft**: REMIND-09 source locally accepted; native 11a3160 local only/no remote. Optional case fields unapplied and CRM_CASE_REMINDER_OFFSETS_ENABLED default-off. CRM general checks and native checks/29 tests/both exports plus rendered flows pass. No schema, worker, provider, device, deployment or publication actions.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

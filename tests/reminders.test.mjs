@@ -8,7 +8,7 @@ const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const task=(id='task-one',changes={})=>({$id:id,leadId:'lead-one',owner:'counselor-one',status:'Open',title:'Synthetic follow-up',dueAt:'2030-01-01T11:00:00.000Z',version:1,...changes});
 function fixture(tasks=[task()]){
  const stores={cases:new Map(),appointments:new Map(),tasks:new Map(tasks.map(row=>[row.$id,row])),leads:new Map([['lead-one',{$id:'lead-one',owner:'counselor-one',stage:'New'}]]),staff:new Map([['counselor-one',{$id:'counselor-one',role:'counselor',active:true}]]),notifications:new Map(),locks:new Map(),worker_health:new Map()},calls=[],errors=[];
- let beforeNotification=false,afterNotification=false,afterList=null,failQuery=false,failHealth=false,releaseFailure=false,signal,escalationFailure='',failRoster=false;
+ let beforeNotification=false,afterNotification=false,afterList=null,failQuery=false,failHealth=false,releaseFailure=false,signal,escalationFailure='',reviewFailure='',failRoster=false;
  const failure=status=>Object.assign(new Error('Synthetic failure'),{status});
  const api=async(path,method='GET',payload)=>{
   const [,collection,id]=path.match(/\/collections\/(\w+)\/documents(?:\/([^/]+))?$/)||[],store=stores[collection];if(!store)throw new Error('Unexpected collection');calls.push({collection,id,method});
@@ -18,7 +18,9 @@ function fixture(tasks=[task()]){
    assert.deepEqual(payload.permissions,[]);if(store.has(payload.documentId))throw failure(409);
    if(collection==='notifications'&&beforeNotification){beforeNotification=false;throw failure(503);}
    if(collection==='notifications'&&payload.data.kind==='task-escalation'&&escalationFailure==='before'){escalationFailure='';throw failure(503);}
+   if(collection==='notifications'&&payload.data.kind==='case-review'&&reviewFailure==='before'){reviewFailure='';throw failure(503);}
    const row={$id:payload.documentId,...structuredClone(payload.data)};store.set(row.$id,row);
+   if(collection==='notifications'&&payload.data.kind==='case-review'&&reviewFailure==='after'){reviewFailure='';throw failure(503);}
    if(collection==='notifications'&&payload.data.kind==='task-escalation'&&escalationFailure==='after'){escalationFailure='';throw failure(503);}
    if(collection==='notifications'&&afterNotification){afterNotification=false;throw failure(503);}return structuredClone(row);
   }
@@ -34,14 +36,14 @@ function fixture(tasks=[task()]){
    return [...stores.appointments.values()];
   }
   if(collection==='cases'){
-   assert.ok(queries.map(JSON.parse).some(q=>q.attribute==='deadline'&&q.method==='lessThanEqual'&&q.values[0]==='2030-01-02T12:00:00.000Z'));
+   assert.ok(queries.map(JSON.parse).some(q=>q.attribute==='deadline'&&q.method==='lessThanEqual'&&['2030-01-02T12:00:00.000Z','2030-01-08T12:00:00.000Z'].includes(q.values[0])));
    return [...stores.cases.values()];
   }
   assert.equal(collection,'tasks');if(failQuery)throw failure(503);assert.ok(queries.map(JSON.parse).some(q=>q.method==='equal'&&q.attribute==='status'&&q.values[0]==='Open'));
   const horizon=queries.map(JSON.parse).find(q=>q.attribute==='dueAt'&&q.method==='lessThanEqual').values[0];assert.ok([now,'2030-01-02T12:00:00.000Z'].includes(horizon));
   const rows=[...stores.tasks.values()].filter(t=>t.status==='Open'&&t.dueAt<=horizon).map(t=>structuredClone(t));if(afterList){afterList(stores);afterList=null;}return rows;
  };
- return {stores,calls,errors,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,enqueueStaffReminder,includeTaskOffsets=false,includeAppointmentOffsets=false)=>remindDueTasks({includeAppointmentOffsets,includeTaskOffsets,includeAppointments,includeCases,includeTaskEscalations,includeDelegatedTasks,enqueueStaffReminder,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
+ return {stores,calls,errors,failReview:mode=>reviewFailure=mode,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,enqueueStaffReminder,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false)=>remindDueTasks({includeCaseOffsets,includeAppointmentOffsets,includeTaskOffsets,includeAppointments,includeCases,includeTaskEscalations,includeDelegatedTasks,enqueueStaffReminder,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
 }
 test('due task is delivered once with private metadata and remains read across retry/restart',async()=>{
  const f=fixture([task(),task('future',{dueAt:'2031-01-01T00:00:00.000Z'})]);let result=await f.run();assert.equal(result.created,1);assert.equal(f.stores.notifications.size,1);const notice=[...f.stores.notifications.values()][0];assert.equal(notice.read,false);assert.equal(notice.sourceId,'task-one');assert.equal(notice.sourceVersion,1);assert.equal(notice.recipient,'counselor-one');assert.equal(f.stores.worker_health.get('reminders').status,'healthy');notice.read=true;notice.escalationHours="";
@@ -195,4 +197,20 @@ test('appointment offsets scan one day and deduplicate separately while preservi
  assert.equal((await run()).created,2);assert.equal(sends,1);const notices=[...f.stores.notifications.values()];assert.equal(notices.filter(row=>row.reminderOffset==='1440').length,1);
  assert.ok(f.stores.notifications.has(hash('appointment:meeting:1:counselor-one:2030-01-01T12:00:00.000Z')));
  assert.equal((await run()).duplicate,2);appointment.reminderOffsets='60';assert.equal((await run()).duplicate,1);
+});
+
+test('case deadlines notify only the nominated active manager at selected offsets without provider sends',async()=>{
+ const f=fixture([]),record={$id:'case',leadId:'lead-one',owner:'counselor-one',stage:'Submitted',deadline:'2030-01-08T12:00:00.000Z',version:1,reminderOffsets:'1440,4320,10080',reminderReviewer:'manager'};f.stores.cases.set('case',record);f.stores.staff.set('manager',{$id:'manager',active:true,role:'manager'});f.stores.staff.set('other-manager',{$id:'other-manager',active:true,role:'manager'});let sends=0;
+ const run=()=>f.run(false,true,false,false,()=>{sends++;},false,false,true);
+ assert.equal((await run()).created,2);assert.equal(sends,0);const notices=[...f.stores.notifications.values()];assert.equal(notices.filter(row=>row.kind==='case-review'&&row.recipient==='manager').length,1);assert.ok(notices.every(row=>row.recipient!=='other-manager'));assert.equal((await run()).duplicate,2);
+ f.stores.staff.get('manager').revocationPending='pending';assert.equal((await run()).duplicate,1);f.stores.staff.get('manager').revocationPending='';f.stores.staff.get('manager').managerScope='team';assert.equal((await run()).duplicate,1);
+ record.reminderOffsets='1440';assert.equal((await run()).duplicate,0);
+});
+
+test('case review failures remain isolated from owner delivery and retry without duplicate notices',async()=>{
+ for(const mode of ['before','after']){
+ const f=fixture([]);f.stores.cases.set('case',{$id:'case',leadId:'lead-one',owner:'counselor-one',stage:'Submitted',deadline:'2030-01-02T12:00:00.000Z',version:1,reminderOffsets:'1440',reminderReviewer:'manager'});f.stores.staff.set('manager',{$id:'manager',active:true,role:'manager'});f.failReview(mode);let enqueues=0;
+ const run=()=>f.run(false,true,false,false,()=>{enqueues++;},false,false,true);
+ assert.equal((await run()).failed,1);assert.equal(enqueues,1);assert.equal([...f.stores.notifications.values()].filter(row=>row.kind==='case').length,1);assert.equal((await run()).failed,0);assert.equal(f.stores.notifications.size,2);
+ }
 });
