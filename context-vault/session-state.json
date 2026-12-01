@@ -1,14 +1,13 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-01-01",
+  "sessionId": "2026-12-01-02",
   "sessionStatus": "completed",
-  "activeFeature": "REMIND-09",
-  "objective": "Selected application deadline reminder times and explicitly responsible management review across shared/web/native source.",
+  "activeFeature": "REMIND-10",
+  "objective": "Route current web task reminders to their scoped task workspace without breaking legacy or restricted-manager links.",
   "scope": [
-    "Canonical bounded case offsets and current reviewer policy without access grants",
-    "Versioned audited settings, worker and inbox current-scope delivery",
-    "Capability-gated web/native settings and failure acceptance"
+    "Capability/role-aware web reminder targets",
+    "Task/appointment/case/review link and access regression acceptance"
   ],
   "outOfScope": [
     "Changing overall lead assignment, team administration or broad lead visibility",
@@ -17,35 +16,30 @@
   ],
   "acceptance": [
     {
-      "id": "POLICY",
-      "description": "Finite trigger/current reviewer rules and legacy compatibility",
+      "id": "ROUTING",
+      "description": "Task workspace links respect capability and role; legacy/appointment/case links remain correct",
       "status": "passed",
-      "evidence": "Pure tests cover canonical 1/3/7-day settings, exact trigger/deadline boundaries, disabled legacy one-day behavior, closed/invalid/current assignment and active global reviewer roles. No reviewer access grant; first100 roster plus eligible selected reviewer."
+      "evidence": "Pure helper test covers task/escalation capability fallback and appointment/case/review targets, including encoded IDs. Actual Notifications rendered test /tmp/proconsulting-reminder-links-rendered.log passes five targets, task click and disabled fallback."
     },
     {
-      "id": "LIFECYCLE",
-      "description": "Reason/version/current identity, retry/handoff and worker/inbox invalidation",
+      "id": "SCOPE",
+      "description": "Existing source/role suppression and rendered link behavior pass with general checks",
       "status": "passed",
-      "evidence": "Targeted 78 tests pass in /tmp/proconsulting-case-reminder-guarded.log and /tmp/proconsulting-case-reminder-failures.log: manager/current identity/reason/version, preserved details/handoff, lost patch/audit acknowledgements, unknown locks, bounded query/dedup, nominated recipient and reviewer-failure isolation. API deadline409 diagnosis resolved by valid fixture setup; web partial-handoff view regression passes. Final CRM typecheck/tests/build pass in /tmp/proconsulting-case-reminder-final.log."
-    },
-    {
-      "id": "CLIENTS",
-      "description": "Management controls and role/compatibility/failure acceptance",
-      "status": "passed",
-      "evidence": "Rendered web /tmp/proconsulting-web-case-reminders.log and actual Expo Router native /tmp/proconsulting-native-case-reminders.log pass reason/version/reviewer payload, capability hiding, cross-draft cancellation, cache-clear failure, uncertain freeze and selected reload; styled screenshots inspected. Native typecheck/lint, 29 tests and Android/iOS exports pass; 11a3160 local only/no remote. No physical-device acceptance."
+      "evidence": "48 targeted API/workflow/link tests pass in /tmp/proconsulting-reminder-links-scope-accepted.log: source/stale/privacy regressions, enabled/disabled loader capability and existing restricted-manager403. General typecheck, 264 tests and build pass in /tmp/proconsulting-reminder-links-checkpoint.log. No native, schema or permission changes."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Start REMIND-10: fix the ledger-recorded web reminder navigation gap. Delegated task notices currently link to the inaccessible full lead; route current task/task-escalation notices to the scoped task workspace only when that source capability is enabled, preserve legacy routes while disabled, and verify task/appointment/case/review links plus existing stale/role suppression. No new data grant, infrastructure or mobile release.",
+      "action": "Start MOB-39 from the user-approved standalone/offline mobile scope: durable queued internal lead notes. First write the connected contract after inspecting existing NoteDraft lifecycle, server-issued idempotency token/addNote replay, encrypted cache serialization and signout/account/expiry/background guards. Implement an explicit encrypted pending-note workflow and safe foreground sync, not broad unversioned offline edits. Cover uncertain delivery, current permission denial and no cross-account/cache leaks; keep physical-device, OTA and VPS gates deferred.",
       "files": [
-        "app/admin/notifications.tsx",
-        "app/admin/notifications.server.ts",
-        "app/admin/task-detail.tsx",
-        "tests/reminder-workflow.test.mjs",
-        "tests/mobile-api.test.mjs",
-        "context-vault/Feature Ledger.md"
+        "app/admin/crm.server.ts",
+        "app/admin/mobile-api.ts",
+        "context-vault/Feature Ledger.md",
+        "context-vault/08 Roadmap.md",
+        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx",
+        "/Users/fidaali/Proconsulting-App/src/offline-cache.ts",
+        "/Users/fidaali/Proconsulting-App/src/mobile-api.ts"
       ]
     }
   ],
@@ -85,7 +79,7 @@
     "ownerPassword": "owner must set via Appwrite Console",
     "gitBranch": "codex/crm-workspace",
     "integratedUpstream": "origin/main through 0397d6d; TOEFL and service-location pages preserved",
-    "githubCheckpoint": "550663e appointment timing source pushed to codex/crm-workspace; native eb98bc0 local only. No main merge or release.",
+    "githubCheckpoint": "329c435 application deadline reminder source pushed to codex/crm-workspace; native 11a3160 local only. No main merge or release.",
     "mainMergePolicy": "Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.",
     "rollbackReference": "rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery",
     "scheduleIndex": "posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts",
@@ -201,31 +195,32 @@
     "taskDelegation": "REMIND-06 locally accepted; mobile 05c0659 local only/no remote. Optional task binding fields unapplied; flag default-off. CRM typecheck/tests/build and native typecheck/lint, 28 tests/both exports plus rendered workflows passed. No infrastructure/provider/device/publication changes.",
     "taskReminderOffsets": "REMIND-07 source locally accepted. Optional task/notification attributes unapplied; CRM_TASK_REMINDER_OFFSETS_ENABLED default-off. CRM typecheck/247 tests/build and native typecheck/lint/28 tests/both exports plus rendered flows passed. Native 22b6cbe local only. No release/worker/provider/device/publication actions.",
     "appointmentReminderOffsets": "REMIND-08 locally accepted; native eb98bc0 local only/no remote. Optional appointments reminder field unapplied; CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED default-off. CRM typecheck/256 tests/build and native checks/28 tests/both exports plus rendered flows passed. No schema, deployment, worker, provider, device or publication changes.",
-    "caseReminderDraft": "REMIND-09 source locally accepted; native 11a3160 local only/no remote. Optional case fields unapplied and CRM_CASE_REMINDER_OFFSETS_ENABLED default-off. CRM general checks and native checks/29 tests/both exports plus rendered flows pass. No schema, worker, provider, device, deployment or publication actions."
+    "caseReminderDraft": "REMIND-09 source locally accepted; native 11a3160 local only/no remote. Optional case fields unapplied and CRM_CASE_REMINDER_OFFSETS_ENABLED default-off. CRM general checks and native checks/29 tests/both exports plus rendered flows pass. No schema, worker, provider, device, deployment or publication actions.",
+    "reminderNavigation": "REMIND-10 locally accepted: web task/escalation links use existing enabled scoped task workspace; legacy fallback intact; restricted managers retain existing403. 264 CRM tests/typecheck/build and rendered routing pass. No new schema, native changes or release."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T04:42:57.870Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AXqnKR/typecheck.log"
+      "checkedAt": "2026-12-01T04:46:02.946Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FTeaMN/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T04:43:06.195Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AXqnKR/test.log"
+      "checkedAt": "2026-12-01T04:46:11.528Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FTeaMN/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T04:43:11.640Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AXqnKR/build.log"
+      "checkedAt": "2026-12-01T04:46:17.081Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FTeaMN/build.log"
     }
   ],
-  "updatedAt": "2026-12-01T04:43:37.381Z",
-  "verifiedSourceFingerprint": "e5610a86a3064221a638d68212da958418d04978bb6c8479e7f99ffbef78ae70"
+  "updatedAt": "2026-12-01T04:46:59.786Z",
+  "verifiedSourceFingerprint": "0e98f65b0db5bf96ca7891f26c54413f316d8cfa1a5eb488a644e4edb16ef94e"
 }

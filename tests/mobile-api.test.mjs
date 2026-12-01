@@ -568,6 +568,9 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     delete process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED;
     delete process.env.CRM_TASK_DETAILS_ENABLED;
     process.env.CRM_TASK_DELEGATION_ENABLED="true";
+    const {loader:notificationPage}=await vite.ssrLoadModule('/app/admin/notifications.tsx');const loadNotificationPage=()=>notificationPage({request:new Request('https://crm.example.invalid/admin/notifications',{headers:{Cookie:cookie}})});
+    assert.equal((await loadNotificationPage()).taskWorkspaceAvailable,true);delete process.env.CRM_TASK_DELEGATION_ENABLED;assert.equal((await loadNotificationPage()).taskWorkspaceAvailable,false);process.env.CRM_TASK_DELEGATION_ENABLED='true';
+    const notificationRole=role;role='manager';managerScope='team';await assert.rejects(loadNotificationPage,error=>error instanceof Response&&error.status===403);managerScope='';role=notificationRole;
     const oldContact={phone:leads[0].phone,country:leads[0].country,details:leads[0].details};Object.assign(leads[0],{phone:"+441234000000",country:"Italy",details:'{"private":"Synthetic original enquiry"}'});
     additionalStaff.push({$id:"assignment-target",role:"counselor",active:true,name:"Synthetic target"});
     assert.equal((await send("task-delegation?id=task",auth)).status,403);role="manager";
