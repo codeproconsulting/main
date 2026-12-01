@@ -653,3 +653,8 @@ Native `src/PendingNotes.tsx` owns review/sync/discard UI. `AccountUpdates.tsx` 
 ## MOB-40 connected source checkpoint
 
 `src/SavedNoteForm.tsx` in the native checkout owns saved-summary composition, local queue confirmation and draft/background/expiry guards. `NativeWorkspace.tsx` connects saved lead rows, pause/reset/back paths and post-cache compaction. New native sanitizer and queue tests cover minimal projections, consumed forms, migration and publication failures.
+
+
+## MOB-41 online document review
+
+`app/admin/mobile-api.ts` now has lead-documents and document-review resources; `tests/mobile-api.test.mjs` checks scope, projection, valid/stale/invalid/denied reviews. Native `src/LeadDocuments.tsx` is reached from the lead Documents tab; `src/mobile-api.ts` supplies typed metadata/review calls.

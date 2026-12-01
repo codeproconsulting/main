@@ -725,3 +725,8 @@ MOB-40 native e493050 is committed locally, with no remote. API/cache/token acce
 ## MOB-40 local source acceptance
 
 All three criteria pass. Dedicated actual Router lifecycle checks verify form expiry clearing, delayed-write navigation/update guard, background completion and account isolation in `/tmp/proconsulting-native-cold-lifecycle.log`. Prior cache/token/API checks and native 40 tests/typecheck/lint/exports plus CRM checks remain valid; no source changes since their checkpoint. Native e493050 local only, matching CRM 87bb893 pushed; no deployment/device/publication claim. Next source workflow: MOB-41 native private-document list and versioned review.
+
+
+## MOB-41 online document review
+
+MOB-40 is locally source-accepted. MOB-41 native 0b6dfa1 adds online list/versioned review. Targeted API and rendered workflow checks pass; native typecheck/lint, 40 tests and both exports passed. Final checkpoint checks and lifecycle edge assertions are recorded in the active session; publication and physical-device acceptance remain deferred.

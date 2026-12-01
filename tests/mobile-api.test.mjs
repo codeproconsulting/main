@@ -18,6 +18,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   let accountId="staff",targetRevocation="";
   let revoked = false;
   let reassignDuringChecklist = false;
+  const reviewRecord={$id:"passport",leadId:"owned",name:"Synthetic passport",category:"Passport",status:"Pending review",expiresAt:"",scannedAt:"2020-01-01",reviewVersion:0,reviewNotes:""};
   let active = true;
   let role = "counselor";
   let managerScope = "";
@@ -156,10 +157,15 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       const limit = filters.find(q => q.method === "limit")?.values[0] ?? 100;
       return Response.json({ documents: rows.slice(offset, offset + limit), total: rows.length });
     }
+    if(url.pathname.endsWith("/documents/documents/passport")){
+      if(options.method==="PATCH")Object.assign(reviewRecord,JSON.parse(options.body).data);
+      return Response.json(reviewRecord);
+    }
     if (url.pathname.endsWith("/documents/documents")) {
       const queries=url.searchParams.getAll("queries[]").map(JSON.parse);
       assert.ok(queries.some(q=>q.method==="equal" && q.attribute==="leadId" && q.values[0]==="owned"));
-      assert.deepEqual(queries.find(q=>q.method==="select").values,["$id","category","status","expiresAt","scannedAt"]);
+      const projection=queries.find(q=>q.method==="select");
+      if(projection)assert.deepEqual(projection.values,["$id","category","status","expiresAt","scannedAt"]);
       if (reassignDuringChecklist) leads[0].owner="other";
       return Response.json({documents:[
         {$id:"passport",category:"Passport",scannedAt:"2020-01-01",status:"Accepted",expiresAt:"2099-01-01"},
@@ -749,6 +755,19 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("lead?id="+detail.leadId,auth)).status,403);
     leads[0].owner="staff";
     assert.equal(detail.documentChecklistAvailable,true);
+    assert.equal((await send("lead-documents?id=owned")).status,401);
+    const docReply=await send("lead-documents?id=owned",auth);assert.equal(docReply.status,200);assert.match(docReply.headers.get("Cache-Control"),/no-store/);
+    const docList=await docReply.json();assert.equal(docList.leadId,"owned");assert.equal(docList.documents.length,4);assert.equal(docList.documents[0].state,"Accepted");assert.equal(docList.documents[1].canReview,false);assert.equal(docList.documents[2].state,"Expired");
+    assert.ok(docList.documents.every(row=>!["fileId","checksum","uploadedBy","leadId"].some(key=>key in row)));
+    assert.equal((await send("lead-documents?id=foreign",auth)).status,403);
+    const reviewDoc=body=>send("document-review?id=owned",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    assert.equal((await reviewDoc({documentId:"passport",status:"Accepted",expiryDay:"",reviewNotes:"",reviewVersion:-1})).status,400);
+    const validReview={documentId:"passport",status:"Accepted",expiryDay:"2030-01-01",reviewNotes:"Synthetic reviewed note",reviewVersion:0};
+    assert.equal((await reviewDoc(validReview)).status,200);assert.equal(reviewRecord.status,"Accepted");assert.equal(reviewRecord.reviewVersion,1);assert.equal(reviewRecord.reviewNotes,"Synthetic reviewed note");
+    assert.equal((await reviewDoc({...validReview,status:"Needs replacement"})).status,409);
+    assert.equal((await reviewDoc({...validReview,reviewVersion:1,expiryDay:"invalid"})).status,400);
+    leads[0].owner="other";assert.equal((await reviewDoc({...validReview,reviewVersion:1})).status,403);leads[0].owner="staff";
+    reassignDuringChecklist=true;assert.equal((await send("lead-documents?id=owned",auth)).status,403);reassignDuringChecklist=false;leads[0].owner="staff";
     assert.equal((await send("application-documents?id=case")).status,401);
     const checklistReply=await send("application-documents?id=case",auth);
     assert.match(checklistReply.headers.get("Cache-Control"),/no-store/);

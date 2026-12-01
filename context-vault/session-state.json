@@ -1,14 +1,14 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-01-04",
-  "sessionStatus": "completed",
-  "activeFeature": "MOB-40",
-  "objective": "Compose and safely queue an internal note from a saved enquiry after cold offline restore.",
+  "sessionId": "2026-12-01-05",
+  "sessionStatus": "in_progress",
+  "activeFeature": "MOB-41",
+  "objective": "Native online private-document list and versioned review using existing scoped document service.",
   "scope": [
-    "Scoped cached note forms and expiry/actor/capacity validation",
-    "Atomic consumed-token history and cache publication/compaction ordering",
-    "Native cold-offline form and lifecycle/failure acceptance"
+    "Minimal authenticated document metadata and versioned review API",
+    "Native lead document list and guarded review form",
+    "Scope/legacy/uncertain/background and connected acceptance"
   ],
   "outOfScope": [
     "Changing overall lead assignment, team administration or broad lead visibility",
@@ -17,32 +17,34 @@
   ],
   "acceptance": [
     {
-      "id": "CACHE",
-      "description": "Scoped opt-in metadata, allowlist/expiry/actor and legacy/capacity compatibility",
+      "id": "API",
+      "description": "Scoped minimal document list and shared versioned review",
       "status": "passed",
-      "evidence": "Opt-in API test verifies counselor scope, staff binding, UUIDs and minimal projection; cache tests verify metadata clamping/actor rejection, legacy behavior and optional metadata dropped before saved enquiry capacity. Native 40 tests pass."
+      "evidence": "API scope/no-store/minimal projection, reassignment during read, successful shared review, stale version, invalid date and post-transfer denial tests pass: /tmp/proconsulting-native-documents-api.log. Shared document service retains audit/scan/version rules."
     },
     {
-      "id": "TOKENS",
-      "description": "Atomic consumed history, legacy migration and cache-before-compaction safety",
-      "status": "passed",
-      "evidence": "Queue tests verify consumed IDs after removal/restart, immutable payload, failed publication, expiry during chunks and v1 migration. Actual Router test verifies failed cache publication retains consumed history and successful fresh publication compacts it without losing notes: /tmp/proconsulting-native-cold-notes.log."
+      "id": "NATIVE",
+      "description": "Online list/review with draft, background and uncertain-write guards",
+      "status": "pending",
+      "evidence": "Native 0b6dfa1 local only implements Documents tab and list/review. Actual Router /tmp/proconsulting-native-document-review.log passes load/save/reload, retained draft, unknown response and background privacy. Dedicated delayed-review, legacy and cross-draft lifecycle checks remain."
     },
     {
-      "id": "UI",
-      "description": "Cold-offline saved form, queue/restart/used denial and lifecycle/sync acceptance",
-      "status": "passed",
-      "evidence": "Connected native e493050 local only: actual Router cold offline compose, draft/back/background, storage failure, consumed form and restart tests pass; screenshot inspected. MOB-39 connected regression passes. Native typecheck/lint/40 tests/both exports and CRM general checks pass. Dedicated /tmp/proconsulting-native-cold-lifecycle.log passes expiry draft clearing, delayed queue navigation/update guard, background completion and account isolation. No physical-device acceptance."
+      "id": "CHECKS",
+      "description": "Connected permission/failure tests and required checks",
+      "status": "pending",
+      "evidence": "CRM session:verify passes in /tmp/proconsulting-native-documents-general.log. Native typecheck/lint, 40 tests and both platform exports pass. Final connected edge acceptance remains before completion."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Start MOB-41 native private-document list and versioned review, reusing document service and keeping metadata online only; retain separate scanner/file-transfer release gates.",
+      "action": "Finish MOB-41 delayed-review navigation/background completion, legacy scan-required disabled review, and cross-draft guard tests; fix any failures and rerun appropriate checks. Audit minimal API roles and native old-server fallback. Keep upload/download native transport on remaining approved backlog, not falsely complete. No publication or device tooling.",
       "files": [
         "app/admin/mobile-api.ts",
-        "app/admin/documents.server.ts",
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
+        "tests/mobile-api.test.mjs",
+        "/Users/fidaali/Proconsulting-App/src/mobile-api.ts",
+        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx",
+        "/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx"
       ]
     }
   ],
@@ -202,31 +204,32 @@
     "caseReminderDraft": "REMIND-09 source locally accepted; native 11a3160 local only/no remote. Optional case fields unapplied and CRM_CASE_REMINDER_OFFSETS_ENABLED default-off. CRM general checks and native checks/29 tests/both exports plus rendered flows pass. No schema, worker, provider, device, deployment or publication actions.",
     "reminderNavigation": "REMIND-10 locally accepted: web task/escalation links use existing enabled scoped task workspace; legacy fallback intact; restricted managers retain existing403. 264 CRM tests/typecheck/build and rendered routing pass. No new schema, native changes or release.",
     "offlineNotePrerequisites": "MOB-39 connected source locally accepted in native 99c8c01 (local only/no remote), extending 3710370 primitives. Stable identity API source already on feature branch. CRM typecheck/264 tests/build; native typecheck/lint/35 tests/both exports plus actual Router synthetic workflows pass. No schema, VPS, device or APK/OTA publication.",
-    "savedEnquiryOfflineNotes": "Native e493050 committed locally with no remote; connected source/API/cache/storage tests pass. Final dedicated UI lifecycle acceptance remains pending. No APK/OTA, device or VPS action."
+    "savedEnquiryOfflineNotes": "Native e493050 committed locally with no remote; connected source/API/cache/storage tests pass. Final dedicated UI lifecycle acceptance remains pending. No APK/OTA, device or VPS action.",
+    "nativeDocumentReview": "Native 0b6dfa1 committed locally with no remote. API/native source checkpoint only; final lifecycle acceptance pending. No release."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T05:39:39.230Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Bqp9Ss/typecheck.log"
+      "checkedAt": "2026-12-01T05:46:49.901Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wgC601/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T05:39:47.730Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Bqp9Ss/test.log"
+      "checkedAt": "2026-12-01T05:46:58.293Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wgC601/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T05:39:53.484Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Bqp9Ss/build.log"
+      "checkedAt": "2026-12-01T05:47:03.907Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wgC601/build.log"
     }
   ],
-  "updatedAt": "2026-12-01T05:43:03.117Z",
-  "verifiedSourceFingerprint": "dc49656e6ecc618905cc4685e3531b3995acd725ec3cfc3a2cd64f184368c2a1"
+  "updatedAt": "2026-12-01T05:47:18.461Z",
+  "verifiedSourceFingerprint": "08fbc8227eac976e3592fe0e7e83610795c1e93f13cb52797c0784f287f191d8"
 }

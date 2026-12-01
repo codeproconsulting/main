@@ -622,3 +622,8 @@ MOB-39 requires matching mobile login staffId and authenticated identity API bef
 ## MOB-40 compatibility gate
 
 Uncommitted native queue source writes format 2 and reads format 1. Older format-1 clients cannot read format 2; compatibility and rollback acceptance are required before any future publication. Saved-note forms also require the matching optional workspace API. No VPS, schema, worker, APK or OTA action was performed; existing production and Ghost delivery claims are unchanged.
+
+
+## MOB-41 online document review
+
+MOB-41 requires matching lead-documents/document-review mobile API before publishing its native UI. Existing private-document schema/scanner/production release gates remain. There is no new schema, runtime/dependency, native tool installation, provider action, VPS deployment or APK/OTA publication. Native 0b6dfa1 is local only.

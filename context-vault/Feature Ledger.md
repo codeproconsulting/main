@@ -358,3 +358,8 @@ MOB-40 connected source checkpoint: CACHE and TOKENS accepted locally; UI remain
 ## MOB-40 local source acceptance
 
 All three criteria pass. Dedicated actual Router lifecycle checks verify form expiry clearing, delayed-write navigation/update guard, background completion and account isolation in `/tmp/proconsulting-native-cold-lifecycle.log`. Prior cache/token/API checks and native 40 tests/typecheck/lint/exports plus CRM checks remain valid; no source changes since their checkpoint. Native e493050 local only, matching CRM 87bb893 pushed; no deployment/device/publication claim. Next source workflow: MOB-41 native private-document list and versioned review.
+
+
+## MOB-41 native document review
+
+Online enquiry document listing and shared versioned review are implemented in native 0b6dfa1 (local only) and matching uncommitted CRM API. API tests cover minimal scope, reassignment during list, saved review, stale version and invalid date/owner rejection. Rendered native list/edit/save/reload, draft, uncertain response and background checks pass. Native upload/download transport remains required parity work; no additional native dependencies or publication in this workflow. Resume [[Sessions/2026-12-01-05]].

@@ -7,8 +7,8 @@ import {leadViews,changeLeadView} from "./lead-views.server";
 import {createManualLead} from "./manual-leads.server";
 import {leadServices} from "~/lib/lead-contact";
 import {enquiryFields} from "./enquiry-profile";
-import { documentChecklist } from "./document-domain";
-import { documentsFor } from "./documents.server";
+import { documentChecklist,documentStatuses,documentState,expiryDay } from "./document-domain";
+import { documentsFor,reviewClientDocument } from "./documents.server";
 import { noticesFor, readNotice } from "./notifications.server";
 import { bookAppointment } from "./appointment-booking.server";
 import { appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
@@ -218,6 +218,15 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const people=(await listStaff()).filter(person=>person.active&&canUseCRM(person)&&!isRestrictedManager(person));
       return reply({id:lead.$id,owner:lead.owner,version:lead.version,people:people.map(person=>({id:person.$id,name:person.name}))});
     }
+    if(params.resource === "document-review"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request,"lead");
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,16384,"Document review")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.documentId!=="string"||!/^[\w][\w.-]{0,35}$/.test(body.documentId)||typeof body.status!=="string"||typeof body.expiryDay!=="string"||body.expiryDay.length>10||typeof body.reviewNotes!=="string"||body.reviewNotes.length>2000||!Number.isSafeInteger(body.reviewVersion)||body.reviewVersion<0)return reply({error:"Invalid document review."},400);
+      await reviewClientDocument(staff,id,body.documentId,body.status,body.expiryDay,body.reviewNotes,String(body.reviewVersion));
+      return reply({saved:true});
+    }
     if(params.resource === "task-delegation"){const staff=await mobileStaff(request);return reply(await taskDelegationOptions(staff,recordId(request,"follow-up")));}
     if(params.resource === "task-escalations"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -252,6 +261,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const page=queuePage(new URL(request.url).searchParams.get("page"));
       const {records,hasMore,leadId}=await schedulePage<CaseRecord>(await mobileStaff(request),request,"cases",page);
       return reply({page,hasMore,leadId,filterStages:caseStages,deadlineFilters:caseDeadlineFilters,applications:records.map(record=>mobileCase(record))});
+    }
+    if(params.resource === "lead-documents"){
+      const staff=await mobileStaff(request),id=recordId(request,"lead");
+      const {documents}=await documentsFor(staff,id);
+      await leadFor(await mobileStaff(request),id);
+      return reply({leadId:id,statuses:documentStatuses,documents:documents.map(doc=>({id:doc.$id,name:doc.name||doc.category,category:doc.category,status:doc.status,state:documentState(doc),expiryDay:expiryDay(doc.expiresAt),reviewVersion:doc.reviewVersion??0,reviewNotes:doc.reviewNotes??"",canReview:Boolean(doc.scannedAt)}))});
     }
     if (params.resource === "application-documents") {
       const staff = await mobileStaff(request), id = recordId(request,"application");
@@ -359,6 +374,15 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "document-review"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request,"lead");
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,16384,"Document review")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.documentId!=="string"||!/^[\w][\w.-]{0,35}$/.test(body.documentId)||typeof body.status!=="string"||typeof body.expiryDay!=="string"||body.expiryDay.length>10||typeof body.reviewNotes!=="string"||body.reviewNotes.length>2000||!Number.isSafeInteger(body.reviewVersion)||body.reviewVersion<0)return reply({error:"Invalid document review."},400);
+      await reviewClientDocument(staff,id,body.documentId,body.status,body.expiryDay,body.reviewNotes,String(body.reviewVersion));
+      return reply({saved:true});
+    }
     if(params.resource === "task-delegation"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request),id=recordId(request,"follow-up");if(!isJson(request))return reply({error:"Expected JSON."},415);

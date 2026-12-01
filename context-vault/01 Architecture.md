@@ -573,3 +573,8 @@ Source inspection finds an opt-in workspace projection issuing staff-bound note 
 ## MOB-40 connected source checkpoint
 
 MOB-40 now connects saved-enquiry composition to NativeWorkspace. Automatic offline retry pauses while its form is open; native account/cache expiry and editor reset paths clear it. Consumed history compacts only after successful fresh cache publication; pending notes remain separate.
+
+
+## MOB-41 online document review
+
+MOB-41 adds authenticated online-only lead document metadata and shared versioned review through mobile API. Native Lead Documents uses the existing private document workflow; it excludes file IDs/checksums/storage keys and never adds document records to workspace snapshots. Backgrounding hides rows and requires reload before further review.

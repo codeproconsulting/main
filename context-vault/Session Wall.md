@@ -3,25 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-04]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-05]].
 
 ## Resume here
 
-**Session:** 2026-12-01-04
+**Session:** 2026-12-01-05
 
-**Active feature:** MOB-40
+**Active feature:** MOB-41
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Compose and safely queue an internal note from a saved enquiry after cold offline restore.
+**Objective:** Native online private-document list and versioned review using existing scoped document service.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped cached note forms and expiry/actor/capacity validation
-- Atomic consumed-token history and cache publication/compaction ordering
-- Native cold-offline form and lifecycle/failure acceptance
+- Minimal authenticated document metadata and versioned review API
+- Native lead document list and guarded review form
+- Scope/legacy/uncertain/background and connected acceptance
 
 ## Out of scope
 
@@ -33,14 +33,14 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CACHE | Scoped opt-in metadata, allowlist/expiry/actor and legacy/capacity compatibility | passed | Opt-in API test verifies counselor scope, staff binding, UUIDs and minimal projection; cache tests verify metadata clamping/actor rejection, legacy behavior and optional metadata dropped before saved enquiry capacity. Native 40 tests pass. |
-| TOKENS | Atomic consumed history, legacy migration and cache-before-compaction safety | passed | Queue tests verify consumed IDs after removal/restart, immutable payload, failed publication, expiry during chunks and v1 migration. Actual Router test verifies failed cache publication retains consumed history and successful fresh publication compacts it without losing notes: /tmp/proconsulting-native-cold-notes.log. |
-| UI | Cold-offline saved form, queue/restart/used denial and lifecycle/sync acceptance | passed | Connected native e493050 local only: actual Router cold offline compose, draft/back/background, storage failure, consumed form and restart tests pass; screenshot inspected. MOB-39 connected regression passes. Native typecheck/lint/40 tests/both exports and CRM general checks pass. Dedicated /tmp/proconsulting-native-cold-lifecycle.log passes expiry draft clearing, delayed queue navigation/update guard, background completion and account isolation. No physical-device acceptance. |
+| API | Scoped minimal document list and shared versioned review | passed | API scope/no-store/minimal projection, reassignment during read, successful shared review, stale version, invalid date and post-transfer denial tests pass: /tmp/proconsulting-native-documents-api.log. Shared document service retains audit/scan/version rules. |
+| NATIVE | Online list/review with draft, background and uncertain-write guards | pending | Native 0b6dfa1 local only implements Documents tab and list/review. Actual Router /tmp/proconsulting-native-document-review.log passes load/save/reload, retained draft, unknown response and background privacy. Dedicated delayed-review, legacy and cross-draft lifecycle checks remain. |
+| CHECKS | Connected permission/failure tests and required checks | pending | CRM session:verify passes in /tmp/proconsulting-native-documents-general.log. Native typecheck/lint, 40 tests and both platform exports pass. Final connected edge acceptance remains before completion. |
 
 ## Exact next actions
 
-1. Start MOB-41 native private-document list and versioned review, reusing document service and keeping metadata online only; retain separate scanner/file-transfer release gates.
-   Files: `app/admin/mobile-api.ts`, `app/admin/documents.server.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+1. Finish MOB-41 delayed-review navigation/background completion, legacy scan-required disabled review, and cross-draft guard tests; fix any failures and rerun appropriate checks. Audit minimal API roles and native old-server fallback. Keep upload/download native transport on remaining approved backlog, not falsely complete. No publication or device tooling.
+   Files: `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx`
 
 ## Known risks and unfinished work
 
@@ -71,9 +71,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T05:39:39.230Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Bqp9Ss/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T05:39:47.730Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Bqp9Ss/test.log`
-- **passed**: `npm run build` (2026-12-01T05:39:53.484Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Bqp9Ss/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T05:46:49.901Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wgC601/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T05:46:58.293Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wgC601/test.log`
+- **passed**: `npm run build` (2026-12-01T05:47:03.907Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wgC601/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -209,5 +209,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **reminderNavigation**: REMIND-10 locally accepted: web task/escalation links use existing enabled scoped task workspace; legacy fallback intact; restricted managers retain existing403. 264 CRM tests/typecheck/build and rendered routing pass. No new schema, native changes or release.
 - **offlineNotePrerequisites**: MOB-39 connected source locally accepted in native 99c8c01 (local only/no remote), extending 3710370 primitives. Stable identity API source already on feature branch. CRM typecheck/264 tests/build; native typecheck/lint/35 tests/both exports plus actual Router synthetic workflows pass. No schema, VPS, device or APK/OTA publication.
 - **savedEnquiryOfflineNotes**: Native e493050 committed locally with no remote; connected source/API/cache/storage tests pass. Final dedicated UI lifecycle acceptance remains pending. No APK/OTA, device or VPS action.
+- **nativeDocumentReview**: Native 0b6dfa1 committed locally with no remote. API/native source checkpoint only; final lifecycle acceptance pending. No release.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

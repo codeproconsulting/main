@@ -606,3 +606,8 @@ Queueing is explicit and clears the editor only after secure persistence. A new 
 ## MOB-40 pending contract
 
 The saved-note contract requires atomic consumption with queue publication; delivery and discard must retain consumed identifiers. Compaction is permitted only after a fresh online snapshot is durably published. Source contains storage primitives but root ordering and acceptance remain unfinished. See `docs/COLD-OFFLINE-NOTES-PLAN.md`; this is not a release approval.
+
+
+## MOB-41 online document review
+
+MOB-41 reuses documentsFor/reviewClientDocument rather than duplicating review permissions, audit/version rules or Pakistan expiry semantics. Private metadata is online-only. Unknown review responses require reloading the current record before retrying; background invalidates visible rows. Native file selection/transfer remains a separate required parity workflow, without adding native dependencies in this increment.
