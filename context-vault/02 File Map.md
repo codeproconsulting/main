@@ -678,3 +678,8 @@ Native `package.json`/lockfile contain targeted security and SDK58 compatibility
 ## Installed live preview environment
 
 Native `docs/LIVE-PREVIEW.md` records installed tools, canonical SDK path, LAN startup and pending screen-control permission. `docs/DEVICE-ACCEPTANCE.md` now separates the installed-tooling update from its historical no-SDK baseline. Host SDK/AVD/profile files are outside both application repositories and must not be committed.
+
+
+## 1 December preview checkpoint
+
+MOB-43: app/admin/mobile-api.ts exposes scoped binary document-download; documents.server.ts validates scan markers/types. Native src/document-preview.ts owns bounded transfer/viewer temporary files; LeadDocuments.tsx connects explicit preview and cleanup; tests/document-preview.test.mjs verifies transfer/lifetime failures.

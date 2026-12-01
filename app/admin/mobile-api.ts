@@ -9,7 +9,7 @@ import {createManualLead} from "./manual-leads.server";
 import {leadServices} from "~/lib/lead-contact";
 import {enquiryFields} from "./enquiry-profile";
 import { documentChecklist,documentCategories,documentLimit,documentStatuses,documentState,expiryDay } from "./document-domain";
-import { documentsFor,reviewClientDocument,uploadClientDocument } from "./documents.server";
+import { documentsFor,reviewClientDocument,uploadClientDocument,downloadClientDocument } from "./documents.server";
 import { noticesFor, readNotice } from "./notifications.server";
 import { bookAppointment } from "./appointment-booking.server";
 import { appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
@@ -219,26 +219,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const people=(await listStaff()).filter(person=>person.active&&canUseCRM(person)&&!isRestrictedManager(person));
       return reply({id:lead.$id,owner:lead.owner,version:lead.version,people:people.map(person=>({id:person.$id,name:person.name}))});
     }
-    if(params.resource === "document-upload"){
-      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
-      const staff=await mobileStaff(request),id=recordId(request,"lead");
-      await leadFor(staff,id);
-      const form=await boundedUploadForm(request,documentLimit+256*1024,"Document");
-      const file=form.get("file"),category=form.get("category"),expiry=form.get("expiryDay"),submissionId=form.get("submissionId");
-      if(!(file instanceof File)||typeof category!=="string"||typeof expiry!=="string"||typeof submissionId!=="string")return reply({error:"Select a file and complete the upload form."},400);
-      try{await uploadClientDocument(await mobileStaff(request),id,file,category,expiry,submissionId);}
-      catch(error){if(error instanceof Response&&error.status===503)return reply({error:"Upload could not be confirmed. Ask an administrator to reconcile this submission before retrying."},503);throw error;}
-      return reply({saved:true});
-    }
-    if(params.resource === "document-review"){
-      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
-      const staff=await mobileStaff(request),id=recordId(request,"lead");
-      if(!isJson(request))return reply({error:"Expected JSON."},415);
-      const body=await(await boundedBody(request,16384,"Document review")).text().then(JSON.parse).catch(()=>null);
-      if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.documentId!=="string"||!/^[\w][\w.-]{0,35}$/.test(body.documentId)||typeof body.status!=="string"||typeof body.expiryDay!=="string"||body.expiryDay.length>10||typeof body.reviewNotes!=="string"||body.reviewNotes.length>2000||!Number.isSafeInteger(body.reviewVersion)||body.reviewVersion<0)return reply({error:"Invalid document review."},400);
-      await reviewClientDocument(staff,id,body.documentId,body.status,body.expiryDay,body.reviewNotes,String(body.reviewVersion));
-      return reply({saved:true});
-    }
+    if(["document-upload","document-review"].includes(params.resource||""))return reply({error:"Method not allowed."},405);
     if(params.resource === "task-delegation"){const staff=await mobileStaff(request);return reply(await taskDelegationOptions(staff,recordId(request,"follow-up")));}
     if(params.resource === "task-escalations"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -274,11 +255,16 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const {records,hasMore,leadId}=await schedulePage<CaseRecord>(await mobileStaff(request),request,"cases",page);
       return reply({page,hasMore,leadId,filterStages:caseStages,deadlineFilters:caseDeadlineFilters,applications:records.map(record=>mobileCase(record))});
     }
+    if(params.resource === "document-download"){
+      const refresh=()=>mobileStaff(request);
+      const response=await downloadClientDocument(await refresh(),recordId(request,"document"),refresh);
+      response.headers.set("X-Robots-Tag","noindex, nofollow");return response;
+    }
     if(params.resource === "lead-documents"){
       const staff=await mobileStaff(request),id=recordId(request,"lead");
       const {documents}=await documentsFor(staff,id);
       await leadFor(await mobileStaff(request),id);
-      return reply({leadId:id,statuses:documentStatuses,upload:{submissionId:randomUUID(),categories:documentCategories,maxBytes:documentLimit},documents:documents.map(doc=>({id:doc.$id,name:doc.name||doc.category,category:doc.category,status:doc.status,state:documentState(doc),expiryDay:expiryDay(doc.expiresAt),reviewVersion:doc.reviewVersion??0,reviewNotes:doc.reviewNotes??"",canReview:Boolean(doc.scannedAt)}))});
+      return reply({leadId:id,statuses:documentStatuses,upload:{submissionId:randomUUID(),categories:documentCategories,maxBytes:documentLimit},documents:documents.map(doc=>({id:doc.$id,name:doc.name||doc.category,category:doc.category,mime:["application/pdf","image/jpeg","image/png","image/webp"].includes(doc.mime)?doc.mime:"",canDownload:Number.isFinite(Date.parse(doc.scannedAt||""))&&["application/pdf","image/jpeg","image/png","image/webp"].includes(doc.mime),status:doc.status,state:documentState(doc),expiryDay:expiryDay(doc.expiresAt),reviewVersion:doc.reviewVersion??0,reviewNotes:doc.reviewNotes??"",canReview:Boolean(doc.scannedAt)}))});
     }
     if (params.resource === "application-documents") {
       const staff = await mobileStaff(request), id = recordId(request,"application");

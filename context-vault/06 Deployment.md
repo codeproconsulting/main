@@ -647,3 +647,8 @@ Native security checkpoint is local source only. Clean npm ci, current audit0, S
 ## Installed live preview environment
 
 Local Android tooling and Expo Go development preview are installed/running. This is not a VPS deployment, branded APK release or OTA publication. SDK58 Expo Go can preview the source while the Mac serves Metro; currently installed1.0.4 CRM APK is unchanged. The separate future1.0.5 binary and matched-server release gates remain. Native app-screen testing is awaiting the requested ADB authorization.
+
+
+## 1 December preview checkpoint
+
+Android development preview is now available locally through SDK58 Expo Go and an API36 emulator. This is separate from branded APK/OTA and VPS release. Document-preview source requires coordinated mobile API rollout; no production changes performed.

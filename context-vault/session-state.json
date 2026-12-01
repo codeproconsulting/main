@@ -1,48 +1,47 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-01-08",
+  "sessionId": "2026-12-01-09",
   "sessionStatus": "in_progress",
-  "activeFeature": "DEV-PREVIEW-01",
-  "objective": "Install Android development tooling and provide a working Expo Go phone/emulator live preview.",
+  "activeFeature": "MOB-43",
+  "objective": "Native scoped private-document download and device preview with bounded temporary-file lifetime.",
   "scope": [
-    "Android Studio, bundled Java, SDK/ADB/emulator and isolated ProConsulting AVD",
-    "Existing native app through SDK58 Expo Go and same-Wi-Fi LAN Metro",
-    "Observed native launch/interaction and reproducible preview instructions"
+    "Authenticated binary delivery reusing private document permission and scan checks",
+    "Bounded native fetch, owned temporary copies and explicit device viewer actions",
+    "Draft/foreground/session/account/privacy and failure acceptance"
   ],
   "outOfScope": [
-    "Production deployment, provider sends and OTA publication",
-    "Account provisioning, customer-data fixtures or credential collection",
-    "Unrelated product feature work during preview setup"
+    "Production deployment and OTA publication",
+    "Adding public file URLs, offline document archives or new account provisioning"
   ],
   "acceptance": [
     {
-      "id": "TOOLS",
-      "description": "Installed Android Studio/JDK, SDK platform tools and bootable AVD",
+      "id": "API",
+      "description": "Scoped authenticated binary route, safe metadata and scan/role/transfer failures",
       "status": "passed",
-      "evidence": "Android Studio welcome screen verified via computer use. JBR25.0.4.1/sdkmanager22/platform tools37.0.3/emulator37.3.10/API36/build tools36/image ARM64r7 installed. ProConsulting_API_36 Pixel7 AVD exists; Hypervisor.Framework acceleration, adb ready and sys.boot_completed=1 verified. SDK58 Expo Go installed successfully. SDK install34090 and APK install99620 completed terminal0."
+      "evidence": "Targeted14 document/API tests and full CRM typecheck/tests/build pass. Scoped binary bytes/private headers, roles, scan/type/audit failures and ownership transfer covered. /tmp/proconsulting-document-preview-final-crm.log"
     },
     {
-      "id": "LAN",
-      "description": "Working phone preview server and usable SDK58 Expo Go QR",
+      "id": "FILES",
+      "description": "Bounded no-redirect transfer, signature checks and safe temporary cleanup",
       "status": "passed",
-      "evidence": "Existing Metro71973 listens on LAN8081; status endpoint confirms running and Android bundle served. SDK58 Expo Go QR shared in chat, same Wi-Fi confirmed. Phone render/authenticated walkthrough not yet reported; no tunnel or production publication."
+      "evidence": "Native typecheck/lint,49 tests and Android/iOS exports pass. Helper tests cover bounded transfer/signatures, abort, partial writes and safe cleanup. Router mocked-boundary lifecycle regression passes."
     },
     {
-      "id": "NATIVE",
-      "description": "Launch and inspect actual native app in the isolated emulator",
+      "id": "UI",
+      "description": "Explicit native viewer, lifecycle/draft/account guards and connected verification",
       "status": "pending",
-      "evidence": "Emulator is booted and Expo Go installed, but app-screen inspection is pending. Cua cannot bind standalone Qt process; explicit ADB screen/input authorization requested asynchronously. Do not use ADB UI control before a reply."
+      "evidence": "Implemented and actual Router mocked-boundary checks pass draft guards, permission recheck, abort/background, viewer lifetime/removal failure and older-server behavior. Actual Android file viewer and matching-server authenticated walkthrough remain pending; native sign-in acceptance does not prove this workflow."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Await the pending explicit ADB screen/input permission (computer-use policy requires a specific alternative UI technology). If granted, use only emulator-5554 / ProConsulting_API_36; open existing Metro in installed SDK58 Expo Go and inspect blank native sign-in/keyboard without credentials/customer output. Emulator39114 and Metro71973 are live. Installers59337/34090/99620 already completed; do not restart or create another AVD. If declined, continue using computer-use-accessible Android Studio surfaces. Document actual native acceptance and keep production/OTA gates separate.",
+      "action": "Complete synthetic authenticated document-preview walkthrough against matching local CRM and actual emulator viewer. Do not use customer data or publish/deploy. Keep private viewer acceptance pending until observed; preserve live Metro/emulator.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/docs/LIVE-PREVIEW.md",
-        "/Users/fidaali/Proconsulting-App/docs/DEVICE-ACCEPTANCE.md",
-        "context-vault/Sessions/2026-12-01-08.md"
+        "/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx",
+        "/Users/fidaali/Proconsulting-App/src/document-preview.ts",
+        "context-vault/Sessions/2026-12-01-09.md"
       ]
     }
   ],
@@ -208,9 +207,32 @@
     "nativeDependencies": "Native3457bdf local only: clean install/audit0, SDK58 compatibility, 46 tests/typecheck/lint/both exports and Router regression passed. Expo58.1.0, React Native0.88.1, runtime1.0.5 source; no release.",
     "androidPreviewAuthorization": "User explicitly authorized Android Studio/SDK/emulator and native live preview on1December; same Wi-Fi confirmed. Homebrew installation is in progress, not yet verified installed. Production deployment/OTA publication remain deferred.",
     "livePreview": "Metro71973 LAN8081 live with Android bundle served; QR shared. Emulator39114 is live. Specific ADB UI permission question is pending; no native app-screen or phone render acceptance yet.",
-    "androidTooling": "Installed and verified: Studio2026.2.2.11/JBR25.0.4.1, SDK command tools22, platform tools37.0.3, emulator37.3.10, API36/build tools36/image ARM64r7. Isolated Pixel7 ProConsulting_API_36 booted with HVF; adb ready and boot_completed1; SDK58 Expo Go installed. Shell setup appended without replacing existing content."
+    "androidTooling": "Installed and verified: Studio2026.2.2.11/JBR25.0.4.1, SDK command tools22, platform tools37.0.3, emulator37.3.10, API36/build tools36/image ARM64r7. Isolated Pixel7 ProConsulting_API_36 booted with HVF; adb ready and boot_completed1; SDK58 Expo Go installed. Shell setup appended without replacing existing content.",
+    "emulatorControl": "User explicitly authorized ADB capture/input only for ProConsulting emulator-5554. Native blank sign-in and keyboard/Back locally accepted; authenticated/device feature acceptance remains pending."
   },
-  "checks": [],
-  "updatedAt": "2026-12-01T11:15:49.075Z",
-  "verifiedSourceFingerprint": "d9d511b1e175933425dda83a2d507706016b8d878bb4f665b30bd20d2cb98c63"
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-01T11:42:04.408Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/typecheck.log"
+    },
+    {
+      "command": "npm run test",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-01T11:42:13.439Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/test.log"
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-01T11:42:19.327Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/build.log"
+    }
+  ],
+  "updatedAt": "2026-12-01T11:42:47.119Z",
+  "verifiedSourceFingerprint": "debafd86ef7665635d5612fa66dd0646443a40338a64401f125caee0a63898d8"
 }

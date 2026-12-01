@@ -765,3 +765,8 @@ SEC-DEP-01 source acceptance complete (3/3). Native3457bdf local only: clean ins
 ## Installed live preview environment
 
 DEV-PREVIEW-01 TOOL and LAN criteria pass: Android Studio welcome, Java/SDK binaries, HVF, AVD boot and official Expo Go installation verified; Metro LAN8081 served Android code and QR shared. NATIVE app-screen inspection is still pending explicit ADB screen/input permission. Do not count browser mocks, package install or boot as app-screen acceptance.
+
+
+## 1 December preview checkpoint
+
+DEV-PREVIEW-01 local tooling/sign-in acceptance passed using authorized emulator ADB. MOB-43 private document preview source and mocked lifecycle checks are implemented; native device viewer and matching-server authenticated acceptance remain unverified.

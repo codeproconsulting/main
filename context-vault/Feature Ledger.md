@@ -403,3 +403,13 @@ SEC-DEP-01 source acceptance complete (3/3). Native3457bdf local only: clean ins
 ## Android tooling installed; preview acceptance pending
 
 DEV-PREVIEW-01 host setup verified: Studio welcome screen, bundled JBR25, SDK command tools22/platform tools37.0.3/emulator37.3.10, API36/build tools36/Google APIs ARM64r7. Isolated ProConsulting_API_36 Pixel7 AVD booted with HVF; adb ready and boot_completed1 verified; official SDK58 Expo Go installed. Metro71973 serves LAN8081/Android bundle and QR shared; user confirmed same Wi-Fi. Emulator39114 remains live. Specific ADB screen/input approval is pending because Cua cannot attach to standalone Qt process. No native app-screen, real phone, branded APK, production or OTA acceptance claimed.
+
+
+## Independent source continuation while preview permission is pending
+
+DEV-PREVIEW-01 retains 2/3 acceptance; native inspection waits for explicit ADB control permission. Keep Metro71973 and emulator39114 running. Under the persistent instruction to progress independent approved source work, MOB-43 native private-document download/preview is now the one active source focus. Resume DEV inspection when the reply arrives; it is not silently accepted or abandoned.
+
+
+## Authorized native preview acceptance
+
+User authorized ADB only for emulator-5554. Actual native sign-in has two Android text fields and zero WebViews; synthetic input was entered then cleared. Standard keyboard and safe layout inspected; Back dismisses the keyboard without leaving sign-in. Emulator handwriting mode disabled for this check. DEV-PREVIEW-01 local setup acceptance is complete; no authenticated workflow, physical-phone, private viewer, branded APK or OTA acceptance claimed. Existing Metro/emulator remain running. Resume MOB-43 source verification.

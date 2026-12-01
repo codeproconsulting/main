@@ -336,3 +336,19 @@ test('native multipart upload authenticates before buffering, scans, deduplicate
  assert.equal((await send('document-upload?id='+leadId,{method:'POST',headers:{...headers,'Content-Length':'21000000'},body:form()})).status,413);
  stores.leads.get(leadId).owner='other';scanned=0;assert.equal((await send('document-upload?id='+leadId,{method:'POST',headers,body:form()})).status,403);assert.equal(scanned,0);
 });
+
+test('native binary download preserves private bytes and denies missing scans, roles, audit failure and ownership changes',async()=>{
+ const send=async(resource,options={})=>{const request=new Request('https://crm.example.invalid/admin/mobile/v1/'+resource,options);return (request.method==='GET'?mobile.loader:mobile.action)({request,params:{resource:resource.split('?')[0]},context:{}});};
+ const login=await send('session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'synthetic@example.invalid',password:'synthetic'})});
+ const {token}=await login.json(),headers={Authorization:`Bearer ${token}`};
+ await upload();const record=saved(),resource='document-download?id='+record.$id;
+ assert.equal((await send(resource)).status,401);assert.equal(behavior.downloads,0);
+ const metadata=await(await send('lead-documents?id='+leadId,{headers})).json();assert.equal(metadata.documents[0].mime,'application/pdf');assert.equal(metadata.documents[0].canDownload,true);assert.equal(metadata.documents[0].fileId,undefined);assert.equal(metadata.documents[0].checksum,undefined);
+ const response=await send(resource,{headers});assert.equal(response.status,200);assert.match(response.headers.get('Cache-Control'),/private, no-store/);assert.match(response.headers.get('X-Robots-Tag'),/noindex/);assert.equal(response.headers.get('X-Content-Type-Options'),'nosniff');assert.deepEqual(Buffer.from(await response.arrayBuffer()),pdf);
+ behavior.failAudit=true;assert.equal((await send(resource,{headers})).status,503);assert.equal(behavior.downloads,1);behavior.failAudit=false;
+ const scan=record.scannedAt;for(const value of ['', 'invalid-scan-marker']){record.scannedAt=value;assert.equal((await send(resource,{headers})).status,409);assert.equal((await(await send('lead-documents?id='+leadId,{headers})).json()).documents[0].canDownload,false);}record.scannedAt=scan;
+ const mime=record.mime;record.mime='text/html';assert.equal((await send(resource,{headers})).status,409);record.mime=mime;
+ stores.staff.set(counselor.$id,{...counselor,role:'editor'});assert.equal((await send(resource,{headers})).status,403);stores.staff.set(counselor.$id,counselor);
+ behavior.transferOnDownload=true;assert.equal((await send(resource,{headers})).status,403);assert.equal(behavior.downloads,1);
+ assert.equal((await send('document-upload?id='+leadId,{headers})).status,405);assert.equal((await send('document-review?id='+leadId,{headers})).status,405);
+});

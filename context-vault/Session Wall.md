@@ -3,44 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-08]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-09]].
 
 ## Resume here
 
-**Session:** 2026-12-01-08
+**Session:** 2026-12-01-09
 
-**Active feature:** DEV-PREVIEW-01
+**Active feature:** MOB-43
 
 **State:** in_progress
 
-**Objective:** Install Android development tooling and provide a working Expo Go phone/emulator live preview.
+**Objective:** Native scoped private-document download and device preview with bounded temporary-file lifetime.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Android Studio, bundled Java, SDK/ADB/emulator and isolated ProConsulting AVD
-- Existing native app through SDK58 Expo Go and same-Wi-Fi LAN Metro
-- Observed native launch/interaction and reproducible preview instructions
+- Authenticated binary delivery reusing private document permission and scan checks
+- Bounded native fetch, owned temporary copies and explicit device viewer actions
+- Draft/foreground/session/account/privacy and failure acceptance
 
 ## Out of scope
 
-- Production deployment, provider sends and OTA publication
-- Account provisioning, customer-data fixtures or credential collection
-- Unrelated product feature work during preview setup
+- Production deployment and OTA publication
+- Adding public file URLs, offline document archives or new account provisioning
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TOOLS | Installed Android Studio/JDK, SDK platform tools and bootable AVD | passed | Android Studio welcome screen verified via computer use. JBR25.0.4.1/sdkmanager22/platform tools37.0.3/emulator37.3.10/API36/build tools36/image ARM64r7 installed. ProConsulting_API_36 Pixel7 AVD exists; Hypervisor.Framework acceleration, adb ready and sys.boot_completed=1 verified. SDK58 Expo Go installed successfully. SDK install34090 and APK install99620 completed terminal0. |
-| LAN | Working phone preview server and usable SDK58 Expo Go QR | passed | Existing Metro71973 listens on LAN8081; status endpoint confirms running and Android bundle served. SDK58 Expo Go QR shared in chat, same Wi-Fi confirmed. Phone render/authenticated walkthrough not yet reported; no tunnel or production publication. |
-| NATIVE | Launch and inspect actual native app in the isolated emulator | pending | Emulator is booted and Expo Go installed, but app-screen inspection is pending. Cua cannot bind standalone Qt process; explicit ADB screen/input authorization requested asynchronously. Do not use ADB UI control before a reply. |
+| API | Scoped authenticated binary route, safe metadata and scan/role/transfer failures | passed | Targeted14 document/API tests and full CRM typecheck/tests/build pass. Scoped binary bytes/private headers, roles, scan/type/audit failures and ownership transfer covered. /tmp/proconsulting-document-preview-final-crm.log |
+| FILES | Bounded no-redirect transfer, signature checks and safe temporary cleanup | passed | Native typecheck/lint,49 tests and Android/iOS exports pass. Helper tests cover bounded transfer/signatures, abort, partial writes and safe cleanup. Router mocked-boundary lifecycle regression passes. |
+| UI | Explicit native viewer, lifecycle/draft/account guards and connected verification | pending | Implemented and actual Router mocked-boundary checks pass draft guards, permission recheck, abort/background, viewer lifetime/removal failure and older-server behavior. Actual Android file viewer and matching-server authenticated walkthrough remain pending; native sign-in acceptance does not prove this workflow. |
 
 ## Exact next actions
 
-1. Await the pending explicit ADB screen/input permission (computer-use policy requires a specific alternative UI technology). If granted, use only emulator-5554 / ProConsulting_API_36; open existing Metro in installed SDK58 Expo Go and inspect blank native sign-in/keyboard without credentials/customer output. Emulator39114 and Metro71973 are live. Installers59337/34090/99620 already completed; do not restart or create another AVD. If declined, continue using computer-use-accessible Android Studio surfaces. Document actual native acceptance and keep production/OTA gates separate.
-   Files: `/Users/fidaali/Proconsulting-App/docs/LIVE-PREVIEW.md`, `/Users/fidaali/Proconsulting-App/docs/DEVICE-ACCEPTANCE.md`, `context-vault/Sessions/2026-12-01-08.md`
+1. Complete synthetic authenticated document-preview walkthrough against matching local CRM and actual emulator viewer. Do not use customer data or publish/deploy. Keep private viewer acceptance pending until observed; preserve live Metro/emulator.
+   Files: `/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx`, `/Users/fidaali/Proconsulting-App/src/document-preview.ts`, `context-vault/Sessions/2026-12-01-09.md`
 
 ## Known risks and unfinished work
 
@@ -71,7 +70,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-No checks recorded for this checkpoint.
+- **passed**: `npm run typecheck` (2026-12-01T11:42:04.408Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T11:42:13.439Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/test.log`
+- **passed**: `npm run build` (2026-12-01T11:42:19.327Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -213,5 +214,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **androidPreviewAuthorization**: User explicitly authorized Android Studio/SDK/emulator and native live preview on1December; same Wi-Fi confirmed. Homebrew installation is in progress, not yet verified installed. Production deployment/OTA publication remain deferred.
 - **livePreview**: Metro71973 LAN8081 live with Android bundle served; QR shared. Emulator39114 is live. Specific ADB UI permission question is pending; no native app-screen or phone render acceptance yet.
 - **androidTooling**: Installed and verified: Studio2026.2.2.11/JBR25.0.4.1, SDK command tools22, platform tools37.0.3, emulator37.3.10, API36/build tools36/image ARM64r7. Isolated Pixel7 ProConsulting_API_36 booted with HVF; adb ready and boot_completed1; SDK58 Expo Go installed. Shell setup appended without replacing existing content.
+- **emulatorControl**: User explicitly authorized ADB capture/input only for ProConsulting emulator-5554. Native blank sign-in and keyboard/Back locally accepted; authenticated/device feature acceptance remains pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

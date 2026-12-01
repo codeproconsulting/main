@@ -601,3 +601,8 @@ SEC-DEP-01 keeps SDK58 and React Native0.88.1 while aligning recommended Expo58.
 ## Installed live preview environment
 
 DEV-PREVIEW-01 now has a working local Metro development server, Android Studio/JBR/SDK tools and a booted isolated Android16 ARM64 AVD with SDK58 Expo Go installed. Phone and emulator preview consume development bundles; they do not replace the deployed CRM API or the branded installed APK. The preview server served an Android bundle; native app-screen inspection is pending explicit ADB control authorization.
+
+
+## 1 December preview checkpoint
+
+Native document preview source uses the shared authenticated binary download service; no public attachment URL is exposed. Native temporary copies are bounded, signature-checked and kept only for explicit viewing, with foreground/access revalidation and cleanup. Source acceptance is in progress; not deployed.

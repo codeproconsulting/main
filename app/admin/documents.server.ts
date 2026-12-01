@@ -196,7 +196,7 @@ export async function downloadClientDocument(staff: Staff, id: string, refreshSt
   });
   await checkLead(staff);
   const extension = Object.hasOwn(extensions, doc.mime) ? extensions[doc.mime][0] : undefined;
-  if (!doc.scannedAt || (teamScoped && (!Number.isFinite(Date.parse(doc.scannedAt)) || !extension))) {
+  if (!doc.scannedAt || !Number.isFinite(Date.parse(doc.scannedAt)) || !extension) {
     throw new Response("This document must be re-uploaded and scanned before download.", { status: 409 });
   }
   await audit(staff, doc.leadId, "lead", "Document download requested", { documentId: doc.$id });
