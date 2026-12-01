@@ -1,8 +1,8 @@
 import { documentCategories, documentLimit, documentStatuses, type ClientDocument } from "./document-domain";
-import { randomUUID } from "node:crypto";
+import { createHash,randomUUID } from "node:crypto";
 import { AppwriteError, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { allow, audit, definitiveWriteRejection, leadFor, writableEnquiry, serialized, UnconfirmedMutation, withCurrentTeamManager } from "./crm.server";
-import { canUseCRM, isRestrictedManager, type Staff } from "./domain";
+import { canUseCRM, isRestrictedManager, type Staff,type Activity } from "./domain";
 import { requireActiveTeam } from "./team-scope.server";
 import { scanDocument } from "./document-scan.server";
 import { downloadFile, fileSignature, privateBucket, removeFile, uploadFile } from "./storage.server";
@@ -61,7 +61,8 @@ async function recordOutcome(eventId: string, event: string, details: object) {
   }
 }
 
-export async function uploadClientDocument(staff: Staff, leadId: string, file: File, category: string, expiry: string) {
+export async function uploadClientDocument(staff: Staff, leadId: string, file: File, category: string, expiry: string, submissionId?:string) {
+  if(submissionId!==undefined&&!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(submissionId))throw new Response("Reload the upload form before submitting.",{status:400});
   const teamScoped = isRestrictedManager(staff);
   allow(!teamScoped || process.env.ENABLE_TEAM_DOCUMENT_UPLOADS === "true");
   await leadFor(staff, leadId);
@@ -81,9 +82,25 @@ export async function uploadClientDocument(staff: Staff, leadId: string, file: F
   const scannedAt = new Date().toISOString();
   const save = async () => {
     await writableEnquiry(staff, leadId);
-    const id = randomUUID();
+    const id = submissionId?createHash("sha256").update(`document-upload:${staff.$id}:${leadId}:${submissionId.toLowerCase()}`).digest("hex").slice(0,36):randomUUID();
+    const name=file.name.replace(/[\u0000-\u001f\u007f]/g,"_").slice(-200);
+    const checksum=createHash("sha256").update(bytes).digest("hex");
+    const fingerprint=submissionId?createHash("sha256").update(JSON.stringify([name,file.type,category,expiresAt,checksum])).digest("hex"):undefined;
+    const details={documentId:id,fileId:id,...(fingerprint?{fingerprint}:{})};
+    let previous:Activity|undefined;
+    if(submissionId){
+      try{previous=await getDocument<Activity>("activities",id);}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}
+      if(previous){
+        let saved;try{saved=JSON.parse(previous.details);}catch{throw new Response("Upload intent requires administrator reconciliation.",{status:503});}
+        if(previous.actor!==staff.$id||previous.entityId!==leadId||previous.entityType!=="lead"||saved.fingerprint!==fingerprint)throw new Response("This upload submission belongs to different content.",{status:409});
+        let existing:ClientDocument|undefined;
+        try{existing=await getDocument<ClientDocument>("documents",id);}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}
+        if(existing&&existing.leadId===leadId&&existing.fileId===id&&existing.uploadedBy===staff.$id&&existing.checksum===checksum&&existing.name===name&&existing.mime===file.type&&existing.category===category&&existing.scannedAt){await recordOutcome(previous.$id,"Document uploaded",{...details,state:"completed"});return;}
+        throw new Response("Upload outcome is unresolved. Ask an administrator to reconcile this submission before retrying.",{status:503});
+      }
+    }
     const bucket = privateBucket();
-    const event = await audit(staff, leadId, "lead", "Document upload requested", { state: "pending", documentId: id, fileId: id });
+    const event = submissionId?await createDocument("activities",{actor:staff.$id,entityId:leadId,entityType:"lead",event:"Document upload requested",details:JSON.stringify({...details,state:"pending"})},id):await audit(staff, leadId, "lead", "Document upload requested", { ...details,state: "pending" });
     let stored;
     try {
       stored = await uploadFile(bucket, new File([bytes], `${id}.${suffix}`, { type: file.type }), documentLimit, id);
@@ -91,7 +108,7 @@ export async function uploadClientDocument(staff: Staff, leadId: string, file: F
       throw new Response("Storage could not confirm the upload. Ask an administrator to check the pending upload before retrying.", { status: 503 });
     }
     const record = {
-      leadId, fileId: id, name: file.name.replace(/[\u0000-\u001f\u007f]/g, "_").slice(-200),
+      leadId, fileId: id, name,
       mime: file.type, category, status: "Pending review", expiresAt, checksum: stored.checksum,
       uploadedBy: staff.$id, scannedAt, reviewVersion: 0, reviewNotes: "",
     };
@@ -121,11 +138,11 @@ export async function uploadClientDocument(staff: Staff, leadId: string, file: F
             throw new Response("File cleanup needs an administrator. The pending upload identifies the file.", { status: 503 });
           }
         }
-        await recordOutcome(event.$id, "Document upload rolled back", { state: "rolledBack", documentId: id, fileId: id });
+        await recordOutcome(event.$id, "Document upload rolled back", { ...details,state: "rolledBack" });
         throw new Response("Metadata could not be saved. The file was removed. You can retry.", { status: 503 });
       }
     }
-    await recordOutcome(event.$id, "Document uploaded", { state: "completed", documentId: id, fileId: id });
+    await recordOutcome(event.$id, "Document uploaded", { ...details,state: "completed" });
   };
   return serialized(`lead:${leadId}`, () => teamScoped ? withCurrentTeamManager(staff, save) : save());
 }

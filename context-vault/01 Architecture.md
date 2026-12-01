@@ -581,3 +581,8 @@ MOB-41 adds authenticated online-only lead document metadata and shared versione
 
 
 MOB-41 lifecycle refinement: private review state remains mounted across foreground changes; visible metadata is cleared and review controls stay unavailable until an explicit fresh load. A delayed write cannot restore stale visible rows. Native file transfer remains outside this accepted review workflow.
+
+
+## MOB-42 upload prerequisites
+
+MOB-42 adds optional immutable upload submissions to the shared document service. Actor/enquiry/UUID derive stable document, file and private audit-intent IDs. A fingerprint binds original file bytes, safe name, MIME, category and office expiry. Matching verified completed documents confirm a retry without another storage write; unresolved intents stop for reconciliation. Existing web callers omit the optional token and retain their current behavior.

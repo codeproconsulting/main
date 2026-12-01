@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 1, 2026, 10:46 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 1, 2026, 10:55 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,4 +8,7 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `tests/mobile-api.test.mjs`
+- `app/admin/documents.server.ts`
+- `app/admin/mobile-api.ts`
+- `app/admin/storage.server.ts`
+- `tests/documents.test.mjs`

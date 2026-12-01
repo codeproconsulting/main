@@ -658,3 +658,8 @@ Native `src/PendingNotes.tsx` owns review/sync/discard UI. `AccountUpdates.tsx` 
 ## MOB-41 online document review
 
 `app/admin/mobile-api.ts` now has lead-documents and document-review resources; `tests/mobile-api.test.mjs` checks scope, projection, valid/stale/invalid/denied reviews. Native `src/LeadDocuments.tsx` is reached from the lead Documents tab; `src/mobile-api.ts` supplies typed metadata/review calls.
+
+
+## MOB-42 upload prerequisites
+
+MOB-42: `documents.server.ts` owns optional stable upload intent/replay; `mobile-api.ts` exposes online upload capability and bounded authenticated multipart document-upload; `storage.server.ts` now explicitly types custom file IDs as strings. `tests/documents.test.mjs` exercises shared replay and real synthetic bearer multipart/scanner/storage flow.

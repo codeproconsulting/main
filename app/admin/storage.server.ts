@@ -11,7 +11,7 @@ export function fileSignature(bytes:Uint8Array,type:string){
  const hex=Buffer.from(bytes.slice(0,12)).toString("hex");
  return type==="application/pdf"?Buffer.from(bytes.slice(0,5)).toString()==="%PDF-":type==="image/png"?hex.startsWith("89504e470d0a1a0a"):type==="image/jpeg"?hex.startsWith("ffd8ff"):type==="image/webp"?Buffer.from(bytes.slice(0,4)).toString()==="RIFF"&&Buffer.from(bytes.slice(8,12)).toString()==="WEBP":false;
 }
-export async function uploadFile(bucket:string,file:File,maxSize:number,fileId=crypto.randomUUID()){
+export async function uploadFile(bucket:string,file:File,maxSize:number,fileId:string=crypto.randomUUID()){
  if(!file.size||file.size>maxSize)throw new Response("The selected file exceeds the allowed size.",{status:400});
  const bytes=new Uint8Array(await file.arrayBuffer());if(!fileSignature(bytes,file.type))throw new Response("Only valid PDF, JPEG, PNG, or WebP files are supported.",{status:400});
  const chunkSize=5*1024*1024;

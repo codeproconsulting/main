@@ -3,25 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-05]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-06]].
 
 ## Resume here
 
-**Session:** 2026-12-01-05
+**Session:** 2026-12-01-06
 
-**Active feature:** MOB-41
+**Active feature:** MOB-42
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Native online private-document list and versioned review using existing scoped document service.
+**Objective:** Retry-safe native private-document upload using the shared scanner and bounded multipart API.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Minimal authenticated document metadata and versioned review API
-- Native lead document list and guarded review form
-- Scope/legacy/uncertain/background and connected acceptance
+- Durable immutable upload intent and same-submission recovery
+- Scoped bearer multipart API using existing scanner/storage service
+- Native picker/upload lifetime, uncertain outcomes and compatibility acceptance
 
 ## Out of scope
 
@@ -33,14 +33,14 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| API | Scoped minimal document list and shared versioned review | passed | API scope/no-store/minimal projection, reassignment during read, successful shared review, stale version, invalid date and post-transfer denial tests pass: /tmp/proconsulting-native-documents-api.log. Shared document service retains audit/scan/version rules. |
-| NATIVE | Online list/review with draft, background and uncertain-write guards | passed | Native cb1a0b5 (local only): actual Router /tmp/proconsulting-native-document-lifecycle.log verifies legacy scan-required disable, delayed review navigation/update guard, background completion/fresh access reload and old-server denial. Background-unmount draft loss found and fixed by keeping the panel mounted while hidden. Earlier review/draft/unknown checks pass; phone-width screenshot inspected. |
-| CHECKS | Connected permission/failure tests and required checks | passed | CRM session:verify passed in /tmp/proconsulting-document-review-final-crm.log. Native typecheck/lint, 41 tests and Android/iOS exports pass; client payload projection/error tests added. Rendered review/lifecycle regressions pass. No physical-device/release acceptance. |
+| RETRY | Immutable same-submission upload and non-destructive uncertain recovery | passed | Shared upload tests verify stable completed replay with one file/record/intent, retained later review, changed category/date/name/bytes409, transferred owner denial and unresolved storage503 without deletion/reupload. Existing nonce-free web workflow tests pass. |
+| API | Bounded scoped multipart with scanner, role and failure tests | passed | Real synthetic bearer multipart/scanner/storage API verifies auth before scanning, capability, successful upload, same-ID replay, changed-payload409, oversized request413 and out-of-scope403. Targeted 13 tests and CRM session:verify pass: /tmp/proconsulting-retry-upload-api.log; /tmp/proconsulting-retry-upload-general.log. |
+| NATIVE | Native selection/upload and lifecycle checks with honest runtime gates | pending | Native picker, upload client and UI are not yet implemented; no new dependency/runtime added. File lifetime, ambiguous-save/draft/background/account and future binary compatibility acceptance remain open. |
 
 ## Exact next actions
 
-1. Start MOB-42 native private document upload: define picker/file lifetime, bounded bearer multipart/scan pipeline, ambiguous-write and background/account guards, plus runtime compatibility gates. Reuse shared upload service and test real synthetic multipart path before native integration. Native download/export remains following parity work. No tooling or release.
-   Files: `app/admin/mobile-api.ts`, `app/admin/documents.server.ts`, `app/admin/storage.server.ts`, `tests/mobile-api.test.mjs`, `/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx`
+1. Implement native document selection/upload against document-upload, retaining server submission UUID and immutable payload through unknown outcomes. Inspect SDK58 DocumentPicker/FileSystem APIs and installed binary/module compatibility before choosing file lifetime. Reuse review panel/root guards; never cache document content, delete user originals, reupload unresolved intents automatically or publish against runtime1.0.4 without compatibility acceptance. Add portable client and actual Router failure/lifecycle tests; native download remains subsequent parity work.
+   Files: `app/admin/mobile-api.ts`, `app/admin/documents.server.ts`, `tests/documents.test.mjs`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx`, `/Users/fidaali/Proconsulting-App/package.json`, `/Users/fidaali/Proconsulting-App/app.json`
 
 ## Known risks and unfinished work
 
@@ -71,9 +71,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T05:50:22.951Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AC1Qgn/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T05:50:31.337Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AC1Qgn/test.log`
-- **passed**: `npm run build` (2026-12-01T05:50:36.735Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AC1Qgn/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T05:56:07.462Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EWAxlt/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T05:56:16.360Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EWAxlt/test.log`
+- **passed**: `npm run build` (2026-12-01T05:56:21.976Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EWAxlt/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -210,5 +210,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **offlineNotePrerequisites**: MOB-39 connected source locally accepted in native 99c8c01 (local only/no remote), extending 3710370 primitives. Stable identity API source already on feature branch. CRM typecheck/264 tests/build; native typecheck/lint/35 tests/both exports plus actual Router synthetic workflows pass. No schema, VPS, device or APK/OTA publication.
 - **savedEnquiryOfflineNotes**: Native e493050 committed locally with no remote; connected source/API/cache/storage tests pass. Final dedicated UI lifecycle acceptance remains pending. No APK/OTA, device or VPS action.
 - **nativeDocumentReview**: Native cb1a0b5 local only/no remote: review source accepted with 41 tests/exports and rendered lifecycle coverage. CRM matching API on feature branch; no deployment, device or publication.
+- **nativeDocumentUpload**: MOB-42 server prerequisites accepted synthetically, native transport/picker UI not implemented. No new native dependency/runtime, schema, VPS, device or publication changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

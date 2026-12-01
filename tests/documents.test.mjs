@@ -15,18 +15,21 @@ const sample=()=>new File([pdf],'synthetic.pdf',{type:'application/pdf'});
 const reject=status=>error=>error instanceof Response&&error.status===status;
 const json=(value,status=200)=>Response.json(value,{status});
 const leadId='synthetic-lead';
-let vite,workflow,domain,storage,scanner,stores,files,ranges,behavior,scanned;
+let vite,workflow,domain,storage,scanner,stores,files,ranges,behavior,scanned,mobile;
 
 before(async()=>{
  scanner=await documentScanner(bytes=>{scanned=bytes.length;return behavior.verdict;});
- Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic',APPWRITE_DATABASE_ID:'synthetic',CRM_CLAMD_SOCKET:scanner.path});
+ Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic',APPWRITE_DATABASE_ID:'synthetic',CRM_CLAMD_SOCKET:scanner.path,SESSION_SECRET:'synthetic-document-upload-session-key-for-test',DASHBOARD_URL:'https://crm.example.invalid'});
  vite=await createServer({configFile:false,root,resolve:{alias:{'~':root+'app'}},server:{middlewareMode:true,hmr:false,ws:false},logLevel:'error'});
  workflow=await vite.ssrLoadModule('/app/admin/documents.server.ts');
  domain=await vite.ssrLoadModule('/app/admin/document-domain.ts');
  storage=await vite.ssrLoadModule('/app/admin/storage.server.ts');
+ mobile=await vite.ssrLoadModule('/app/admin/mobile-api.ts');
  globalThis.fetch=async(input,options={})=>{
   const url=new URL(input);
   const method=options.method??'GET';
+  if(url.pathname.endsWith('/account/sessions/email'))return json({secret:'synthetic-doc-session',expire:new Date(Date.now()+3600000).toISOString()});
+  if(url.pathname.endsWith('/account'))return json({$id:counselor.$id});
   const doc=url.pathname.match(/\/collections\/(leads|documents|activities|crm_teams|staff)\/documents(?:\/([^/]+))?$/);
   if(doc){
    const [,collection,id]=doc;
@@ -97,7 +100,7 @@ before(async()=>{
  };
 });
 beforeEach(()=>{
- stores={leads:new Map([[leadId,{$id:leadId,owner:counselor.$id}]]),documents:new Map(),activities:new Map()};
+ stores={staff:new Map([[counselor.$id,counselor]]),leads:new Map([[leadId,{$id:leadId,owner:counselor.$id}]]),documents:new Map(),activities:new Map()};
  files=new Map();
  ranges=[];
  behavior={verdict:'stream: OK\0',downloads:0};
@@ -293,4 +296,43 @@ test('team document uploads require opt-in and current scope and still use the s
   if(previous===undefined)delete process.env.ENABLE_TEAM_DOCUMENT_UPLOADS;
   else process.env.ENABLE_TEAM_DOCUMENT_UPLOADS=previous;
  }
+});
+
+test('stable upload submissions confirm completed retries and reject changed content without another private file',async()=>{
+ const nonce='d21265d0-363f-4a4c-b777-000000000001';
+ await workflow.uploadClientDocument(counselor,leadId,sample(),'Passport','2030-01-01',nonce);
+ const first=saved(),initialFiles=files.size,initialEvents=stores.activities.size;
+ assert.equal(initialFiles,1);assert.equal(initialEvents,1);
+ await workflow.uploadClientDocument(counselor,leadId,sample(),'Passport','2030-01-01',nonce);
+ assert.equal(files.size,initialFiles);assert.equal(stores.documents.size,1);assert.equal(stores.activities.size,initialEvents);
+ first.status='Accepted';first.reviewVersion=1;first.expiresAt='2031-01-01T00:00:00Z';
+ await workflow.uploadClientDocument(counselor,leadId,sample(),'Passport','2030-01-01',nonce);
+ assert.equal(saved().status,'Accepted');assert.equal(saved().reviewVersion,1);
+ for(const [file,category,expiry] of [[sample(),'Transcript','2030-01-01'],[sample(),'Passport','2032-01-01'],[new File([pdf],'different.pdf',{type:'application/pdf'}),'Passport','2030-01-01'],[new File([Buffer.concat([pdf,Buffer.from('changed')])],'synthetic.pdf',{type:'application/pdf'}),'Passport','2030-01-01']])await assert.rejects(workflow.uploadClientDocument(counselor,leadId,file,category,expiry,nonce),reject(409));
+ assert.equal(files.size,1);assert.equal(stores.documents.size,1);
+ stores.leads.get(leadId).owner='other';await assert.rejects(workflow.uploadClientDocument(counselor,leadId,sample(),'Passport','2030-01-01',nonce),reject(403));
+});
+test('unresolved stable upload intents never retry storage or erase uncertain files',async()=>{
+ const nonce='d21265d0-363f-4a4c-b777-000000000002';behavior.loseStorageAck=true;
+ await assert.rejects(workflow.uploadClientDocument(counselor,leadId,sample(),'Passport','',nonce),reject(503));assert.equal(files.size,1);assert.equal(stores.documents.size,0);assert.equal(stores.activities.size,1);
+ behavior.loseStorageAck=false;const originalFile=[...files.keys()][0];
+ await assert.rejects(workflow.uploadClientDocument(counselor,leadId,sample(),'Passport','',nonce),reject(503));assert.equal(files.size,1);assert.equal([...files.keys()][0],originalFile);assert.equal(stores.activities.size,1);
+ await assert.rejects(workflow.uploadClientDocument(counselor,leadId,sample(),'Transcript','',nonce),reject(409));
+ await assert.rejects(workflow.uploadClientDocument(counselor,leadId,sample(),'Passport','','invalid'),reject(400));
+});
+test('native multipart upload authenticates before buffering, scans, deduplicates retries and rejects unsafe payloads',async()=>{
+ const send=async(resource,options={})=>{
+  const request=new Request('https://crm.example.invalid/admin/mobile/v1/'+resource,options),params={resource:resource.split('?')[0]};
+  return (request.method==='GET'?mobile.loader:mobile.action)({request,params,context:{}});
+ };
+ const login=await send('session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'synthetic@example.invalid',password:'synthetic'})});assert.equal(login.status,200);
+ const {token}=await login.json(),headers={Authorization:`Bearer ${token}`};
+ const capability=await(await send('lead-documents?id='+leadId,{headers})).json();assert.ok(capability.upload.maxBytes===20000000);assert.match(capability.upload.submissionId,/^[a-f0-9-]{36}$/);
+ const form=(category='Passport')=>{const value=new FormData();value.set('submissionId',capability.upload.submissionId);value.set('category',category);value.set('expiryDay','');value.set('file',sample());return value;};
+ assert.equal((await send('document-upload?id='+leadId,{method:'POST',body:form()})).status,401);assert.equal(scanned,0);
+ assert.equal((await send('document-upload?id='+leadId,{method:'POST',headers,body:form()})).status,200);assert.equal(scanned,pdf.length);assert.equal(files.size,1);
+ assert.equal((await send('document-upload?id='+leadId,{method:'POST',headers,body:form()})).status,200);assert.equal(files.size,1);assert.equal(stores.documents.size,1);
+ assert.equal((await send('document-upload?id='+leadId,{method:'POST',headers,body:form('Transcript')})).status,409);
+ assert.equal((await send('document-upload?id='+leadId,{method:'POST',headers:{...headers,'Content-Length':'21000000'},body:form()})).status,413);
+ stores.leads.get(leadId).owner='other';scanned=0;assert.equal((await send('document-upload?id='+leadId,{method:'POST',headers,body:form()})).status,403);assert.equal(scanned,0);
 });

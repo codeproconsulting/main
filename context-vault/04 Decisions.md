@@ -611,3 +611,8 @@ The saved-note contract requires atomic consumption with queue publication; deli
 ## MOB-41 online document review
 
 MOB-41 reuses documentsFor/reviewClientDocument rather than duplicating review permissions, audit/version rules or Pakistan expiry semantics. Private metadata is online-only. Unknown review responses require reloading the current record before retrying; background invalidates visible rows. Native file selection/transfer remains a separate required parity workflow, without adding native dependencies in this increment.
+
+
+## MOB-42 upload prerequisites
+
+MOB-42 does not automatically replay file writes after an unresolved intent. Existing private activities persist the immutable fingerprint; completed metadata is verified against stable ID, actor, enquiry and file checksum before confirming. Replays may repair the final audit outcome but never overwrite subsequent document reviews. No additional schema is required. Native picker and file lifetime/compatibility remain unfinished.

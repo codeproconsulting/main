@@ -627,3 +627,8 @@ Uncommitted native queue source writes format 2 and reads format 1. Older format
 ## MOB-41 online document review
 
 MOB-41 requires matching lead-documents/document-review mobile API before publishing its native UI. Existing private-document schema/scanner/production release gates remain. There is no new schema, runtime/dependency, native tool installation, provider action, VPS deployment or APK/OTA publication. Native 0b6dfa1 is local only.
+
+
+## MOB-42 upload prerequisites
+
+MOB-42 upload source is not deployed. Matching multipart API, scanner/private storage/proxy limits, native file-picker runtime capability and actual device acceptance must pass before publication. No native dependencies or runtime were changed in this checkpoint; installed APK upload support is not claimed. Existing document scanner release gates remain. Upload form projection is online-only.

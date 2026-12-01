@@ -1,3 +1,4 @@
+import {boundedUploadForm} from "./storage.server";
 import {closedCaseStages} from "./reminder-policy";
 import {caseReminderSettings,saveCaseReminders} from "./case-reminders.server";
 import {delegateTask,taskContactContext,taskDelegationOptions} from "./task-delegation.server";
@@ -7,8 +8,8 @@ import {leadViews,changeLeadView} from "./lead-views.server";
 import {createManualLead} from "./manual-leads.server";
 import {leadServices} from "~/lib/lead-contact";
 import {enquiryFields} from "./enquiry-profile";
-import { documentChecklist,documentStatuses,documentState,expiryDay } from "./document-domain";
-import { documentsFor,reviewClientDocument } from "./documents.server";
+import { documentChecklist,documentCategories,documentLimit,documentStatuses,documentState,expiryDay } from "./document-domain";
+import { documentsFor,reviewClientDocument,uploadClientDocument } from "./documents.server";
 import { noticesFor, readNotice } from "./notifications.server";
 import { bookAppointment } from "./appointment-booking.server";
 import { appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
@@ -218,6 +219,17 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const people=(await listStaff()).filter(person=>person.active&&canUseCRM(person)&&!isRestrictedManager(person));
       return reply({id:lead.$id,owner:lead.owner,version:lead.version,people:people.map(person=>({id:person.$id,name:person.name}))});
     }
+    if(params.resource === "document-upload"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request,"lead");
+      await leadFor(staff,id);
+      const form=await boundedUploadForm(request,documentLimit+256*1024,"Document");
+      const file=form.get("file"),category=form.get("category"),expiry=form.get("expiryDay"),submissionId=form.get("submissionId");
+      if(!(file instanceof File)||typeof category!=="string"||typeof expiry!=="string"||typeof submissionId!=="string")return reply({error:"Select a file and complete the upload form."},400);
+      try{await uploadClientDocument(await mobileStaff(request),id,file,category,expiry,submissionId);}
+      catch(error){if(error instanceof Response&&error.status===503)return reply({error:"Upload could not be confirmed. Ask an administrator to reconcile this submission before retrying."},503);throw error;}
+      return reply({saved:true});
+    }
     if(params.resource === "document-review"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request),id=recordId(request,"lead");
@@ -266,7 +278,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const staff=await mobileStaff(request),id=recordId(request,"lead");
       const {documents}=await documentsFor(staff,id);
       await leadFor(await mobileStaff(request),id);
-      return reply({leadId:id,statuses:documentStatuses,documents:documents.map(doc=>({id:doc.$id,name:doc.name||doc.category,category:doc.category,status:doc.status,state:documentState(doc),expiryDay:expiryDay(doc.expiresAt),reviewVersion:doc.reviewVersion??0,reviewNotes:doc.reviewNotes??"",canReview:Boolean(doc.scannedAt)}))});
+      return reply({leadId:id,statuses:documentStatuses,upload:{submissionId:randomUUID(),categories:documentCategories,maxBytes:documentLimit},documents:documents.map(doc=>({id:doc.$id,name:doc.name||doc.category,category:doc.category,status:doc.status,state:documentState(doc),expiryDay:expiryDay(doc.expiresAt),reviewVersion:doc.reviewVersion??0,reviewNotes:doc.reviewNotes??"",canReview:Boolean(doc.scannedAt)}))});
     }
     if (params.resource === "application-documents") {
       const staff = await mobileStaff(request), id = recordId(request,"application");
@@ -374,6 +386,17 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "document-upload"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request,"lead");
+      await leadFor(staff,id);
+      const form=await boundedUploadForm(request,documentLimit+256*1024,"Document");
+      const file=form.get("file"),category=form.get("category"),expiry=form.get("expiryDay"),submissionId=form.get("submissionId");
+      if(!(file instanceof File)||typeof category!=="string"||typeof expiry!=="string"||typeof submissionId!=="string")return reply({error:"Select a file and complete the upload form."},400);
+      try{await uploadClientDocument(await mobileStaff(request),id,file,category,expiry,submissionId);}
+      catch(error){if(error instanceof Response&&error.status===503)return reply({error:"Upload could not be confirmed. Ask an administrator to reconcile this submission before retrying."},503);throw error;}
+      return reply({saved:true});
+    }
     if(params.resource === "document-review"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request),id=recordId(request,"lead");

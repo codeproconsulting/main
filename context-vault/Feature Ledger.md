@@ -368,3 +368,8 @@ Online enquiry document listing and shared versioned review are implemented in n
 ## MOB-41 local source acceptance
 
 MOB-41 source accepted with all three criteria passed. Lifecycle acceptance found and fixed a real background-unmount draft loss: the private review panel now remains mounted while its content is hidden and fresh access reload is required. Actual Router review/lifecycle tests pass legacy scan-required disable, delayed review navigation/update guard, background completion, saved reload, uncertain response and old-server fail-closed behavior. Phone-width screenshot inspected. Native cb1a0b5 local only: typecheck/lint, 41 tests and both exports pass. CRM general checks pass in /tmp/proconsulting-document-review-final-crm.log. No new dependency/runtime or infrastructure/publication action. Native upload/download parity is unfinished; next focus MOB-42 upload.
+
+
+## MOB-42 server source progress
+
+MOB-42 server prerequisites are implemented: optional stable immutable upload submissions, completed retry confirmation without duplicate file, changed-payload409, unresolved intent503 without file deletion/reupload, bounded authenticated multipart through shared scanner and current scope. Targeted 13 tests pass in /tmp/proconsulting-retry-upload-api.log; general verification is running. Native picker/transport/UI and runtime/file-lifetime acceptance remain unimplemented. No new dependency, schema, infrastructure or publication action.
