@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** MOB-43
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Native scoped private-document download and device preview with bounded temporary-file lifetime.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -34,12 +34,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | API | Scoped authenticated binary route, safe metadata and scan/role/transfer failures | passed | Targeted14 document/API tests and full CRM typecheck/tests/build pass. Scoped binary bytes/private headers, roles, scan/type/audit failures and ownership transfer covered. /tmp/proconsulting-document-preview-final-crm.log |
 | FILES | Bounded no-redirect transfer, signature checks and safe temporary cleanup | passed | Native typecheck/lint,49 tests and Android/iOS exports pass. Helper tests cover bounded transfer/signatures, abort, partial writes and safe cleanup. Router mocked-boundary lifecycle regression passes. |
-| UI | Explicit native viewer, lifecycle/draft/account guards and connected verification | pending | Implemented and actual Router mocked-boundary checks pass draft guards, permission recheck, abort/background, viewer lifetime/removal failure and older-server behavior. Actual Android file viewer and matching-server authenticated walkthrough remain pending; native sign-in acceptance does not prove this workflow. |
+| UI | Explicit native viewer, lifecycle/draft/account guards and connected verification | passed | Local source acceptance: actual Router mocked-boundary failure/lifecycle tests pass. Unchanged helper and LeadDocuments source in isolated SDK58/API36 harness with synthetic API adapter downloaded1220-byte PNG, opened/rendered in Android Photos, retained during view and removed on return with required reload. Real native inspection found stale removal message; fixed and reverified. Production authenticated end-to-end, iOS and physical phone remain separate release gates. |
 
 ## Exact next actions
 
-1. Complete synthetic authenticated document-preview walkthrough against matching local CRM and actual emulator viewer. Do not use customer data or publish/deploy. Keep private viewer acceptance pending until observed; preserve live Metro/emulator.
-   Files: `/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx`, `/Users/fidaali/Proconsulting-App/src/document-preview.ts`, `context-vault/Sessions/2026-12-01-09.md`
+1. Select next approved unfinished CRM-02 source workflow: contact master editing; inventory current linked-contact ownership and audit/concurrency semantics before changes. Keep deployment/iOS/physical-device gates separate.
+   Files: `app/admin/contact-profile.tsx`, `app/admin/crm.server.ts`, `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -70,9 +70,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T11:42:04.408Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T11:42:13.439Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/test.log`
-- **passed**: `npm run build` (2026-12-01T11:42:19.327Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T11:48:21.559Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T11:48:30.415Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/test.log`
+- **passed**: `npm run build` (2026-12-01T11:48:35.971Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

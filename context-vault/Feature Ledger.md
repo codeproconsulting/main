@@ -413,3 +413,8 @@ DEV-PREVIEW-01 retains 2/3 acceptance; native inspection waits for explicit ADB 
 ## Authorized native preview acceptance
 
 User authorized ADB only for emulator-5554. Actual native sign-in has two Android text fields and zero WebViews; synthetic input was entered then cleared. Standard keyboard and safe layout inspected; Back dismisses the keyboard without leaving sign-in. Emulator handwriting mode disabled for this check. DEV-PREVIEW-01 local setup acceptance is complete; no authenticated workflow, physical-phone, private viewer, branded APK or OTA acceptance claimed. Existing Metro/emulator remain running. Resume MOB-43 source verification.
+
+
+## MOB-43 local source acceptance
+
+Actual SDK58/API36 native helper and document panel were exercised with a synthetic local binary API adapter (no credentials or live data). Valid480x320 PNG downloaded1220bytes and rendered in Android Photos. Returning removed temporary controls/copy and required scope reload. Fixed stale post-cleanup status and reverified natively. Native49 tests/typecheck/lint/both exports and Router failure regression pass; prior CRM full checks pass with unchanged server source. All local source criteria accepted; production authenticated integration, PDF viewer/iOS/phone acceptance remain unclaimed release gates. Main preview remains running; isolated harness is stopped after verification. Next approved source focus: CRM-02 contact master editing.

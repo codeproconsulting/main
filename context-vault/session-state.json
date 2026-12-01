@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "project": "ProConsulting",
   "sessionId": "2026-12-01-09",
-  "sessionStatus": "in_progress",
+  "sessionStatus": "completed",
   "activeFeature": "MOB-43",
   "objective": "Native scoped private-document download and device preview with bounded temporary-file lifetime.",
   "scope": [
@@ -30,18 +30,18 @@
     {
       "id": "UI",
       "description": "Explicit native viewer, lifecycle/draft/account guards and connected verification",
-      "status": "pending",
-      "evidence": "Implemented and actual Router mocked-boundary checks pass draft guards, permission recheck, abort/background, viewer lifetime/removal failure and older-server behavior. Actual Android file viewer and matching-server authenticated walkthrough remain pending; native sign-in acceptance does not prove this workflow."
+      "status": "passed",
+      "evidence": "Local source acceptance: actual Router mocked-boundary failure/lifecycle tests pass. Unchanged helper and LeadDocuments source in isolated SDK58/API36 harness with synthetic API adapter downloaded1220-byte PNG, opened/rendered in Android Photos, retained during view and removed on return with required reload. Real native inspection found stale removal message; fixed and reverified. Production authenticated end-to-end, iOS and physical phone remain separate release gates."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete synthetic authenticated document-preview walkthrough against matching local CRM and actual emulator viewer. Do not use customer data or publish/deploy. Keep private viewer acceptance pending until observed; preserve live Metro/emulator.",
+      "action": "Select next approved unfinished CRM-02 source workflow: contact master editing; inventory current linked-contact ownership and audit/concurrency semantics before changes. Keep deployment/iOS/physical-device gates separate.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx",
-        "/Users/fidaali/Proconsulting-App/src/document-preview.ts",
-        "context-vault/Sessions/2026-12-01-09.md"
+        "app/admin/contact-profile.tsx",
+        "app/admin/crm.server.ts",
+        "context-vault/Feature Ledger.md"
       ]
     }
   ],
@@ -215,24 +215,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T11:42:04.408Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/typecheck.log"
+      "checkedAt": "2026-12-01T11:48:21.559Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T11:42:13.439Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/test.log"
+      "checkedAt": "2026-12-01T11:48:30.415Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T11:42:19.327Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wiPzJH/build.log"
+      "checkedAt": "2026-12-01T11:48:35.971Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/build.log"
     }
   ],
-  "updatedAt": "2026-12-01T11:42:47.119Z",
+  "updatedAt": "2026-12-01T11:48:44.930Z",
   "verifiedSourceFingerprint": "debafd86ef7665635d5612fa66dd0646443a40338a64401f125caee0a63898d8"
 }
