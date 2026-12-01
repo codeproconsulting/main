@@ -373,3 +373,18 @@ MOB-41 source accepted with all three criteria passed. Lifecycle acceptance foun
 ## MOB-42 server source progress
 
 MOB-42 server prerequisites are implemented: optional stable immutable upload submissions, completed retry confirmation without duplicate file, changed-payload409, unresolved intent503 without file deletion/reupload, bounded authenticated multipart through shared scanner and current scope. Targeted 13 tests pass in /tmp/proconsulting-retry-upload-api.log; general verification is running. Native picker/transport/UI and runtime/file-lifetime acceptance remain unimplemented. No new dependency, schema, infrastructure or publication action.
+
+
+## MOB-42 connected native acceptance progress
+
+Native f0c10b4 adds source upload selection, temporary-copy management, immutable same-ID recovery and pre-dispatch current-access verification. /tmp/proconsulting-native-document-upload.log passes picker inactive/active lifecycle, draft/update/navigation blocking, lost reply same-ID retry, validation correction, discard cleanup failure, background delayed completion, permission change, late picker after session expiry, another account and absent older-server capability. Phone-width screenshot inspected. Helper tests verify bytes, body/headers, no original deletion and bounded temporary files. Native typecheck/lint, 44 tests and both exports pass. Runtime is deliberately isolated at1.0.5 with new native modules; no binary/OTA or VPS release. Main required checks pass in /tmp/proconsulting-native-upload-crm.log; final canonical deployment note is being reconciled before checkpoint.
+
+
+## Discovered native dependency remediation
+
+SEC-DEP-01: npm install audit reports 9 moderate and 1 critical transitive advisories. Verified critical cross-spawn7.0.6 is unchanged from the pre-MOB-42 lockfile; the reported advisory concerns Windows batch spawning. Review the primary advisory and apply a compatible targeted update after current feature acceptance; do not use a force upgrade or confuse exports with security clearance. This is an actual remaining source maintenance item.
+
+
+## MOB-42 local source acceptance
+
+MOB-42 local source acceptance complete (3/3). Native f0c10b4 local only, 44 tests/typecheck/lint/both exports and connected mocked Router checks pass. Final CRM checks pass in /tmp/proconsulting-native-upload-checkpoint.log. Runtime1.0.5 is source-only and intentionally incompatible with recorded1.0.4 binary; physical provider/temp file/installer/update acceptance is deferred. No publication or deployment. Next named source focus SEC-DEP-01, then native download/export parity.

@@ -740,3 +740,13 @@ MOB-41 source accepted with all three criteria passed. Lifecycle acceptance foun
 ## MOB-42 server source progress
 
 MOB-42 server prerequisites are implemented: optional stable immutable upload submissions, completed retry confirmation without duplicate file, changed-payload409, unresolved intent503 without file deletion/reupload, bounded authenticated multipart through shared scanner and current scope. Targeted 13 tests pass in /tmp/proconsulting-retry-upload-api.log; general verification is running. Native picker/transport/UI and runtime/file-lifetime acceptance remain unimplemented. No new dependency, schema, infrastructure or publication action.
+
+
+## MOB-42 native upload source
+
+MOB-42 native source is connected in f0c10b4 (local only). Native typecheck/lint, 44 tests and both exports pass; actual Router upload recovery/lifecycle checks pass with native boundaries mocked and screenshot inspected. Shared retry/scanner/API acceptance previously passed. Future runtime1.0.5 binary, physical pickers/cache behavior, production rollout and publication remain deferred.
+
+
+## MOB-42 local source acceptance
+
+MOB-42 local source acceptance complete (3/3). Native f0c10b4 local only, 44 tests/typecheck/lint/both exports and connected mocked Router checks pass. Final CRM checks pass in /tmp/proconsulting-native-upload-checkpoint.log. Runtime1.0.5 is source-only and intentionally incompatible with recorded1.0.4 binary; physical provider/temp file/installer/update acceptance is deferred. No publication or deployment. Next named source focus SEC-DEP-01, then native download/export parity.

@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** MOB-42
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Retry-safe native private-document upload using the shared scanner and bounded multipart API.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -35,12 +35,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | RETRY | Immutable same-submission upload and non-destructive uncertain recovery | passed | Shared upload tests verify stable completed replay with one file/record/intent, retained later review, changed category/date/name/bytes409, transferred owner denial and unresolved storage503 without deletion/reupload. Existing nonce-free web workflow tests pass. |
 | API | Bounded scoped multipart with scanner, role and failure tests | passed | Real synthetic bearer multipart/scanner/storage API verifies auth before scanning, capability, successful upload, same-ID replay, changed-payload409, oversized request413 and out-of-scope403. Targeted 13 tests and CRM session:verify pass: /tmp/proconsulting-retry-upload-api.log; /tmp/proconsulting-retry-upload-general.log. |
-| NATIVE | Native selection/upload and lifecycle checks with honest runtime gates | pending | Native picker, upload client and UI are not yet implemented; no new dependency/runtime added. File lifetime, ambiguous-save/draft/background/account and future binary compatibility acceptance remain open. |
+| NATIVE | Native selection/upload and lifecycle checks with honest runtime gates | passed | Native f0c10b4 local only: typecheck/lint, 44 tests and Android/iOS exports pass. Actual Router upload log verifies picker lifecycle, immutable same-ID retry, validation/discard/cleanup failure, delayed/background guards, access denial, expired-session late cleanup, account isolation and old-server absence. Screenshot inspected. Runtime1.0.5 deliberately isolates new native modules; real device/binary release is deferred. CRM checks pass in /tmp/proconsulting-native-upload-checkpoint.log. |
 
 ## Exact next actions
 
-1. Implement native document selection/upload against document-upload, retaining server submission UUID and immutable payload through unknown outcomes. Inspect SDK58 DocumentPicker/FileSystem APIs and installed binary/module compatibility before choosing file lifetime. Reuse review panel/root guards; never cache document content, delete user originals, reupload unresolved intents automatically or publish against runtime1.0.4 without compatibility acceptance. Add portable client and actual Router failure/lifecycle tests; native download remains subsequent parity work.
-   Files: `app/admin/mobile-api.ts`, `app/admin/documents.server.ts`, `tests/documents.test.mjs`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx`, `/Users/fidaali/Proconsulting-App/package.json`, `/Users/fidaali/Proconsulting-App/app.json`
+1. Start SEC-DEP-01 targeted native dependency remediation from the verified audit, using the primary advisory and compatible updates; avoid forced framework upgrades. Then resume native private document download/export parity. No tooling or publication.
+   Files: `/Users/fidaali/Proconsulting-App/package-lock.json`, `/Users/fidaali/Proconsulting-App/package.json`, `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -71,9 +71,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T05:56:07.462Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EWAxlt/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T05:56:16.360Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EWAxlt/test.log`
-- **passed**: `npm run build` (2026-12-01T05:56:21.976Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EWAxlt/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T06:12:42.510Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FL3SIH/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T06:12:51.257Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FL3SIH/test.log`
+- **passed**: `npm run build` (2026-12-01T06:12:56.677Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FL3SIH/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -210,6 +210,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **offlineNotePrerequisites**: MOB-39 connected source locally accepted in native 99c8c01 (local only/no remote), extending 3710370 primitives. Stable identity API source already on feature branch. CRM typecheck/264 tests/build; native typecheck/lint/35 tests/both exports plus actual Router synthetic workflows pass. No schema, VPS, device or APK/OTA publication.
 - **savedEnquiryOfflineNotes**: Native e493050 committed locally with no remote; connected source/API/cache/storage tests pass. Final dedicated UI lifecycle acceptance remains pending. No APK/OTA, device or VPS action.
 - **nativeDocumentReview**: Native cb1a0b5 local only/no remote: review source accepted with 41 tests/exports and rendered lifecycle coverage. CRM matching API on feature branch; no deployment, device or publication.
-- **nativeDocumentUpload**: MOB-42 server prerequisites accepted synthetically, native transport/picker UI not implemented. No new native dependency/runtime, schema, VPS, device or publication changes.
+- **nativeDocumentUpload**: Native f0c10b4 local only/no remote: upload source accepted; 44 tests/typecheck/lint/exports and Router mocks pass. Version/runtime1.0.5, Android6/iOS6 source configuration only, no APK/OTA/device/VPS action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

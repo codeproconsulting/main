@@ -616,3 +616,8 @@ MOB-41 reuses documentsFor/reviewClientDocument rather than duplicating review p
 ## MOB-42 upload prerequisites
 
 MOB-42 does not automatically replay file writes after an unresolved intent. Existing private activities persist the immutable fingerprint; completed metadata is verified against stable ID, actor, enquiry and file checksum before confirming. Replays may repair the final audit outcome but never overwrite subsequent document reviews. No additional schema is required. Native picker and file lifetime/compatibility remain unfinished.
+
+
+## MOB-42 native upload source
+
+MOB-42 adds SDK58 DocumentPicker/FileSystem and isolates them under future runtime/version 1.0.5 (Android6/iOS6). The recorded 1.0.4 binary cannot gain these native modules by OTA. Copies are private temporary sandbox files, not encrypted SecureStore snapshots or an offline document archive. No background upload/retry service exists. Explicit same-submission checks remain immutable; unresolved server intents require reconciliation. OS-managed picker cache after process termination remains a device acceptance limit.

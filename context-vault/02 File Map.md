@@ -663,3 +663,8 @@ Native `src/PendingNotes.tsx` owns review/sync/discard UI. `AccountUpdates.tsx` 
 ## MOB-42 upload prerequisites
 
 MOB-42: `documents.server.ts` owns optional stable upload intent/replay; `mobile-api.ts` exposes online upload capability and bounded authenticated multipart document-upload; `storage.server.ts` now explicitly types custom file IDs as strings. `tests/documents.test.mjs` exercises shared replay and real synthetic bearer multipart/scanner/storage flow.
+
+
+## MOB-42 native upload source
+
+Native `src/document-files.ts` owns SDK picker/temp lifetime and Expo multipart transport; `src/DocumentUpload.tsx` owns selection/draft/retry/confirmation controls. `LeadDocuments.tsx` retains the child across background/list invalidation and guards reload against all document drafts. `NativeWorkspace.tsx` initiates owned-cache cleanup. `tests/document-files.test.mjs` and `docs/PRIVATE-DOCUMENT-UPLOAD.md` record contracts/evidence.

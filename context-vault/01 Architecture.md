@@ -586,3 +586,8 @@ MOB-41 lifecycle refinement: private review state remains mounted across foregro
 ## MOB-42 upload prerequisites
 
 MOB-42 adds optional immutable upload submissions to the shared document service. Actor/enquiry/UUID derive stable document, file and private audit-intent IDs. A fingerprint binds original file bytes, safe name, MIME, category and office expiry. Matching verified completed documents confirm a retry without another storage write; unresolved intents stop for reconciliation. Existing web callers omit the optional token and retain their current behavior.
+
+
+## MOB-42 native upload source
+
+MOB-42 native source now connects selection and multipart upload. The picker copy moves into an app-owned temporary directory; originals stay untouched. Explicit upload rechecks current lead access, freezes payload after an uncertain result and uses the server-issued submission UUID. Native metadata and selections remain outside offline snapshots. Startup clears owned leftovers; pending operations clean up after unmount. Device filesystem/provider behavior is not verified.

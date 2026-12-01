@@ -632,3 +632,8 @@ MOB-41 requires matching lead-documents/document-review mobile API before publis
 ## MOB-42 upload prerequisites
 
 MOB-42 upload source is not deployed. Matching multipart API, scanner/private storage/proxy limits, native file-picker runtime capability and actual device acceptance must pass before publication. No native dependencies or runtime were changed in this checkpoint; installed APK upload support is not claimed. Existing document scanner release gates remain. Upload form projection is online-only.
+
+
+## MOB-42 native upload source
+
+MOB-42 native f0c10b4 is local only. Source app/runtime is now 1.0.5, Android versionCode6/iOS build6, with new SDK58 file-picker/file-system modules. No 1.0.5 binary exists from this session and no OTA was published. Do not publish this source as runtime1.0.4; a future signed binary, actual install/cleanup/provider/update/rollback acceptance and matching server/scanner/proxy rollout are required. Existing installed APK compatibility for these modules is not claimed.
