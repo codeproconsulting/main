@@ -621,3 +621,8 @@ MOB-42 does not automatically replay file writes after an unresolved intent. Exi
 ## MOB-42 native upload source
 
 MOB-42 adds SDK58 DocumentPicker/FileSystem and isolates them under future runtime/version 1.0.5 (Android6/iOS6). The recorded 1.0.4 binary cannot gain these native modules by OTA. Copies are private temporary sandbox files, not encrypted SecureStore snapshots or an offline document archive. No background upload/retry service exists. Explicit same-submission checks remain immutable; unresolved server intents require reconciliation. OS-managed picker cache after process termination remains a device acceptance limit.
+
+
+## Native dependency and preview preparation
+
+SEC-DEP-01 uses compatible cross-spawn/ESLint/Expo CLI/fingerprint updates, plus a narrowly scoped fingerprint minimatch override where its declared range remains vulnerable. Override compatibility is tested against actual consumer APIs; remove it after upstream declares a patched range. The official SDK check required aligning recommended SDK58 packages; no SDK-major/React Native upgrade or runtime rollback was forced. No clean-audit result is treated as proof of application security.

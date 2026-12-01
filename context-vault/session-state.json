@@ -1,14 +1,14 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-01-06",
+  "sessionId": "2026-12-01-07",
   "sessionStatus": "completed",
-  "activeFeature": "MOB-42",
-  "objective": "Retry-safe native private-document upload using the shared scanner and bounded multipart API.",
+  "activeFeature": "SEC-DEP-01",
+  "objective": "Remediate verified native dependency advisories with compatible targeted updates.",
   "scope": [
-    "Durable immutable upload intent and same-submission recovery",
-    "Scoped bearer multipart API using existing scanner/storage service",
-    "Native picker/upload lifetime, uncertain outcomes and compatibility acceptance"
+    "Primary advisory and exact installed dependency inventory",
+    "Compatible targeted dependency resolution without forced framework upgrades",
+    "Audit, native checks/exports and CRM checkpoint evidence"
   ],
   "outOfScope": [
     "Changing overall lead assignment, team administration or broad lead visibility",
@@ -17,30 +17,29 @@
   ],
   "acceptance": [
     {
-      "id": "RETRY",
-      "description": "Immutable same-submission upload and non-destructive uncertain recovery",
+      "id": "FIX",
+      "description": "Remove critical cross-spawn advisory and compatible moderate fixes",
       "status": "passed",
-      "evidence": "Shared upload tests verify stable completed replay with one file/record/intent, retained later review, changed category/date/name/bytes409, transferred owner denial and unresolved storage503 without deletion/reupload. Existing nonce-free web workflow tests pass."
+      "evidence": "Clean npm ci and current full npm audit report zero findings. cross-spawn7.1.2, compatible ESLint/CLI/fingerprint updates and fingerprint-scoped minimatch11.0.10 override remove all starting findings; primary advisories and override lifecycle documented."
     },
     {
-      "id": "API",
-      "description": "Bounded scoped multipart with scanner, role and failure tests",
+      "id": "COMPAT",
+      "description": "Preserve native SDK/runtime configuration and verify toolchain",
       "status": "passed",
-      "evidence": "Real synthetic bearer multipart/scanner/storage API verifies auth before scanning, capability, successful upload, same-ID replay, changed-payload409, oversized request413 and out-of-scope403. Targeted 13 tests and CRM session:verify pass: /tmp/proconsulting-retry-upload-api.log; /tmp/proconsulting-retry-upload-general.log."
+      "evidence": "Official Expo SDK compatibility now passes after SDK58 recommended package alignment. Runtime1.0.5 remains source-only; React Native0.88.1 unchanged. Android legacy storage permission removal directives verified by config introspection; actual branded APK manifest remains unverified."
     },
     {
-      "id": "NATIVE",
-      "description": "Native selection/upload and lifecycle checks with honest runtime gates",
+      "id": "CHECKS",
+      "description": "Audit exact residual exposure and required checks",
       "status": "passed",
-      "evidence": "Native f0c10b4 local only: typecheck/lint, 44 tests and Android/iOS exports pass. Actual Router upload log verifies picker lifecycle, immutable same-ID retry, validation/discard/cleanup failure, delayed/background guards, access denial, expired-session late cleanup, account isolation and old-server absence. Screenshot inspected. Runtime1.0.5 deliberately isolates new native modules; real device/binary release is deferred. CRM checks pass in /tmp/proconsulting-native-upload-checkpoint.log."
+      "evidence": "Native3457bdf local only: typecheck/lint, 46 tests, both exports and actual Router upload regression pass. Fingerprint real-consumer and amplification tests pass. CRM checks pass in /tmp/proconsulting-security-checkpoint-crm.log. Windows exploit/device binary acceptance not claimed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Start SEC-DEP-01 targeted native dependency remediation from the verified audit, using the primary advisory and compatible updates; avoid forced framework upgrades. Then resume native private document download/export parity. No tooling or publication.",
+      "action": "User explicitly authorized Android tooling/live native preview. Start DEV-PREVIEW-01: resume existing Homebrew install session59337 and Metro session71973; install SDK/API36 emulator using Android Studio bundled Java, boot an isolated ProConsulting AVD and open this app in SDK58 Expo Go. Same-Wi-Fi LAN preview and QR already provided. Do not restart live installers or Metro, publish OTA or deploy production. Then resume remaining native document download/export parity.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/package-lock.json",
         "/Users/fidaali/Proconsulting-App/package.json",
         "context-vault/Feature Ledger.md"
       ]
@@ -204,31 +203,33 @@
     "offlineNotePrerequisites": "MOB-39 connected source locally accepted in native 99c8c01 (local only/no remote), extending 3710370 primitives. Stable identity API source already on feature branch. CRM typecheck/264 tests/build; native typecheck/lint/35 tests/both exports plus actual Router synthetic workflows pass. No schema, VPS, device or APK/OTA publication.",
     "savedEnquiryOfflineNotes": "Native e493050 committed locally with no remote; connected source/API/cache/storage tests pass. Final dedicated UI lifecycle acceptance remains pending. No APK/OTA, device or VPS action.",
     "nativeDocumentReview": "Native cb1a0b5 local only/no remote: review source accepted with 41 tests/exports and rendered lifecycle coverage. CRM matching API on feature branch; no deployment, device or publication.",
-    "nativeDocumentUpload": "Native f0c10b4 local only/no remote: upload source accepted; 44 tests/typecheck/lint/exports and Router mocks pass. Version/runtime1.0.5, Android6/iOS6 source configuration only, no APK/OTA/device/VPS action."
+    "nativeDocumentUpload": "Native f0c10b4 local only/no remote: upload source accepted; 44 tests/typecheck/lint/exports and Router mocks pass. Version/runtime1.0.5, Android6/iOS6 source configuration only, no APK/OTA/device/VPS action.",
+    "nativeDependencies": "Native3457bdf local only: clean install/audit0, SDK58 compatibility, 46 tests/typecheck/lint/both exports and Router regression passed. Expo58.1.0, React Native0.88.1, runtime1.0.5 source; no release.",
+    "androidPreviewAuthorization": "User explicitly authorized Android Studio/SDK/emulator and native live preview on1December; same Wi-Fi confirmed. Homebrew installation is in progress, not yet verified installed. Production deployment/OTA publication remain deferred."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T06:12:42.510Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FL3SIH/typecheck.log"
+      "checkedAt": "2026-12-01T10:48:15.619Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9A7zQ5/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T06:12:51.257Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FL3SIH/test.log"
+      "checkedAt": "2026-12-01T10:48:24.315Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9A7zQ5/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T06:12:56.677Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FL3SIH/build.log"
+      "checkedAt": "2026-12-01T10:48:30.033Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9A7zQ5/build.log"
     }
   ],
-  "updatedAt": "2026-12-01T10:32:42.933Z",
+  "updatedAt": "2026-12-01T10:49:54.347Z",
   "verifiedSourceFingerprint": "d9d511b1e175933425dda83a2d507706016b8d878bb4f665b30bd20d2cb98c63"
 }

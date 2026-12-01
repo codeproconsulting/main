@@ -750,3 +750,13 @@ MOB-42 native source is connected in f0c10b4 (local only). Native typecheck/lint
 ## MOB-42 local source acceptance
 
 MOB-42 local source acceptance complete (3/3). Native f0c10b4 local only, 44 tests/typecheck/lint/both exports and connected mocked Router checks pass. Final CRM checks pass in /tmp/proconsulting-native-upload-checkpoint.log. Runtime1.0.5 is source-only and intentionally incompatible with recorded1.0.4 binary; physical provider/temp file/installer/update acceptance is deferred. No publication or deployment. Next named source focus SEC-DEP-01, then native download/export parity.
+
+
+## Native dependency and preview preparation
+
+SEC-DEP-01 native3457bdf is committed locally with no remote. Critical/moderate npm findings are resolved in the current clean install (audit0); SDK compatibility, typecheck/lint, 46 tests, both exports and Router regression pass. Android broad permission removal is configuration-verified only. A live LAN Metro server is running for the user-authorized Expo Go preview; Android Studio/SDK install is in progress, not accepted as installed yet.
+
+
+## SEC-DEP-01 local source acceptance
+
+SEC-DEP-01 source acceptance complete (3/3). Native3457bdf local only: clean install/audit0, SDK58 compatibility, 46 tests/typecheck/lint/both exports and actual Router regression pass. CRM required checks pass in /tmp/proconsulting-security-checkpoint-crm.log. Branded manifest, Windows execution and release acceptance are not claimed. User-requested DEV-PREVIEW-01 now resumes Android tooling/native preview; live installer and Metro must be resumed, not duplicated.

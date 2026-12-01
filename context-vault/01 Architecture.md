@@ -591,3 +591,8 @@ MOB-42 adds optional immutable upload submissions to the shared document service
 ## MOB-42 native upload source
 
 MOB-42 native source now connects selection and multipart upload. The picker copy moves into an app-owned temporary directory; originals stay untouched. Explicit upload rechecks current lead access, freezes payload after an uncertain result and uses the server-issued submission UUID. Native metadata and selections remain outside offline snapshots. Startup clears owned leftovers; pending operations clean up after unmount. Device filesystem/provider behavior is not verified.
+
+
+## Native dependency and preview preparation
+
+SEC-DEP-01 keeps SDK58 and React Native0.88.1 while aligning recommended Expo58.1.0/Router/Linking/Updates/StatusBar tooling. Fingerprint alone receives minimatch11.0.10 through a scoped npm override; real consumer path-selection/amplification tests pass. Android source blocks FileSystem legacy broad read/write storage permissions; configuration introspection confirms removal rules, not an installed APK manifest.

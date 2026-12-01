@@ -668,3 +668,8 @@ MOB-42: `documents.server.ts` owns optional stable upload intent/replay; `mobile
 ## MOB-42 native upload source
 
 Native `src/document-files.ts` owns SDK picker/temp lifetime and Expo multipart transport; `src/DocumentUpload.tsx` owns selection/draft/retry/confirmation controls. `LeadDocuments.tsx` retains the child across background/list invalidation and guards reload against all document drafts. `NativeWorkspace.tsx` initiates owned-cache cleanup. `tests/document-files.test.mjs` and `docs/PRIVATE-DOCUMENT-UPLOAD.md` record contracts/evidence.
+
+
+## Native dependency and preview preparation
+
+Native `package.json`/lockfile contain targeted security and SDK58 compatibility updates. `tests/fingerprint-compat.test.mjs` verifies the actual fingerprint consumer and bounded matcher preprocessing. `docs/DEPENDENCY-REMEDIATION.md` records primary advisories, override removal conditions and verification. `app.json` retains future runtime1.0.5, adds recommended StatusBar plugin and blocks unnecessary legacy storage permissions.

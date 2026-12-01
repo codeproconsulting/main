@@ -388,3 +388,13 @@ SEC-DEP-01: npm install audit reports 9 moderate and 1 critical transitive advis
 ## MOB-42 local source acceptance
 
 MOB-42 local source acceptance complete (3/3). Native f0c10b4 local only, 44 tests/typecheck/lint/both exports and connected mocked Router checks pass. Final CRM checks pass in /tmp/proconsulting-native-upload-checkpoint.log. Runtime1.0.5 is source-only and intentionally incompatible with recorded1.0.4 binary; physical provider/temp file/installer/update acceptance is deferred. No publication or deployment. Next named source focus SEC-DEP-01, then native download/export parity.
+
+
+## SEC-DEP-01 source verification
+
+Native3457bdf locally checkpoints SEC-DEP-01: cross-spawn7.1.2, compatible ESLint/CLI/fingerprint updates, fingerprint-only minimatch11.0.10 override and SDK58 recommended package alignment. Clean install/audit0, SDK check, typecheck/lint, 46 tests, both exports and actual Router upload regression pass. Legacy broad storage permissions are blocked and configuration-introspection removal directives verified; no APK manifest claim. Primary advisories and override lifecycle are documented in native docs/DEPENDENCY-REMEDIATION.md. User explicitly authorized Android tooling and native live preview; same Wi-Fi confirmed. Metro LAN8081 is live and its QR shared; Android Studio/command-line tools are still downloading. No production deployment or OTA publication.
+
+
+## SEC-DEP-01 local source acceptance
+
+SEC-DEP-01 source acceptance complete (3/3). Native3457bdf local only: clean install/audit0, SDK58 compatibility, 46 tests/typecheck/lint/both exports and actual Router regression pass. CRM required checks pass in /tmp/proconsulting-security-checkpoint-crm.log. Branded manifest, Windows execution and release acceptance are not claimed. User-requested DEV-PREVIEW-01 now resumes Android tooling/native preview; live installer and Metro must be resumed, not duplicated.

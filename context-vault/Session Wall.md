@@ -3,25 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-06]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-07]].
 
 ## Resume here
 
-**Session:** 2026-12-01-06
+**Session:** 2026-12-01-07
 
-**Active feature:** MOB-42
+**Active feature:** SEC-DEP-01
 
 **State:** completed
 
-**Objective:** Retry-safe native private-document upload using the shared scanner and bounded multipart API.
+**Objective:** Remediate verified native dependency advisories with compatible targeted updates.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Durable immutable upload intent and same-submission recovery
-- Scoped bearer multipart API using existing scanner/storage service
-- Native picker/upload lifetime, uncertain outcomes and compatibility acceptance
+- Primary advisory and exact installed dependency inventory
+- Compatible targeted dependency resolution without forced framework upgrades
+- Audit, native checks/exports and CRM checkpoint evidence
 
 ## Out of scope
 
@@ -33,14 +33,14 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| RETRY | Immutable same-submission upload and non-destructive uncertain recovery | passed | Shared upload tests verify stable completed replay with one file/record/intent, retained later review, changed category/date/name/bytes409, transferred owner denial and unresolved storage503 without deletion/reupload. Existing nonce-free web workflow tests pass. |
-| API | Bounded scoped multipart with scanner, role and failure tests | passed | Real synthetic bearer multipart/scanner/storage API verifies auth before scanning, capability, successful upload, same-ID replay, changed-payload409, oversized request413 and out-of-scope403. Targeted 13 tests and CRM session:verify pass: /tmp/proconsulting-retry-upload-api.log; /tmp/proconsulting-retry-upload-general.log. |
-| NATIVE | Native selection/upload and lifecycle checks with honest runtime gates | passed | Native f0c10b4 local only: typecheck/lint, 44 tests and Android/iOS exports pass. Actual Router upload log verifies picker lifecycle, immutable same-ID retry, validation/discard/cleanup failure, delayed/background guards, access denial, expired-session late cleanup, account isolation and old-server absence. Screenshot inspected. Runtime1.0.5 deliberately isolates new native modules; real device/binary release is deferred. CRM checks pass in /tmp/proconsulting-native-upload-checkpoint.log. |
+| FIX | Remove critical cross-spawn advisory and compatible moderate fixes | passed | Clean npm ci and current full npm audit report zero findings. cross-spawn7.1.2, compatible ESLint/CLI/fingerprint updates and fingerprint-scoped minimatch11.0.10 override remove all starting findings; primary advisories and override lifecycle documented. |
+| COMPAT | Preserve native SDK/runtime configuration and verify toolchain | passed | Official Expo SDK compatibility now passes after SDK58 recommended package alignment. Runtime1.0.5 remains source-only; React Native0.88.1 unchanged. Android legacy storage permission removal directives verified by config introspection; actual branded APK manifest remains unverified. |
+| CHECKS | Audit exact residual exposure and required checks | passed | Native3457bdf local only: typecheck/lint, 46 tests, both exports and actual Router upload regression pass. Fingerprint real-consumer and amplification tests pass. CRM checks pass in /tmp/proconsulting-security-checkpoint-crm.log. Windows exploit/device binary acceptance not claimed. |
 
 ## Exact next actions
 
-1. Start SEC-DEP-01 targeted native dependency remediation from the verified audit, using the primary advisory and compatible updates; avoid forced framework upgrades. Then resume native private document download/export parity. No tooling or publication.
-   Files: `/Users/fidaali/Proconsulting-App/package-lock.json`, `/Users/fidaali/Proconsulting-App/package.json`, `context-vault/Feature Ledger.md`
+1. User explicitly authorized Android tooling/live native preview. Start DEV-PREVIEW-01: resume existing Homebrew install session59337 and Metro session71973; install SDK/API36 emulator using Android Studio bundled Java, boot an isolated ProConsulting AVD and open this app in SDK58 Expo Go. Same-Wi-Fi LAN preview and QR already provided. Do not restart live installers or Metro, publish OTA or deploy production. Then resume remaining native document download/export parity.
+   Files: `/Users/fidaali/Proconsulting-App/package.json`, `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -71,9 +71,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T06:12:42.510Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FL3SIH/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T06:12:51.257Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FL3SIH/test.log`
-- **passed**: `npm run build` (2026-12-01T06:12:56.677Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FL3SIH/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T10:48:15.619Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9A7zQ5/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T10:48:24.315Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9A7zQ5/test.log`
+- **passed**: `npm run build` (2026-12-01T10:48:30.033Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9A7zQ5/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -211,5 +211,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **savedEnquiryOfflineNotes**: Native e493050 committed locally with no remote; connected source/API/cache/storage tests pass. Final dedicated UI lifecycle acceptance remains pending. No APK/OTA, device or VPS action.
 - **nativeDocumentReview**: Native cb1a0b5 local only/no remote: review source accepted with 41 tests/exports and rendered lifecycle coverage. CRM matching API on feature branch; no deployment, device or publication.
 - **nativeDocumentUpload**: Native f0c10b4 local only/no remote: upload source accepted; 44 tests/typecheck/lint/exports and Router mocks pass. Version/runtime1.0.5, Android6/iOS6 source configuration only, no APK/OTA/device/VPS action.
+- **nativeDependencies**: Native3457bdf local only: clean install/audit0, SDK58 compatibility, 46 tests/typecheck/lint/both exports and Router regression passed. Expo58.1.0, React Native0.88.1, runtime1.0.5 source; no release.
+- **androidPreviewAuthorization**: User explicitly authorized Android Studio/SDK/emulator and native live preview on1December; same Wi-Fi confirmed. Homebrew installation is in progress, not yet verified installed. Production deployment/OTA publication remain deferred.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
