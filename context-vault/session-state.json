@@ -1,36 +1,30 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-01-12",
+  "sessionId": "2026-12-01-13",
   "sessionStatus": "completed",
-  "activeFeature": "CRM-05",
-  "objective": "Paginate duplicate reconciliation follow-ups so all eligible work can be reviewed and moved.",
+  "activeFeature": "CRM-06",
+  "objective": "Preserve duplicate follow-up move locks on uncertain audit acknowledgement.",
   "scope": [
-    "Bounded deterministic pagination of eligible follow-ups in duplicate merge review",
-    "Preserve authorization, version checks, draft safety and existing merge boundaries"
+    "Duplicate task transfer audit intent failure and lock reconciliation",
+    "Targeted regression and deployment documentation"
   ],
   "outOfScope": [
-    "Automatic merge or movement of cases, appointments, documents and history",
-    "Production deployment and schema changes"
+    "Other duplicate dependency types",
+    "Production deployment"
   ],
   "acceptance": [
     {
-      "id": "PAGE",
-      "description": "Deterministic bounded query and safe page input",
+      "id": "AUDIT",
+      "description": "Unknown audit outcome retains locks and prevents task mutation",
       "status": "passed",
-      "evidence": "Synthetic 30 eligible tasks test verifies two disjoint bounded pages, other-owner exclusion, invalid page fallback and counselor denial; manual-leads test suite passes."
-    },
-    {
-      "id": "UI",
-      "description": "Review navigation preserves selected pair and merge context",
-      "status": "passed",
-      "evidence": "Rendered actual duplicate-review component using synthetic loader verifies next/previous navigation retains enquiry pair, merge context and current task form (/tmp/proconsulting-duplicate-pages.log)."
+      "evidence": "Production-mode synthetic test verifies uncertain audit retains all three locks and leaves task unchanged; definitive 400 releases locks. Targeted manual-leads and full CRM verifier pass (/tmp/proconsulting-duplicate-locks-final.log)."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Choose next unfinished approved CRM/mobile source workflow from Feature Ledger.",
+      "action": "Select next unfinished approved CRM/mobile feature from ledger.",
       "files": [
         "context-vault/Feature Ledger.md"
       ]
@@ -210,24 +204,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T16:22:26.003Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ATtO2l/typecheck.log"
+      "checkedAt": "2026-12-01T16:26:53.986Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z4S9Do/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T16:22:35.262Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ATtO2l/test.log"
+      "checkedAt": "2026-12-01T16:27:03.225Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z4S9Do/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T16:22:41.151Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ATtO2l/build.log"
+      "checkedAt": "2026-12-01T16:27:08.953Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z4S9Do/build.log"
     }
   ],
-  "updatedAt": "2026-12-01T16:23:47.688Z",
-  "verifiedSourceFingerprint": "9b9a575a9871c98130420c8f993bd9c1422b509ca7c2116716966e04abf92118"
+  "updatedAt": "2026-12-01T16:27:28.500Z",
+  "verifiedSourceFingerprint": "68e1bb364736844705e717005a745081565f11306b71d954bee8c4c87e23474d"
 }

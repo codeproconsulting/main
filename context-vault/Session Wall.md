@@ -3,40 +3,39 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-12]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-13]].
 
 ## Resume here
 
-**Session:** 2026-12-01-12
+**Session:** 2026-12-01-13
 
-**Active feature:** CRM-05
+**Active feature:** CRM-06
 
 **State:** completed
 
-**Objective:** Paginate duplicate reconciliation follow-ups so all eligible work can be reviewed and moved.
+**Objective:** Preserve duplicate follow-up move locks on uncertain audit acknowledgement.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Bounded deterministic pagination of eligible follow-ups in duplicate merge review
-- Preserve authorization, version checks, draft safety and existing merge boundaries
+- Duplicate task transfer audit intent failure and lock reconciliation
+- Targeted regression and deployment documentation
 
 ## Out of scope
 
-- Automatic merge or movement of cases, appointments, documents and history
-- Production deployment and schema changes
+- Other duplicate dependency types
+- Production deployment
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PAGE | Deterministic bounded query and safe page input | passed | Synthetic 30 eligible tasks test verifies two disjoint bounded pages, other-owner exclusion, invalid page fallback and counselor denial; manual-leads test suite passes. |
-| UI | Review navigation preserves selected pair and merge context | passed | Rendered actual duplicate-review component using synthetic loader verifies next/previous navigation retains enquiry pair, merge context and current task form (/tmp/proconsulting-duplicate-pages.log). |
+| AUDIT | Unknown audit outcome retains locks and prevents task mutation | passed | Production-mode synthetic test verifies uncertain audit retains all three locks and leaves task unchanged; definitive 400 releases locks. Targeted manual-leads and full CRM verifier pass (/tmp/proconsulting-duplicate-locks-final.log). |
 
 ## Exact next actions
 
-1. Choose next unfinished approved CRM/mobile source workflow from Feature Ledger.
+1. Select next unfinished approved CRM/mobile feature from ledger.
    Files: `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
@@ -70,9 +69,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T16:22:26.003Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ATtO2l/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T16:22:35.262Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ATtO2l/test.log`
-- **passed**: `npm run build` (2026-12-01T16:22:41.151Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ATtO2l/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T16:26:53.986Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z4S9Do/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T16:27:03.225Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z4S9Do/test.log`
+- **passed**: `npm run build` (2026-12-01T16:27:08.953Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z4S9Do/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

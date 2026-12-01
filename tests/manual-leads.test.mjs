@@ -61,7 +61,7 @@ before(async()=>{
   if(request.method==='DELETE')return new Response(null,{status:store.delete(id)?204:404});
   const {data,documentId,permissions}=JSON.parse(request.body);
   if(request.method==='POST'){
-   if(collection==='activities'&&options.failAudit)return Response.json({}, {status:503});
+   if(collection==='activities'&&options.failAudit)return Response.json({}, {status:options.auditStatus||503});
    assert.deepEqual(permissions,[]);
    if(store.has(documentId))return Response.json({}, {status:409});
    const row={...data,$id:documentId};
@@ -740,7 +740,7 @@ test('duplicate follow-up moves preserve the task, reject stale or mixed work an
  const pendingPreview=await crm.previewDuplicate(manager,'source','retained',true);assert.equal(pendingPreview.checks.find(row=>row.label==='Pending recurring follow-ups').blocked,true);assert.deepEqual(pendingPreview.movableTasks,[]);
  await assert.rejects(()=>move(),errorStatus(409));dependencies.tasks.delete('pending');
  options.failAudit=true;
- await assert.rejects(()=>move(),error=>error.status===503);
+ await assert.rejects(()=>move(),error=>error instanceof crm.UnconfirmedMutation);
  assert.deepEqual(dependencies.tasks.get('task'),task);
  options.failAudit=false;
  await move();
@@ -813,4 +813,9 @@ test('duplicate follow-up review paginates eligible tasks without widening acces
  const first=await crm.previewDuplicate(manager,'source','retained',true,1),second=await crm.previewDuplicate(manager,'source','retained',true,2);
  assert.equal(first.taskTotal,30);assert.equal(first.movableTasks.length,25);assert.equal(second.taskPage,2);assert.equal(second.movableTasks.length,5);assert.equal(new Set([...first.movableTasks,...second.movableTasks].map(row=>row.$id)).size,30);assert.ok(!second.movableTasks.some(row=>row.$id==='other-owner'));
  assert.equal((await crm.previewDuplicate(manager,'source','retained',true,-1)).taskPage,1);await assert.rejects(()=>crm.previewDuplicate(counselor,'source','retained',true,2),errorStatus(403));
+});
+
+test('duplicate move retains production locks when audit acknowledgement is uncertain',async()=>{
+ const owner=counselor.$id,lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner};leads.set('source',{...lead,$id:'source'});leads.set('retained',{...lead,$id:'retained'});dependencies.tasks.set('task',{$id:'task',leadId:'source',owner,status:'Open',version:1});const fields=form({retainedEnquiry:'retained',taskId:'task',reason:'Synthetic correction',version:'1',targetVersion:'1',taskVersion:'1'});
+ dependencies.locks=new Map();process.env.NODE_ENV='production';try{options.failAudit=true;await assert.rejects(()=>crm.moveDuplicateTask(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(dependencies.tasks.get('task').leadId,'source');dependencies.locks.clear();options.auditStatus=400;await assert.rejects(()=>crm.moveDuplicateTask(manager,'source',fields),e=>e.status===400);assert.equal(dependencies.locks.size,0);assert.equal(dependencies.tasks.get('task').leadId,'source');}finally{process.env.NODE_ENV='test';}
 });

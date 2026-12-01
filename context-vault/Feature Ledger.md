@@ -440,3 +440,8 @@ MOB-44 local source criteria pass: owner-scoped metadata/binary and scanned immu
 ## Duplicate follow-up paging acceptance
 
 CRM-05 local source acceptance passes: 30 synthetic tasks verify 25/5 pages and management scope; rendered duplicate-review component verifies next/previous navigation preserves pair, merge context and current task form (/tmp/proconsulting-duplicate-pages.log). No schema or deployment action.
+
+
+## Duplicate follow-up audit recovery
+
+CRM-06 source verified: ambiguous audit intent retains both lead locks and staff access lock before task change; definitive rejection releases them. Production-mode synthetic fixture and CRM typecheck/tests/build pass. Reconcile uncertain audit and stop lock owners before targeted lock removal. No deployment.

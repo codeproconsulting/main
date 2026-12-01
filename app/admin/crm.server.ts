@@ -380,7 +380,12 @@ export async function moveDuplicateTask(staff: Staff, sourceId: string, form: Fo
     allow(assignee.active && !assignee.revocationPending && canUseCRM(assignee) && !isRestrictedManager(assignee));
     const changes = { leadId: retainedId, version: task.version + 1 };
     const details = { reason, taskId, before: { leadId: sourceId, version: task.version }, after: changes };
-    const event = await audit(actor, sourceId, "lead", "Duplicate follow-up move requested", { ...details, state: "pending" });
+    let event;
+    try { event = await audit(actor, sourceId, "lead", "Duplicate follow-up move requested", { ...details, state: "pending" }); }
+    catch (error) {
+      if (definitiveWriteRejection(error)) throw error;
+      throw new UnconfirmedMutation("The follow-up move audit could not be confirmed. Ask an administrator to reconcile it.");
+    }
     try {
       await updateDocument<Task>("tasks", taskId, changes);
     } catch (error) {

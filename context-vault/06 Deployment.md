@@ -662,3 +662,8 @@ CRM-04 requires private additive contact_profiles and CRM_CONTACT_MASTER_ENABLED
 ## Native expense receipt progress
 
 Native receipt rollout requires matched API/native source and configured scanner. Uncertain attachment requires operator reconciliation; see deploy/CRM-DEPLOYMENT.md. No deployment or OTA action performed.
+
+
+## Duplicate follow-up audit recovery
+
+CRM-06 source verified: ambiguous audit intent retains both lead locks and staff access lock before task change; definitive rejection releases them. Production-mode synthetic fixture and CRM typecheck/tests/build pass. Reconcile uncertain audit and stop lock owners before targeted lock removal. No deployment.
