@@ -612,3 +612,8 @@ REMIND-10 fixes the ledger-recorded web task reminder navigation gap. `notificat
 ## MOB-39 durable note prerequisites
 
 MOB-39 identity endpoints are source-only. Matching API must reach the VPS before any future mobile queue publication. Native 3710370 contains unwired prerequisites, not a released queue. No schema, native dependency/runtime change, infrastructure, provider, APK or OTA action occurred.
+
+
+## MOB-39 connected native workflow
+
+MOB-39 requires matching mobile login staffId and authenticated identity API before future publication. No schema/config changes. Existing sessions re-authenticate for queue access. Runtime remains unchanged; VPS/OTA/handset acceptance remain deferred. The deployment guide now records release order and device-storage limits.

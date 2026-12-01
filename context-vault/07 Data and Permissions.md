@@ -492,3 +492,8 @@ REMIND-10 fixes the ledger-recorded web task reminder navigation gap. `notificat
 ## MOB-39 durable note prerequisites
 
 A valid CRM-role session with staffId is required to open its queue; origin/account mismatches fail closed. Queue payloads omit tokens/name/contact profiles. Dispatch verifies live identity before reading/sending and addNote still rechecks lead permissions. Access/conflict/invalid records are held; no queued write grants access. UI/background hiding remains a required unfinished integration.
+
+
+## MOB-39 connected native workflow
+
+Queued text is hidden on background and expiry and isolated by staff ID/origin. Account changes cannot read/send the previous queue. Live identity is checked before dispatch, and the server still checks every lead write. Access-held text stays hidden after manual retry authorization until delivery/discard. Workspace clearing and sign-out preserve encrypted pending work.

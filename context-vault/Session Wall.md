@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** MOB-39
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Durable encrypted queued native internal notes with stable identity and safe foreground delivery.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -33,14 +33,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| STORAGE | Stable account identity, durable bounded atomic encrypted queue and failure/account/expiry tests | passed | Stable login/identity projection passes API test. Native queued-notes tests pass account/origin/expiry, Unicode/capacity, immutable identity, restart/serialization and chunk/manifest failure preservation. Mock-backed source acceptance only; root/UI and physical device are separate. |
-| SYNC | Idempotent dispatch/recovery with current permission and foreground/session boundaries | pending | sync-queued-notes helper tests pass lost replies/local removal, current identity mismatch, review holds, invalid acknowledgements, foreground/expiry and concurrent-worker guards. Actual root lifecycle/transport/UI integration remains pending. |
-| UI | Native queue/restart/retry/discard, drafts/account/update/compatibility and required checks | pending | Not wired yet. Native 3710370 prerequisites pass typecheck/lint/test suite and both exports; CRM typecheck, 264 tests/build pass in /tmp/proconsulting-offline-notes-prerequisite.log. These do not prove queue UI acceptance. |
+| STORAGE | Stable account identity, durable bounded atomic encrypted queue and failure/account/expiry tests | passed | Per-account/origin SecureStore bank primitives pass Unicode/capacity, immutable payload, attempted/review markers, expiry/re-authentication, restart/serialization and non-destructive chunk/manifest/read failure tests. Stable staffId login and authenticated identity API source tests pass; device encryption behavior remains platform-backed, physical acceptance deferred. |
+| SYNC | Idempotent dispatch/recovery with current permission and foreground/session boundaries | passed | Idempotent dispatcher and actual Router mocked transport/storage checks pass lost server reply, local removal failure, live identity denial/sign-out, per-enquiry access review, single-worker/foreground/session boundaries and same-ID retry with one remote record. /tmp/proconsulting-native-pending-notes.log and /tmp/proconsulting-native-pending-lifecycle.log pass. |
+| UI | Native queue/restart/retry/discard, drafts/account/update/compatibility and required checks | passed | Actual Router tests pass draft preservation, background completion/fresh form, account isolation, synthetic cold recovery, cache removal, navigation/update guards, expiry recovery, review privacy and guarded discard/legacy sessions. Phone-width screenshot inspected. Native 99c8c01 local only; typecheck/lint, 35 tests and both exports pass. CRM typecheck, 264 tests/build pass in /tmp/proconsulting-offline-notes-connected.log. No physical-device or release acceptance. |
 
 ## Exact next actions
 
-1. Connect the native workflow: pass Session into LeadEditor/LeadTimeline; explicit queue action must preserve text/token until secure commit confirms, then stop reusing that token. Add a pending-note native view under Account/More with same-account recovery, review/reset/retry and confirmed discard. Wire foreground-only sync through generation/session/expiry guards, pause new sends on background, and protect navigation/restart/signout while writes run. Preserve unsent notes when clearing snapshots/signing out. Then test actual Router cold restart, unknown delivery/cache/account flows and repeat exports/general checks as source changes require.
-   Files: `docs/OFFLINE-NOTE-QUEUE-PLAN.md`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/AccountUpdates.tsx`, `/Users/fidaali/Proconsulting-App/src/queued-notes.ts`, `/Users/fidaali/Proconsulting-App/src/sync-queued-notes.ts`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`
+1. Start MOB-40 from remaining approved standalone/offline scope: create a queued note from a saved enquiry after cold offline start. Inspect the minimal workspace lead projection/cache allowlist and saved lead UI first; define a contract for cached server-issued nonce, actor/cache expiry and consumption. Prevent nonce reuse after queueing, uncertain delivery, successful sync or explicit discard, including crashes between queue/cache writes. Reuse MOB-39 storage/sync and current server permissions; no contact/history caching, unversioned offline edits, new native dependency or release.
+   Files: `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `docs/OFFLINE-NOTE-QUEUE-PLAN.md`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/offline-cache.ts`, `/Users/fidaali/Proconsulting-App/src/queued-notes.ts`, `/Users/fidaali/Proconsulting-App/src/PendingNotes.tsx`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`
 
 ## Known risks and unfinished work
 
@@ -67,12 +67,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Task advance reminder offsets require optional task/notice attributes and coordinated API/worker/native acceptance before enabling. Advance delivery is in-app only; native settings require online detail access.
 - Appointment timing rollout requires additive appointment/notice fields and matched API/worker/native versions. Enabled default is one day and one hour; bounded catch-up may create two configured notices before start. One-day notices remain in-app only. Unknown settings writes/audit failures retain locks for targeted reconciliation.
 - Case review rollout requires additive offset/reviewer fields and matched API/worker/native versions. Reviewer must be explicitly nominated active global management; restricted reviewer support remains unimplemented. Invalid assignment/deadline hides settings while application view remains available. Unknown writes/audit failures retain reconciliation locks.
+- MOB-39 creates queued work only from an online-loaded enquiry form. Saved-enquiry cold-offline creation is separate MOB-40. Queue holds five immutable notes, is not a backup, and requires matching identity API plus sign-in for legacy sessions; sync is explicit foreground-only. Native source remains local without a remote; handset and publication gates are deferred.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T04:56:35.246Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vhO02F/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T04:56:44.136Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vhO02F/test.log`
-- **passed**: `npm run build` (2026-12-01T04:56:49.537Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vhO02F/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T05:19:42.562Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FvbYSc/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T05:19:51.229Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FvbYSc/test.log`
+- **passed**: `npm run build` (2026-12-01T05:19:56.685Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-FvbYSc/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -206,6 +207,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **appointmentReminderOffsets**: REMIND-08 locally accepted; native eb98bc0 local only/no remote. Optional appointments reminder field unapplied; CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED default-off. CRM typecheck/256 tests/build and native checks/28 tests/both exports plus rendered flows passed. No schema, deployment, worker, provider, device or publication changes.
 - **caseReminderDraft**: REMIND-09 source locally accepted; native 11a3160 local only/no remote. Optional case fields unapplied and CRM_CASE_REMINDER_OFFSETS_ENABLED default-off. CRM general checks and native checks/29 tests/both exports plus rendered flows pass. No schema, worker, provider, device, deployment or publication actions.
 - **reminderNavigation**: REMIND-10 locally accepted: web task/escalation links use existing enabled scoped task workspace; legacy fallback intact; restricted managers retain existing403. 264 CRM tests/typecheck/build and rendered routing pass. No new schema, native changes or release.
-- **offlineNotePrerequisites**: Native 3710370 local only (no remote), storage and sync primitives unwired. Main stable identity source tested; 264 CRM tests/typecheck/build pass. Native checks and both exports passed. No schema, VPS, Android/device or APK/OTA release.
+- **offlineNotePrerequisites**: MOB-39 connected source locally accepted in native 99c8c01 (local only/no remote), extending 3710370 primitives. Stable identity API source already on feature branch. CRM typecheck/264 tests/build; native typecheck/lint/35 tests/both exports plus actual Router synthetic workflows pass. No schema, VPS, device or APK/OTA publication.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

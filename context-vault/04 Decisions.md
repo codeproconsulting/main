@@ -596,3 +596,8 @@ REMIND-10 fixes the ledger-recorded web task reminder navigation gap. `notificat
 ## MOB-39 durable note prerequisites
 
 Use stable staff ID plus CRM origin, not a mutable name or token, for pending-note ownership. Separate durable note banks from clearable workspace cache; preserve encrypted work across expiry/sign-out, hiding it until same-account authentication. Five-note capacity and immutable submission payloads bound storage and retries. No new dependency or native config.
+
+
+## MOB-39 connected native workflow
+
+Queueing is explicit and clears the editor only after secure persistence. A new note form requests a fresh server token; retries keep the old one. Sync is explicit and foreground-only. Global identity denial signs out; per-enquiry denial holds work without granting access. No background sender or new native dependency.

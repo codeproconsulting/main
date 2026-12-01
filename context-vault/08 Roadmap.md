@@ -227,3 +227,8 @@ REMIND-10 fixes the ledger-recorded web task reminder navigation gap. `notificat
 ## MOB-39 durable note prerequisites
 
 MOB-39 next connects explicit queueing to LeadTimeline, preserving the original server submission ID after uncertain delivery. Add same-account pending-note review/sync/discard UI and foreground/expiry/account/update guards. Validate actual Router restart and failure flows before feature acceptance; Android/device and publication remain deferred.
+
+
+## MOB-39 connected native workflow
+
+MOB-39 connected acceptance is in final verification. One explicit remaining offline gap is note creation from a saved enquiry after cold offline start: current queueing requires an already loaded online form and server nonce. Keep that as the next named source workflow, with current permission checks and no fresh-ID uncertain retry.

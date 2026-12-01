@@ -558,3 +558,8 @@ REMIND-10 fixes the ledger-recorded web task reminder navigation gap. `notificat
 ## MOB-39 durable note prerequisites
 
 MOB-39 adds authenticated stable identity for a native queue kept separate from disposable snapshots. Native storage uses per-account SecureStore banks; dispatch verifies current server identity and reuses addNote submission IDs. Root/UI wiring is still pending.
+
+
+## MOB-39 connected native workflow
+
+MOB-39 is now wired into the native timeline and Account and updates. Explicit queueing uses the existing note UUID; the pending panel reads separate per-account SecureStore banks and invokes live-identity-checked sync through the root write/navigation guards. No native background service or web wrapper.

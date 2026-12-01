@@ -700,3 +700,13 @@ REMIND-10 source locally accepted. Enabled task/escalation notices now open the 
 ## MOB-39 durable note prerequisites
 
 Storage primitive and identity tests pass; the sync primitive is mock-tested. Native typecheck/lint/test suite and both exports passed; CRM typecheck, 264 tests and build passed in `/tmp/proconsulting-offline-notes-prerequisite.log`. Native 3710370 is local only. Queue controls, pending view and actual foreground/account/root integration remain unimplemented; MOB-39 is not accepted.
+
+
+## MOB-39 connected native workflow
+
+Connected MOB-39 rendered workflows pass in `/tmp/proconsulting-native-pending-notes.log` and `/tmp/proconsulting-native-pending-lifecycle.log`: secure-write/draft failures, cold recovery, account/expiry/background protection, lost server reply/local removal, review/privacy/discard and legacy behavior. Final general/native checks and checkpoint are pending. No physical-phone or deployed acceptance.
+
+
+## MOB-39 source acceptance
+
+MOB-39 connected source is locally accepted; all three criteria passed. Native 99c8c01 is committed locally (no remote); typecheck/lint, 35 tests and Android/iOS exports passed. CRM typecheck, 264 tests/build passed in `/tmp/proconsulting-offline-notes-connected.log`. Actual Router synthetic checks verify same-ID delivery recovery, cache/account/expiry/background/navigation/update isolation, background write completion/fresh form, review/privacy/discard and old sessions; phone-width screenshot inspected. No schema, VPS, real phone or OTA publication. Queue creation still requires an online-loaded form; MOB-40 saved-enquiry cold-offline creation is the exact next focus.

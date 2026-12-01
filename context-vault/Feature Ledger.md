@@ -333,3 +333,13 @@ REMIND-10 source locally accepted. Enabled task/escalation notices now open the 
 ## MOB-39 durable note prerequisites
 
 MOB-39 is in progress. Storage/identity prerequisites are tested and native 3710370 is local only; sync helper has six combined primitive tests with storage. Connected queue UI, pending view, root lifecycle and rendered acceptance remain open. Resume [[Sessions/2026-12-01-03]].
+
+
+## MOB-39 connected native workflow
+
+MOB-39 connected queue/review/sync/discard source is implemented; actual Router lifecycle/failure checks pass. Final check evidence and native checkpoint remain to be recorded. New discovered/remaining MOB-40 scope: cold-offline note creation from saved enquiries; current forms require an online-issued nonce. No release claim.
+
+
+## MOB-39 source acceptance
+
+MOB-39 connected source is locally accepted; all three criteria passed. Native 99c8c01 is committed locally (no remote); typecheck/lint, 35 tests and Android/iOS exports passed. CRM typecheck, 264 tests/build passed in `/tmp/proconsulting-offline-notes-connected.log`. Actual Router synthetic checks verify same-ID delivery recovery, cache/account/expiry/background/navigation/update isolation, background write completion/fresh form, review/privacy/discard and old sessions; phone-width screenshot inspected. No schema, VPS, real phone or OTA publication. Queue creation still requires an online-loaded form; MOB-40 saved-enquiry cold-offline creation is the exact next focus.

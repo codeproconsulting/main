@@ -638,3 +638,8 @@ REMIND-10 fixes the ledger-recorded web task reminder navigation gap. `notificat
 ## MOB-39 durable note prerequisites
 
 `app/admin/mobile-api.ts` now projects staffId at login and serves minimal authenticated identity; `tests/mobile-api.test.mjs` checks both. Separate native files `src/queued-notes.ts`, `src/sync-queued-notes.ts` and their two test files implement primitives; Session.staffId is optional for legacy compatibility. Contract: `docs/OFFLINE-NOTE-QUEUE-PLAN.md`. These native files are outside this inventory.
+
+
+## MOB-39 connected native workflow
+
+Native `src/PendingNotes.tsx` owns review/sync/discard UI. `AccountUpdates.tsx` embeds it; `NativeWorkspace.tsx` threads Session into the timeline, transfers drafts only after durable commit and rotates the enquiry form on fresh note token. `queued-notes.ts` preserves attempted/review markers. Actual Router fixtures are temporary verification artifacts, not product source.
