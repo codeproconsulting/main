@@ -3,43 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-09]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-10]].
 
 ## Resume here
 
-**Session:** 2026-12-01-09
+**Session:** 2026-12-01-10
 
-**Active feature:** MOB-43
+**Active feature:** CRM-04
 
 **State:** completed
 
-**Objective:** Native scoped private-document download and device preview with bounded temporary-file lifetime.
+**Objective:** Versioned shared contact master editing for confirmed contact groups, preserving original enquiries.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Authenticated binary delivery reusing private document permission and scan checks
-- Bounded native fetch, owned temporary copies and explicit device viewer actions
-- Draft/foreground/session/account/privacy and failure acceptance
+- Global management contact profile read/edit using confirmed contact-group membership
+- Version conflict, audit and ambiguous-write safety; web/native capabilities
+- Additive private schema and default-off coordinated rollout
 
 ## Out of scope
 
-- Production deployment and OTA publication
-- Adding public file URLs, offline document archives or new account provisioning
+- Automatic fan-out edits to original enquiries or outbound recipient/consent changes
+- Production schema provisioning/deployment, customer data and OTA publication
+- Contact merge execution or broader unrelated lead fields
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| API | Scoped authenticated binary route, safe metadata and scan/role/transfer failures | passed | Targeted14 document/API tests and full CRM typecheck/tests/build pass. Scoped binary bytes/private headers, roles, scan/type/audit failures and ownership transfer covered. /tmp/proconsulting-document-preview-final-crm.log |
-| FILES | Bounded no-redirect transfer, signature checks and safe temporary cleanup | passed | Native typecheck/lint,49 tests and Android/iOS exports pass. Helper tests cover bounded transfer/signatures, abort, partial writes and safe cleanup. Router mocked-boundary lifecycle regression passes. |
-| UI | Explicit native viewer, lifecycle/draft/account guards and connected verification | passed | Local source acceptance: actual Router mocked-boundary failure/lifecycle tests pass. Unchanged helper and LeadDocuments source in isolated SDK58/API36 harness with synthetic API adapter downloaded1220-byte PNG, opened/rendered in Android Photos, retained during view and removed on return with required reload. Real native inspection found stale removal message; fixed and reverified. Production authenticated end-to-end, iOS and physical phone remain separate release gates. |
+| SERVICE | Current management/group access, strict validation, versions, audit and ambiguous persistence | passed | Seven service/API/web-action tests pass: current global-management/revocation/group/anchor guards, validation, no enquiry fan-out, versions/concurrent creation, audit/write ambiguity retaining three production locks, deterministic rejection release, bearer/same-origin boundaries. /tmp/proconsulting-contact-master-service.log |
+| WEB | Versioned contact edit form, explicit original details, conflict and uncertain reload | passed | Actual route component with memory-router synthetic service boundary passes original identity preservation, version0 save/current version, success and conflict freeze/reload path. Styled screenshot inspected. Web action same-origin, version conflicts, invalid fields and uncertain status verified. /tmp/proconsulting-shared-contact-web.log |
+| NATIVE | Capability-gated native shared contact profile and edit workflow with lifecycle/failure checks | passed | Connected native components pass mocked service/AppState tests: parent navigation draft guards, delayed save/cache-before-write, version binding, validation preservation, uncertain freeze/reload, background draft, denied access, older-server hiding and cache-clear failure with zero dispatched writes. Typecheck/lint,50 tests and Android/iOS exports pass; screenshot inspected. No physical/iOS/production acceptance. |
 
 ## Exact next actions
 
-1. Select next approved unfinished CRM-02 source workflow: contact master editing; inventory current linked-contact ownership and audit/concurrency semantics before changes. Keep deployment/iOS/physical-device gates separate.
-   Files: `app/admin/contact-profile.tsx`, `app/admin/crm.server.ts`, `context-vault/Feature Ledger.md`
+1. Start MOB-44 native owner expense receipt parity: existing Finance receipt action still hands off to browser. Inventory shared owner/scanner/receipt API and reuse bounded temporary viewer/picker helpers before implementing authenticated native receipts.
+   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `app/admin/expense-receipts.server.ts`, `app/admin/mobile-api.ts`, `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -67,12 +68,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - Appointment timing rollout requires additive appointment/notice fields and matched API/worker/native versions. Enabled default is one day and one hour; bounded catch-up may create two configured notices before start. One-day notices remain in-app only. Unknown settings writes/audit failures retain locks for targeted reconciliation.
 - Case review rollout requires additive offset/reviewer fields and matched API/worker/native versions. Reviewer must be explicitly nominated active global management; restricted reviewer support remains unimplemented. Invalid assignment/deadline hides settings while application view remains available. Unknown writes/audit failures retain reconciliation locks.
 - MOB-39 creates queued work only from an online-loaded enquiry form. Saved-enquiry cold-offline creation is separate MOB-40. Queue holds five immutable notes, is not a backup, and requires matching identity API plus sign-in for legacy sessions; sync is explicit foreground-only. Native source remains local without a remote; handset and publication gates are deferred.
+- CRM-04 contact_profiles schema is source-only and CRM_CONTACT_MASTER_ENABLED stays default-off. Shared corrections do not propagate to original enquiries/search keys/consent/outbound recipients. Ambiguous audit/write retains anchor/staff/contact locks requiring targeted reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T11:48:21.559Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T11:48:30.415Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/test.log`
-- **passed**: `npm run build` (2026-12-01T11:48:35.971Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/build.log`
+- **passed**: `npm run typecheck` (2026-12-01T11:58:43.368Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sjabGe/typecheck.log`
+- **passed**: `npm run test` (2026-12-01T11:58:52.508Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sjabGe/test.log`
+- **passed**: `npm run build` (2026-12-01T11:58:58.175Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sjabGe/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -215,5 +217,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **livePreview**: Metro71973 LAN8081 live with Android bundle served; QR shared. Emulator39114 is live. Specific ADB UI permission question is pending; no native app-screen or phone render acceptance yet.
 - **androidTooling**: Installed and verified: Studio2026.2.2.11/JBR25.0.4.1, SDK command tools22, platform tools37.0.3, emulator37.3.10, API36/build tools36/image ARM64r7. Isolated Pixel7 ProConsulting_API_36 booted with HVF; adb ready and boot_completed1; SDK58 Expo Go installed. Shell setup appended without replacing existing content.
 - **emulatorControl**: User explicitly authorized ADB capture/input only for ProConsulting emulator-5554. Native blank sign-in and keyboard/Back locally accepted; authenticated/device feature acceptance remains pending.
+- **contactMaster**: CRM-04 locally accepted source only. Private contact_profiles unapplied; default-off feature gate. No production/device/OTA action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

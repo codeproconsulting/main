@@ -631,3 +631,8 @@ SEC-DEP-01 uses compatible cross-spawn/ESLint/Expo CLI/fingerprint updates, plus
 ## Installed live preview environment
 
 On1December the user resumed Android tooling/live preview and confirmed same Wi-Fi. Use local LAN, not a public tunnel. Keep the existing Metro and isolated AVD running; do not duplicate installers or expose ADB over the network. Computer use cannot bind the standalone Qt emulator, so alternative ADB screen/input permission was requested explicitly. This is separate from SDK diagnostic/package installation commands already authorized.
+
+
+## Shared contact correction source — 1 December
+
+Shared contact corrections are stored once per confirmed group. Preserve original enquiries, existing message recipients and consent rather than silently applying identity changes across historical records. Existing management-only contact scope remains unchanged. Rollout is gated until private schema and matched API are verified.

@@ -683,3 +683,8 @@ Native `docs/LIVE-PREVIEW.md` records installed tools, canonical SDK path, LAN s
 ## 1 December preview checkpoint
 
 MOB-43: app/admin/mobile-api.ts exposes scoped binary document-download; documents.server.ts validates scan markers/types. Native src/document-preview.ts owns bounded transfer/viewer temporary files; LeadDocuments.tsx connects explicit preview and cleanup; tests/document-preview.test.mjs verifies transfer/lifetime failures.
+
+
+## Shared contact correction source — 1 December
+
+app/admin/contact-master.server.ts owns shared contact access/version/audit/locks; contact-profile.tsx wires web form. Mobile contact-master resource and optional linked-contact capability connect native SharedContact.tsx inside ContactEnquiries.tsx. tests/contact-master.test.mjs covers service/API/web action failures; native contact-enquiries-api tests cover transport. deploy/env.example declares default-off gate.

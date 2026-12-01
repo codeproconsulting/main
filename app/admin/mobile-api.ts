@@ -20,6 +20,7 @@ import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
 import {recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
 
 import { consultationReport, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
 
@@ -196,6 +197,10 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "contact-master"){
+      const staff=await mobileStaff(request),id=recordId(request);
+      return reply({available:contactMasterEnabled(),master:await contactMasterFor(staff,id)});
+    }
     if(params.resource === "identity"){const staff=await mobileStaff(request);return reply({staffId:staff.$id,role:staff.role});}
     if(params.resource === "case-reminders")return reply(await caseReminderSettings(await mobileStaff(request),recordId(request,"application")));
     if(params.resource === "contact-enquiries"){
@@ -206,7 +211,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const current=await mobileStaff(request),after=await leadFor(current,id);
       if(!canManage(current))return reply({error:"Management access required."},403);
       if(!after.contactGroup||before.contactGroup!==after.contactGroup||before.version!==after.version)return reply({error:"Contact links changed. Reopen the contact from its enquiry."},409);
-      return reply({anchor:{id:result.anchor.$id,name:result.anchor.name},page,total:result.total,hasMore:page<10000&&page*25<result.total,enquiries:result.enquiries.map(row=>({id:row.$id,name:row.name,service:row.service,country:row.country,stage:row.stage,counselor:row.counselor,receivedAt:row.$createdAt}))});
+      return reply({...(contactMasterEnabled()&&!before.duplicateOf?{contactMasterAvailable:true}:{}),anchor:{id:result.anchor.$id,name:result.anchor.name},page,total:result.total,hasMore:page<10000&&page*25<result.total,enquiries:result.enquiries.map(row=>({id:row.$id,name:row.name,service:row.service,country:row.country,stage:row.stage,counselor:row.counselor,receivedAt:row.$createdAt}))});
     }
     if(params.resource === "lead-owners"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -372,6 +377,14 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "contact-master"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request);if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,12288,"Contact correction")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||!["group","name","email","phone","reason"].every(key=>typeof body[key]==="string")||!Number.isSafeInteger(body.version)||body.version<0||!Number.isSafeInteger(body.anchorVersion)||body.anchorVersion<1)return reply({error:"Invalid contact correction."},400);
+      const form=new FormData();for(const key of ["group","name","email","phone","reason","version","anchorVersion"])form.set(key,String(body[key]));
+      return reply({profile:await saveContactMaster(staff,id,form)});
+    }
     if(params.resource === "document-upload"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request),id=recordId(request,"lead");

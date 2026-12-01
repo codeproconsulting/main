@@ -652,3 +652,8 @@ Local Android tooling and Expo Go development preview are installed/running. Thi
 ## 1 December preview checkpoint
 
 Android development preview is now available locally through SDK58 Expo Go and an API36 emulator. This is separate from branded APK/OTA and VPS release. Document-preview source requires coordinated mobile API rollout; no production changes performed.
+
+
+## Shared contact correction source — 1 December
+
+CRM-04 requires private additive contact_profiles and CRM_CONTACT_MASTER_ENABLED default-off. No provisioning or deployment performed. Audit/write uncertainty retains lead/staff/contact locks for targeted operator reconciliation; native capability remains absent until enabled. See canonical deployment guide.

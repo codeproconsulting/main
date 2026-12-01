@@ -770,3 +770,8 @@ DEV-PREVIEW-01 TOOL and LAN criteria pass: Android Studio welcome, Java/SDK bina
 ## 1 December preview checkpoint
 
 DEV-PREVIEW-01 local tooling/sign-in acceptance passed using authorized emulator ADB. MOB-43 private document preview source and mocked lifecycle checks are implemented; native device viewer and matching-server authenticated acceptance remain unverified.
+
+
+## Shared contact correction source — 1 December
+
+CRM-04 connected service/web/native shared contact correction source is implemented. Seven targeted service/API/web action tests and rendered native/web component workflows pass. Native50 tests/typecheck/lint/both exports pass. Full final CRM verification is being reconciled; no schema or deployment action.

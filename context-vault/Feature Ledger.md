@@ -418,3 +418,15 @@ User authorized ADB only for emulator-5554. Actual native sign-in has two Androi
 ## MOB-43 local source acceptance
 
 Actual SDK58/API36 native helper and document panel were exercised with a synthetic local binary API adapter (no credentials or live data). Valid480x320 PNG downloaded1220bytes and rendered in Android Photos. Returning removed temporary controls/copy and required scope reload. Fixed stale post-cleanup status and reverified natively. Native49 tests/typecheck/lint/both exports and Router failure regression pass; prior CRM full checks pass with unchanged server source. All local source criteria accepted; production authenticated integration, PDF viewer/iOS/phone acceptance remain unclaimed release gates. Main preview remains running; isolated harness is stopped after verification. Next approved source focus: CRM-02 contact master editing.
+
+
+## CRM-04 shared contact correction implementation
+
+Resumes approved CRM-02 contact master editing. Versioned private profiles, management/current group guards, audit/uncertain-write locks, web form and capability-gated native editor are connected. Original enquiries, consent and outbound recipients stay unchanged. Local feature checks pass; final evidence reconciliation is in [[Sessions/2026-12-01-10]]. Schema/flag rollout and production/device/OTA gates remain deferred.
+
+
+## CRM-04 local source acceptance
+
+Versioned shared contact corrections are locally accepted across service/web/native (3/3). Seven service/API/web-action tests; rendered web/native workflow checks and inspected screenshots pass. Native typecheck/lint,50 tests/both exports pass. CRM final verifier passes typecheck/tests/build in /tmp/proconsulting-contact-master-checkpoint.log. Initial test assertions were corrected to use React Router data.init.status and wait for committed React visibility; no failures remain. Schema/feature flag remain unapplied/default-off; no production, physical-device or OTA claim. Shared corrections preserve historical enquiries and existing consent/recipient behavior.
+
+Discovered approved parity gap: FIN-01 native Finance still opens expense receipts in a secure browser. Next named feature MOB-44 is native owner receipt upload/preview, reusing shared private scanner/owner controls and bounded temporary files. No native receipt behavior implemented yet.

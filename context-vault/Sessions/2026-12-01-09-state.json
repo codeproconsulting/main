@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "project": "ProConsulting",
   "sessionId": "2026-12-01-09",
-  "sessionStatus": "in_progress",
+  "sessionStatus": "completed",
   "activeFeature": "MOB-43",
   "objective": "Native scoped private-document download and device preview with bounded temporary-file lifetime.",
   "scope": [
@@ -12,39 +12,36 @@
   ],
   "outOfScope": [
     "Production deployment and OTA publication",
-    "ADB UI control before the pending explicit permission reply",
     "Adding public file URLs, offline document archives or new account provisioning"
   ],
   "acceptance": [
     {
       "id": "API",
       "description": "Scoped authenticated binary route, safe metadata and scan/role/transfer failures",
-      "status": "pending",
-      "evidence": "Binary resource and minimal MIME/capability projection implemented; targeted14 document/mobile API tests pass for bytes/no-store, authorization, audit/scan/unsupported type and ownership changes. Shared malformed scan marker/MIME rejection strengthened. Full checks pending."
+      "status": "passed",
+      "evidence": "Targeted14 document/API tests and full CRM typecheck/tests/build pass. Scoped binary bytes/private headers, roles, scan/type/audit failures and ownership transfer covered. /tmp/proconsulting-document-preview-final-crm.log"
     },
     {
       "id": "FILES",
       "description": "Bounded no-redirect transfer, signature checks and safe temporary cleanup",
-      "status": "pending",
-      "evidence": "Bounded preview helper and 3 unit tests pass metadata/stream size/type/signature, errors, abort, partial disk write, cleanup failure, viewer availability and explicit lifetime. Typecheck/lint pass; general checks and extended guards remain to record."
+      "status": "passed",
+      "evidence": "Native typecheck/lint,49 tests and Android/iOS exports pass. Helper tests cover bounded transfer/signatures, abort, partial writes and safe cleanup. Router mocked-boundary lifecycle regression passes."
     },
     {
       "id": "UI",
       "description": "Explicit native viewer, lifecycle/draft/account guards and connected verification",
-      "status": "pending",
-      "evidence": "Lead document preview controls and fresh-access-before-viewer logic implemented. Actual Router mocked-boundary preview regression passes; no actual native viewer acceptance yet. Source remains uncommitted; preserve it while resuming the newly approved emulator inspection."
+      "status": "passed",
+      "evidence": "Local source acceptance: actual Router mocked-boundary failure/lifecycle tests pass. Unchanged helper and LeadDocuments source in isolated SDK58/API36 harness with synthetic API adapter downloaded1220-byte PNG, opened/rendered in Android Photos, retained during view and removed on return with required reload. Real native inspection found stale removal message; fixed and reverified. Production authenticated end-to-end, iOS and physical phone remain separate release gates."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement binary mobile document-download using the shared service and minimal supported MIME/capability projection. Add role/scan/ownership/audit/bytes tests, then native bounded fetch and temporary preview lifecycle. DEV-PREVIEW-01 remains pending its specific ADB reply; do not mark it complete or stop existing Metro/emulator.",
+      "action": "Select next approved unfinished CRM-02 source workflow: contact master editing; inventory current linked-contact ownership and audit/concurrency semantics before changes. Keep deployment/iOS/physical-device gates separate.",
       "files": [
-        "app/admin/mobile-api.ts",
-        "app/admin/documents.server.ts",
-        "tests/documents.test.mjs",
-        "/Users/fidaali/Proconsulting-App/src/LeadDocuments.tsx",
-        "/Users/fidaali/Proconsulting-App/src/document-files.ts"
+        "app/admin/contact-profile.tsx",
+        "app/admin/crm.server.ts",
+        "context-vault/Feature Ledger.md"
       ]
     }
   ],
@@ -130,7 +127,7 @@
     "staffReminderEmail": "Source and optional outbox link ready. Both production flags remain disabled; no Resend delivery attempted.",
     "resendEvents": "Private ledger and indexes available; callback not registered or enabled. No sends attempted.",
     "staffEmailPreference": "Optional reminderEmail attribute available on private target staff collection. No staff profile writes.",
-    "resendPilot": "Appwrite metadata preflight passed. Public CRM edge fails the TLS hostname check and returns 301 in place of the template\u2019s 308. Live pilot pending.",
+    "resendPilot": "Appwrite metadata preflight passed. Public CRM edge fails the TLS hostname check and returns 301 in place of the template’s 308. Live pilot pending.",
     "contactProfile": "Local synthetic profile acceptance passed. Browser and VPS acceptance pending.",
     "duplicateReview": "Synthetic acceptance passed. VPS and browser acceptance pending. No schema changes.",
     "duplicateMergePlan": "Synthetic acceptance passed for read-only planning. No runtime deployment or data migration.",
@@ -210,9 +207,32 @@
     "nativeDependencies": "Native3457bdf local only: clean install/audit0, SDK58 compatibility, 46 tests/typecheck/lint/both exports and Router regression passed. Expo58.1.0, React Native0.88.1, runtime1.0.5 source; no release.",
     "androidPreviewAuthorization": "User explicitly authorized Android Studio/SDK/emulator and native live preview on1December; same Wi-Fi confirmed. Homebrew installation is in progress, not yet verified installed. Production deployment/OTA publication remain deferred.",
     "livePreview": "Metro71973 LAN8081 live with Android bundle served; QR shared. Emulator39114 is live. Specific ADB UI permission question is pending; no native app-screen or phone render acceptance yet.",
-    "androidTooling": "Installed and verified: Studio2026.2.2.11/JBR25.0.4.1, SDK command tools22, platform tools37.0.3, emulator37.3.10, API36/build tools36/image ARM64r7. Isolated Pixel7 ProConsulting_API_36 booted with HVF; adb ready and boot_completed1; SDK58 Expo Go installed. Shell setup appended without replacing existing content."
+    "androidTooling": "Installed and verified: Studio2026.2.2.11/JBR25.0.4.1, SDK command tools22, platform tools37.0.3, emulator37.3.10, API36/build tools36/image ARM64r7. Isolated Pixel7 ProConsulting_API_36 booted with HVF; adb ready and boot_completed1; SDK58 Expo Go installed. Shell setup appended without replacing existing content.",
+    "emulatorControl": "User explicitly authorized ADB capture/input only for ProConsulting emulator-5554. Native blank sign-in and keyboard/Back locally accepted; authenticated/device feature acceptance remains pending."
   },
-  "checks": [],
-  "updatedAt": "2026-12-01T11:19:57.182Z",
-  "verifiedSourceFingerprint": "d9d511b1e175933425dda83a2d507706016b8d878bb4f665b30bd20d2cb98c63"
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-01T11:48:21.559Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/typecheck.log"
+    },
+    {
+      "command": "npm run test",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-01T11:48:30.415Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/test.log"
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-01T11:48:35.971Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Isz6vg/build.log"
+    }
+  ],
+  "updatedAt": "2026-12-01T11:48:44.930Z",
+  "verifiedSourceFingerprint": "debafd86ef7665635d5612fa66dd0646443a40338a64401f125caee0a63898d8"
 }

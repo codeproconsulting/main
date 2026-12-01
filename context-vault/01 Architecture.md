@@ -606,3 +606,8 @@ DEV-PREVIEW-01 now has a working local Metro development server, Android Studio/
 ## 1 December preview checkpoint
 
 Native document preview source uses the shared authenticated binary download service; no public attachment URL is exposed. Native temporary copies are bounded, signature-checked and kept only for explicit viewing, with foreground/access revalidation and cleanup. Source acceptance is in progress; not deployed.
+
+
+## Shared contact correction source — 1 December
+
+CRM-04 shared contact corrections use a private contact_profiles record keyed by confirmed group, not multi-enquiry fan-out. Original enquiry/consent/message data is preserved. Global management access, current group/anchor/master versions and existing locks/audit protect edits. Default-off coordinated web/native capability; source-only schema.
