@@ -563,3 +563,13 @@ MOB-39 adds authenticated stable identity for a native queue kept separate from 
 ## MOB-39 connected native workflow
 
 MOB-39 is now wired into the native timeline and Account and updates. Explicit queueing uses the existing note UUID; the pending panel reads separate per-account SecureStore banks and invokes live-identity-checked sync through the root write/navigation guards. No native background service or web wrapper.
+
+
+## MOB-40 partial saved-note architecture
+
+Source inspection finds an opt-in workspace projection issuing staff-bound note identifiers and expiry, plus native cache sanitization and version-2 consumed-token storage. The cold-offline form and root cache-publication/compaction wiring are not implemented. These are unfinished source changes, not an accepted or deployed workflow.
+
+
+## MOB-40 connected source checkpoint
+
+MOB-40 now connects saved-enquiry composition to NativeWorkspace. Automatic offline retry pauses while its form is open; native account/cache expiry and editor reset paths clear it. Consumed history compacts only after successful fresh cache publication; pending notes remain separate.

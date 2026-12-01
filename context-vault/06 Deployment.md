@@ -617,3 +617,8 @@ MOB-39 identity endpoints are source-only. Matching API must reach the VPS befor
 ## MOB-39 connected native workflow
 
 MOB-39 requires matching mobile login staffId and authenticated identity API before future publication. No schema/config changes. Existing sessions re-authenticate for queue access. Runtime remains unchanged; VPS/OTA/handset acceptance remain deferred. The deployment guide now records release order and device-storage limits.
+
+
+## MOB-40 compatibility gate
+
+Uncommitted native queue source writes format 2 and reads format 1. Older format-1 clients cannot read format 2; compatibility and rollback acceptance are required before any future publication. Saved-note forms also require the matching optional workspace API. No VPS, schema, worker, APK or OTA action was performed; existing production and Ghost delivery claims are unchanged.

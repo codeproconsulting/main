@@ -348,6 +348,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     ]);
     return reply({
       escalationSettingsAvailable:canManage(staff),updatedAt, agenda, deadlines, applications,
+      ...(new URL(request.url).searchParams.get("offlineNotes")==="1"?{offlineNotes:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,forms:leads.documents.map(lead=>({leadId:lead.$id,submissionId:randomUUID()}))}}:{}),
       ...mobileLeads(leads),
       leadsHaveMore: leads.total > 25,
       tasksHaveMore: hasMore,

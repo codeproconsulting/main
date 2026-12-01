@@ -643,3 +643,13 @@ REMIND-10 fixes the ledger-recorded web task reminder navigation gap. `notificat
 ## MOB-39 connected native workflow
 
 Native `src/PendingNotes.tsx` owns review/sync/discard UI. `AccountUpdates.tsx` embeds it; `NativeWorkspace.tsx` threads Session into the timeline, transfers drafts only after durable commit and rotates the enquiry form on fresh note token. `queued-notes.ts` preserves attempted/review markers. Actual Router fixtures are temporary verification artifacts, not product source.
+
+
+## MOB-40 source map
+
+`docs/COLD-OFFLINE-NOTES-PLAN.md` defines the pending contract; `app/admin/mobile-api.ts` adds optional workspace metadata. In the separate native checkout, `src/saved-note-forms.ts`, `src/offline-cache.ts`, `src/queued-notes.ts` and `src/mobile-api.ts` contain partial prerequisites. `src/NativeWorkspace.tsx` still needs the connected form and refresh lifecycle wiring.
+
+
+## MOB-40 connected source checkpoint
+
+`src/SavedNoteForm.tsx` in the native checkout owns saved-summary composition, local queue confirmation and draft/background/expiry guards. `NativeWorkspace.tsx` connects saved lead rows, pause/reset/back paths and post-cache compaction. New native sanitizer and queue tests cover minimal projections, consumed forms, migration and publication failures.

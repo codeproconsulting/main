@@ -277,6 +277,14 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const snapshot = await send("workspace", auth);
     assert.equal(snapshot.status, 200);
     const data = await snapshot.json();
+    assert.equal(data.offlineNotes,undefined);
+    const savedForms=(await(await send("workspace?offlineNotes=1",auth)).json()).offlineNotes;
+    assert.equal(savedForms.staffId,"staff");
+    assert.ok(Number.isFinite(savedForms.expiresAt)&&savedForms.expiresAt>Date.now());
+    assert.deepEqual(savedForms.forms.map(form=>form.leadId),["owned"]);
+    assert.deepEqual(Object.keys(savedForms).sort(),["expiresAt","forms","staffId"]);
+    for(const form of savedForms.forms){assert.deepEqual(Object.keys(form).sort(),["leadId","submissionId"]);assert.match(form.submissionId,/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);}
+
     assert.deepEqual(data.leads.map(lead => lead.id), ["owned"]);
     assert.equal(data.leads[0].email, undefined);
     assert.deepEqual(data.tasks.map(task => task.id), ["task"]);

@@ -710,3 +710,13 @@ Connected MOB-39 rendered workflows pass in `/tmp/proconsulting-native-pending-n
 ## MOB-39 source acceptance
 
 MOB-39 connected source is locally accepted; all three criteria passed. Native 99c8c01 is committed locally (no remote); typecheck/lint, 35 tests and Android/iOS exports passed. CRM typecheck, 264 tests/build passed in `/tmp/proconsulting-offline-notes-connected.log`. Actual Router synthetic checks verify same-ID delivery recovery, cache/account/expiry/background/navigation/update isolation, background write completion/fresh form, review/privacy/discard and old sessions; phone-width screenshot inspected. No schema, VPS, real phone or OTA publication. Queue creation still requires an online-loaded form; MOB-40 saved-enquiry cold-offline creation is the exact next focus.
+
+
+## MOB-40 maintenance checkpoint
+
+MOB-40 is in progress with all three acceptance criteria pending. Verified source includes optional API metadata, native metadata sanitization and consumed-token primitives; dedicated acceptance and connected UI remain outstanding. No tests were run during this documentation-only review. The generated session wall was stale at MOB-39 and is regenerated from the existing MOB-40 structured state. Resume [[Sessions/2026-12-01-04]].
+
+
+## MOB-40 connected source checkpoint
+
+MOB-40 native e493050 is committed locally, with no remote. API/cache/token acceptance passes; dedicated final new-form lifecycle UI assertions remain pending. Native typecheck/lint, 40 tests and both exports pass. CRM general verification passes. Actual Router cold start, draft, background, failed storage, used-form restart and cache-before-compaction checks pass; MOB-39 regression passes. No deployment or handset acceptance.

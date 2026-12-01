@@ -343,3 +343,13 @@ MOB-39 connected queue/review/sync/discard source is implemented; actual Router 
 ## MOB-39 source acceptance
 
 MOB-39 connected source is locally accepted; all three criteria passed. Native 99c8c01 is committed locally (no remote); typecheck/lint, 35 tests and Android/iOS exports passed. CRM typecheck, 264 tests/build passed in `/tmp/proconsulting-offline-notes-connected.log`. Actual Router synthetic checks verify same-ID delivery recovery, cache/account/expiry/background/navigation/update isolation, background write completion/fresh form, review/privacy/discard and old sessions; phone-width screenshot inspected. No schema, VPS, real phone or OTA publication. Queue creation still requires an online-loaded form; MOB-40 saved-enquiry cold-offline creation is the exact next focus.
+
+
+## MOB-40 maintenance observation
+
+Saved-enquiry cold-offline notes are partially implemented, not accepted. API/cache/token prerequisites exist; the native form, root publication ordering and feature-specific failure/migration/lifecycle tests remain. All acceptance stays pending; resume [[Sessions/2026-12-01-04]].
+
+
+## MOB-40 connected source checkpoint
+
+MOB-40 connected source checkpoint: CACHE and TOKENS accepted locally; UI remains pending final dedicated expiry/account/update tests. Native e493050 local only. Continue [[Sessions/2026-12-01-04]], without release actions.

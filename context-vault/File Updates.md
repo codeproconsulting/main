@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 1, 2026, 10:19 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 1, 2026, 10:39 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,4 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `deploy/CRM-DEPLOYMENT.md`
-- `docs/OFFLINE-NOTE-QUEUE-PLAN.md`
+- `tests/mobile-api.test.mjs`
