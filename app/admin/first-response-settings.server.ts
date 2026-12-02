@@ -25,8 +25,13 @@ export async function saveFirstResponsePolicy(staff:Staff,form:FormData){
 export async function firstResponseSettings(staff:Staff){
  if(process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED!=='true')return null;
  const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&canManage(actor)&&!actor.revocationPending);
- const roster=await listDocuments<Staff>('staff',[query('equal','active',[true]),query('limit',undefined,[100])]);
- return roster.documents.filter(person=>person.active&&canManage(person)&&!person.revocationPending).map(person=>({id:person.$id,name:person.name,raw:person.firstResponsePolicy||'',policy:parseFirstResponsePolicy(person.firstResponsePolicy||'')}));
+ const people:{id:string;name:string;raw:string;policy:ReturnType<typeof parseFirstResponsePolicy>}[]=[];let cursor:string|undefined;
+ do{
+  const roster=await listDocuments<Staff>('staff',[query('equal','active',[true]),query('equal','role',['owner','admin','manager']),query('orderAsc','$id'),query('limit',undefined,[100]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
+  for(const person of roster.documents)if(person.active&&canManage(person)&&!person.revocationPending)people.push({id:person.$id,name:person.name,raw:person.firstResponsePolicy||'',policy:parseFirstResponsePolicy(person.firstResponsePolicy||'')});
+  const next=roster.documents.length===100?roster.documents.at(-1)?.$id:undefined;if(next&&cursor&&next<=cursor)throw new Response('First-response directory could not be paged safely.',{status:503});cursor=next;
+ }while(cursor);
+ const current=await getDocument<Staff>('staff',staff.$id);allow(current.active&&canManage(current)&&!current.revocationPending);return people;
 }
 export function firstResponseForm(input:FormData){
  const out=new FormData();out.set('recipient',String(input.get('recipient')||''));out.set('expectedPolicy',String(input.get('expectedPolicy')||''));

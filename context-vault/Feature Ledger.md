@@ -584,3 +584,5 @@ REMIND-12 continuation: first-contact task generation and escalation now share N
 REMIND-12 continuation: worker isolates definite per-manager progress failures so other recipients can proceed, checks shutdown between recipients, and retains locks for uncertain writes. Synthetic isolation/shutdown tests and full verifier pass. Visual/device, target schema/load, retention decision and release remain pending.
 
 REMIND-12 continuation: worker filters cycle-start roster to eligible configured managers and rereads each under the staff lock; assigned or duplicate enquiries do not acquire that staff lock. Synthetic tests verify reduced reads and no false contention; full verifier passes. Newly enabled policies enter on the next roster scan. Target load/schema, visual/device, retention decision and release remain pending.
+
+REMIND-12 continuation: manager policy directory now pages active management accounts and rereads actor authorization; synthetic coverage includes more than 100 managers and restricted/revoked exclusions. Full verifier passes. Visual/device, target schema/load, retention decision and release remain pending; feature stays disabled.
