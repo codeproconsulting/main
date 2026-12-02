@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** CRM-12
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Safely reconcile linked applications during duplicate enquiry review.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -30,13 +30,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Safe serialized versioned application transfer with audit and current access | pending | 46 synthetic tests pass including disabled flag, counselor and team denial, stale and concurrent version, preserved application fields and ambiguous move/final audit lock retention. Reminder-worker and target tests remain release gates. |
-| WEB | Review and move eligible applications with bounded pagination and uncertain outcome handling | pending | Rendered synthetic application paging, selection, submission and uncertainty freeze pass (/tmp/proconsulting-duplicate-case-render.log). Action-level successful submission and stale reminder checks remain pending. |
+| SERVICE | Safe serialized versioned application transfer with audit and current access | passed | Synthetic tests cover disabled feature, current roles/team, stale and simultaneous writes, preserved fields, audit and uncertain write/final-audit lock retention. Old reminder is hidden and isolated worker creates a new versioned notice. Full verifier passes. |
+| WEB | Review and move eligible applications with bounded pagination and uncertain outcome handling | passed | Actual authenticated web action moved a synthetic application; rendered pagination, selection and uncertain response freeze passed. Full verifier passes. |
 
 ## Exact next actions
 
-1. Verify real web action submission and stale application reminder behavior after move; cover audit-before-write failure. Complete source acceptance while keeping feature default-off pending target synthetic tests.
-   Files: `app/admin/duplicate-review.tsx`, `app/admin/crm.server.ts`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs`
+1. Continue approved duplicate-enquiry reconciliation with remaining linked-record types. Keep CRM-12 default-off pending target synthetic role, concurrency, reminder and recovery checks.
+   Files: `context-vault/Feature Ledger.md`, `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`
 
 ## Known risks and unfinished work
 
@@ -70,13 +70,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-09 pipeline runs 12 scoped stage queries per load, capped at 25 per column. Target performance remains unverified.
 - CRM-10 stays default-off until synthetic target role/race acceptance and coordinated release; uncertain writes retain locks for reconciliation.
 - CRM-11 remains default-off until target synthetic scope, concurrency, report and recovery checks. Uncertain transfer or audit retains both lead locks and staff lock. Full merge remains unfinished.
-- CRM-12 application movement is default-off and local acceptance incomplete; application version changes make old notices stale, and target reminder worker/regeneration remains unverified. Uncertain writes retain both lead/staff locks.
+- CRM-12 stays default-off until synthetic target role, concurrency, reminder and recovery checks pass. Uncertain writes retain both lead locks and staff lock. Full duplicate merge remains unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:19:04.738Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JBjTuZ/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:19:13.962Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JBjTuZ/test.log`
-- **passed**: `npm run build` (2026-12-02T05:19:19.549Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JBjTuZ/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:21:33.391Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ODy0i/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:21:42.569Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ODy0i/test.log`
+- **passed**: `npm run build` (2026-12-02T05:21:48.035Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ODy0i/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -223,6 +223,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeDocumentPreview**: MOB-43 locally accepted with actual synthetic Android image/panel return cleanup. Native5c838d7 local only; production/iOS/phone remain unverified.
 - **counselorSelfClaim**: Source locally accepted, default-off; mobile commit 69ba18e local only. Read-only random-identifier target basic and nested query accepted. No synthetic target data, deployment, device or OTA action.
 - **duplicateConsultationTransfer**: Source locally accepted; capability default-off. No target synthetic-data test, deployment or customer record change.
-- **duplicateApplicationTransfer**: Default-off source in progress; targeted service and rendered synthetic checks plus general verifier passed. No production deployment or customer data changes.
+- **duplicateApplicationTransfer**: Source locally accepted; default-off. No target synthetic-data testing, deployment or customer record changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "project": "ProConsulting",
   "sessionId": "2026-12-02-05",
-  "sessionStatus": "in_progress",
+  "sessionStatus": "completed",
   "activeFeature": "CRM-12",
   "objective": "Safely reconcile linked applications during duplicate enquiry review.",
   "scope": [
@@ -16,25 +16,24 @@
     {
       "id": "SERVICE",
       "description": "Safe serialized versioned application transfer with audit and current access",
-      "status": "pending",
-      "evidence": "46 synthetic tests pass including disabled flag, counselor and team denial, stale and concurrent version, preserved application fields and ambiguous move/final audit lock retention. Reminder-worker and target tests remain release gates."
+      "status": "passed",
+      "evidence": "Synthetic tests cover disabled feature, current roles/team, stale and simultaneous writes, preserved fields, audit and uncertain write/final-audit lock retention. Old reminder is hidden and isolated worker creates a new versioned notice. Full verifier passes."
     },
     {
       "id": "WEB",
       "description": "Review and move eligible applications with bounded pagination and uncertain outcome handling",
-      "status": "pending",
-      "evidence": "Rendered synthetic application paging, selection, submission and uncertainty freeze pass (/tmp/proconsulting-duplicate-case-render.log). Action-level successful submission and stale reminder checks remain pending."
+      "status": "passed",
+      "evidence": "Actual authenticated web action moved a synthetic application; rendered pagination, selection and uncertain response freeze passed. Full verifier passes."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify real web action submission and stale application reminder behavior after move; cover audit-before-write failure. Complete source acceptance while keeping feature default-off pending target synthetic tests.",
+      "action": "Continue approved duplicate-enquiry reconciliation with remaining linked-record types. Keep CRM-12 default-off pending target synthetic role, concurrency, reminder and recovery checks.",
       "files": [
-        "app/admin/duplicate-review.tsx",
+        "context-vault/Feature Ledger.md",
         "app/admin/crm.server.ts",
-        "tests/manual-leads.test.mjs",
-        "tests/mobile-api.test.mjs"
+        "app/admin/duplicate-review.tsx"
       ]
     }
   ],
@@ -69,7 +68,7 @@
     "CRM-09 pipeline runs 12 scoped stage queries per load, capped at 25 per column. Target performance remains unverified.",
     "CRM-10 stays default-off until synthetic target role/race acceptance and coordinated release; uncertain writes retain locks for reconciliation.",
     "CRM-11 remains default-off until target synthetic scope, concurrency, report and recovery checks. Uncertain transfer or audit retains both lead locks and staff lock. Full merge remains unfinished.",
-    "CRM-12 application movement is default-off and local acceptance incomplete; application version changes make old notices stale, and target reminder worker/regeneration remains unverified. Uncertain writes retain both lead/staff locks."
+    "CRM-12 stays default-off until synthetic target role, concurrency, reminder and recovery checks pass. Uncertain writes retain both lead locks and staff lock. Full duplicate merge remains unfinished."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -213,31 +212,31 @@
     "nativeDocumentPreview": "MOB-43 locally accepted with actual synthetic Android image/panel return cleanup. Native5c838d7 local only; production/iOS/phone remain unverified.",
     "counselorSelfClaim": "Source locally accepted, default-off; mobile commit 69ba18e local only. Read-only random-identifier target basic and nested query accepted. No synthetic target data, deployment, device or OTA action.",
     "duplicateConsultationTransfer": "Source locally accepted; capability default-off. No target synthetic-data test, deployment or customer record change.",
-    "duplicateApplicationTransfer": "Default-off source in progress; targeted service and rendered synthetic checks plus general verifier passed. No production deployment or customer data changes."
+    "duplicateApplicationTransfer": "Source locally accepted; default-off. No target synthetic-data testing, deployment or customer record changes."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:19:04.738Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JBjTuZ/typecheck.log"
+      "checkedAt": "2026-12-02T05:21:33.391Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ODy0i/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:19:13.962Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JBjTuZ/test.log"
+      "checkedAt": "2026-12-02T05:21:42.569Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ODy0i/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:19:19.549Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JBjTuZ/build.log"
+      "checkedAt": "2026-12-02T05:21:48.035Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ODy0i/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T05:19:33.212Z",
-  "verifiedSourceFingerprint": "ac69353e2379857913de08a82bf8aba4e7fe3ea2fc0af27ab8fd71922c5a246b"
+  "updatedAt": "2026-12-02T05:22:05.387Z",
+  "verifiedSourceFingerprint": "80adf077d72a9c2c681233859b4c822e31e4c323de39e7488da72992c3c958f1"
 }

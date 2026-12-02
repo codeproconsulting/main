@@ -214,3 +214,14 @@ test('case review failures remain isolated from owner delivery and retry without
  assert.equal((await run()).failed,1);assert.equal(enqueues,1);assert.equal([...f.stores.notifications.values()].filter(row=>row.kind==='case').length,1);assert.equal((await run()).failed,0);assert.equal(f.stores.notifications.size,2);
  }
 });
+
+test('moving an application causes a new reminder for the retained enquiry and version',async()=>{
+ const f=fixture([]);f.stores.leads.set('retained',{$id:'retained',owner:'counselor-one',stage:'New'});
+ f.stores.cases.set('case-one',{$id:'case-one',leadId:'lead-one',owner:'counselor-one',stage:'Visa submitted',deadline:'2030-01-02T12:00:00.000Z',version:1});
+ assert.equal((await f.run(false,true)).created,1);
+ Object.assign(f.stores.cases.get('case-one'),{leadId:'retained',version:2});
+ assert.equal((await f.run(false,true)).created,1);
+ const notices=[...f.stores.notifications.values()].filter(row=>row.kind==='case');
+ assert.deepEqual(notices.map(({entityId,sourceVersion})=>({entityId,sourceVersion})),[{entityId:'lead-one',sourceVersion:1},{entityId:'retained',sourceVersion:2}]);
+ assert.equal((await f.run(false,true)).duplicate,1);
+});

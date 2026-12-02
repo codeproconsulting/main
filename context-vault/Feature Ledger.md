@@ -472,3 +472,7 @@ CRM-11 follow-up: synthetic transfer failure checks cover ambiguous and definite
 CRM-11 local source acceptance: 45 targeted service/API tests passed; synthetic rendered pagination and submission/uncertainty guards passed; full verifier passed typecheck, tests and build. Flag remains default-off; synthetic target and release checks not performed. Duplicate merge and remaining linked record types remain open.
 
 CRM-12 in progress: individual application transfer between confirmed duplicates uses lead/staff locks, version checks, audit-first writes and bounded web review. Synthetic stale/team/concurrency/uncertain-write tests pass; rendered checks and full verifier remain pending. Full merge and target release remain open.
+
+CRM-12 continuation: the actual authenticated web action successfully moved a synthetic application; its previous notice disappeared, and the isolated reminder worker generated a fresh notice for the retained enquiry and new version. Audit-before-write failure retains locks and leaves the application unchanged. Full CRM verifier and target release remain separate.
+
+CRM-12 local acceptance: 78 targeted service, actual web-action and worker tests pass; rendered pagination/uncertainty and full CRM verifier pass. Target synthetic release checks remain pending and the flag is off. Full merge remains open.
