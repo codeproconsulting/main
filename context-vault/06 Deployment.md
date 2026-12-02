@@ -714,3 +714,5 @@ CORE-02 needs normal synthetic public-form retry and collision smoke checks afte
 REMIND-11 requires optional marker/index, isolated synthetic worker/recovery tests and explicit release before enabling. No backfill; the delay is not a working-hours SLA. See `deploy/CRM-DEPLOYMENT.md`.
 
 REMIND-12 continuation: a default-off manager-only policy save service validates timezone and working schedule, canonicalizes days, checks current role and stale values, records an audit, and handles uncertain writes under the staff lock. Synthetic tests and the full verifier pass. Optional staff policy schema is source-only; no settings UI, worker, scoped inbox, target provisioning or release.
+
+REMIND-12 continuation: gated web settings expose manager timezone, working days, start/end and response minutes using the protected policy service. Form conversion and service tests plus full verifier pass; browser rendering is unverified. Worker, scoped inbox, mobile controls, 400-day handling, target schema and release remain pending.

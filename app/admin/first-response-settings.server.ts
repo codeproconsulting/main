@@ -1,4 +1,4 @@
-import {AppwriteError,getDocument,updateDocument} from '~/lib/appwrite.server';
+import {AppwriteError,getDocument,listDocuments,query,updateDocument} from '~/lib/appwrite.server';
 import {allow,audit,definitiveWriteRejection,field,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
 import {canManage,type Staff} from './domain';
 import {workingTimeReached,type WorkingHoursPolicy} from './reminder-policy';
@@ -26,4 +26,18 @@ export async function saveFirstResponsePolicy(staff:Staff,form:FormData){
   try{await updateDocument('staff',id,{firstResponsePolicy:next});}
   catch(error){const current=await getDocument<Staff>('staff',id).catch(()=>null);if((current?.firstResponsePolicy||'')===next&&current)return;if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('First-response policy could not be confirmed. Reconcile this staff setting before releasing its lock.');}
  });
+}
+
+export async function firstResponseSettings(staff:Staff){
+ if(process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED!=='true')return null;
+ const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&canManage(actor)&&!actor.revocationPending);
+ const roster=await listDocuments<Staff>('staff',[query('equal','active',[true]),query('limit',undefined,[100])]);
+ return roster.documents.filter(person=>person.active&&canManage(person)&&!person.revocationPending).map(person=>({id:person.$id,name:person.name,raw:person.firstResponsePolicy||'',policy:parseFirstResponsePolicy(person.firstResponsePolicy||'')}));
+}
+export function firstResponseForm(input:FormData){
+ const out=new FormData();out.set('recipient',String(input.get('recipient')||''));out.set('expectedPolicy',String(input.get('expectedPolicy')||''));
+ if(input.get('enabled')!=='yes'){out.set('policy','');return out;}
+ const time=(value:FormDataEntryValue|null)=>{if(typeof value!=='string'||!/^(?:([01]\d|2[0-3]):[0-5]\d|24:00)$/.test(value))return NaN;const [h,m]=value.split(':').map(Number);return h*60+m;};
+ const days=input.getAll('day').map(value=>typeof value==='string'&&/^[0-6]$/.test(value)?Number(value):NaN);
+ const minutes=input.get('targetMinutes');out.set('policy',JSON.stringify({timezone:input.get('timezone'),days,startMinute:time(input.get('startTime')),endMinute:time(input.get('endTime')),targetMinutes:typeof minutes==='string'&&/^[1-9]\d{0,4}$/.test(minutes)?Number(minutes):null}));return out;
 }

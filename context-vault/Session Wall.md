@@ -32,11 +32,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | DST, partial-minute, invalid-policy and multi-zone oracle checks pass. Cache eviction change reduced synthetic 25-enquiry sparse annual batch from 9458ms to 758ms cold and 3ms warm. The 400-day bound and actual worker workload remain unverified. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Protected, default-off staff policy save service validates timezone/schedule and enforces current manager roles, optimistic stale checks, audit and lost-acknowledgement handling. Focused synthetic tests pass. Settings screens, worker and scoped inbox remain unimplemented. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Default-off manager web form and protected policy service validate schedules, roles, stale edits and audit; focused form/service tests and full verifier pass. Browser rendering, mobile controls, durable worker writes and scoped inbox remain unverified/unimplemented. |
 
 ## Exact next actions
 
-1. Connect validated first-response settings to manager web/native controls, then build bounded unassigned escalation worker and scoped notice lifecycle. Test access, races, retries and the 400-day limit.
+1. Build bounded unassigned escalation worker and scoped notice lifecycle, connect mobile settings, and run browser/API/race checks. Resolve 400-day evaluation limit before acceptance.
    Files: `app/admin/first-response-settings.server.ts`, `app/admin/settings.tsx`, `app/admin/mobile-api.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`
 
 ## Known risks and unfinished work
@@ -89,9 +89,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T12:18:00.712Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w2LgWI/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T12:18:10.976Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w2LgWI/test.log`
-- **passed**: `npm run build` (2026-12-02T12:18:16.735Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w2LgWI/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T12:19:51.312Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ACgt4y/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T12:20:01.625Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ACgt4y/test.log`
+- **passed**: `npm run build` (2026-12-02T12:20:07.587Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ACgt4y/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -251,6 +251,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Protected policy save service and optional staff schema definition locally tested; no settings UI, worker, inbox, provisioning or activation.
+- **firstResponseEscalation**: Gated web settings and protected policy service locally tested; worker, scoped inbox and mobile settings remain unimplemented. No provisioning or activation.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
