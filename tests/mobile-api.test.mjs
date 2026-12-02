@@ -244,6 +244,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.ok(!Buffer.from(token, "base64url").includes(Buffer.from("synthetic-appwrite-session")));
     const auth = { headers: { Authorization: `Bearer ${token}` } };
     assert.deepEqual(await(await send('identity',auth)).json(),{staffId:'staff',role:'counselor'});
+    process.env.CRM_CONTACT_LOG_ENABLED="true";
+    const contactBody={submissionId:"d21265d0-363f-4a4c-b777-0e67b36930da",channel:"Phone",outcome:"No answer",note:"Synthetic outcome"};
+    const submitContactAttempt=body=>send("contact-attempt?id=owned",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    assert.equal((await submitContactAttempt(contactBody)).status,200);assert.equal((await submitContactAttempt(contactBody)).status,200);assert.equal((await submitContactAttempt({...contactBody,outcome:"Connected"})).status,409);assert.equal((await submitContactAttempt({...contactBody,channel:"Invalid"})).status,400);
+    const contactTimeline=await(await send("lead-activity?id=owned",auth)).json();const contactLogged=contactTimeline.activities.find(row=>row.event==="Contact attempt logged");assert.equal(contactLogged.channel,"Phone");assert.equal(contactLogged.outcome,"No answer");assert.equal(contactLogged.note,"Synthetic outcome");
+    activities.delete(contactLogged.id);events.length=0;delete process.env.CRM_CONTACT_LOG_ENABLED;
     const taskDue=tasks[0].dueAt;
     tasks[0].dueAt="2020-01-01T10:00:00.000Z";
     const reminder={$id:"notice",recipient:"staff",entityId:"owned",kind:"task",sourceId:"task",sourceVersion:1,dueAt:tasks[0].dueAt,read:false,title:"Stored title",body:"Stored text"};

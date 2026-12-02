@@ -596,3 +596,7 @@ CRM-19 continuation: signed-in isolated web HTML filter and save/reload passed. 
 CRM-19 remains staged: browser/native visual, device and target query/release checks are pending. CRM-20 begins exact scoped enquiry-reference search. [[Sessions/2026-12-02-20]]
 
 CRM-20 in progress: explicit ref: search matches exact enquiry ID through the existing scoped query. Invalid references fail closed; counselor/team scope, combined filters and mobile API pass synthetic tests. Signed-in isolated web HTTP search passed. Native capability guard source c82bca4 is local only; native checks and full CRM verifier pass. Target query, visual/device and release checks remain pending.
+
+CRM-20 remains staged: visual/device and target query/release checks are pending. CRM-21 begins structured contact-attempt logging and outcomes on web/native. [[Sessions/2026-12-02-21]]
+
+CRM-21 in progress: gated web/native contact-attempt logging records explicit channel, outcome and optional note as an idempotent scoped activity; no stage update or message is sent. Synthetic service, mobile API/client and signed-in web submission/timeline checks pass; native 289c9a1 local only, native typecheck/lint/58 tests and CRM verifier pass. An initial test edit had duplicate local variable names and a legacy projection mismatch; both were corrected before passing. Native rendered/device, target, first-response reporting and release remain open.

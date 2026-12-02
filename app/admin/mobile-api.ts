@@ -1,3 +1,5 @@
+import {contactChannels,contactOutcomes} from "./contact-attempt";
+import {recordContactAttempt} from "./contact-attempt.server";
 import {noFirstContactStage} from "./domain";
 import {firstResponseSettings,saveFirstResponsePolicy} from "./first-response-settings.server";
 import {boundedUploadForm} from "./storage.server";
@@ -118,7 +120,7 @@ function editableLead(lead: Lead,staff?:Staff) {
   const { $id: id, name, stage, priority, version } = lead;
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
     enquiry:enquiryFields(lead.details),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
-  return {...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)?{appointmentReminderOffsetsAvailable:true}:{}),...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+  return {...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)?{appointmentReminderOffsetsAvailable:true}:{}),...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),contactLogAvailable:process.env.CRM_CONTACT_LOG_ENABLED==="true"&&!lead.duplicateOf,contactSubmissionId:randomUUID(),contactChannels,contactOutcomes,recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
 function taskDisplay(task:Task){
@@ -612,6 +614,12 @@ export function action({ request, params }: ActionFunctionArgs) {
       const matching = records.filter(record => (!deadlineFilter || matchesCaseDeadline(record,deadlineFilter,now)) && (!body.stage || record.stage === body.stage) &&
         (!search || [record.institution,record.course,record.country,record.intake].some(value => value?.toLowerCase().includes(search))));
       return reply({page,hasMore,leadId,filterStages:caseStages,deadlineFilters:caseDeadlineFilters,applications:matching.map(record=>mobileCase(record))});
+    }
+    if (params.resource === "contact-attempt") {
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request),raw=await(await boundedBody(request,8192,"Contact attempt")).text(),body=isJson(request)?await Promise.resolve(raw).then(JSON.parse).catch(()=>null):null;
+      if(!body||["submissionId","channel","outcome","note"].some(key=>typeof body[key]!=="string"))return reply({error:"Invalid contact attempt."},400);
+      await recordContactAttempt(staff,id,body);return reply({nextSubmissionId:randomUUID()});
     }
     if (params.resource === "lead-note") {
       if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);

@@ -11,7 +11,7 @@ const manager={$id:'synthetic-manager',role:'manager',active:true};
 const counselor={$id:'synthetic-counselor',role:'counselor',active:true};
 const errorStatus=status=>error=>error instanceof Response&&error.status===status;
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
-let noteRevisions,claimService,bookingService,firstContact;
+let noteRevisions,claimService,bookingService,firstContact,contactAttempt;
 let vite,manual,crm,views,bulk,routing,worker,teamQueues,operations,consultations,documentWorkflow,leads,activities,profiles,queries,options,dependencies;
 
 function form(changes={}){
@@ -32,6 +32,7 @@ before(async()=>{
  claimService=await vite.ssrLoadModule('/app/admin/lead-claim.server.ts');
  bookingService=await vite.ssrLoadModule('/app/admin/appointment-booking.server.ts');
  firstContact=await vite.ssrLoadModule('/app/admin/first-contact.server.ts');
+ contactAttempt=await vite.ssrLoadModule('/app/admin/contact-attempt.server.ts');
  views=await vite.ssrLoadModule('/app/admin/lead-views.server.ts');
  bulk=await vite.ssrLoadModule('/app/admin/bulk-leads.server.ts');
  routing=await vite.ssrLoadModule('/app/admin/lead-routing.server.ts');
@@ -77,7 +78,7 @@ before(async()=>{
    const row={...data,$id:documentId};
    store.set(documentId,row);
    if(collection==='tasks'&&options.loseTaskCreateAck)throw new Error('Synthetic lost acknowledgement');
-   if(collection==='leads'&&options.loseAck||collection==='activities'&&options.loseNoteAck&&data.event==='Note corrected')throw new Error('Synthetic lost acknowledgement');
+   if(collection==='leads'&&options.loseAck||collection==='activities'&&options.loseNoteAck&&data.event==='Note corrected'||collection==='activities'&&options.loseContactAck&&data.event==='Contact attempt logged')throw new Error('Synthetic lost acknowledgement');
    return Response.json(row);
   }
   if(collection==='tasks'&&options.failTaskActivation&&data.status==='Open')return Response.json({}, {status:503});
@@ -1230,4 +1231,18 @@ test('reference search is exact, scoped and fails closed on malformed references
  const found=await crm.leadsFor(counselor,'ref:abc-123','New',1,'High');assert.deepEqual(found.documents.map(row=>row.$id),['abc-123']);assert.ok(queries.some(q=>q.attribute==='$id'&&q.values[0]==='abc-123'));assert.ok(queries.some(q=>q.attribute==='owner'&&q.values[0]===counselor.$id));assert.equal((await crm.leadsFor(counselor,'REF:foreign')).documents.length,0);
  const scoped={...manager,managerScope:'team',teamId:'alpha'};assert.equal((await crm.leadsFor(scoped,'ref:foreign')).documents.length,0);assert.ok(queries.some(q=>q.attribute==='teamId'&&q.values[0]==='alpha'));
  for(const term of ['ref:','ref:../invalid','ref:bad id','ref:'+'x'.repeat(37)])await assert.rejects(()=>crm.leadsFor(manager,term),errorStatus(400));
+});
+
+
+test('contact attempt validates scope and records a retry-safe explicit outcome',async()=>{
+ process.env.CRM_CONTACT_LOG_ENABLED='true';leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New'});const input={submissionId:token,channel:'Phone',outcome:'No answer',note:' Synthetic note '};
+ try{options.loseContactAck=true;const first=await contactAttempt.recordContactAttempt(counselor,'lead',input);delete options.loseContactAck;const again=await contactAttempt.recordContactAttempt(counselor,'lead',input);assert.equal(first.$id,again.$id);assert.equal(activities.size,1);assert.deepEqual(JSON.parse(first.details),{channel:'Phone',outcome:'No answer',note:'Synthetic note'});await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',{...input,outcome:'Connected'}),errorStatus(409));
+  for(const change of [{channel:'Unknown'},{outcome:'Unknown'},{submissionId:'bad'},{note:'x'.repeat(2001)}])await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',{...input,...change}),errorStatus(400));
+  leads.get('lead').owner='other';await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',input),errorStatus(403));assert.equal(activities.size,1);
+ }finally{delete process.env.CRM_CONTACT_LOG_ENABLED;}
+});
+test('contact logging blocks disabled, inactive, restricted and duplicate contexts',async()=>{
+ const input={submissionId:token,channel:'Phone',outcome:'Connected',note:''};leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New'});
+ try{delete process.env.CRM_CONTACT_LOG_ENABLED;await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',input),errorStatus(404));process.env.CRM_CONTACT_LOG_ENABLED='true';profiles.set(counselor.$id,{...counselor,active:false});await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',input),errorStatus(403));profiles.set(counselor.$id,counselor);profiles.set(manager.$id,{...manager,managerScope:'team',teamId:'a'});await assert.rejects(()=>contactAttempt.recordContactAttempt(manager,'lead',input),errorStatus(403));leads.get('lead').duplicateOf='other';await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',input),errorStatus(409));assert.equal(activities.size,0);}
+ finally{delete process.env.CRM_CONTACT_LOG_ENABLED;}
 });

@@ -1102,6 +1102,7 @@ export async function activityFor(staff: Staff, lead: Lead) {
     return {
       id: row.$id, at: row.$createdAt, event: row.event, actor: row.actor,
       note: typeof detail?.note === "string" ? detail.note : "",
+      ...(row.event === "Contact attempt logged" ? {channel:typeof detail?.channel === "string" ? detail.channel : "",outcome:typeof detail?.outcome === "string" ? detail.outcome : ""} : {}),
       reason: typeof detail?.reason === "string" ? detail.reason : "",
       title: typeof detail?.title === "string" ? detail.title : "",
       dueAt: typeof detail?.dueAt === "string" ? detail.dueAt : "",
