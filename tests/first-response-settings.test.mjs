@@ -12,3 +12,8 @@ test('manager form converts working days and time fields and rejects malformed c
  input.set('expectedPolicy',profiles.get('recipient').firstResponsePolicy);input.set('endTime','25:00');await assert.rejects(()=>service.saveFirstResponsePolicy(manager,service.firstResponseForm(input)),e=>e.status===400);
  input.delete('enabled');await service.saveFirstResponsePolicy(manager,service.firstResponseForm(input));assert.equal(profiles.get('recipient').firstResponsePolicy,'');
 });
+test('concurrent policy edits serialize and reject the stale expected value',async()=>{
+ const other=JSON.stringify({timezone:'Europe/London',days:[1,2,3,4,5],startMinute:540,endMinute:1020,targetMinutes:60});
+ const results=await Promise.allSettled([service.saveFirstResponsePolicy(manager,form()),service.saveFirstResponsePolicy(manager,form({policy:other}))]);
+ assert.equal(results.filter(result=>result.status==='fulfilled').length,1);const rejected=results.find(result=>result.status==='rejected');assert.equal(rejected.reason.status,409);assert.equal(events.length,1);
+});

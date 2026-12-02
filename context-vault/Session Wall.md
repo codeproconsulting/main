@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | DST, partial-minute, invalid-policy and multi-zone oracle checks pass. Cache eviction change reduced synthetic 25-enquiry sparse annual batch from 9458ms to 758ms cold and 3ms warm. The 400-day bound and actual worker workload remain unverified. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Gated manager web and native policy settings use shared validation/audit; API tests cover disabled/role/stale writes, native client request test and typecheck/lint/existing tests pass. Worker paging and web scope tests pass. Rendered native/web, true concurrent interleavings and target checks remain pending. |
+| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | DST, partial-minute and multi-zone oracle tests pass. For calculations beyond the 400-day bound, the worker now reports degraded health instead of silently treating the enquiry as not due. A complete long-schedule solution remains pending. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Concurrent policy saves serialize and reject stale edits; worker paging/retry, web inbox scope, gated mobile settings/API checks and general verifier pass. Worker-versus-assignment interleavings, rendered web/native and target checks remain pending. |
 
 ## Exact next actions
 
-1. Test rendered web/native policy and notice workflows plus true concurrent assignment/settings changes; resolve 400-day working-time bound before source acceptance.
-   Files: `app/admin/mobile-api.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `tests/reminders.test.mjs`, `/Users/fidaali/Proconsulting-App/src/FirstResponseSettings.tsx`
+1. Resolve long working-hour evaluations beyond 400 days without blocking worker cycles; test real assignment/policy interleavings and rendered web/native workflows.
+   Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `tests/reminders.test.mjs`, `tests/first-response-settings.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -88,12 +88,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - REMIND-12 adds optional firstResponsePolicy staff schema in source only. The default-off settings service has no user interface or worker consumer; do not apply or activate until feature acceptance.
 - REMIND-12 worker/inbox source staged but not accepted: 25-item stage page uses in-memory cursor, notification policy hash requires additive schema, and stale-scope/concurrency/worker failure tests remain incomplete. 400-day limit can suppress old sparse cases. Mobile mapping and release are pending.
 - REMIND-12 worker now resets its cursor when a cycle throws, avoiding persistent invalid-cursor retries. Synthetic tests cover 26-item paging and stale-scope checks but not real Appwrite cursor/index behavior or deterministic concurrent mutation interleavings.
+- REMIND-12 indeterminate working-hours evaluation now degrades worker health and emits a non-applicant-specific status; old sparse schedules still need an exact bounded-progress solution.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T12:29:00.071Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tgthm9/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T12:29:10.922Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tgthm9/test.log`
-- **passed**: `npm run build` (2026-12-02T12:29:16.497Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tgthm9/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T12:30:44.195Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T12:30:56.879Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/test.log`
+- **passed**: `npm run build` (2026-12-02T12:31:02.711Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -253,6 +254,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Web/worker/mobile settings and notice source staged; native d01c282 local only. API access/stale checks, native typecheck/lint/tests and CRM verifier pass. Rendered/device, concurrency, 400-day, target schema and activation pending.
+- **firstResponseEscalation**: Concurrent policy edits and explicit indeterminate worker-health handling locally tested. 400-day limit, true worker-versus-mutation races, rendered/device checks, target schema and activation remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -37,5 +37,5 @@ test('unassigned escalation requires an active global manager and the current un
  assert.equal(currentUnassignedEscalation(lead,recipient,notice,now,policy),true);
  for(const changed of [{...lead,owner:'counselor'},{...lead,stage:'Contacted'},{...lead,duplicateOf:'other'},{...lead,version:2}])assert.equal(currentUnassignedEscalation(changed,recipient,notice,now,policy),false);
  for(const changed of [{...recipient,active:false},{...recipient,role:'counselor'},{...recipient,managerScope:'team'},{...recipient,revocationPending:'pending'}])assert.equal(currentUnassignedEscalation(lead,changed,notice,now,policy),false);
- assert.equal(currentUnassignedEscalation(lead,recipient,notice,now,{...policy,timezone:'invalid'}),false);
+ assert.equal(currentUnassignedEscalation(lead,recipient,notice,now,{...policy,timezone:'invalid'}),null);
 });

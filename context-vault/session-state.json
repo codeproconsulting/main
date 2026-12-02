@@ -18,25 +18,24 @@
       "id": "POLICY",
       "description": "Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration",
       "status": "pending",
-      "evidence": "DST, partial-minute, invalid-policy and multi-zone oracle checks pass. Cache eviction change reduced synthetic 25-enquiry sparse annual batch from 9458ms to 758ms cold and 3ms warm. The 400-day bound and actual worker workload remain unverified."
+      "evidence": "DST, partial-minute and multi-zone oracle tests pass. For calculations beyond the 400-day bound, the worker now reports degraded health instead of silently treating the enquiry as not due. A complete long-schedule solution remains pending."
     },
     {
       "id": "WORKFLOW",
       "description": "Eligible managers receive durable unassigned first-contact escalations with current-state access checks",
       "status": "pending",
-      "evidence": "Gated manager web and native policy settings use shared validation/audit; API tests cover disabled/role/stale writes, native client request test and typecheck/lint/existing tests pass. Worker paging and web scope tests pass. Rendered native/web, true concurrent interleavings and target checks remain pending."
+      "evidence": "Concurrent policy saves serialize and reject stale edits; worker paging/retry, web inbox scope, gated mobile settings/API checks and general verifier pass. Worker-versus-assignment interleavings, rendered web/native and target checks remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Test rendered web/native policy and notice workflows plus true concurrent assignment/settings changes; resolve 400-day working-time bound before source acceptance.",
+      "action": "Resolve long working-hour evaluations beyond 400 days without blocking worker cycles; test real assignment/policy interleavings and rendered web/native workflows.",
       "files": [
-        "app/admin/mobile-api.ts",
+        "app/admin/reminder-policy.ts",
         "scripts/remind-tasks.mjs",
-        "app/admin/notifications.server.ts",
         "tests/reminders.test.mjs",
-        "/Users/fidaali/Proconsulting-App/src/FirstResponseSettings.tsx"
+        "tests/first-response-settings.test.mjs"
       ]
     }
   ],
@@ -87,7 +86,8 @@
     "REMIND-12 policy is not connected; the 400-day limit can yield indeterminate results for sparse schedules. The 758ms cold synthetic batch is not target workload verification. Settings, worker, web/native inbox and release remain pending.",
     "REMIND-12 adds optional firstResponsePolicy staff schema in source only. The default-off settings service has no user interface or worker consumer; do not apply or activate until feature acceptance.",
     "REMIND-12 worker/inbox source staged but not accepted: 25-item stage page uses in-memory cursor, notification policy hash requires additive schema, and stale-scope/concurrency/worker failure tests remain incomplete. 400-day limit can suppress old sparse cases. Mobile mapping and release are pending.",
-    "REMIND-12 worker now resets its cursor when a cycle throws, avoiding persistent invalid-cursor retries. Synthetic tests cover 26-item paging and stale-scope checks but not real Appwrite cursor/index behavior or deterministic concurrent mutation interleavings."
+    "REMIND-12 worker now resets its cursor when a cycle throws, avoiding persistent invalid-cursor retries. Synthetic tests cover 26-item paging and stale-scope checks but not real Appwrite cursor/index behavior or deterministic concurrent mutation interleavings.",
+    "REMIND-12 indeterminate working-hours evaluation now degrades worker health and emits a non-applicant-specific status; old sparse schedules still need an exact bounded-progress solution."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -244,31 +244,31 @@
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
     "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
-    "firstResponseEscalation": "Web/worker/mobile settings and notice source staged; native d01c282 local only. API access/stale checks, native typecheck/lint/tests and CRM verifier pass. Rendered/device, concurrency, 400-day, target schema and activation pending."
+    "firstResponseEscalation": "Concurrent policy edits and explicit indeterminate worker-health handling locally tested. 400-day limit, true worker-versus-mutation races, rendered/device checks, target schema and activation remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:29:00.071Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tgthm9/typecheck.log"
+      "checkedAt": "2026-12-02T12:30:44.195Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:29:10.922Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tgthm9/test.log"
+      "checkedAt": "2026-12-02T12:30:56.879Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:29:16.497Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tgthm9/build.log"
+      "checkedAt": "2026-12-02T12:31:02.711Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T12:29:31.199Z",
-  "verifiedSourceFingerprint": "2fa87a6cea1c9668eeb13cf09397f0942a2bc75e3e61cc9605e5f612565dcca4"
+  "updatedAt": "2026-12-02T17:07:57.441Z",
+  "verifiedSourceFingerprint": "3dd522c3ef308b3edc636d4537a172f2986fe265166cfa8294dbe00b585f531a"
 }

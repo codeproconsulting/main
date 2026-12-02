@@ -108,7 +108,8 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
       for(const entry of recipients){
        const manager=await optional('staff',entry.$id),raw=manager?.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);if(!policy)continue;
        const policyHash=hash(raw),data={recipient:manager.$id,entityId:lead.$id,kind:'first-response',sourceId:lead.$id,sourceVersion:lead.version,dueAt:lead.$createdAt,policyHash,title:'Unassigned enquiry needs attention',body:'The enquiry has passed its working-hours response target. Assign a counselor.',read:false};
-       if(currentUnassignedEscalation(lead,manager,data,now,policy))await deliver(data,hash(`first-response:${lead.$id}:${lead.version}:${manager.$id}:${policyHash}`));
+       const due=currentUnassignedEscalation(lead,manager,data,now,policy);if(due===null){result.failed++;onError({id:'first-response-policy',status:'working_time_indeterminate'});continue;}
+       if(due)await deliver(data,hash(`first-response:${lead.$id}:${lead.version}:${manager.$id}:${policyHash}`));
       }
      });});if(!acquired||!staffLocked){result.failed++;onError({id:candidate.$id,status:acquired?'staff_lock_busy':'lead_lock_busy'});}}
      catch(error){result.failed++;onError({id:candidate.$id,status:error.status??'first_response_failed'});}

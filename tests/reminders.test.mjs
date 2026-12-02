@@ -253,3 +253,7 @@ test('first-response worker rechecks changes and retries failed notice writes wi
  const result=await run();if(mode==='assigned'){assert.equal(result.created,0);continue;}assert.equal(result.failed,1);if(mode==='staff-lock')f.stores.locks.delete(hash('staff:access'));await run();assert.equal(f.stores.notifications.size,1);assert.equal(f.stores.locks.size,0);
  }
 });
+test('first-response worker reports an indeterminate working-time calculation as degraded',async()=>{
+ const f=fixture([]),policy=JSON.stringify({timezone:'Asia/Karachi',days:[0],startMinute:540,endMinute:541,targetMinutes:43200});f.stores.leads.clear();f.stores.leads.set('old',{$id:'old',$createdAt:'2028-01-01T00:00:00.000Z',owner:'',stage:'New',version:1});f.stores.staff.set('manager',{$id:'manager',role:'manager',active:true,firstResponsePolicy:policy});
+ const result=await f.run(false,false,false,false,undefined,false,false,false,true);assert.equal(result.failed,1);assert.equal(f.stores.notifications.size,0);assert.equal(f.stores.worker_health.get('reminders').status,'degraded');assert.equal(f.errors[0].status,'working_time_indeterminate');
+});
