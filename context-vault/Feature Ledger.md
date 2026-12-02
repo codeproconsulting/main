@@ -478,3 +478,7 @@ CRM-12 continuation: the actual authenticated web action successfully moved a sy
 CRM-12 local acceptance: 78 targeted service, actual web-action and worker tests pass; rendered pagination/uncertainty and full CRM verifier pass. Target synthetic release checks remain pending and the flag is off. Full merge remains open.
 
 CRM-13 source: manager-only appointment transfer between confirmed duplicates preserves reservation and attribution with both enquiry, staff and global calendar locks. Synthetic role/team/version/concurrency, audit/write uncertainty, actual web action, rendered and reminder regeneration checks pass. General verifier and target release gates remain pending. Full merge and remaining linked types remain open.
+
+CRM-13 continuation: deterministic synthetic interleavings exercise appointment transfer versus an overlapping booking in both lock orders; the transfer completes, the competing booking is rejected and the original time remains reserved. Full verifier pending. Target release remains separate.
+
+CRM-13 local acceptance: actual booking/move race passed both lock orders; web action, synthetic rendered controls, old/new reminders and audit/write uncertainty passed. Full CRM verifier passed. Target synthetic checks and release remain pending, flag off; full merge remains open.

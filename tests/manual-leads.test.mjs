@@ -11,7 +11,7 @@ const manager={$id:'synthetic-manager',role:'manager',active:true};
 const counselor={$id:'synthetic-counselor',role:'counselor',active:true};
 const errorStatus=status=>error=>error instanceof Response&&error.status===status;
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
-let noteRevisions,claimService;
+let noteRevisions,claimService,bookingService;
 let vite,manual,crm,views,bulk,routing,worker,teamQueues,operations,consultations,documentWorkflow,leads,activities,profiles,queries,options,dependencies;
 
 function form(changes={}){
@@ -30,6 +30,7 @@ before(async()=>{
  crm=await vite.ssrLoadModule('/app/admin/crm.server.ts');
  noteRevisions=await vite.ssrLoadModule('/app/admin/note-revisions.server.ts');
  claimService=await vite.ssrLoadModule('/app/admin/lead-claim.server.ts');
+ bookingService=await vite.ssrLoadModule('/app/admin/appointment-booking.server.ts');
  views=await vite.ssrLoadModule('/app/admin/lead-views.server.ts');
  bulk=await vite.ssrLoadModule('/app/admin/bulk-leads.server.ts');
  routing=await vite.ssrLoadModule('/app/admin/lead-routing.server.ts');
@@ -43,6 +44,7 @@ before(async()=>{
   const [,collection,id]=url.pathname.match(/\/collections\/(\w+)\/documents(?:\/([^/]+))?$/)??[];
   const store={leads,activities,staff:profiles,...dependencies}[collection];
   assert.ok(store);
+  if(options.pause && options.pause.collection===collection && options.pause.method===request.method){const pause=options.pause;options.pause=null;pause.enter();await pause.wait;}
   if(request.method==='GET'){
    if(id)return store.has(id)?Response.json(store.get(id)):Response.json({}, {status:404});
    queries=url.searchParams.getAll('queries[]').map(JSON.parse);
@@ -972,4 +974,22 @@ test('uncertain duplicate appointment writes retain both enquiry, staff and cale
  const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};leads.set('source',{...lead,$id:'source'});leads.set('retained',{...lead,$id:'retained'});dependencies.appointments.set('booking',{$id:'booking',leadId:'source',owner:counselor.$id,version:1});dependencies.locks=new Map();const fields=form({retainedEnquiry:'retained',appointmentId:'booking',appointmentVersion:'1',reason:'Review',version:'1',targetVersion:'1'});process.env.CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED='true';process.env.NODE_ENV='production';
  try {options.failAudit=true;await assert.rejects(()=>crm.moveDuplicateAppointment(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,4);assert.equal(dependencies.appointments.get('booking').leadId,'source');dependencies.locks.clear();options.failAudit=false;options.failPatch='appointments';await assert.rejects(()=>crm.moveDuplicateAppointment(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,4);dependencies.locks.clear();options.failPatchStatus=400;await assert.rejects(()=>crm.moveDuplicateAppointment(manager,'source',fields),e=>e.status===400);assert.equal(dependencies.locks.size,0);delete options.failPatchStatus;options.failPatch='activities';await assert.rejects(()=>crm.moveDuplicateAppointment(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,4);assert.equal(dependencies.appointments.get('booking').leadId,'retained');assert.equal(dependencies.appointments.get('booking').version,2);}
  finally{delete process.env.CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED;process.env.NODE_ENV='test';}
+});
+
+
+test('duplicate appointment move and competing booking serialize without overlapping reservations',async()=>{
+ process.env.CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED='true';
+ try {
+  for(const first of ['move','booking']){
+   const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};leads=new Map([['source',{...lead,$id:'source'}],['retained',{...lead,$id:'retained'}],['other',{...lead,$id:'other'}]]);activities=new Map();dependencies.appointments=new Map([['booking',{$id:'booking',leadId:'source',owner:counselor.$id,version:1,title:'Synthetic',startsAt:'2030-01-02T10:00:00.000Z',endsAt:'2030-01-02T11:00:00.000Z',status:'Booked'}]]);
+   const moveFields=form({retainedEnquiry:'retained',appointmentId:'booking',appointmentVersion:'1',reason:'Review',version:'1',targetVersion:'1'});
+   const bookingFields=form({title:'Synthetic conflicting booking',startsAt:'2030-01-02T10:30:00Z',endsAt:'2030-01-02T11:30:00Z',location:'Office'});
+   let release,entered;const wait=new Promise(r=>release=r),hit=new Promise(r=>entered=r);
+   options.pause=first==='move'?{collection:'appointments',method:'PATCH',enter:entered,wait}:{collection:'appointments',method:'GET',enter:entered,wait};
+   const moving=()=>crm.moveDuplicateAppointment(manager,'source',moveFields);const booking=()=>bookingService.bookAppointment(manager,'other',bookingFields);
+   const initial=first==='move'?moving():booking();await hit;const concurrent=first==='move'?booking():moving();await new Promise(r=>setImmediate(r));release();
+   const results=await Promise.allSettled([initial,concurrent]);const moveResult=results[first==='move'?0:1],bookingResult=results[first==='move'?1:0];
+   assert.equal(moveResult.status,'fulfilled');assert.equal(bookingResult.status,'rejected');assert.equal(bookingResult.reason.status,409);assert.equal(dependencies.appointments.size,1);assert.equal(dependencies.appointments.get('booking').leadId,'retained');assert.equal(dependencies.appointments.get('booking').startsAt,'2030-01-02T10:00:00.000Z');
+  }
+ } finally{delete process.env.CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED;}
 });

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "project": "ProConsulting",
   "sessionId": "2026-12-02-06",
-  "sessionStatus": "in_progress",
+  "sessionStatus": "completed",
   "activeFeature": "CRM-13",
   "objective": "Safely reconcile appointments during duplicate enquiry review.",
   "scope": [
@@ -17,24 +17,24 @@
     {
       "id": "SERVICE",
       "description": "Versioned appointment movement preserves calendar, access and audit",
-      "status": "pending",
-      "evidence": "Synthetic tests cover disabled capability, role/team/version checks, competing moves, field preservation and audit/write failures with four retained locks. Actual reminder worker emits a new versioned notice. Booking/reschedule race test remains pending."
+      "status": "passed",
+      "evidence": "Synthetic tests cover disabled capability, roles/teams/versions, preserved reservation, both booking/move lock orders, stale notices and uncertain audit/write/final audit retaining all four locks. Full verifier passes."
     },
     {
       "id": "WEB",
       "description": "Bounded review and safe appointment transfer controls",
-      "status": "pending",
-      "evidence": "Actual authenticated web action, stale-notice filtering and synthetic rendered pagination/uncertain submission pass. Dedicated interleaving test remains before local acceptance."
+      "status": "passed",
+      "evidence": "Actual authenticated web action, stale notice filtering, isolated worker replacement, rendered pagination and uncertain-response freeze pass. Full verifier passes."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Exercise appointment move against concurrent booking/rescheduling under shared calendar lock, then reconcile local acceptance. Keep flag default-off pending target synthetic tests.",
+      "action": "Continue approved duplicate-enquiry reconciliation for remaining linked records; keep appointment transfer disabled until target synthetic access, calendar, reminder and recovery checks pass.",
       "files": [
+        "context-vault/Feature Ledger.md",
         "app/admin/crm.server.ts",
-        "app/admin/operations.server.ts",
-        "tests/manual-leads.test.mjs"
+        "app/admin/duplicate-review.tsx"
       ]
     }
   ],
@@ -70,7 +70,7 @@
     "CRM-10 stays default-off until synthetic target role/race acceptance and coordinated release; uncertain writes retain locks for reconciliation.",
     "CRM-11 remains default-off until target synthetic scope, concurrency, report and recovery checks. Uncertain transfer or audit retains both lead locks and staff lock. Full merge remains unfinished.",
     "CRM-12 stays default-off until synthetic target role, concurrency, reminder and recovery checks pass. Uncertain writes retain both lead locks and staff lock. Full duplicate merge remains unfinished.",
-    "CRM-13 appointment transfer is default-off and local acceptance incomplete; an uncertain transfer retains the global calendar lock as well as two enquiry locks and staff lock, temporarily blocking booking until reconciliation."
+    "CRM-13 remains default-off pending target synthetic release checks. An uncertain transfer retains the global calendar lock plus both enquiry and staff locks until targeted reconciliation. Full duplicate merge remains unfinished."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -215,31 +215,31 @@
     "counselorSelfClaim": "Source locally accepted, default-off; mobile commit 69ba18e local only. Read-only random-identifier target basic and nested query accepted. No synthetic target data, deployment, device or OTA action.",
     "duplicateConsultationTransfer": "Source locally accepted; capability default-off. No target synthetic-data test, deployment or customer record change.",
     "duplicateApplicationTransfer": "Source locally accepted; default-off. No target synthetic-data testing, deployment or customer record changes.",
-    "duplicateAppointmentTransfer": "Default-off source in progress; synthetic service, authenticated action, rendered UI and isolated reminder checks pass. No deployment or customer record changes."
+    "duplicateAppointmentTransfer": "Source locally accepted; default-off. No target synthetic test, deployment or customer record changes."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:25:23.228Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kl4u4M/typecheck.log"
+      "checkedAt": "2026-12-02T05:27:11.213Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MjMxlK/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:25:32.339Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kl4u4M/test.log"
+      "checkedAt": "2026-12-02T05:27:20.356Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MjMxlK/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:25:37.812Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kl4u4M/build.log"
+      "checkedAt": "2026-12-02T05:27:25.852Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MjMxlK/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T05:25:49.716Z",
-  "verifiedSourceFingerprint": "8d6c88ca7ef7984410475d18216a3a19ff91ed83c0f4e861295a763c5af9b816"
+  "updatedAt": "2026-12-02T05:36:15.961Z",
+  "verifiedSourceFingerprint": "cc0b76af6362826faac7620080e409a0f994b226cecf03bb3506235ad5b590be"
 }

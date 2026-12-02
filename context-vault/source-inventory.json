@@ -339,7 +339,7 @@
   "tests/helpers/cms-preview.mjs": "2a6198df541beedc636089d74f3bb6a02fdc92e787fb4a5c05906e79174d3bcd",
   "tests/helpers/document-scanner.mjs": "cf5279826599d94875e32a8a0155596c7ca0359227b520bc2bb03ccd9a65c4f1",
   "tests/helpers/render-blog.tsx": "282db3ebb1602e34cc703724c6794f71c4dc70572e1fa2d7cd2452d11c8b1fce",
-  "tests/manual-leads.test.mjs": "41d36c3c1156c95513dac06306db676292b998d8024e54903bd937f4b2310d87",
+  "tests/manual-leads.test.mjs": "3fb014c175f76afc63ba0c782bf3e74cb909c327efe0aa7d5dd029564027ed6a",
   "tests/manual/CAL-01-browser.md": "1b90308e2d75b1eccb67789a078e7672866c75e7fe2b1bb4ec86f6cd2152fddc",
   "tests/manual/CASE-01-browser.md": "d92ab6d5babae2160a19fc24261f052f5f4ca81074fcd6c017d3f1262cdf4854",
   "tests/manual/CMS-03-browser.md": "3a93cea7ced8e701357ab466d087a505a76315ba13ef345f28f8a5dd5fb0bc90",
