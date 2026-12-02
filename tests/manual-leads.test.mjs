@@ -78,7 +78,7 @@ before(async()=>{
    return Response.json(row);
   }
   if(collection==='tasks'&&options.failTaskActivation&&data.status==='Open')return Response.json({}, {status:503});
-  if (options.failPatch === collection) return Response.json({}, {status:options.failPatchStatus||503});
+  if (options.failPatch === collection && (!options.failPatchId || options.failPatchId===id)) return Response.json({}, {status:options.failPatchStatus||503});
   const row={...store.get(id),...data};
   store.set(id,row);
   return Response.json(row);
@@ -1028,4 +1028,21 @@ test('uncertain duplicate reference audit or write retains all enquiry and staff
  const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};leads.set('source',{...lead,$id:'source'});leads.set('retained',{...lead,$id:'retained'});leads.set('reference',{...lead,$id:'reference',stage:'Archived',duplicateOf:'source'});dependencies.locks=new Map();const fields=form({retainedEnquiry:'retained',referenceId:'reference',referenceVersion:'1',reason:'Review',version:'1',targetVersion:'1'});process.env.CRM_DUPLICATE_REFERENCE_MOVE_ENABLED='true';process.env.NODE_ENV='production';
  try {options.failAudit=true;await assert.rejects(()=>crm.repointDuplicateReference(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,4);assert.equal(leads.get('reference').duplicateOf,'source');dependencies.locks.clear();options.failAudit=false;options.failPatch='leads';await assert.rejects(()=>crm.repointDuplicateReference(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,4);dependencies.locks.clear();options.failPatchStatus=400;await assert.rejects(()=>crm.repointDuplicateReference(manager,'source',fields),e=>e.status===400);assert.equal(dependencies.locks.size,0);delete options.failPatchStatus;options.failPatch='activities';await assert.rejects(()=>crm.repointDuplicateReference(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,4);assert.equal(leads.get('reference').duplicateOf,'retained');}
  finally{delete process.env.CRM_DUPLICATE_REFERENCE_MOVE_ENABLED;process.env.NODE_ENV='test';}
+});
+
+
+test('duplicate follow-up reconciliation requires explicit choice and preserves the selected date',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};
+ const sourceDate='2030-01-02T10:00:00.000Z',retainedDate='2030-01-03T10:00:00.000Z';
+ for(const choice of ['source','retained']){leads=new Map([['source',{...lead,$id:'source',nextFollowUp:sourceDate}],['retained',{...lead,$id:'retained',nextFollowUp:retainedDate}]]);activities=new Map();const fields=form({retainedEnquiry:'retained',dateChoice:choice,reason:'Review dates',version:'1',targetVersion:'1'});
+  if(!process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED)await assert.rejects(()=>crm.reconcileDuplicateFollowUp(manager,'source',fields),errorStatus(404));process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED='true';
+  await assert.rejects(()=>crm.reconcileDuplicateFollowUp(counselor,'source',fields),errorStatus(403));fields.set('dateChoice','');await assert.rejects(()=>crm.reconcileDuplicateFollowUp(manager,'source',fields),errorStatus(400));fields.set('dateChoice',choice);
+  await crm.reconcileDuplicateFollowUp(manager,'source',fields);assert.equal(leads.get('source').nextFollowUp,'');assert.equal(leads.get('source').version,2);assert.equal(leads.get('retained').nextFollowUp,choice==='source'?sourceDate:retainedDate);assert.equal(leads.get('retained').version,choice==='source'?2:1);await assert.rejects(()=>crm.reconcileDuplicateFollowUp(manager,'source',fields),errorStatus(409));
+ }delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;
+});
+
+test('partly reconciled duplicate dates retain both enquiry locks and staff lock even after definite source rejection',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};leads.set('source',{...lead,$id:'source',nextFollowUp:'2030-01-02T10:00:00Z'});leads.set('retained',{...lead,$id:'retained',nextFollowUp:'2030-01-03T10:00:00Z'});dependencies.locks=new Map();const fields=form({retainedEnquiry:'retained',dateChoice:'source',reason:'Review',version:'1',targetVersion:'1'});process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED='true';process.env.NODE_ENV='production';
+ try {options.failPatch='leads';options.failPatchId='source';options.failPatchStatus=400;await assert.rejects(()=>crm.reconcileDuplicateFollowUp(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(leads.get('retained').nextFollowUp,'2030-01-02T10:00:00Z');assert.equal(leads.get('source').nextFollowUp,'2030-01-02T10:00:00Z');assert.equal(leads.get('retained').version,2);assert.equal(leads.get('source').version,1);}
+ finally{delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;process.env.NODE_ENV='test';}
 });

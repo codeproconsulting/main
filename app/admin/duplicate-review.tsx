@@ -1,7 +1,7 @@
 import { Form, Link, data, useActionData, useLoaderData } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
-import { field, repointDuplicateReference, moveDuplicateDocument, moveDuplicateAppointment, moveDuplicateApplication, moveDuplicateConsultation, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
+import { field, reconcileDuplicateFollowUp, repointDuplicateReference, moveDuplicateDocument, moveDuplicateAppointment, moveDuplicateApplication, moveDuplicateConsultation, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
 import { displayDate } from "./domain";
 import { ActionError, Back, PageHeading, Submit } from "./ui";
 
@@ -19,8 +19,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
   try {
     const form = await request.formData();
     const intent = field(form, "intent");
-    const consultation = intent === "move-consultation", application = intent === "move-application", appointment = intent === "move-appointment", document = intent === "move-document", reference = intent === "move-reference";
+    const consultation = intent === "move-consultation", application = intent === "move-application", appointment = intent === "move-appointment", document = intent === "move-document", reference = intent === "move-reference", followUpDate = intent === "reconcile-followup-date";
     if (consultation) await moveDuplicateConsultation(staff, params.id ?? "", form);
+    else if (followUpDate) await reconcileDuplicateFollowUp(staff, params.id ?? "", form);
     else if (reference) {
       const [referenceId, referenceVersion, unexpected] = field(form, "reference", 54).split(":");
       if (unexpected !== undefined) throw new Response("Choose one duplicate reference.", { status: 400 });
@@ -48,20 +49,20 @@ export async function action({ request, params }: ActionFunctionArgs) {
       form.set("taskVersion", taskVersion ?? "");
       await moveDuplicateTask(staff, params.id ?? "", form);
     }
-    return { success: true, error: "", uncertain: false, consultation, application, appointment, document, reference };
+    return { success: true, error: "", uncertain: false, consultation, application, appointment, document, reference, followUpDate };
   } catch (error) {
     if (error instanceof Response) {
       if (error instanceof UnconfirmedMutation || [400, 409].includes(error.status)) {
-        return data({ success: false, error: await error.text(), uncertain: error instanceof UnconfirmedMutation, consultation: false, application: false, appointment: false, document: false, reference: false }, { status: error.status });
+        return data({ success: false, error: await error.text(), uncertain: error instanceof UnconfirmedMutation, consultation: false, application: false, appointment: false, document: false, reference: false, followUpDate: false }, { status: error.status });
       }
       throw error;
     }
-    return data({ success: false, error: "Could not confirm the move. Ask an administrator to reconcile it before retrying.", uncertain: true, consultation: false, application: false, appointment: false, document: false, reference: false }, { status: 503 });
+    return data({ success: false, error: "Could not confirm the move. Ask an administrator to reconcile it before retrying.", uncertain: true, consultation: false, application: false, appointment: false, document: false, reference: false, followUpDate: false }, { status: 503 });
   }
 }
 
 export default function DuplicateReview() {
-  const { source, retained, checks, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal } = useLoaderData<typeof loader>();
+  const { source, retained, checks, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;
   const blocked = checks.some(check => check.blocked);
@@ -70,7 +71,7 @@ export default function DuplicateReview() {
     <PageHeading eyebrow="CONFIRMED CONTACT" title="Review duplicate enquiry"
       description="Review which enquiry to retain and resolve any linked work before archiving."/>
     <ActionError error={result?.error}/>
-    {result?.success && <p className="crm-success" role="status">{result.reference ? "Duplicate reference updated to the retained enquiry." : result.document ? "Document moved to the retained enquiry." : result.appointment ? "Appointment moved to the retained enquiry." : result.application ? "Application moved to the retained enquiry." : result.consultation ? "Consultation moved to the retained enquiry." : "Follow-up moved to the retained enquiry."}</p>}
+    {result?.success && <p className="crm-success" role="status">{result.followUpDate ? "Follow-up date reconciled on the retained enquiry." : result.reference ? "Duplicate reference updated to the retained enquiry." : result.document ? "Document moved to the retained enquiry." : result.appointment ? "Appointment moved to the retained enquiry." : result.application ? "Application moved to the retained enquiry." : result.consultation ? "Consultation moved to the retained enquiry." : "Follow-up moved to the retained enquiry."}</p>}
     <section className="crm-panel crm-padded">
       <h2>Enquiries</h2>
       <dl className="crm-details">
@@ -116,6 +117,21 @@ export default function DuplicateReview() {
         </table></div>
       </> : <Link className="crm-button secondary" to={`?retain=${encodeURIComponent(retained.$id)}&merge=1`}>Compare linked work</Link>}
     </section>
+    {followUpDateAvailable && <section className="crm-panel crm-padded">
+      <h2>Reconcile the next follow-up date</h2>
+      <p>This changes the enquiry date only; scheduled follow-up tasks are reviewed separately.</p>
+      {consultationBlocker ? <p>{consultationBlocker}</p> : sourceFollowUpDate ? <Form method="post" className="crm-form">
+        <input type="hidden" name="intent" value="reconcile-followup-date"/>
+        <input type="hidden" name="retainedEnquiry" value={retained.$id}/>
+        <input type="hidden" name="version" value={source.version}/><input type="hidden" name="targetVersion" value={retained.version}/>
+        <p>Source: {displayDate(sourceFollowUpDate)} · {sourceFollowUpDate}</p>
+        <p>Retained: {retainedFollowUpDate ? `${displayDate(retainedFollowUpDate)} · ${retainedFollowUpDate}` : "No date"}</p>
+        <label>Date to keep<select name="dateChoice" required defaultValue=""><option value="" disabled>Choose a date</option><option value="source">Keep source date</option>{retainedFollowUpDate && <option value="retained">Keep retained date</option>}</select></label>
+        <label>Reason for reconciling<textarea name="reason" required maxLength={2000}/></label>
+        <p>The source date will be cleared after the selected date is retained.</p>
+        {result?.uncertain ? <p>Ask an administrator to reconcile the previous change before retrying.</p> : <div><Submit>Reconcile follow-up date</Submit></div>}
+      </Form> : <p>No source follow-up date to reconcile.</p>}
+    </section>}
     {referenceMoveAvailable && <section className="crm-panel crm-padded">
       <h2>Update a duplicate reference</h2>
       <p>The archived enquiry and its history remain intact; its reference will point to the retained enquiry.</p>

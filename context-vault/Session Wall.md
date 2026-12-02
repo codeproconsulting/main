@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-08]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-09]].
 
 ## Resume here
 
-**Session:** 2026-12-02-08
+**Session:** 2026-12-02-09
 
-**Active feature:** CRM-15
+**Active feature:** CRM-16
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Safely preserve and repoint archived duplicate enquiry references.
+**Objective:** Safely reconcile duplicate enquiry next-follow-up dates.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Review and repoint existing duplicate references under deterministic locks
-- Preserve original enquiries and historical audit with versioned manager-only action
+- Explicitly choose the retained follow-up date with versioned two-record audit
+- Web conflict review and uncertain partial-write recovery
 
 ## Out of scope
 
-- Automatic full duplicate merge
+- Automatic duplicate merge or task changes
 - Production data changes
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Scoped, serialized, versioned alias repoint preserves history and prevents cycles | passed | Synthetic service tests cover disabled capability, role/team/version checks, cycle denial, concurrent repoints, preserved history, subsequent source archive and ambiguous audit/write with four retained locks. Full verifier passes. |
-| WEB | Bounded review and guarded alias repoint controls | passed | Actual authenticated web action and synthetic rendered reference pagination, submission and uncertain-state freeze pass. Full verifier passes. |
+| SERVICE | Versioned, serialized date reconciliation handles partial writes without silent loss | pending | Synthetic tests verify both explicit date choices, disabled flag, role/stale denial and a definite second-write failure after the first write retaining three locks. Audit failure, concurrent edits and remaining failure cases pending. |
+| WEB | Managers explicitly review and choose dates with guarded submission | pending | Actual authenticated action moves a synthetic date; rendered explicit-choice form and uncertain response freeze pass (/tmp/proconsulting-duplicate-date-render.log). Additional failure and concurrency checks remain. |
 
 ## Exact next actions
 
-1. Continue approved duplicate-enquiry reconciliation for remaining merge requirements. Keep reference movement disabled pending target synthetic query, scope, cycle and recovery checks.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Test audit and target/source/final-audit uncertainty, no-overwrite choices and concurrent edits in both lock orders; complete source acceptance. Keep flag off pending target synthetic recovery.
+   Files: `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `tests/manual-leads.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -75,12 +75,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - CRM-13 remains default-off pending target synthetic release checks. An uncertain transfer retains the global calendar lock plus both enquiry and staff locks until targeted reconciliation. Full duplicate merge remains unfinished.
 - CRM-14 stays default-off pending document review-version schema and target synthetic access/scanning/recovery checks. Uncertain moves retain both enquiry and staff locks; legacy unscanned downloads remain blocked. Full merge remains unfinished.
 - CRM-15 is default-off pending target synthetic scope, cycle, query and recovery checks. Uncertain repoints retain three enquiry locks and staff lock. Full duplicate merge remains unfinished.
+- CRM-16 date reconciliation remains default-off and source acceptance incomplete. A partial two-record write may leave both dates or mixed versions; held locks require operator inspection of both records and audit before recovery.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:46:18.038Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xSp5D4/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:46:27.286Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xSp5D4/test.log`
-- **passed**: `npm run build` (2026-12-02T05:46:32.733Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xSp5D4/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:49:53.590Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bieBDi/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:50:02.928Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bieBDi/test.log`
+- **passed**: `npm run build` (2026-12-02T05:50:08.457Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bieBDi/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -231,5 +232,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **duplicateAppointmentTransfer**: Source locally accepted; default-off. No target synthetic test, deployment or customer record changes.
 - **duplicateDocumentTransfer**: Local source acceptance passed; default-off. No target schema, file storage or production changes.
 - **duplicateReferenceTransfer**: Source locally accepted; default-off. No target synthetic data, deployment or customer record changes.
+- **duplicateFollowUpDate**: Source in progress, default-off. Initial synthetic and actual action/rendered checks plus full verifier passed. No target or production changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

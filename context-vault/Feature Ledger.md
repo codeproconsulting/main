@@ -494,3 +494,5 @@ CRM-14 local acceptance: actual authenticated action, scoped file downloads and 
 CRM-15 source: default-off manager review and archived-reference repoint with three enquiry/staff locks, strict match and version checks, audit and uncertainty handling. Synthetic service/API tests cover cyclic choices, mismatched team, concurrency, final archive and failure recovery; rendered paging passes. General verifier and target release remain pending.
 
 CRM-15 local acceptance: 56 targeted tests, actual web action, rendered paging/freeze and full verifier pass. Full merge and target synthetic release gates remain pending; flag off.
+
+CRM-16 source in progress: explicit manager choice of duplicate next-follow-up date, target-first writes under two enquiry/staff locks and audit; partial outcomes retain locks. Synthetic source/retained choice, stale and partial-write tests, actual web action and rendered choice/freeze checks pass. General verifier and target acceptance pending. Separate follow-up tasks and full merge remain unchanged.

@@ -414,6 +414,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const movedReference=await duplicateWeb.action({params:{id:"reference-source"},request:new Request("https://crm.example.invalid/admin/duplicates/reference-source",{method:"POST",headers:{Cookie:cookie,Origin:"https://crm.example.invalid"},body:referenceForm})});
     assert.equal(movedReference.success,true);assert.equal(movedReference.reference,true);assert.equal(leads.at(-1).duplicateOf,"reference-retained");assert.equal(leads.at(-1).version,3);assert.equal(leads.at(-1).duplicatePriorStage,"New");
     role="counselor";delete process.env.CRM_DUPLICATE_REFERENCE_MOVE_ENABLED;leads.splice(-3);
+    leads.push({...pair,$id:"date-source",nextFollowUp:"2030-01-02T10:00:00Z"},{...pair,$id:"date-retained",nextFollowUp:"2030-01-03T10:00:00Z"});
+    const dateForm=new FormData();for(const [key,value] of Object.entries({intent:"reconcile-followup-date",dateChoice:"source",retainedEnquiry:"date-retained",version:"1",targetVersion:"1",reason:"Synthetic duplicate"}))dateForm.set(key,value);
+    process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED="true";role="manager";
+    const reconciledDate=await duplicateWeb.action({params:{id:"date-source"},request:new Request("https://crm.example.invalid/admin/duplicates/date-source",{method:"POST",headers:{Cookie:cookie,Origin:"https://crm.example.invalid"},body:dateForm})});
+    assert.equal(reconciledDate.success,true);assert.equal(reconciledDate.followUpDate,true);assert.equal(leads.at(-2).nextFollowUp,"");assert.equal(leads.at(-1).nextFollowUp,"2030-01-02T10:00:00Z");
+    role="counselor";delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;leads.splice(-2);
     const claimWeb=await vite.ssrLoadModule("/app/admin/claim-queue.tsx");
     assert.equal((await send("claim-queue",auth)).status,404);
     process.env.CRM_LEAD_CLAIM_ENABLED="true";

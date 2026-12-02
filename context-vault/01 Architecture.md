@@ -652,3 +652,5 @@ CRM-14 source introduces default-off private document relinking under two enquir
 Private document downloads now hold the initial enquiry lock and reread the metadata before access checks; a concurrent relink is rejected so a stale enquiry link cannot authorize a file after movement.
 
 CRM-15 adds default-off archived duplicate-reference repointing under sorted locks for all three enquiries and the staff lock; records and history remain intact.
+
+CRM-16 source adds default-off explicit duplicate follow-up-date reconciliation under both enquiry and staff locks. The retained date is written before the source is cleared; partial writes retain locks. Separate follow-up tasks are unchanged.

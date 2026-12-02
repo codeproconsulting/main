@@ -588,6 +588,50 @@ export async function repointDuplicateReference(staff: Staff, sourceId: string, 
   }))));
 }
 
+export async function reconcileDuplicateFollowUp(staff: Staff, sourceId: string, form: FormData) {
+  if (process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED !== "true") throw new Response("Follow-up date reconciliation is not enabled.", { status: 404 });
+  allow(staff.active && !staff.revocationPending && canManage(staff));
+  const retainedId = field(form, "retainedEnquiry", 36), reason = field(form, "reason", 2000), choice = field(form, "dateChoice", 20);
+  const sourceVersion = field(form, "version"), retainedVersion = field(form, "targetVersion");
+  if (sourceId === retainedId || ![sourceId, retainedId].every(id => enquiryIdPattern.test(id)) ||
+      ![sourceVersion, retainedVersion].every(version => /^[1-9][0-9]*$/.test(version) && Number.isSafeInteger(Number(version))) || !["source", "retained"].includes(choice) || !reason) {
+    throw new Response("Choose a follow-up date and enter a reason.", { status: 400 });
+  }
+  const [first, second] = [sourceId, retainedId].sort();
+  return serialized(`lead:${first}`, () => serialized(`lead:${second}`, () => serialized(staffAccessLock, async () => {
+    const actor = await getDocument<Staff>("staff", staff.$id);
+    allow(actor.active && !actor.revocationPending && canManage(actor));
+    const [source, retained] = await Promise.all([leadFor(actor, sourceId), leadFor(actor, retainedId)]);
+    requireDuplicatePair(source, retained);
+    if (String(source.version) !== sourceVersion || String(retained.version) !== retainedVersion || source.version >= Number.MAX_SAFE_INTEGER || retained.version >= Number.MAX_SAFE_INTEGER) {
+      throw new Response("The enquiries changed. Refresh before reconciling dates.", { status: 409 });
+    }
+    if (!source.owner || source.owner !== retained.owner || (source.teamId || "") !== (retained.teamId || "") || closedLeadStages.includes(retained.stage)) {
+      throw new Response("Both enquiries need the same counselor and team, and the retained enquiry must be open.", { status: 409 });
+    }
+    if (!source.nextFollowUp || (choice === "retained" && !retained.nextFollowUp)) throw new Response("Choose an existing follow-up date.", { status: 409 });
+    dateField(source.nextFollowUp); if (retained.nextFollowUp) dateField(retained.nextFollowUp);
+    const selected = choice === "source" ? source.nextFollowUp : retained.nextFollowUp;
+    const targetChanges = selected !== (retained.nextFollowUp || "") ? { nextFollowUp: selected, version: retained.version + 1 } : null;
+    const sourceChanges = { nextFollowUp: "", version: source.version + 1 };
+    const details = { reason, retainedId, choice, before: { source: source.nextFollowUp, retained: retained.nextFollowUp || "" }, after: { source: sourceChanges, retained: targetChanges } };
+    let event;
+    try { event = await audit(actor, sourceId, "lead", "Duplicate follow-up date reconciliation requested", { ...details, state: "pending" }); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The follow-up date audit could not be confirmed. Ask an administrator to reconcile it."); }
+    if (targetChanges) {
+      try { await updateDocument("leads", retainedId, targetChanges); }
+      catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The retained follow-up date could not be confirmed. Ask an administrator to reconcile it."); }
+    }
+    try { await updateDocument("leads", sourceId, sourceChanges); }
+    catch (error) {
+      if (!targetChanges && definitiveWriteRejection(error)) throw error;
+      throw new UnconfirmedMutation("The follow-up dates may be partly reconciled. Ask an administrator to check both enquiries before retrying.");
+    }
+    try { await updateDocument("activities", event.$id, { event: "Duplicate follow-up date reconciled", details: JSON.stringify({ ...details, state: "completed" }) }); }
+    catch { throw new UnconfirmedMutation("The follow-up dates changed but their audit could not be confirmed. Ask an administrator to reconcile them."); }
+  })));
+}
+
 export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false, requestedPage = 1, requestedConsultationPage = 1, requestedApplicationPage = 1, requestedAppointmentPage = 1, requestedDocumentPage = 1, requestedReferencePage = 1) {
   allow(staff.active && !staff.revocationPending && canManage(staff));
   if (!enquiryIdPattern.test(sourceId) || !enquiryIdPattern.test(retainedId) || sourceId === retainedId) {
@@ -640,6 +684,9 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
     appointmentMoveAvailable, appointmentPage, appointments: appointments?.documents ?? [], appointmentTotal: appointments?.total ?? 0,
     documentMoveAvailable, documentPage, documents: documents?.documents ?? [], documentTotal: documents?.total ?? 0,
     referenceMoveAvailable, referencePage, references: references?.documents ?? [], referenceTotal: references?.total ?? 0,
+    followUpDateAvailable: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan,
+    sourceFollowUpDate: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan ? source.nextFollowUp || "" : "",
+    retainedFollowUpDate: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan ? retained.nextFollowUp || "" : "",
   };
 }
 
