@@ -39,3 +39,14 @@ test('unassigned escalation requires an active global manager and the current un
  for(const changed of [{...recipient,active:false},{...recipient,role:'counselor'},{...recipient,managerScope:'team'},{...recipient,revocationPending:'pending'}])assert.equal(currentUnassignedEscalation(lead,changed,notice,now,policy),false);
  assert.equal(currentUnassignedEscalation(lead,recipient,notice,now,{...policy,timezone:'invalid'}),null);
 });
+test('bounded working-time slices resume exactly past 400 days',async()=>{
+ const {advanceWorkingTime}=await import('../app/admin/reminder-policy.ts');const p={timezone:'Asia/Karachi',days:[0],startMinute:540,endMinute:541,targetMinutes:100},start='2026-01-01T00:00:00.000Z',end='2028-01-01T00:00:00.000Z';
+ let through=start,elapsed=0,slices=0,result;do{result=advanceWorkingTime(through,end,p,elapsed);assert.ok(result);assert.ok(Date.parse(result.through)-Date.parse(through)<=30*86400000);through=result.through;elapsed=result.elapsedMs;slices++;}while(!result.reached&&!result.complete&&slices<30);
+ assert.equal(result.reached,true);assert.ok(slices>13);assert.equal(elapsed,6000000);
+ assert.equal(advanceWorkingTime(start,end,p,0,31),null);assert.equal(advanceWorkingTime(start,end,p,-1),null);
+});
+test('bounded working-time slices match direct evaluation across daylight saving',async()=>{
+ const {advanceWorkingTime}=await import('../app/admin/reminder-policy.ts');const p={timezone:'Australia/Lord_Howe',days:[0,1,2,3,4,5,6],startMinute:60,endMinute:240,targetMinutes:600},start='2026-09-25T12:13:14.123Z',end='2026-10-10T12:13:14.123Z';
+ let through=start,elapsed=0,result;do{result=advanceWorkingTime(through,end,p,elapsed,1);assert.ok(result);through=result.through;elapsed=result.elapsedMs;}while(!result.reached&&!result.complete);
+ assert.equal(result.reached,workingTimeReached(start,end,p));
+});

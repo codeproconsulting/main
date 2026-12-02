@@ -162,3 +162,25 @@ export function parseFirstResponsePolicy(raw:string):WorkingHoursPolicy|null{
   return workingTimeReached('2030-01-01T00:00:00Z','2030-01-01T00:00:00Z',value)===false?value:null;
  }catch{return null;}
 }
+
+// Caller must bind persisted progress to the original enquiry, version, recipient and policy.
+export function advanceWorkingTime(start:string,now:string,policy:WorkingHoursPolicy,alreadyMs=0,maxDays=30):{through:string;elapsedMs:number;reached:boolean;complete:boolean}|null {
+ const begin=Date.parse(start),end=Date.parse(now);
+ if(workingTimeReached(start,start,policy)!==false||!Number.isFinite(end)||end<begin||!Number.isSafeInteger(alreadyMs)||alreadyMs<0||alreadyMs>=policy.targetMinutes*60000||!Number.isInteger(maxDays)||maxDays<1||maxDays>30)return null;
+ let formatter:Intl.DateTimeFormat;
+ try{formatter=new Intl.DateTimeFormat('en-US',{timeZone:policy.timezone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});}catch{return null;}
+ const limit=Math.min(end,begin+maxDays*86400000);let elapsed=alreadyMs,time=begin;
+ while(time<limit){
+  const day=Math.floor(time/86400000),dayEnd=(day+1)*86400000,nextMinute=(Math.floor(time/60000)+1)*60000;
+  if(time%60000===0&&Math.min(limit,dayEnd)-time>=3600000){
+   const last=Math.floor((Math.min(limit,dayEnd)-day*86400000)/60000),first=(time-day*86400000)/60000,prefix=workingDay(formatter,policy,day);if(!prefix)return null;
+   elapsed+=(prefix[last]-prefix[first])*60000;time=day*86400000+last*60000;
+  }else{
+   const next=Math.min(limit,nextMinute),local=localWorkingMinute(formatter,policy.timezone,time);if(!local)return null;
+   if(policy.days.includes(local.day)&&local.minute>=policy.startMinute&&local.minute<policy.endMinute)elapsed+=next-time;
+   time=next;
+  }
+  if(elapsed>=policy.targetMinutes*60000)return {through:new Date(time).toISOString(),elapsedMs:policy.targetMinutes*60000,reached:true,complete:time===end};
+ }
+ return {through:new Date(time).toISOString(),elapsedMs:elapsed,reached:false,complete:time===end};
+}

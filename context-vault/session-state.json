@@ -18,7 +18,7 @@
       "id": "POLICY",
       "description": "Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration",
       "status": "pending",
-      "evidence": "DST, partial-minute and multi-zone oracle tests pass. For calculations beyond the 400-day bound, the worker now reports degraded health instead of silently treating the enquiry as not due. A complete long-schedule solution remains pending."
+      "evidence": "Timezone/DST direct evaluation and resumable 30-day slices pass synthetic tests including a sparse schedule exceeding 400 days. Slices are not yet connected to durable worker progress or inbox validation; worker still has the 400-day limit."
     },
     {
       "id": "WORKFLOW",
@@ -30,12 +30,13 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Resolve exact long working-hour calculations beyond 400 days without blocking worker cycles; verify rendered web/native policy and notice workflows.",
+      "action": "Design and implement private durable progress bound to lead/version/recipient/policy, integrate bounded slices into worker and inbox with retry/restart/race tests, then verify rendered web/native workflows.",
       "files": [
         "app/admin/reminder-policy.ts",
         "scripts/remind-tasks.mjs",
-        "tests/working-hours.test.mjs",
-        "/Users/fidaali/Proconsulting-App/src/FirstResponseSettings.tsx"
+        "app/admin/notifications.server.ts",
+        "scripts/appwrite-schema.mjs",
+        "tests/working-hours.test.mjs"
       ]
     }
   ],
@@ -87,7 +88,8 @@
     "REMIND-12 adds optional firstResponsePolicy staff schema in source only. The default-off settings service has no user interface or worker consumer; do not apply or activate until feature acceptance.",
     "REMIND-12 worker/inbox source staged but not accepted: 25-item stage page uses in-memory cursor, notification policy hash requires additive schema, and stale-scope/concurrency/worker failure tests remain incomplete. 400-day limit can suppress old sparse cases. Mobile mapping and release are pending.",
     "REMIND-12 worker now resets its cursor when a cycle throws, avoiding persistent invalid-cursor retries. Synthetic tests cover 26-item paging and stale-scope checks but not real Appwrite cursor/index behavior or deterministic concurrent mutation interleavings.",
-    "REMIND-12 indeterminate working-hours evaluation now degrades worker health and emits a non-applicant-specific status; old sparse schedules still need an exact bounded-progress solution."
+    "REMIND-12 indeterminate working-hours evaluation now degrades worker health and emits a non-applicant-specific status; old sparse schedules still need an exact bounded-progress solution.",
+    "REMIND-12 resumable slices are unconnected; persisted progress must be validated and bound to lead/version/recipient/policy, with safe retry, restart, access and schema handling before use."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -244,31 +246,31 @@
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
     "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
-    "firstResponseEscalation": "Worker and complete assignment/policy actions tested in both lock orders using synthetic empty-linked-record storage. Full verifier passes. Long-schedule bound, rendered/device checks, target schema and activation remain pending."
+    "firstResponseEscalation": "Resumable working-time slices tested locally past 400 days but not connected or persisted. Existing worker remains limited; no target schema, activation or deployment."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:42:02.825Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XJPhhY/typecheck.log"
+      "checkedAt": "2026-12-02T17:43:46.046Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-obQplb/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:42:20.710Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XJPhhY/test.log"
+      "checkedAt": "2026-12-02T17:44:00.510Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-obQplb/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:42:26.994Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XJPhhY/build.log"
+      "checkedAt": "2026-12-02T17:44:06.876Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-obQplb/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T17:42:42.366Z",
-  "verifiedSourceFingerprint": "a9f19cdc55f0110eecdaca6dce449a23f14bdb860e3a5a6679d0b440dd2b5810"
+  "updatedAt": "2026-12-02T17:44:18.846Z",
+  "verifiedSourceFingerprint": "5c8258ce4d0f041c5df12d8c56d552c4a187b907ca8322160602247a2e45a434"
 }
