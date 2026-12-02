@@ -24,19 +24,19 @@
       "id": "WORKFLOW",
       "description": "Eligible managers receive durable unassigned first-contact escalations with current-state access checks",
       "status": "pending",
-      "evidence": "26-lead paging, retry after rejected/lost acknowledgement, staff lock contention, assignment before processing, and scoped web inbox invalidation after assignment, stage, version, policy or manager changes pass synthetic tests. Full verifier passes. Actual interleavings, browser, mobile and target acceptance remain pending."
+      "evidence": "Worker paging/retry and scoped web inbox synthetic checks pass. Mobile API maps first-response notices to lead targets and rejects assigned leads; native source opens lead detail (mobile 8f09c7e local only). Native rendered/device checks, manager mobile settings and concurrency acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Connect mobile notification/settings, test true concurrent assignment and policy edits plus browser rendering, and resolve the 400-day working-time bound before source acceptance.",
+      "action": "Implement mobile manager policy settings, test true concurrent assignment/settings and rendered web/native workflows, and resolve the 400-day working-time bound before source acceptance.",
       "files": [
         "app/admin/mobile-api.ts",
         "scripts/remind-tasks.mjs",
         "app/admin/notifications.server.ts",
-        "tests/reminders.test.mjs",
-        "tests/reminder-workflow.test.mjs"
+        "tests/reminder-workflow.test.mjs",
+        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     }
   ],
@@ -244,31 +244,31 @@
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
     "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
-    "firstResponseEscalation": "Worker paging/retry and scoped inbox synthetic checks passed; cursor reset added. No mobile integration, target schema, activation or deployment."
+    "firstResponseEscalation": "Web/worker and native lead-notice source staged; native 8f09c7e local only. Mobile API scoped synthetic test, native typecheck/lint/tests and CRM verifier pass. Mobile policy settings, target schema, activation and deployment remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:23:52.701Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AbGZh7/typecheck.log"
+      "checkedAt": "2026-12-02T12:26:07.135Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WQOmKu/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:24:03.638Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AbGZh7/test.log"
+      "checkedAt": "2026-12-02T12:26:17.666Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WQOmKu/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:24:09.511Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AbGZh7/build.log"
+      "checkedAt": "2026-12-02T12:26:28.227Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WQOmKu/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T12:24:24.433Z",
-  "verifiedSourceFingerprint": "b2124b73e1425eb097d28ec91c02db92f32e45d9b7e8ef2a5070a2f6dca62832"
+  "updatedAt": "2026-12-02T12:26:41.908Z",
+  "verifiedSourceFingerprint": "fac222d56d3d1c468196cd578138af6ec3a659430cb56041ea5ea83093dd75df"
 }

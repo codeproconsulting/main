@@ -280,7 +280,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const { notices, next } = await noticesFor(await mobileStaff(request), after);
       return reply({next, reminders:notices.map(notice=>({
         id:notice.$id, title:notice.title, eventAt:notice.eventAt, read:notice.read,
-        ...(notice.kind==="task-escalation"?{escalation:true}:{}),target:notice.kind==="case-review"?"case":notice.kind==="task-escalation"?"task":notice.kind, targetId:notice.sourceId,
+        ...(["task-escalation","first-response"].includes(notice.kind)?{escalation:true}:{}),target:notice.kind==="case-review"?"case":notice.kind==="task-escalation"?"task":notice.kind==="first-response"?"lead":notice.kind, targetId:notice.sourceId,
       }))});
     }
     if(params.resource === "appointments"){

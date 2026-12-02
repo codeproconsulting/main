@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | DST, partial-minute, invalid-policy and multi-zone oracle checks pass. Cache eviction change reduced synthetic 25-enquiry sparse annual batch from 9458ms to 758ms cold and 3ms warm. The 400-day bound and actual worker workload remain unverified. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | 26-lead paging, retry after rejected/lost acknowledgement, staff lock contention, assignment before processing, and scoped web inbox invalidation after assignment, stage, version, policy or manager changes pass synthetic tests. Full verifier passes. Actual interleavings, browser, mobile and target acceptance remain pending. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Worker paging/retry and scoped web inbox synthetic checks pass. Mobile API maps first-response notices to lead targets and rejects assigned leads; native source opens lead detail (mobile 8f09c7e local only). Native rendered/device checks, manager mobile settings and concurrency acceptance remain pending. |
 
 ## Exact next actions
 
-1. Connect mobile notification/settings, test true concurrent assignment and policy edits plus browser rendering, and resolve the 400-day working-time bound before source acceptance.
-   Files: `app/admin/mobile-api.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `tests/reminders.test.mjs`, `tests/reminder-workflow.test.mjs`
+1. Implement mobile manager policy settings, test true concurrent assignment/settings and rendered web/native workflows, and resolve the 400-day working-time bound before source acceptance.
+   Files: `app/admin/mobile-api.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `tests/reminder-workflow.test.mjs`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
@@ -91,9 +91,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T12:23:52.701Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AbGZh7/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T12:24:03.638Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AbGZh7/test.log`
-- **passed**: `npm run build` (2026-12-02T12:24:09.511Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AbGZh7/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T12:26:07.135Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WQOmKu/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T12:26:17.666Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WQOmKu/test.log`
+- **passed**: `npm run build` (2026-12-02T12:26:28.227Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WQOmKu/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -253,6 +253,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Worker paging/retry and scoped inbox synthetic checks passed; cursor reset added. No mobile integration, target schema, activation or deployment.
+- **firstResponseEscalation**: Web/worker and native lead-notice source staged; native 8f09c7e local only. Mobile API scoped synthetic test, native typecheck/lint/tests and CRM verifier pass. Mobile policy settings, target schema, activation and deployment remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
