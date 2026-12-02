@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | QUERY | No-first-contact filter is scoped, paginated and honors compatible filters | passed | Synthetic lead query tests cover New/Attempting contact, exclusion of Contacted and foreign leads, counselor/team scopes, priority, second-page offset and saved views. Mobile API validates and echoes the filter; full verifier passes. |
-| CLIENTS | Web and native users can discover and open matching enquiries | pending | Web filter and native capability-gated filter/saved-view labels implemented; native triage tests, typecheck, lint and 57 tests pass. Signed-in rendered web and native client interaction remain unverified; browser is disabled in Work settings. |
+| CLIENTS | Web and native users can discover and open matching enquiries | pending | Signed-in synthetic web HTML filter and saved-view round trip pass. Native explicitly requires server capability even when filter is echoed; focused compatibility tests, typecheck and lint pass. Visual browser/native device acceptance remains pending; local browser use is disabled in Work settings. |
 
 ## Exact next actions
 
-1. Verify rendered web/native discovery and saved-view flows when available; assess cross-version behavior and target Appwrite multi-stage query. Keep release/device gates separate.
-   Files: `app/admin/leads.tsx`, `tests/mobile-api.test.mjs`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/SavedLeadViews.tsx`
+1. Keep CRM-19 visual/device and target query gates deferred; select next independent approved source feature. Revisit browser verification when local browser use is available.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -262,6 +262,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
 - **firstResponseEscalation**: Settings directory now pages eligible management rather than silently truncating; synthetic pagination and general verifier pass. Visual/device, target schema/load, retention and activation remain pending.
-- **firstContactDiscovery**: Web/native source staged; native ea801ff local only. Synthetic scope/query/API and native checks pass. No target query, deployment, OTA or device acceptance.
+- **firstContactDiscovery**: Synthetic signed-in web filter/save HTML passed; native capability guard 2d2fcc4 local only. Visual/device and target multi-stage query/release remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
