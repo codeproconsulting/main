@@ -832,3 +832,5 @@ CORE-02 public intake retry integrity is locally verified; exact retry, changed 
 REMIND-11 first-contact task generation is source in progress behind a default-off flag. The optional lead marker/index are not provisioned; no worker or production changes.
 
 REMIND-11 local acceptance: 75 focused tests pass, including marker write failure and reconciliation without duplication, definite and uncertain skipped-audit failure, retained locks and skipped-marker failure. Typecheck, full tests and build pass; built worker synthetic two-cycle acceptance passed previously. Optional marker/index remain unapplied; no target, worker activation or production deployment. First-response working hours and unassigned escalation are a separate approved feature.
+
+REMIND-12 source in progress: an unconnected timezone-aware working-time evaluator handles weekday windows, partial minutes and DST; targeted synthetic cases pass. Its minute-by-minute scan is bounded to 400 days and may be too slow under worker load. Optimize and verify it before integrating manager configuration, escalation worker and scoped web/native inbox; no deployment or activation.

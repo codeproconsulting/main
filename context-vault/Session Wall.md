@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Policy implementation and tests not started. |
+| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Unconnected working-time evaluator passes weekend, partial-minute, DST spring/fall and invalid-input tests. Runtime performance, configuration and connected behavior remain unverified. |
 | WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Worker, inbox, settings and synthetic integration are not yet implemented. |
 
 ## Exact next actions
 
-1. Implement and verify bounded timezone-aware working-hours evaluation, then connect configured policy, worker and scoped notification lifecycle.
-   Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `tests/reminders.test.mjs`
+1. Optimize and workload-test timezone-aware evaluation, then connect manager configuration, unassigned escalation worker and scoped web/native inbox. Test permissions, stale notices and retries.
+   Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `tests/working-hours.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -84,12 +84,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-18 readiness reflects configured controls, not target schema or permission verification. Individual reconciliation remains explicit; no automatic bulk merge. Target/device/deployment acceptance remains pending.
 - CORE-02 compares currently stored original submission fields on retry. Out-of-band edits to those fields can cause a conservative conflict; submission IDs remain opaque and case-sensitive. Target and production rollout remain unverified.
 - REMIND-11 is default-off and source locally accepted. Optional lead marker/index are unapplied. Elapsed-minute delay is not a working-hours SLA; existing manual tasks do not suppress generation, and partial states require targeted reconciliation.
+- REMIND-12 evaluator scans UTC minutes up to 400 days and returns indeterminate beyond that. It is not connected to a worker and must be optimized and workload-tested before use. Working-hours configuration, escalation and inbox remain unimplemented.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T12:08:44.654Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SsU4A7/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T12:08:54.287Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SsU4A7/test.log`
-- **passed**: `npm run build` (2026-12-02T12:08:59.951Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SsU4A7/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T12:11:04.042Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6au5Z9/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T12:11:14.495Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6au5Z9/test.log`
+- **passed**: `npm run build` (2026-12-02T12:11:20.515Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6au5Z9/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -249,6 +250,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Planned source only; no policy, provisioning or worker activation.
+- **firstResponseEscalation**: Timezone working-time evaluator and focused tests added locally; worker/settings/inbox remain unimplemented. No provisioning or activation.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

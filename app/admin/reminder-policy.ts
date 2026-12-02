@@ -100,3 +100,22 @@ export function currentCaseReminderOffsets(record:ReminderCase&{reminderOffsets?
 export function activeCaseReviewer(staff:{active:boolean;role:string;managerScope?:string;revocationPending?:string}){
  return staff.active===true&&!staff.revocationPending&&['owner','admin','manager'].includes(staff.role)&&!(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global');
 }
+
+export type WorkingHoursPolicy = {timezone:string;days:number[];startMinute:number;endMinute:number;targetMinutes:number};
+// Returns null when the policy or bounded evaluation cannot be trusted.
+export function workingTimeReached(start:string,now:string,policy:WorkingHoursPolicy):boolean|null {
+ const begin=Date.parse(start),end=Date.parse(now);
+ if(!Number.isFinite(begin)||!Number.isFinite(end)||end<begin||!policy||typeof policy.timezone!=='string'||!Array.isArray(policy.days)||!policy.days.length||new Set(policy.days).size!==policy.days.length||policy.days.some(day=>!Number.isInteger(day)||day<0||day>6)||!Number.isInteger(policy.startMinute)||!Number.isInteger(policy.endMinute)||policy.startMinute<0||policy.endMinute>1440||policy.startMinute>=policy.endMinute||!Number.isInteger(policy.targetMinutes)||policy.targetMinutes<1||policy.targetMinutes>43200)return null;
+ let formatter:Intl.DateTimeFormat;
+ try{formatter=new Intl.DateTimeFormat('en-US',{timeZone:policy.timezone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});}catch{return null;}
+ const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];let elapsed=0,time=begin;
+ // shortcut: scans at most 400 days, return indeterminate for older sparse schedules until optimized.
+ const limit=Math.min(end,begin+400*86400000);
+ while(time<limit){
+  const next=Math.min(limit,(Math.floor(time/60000)+1)*60000),parts=formatter.formatToParts(time),day=weekdays.indexOf(parts.find(part=>part.type==='weekday')?.value||''),hour=Number(parts.find(part=>part.type==='hour')?.value),minute=Number(parts.find(part=>part.type==='minute')?.value),local=hour*60+minute;
+  if(day<0||!Number.isInteger(hour)||!Number.isInteger(minute))return null;
+  if(policy.days.includes(day)&&local>=policy.startMinute&&local<policy.endMinute){elapsed+=next-time;if(elapsed>=policy.targetMinutes*60000)return true;}
+  time=next;
+ }
+ return limit<end?null:false;
+}

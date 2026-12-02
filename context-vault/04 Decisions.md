@@ -683,3 +683,5 @@ Duplicate reconciliation is guided and explicit: readiness distinguishes enabled
 A reused public submission reference cannot confirm a different enquiry. Compare persisted original submission fields, ignoring ordinary CRM status/assignment/version changes; reject mismatches without modifying the existing lead.
 
 First-contact generation uses one deterministic task/audit identity per newly marked enquiry and shared lead/staff locks. Unassigned enquiries wait; advanced enquiries are skipped. Delay is elapsed minutes, and existing manual tasks do not imply automatic suppression.
+
+REMIND-12 source in progress: an unconnected timezone-aware working-time evaluator handles weekday windows, partial minutes and DST; targeted synthetic cases pass. Its minute-by-minute scan is bounded to 400 days and may be too slow under worker load. Optimize and verify it before integrating manager configuration, escalation worker and scoped web/native inbox; no deployment or activation.

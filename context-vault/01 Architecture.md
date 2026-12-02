@@ -670,3 +670,5 @@ CRM-18 guided duplicate review derives readiness from live blockers and feature 
 CORE-02 hardens the shared public intake boundary: a reference collision is accepted only when submitted name, email, phone, service, source, destination and allowlisted enquiry details match the stored original. CRM routing/status fields are excluded from the comparison.
 
 REMIND-11 source adds a default-off first-contact marker for new public/manual enquiries and a bounded intake-worker pass. After assignment, a deterministic task/audit ID and shared lead/staff locks support retry and partial-write recovery. Delay uses elapsed minutes, not business hours.
+
+REMIND-12 source in progress: an unconnected timezone-aware working-time evaluator handles weekday windows, partial minutes and DST; targeted synthetic cases pass. Its minute-by-minute scan is bounded to 400 days and may be too slow under worker load. Optimize and verify it before integrating manager configuration, escalation worker and scoped web/native inbox; no deployment or activation.
