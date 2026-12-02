@@ -656,3 +656,5 @@ CRM-15 adds default-off archived duplicate-reference repointing under sorted loc
 CRM-16 source adds default-off explicit duplicate follow-up-date reconciliation under both enquiry and staff locks. The retained date is written before the source is cleared; partial writes retain locks. Separate follow-up tasks are unchanged.
 
 CRM-17 source adds default-off manager-only duplicate field comparison and auditable retained-priority selection under both enquiry and staff locks. Original identity, consent, stage and attribution remain on their original records.
+
+MOB-45 source adds default-off manager-only native duplicate preview and archive endpoints reusing shared duplicate validation, audit and locks. Native linked-enquiry review uses current versions and clears the offline workspace before an archive; uncertain results freeze retry.

@@ -506,3 +506,7 @@ CRM-17 source in progress: gated manager comparison of original identity, stage,
 CRM-17 continuation: synthetic stale-version, team mismatch, invalid priority, no-op choice and definite-rejection checks pass. Priority reconciliation and normal lead edits serialize in both orders and reject stale work. Full verifier pending; full merge and target release remain separate.
 
 CRM-17 local acceptance: 66 targeted service/API tests, actual authenticated action, rendered comparison/freeze and full verifier pass. Target release checks remain pending and flag off; full merge remains open.
+
+MOB-45 in progress: default-off native duplicate preview and archive reuse shared scoped review/dependency/version/audit rules. Synthetic API authorization, no-private-contact projection, blocking and archive pass; rendered native lifecycle and Router workflow pass. Mobile transfer actions and full merge remain open; no production or OTA.
+
+MOB-45 local acceptance: API flag, current manager, minimal projection, blocked dependencies, stale and valid archive tests pass. Native transport, typecheck/lint, 53 tests and both exports pass; synthetic actual Router navigation/reload, old-server capability fallback and component blocked/background/remount uncertainty pass. Native commit 354c75e local only. No target/device/deployment/OTA; linked-work transfers and full merge remain open.

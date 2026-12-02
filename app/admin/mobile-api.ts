@@ -19,7 +19,7 @@ import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwr
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
-import {recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {previewDuplicate, resolveDuplicate, recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 import {unassignedClaimQueue,claimEnquiry} from "./lead-claim.server";
 import {noteHistory,correctNote} from "./note-revisions.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
@@ -216,6 +216,16 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource === "claim-queue")return reply(await unassignedClaimQueue(await mobileStaff(request),queuePage(new URL(request.url).searchParams.get("page"))));
     if(params.resource === "identity"){const staff=await mobileStaff(request);return reply({staffId:staff.$id,role:staff.role});}
     if(params.resource === "case-reminders")return reply(await caseReminderSettings(await mobileStaff(request),recordId(request,"application")));
+    if(params.resource === "duplicate-preview"){
+      if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true")return reply({error:"Duplicate review is not enabled."},404);
+      const staff=await mobileStaff(request),id=recordId(request),target=new URL(request.url).searchParams.get("target")||"";
+      if(!canManage(staff))return reply({error:"Management access required."},403);
+      const before=await leadFor(staff,id),result=await previewDuplicate(staff,id,target,true);
+      const current=await mobileStaff(request);if(!canManage(current))return reply({error:"Management access required."},403);
+      const [after,retained]=await Promise.all([leadFor(current,id),leadFor(current,target)]);
+      if(!before.contactGroup||before.contactGroup!==after.contactGroup||after.contactGroup!==retained.contactGroup||after.version!==result.source.version||retained.version!==result.retained.version)return reply({error:"The enquiries changed. Reload the review."},409);
+      return reply({source:result.source,retained:result.retained,checks:result.checks,plan:result.mergePlan});
+    }
     if(params.resource === "contact-enquiries"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
       const id=recordId(request),page=queuePage(new URL(request.url).searchParams.get("page"));
@@ -224,7 +234,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const current=await mobileStaff(request),after=await leadFor(current,id);
       if(!canManage(current))return reply({error:"Management access required."},403);
       if(!after.contactGroup||before.contactGroup!==after.contactGroup||before.version!==after.version)return reply({error:"Contact links changed. Reopen the contact from its enquiry."},409);
-      return reply({...(contactMasterEnabled()&&!before.duplicateOf?{contactMasterAvailable:true}:{}),anchor:{id:result.anchor.$id,name:result.anchor.name},page,total:result.total,hasMore:page<10000&&page*25<result.total,enquiries:result.enquiries.map(row=>({id:row.$id,name:row.name,service:row.service,country:row.country,stage:row.stage,counselor:row.counselor,receivedAt:row.$createdAt}))});
+      return reply({...(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED==="true"&&!before.duplicateOf?{duplicateReviewAvailable:true}:{}),...(contactMasterEnabled()&&!before.duplicateOf?{contactMasterAvailable:true}:{}),anchor:{id:result.anchor.$id,name:result.anchor.name},page,total:result.total,hasMore:page<10000&&page*25<result.total,enquiries:result.enquiries.map(row=>({id:row.$id,name:row.name,service:row.service,country:row.country,stage:row.stage,counselor:row.counselor,receivedAt:row.$createdAt}))});
     }
     if(params.resource === "lead-owners"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -390,6 +400,16 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "duplicate-archive"){
+      if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true")return reply({error:"Duplicate review is not enabled."},404);
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request);if(!canManage(staff))return reply({error:"Management access required."},403);
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,4096,"Duplicate decision")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.target!=="string"||typeof body.reason!=="string"||!Number.isSafeInteger(body.version)||!Number.isSafeInteger(body.targetVersion))return reply({error:"Invalid duplicate decision."},400);
+      const form=new FormData();for(const [key,value] of Object.entries({intent:"mark-duplicate",retainedEnquiry:body.target,reason:body.reason,version:body.version,targetVersion:body.targetVersion}))form.set(key,String(value));
+      await resolveDuplicate(staff,id,form);return reply({saved:true});
+    }
     if(params.resource === "claim-enquiry"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);const staff=await mobileStaff(request),id=recordId(request);if(!isJson(request))return reply({error:"Expected JSON."},415);
       const body=await(await boundedBody(request,1024,"Claim")).text().then(JSON.parse).catch(()=>null);if(!body||!Number.isSafeInteger(body.version))return reply({error:"Invalid claim version."},400);return reply(await claimEnquiry(staff,id,body.version));

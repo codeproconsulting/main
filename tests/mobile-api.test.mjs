@@ -128,6 +128,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
         const idFilter=filters.find(f=>f.method==="equal" && f.attribute==="$id");
         if(idFilter){const rows=[...activities.values()].filter(row=>idFilter.values.includes(row.$id));return Response.json({documents:rows,total:rows.length});}
         const leadId = filters.find(f => f.method === "equal" && f.attribute === "entityId").values[0];
+        if(filters.some(f=>f.method==="limit"&&f.values[0]===1)){const rows=[...activities.values()].filter(row=>row.entityId===leadId);return Response.json({documents:rows.slice(0,1),total:rows.length});}
         assert.ok(filters.some(f => f.method === "orderDesc" && f.attribute === "$createdAt"));
         assert.ok(filters.some(f => f.method === "limit" && f.values[0] === 100));
         const rows = [...activities.values()].filter(row => row.entityId === leadId)
@@ -165,6 +166,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     }
     if (url.pathname.endsWith("/documents/documents")) {
       const queries=url.searchParams.getAll("queries[]").map(JSON.parse);
+      if(queries.some(q=>q.method==="equal"&&q.attribute==="leadId"&&String(q.values[0]).startsWith("native-duplicate-")))return Response.json({documents:[],total:0});
       assert.ok(queries.some(q=>q.method==="equal" && q.attribute==="leadId" && q.values[0]==="owned"));
       const projection=queries.find(q=>q.method==="select");
       if(projection)assert.deepEqual(projection.values,["$id","category","status","expiresAt","scannedAt"]);
@@ -426,6 +428,21 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const priorityResult=await duplicateWeb.action({params:{id:"priority-source"},request:new Request("https://crm.example.invalid/admin/duplicates/priority-source",{method:"POST",headers:{Cookie:cookie,Origin:"https://crm.example.invalid"},body:priorityForm})});
     assert.equal(priorityResult.success,true);assert.equal(priorityResult.priority,true);assert.equal(leads.at(-1).priority,"Urgent");assert.equal(leads.at(-1).source,"Synthetic retained");assert.equal(leads.at(-2).source,"Synthetic source");
     role="counselor";delete process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED;leads.splice(-2);
+    const nativePair={...pair,priority:"Normal",nextFollowUp:"",email:"private@example.invalid",phone:"private",details:"private details",source:"private attribution"};
+    leads.push({...nativePair,$id:"native-duplicate-source"},{...nativePair,$id:"native-duplicate-retained"});
+    assert.equal((await send("duplicate-preview?id=native-duplicate-source&target=native-duplicate-retained",auth)).status,404);
+    process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED="true";
+    assert.equal((await send("duplicate-preview?id=native-duplicate-source&target=native-duplicate-retained")).status,401);
+    assert.equal((await send("duplicate-preview?id=native-duplicate-source&target=native-duplicate-retained",auth)).status,403);role="manager";
+    const duplicateResponse=await send("duplicate-preview?id=native-duplicate-source&target=native-duplicate-retained",auth);assert.equal(duplicateResponse.status,200);const duplicatePreview=await duplicateResponse.json();assert.equal(duplicatePreview.source.$id,"native-duplicate-source");assert.equal(duplicatePreview.retained.$id,"native-duplicate-retained");assert.ok(duplicatePreview.checks.every(item=>!item.blocked));assert.doesNotMatch(JSON.stringify(duplicatePreview),/private@example|private details|private attribution/);
+    const duplicateArchive=body=>send("duplicate-archive?id=native-duplicate-source",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    assert.equal((await duplicateArchive({target:"native-duplicate-retained",version:"1",targetVersion:1,reason:"Synthetic review"})).status,400);
+    assert.equal((await duplicateArchive({target:"native-duplicate-retained",version:2,targetVersion:1,reason:"Synthetic review"})).status,409);
+    tasks.push({$id:"duplicate-blocking-task",leadId:"native-duplicate-source",owner:"staff",status:"Open",version:1});
+    const blockedPreview=await(await send("duplicate-preview?id=native-duplicate-source&target=native-duplicate-retained",auth)).json();assert.ok(blockedPreview.checks.some(item=>item.blocked));
+    assert.equal((await duplicateArchive({target:"native-duplicate-retained",version:1,targetVersion:1,reason:"Synthetic review"})).status,409);tasks.pop();
+    assert.equal((await duplicateArchive({target:"native-duplicate-retained",version:1,targetVersion:1,reason:"Synthetic review"})).status,200);assert.equal(leads.at(-2).duplicateOf,"native-duplicate-retained");
+    role="counselor";delete process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED;leads.splice(-2);
     const claimWeb=await vite.ssrLoadModule("/app/admin/claim-queue.tsx");
     assert.equal((await send("claim-queue",auth)).status,404);
     process.env.CRM_LEAD_CLAIM_ENABLED="true";

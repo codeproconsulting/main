@@ -669,3 +669,5 @@ Archived references can be repointed only across matching contact, service, dest
 Duplicate date conflicts require explicit manager selection. Preserve the chosen date on the retained enquiry before clearing the source; partial writes require audit and record reconciliation rather than automatic retry.
 
 Original enquiry identity, consent, stage and source attribution remain preserved during duplicate reconciliation. Shared contact corrections use the existing contact profile rather than modifying historical submissions; retained priority requires an explicit auditable choice.
+
+Native duplicate review projects only scoped enquiry summaries and dependency counts; archiving delegates to existing shared audit and dependency checks. An uncertain archive blocks retry until reconciliation.

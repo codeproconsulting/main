@@ -698,3 +698,5 @@ CRM-15 reference movement stays default-off pending target synthetic query, scop
 CRM-16 remains default-off pending target synthetic access, partial-write and recovery checks; see `deploy/CRM-DEPLOYMENT.md`.
 
 CRM-17 remains default-off pending target synthetic access, stale-write and recovery checks; see `deploy/CRM-DEPLOYMENT.md`.
+
+MOB-45 requires coordinated server/native versions and synthetic target scope, background and recovery checks before enabling; see `deploy/CRM-DEPLOYMENT.md`.

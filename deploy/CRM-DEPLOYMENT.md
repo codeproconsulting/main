@@ -535,3 +535,7 @@ Corrections append private activity revisions and preserve original notes. Each 
 ### Duplicate field comparison and priority (local source)
 
 `CRM_DUPLICATE_FIELD_REVIEW_ENABLED` defaults off. Managers can compare original enquiry identity, stage, priority and attribution, then explicitly select which priority to retain. Contact details, consent, source attribution and stages are not overwritten; use the shared-contact correction workflow for contact updates. Verify target synthetic access, stale writes and recovery before enabling. Uncertain writes retain both enquiry locks and the staff lock until targeted reconciliation. This does not complete the duplicate merge.
+
+### Native duplicate review and archive (local source)
+
+`CRM_MOBILE_DUPLICATE_REVIEW_ENABLED` defaults off. With matching server and native releases, management can compare two confirmed linked enquiries and archive only after shared dependency/version checks pass. Mobile preview omits contact details and raw enquiry content; linked-record transfers remain web workflows. An uncertain archive is frozen for administrator reconciliation. Verify target scope, dependency blocking, offline/background behavior and recovery before enabling or publishing a compatible mobile update. Full duplicate merge remains unfinished.

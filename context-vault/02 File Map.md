@@ -729,3 +729,5 @@ CRM-15 extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `tes
 CRM-16 extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `tests/manual-leads.test.mjs`, and `tests/mobile-api.test.mjs`.
 
 CRM-17 extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `tests/manual-leads.test.mjs` and `tests/mobile-api.test.mjs`.
+
+MOB-45 spans `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, and sibling native `src/DuplicateReview.tsx`, `src/ContactEnquiries.tsx`, `src/mobile-api.ts` and `tests/contact-enquiries-api.test.mjs`.

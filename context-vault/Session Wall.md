@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-10]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-11]].
 
 ## Resume here
 
-**Session:** 2026-12-02-10
+**Session:** 2026-12-02-11
 
-**Active feature:** CRM-17
+**Active feature:** MOB-45
 
 **State:** completed
 
-**Objective:** Review duplicate enquiry field conflicts and reconcile retained priority.
+**Objective:** Native duplicate enquiry review and guarded archive.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Compare source and retained identity, stage, attribution and priority without altering original submissions
-- Explicitly select retained priority with current versions and audit
+- Authenticated manager-only mobile duplicate preview with current scope checks
+- Native archive action sharing web dependency, audit and version checks
 
 ## Out of scope
 
-- Automatically overwrite contact details, consent, source attribution or stages
-- Automatic full duplicate merge and production changes
+- Automatic merge or mobile transfer of linked records
+- Production and OTA publication
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Scoped versioned priority choice preserves both original enquiries and audit | passed | Synthetic tests verify scoped roles, team, stale versions, invalid/no-op priorities, definite/ambiguous write recovery and normal lead-edit interleavings in both orders while preserving original attribution. Full verifier passes. |
-| WEB | Managers can compare original fields and explicitly choose priority | passed | Actual authenticated action and rendered synthetic field comparison, explicit priority selection and uncertainty freeze pass. Full verifier passes. |
+| API | Capability-gated native preview and archive preserve authorization and privacy | passed | Synthetic API tests cover default-off flag, authentication and management scope, minimal preview projection, blocked linked work, stale versions and successful archive via shared audit/locks. CRM verifier passes. |
+| NATIVE | Native review and archive protect drafts and uncertain writes | passed | Native typecheck/lint, 53 tests and both exports pass. Synthetic Router review/archive/reload and old-server fallback plus component blocked/background/remount freeze pass. Native 354c75e is local only. |
 
 ## Exact next actions
 
-1. Continue the remaining duplicate merge requirements and preserve original enquiries, historical sources and tasks. Keep field review disabled pending target synthetic checks.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Continue remaining approved duplicate merge and native linked-work transfer requirements. Keep mobile duplicate review disabled pending target synthetic and device acceptance.
+   Files: `context-vault/Feature Ledger.md`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/DuplicateReview.tsx`
 
 ## Known risks and unfinished work
 
@@ -77,12 +77,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - CRM-15 is default-off pending target synthetic scope, cycle, query and recovery checks. Uncertain repoints retain three enquiry locks and staff lock. Full duplicate merge remains unfinished.
 - CRM-16 remains default-off pending target access and partial-write recovery checks. A partial write can leave mixed date versions; both enquiry and staff locks require targeted reconciliation. Full merge remains unfinished.
 - CRM-17 remains default-off pending target synthetic access, stale-write and recovery checks. Priority is selectable; contact details, stage and attribution remain historical. Full duplicate merge remains unfinished.
+- MOB-45 is default-off pending matching server/native release, target and device acceptance. Native can review and archive only when dependencies are resolved; linked-work transfers and full merge remain unfinished. Uncertain archive requires reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:57:31.798Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-j2lyUJ/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:57:41.103Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-j2lyUJ/test.log`
-- **passed**: `npm run build` (2026-12-02T05:57:46.552Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-j2lyUJ/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T11:34:40.466Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XIyPCr/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T11:34:49.914Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XIyPCr/test.log`
+- **passed**: `npm run build` (2026-12-02T11:34:55.665Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XIyPCr/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -235,5 +236,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **duplicateReferenceTransfer**: Source locally accepted; default-off. No target synthetic data, deployment or customer record changes.
 - **duplicateFollowUpDate**: Source locally accepted; default-off. No target synthetic testing or production changes.
 - **duplicateFieldReview**: Source locally accepted; default-off. No target synthetic-data tests or production changes.
+- **nativeDuplicateReview**: Local source accepted: native commit 354c75e has no remote; API on CRM branch. No target synthetic acceptance, deployment, device or OTA publication.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
