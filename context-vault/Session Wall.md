@@ -32,11 +32,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | DST, partial-minute and multi-zone oracle tests pass. For calculations beyond the 400-day bound, the worker now reports degraded health instead of silently treating the enquiry as not due. A complete long-schedule solution remains pending. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Concurrent policy saves serialize and reject stale edits; worker paging/retry, web inbox scope, gated mobile settings/API checks and general verifier pass. Worker-versus-assignment interleavings, rendered web/native and target checks remain pending. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Synthetic worker uses the actual CRM serialized lock primitive to verify lead/staff lock contention in both orders; policy stale-save, paging/retry and scoped inbox tests plus full verifier pass. Actual updateLead and policy-write races, rendered web/native and target acceptance remain pending. |
 
 ## Exact next actions
 
-1. Resolve long working-hour evaluations beyond 400 days without blocking worker cycles; test real assignment/policy interleavings and rendered web/native workflows.
+1. Resolve long working-hour calculations beyond 400 days without blocking worker cycles; verify actual updateLead/policy-write interleavings and rendered web/native workflows.
    Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `tests/reminders.test.mjs`, `tests/first-response-settings.test.mjs`
 
 ## Known risks and unfinished work
@@ -92,9 +92,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T12:30:44.195Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T12:30:56.879Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/test.log`
-- **passed**: `npm run build` (2026-12-02T12:31:02.711Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T17:08:58.395Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NqJFrJ/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T17:09:10.532Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NqJFrJ/test.log`
+- **passed**: `npm run build` (2026-12-02T17:09:16.883Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NqJFrJ/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -254,6 +254,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Concurrent policy edits and explicit indeterminate worker-health handling locally tested. 400-day limit, true worker-versus-mutation races, rendered/device checks, target schema and activation remain pending.
+- **firstResponseEscalation**: Worker and actual CRM lock primitive tested for both interleaving orders in synthetic storage; indeterminate outcomes degrade health. 400-day limit, actual mutation integration, rendered/device checks, target schema and activation remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

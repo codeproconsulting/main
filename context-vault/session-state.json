@@ -24,13 +24,13 @@
       "id": "WORKFLOW",
       "description": "Eligible managers receive durable unassigned first-contact escalations with current-state access checks",
       "status": "pending",
-      "evidence": "Concurrent policy saves serialize and reject stale edits; worker paging/retry, web inbox scope, gated mobile settings/API checks and general verifier pass. Worker-versus-assignment interleavings, rendered web/native and target checks remain pending."
+      "evidence": "Synthetic worker uses the actual CRM serialized lock primitive to verify lead/staff lock contention in both orders; policy stale-save, paging/retry and scoped inbox tests plus full verifier pass. Actual updateLead and policy-write races, rendered web/native and target acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Resolve long working-hour evaluations beyond 400 days without blocking worker cycles; test real assignment/policy interleavings and rendered web/native workflows.",
+      "action": "Resolve long working-hour calculations beyond 400 days without blocking worker cycles; verify actual updateLead/policy-write interleavings and rendered web/native workflows.",
       "files": [
         "app/admin/reminder-policy.ts",
         "scripts/remind-tasks.mjs",
@@ -244,31 +244,31 @@
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
     "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
-    "firstResponseEscalation": "Concurrent policy edits and explicit indeterminate worker-health handling locally tested. 400-day limit, true worker-versus-mutation races, rendered/device checks, target schema and activation remain pending."
+    "firstResponseEscalation": "Worker and actual CRM lock primitive tested for both interleaving orders in synthetic storage; indeterminate outcomes degrade health. 400-day limit, actual mutation integration, rendered/device checks, target schema and activation remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:30:44.195Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/typecheck.log"
+      "checkedAt": "2026-12-02T17:08:58.395Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NqJFrJ/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:30:56.879Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/test.log"
+      "checkedAt": "2026-12-02T17:09:10.532Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NqJFrJ/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:31:02.711Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BZBGTJ/build.log"
+      "checkedAt": "2026-12-02T17:09:16.883Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NqJFrJ/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T17:07:57.441Z",
-  "verifiedSourceFingerprint": "3dd522c3ef308b3edc636d4537a172f2986fe265166cfa8294dbe00b585f531a"
+  "updatedAt": "2026-12-02T17:09:30.082Z",
+  "verifiedSourceFingerprint": "688daa61e6fdc45313fb951ea20b89f7ac7b5ec4cc02b26609176f9a7e05db8b"
 }
