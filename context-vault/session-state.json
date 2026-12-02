@@ -24,13 +24,13 @@
       "id": "WORKFLOW",
       "description": "Eligible managers receive durable unassigned first-contact escalations with current-state access checks",
       "status": "pending",
-      "evidence": "Synthetic worker tests verify per-manager isolation for definitive progress rejection and graceful shutdown between recipients; uncertain writes still retain locks. Existing workflow tests and full verifier pass. Visual web/native, target load/schema and retention policy remain pending."
+      "evidence": "Worker filters roster to eligible configured managers, rereads them under the staff lock, and avoids taking that lock for assigned enquiries. Synthetic capacity/scope checks and full verifier pass. Visual web/native, target load/schema and retention policy remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue first-response source review and capacity checks; preserve visual web/native, target/schema/load and retention decisions as open release gates.",
+      "action": "Assess remaining first-response worker paging and source behavior, then defer visual/target/retention gates honestly and continue the next approved independent source feature.",
       "files": [
         "scripts/remind-tasks.mjs",
         "tests/reminders.test.mjs",
@@ -91,7 +91,8 @@
     "REMIND-12 now stages private first_response_progress records for long schedules. Ambiguous or delayed progress writes, restart and target access/load require explicit checks; a late write may cause repeated calculation. Old 400-day direct evaluation is only bypassed after bound progress is accepted. No schema or activation has occurred.",
     "REMIND-12 ambiguous progress writes now retain both lead and staff locks; recovery requires stopping writers, ensuring the remote request cannot complete late, inspecting the bound progress and releasing only verified locks. Target procedure and restart behavior remain unverified.",
     "REMIND-12 progress records are retained when a lead version or manager policy changes; old records are not automatically cleaned. Separate-process restart and delayed-write behavior were tested against a synthetic local HTTP server, not target Appwrite.",
-    "REMIND-12 worker now limits each lead/manager computation to a 30-day slice, but 25 leads multiplied by the active manager roster can still create long cold cycles; synthetic 25-slice/five-zone benchmark took 2087ms without HTTP overhead. Progress retention policy is undecided; no automatic deletion. Local browser use is disabled in Work settings."
+    "REMIND-12 worker now limits each lead/manager computation to a 30-day slice, but 25 leads multiplied by the active manager roster can still create long cold cycles; synthetic 25-slice/five-zone benchmark took 2087ms without HTTP overhead. Progress retention policy is undecided; no automatic deletion. Local browser use is disabled in Work settings.",
+    "First-response worker selects eligible configured recipients from a cycle-start roster and rereads each under the staff lock; policies newly enabled after that snapshot are picked up in a later cycle. The full active-staff roster and up to 25 enquiry candidates are still scanned, so target load remains unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -248,31 +249,31 @@
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
     "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
-    "firstResponseEscalation": "Worker isolates definite per-manager progress failures and checks shutdown between managers; synthetic and general checks pass. No target schema, activation or deployment."
+    "firstResponseEscalation": "Worker avoids per-enquiry reads for ineligible/unconfigured managers and avoids staff locking assigned enquiries. Synthetic checks and full verifier pass; target load, visual/device, schema, retention and release remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:59:46.631Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RlbVXJ/typecheck.log"
+      "checkedAt": "2026-12-02T18:06:34.439Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XKjQlO/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T18:00:02.518Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RlbVXJ/test.log"
+      "checkedAt": "2026-12-02T18:06:49.924Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XKjQlO/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T18:00:08.419Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RlbVXJ/build.log"
+      "checkedAt": "2026-12-02T18:06:55.578Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XKjQlO/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T18:05:14.989Z",
-  "verifiedSourceFingerprint": "674741f97732a11d52347378ddd9d553f9d76db85305f6ba61adfb37d200935b"
+  "updatedAt": "2026-12-02T18:07:10.567Z",
+  "verifiedSourceFingerprint": "28cd5763af608ecf9637f2183c5dc654ffe8157bf6913cf9a8fdad7512b0ac6f"
 }

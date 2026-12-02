@@ -39,6 +39,7 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
   await health({status:'running',startedAt:now,finishedAt:'',summary:'',errorCount:0});
   try{
    const recipients=(includeTaskEscalations||includeFirstResponse)?await allDocuments('staff',[q('equal','active',[true])]).catch(()=>{result.failed++;onError({id:'escalation-roster',status:'roster_unavailable'});return [];}):[];
+   const responseRecipients=includeFirstResponse?recipients.filter(person=>activeCaseReviewer(person)&&parseFirstResponsePolicy(person.firstResponsePolicy||'')):[];
    const tasks=await allDocuments('tasks',[q('equal','status',['Open']),q('lessThanEqual','dueAt',[includeTaskOffsets?new Date(Date.parse(now)+86400000).toISOString():now])]);
    const appointments=includeAppointments ? await allDocuments('appointments',[
     q('equal','status',['Booked']),q('greaterThan','startsAt',[now]),
@@ -103,9 +104,10 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
     const page=await api(`${path('leads')}?${params}`);result.firstResponseCursor=page.documents.length===25?page.documents.at(-1).$id:undefined;
     for(const candidate of page.documents){
      if(signal?.aborted){result.stopped=true;break;}
-     try{let staffLocked=false;const acquired=await lock(`lead:${candidate.$id}`,async()=>{staffLocked=await lock('staff:access',async()=>{
-      const lead=await optional('leads',candidate.$id);if(!lead)return;
-      for(const entry of recipients){
+     try{let staffLocked=false,needsStaffLock=false;const acquired=await lock(`lead:${candidate.$id}`,async()=>{
+      const lead=await optional('leads',candidate.$id);if(!lead||lead.owner||lead.duplicateOf||!firstContactStages.includes(lead.stage)||!responseRecipients.length)return;
+      needsStaffLock=true;staffLocked=await lock('staff:access',async()=>{
+      for(const entry of responseRecipients){
        if(signal?.aborted){result.stopped=true;break;}
        try{const manager=await optional('staff',entry.$id),raw=manager?.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);if(!policy)continue;
        const policyHash=hash(raw),data={recipient:manager.$id,entityId:lead.$id,kind:'first-response',sourceId:lead.$id,sourceVersion:lead.version,dueAt:lead.$createdAt,policyHash,title:'Unassigned enquiry needs attention',body:'The enquiry has passed its working-hours response target. Assign a counselor.',read:false};
@@ -128,7 +130,7 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
        if(due)await deliver(data,noticeId);
        }catch(error){if(error?.retainProgressLocks)throw error;result.failed++;onError({id:'first-response-recipient',status:error.status??'first_response_failed'});}
       }
-     });});if(!acquired||!staffLocked){result.failed++;onError({id:candidate.$id,status:acquired?'staff_lock_busy':'lead_lock_busy'});}}
+     });});if(!acquired||(needsStaffLock&&!staffLocked)){result.failed++;onError({id:candidate.$id,status:acquired?'staff_lock_busy':'lead_lock_busy'});}}
      catch(error){result.failed++;onError({id:candidate.$id,status:error.status??'first_response_failed'});}
     }
    }
