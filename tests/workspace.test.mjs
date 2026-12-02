@@ -210,3 +210,9 @@ test('simultaneous different enquiries with the same reference cannot both succe
  try {const results=await Promise.allSettled([intake.captureLead(req,input),intake.captureLead(req,{...input,targetCountry:'Germany'})]);assert.equal(results.filter(item=>item.status==='fulfilled').length,1);assert.equal(results.find(item=>item.status==='rejected').reason.status,409);assert.equal(created,1);assert.equal(stored.country,'Italy');}
  finally{process.env.NODE_ENV=previousNodeEnv;if(previous===undefined)delete process.env.ENABLE_INTAKE_ROUTING;else process.env.ENABLE_INTAKE_ROUTING=previous;}
 });
+
+test('first-contact intake marker is default-off and never silently dropped on schema rejection',async()=>{
+ const previous=process.env.ENABLE_FIRST_CONTACT_TASKS,routing=process.env.ENABLE_INTAKE_ROUTING;let saved;const req=request('/api/leads',{method:'POST',headers:{Origin:'http://localhost:5173','X-Real-IP':'synthetic-marker-test'}}),input={name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'ffffffff-ffff-4fff-8fff-ffffffffffff'};
+ try{process.env.NODE_ENV='production';delete process.env.ENABLE_FIRST_CONTACT_TASKS;process.env.ENABLE_INTAKE_ROUTING='false';globalThis.fetch=async(_url,options)=>{saved=JSON.parse(options.body).data;return reply({...saved,$id:input.submissionId},201);};await intake.captureLead(req,input);assert.equal(saved.firstContactState,undefined);process.env.ENABLE_FIRST_CONTACT_TASKS='true';await intake.captureLead(req,input);assert.equal(saved.firstContactState,'pending');globalThis.fetch=async()=>reply({},400);await assert.rejects(()=>intake.captureLead(req,input),e=>e.status===400);}
+ finally{process.env.NODE_ENV='test';if(previous===undefined)delete process.env.ENABLE_FIRST_CONTACT_TASKS;else process.env.ENABLE_FIRST_CONTACT_TASKS=previous;if(routing===undefined)delete process.env.ENABLE_INTAKE_ROUTING;else process.env.ENABLE_INTAKE_ROUTING=routing;}
+});

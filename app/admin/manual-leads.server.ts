@@ -63,6 +63,7 @@ export async function createManualLead(staff: Staff, form: FormData) {
       name, email, phone, phoneKey: normalizedPhone, emailKey: email, service, country,
       source: "Manual entry", stage: "New", owner, priority: "Normal", nextFollowUp: "",
       details: JSON.stringify(notes ? { notes } : {}), version: 1,
+      ...(process.env.ENABLE_FIRST_CONTACT_TASKS === "true" ? { firstContactState: "pending" } : {}),
     };
     let lead;
     try {

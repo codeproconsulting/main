@@ -530,3 +530,7 @@ CRM-18 local acceptance: synthetic ordered end-to-end duplicate reconciliation a
 CORE-02 in progress: public intake reference collisions compare the complete normalized submitted payload rather than only name/email/phone. Synthetic tests cover exact retries after staff changes, changed fields, lost acknowledgements, concurrent collisions and both public callers. General verifier and rollout remain pending.
 
 CORE-02 local acceptance: synthetic complete-content collision, exact retry after staff changes, lost acknowledgement, simultaneous conflict and both public callers pass; CRM verifier passes. Submission IDs remain opaque/case-sensitive; out-of-band original-field changes may conservatively reject retries. No target/production action.
+
+REMIND-11 in progress: default-off new public/manual enquiry marker, deterministic assigned first-contact task/audit, bounded worker and shared lock recovery. Synthetic scope, retries, lost task acknowledgement, partial writes, skipped/deferred states and reassignment races pass. Optional schema, general verifier and release remain pending; elapsed delay is not working-hours SLA.
+
+REMIND-11 verification: focused tests and full typecheck, test and build pass. The built worker passed two synthetic HTTP cycles with assigned, unassigned and advanced enquiries, and did not create a second task on retry. The optional marker/index are declared in setup but not applied. Marker-write and skipped-audit failure recovery remain to be verified before source acceptance; no deployment or worker activation.

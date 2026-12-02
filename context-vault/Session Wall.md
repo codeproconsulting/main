@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-16]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-17]].
 
 ## Resume here
 
-**Session:** 2026-12-02-16
+**Session:** 2026-12-02-17
 
-**Active feature:** CORE-02
+**Active feature:** REMIND-11
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Make public intake retries compare the complete submitted enquiry.
+**Objective:** Create a durable first-contact task for newly assigned public and manual enquiries.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Reject a reused submission reference when any immutable submitted content changes
-- Preserve safe exact retries after CRM routing or status changes
+- Default-off public/manual intake marker and bounded worker with deterministic task identity
+- Current assignment, audit, retry and fail-closed recovery
 
 ## Out of scope
 
-- Production deployment
-- Changing or deleting existing leads
+- Working-hours SLA, client outreach and production activation
+- Backfilling older enquiries
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| INTAKE | Stable reference retries match all submitted fields and reject changed content | passed | Synthetic tests pass exact retries after CRM status/assignment updates, changed original fields, lost acknowledgement and simultaneous conflicting submissions; shared CRM verifier passes. |
-| CALLERS | Website form and API retain correct retry/error behavior | passed | Both actual JSON API and education assessment actions return a conflict rather than false success when submitted content changes. CRM verifier passes. |
+| SERVICE | First-contact task is durable, assigned and idempotent across retries and failures | pending | Synthetic tests pass for concurrent creation, assignment ordering, lost acknowledgement, partial audit and inconsistent audit state. Further marker-write failure and recovery checks remain. |
+| WORKER | Default-off worker processes bounded new-intake markers and handles deferred assignments | passed | Public/manual marker and bounded page tests pass. Built worker passed a two-cycle synthetic HTTP integration with assigned, unassigned and advanced enquiries; optional schema setup declares the marker and index. Target schema is unapplied. |
 
 ## Exact next actions
 
-1. Continue the approved CRM/CMS/mobile backlog. Verify intake retry behavior on synthetic target data only after coordinated rollout; preserve existing submissions.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Complete marker-write and skipped-audit failure/recovery checks, then assess source acceptance. Keep default-off until separate target rollout.
+   Files: `app/admin/first-contact.server.ts`, `tests/manual-leads.test.mjs`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -83,12 +83,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - MOB-48 requires matching server/native releases, mobile and per-kind shared flags and target/device checks. Uncertain moves need administrator reconciliation; appointment moves may retain the global calendar lock. Full automatic merge remains unfinished.
 - CRM-18 readiness reflects configured controls, not target schema or permission verification. Individual reconciliation remains explicit; no automatic bulk merge. Target/device/deployment acceptance remains pending.
 - CORE-02 compares currently stored original submission fields on retry. Out-of-band edits to those fields can cause a conservative conflict; submission IDs remain opaque and case-sensitive. Target and production rollout remain unverified.
+- REMIND-11 is default-off and source acceptance incomplete. Optional lead marker/index are unapplied. Elapsed-minute delay is not a working-hours SLA; existing manual tasks do not suppress generation, and partial states require targeted reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T11:57:37.301Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gu7mfg/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T11:57:46.982Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gu7mfg/test.log`
-- **passed**: `npm run build` (2026-12-02T11:57:52.596Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gu7mfg/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T12:06:18.825Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T12:06:30.251Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/test.log`
+- **passed**: `npm run build` (2026-12-02T12:06:37.428Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -247,5 +248,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeDuplicateLinkedMoves**: Locally accepted source; native d1f61c5 local only, no remote. No target synthetic testing, deployment, physical-device or OTA publication.
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
+- **firstContactAutomation**: Source in progress. Built worker passed two synthetic HTTP cycles; full source checks passed. Target schema, worker activation, backfill and production remain unchanged.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

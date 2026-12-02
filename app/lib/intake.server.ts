@@ -22,13 +22,13 @@ export async function captureLead(request:Request,input:Record<string,unknown>) 
  if(payload.details.length>16000)throw new Response('Submission is too large',{status:413});
  try {
   if(process.env.ENABLE_INTAKE_ROUTING === "true"){
-   try{return await createDocument('leads',{...payload,intakeRouting:'pending'},id);}
+   try{return await createDocument('leads',{...payload,...(process.env.ENABLE_FIRST_CONTACT_TASKS==='true'?{firstContactState:'pending'}:{}),intakeRouting:'pending'},id);}
    catch(error){
     // A definitive schema rejection can fall back to the ordinary manager queue.
     if(!(error instanceof AppwriteError) || error.status!==400)throw error;
    }
   }
-  return await createDocument('leads',payload,id);
+  return await createDocument('leads',{...payload,...(process.env.ENABLE_FIRST_CONTACT_TASKS==='true'?{firstContactState:'pending'}:{})},id);
  }
  catch(e){if(e instanceof AppwriteError&&e.status===409){const previous=await getDocument<Lead>('leads',id);const originalFields=['name','email','phone','service','source','country','details'] as const;if(originalFields.every(key=>previous[key]===payload[key]))return previous;throw new Response('This submission reference was already used for different details. Refresh and submit the corrected enquiry.',{status:409});}throw e;}
 }

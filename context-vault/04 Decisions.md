@@ -681,3 +681,5 @@ Native duplicate linked-record projections omit private file IDs, checksums, not
 Duplicate reconciliation is guided and explicit: readiness distinguishes enabled controls, unavailable controls and separate recovery; it does not infer that scope checks pass or perform bulk moves.
 
 A reused public submission reference cannot confirm a different enquiry. Compare persisted original submission fields, ignoring ordinary CRM status/assignment/version changes; reject mismatches without modifying the existing lead.
+
+First-contact generation uses one deterministic task/audit identity per newly marked enquiry and shared lead/staff locks. Unassigned enquiries wait; advanced enquiries are skipped. Delay is elapsed minutes, and existing manual tasks do not imply automatic suppression.

@@ -828,3 +828,5 @@ MOB-48 native duplicate linked-record moves are source in progress and default-o
 CRM-18 guided duplicate review is locally verified. A synthetic end-to-end sequence covers all linked types and final archive; target and release checks remain pending.
 
 CORE-02 public intake retry integrity is locally verified; exact retry, changed content, lost acknowledgement, concurrent collision and both public callers have synthetic coverage. No production deployment.
+
+REMIND-11 first-contact task generation is source in progress behind a default-off flag. The optional lead marker/index are not provisioned; no worker or production changes.

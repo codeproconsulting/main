@@ -11,7 +11,7 @@ const manager={$id:'synthetic-manager',role:'manager',active:true};
 const counselor={$id:'synthetic-counselor',role:'counselor',active:true};
 const errorStatus=status=>error=>error instanceof Response&&error.status===status;
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
-let noteRevisions,claimService,bookingService;
+let noteRevisions,claimService,bookingService,firstContact;
 let vite,manual,crm,views,bulk,routing,worker,teamQueues,operations,consultations,documentWorkflow,leads,activities,profiles,queries,options,dependencies;
 
 function form(changes={}){
@@ -31,6 +31,7 @@ before(async()=>{
  noteRevisions=await vite.ssrLoadModule('/app/admin/note-revisions.server.ts');
  claimService=await vite.ssrLoadModule('/app/admin/lead-claim.server.ts');
  bookingService=await vite.ssrLoadModule('/app/admin/appointment-booking.server.ts');
+ firstContact=await vite.ssrLoadModule('/app/admin/first-contact.server.ts');
  views=await vite.ssrLoadModule('/app/admin/lead-views.server.ts');
  bulk=await vite.ssrLoadModule('/app/admin/bulk-leads.server.ts');
  routing=await vite.ssrLoadModule('/app/admin/lead-routing.server.ts');
@@ -70,10 +71,12 @@ before(async()=>{
   const {data,documentId,permissions}=JSON.parse(request.body);
   if(request.method==='POST'){
    if(collection==='activities'&&options.failAudit)return Response.json({}, {status:options.auditStatus||503});
+   if(collection==='tasks'&&options.failTaskCreate)return Response.json({}, {status:options.failTaskCreate});
    assert.deepEqual(permissions,[]);
    if(store.has(documentId))return Response.json({}, {status:409});
    const row={...data,$id:documentId};
    store.set(documentId,row);
+   if(collection==='tasks'&&options.loseTaskCreateAck)throw new Error('Synthetic lost acknowledgement');
    if(collection==='leads'&&options.loseAck||collection==='activities'&&options.loseNoteAck&&data.event==='Note corrected')throw new Error('Synthetic lost acknowledgement');
    return Response.json(row);
   }
@@ -1140,4 +1143,51 @@ test('guided duplicate reconciliation preserves submissions and history through 
   for(const [collection,id] of [['tasks','open'],['consultations','consultation'],['cases','application'],['appointments','appointment'],['documents','document']])assert.equal(dependencies[collection].get(id).leadId,'retained');
   assert.equal(dependencies.tasks.get('closed').leadId,'source');assert.equal(dependencies.documents.get('document').fileId,'synthetic-file');assert.equal(dependencies.appointments.get('appointment').startsAt,'2030-01-05T10:00:00Z');assert.equal(activities.get('original').entityId,'source');
  }finally{for(const flag of flags)delete process.env[flag];}
+});
+
+
+test('first-contact tasks defer unassigned enquiries and create exactly once after assignment',async()=>{
+ const base={$id:'new-lead',$createdAt:'2030-01-01T10:00:00.000Z',owner:'',stage:'New',version:1,firstContactState:'pending'};leads.set('new-lead',base);const previous=process.env.ENABLE_FIRST_CONTACT_TASKS;process.env.ENABLE_FIRST_CONTACT_TASKS='true';
+ try{assert.equal(await firstContact.createFirstContactTask(manager.$id,'new-lead'),'deferred');assert.equal(dependencies.tasks.size,0);leads.get('new-lead').owner=counselor.$id;const outcomes=await Promise.all([firstContact.createFirstContactTask(manager.$id,'new-lead'),firstContact.createFirstContactTask(manager.$id,'new-lead')]);assert.deepEqual(outcomes.sort(),['already-handled','created']);assert.equal(dependencies.tasks.size,1);const task=[...dependencies.tasks.values()][0];assert.equal(task.owner,counselor.$id);assert.equal(task.dueAt,'2030-01-01T11:00:00.000Z');assert.equal(task.leadId,'new-lead');assert.equal(leads.get('new-lead').firstContactState,'created');assert.equal(leads.get('new-lead').version,2);assert.equal([...activities.values()][0].event,'First-contact task created');}
+ finally{if(previous===undefined)delete process.env.ENABLE_FIRST_CONTACT_TASKS;else process.env.ENABLE_FIRST_CONTACT_TASKS=previous;}
+});
+
+test('first-contact worker skips advanced enquiries and pages assigned and unassigned markers',async()=>{
+ process.env.ENABLE_FIRST_CONTACT_TASKS='true';const base={$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'New',version:1,firstContactState:'pending'};leads.set('a',{$id:'a',...base});leads.set('b',{$id:'b',...base,owner:''});leads.set('c',{$id:'c',...base,stage:'Contacted'});
+ try{await assert.rejects(()=>firstContact.firstContactPage(counselor.$id),errorStatus(403));const page=await firstContact.firstContactPage(manager.$id);assert.equal(page.created,1);assert.equal(page.deferred,1);assert.equal(page.skipped,1);assert.equal(leads.get('c').firstContactState,'skipped');assert.equal(dependencies.tasks.size,1);assert.equal(leads.get('b').firstContactState,'pending');}
+ finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
+});
+
+test('first-contact task retries a lost creation acknowledgement and reuses audit across worker actors',async()=>{
+ process.env.ENABLE_FIRST_CONTACT_TASKS='true';leads.set('source',{$id:'source',$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'New',version:1,firstContactState:'pending'});const alternate={...manager,$id:'other-manager'};profiles.set(alternate.$id,alternate);
+ try{options.failTaskCreate=400;await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'),e=>e.status===400);assert.equal(dependencies.tasks.size,0);delete options.failTaskCreate;options.loseTaskCreateAck=true;assert.equal(await firstContact.createFirstContactTask(alternate.$id,'source'),'created');assert.equal(dependencies.tasks.size,1);assert.equal(activities.size,1);assert.equal(leads.get('source').firstContactState,'created');}
+ finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
+});
+
+test('first-contact partial writes retain locks for operator reconciliation',async()=>{
+ process.env.ENABLE_FIRST_CONTACT_TASKS='true';process.env.NODE_ENV='production';leads.set('source',{$id:'source',$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'New',version:1,firstContactState:'pending'});dependencies.locks=new Map();options.failPatch='activities';
+ try{await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal(dependencies.tasks.size,1);assert.equal(leads.get('source').firstContactState,'pending');}
+ finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;process.env.NODE_ENV='test';}
+});
+
+test('manual intake records a first-contact marker only when explicitly enabled',async()=>{
+ try{delete process.env.ENABLE_FIRST_CONTACT_TASKS;const first=await manual.createManualLead(counselor,form());assert.equal(first.firstContactState,undefined);process.env.ENABLE_FIRST_CONTACT_TASKS='true';const second=await manual.createManualLead(counselor,form({submissionId:'d21265d0-363f-4a4c-b777-0e67b36930dd'}));assert.equal(second.firstContactState,'pending');}
+ finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
+});
+
+test('first-contact generation and reassignment serialize in both orders',async()=>{
+ process.env.ENABLE_FIRST_CONTACT_TASKS='true';const other={...counselor,$id:'other-counselor'};profiles.set(other.$id,other);
+ try{for(const first of ['task','assignment']){
+  leads=new Map([['source',{$id:'source',$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'',version:1,firstContactState:'pending'}]]);activities=new Map();dependencies.tasks=new Map();dependencies.cases=new Map();dependencies.appointments=new Map();options={};
+  const assign=form({version:'1',stage:'New',priority:'Normal',owner:other.$id,nextFollowUp:'',reason:'Synthetic assignment'});let release,entered;const wait=new Promise(r=>release=r),hit=new Promise(r=>entered=r);options.pause={collection:first==='task'?'tasks':'leads',method:first==='task'?'POST':'PATCH',enter:entered,wait};
+  const task=()=>firstContact.createFirstContactTask(manager.$id,'source'),assignment=()=>crm.updateLead(manager,'source',assign);const initial=first==='task'?task():assignment();await hit;const concurrent=first==='task'?assignment():task();await new Promise(r=>setImmediate(r));release();const outcomes=await Promise.allSettled([initial,concurrent]);assert.equal(outcomes[0].status,'fulfilled');
+  if(first==='task'){assert.equal(outcomes[1].status,'rejected');assert.equal(outcomes[1].reason.status,409);assert.equal([...dependencies.tasks.values()][0].owner,counselor.$id);}else{assert.equal(outcomes[1].status,'fulfilled');assert.equal([...dependencies.tasks.values()][0].owner,other.$id);}
+  assert.equal(dependencies.tasks.size,1);assert.equal(leads.get('source').firstContactState,'created');
+ }}finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
+});
+
+test('first-contact rejects inconsistent audit state without creating a task',async()=>{
+ process.env.ENABLE_FIRST_CONTACT_TASKS='true';leads.set('source',{$id:'source',$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'New',version:1,firstContactState:'pending'});
+ try{options.failTaskCreate=400;await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'));delete options.failTaskCreate;const audit=[...activities.values()][0];audit.event='First-contact task created';await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.tasks.size,0);assert.equal(leads.get('source').firstContactState,'pending');}
+ finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
 });

@@ -1,39 +1,40 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-02-16",
-  "sessionStatus": "completed",
-  "activeFeature": "CORE-02",
-  "objective": "Make public intake retries compare the complete submitted enquiry.",
+  "sessionId": "2026-12-02-17",
+  "sessionStatus": "in_progress",
+  "activeFeature": "REMIND-11",
+  "objective": "Create a durable first-contact task for newly assigned public and manual enquiries.",
   "scope": [
-    "Reject a reused submission reference when any immutable submitted content changes",
-    "Preserve safe exact retries after CRM routing or status changes"
+    "Default-off public/manual intake marker and bounded worker with deterministic task identity",
+    "Current assignment, audit, retry and fail-closed recovery"
   ],
   "outOfScope": [
-    "Production deployment",
-    "Changing or deleting existing leads"
+    "Working-hours SLA, client outreach and production activation",
+    "Backfilling older enquiries"
   ],
   "acceptance": [
     {
-      "id": "INTAKE",
-      "description": "Stable reference retries match all submitted fields and reject changed content",
-      "status": "passed",
-      "evidence": "Synthetic tests pass exact retries after CRM status/assignment updates, changed original fields, lost acknowledgement and simultaneous conflicting submissions; shared CRM verifier passes."
+      "id": "SERVICE",
+      "description": "First-contact task is durable, assigned and idempotent across retries and failures",
+      "status": "pending",
+      "evidence": "Synthetic tests pass for concurrent creation, assignment ordering, lost acknowledgement, partial audit and inconsistent audit state. Further marker-write failure and recovery checks remain."
     },
     {
-      "id": "CALLERS",
-      "description": "Website form and API retain correct retry/error behavior",
+      "id": "WORKER",
+      "description": "Default-off worker processes bounded new-intake markers and handles deferred assignments",
       "status": "passed",
-      "evidence": "Both actual JSON API and education assessment actions return a conflict rather than false success when submitted content changes. CRM verifier passes."
+      "evidence": "Public/manual marker and bounded page tests pass. Built worker passed a two-cycle synthetic HTTP integration with assigned, unassigned and advanced enquiries; optional schema setup declares the marker and index. Target schema is unapplied."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the approved CRM/CMS/mobile backlog. Verify intake retry behavior on synthetic target data only after coordinated rollout; preserve existing submissions.",
+      "action": "Complete marker-write and skipped-audit failure/recovery checks, then assess source acceptance. Keep default-off until separate target rollout.",
       "files": [
-        "context-vault/Feature Ledger.md",
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
+        "app/admin/first-contact.server.ts",
+        "tests/manual-leads.test.mjs",
+        "deploy/CRM-DEPLOYMENT.md"
       ]
     }
   ],
@@ -79,7 +80,8 @@
     "MOB-47 requires matching server/native versions, mobile flags plus relevant shared feature flags and target/device acceptance. Partial date outcomes require administrator reconciliation; full merge remains unfinished.",
     "MOB-48 requires matching server/native releases, mobile and per-kind shared flags and target/device checks. Uncertain moves need administrator reconciliation; appointment moves may retain the global calendar lock. Full automatic merge remains unfinished.",
     "CRM-18 readiness reflects configured controls, not target schema or permission verification. Individual reconciliation remains explicit; no automatic bulk merge. Target/device/deployment acceptance remains pending.",
-    "CORE-02 compares currently stored original submission fields on retry. Out-of-band edits to those fields can cause a conservative conflict; submission IDs remain opaque and case-sensitive. Target and production rollout remain unverified."
+    "CORE-02 compares currently stored original submission fields on retry. Out-of-band edits to those fields can cause a conservative conflict; submission IDs remain opaque and case-sensitive. Target and production rollout remain unverified.",
+    "REMIND-11 is default-off and source acceptance incomplete. Optional lead marker/index are unapplied. Elapsed-minute delay is not a working-hours SLA; existing manual tasks do not suppress generation, and partial states require targeted reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -234,31 +236,32 @@
     "nativeDuplicateFieldDecisions": "Source locally accepted; native 8ee20ae local only, no remote. No target synthetic data, deployment, device or OTA publication.",
     "nativeDuplicateLinkedMoves": "Locally accepted source; native d1f61c5 local only, no remote. No target synthetic testing, deployment, physical-device or OTA publication.",
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
-    "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment."
+    "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
+    "firstContactAutomation": "Source in progress. Built worker passed two synthetic HTTP cycles; full source checks passed. Target schema, worker activation, backfill and production remain unchanged."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T11:57:37.301Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gu7mfg/typecheck.log"
+      "checkedAt": "2026-12-02T12:06:18.825Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T11:57:46.982Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gu7mfg/test.log"
+      "checkedAt": "2026-12-02T12:06:30.251Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T11:57:52.596Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gu7mfg/build.log"
+      "checkedAt": "2026-12-02T12:06:37.428Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T11:58:07.369Z",
-  "verifiedSourceFingerprint": "2e1ecafc3f31fa61f8d512ab8046afc019e726a328547c77640b04c7189853e1"
+  "updatedAt": "2026-12-02T12:07:17.277Z",
+  "verifiedSourceFingerprint": "631c8c430a5152fb46507bbd3468a3453f571cd5aae827a5da2c79c61e5ae1c2"
 }

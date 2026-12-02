@@ -38,3 +38,5 @@ export async function routeIntakePage(actorId: string, cursor?: string, signal?:
   result.cursor = documents.length === limit ? documents.at(-1)?.$id : undefined;
   return result;
 }
+
+export {firstContactPage} from "./first-contact.server";

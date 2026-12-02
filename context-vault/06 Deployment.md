@@ -710,3 +710,5 @@ MOB-48 requires mobile review and linked-move flags plus each selected shared we
 CRM-18 readiness reflects configured flags and blockers; it is not proof of target schema, permissions, deployment or runtime acceptance.
 
 CORE-02 needs normal synthetic public-form retry and collision smoke checks after a coordinated application rollout; source verification does not imply production deployment.
+
+REMIND-11 requires optional marker/index, isolated synthetic worker/recovery tests and explicit release before enabling. No backfill; the delay is not a working-hours SLA. See `deploy/CRM-DEPLOYMENT.md`.
