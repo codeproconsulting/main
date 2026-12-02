@@ -1,3 +1,4 @@
+import {firstResponseSettings,saveFirstResponsePolicy} from "./first-response-settings.server";
 import {boundedUploadForm} from "./storage.server";
 import {closedCaseStages} from "./reminder-policy";
 import {caseReminderSettings,saveCaseReminders} from "./case-reminders.server";
@@ -260,6 +261,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if(["document-upload","document-review"].includes(params.resource||""))return reply({error:"Method not allowed."},405);
     if(params.resource === "task-delegation"){const staff=await mobileStaff(request);return reply(await taskDelegationOptions(staff,recordId(request,"follow-up")));}
+    if(params.resource === "first-response-settings"){
+      const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
+      const people=await firstResponseSettings(staff);if(!people)return reply({error:"First-response settings unavailable."},404);
+      if(!canManage(await mobileStaff(request)))return reply({error:"Management access changed."},403);
+      return reply({people});
+    }
     if(params.resource === "task-escalations"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
       const people=await taskEscalationSettings(staff);
@@ -521,6 +528,14 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body=(()=>{try{return JSON.parse(raw);}catch{return null;}})();
       if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.reminderOffsets!=="string"||typeof body.reviewer!=="string"||typeof body.reason!=="string"||!Number.isSafeInteger(body.version))return reply({error:"Invalid reminder settings."},400);
       await saveCaseReminders(staff,id,body.version,body.reminderOffsets,body.reviewer,body.reason);return reply({saved:true});
+    }
+    if(params.resource === "first-response-settings"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request);if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const raw=await(await boundedBody(request,4096,"First-response settings")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||["recipient","policy","expectedPolicy"].some(key=>typeof body[key]!=="string"))return reply({error:"Invalid first-response settings."},400);
+      const form=new FormData();for(const key of ["recipient","policy","expectedPolicy"])form.set(key,body[key]);
+      await saveFirstResponsePolicy(staff,form);return reply({success:true});
     }
     if(params.resource === "task-escalations"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);

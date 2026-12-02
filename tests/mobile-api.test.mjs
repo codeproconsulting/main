@@ -70,11 +70,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     if (url.pathname.endsWith("/crm_teams/documents/synthetic-team")) return Response.json({$id:"synthetic-team",name:"Synthetic team",status:"active"});
     if(url.pathname.endsWith("/staff/documents/assignment-target"))return Response.json({$id:"assignment-target",role:"counselor",active:true,revocationPending:targetRevocation,name:"Synthetic target"});
     if (url.pathname.endsWith("/staff/documents/staff")) {
-      if(options.method==="PATCH"){const {data}=JSON.parse(options.body);assert.deepEqual(Object.keys(data),["overdueHours"]);overdueHours=data.overdueHours;}
+      if(options.method==="PATCH"){const {data}=JSON.parse(options.body);if("overdueHours" in data)overdueHours=data.overdueHours;else if("firstResponsePolicy" in data)firstResponsePolicy=data.firstResponsePolicy;else assert.fail("Unexpected staff update");}
       return Response.json({ overdueHours,firstResponsePolicy,$id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
     }
     if (url.pathname.endsWith("/staff/documents")) return Response.json({documents:[
-      {$id:"staff",role,managerScope,overdueHours,name:"Synthetic counselor",active},
+      {$id:"staff",role,managerScope,overdueHours,firstResponsePolicy,name:"Synthetic counselor",active},
       {$id:"other",role:"counselor",name:"Former counselor",active:false}, ...additionalStaff,
     ]});
     if(url.pathname.includes("/lead_views/documents")){
@@ -275,7 +275,14 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const escalationNotice={...reminder,$id:"escalation",kind:"task-escalation",escalationHours:"1"};notifications.push(escalationNotice);process.env.ENABLE_TASK_ESCALATIONS="true";
     const escalationRows=await currentPage();const nativeEscalation=escalationRows.find(row=>row.id==="escalation");assert.ok(nativeEscalation);assert.equal(nativeEscalation.target,"task");assert.equal(nativeEscalation.escalation,true);assert.equal(nativeEscalation.targetId,"task");
     assert.equal((await mark("escalation")).status,204);assert.equal(tasks[0].status,"Open");
-    firstResponsePolicy=JSON.stringify({timezone:"Asia/Karachi",days:[0,1,2,3,4,5,6],startMinute:0,endMinute:1440,targetMinutes:1});process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED="true";
+    assert.equal((await send("first-response-settings",auth)).status,404);process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED="true";
+    const firstPolicy=JSON.stringify({timezone:"Asia/Karachi",days:[0,1,2,3,4,5,6],startMinute:0,endMinute:1440,targetMinutes:1});
+    const saveResponse=body=>send("first-response-settings",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    assert.equal((await saveResponse({recipient:"staff",policy:firstPolicy,expectedPolicy:""})).status,200);
+    assert.equal((await(await send("first-response-settings",auth)).json()).people[0].policy.timezone,"Asia/Karachi");
+    assert.equal((await saveResponse({recipient:"staff",policy:"",expectedPolicy:"stale"})).status,409);
+    role="counselor";assert.equal((await send("first-response-settings",auth)).status,403);role="manager";
+
     leads[0].owner="";leads[0].$createdAt="2020-01-01T00:00:00.000Z";notifications.push({...reminder,$id:"first-response",kind:"first-response",sourceId:"owned",dueAt:leads[0].$createdAt,policyHash:createHash("sha256").update(firstResponsePolicy).digest("hex").slice(0,32)});
     const firstResponse=(await currentPage()).find(row=>row.id==="first-response");assert.equal(firstResponse.target,"lead");assert.equal(firstResponse.targetId,"owned");assert.equal(firstResponse.escalation,true);leads[0].owner="staff";assert.equal((await currentPage()).some(row=>row.id==="first-response"),false);notifications.pop();delete process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED;firstResponsePolicy="";
     managerScope="team";assert.equal((await send("task-escalations",auth)).status,403);managerScope="";
