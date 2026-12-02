@@ -815,4 +815,4 @@ CRM-15 archived duplicate-reference transfer is local source behind a default-of
 
 CRM-16 next-follow-up date reconciliation is locally verified behind a default-off flag; no target or production changes.
 
-CRM-17 duplicate field comparison and explicit priority selection are source in progress behind a default-off flag; full field conflict resolution and deployment remain open.
+CRM-17 duplicate field comparison and explicit priority selection are locally verified behind a default-off flag; full field conflict resolution and deployment remain open.

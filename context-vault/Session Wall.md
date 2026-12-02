@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** CRM-17
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Review duplicate enquiry field conflicts and reconcile retained priority.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Scoped versioned priority choice preserves both original enquiries and audit | pending | 63 synthetic service/API tests cover disabled capability, role/choice, source attribution, retained selection and uncertain audit/write/final audit locks. Concurrent edit, stale version and team checks remain pending. |
-| WEB | Managers can compare original fields and explicitly choose priority | pending | Actual authenticated action and rendered synthetic field comparison, explicit choice and uncertainty freeze pass (/tmp/proconsulting-duplicate-fields-render.log). Additional scope/concurrency checks pending. |
+| SERVICE | Scoped versioned priority choice preserves both original enquiries and audit | passed | Synthetic tests verify scoped roles, team, stale versions, invalid/no-op priorities, definite/ambiguous write recovery and normal lead-edit interleavings in both orders while preserving original attribution. Full verifier passes. |
+| WEB | Managers can compare original fields and explicitly choose priority | passed | Actual authenticated action and rendered synthetic field comparison, explicit priority selection and uncertainty freeze pass. Full verifier passes. |
 
 ## Exact next actions
 
-1. Verify stale versions, team mismatch and both interleavings with normal priority edits; verify no-op and definite rejection recovery before local acceptance. Keep field review off pending target release checks.
-   Files: `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `tests/manual-leads.test.mjs`
+1. Continue the remaining duplicate merge requirements and preserve original enquiries, historical sources and tasks. Keep field review disabled pending target synthetic checks.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -76,13 +76,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-14 stays default-off pending document review-version schema and target synthetic access/scanning/recovery checks. Uncertain moves retain both enquiry and staff locks; legacy unscanned downloads remain blocked. Full merge remains unfinished.
 - CRM-15 is default-off pending target synthetic scope, cycle, query and recovery checks. Uncertain repoints retain three enquiry locks and staff lock. Full duplicate merge remains unfinished.
 - CRM-16 remains default-off pending target access and partial-write recovery checks. A partial write can leave mixed date versions; both enquiry and staff locks require targeted reconciliation. Full merge remains unfinished.
-- CRM-17 field review stays default-off with local concurrency acceptance incomplete. It reconciles priority only; contact details, stage and source attribution remain historical and full duplicate merge remains unfinished.
+- CRM-17 remains default-off pending target synthetic access, stale-write and recovery checks. Priority is selectable; contact details, stage and attribution remain historical. Full duplicate merge remains unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:55:38.272Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-I9boCj/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:55:47.710Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-I9boCj/test.log`
-- **passed**: `npm run build` (2026-12-02T05:55:53.265Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-I9boCj/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:57:31.798Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-j2lyUJ/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:57:41.103Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-j2lyUJ/test.log`
+- **passed**: `npm run build` (2026-12-02T05:57:46.552Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-j2lyUJ/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -234,6 +234,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **duplicateDocumentTransfer**: Local source acceptance passed; default-off. No target schema, file storage or production changes.
 - **duplicateReferenceTransfer**: Source locally accepted; default-off. No target synthetic data, deployment or customer record changes.
 - **duplicateFollowUpDate**: Source locally accepted; default-off. No target synthetic testing or production changes.
-- **duplicateFieldReview**: Default-off source in progress; synthetic service/action/rendered checks and full verifier pass. No target or production changes.
+- **duplicateFieldReview**: Source locally accepted; default-off. No target synthetic-data tests or production changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -532,6 +532,6 @@ Corrections append private activity revisions and preserve original notes. Each 
 
 `CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED` defaults off. A manager explicitly chooses the source or retained enquiry's existing date. The retained record is updated first when needed, then the source date is cleared; follow-up tasks remain separate. An interrupted or uncertain operation can leave both dates populated or partially reconciled. Both enquiry locks and the staff lock remain held after a partial/uncertain write: inspect both versions, dates and the audit before targeted recovery. Verify target synthetic access, interleaving and recovery before enabling. This is not a complete duplicate merge.
 
-### Duplicate field comparison and priority (source in progress)
+### Duplicate field comparison and priority (local source)
 
 `CRM_DUPLICATE_FIELD_REVIEW_ENABLED` defaults off. Managers can compare original enquiry identity, stage, priority and attribution, then explicitly select which priority to retain. Contact details, consent, source attribution and stages are not overwritten; use the shared-contact correction workflow for contact updates. Verify target synthetic access, stale writes and recovery before enabling. Uncertain writes retain both enquiry locks and the staff lock until targeted reconciliation. This does not complete the duplicate merge.

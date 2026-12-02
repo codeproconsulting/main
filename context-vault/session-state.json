@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "project": "ProConsulting",
   "sessionId": "2026-12-02-10",
-  "sessionStatus": "in_progress",
+  "sessionStatus": "completed",
   "activeFeature": "CRM-17",
   "objective": "Review duplicate enquiry field conflicts and reconcile retained priority.",
   "scope": [
@@ -17,24 +17,23 @@
     {
       "id": "SERVICE",
       "description": "Scoped versioned priority choice preserves both original enquiries and audit",
-      "status": "pending",
-      "evidence": "63 synthetic service/API tests cover disabled capability, role/choice, source attribution, retained selection and uncertain audit/write/final audit locks. Concurrent edit, stale version and team checks remain pending."
+      "status": "passed",
+      "evidence": "Synthetic tests verify scoped roles, team, stale versions, invalid/no-op priorities, definite/ambiguous write recovery and normal lead-edit interleavings in both orders while preserving original attribution. Full verifier passes."
     },
     {
       "id": "WEB",
       "description": "Managers can compare original fields and explicitly choose priority",
-      "status": "pending",
-      "evidence": "Actual authenticated action and rendered synthetic field comparison, explicit choice and uncertainty freeze pass (/tmp/proconsulting-duplicate-fields-render.log). Additional scope/concurrency checks pending."
+      "status": "passed",
+      "evidence": "Actual authenticated action and rendered synthetic field comparison, explicit priority selection and uncertainty freeze pass. Full verifier passes."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify stale versions, team mismatch and both interleavings with normal priority edits; verify no-op and definite rejection recovery before local acceptance. Keep field review off pending target release checks.",
+      "action": "Continue the remaining duplicate merge requirements and preserve original enquiries, historical sources and tasks. Keep field review disabled pending target synthetic checks.",
       "files": [
-        "app/admin/crm.server.ts",
-        "app/admin/duplicate-review.tsx",
-        "tests/manual-leads.test.mjs"
+        "context-vault/Feature Ledger.md",
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
       ]
     }
   ],
@@ -74,7 +73,7 @@
     "CRM-14 stays default-off pending document review-version schema and target synthetic access/scanning/recovery checks. Uncertain moves retain both enquiry and staff locks; legacy unscanned downloads remain blocked. Full merge remains unfinished.",
     "CRM-15 is default-off pending target synthetic scope, cycle, query and recovery checks. Uncertain repoints retain three enquiry locks and staff lock. Full duplicate merge remains unfinished.",
     "CRM-16 remains default-off pending target access and partial-write recovery checks. A partial write can leave mixed date versions; both enquiry and staff locks require targeted reconciliation. Full merge remains unfinished.",
-    "CRM-17 field review stays default-off with local concurrency acceptance incomplete. It reconciles priority only; contact details, stage and source attribution remain historical and full duplicate merge remains unfinished."
+    "CRM-17 remains default-off pending target synthetic access, stale-write and recovery checks. Priority is selectable; contact details, stage and attribution remain historical. Full duplicate merge remains unfinished."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -223,31 +222,31 @@
     "duplicateDocumentTransfer": "Local source acceptance passed; default-off. No target schema, file storage or production changes.",
     "duplicateReferenceTransfer": "Source locally accepted; default-off. No target synthetic data, deployment or customer record changes.",
     "duplicateFollowUpDate": "Source locally accepted; default-off. No target synthetic testing or production changes.",
-    "duplicateFieldReview": "Default-off source in progress; synthetic service/action/rendered checks and full verifier pass. No target or production changes."
+    "duplicateFieldReview": "Source locally accepted; default-off. No target synthetic-data tests or production changes."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:55:38.272Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-I9boCj/typecheck.log"
+      "checkedAt": "2026-12-02T05:57:31.798Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-j2lyUJ/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:55:47.710Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-I9boCj/test.log"
+      "checkedAt": "2026-12-02T05:57:41.103Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-j2lyUJ/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:55:53.265Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-I9boCj/build.log"
+      "checkedAt": "2026-12-02T05:57:46.552Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-j2lyUJ/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T05:56:13.098Z",
-  "verifiedSourceFingerprint": "2b8ede5511f62d6691ccbca607207f535ab37bed56bb7e56bbc69522aca465f0"
+  "updatedAt": "2026-12-02T05:58:00.423Z",
+  "verifiedSourceFingerprint": "88c11aa0f4db96eece77f147c7ac20f73ff092237558cc5f1f27402252ee1d11"
 }

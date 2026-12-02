@@ -502,3 +502,7 @@ CRM-16 continuation: synthetic audit, target, source-only and final-audit failur
 CRM-16 local acceptance: 61 targeted service/API tests, actual authenticated action, rendered form/freeze and full verifier pass. Default-off; target partial-write recovery and deployment remain pending. Full merge remains unfinished.
 
 CRM-17 source in progress: gated manager comparison of original identity, stage, priority and attribution; explicit retained-priority selection uses two enquiry/staff locks and audit. Original submissions remain unchanged. Synthetic service and authenticated action checks pass; rendered and concurrency acceptance plus full verifier remain pending. Full merge and target release remain open.
+
+CRM-17 continuation: synthetic stale-version, team mismatch, invalid priority, no-op choice and definite-rejection checks pass. Priority reconciliation and normal lead edits serialize in both orders and reject stale work. Full verifier pending; full merge and target release remain separate.
+
+CRM-17 local acceptance: 66 targeted service/API tests, actual authenticated action, rendered comparison/freeze and full verifier pass. Target release checks remain pending and flag off; full merge remains open.
