@@ -696,3 +696,5 @@ CRM-14 requires provisioned document review version and synthetic target scope, 
 CRM-15 reference movement stays default-off pending target synthetic query, scope, cycle and recovery checks; see `deploy/CRM-DEPLOYMENT.md`.
 
 CRM-16 remains default-off pending target synthetic access, partial-write and recovery checks; see `deploy/CRM-DEPLOYMENT.md`.
+
+CRM-17 remains default-off pending target synthetic access, stale-write and recovery checks; see `deploy/CRM-DEPLOYMENT.md`.

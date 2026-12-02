@@ -654,3 +654,5 @@ Private document downloads now hold the initial enquiry lock and reread the meta
 CRM-15 adds default-off archived duplicate-reference repointing under sorted locks for all three enquiries and the staff lock; records and history remain intact.
 
 CRM-16 source adds default-off explicit duplicate follow-up-date reconciliation under both enquiry and staff locks. The retained date is written before the source is cleared; partial writes retain locks. Separate follow-up tasks are unchanged.
+
+CRM-17 source adds default-off manager-only duplicate field comparison and auditable retained-priority selection under both enquiry and staff locks. Original identity, consent, stage and attribution remain on their original records.

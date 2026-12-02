@@ -667,3 +667,5 @@ Document downloads serialize with enquiry changes and reject a changed document 
 Archived references can be repointed only across matching contact, service, destination, counselor and team, with three enquiry locks and version checks to avoid stale or cyclic links.
 
 Duplicate date conflicts require explicit manager selection. Preserve the chosen date on the retained enquiry before clearing the source; partial writes require audit and record reconciliation rather than automatic retry.
+
+Original enquiry identity, consent, stage and source attribution remain preserved during duplicate reconciliation. Shared contact corrections use the existing contact profile rather than modifying historical submissions; retained priority requires an explicit auditable choice.

@@ -1077,3 +1077,20 @@ test('duplicate date reconciliation avoids unnecessary target writes and refuses
  try{await assert.rejects(()=>crm.reconcileDuplicateFollowUp(manager,'source',fields),errorStatus(409));leads.get('retained').nextFollowUp=date;fields.set('dateChoice','source');options.failPatch='leads';options.failPatchId='retained';await crm.reconcileDuplicateFollowUp(manager,'source',fields);assert.equal(leads.get('retained').version,1);assert.equal(leads.get('retained').nextFollowUp,date);assert.equal(leads.get('source').nextFollowUp,'');}
  finally{delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;}
 });
+
+test('duplicate field review and priority choice preserve original enquiry attribution',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id,name:'Synthetic',email:'synthetic@example.invalid',phone:'',source:'Synthetic source'};
+ for(const choice of ['source','retained']){
+  leads=new Map([['source',{...lead,$id:'source',priority:'Urgent'}],['retained',{...lead,$id:'retained',priority:'Normal',source:'Synthetic retained'}]]);activities=new Map();const fields=form({retainedEnquiry:'retained',priorityChoice:choice,reason:'Review',version:'1',targetVersion:'1'});
+  if(!process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED)await assert.rejects(()=>crm.reconcileDuplicatePriority(manager,'source',fields),errorStatus(404));process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED='true';
+  await assert.rejects(()=>crm.reconcileDuplicatePriority(counselor,'source',fields),errorStatus(403));const preview=await crm.previewDuplicate(manager,'source','retained',true);assert.equal(preview.fieldReview.source.priority,'Urgent');assert.equal(preview.fieldReview.retained.attribution,'Synthetic retained');
+  fields.set('priorityChoice','');await assert.rejects(()=>crm.reconcileDuplicatePriority(manager,'source',fields),errorStatus(400));fields.set('priorityChoice',choice);await crm.reconcileDuplicatePriority(manager,'source',fields);assert.equal(leads.get('source').priority,'Urgent');assert.equal(leads.get('source').source,'Synthetic source');assert.equal(leads.get('retained').source,'Synthetic retained');assert.equal(leads.get('retained').priority,choice==='source'?'Urgent':'Normal');assert.equal(leads.get('retained').version,choice==='source'?2:1);
+ }
+ delete process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED;
+});
+
+test('duplicate priority ambiguity retains enquiry and staff locks',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED='true';process.env.NODE_ENV='production';
+ try {for(const phase of ['audit','write','final-audit']){leads=new Map([['source',{...lead,$id:'source',priority:'Urgent'}],['retained',{...lead,$id:'retained',priority:'Normal'}]]);activities=new Map();dependencies.locks=new Map();options={};if(phase==='audit')options.failAudit=true;else options.failPatch=phase==='write'?'leads':'activities';await assert.rejects(()=>crm.reconcileDuplicatePriority(manager,'source',form({retainedEnquiry:'retained',priorityChoice:'source',reason:'Review',version:'1',targetVersion:'1'})),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(leads.get('retained').priority,phase==='final-audit'?'Urgent':'Normal');}}
+ finally{delete process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED;process.env.NODE_ENV='test';}
+});

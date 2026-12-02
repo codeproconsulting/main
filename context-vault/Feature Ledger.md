@@ -500,3 +500,5 @@ CRM-16 source in progress: explicit manager choice of duplicate next-follow-up d
 CRM-16 continuation: synthetic audit, target, source-only and final-audit failures retain required locks; definite second-write rejection after target update retains both lead/staff locks. Ordinary edits and reconciliation serialize in both orders, stale work is rejected, and no-op target writes are avoided. Full verifier pending; target recovery and release remain separate.
 
 CRM-16 local acceptance: 61 targeted service/API tests, actual authenticated action, rendered form/freeze and full verifier pass. Default-off; target partial-write recovery and deployment remain pending. Full merge remains unfinished.
+
+CRM-17 source in progress: gated manager comparison of original identity, stage, priority and attribution; explicit retained-priority selection uses two enquiry/staff locks and audit. Original submissions remain unchanged. Synthetic service and authenticated action checks pass; rendered and concurrency acceptance plus full verifier remain pending. Full merge and target release remain open.

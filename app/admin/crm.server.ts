@@ -632,6 +632,37 @@ export async function reconcileDuplicateFollowUp(staff: Staff, sourceId: string,
   })));
 }
 
+export async function reconcileDuplicatePriority(staff: Staff, sourceId: string, form: FormData) {
+  if (process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED !== "true") throw new Response("Duplicate field review is not enabled.", { status: 404 });
+  allow(staff.active && !staff.revocationPending && canManage(staff));
+  const retainedId = field(form, "retainedEnquiry", 36), reason = field(form, "reason", 2000), choice = field(form, "priorityChoice", 20);
+  const sourceVersion = field(form, "version"), retainedVersion = field(form, "targetVersion");
+  if (sourceId === retainedId || ![sourceId, retainedId].every(id => enquiryIdPattern.test(id)) ||
+      ![sourceVersion, retainedVersion].every(version => /^[1-9][0-9]*$/.test(version) && Number.isSafeInteger(Number(version))) || !["source", "retained"].includes(choice) || !reason) {
+    throw new Response("Choose a priority and enter a reason.", { status: 400 });
+  }
+  const [first, second] = [sourceId, retainedId].sort();
+  return serialized(`lead:${first}`, () => serialized(`lead:${second}`, () => serialized(staffAccessLock, async () => {
+    const actor = await getDocument<Staff>("staff", staff.$id);
+    allow(actor.active && !actor.revocationPending && canManage(actor));
+    const [source, retained] = await Promise.all([leadFor(actor, sourceId), leadFor(actor, retainedId)]);
+    requireDuplicatePair(source, retained);
+    if (String(source.version) !== sourceVersion || String(retained.version) !== retainedVersion || retained.version >= Number.MAX_SAFE_INTEGER) throw new Response("The enquiries changed. Refresh before reconciling priority.", { status: 409 });
+    if (!source.owner || source.owner !== retained.owner || (source.teamId || "") !== (retained.teamId || "") || closedLeadStages.includes(retained.stage)) throw new Response("Both enquiries need the same counselor and team, and the retained enquiry must be open.", { status: 409 });
+    if (!priorities.some(value => value === source.priority) || !priorities.some(value => value === retained.priority)) throw new Response("Review invalid priorities before continuing.", { status: 409 });
+    const selected = choice === "source" ? source.priority : retained.priority;
+    const changes = selected === retained.priority ? null : { priority: selected, version: retained.version + 1 };
+    const details = { reason, retainedId, choice, before: { sourcePriority: source.priority, retainedPriority: retained.priority, retainedVersion: retained.version }, after: changes };
+    let event;
+    try { event = await audit(actor, sourceId, "lead", "Duplicate priority reconciliation requested", { ...details, state: "pending" }); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The priority audit could not be confirmed. Ask an administrator to reconcile it."); }
+    if (changes) try { await updateDocument("leads", retainedId, changes); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The retained priority could not be confirmed. Ask an administrator to reconcile it."); }
+    try { await updateDocument("activities", event.$id, { event: "Duplicate priority reconciled", details: JSON.stringify({ ...details, state: "completed" }) }); }
+    catch { throw new UnconfirmedMutation("The priority decision was recorded but its audit could not be confirmed. Ask an administrator to reconcile it."); }
+  })));
+}
+
 export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false, requestedPage = 1, requestedConsultationPage = 1, requestedApplicationPage = 1, requestedAppointmentPage = 1, requestedDocumentPage = 1, requestedReferencePage = 1) {
   allow(staff.active && !staff.revocationPending && canManage(staff));
   if (!enquiryIdPattern.test(sourceId) || !enquiryIdPattern.test(retainedId) || sourceId === retainedId) {
@@ -684,6 +715,10 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
     appointmentMoveAvailable, appointmentPage, appointments: appointments?.documents ?? [], appointmentTotal: appointments?.total ?? 0,
     documentMoveAvailable, documentPage, documents: documents?.documents ?? [], documentTotal: documents?.total ?? 0,
     referenceMoveAvailable, referencePage, references: references?.documents ?? [], referenceTotal: references?.total ?? 0,
+    fieldReview: process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED === "true" && includePlan ? {
+      source: { name: source.name, email: source.email, phone: source.phone, stage: source.stage, priority: source.priority, attribution: source.source },
+      retained: { name: retained.name, email: retained.email, phone: retained.phone, stage: retained.stage, priority: retained.priority, attribution: retained.source },
+    } : null,
     followUpDateAvailable: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan,
     sourceFollowUpDate: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan ? source.nextFollowUp || "" : "",
     retainedFollowUpDate: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan ? retained.nextFollowUp || "" : "",
