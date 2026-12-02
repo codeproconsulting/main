@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** REMIND-11
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Create a durable first-contact task for newly assigned public and manual enquiries.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | First-contact task is durable, assigned and idempotent across retries and failures | pending | Synthetic tests pass for concurrent creation, assignment ordering, lost acknowledgement, partial audit and inconsistent audit state. Further marker-write failure and recovery checks remain. |
+| SERVICE | First-contact task is durable, assigned and idempotent across retries and failures | passed | 75 focused tests include concurrent creation, reassignment order, lost acknowledgement, rejected and uncertain skip audits, inconsistent audit, final marker failure, retained locks and safe task reconciliation without duplication. |
 | WORKER | Default-off worker processes bounded new-intake markers and handles deferred assignments | passed | Public/manual marker and bounded page tests pass. Built worker passed a two-cycle synthetic HTTP integration with assigned, unassigned and advanced enquiries; optional schema setup declares the marker and index. Target schema is unapplied. |
 
 ## Exact next actions
 
-1. Complete marker-write and skipped-audit failure/recovery checks, then assess source acceptance. Keep default-off until separate target rollout.
-   Files: `app/admin/first-contact.server.ts`, `tests/manual-leads.test.mjs`, `deploy/CRM-DEPLOYMENT.md`
+1. Start a new session for the approved first-response working-hours and unassigned escalation workflow; inspect existing reminder policy, inbox and role boundaries before selecting a bounded implementation. Preserve all release gates.
+   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`
 
 ## Known risks and unfinished work
 
@@ -83,13 +83,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - MOB-48 requires matching server/native releases, mobile and per-kind shared flags and target/device checks. Uncertain moves need administrator reconciliation; appointment moves may retain the global calendar lock. Full automatic merge remains unfinished.
 - CRM-18 readiness reflects configured controls, not target schema or permission verification. Individual reconciliation remains explicit; no automatic bulk merge. Target/device/deployment acceptance remains pending.
 - CORE-02 compares currently stored original submission fields on retry. Out-of-band edits to those fields can cause a conservative conflict; submission IDs remain opaque and case-sensitive. Target and production rollout remain unverified.
-- REMIND-11 is default-off and source acceptance incomplete. Optional lead marker/index are unapplied. Elapsed-minute delay is not a working-hours SLA; existing manual tasks do not suppress generation, and partial states require targeted reconciliation.
+- REMIND-11 is default-off and source locally accepted. Optional lead marker/index are unapplied. Elapsed-minute delay is not a working-hours SLA; existing manual tasks do not suppress generation, and partial states require targeted reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T12:06:18.825Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T12:06:30.251Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/test.log`
-- **passed**: `npm run build` (2026-12-02T12:06:37.428Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T12:08:44.654Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SsU4A7/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T12:08:54.287Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SsU4A7/test.log`
+- **passed**: `npm run build` (2026-12-02T12:08:59.951Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SsU4A7/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -248,6 +248,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeDuplicateLinkedMoves**: Locally accepted source; native d1f61c5 local only, no remote. No target synthetic testing, deployment, physical-device or OTA publication.
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
-- **firstContactAutomation**: Source in progress. Built worker passed two synthetic HTTP cycles; full source checks passed. Target schema, worker activation, backfill and production remain unchanged.
+- **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

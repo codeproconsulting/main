@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "project": "ProConsulting",
   "sessionId": "2026-12-02-17",
-  "sessionStatus": "in_progress",
+  "sessionStatus": "completed",
   "activeFeature": "REMIND-11",
   "objective": "Create a durable first-contact task for newly assigned public and manual enquiries.",
   "scope": [
@@ -17,8 +17,8 @@
     {
       "id": "SERVICE",
       "description": "First-contact task is durable, assigned and idempotent across retries and failures",
-      "status": "pending",
-      "evidence": "Synthetic tests pass for concurrent creation, assignment ordering, lost acknowledgement, partial audit and inconsistent audit state. Further marker-write failure and recovery checks remain."
+      "status": "passed",
+      "evidence": "75 focused tests include concurrent creation, reassignment order, lost acknowledgement, rejected and uncertain skip audits, inconsistent audit, final marker failure, retained locks and safe task reconciliation without duplication."
     },
     {
       "id": "WORKER",
@@ -30,11 +30,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete marker-write and skipped-audit failure/recovery checks, then assess source acceptance. Keep default-off until separate target rollout.",
+      "action": "Start a new session for the approved first-response working-hours and unassigned escalation workflow; inspect existing reminder policy, inbox and role boundaries before selecting a bounded implementation. Preserve all release gates.",
       "files": [
-        "app/admin/first-contact.server.ts",
-        "tests/manual-leads.test.mjs",
-        "deploy/CRM-DEPLOYMENT.md"
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
+        "app/admin/reminder-policy.ts",
+        "scripts/remind-tasks.mjs",
+        "app/admin/notifications.server.ts"
       ]
     }
   ],
@@ -81,7 +82,7 @@
     "MOB-48 requires matching server/native releases, mobile and per-kind shared flags and target/device checks. Uncertain moves need administrator reconciliation; appointment moves may retain the global calendar lock. Full automatic merge remains unfinished.",
     "CRM-18 readiness reflects configured controls, not target schema or permission verification. Individual reconciliation remains explicit; no automatic bulk merge. Target/device/deployment acceptance remains pending.",
     "CORE-02 compares currently stored original submission fields on retry. Out-of-band edits to those fields can cause a conservative conflict; submission IDs remain opaque and case-sensitive. Target and production rollout remain unverified.",
-    "REMIND-11 is default-off and source acceptance incomplete. Optional lead marker/index are unapplied. Elapsed-minute delay is not a working-hours SLA; existing manual tasks do not suppress generation, and partial states require targeted reconciliation."
+    "REMIND-11 is default-off and source locally accepted. Optional lead marker/index are unapplied. Elapsed-minute delay is not a working-hours SLA; existing manual tasks do not suppress generation, and partial states require targeted reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -237,31 +238,31 @@
     "nativeDuplicateLinkedMoves": "Locally accepted source; native d1f61c5 local only, no remote. No target synthetic testing, deployment, physical-device or OTA publication.",
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
-    "firstContactAutomation": "Source in progress. Built worker passed two synthetic HTTP cycles; full source checks passed. Target schema, worker activation, backfill and production remain unchanged."
+    "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:06:18.825Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/typecheck.log"
+      "checkedAt": "2026-12-02T12:08:44.654Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SsU4A7/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:06:30.251Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/test.log"
+      "checkedAt": "2026-12-02T12:08:54.287Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SsU4A7/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:06:37.428Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fvyDLr/build.log"
+      "checkedAt": "2026-12-02T12:08:59.951Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SsU4A7/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T12:07:17.277Z",
-  "verifiedSourceFingerprint": "631c8c430a5152fb46507bbd3468a3453f571cd5aae827a5da2c79c61e5ae1c2"
+  "updatedAt": "2026-12-02T12:09:12.018Z",
+  "verifiedSourceFingerprint": "f07cc463072d0d13d102896a19e572dd4c57b615286001770a28b427bd41f954"
 }

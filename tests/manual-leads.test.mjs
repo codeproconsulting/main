@@ -1191,3 +1191,18 @@ test('first-contact rejects inconsistent audit state without creating a task',as
  try{options.failTaskCreate=400;await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'));delete options.failTaskCreate;const audit=[...activities.values()][0];audit.event='First-contact task created';await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.tasks.size,0);assert.equal(leads.get('source').firstContactState,'pending');}
  finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
 });
+
+test('first-contact marker failures retain locks and reconcile without another task',async()=>{
+ process.env.ENABLE_FIRST_CONTACT_TASKS='true';process.env.NODE_ENV='production';dependencies.locks=new Map();leads.set('source',{$id:'source',$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'New',version:1,firstContactState:'pending'});options.failPatch='leads';
+ try{await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal(dependencies.tasks.size,1);assert.equal([...activities.values()][0].event,'First-contact task created');assert.equal(leads.get('source').firstContactState,'pending');
+  delete options.failPatch;dependencies.locks.clear();assert.equal(await firstContact.createFirstContactTask(manager.$id,'source'),'created');assert.equal(dependencies.tasks.size,1);assert.equal(activities.size,1);assert.equal(leads.get('source').firstContactState,'created');assert.equal(dependencies.locks.size,0);
+ }finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;process.env.NODE_ENV='test';}
+});
+
+test('first-contact skip failures preserve evidence and require reconciliation',async()=>{
+ process.env.ENABLE_FIRST_CONTACT_TASKS='true';process.env.NODE_ENV='production';dependencies.locks=new Map();leads.set('source',{$id:'source',$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'Contacted',version:1,firstContactState:'pending'});
+ try{options.failAudit=true;options.auditStatus=400;await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'),e=>e.status===400);assert.equal(dependencies.locks.size,0);assert.equal(activities.size,0);
+  options.auditStatus=503;await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal(dependencies.tasks.size,0);
+  delete options.failAudit;dependencies.locks.clear();options.failPatch='leads';await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal([...activities.values()][0].event,'First-contact task skipped');assert.equal(leads.get('source').firstContactState,'pending');assert.equal(dependencies.tasks.size,0);
+ }finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;process.env.NODE_ENV='test';}
+});

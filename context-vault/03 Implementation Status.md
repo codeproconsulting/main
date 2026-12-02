@@ -830,3 +830,5 @@ CRM-18 guided duplicate review is locally verified. A synthetic end-to-end seque
 CORE-02 public intake retry integrity is locally verified; exact retry, changed content, lost acknowledgement, concurrent collision and both public callers have synthetic coverage. No production deployment.
 
 REMIND-11 first-contact task generation is source in progress behind a default-off flag. The optional lead marker/index are not provisioned; no worker or production changes.
+
+REMIND-11 local acceptance: 75 focused tests pass, including marker write failure and reconciliation without duplication, definite and uncertain skipped-audit failure, retained locks and skipped-marker failure. Typecheck, full tests and build pass; built worker synthetic two-cycle acceptance passed previously. Optional marker/index remain unapplied; no target, worker activation or production deployment. First-response working hours and unassigned escalation are a separate approved feature.
