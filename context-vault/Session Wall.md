@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Day-prefix evaluation matches a minute-by-minute synthetic oracle across Karachi, New York and Lord Howe DST, including partial boundaries; focused tests and full verifier pass. Sparse annual scenario: 25 evaluations 9.458s cold, 3ms warm; cold worker-load latency and 400-day bound remain unresolved. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Worker, inbox, settings and synthetic integration are not yet implemented. |
+| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | DST, partial-minute, invalid-policy and multi-zone oracle checks pass. Cache eviction change reduced synthetic 25-enquiry sparse annual batch from 9458ms to 758ms cold and 3ms warm. The 400-day bound and actual worker workload remain unverified. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Shared eligibility predicate now rejects assigned, contacted, duplicate or changed enquiries and inactive, restricted or revoked managers. Configuration, durable worker writes and scoped inbox/mobile integration remain unimplemented. |
 
 ## Exact next actions
 
-1. Address 9.458s sparse cold-cache worker stall and 400-day limit, then connect and verify manager configuration, unassigned escalation and scoped web/native notifications.
-   Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `tests/working-hours.test.mjs`
+1. Implement manager-configured policy and bounded unassigned escalation worker with deterministic notices and current-scope inbox/mobile integration; test access, stale notices, retries and real workload. Resolve 400-day evaluation limit before acceptance.
+   Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `app/admin/settings.tsx`, `tests/working-hours.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -84,13 +84,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-18 readiness reflects configured controls, not target schema or permission verification. Individual reconciliation remains explicit; no automatic bulk merge. Target/device/deployment acceptance remains pending.
 - CORE-02 compares currently stored original submission fields on retry. Out-of-band edits to those fields can cause a conservative conflict; submission IDs remain opaque and case-sensitive. Target and production rollout remain unverified.
 - REMIND-11 is default-off and source locally accepted. Optional lead marker/index are unapplied. Elapsed-minute delay is not a working-hours SLA; existing manual tasks do not suppress generation, and partial states require targeted reconciliation.
-- REMIND-12 uses a bounded day-prefix cache and returns indeterminate after 400 days. A sparse 25-item cold batch blocked for 9.458 seconds despite a 3ms warm batch; optimize cold work and validate workload before connecting it to the worker. Settings, escalation and inbox remain unimplemented.
+- REMIND-12 policy is not connected; the 400-day limit can yield indeterminate results for sparse schedules. The 758ms cold synthetic batch is not target workload verification. Settings, worker, web/native inbox and release remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T12:14:44.199Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hw7Mys/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T12:14:54.554Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hw7Mys/test.log`
-- **passed**: `npm run build` (2026-12-02T12:15:00.666Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hw7Mys/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T12:16:17.164Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4U8CIq/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T12:16:28.041Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4U8CIq/test.log`
+- **passed**: `npm run build` (2026-12-02T12:16:33.896Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4U8CIq/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -250,6 +250,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Working-time policy day-prefix caching locally tested; cold sparse evaluation still unsuitable for worker. Worker/settings/inbox unimplemented; no provisioning or activation.
+- **firstResponseEscalation**: Working-time evaluator and unassigned eligibility predicate source tested locally; configuration/worker/inbox unimplemented. No provisioning or activation.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

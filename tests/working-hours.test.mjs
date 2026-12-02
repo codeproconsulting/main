@@ -31,3 +31,11 @@ test('day-prefix evaluation matches minute-by-minute calculation across DST and 
   for(const start of ['2026-03-07T21:11:37.123Z','2026-11-01T03:22:13.456Z','2026-10-03T12:15:01.000Z']){const begin=Date.parse(start),end=begin+36*3600000;let time=begin,total=0;while(time<end){const next=Math.min(end,(Math.floor(time/60000)+1)*60000),parts=f.formatToParts(time),h=Number(parts.find(x=>x.type==='hour').value),m=Number(parts.find(x=>x.type==='minute').value);if(h*60+m>=p.startMinute&&h*60+m<p.endMinute)total+=next-time;time=next;}for(const targetMinutes of [1,180,1200])assert.equal(workingTimeReached(start,new Date(end).toISOString(),{...p,targetMinutes}),total>=targetMinutes*60000,`${timezone} ${start} ${targetMinutes}`);}
  }
 });
+test('unassigned escalation requires an active global manager and the current unassigned enquiry',async()=>{
+ const {currentUnassignedEscalation}=await import('../app/admin/reminder-policy.ts');
+ const lead={$id:'synthetic-lead',$createdAt:'2030-01-07T04:00:00.000Z',owner:'',stage:'New',version:1},recipient={$id:'synthetic-manager',role:'manager',active:true},notice={recipient:recipient.$id,entityId:lead.$id,sourceId:lead.$id,sourceVersion:1,dueAt:lead.$createdAt},now='2030-01-07T06:00:00.000Z';
+ assert.equal(currentUnassignedEscalation(lead,recipient,notice,now,policy),true);
+ for(const changed of [{...lead,owner:'counselor'},{...lead,stage:'Contacted'},{...lead,duplicateOf:'other'},{...lead,version:2}])assert.equal(currentUnassignedEscalation(changed,recipient,notice,now,policy),false);
+ for(const changed of [{...recipient,active:false},{...recipient,role:'counselor'},{...recipient,managerScope:'team'},{...recipient,revocationPending:'pending'}])assert.equal(currentUnassignedEscalation(lead,changed,notice,now,policy),false);
+ assert.equal(currentUnassignedEscalation(lead,recipient,notice,now,{...policy,timezone:'invalid'}),false);
+});

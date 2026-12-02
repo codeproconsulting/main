@@ -110,7 +110,7 @@ function localWorkingMinute(formatter:Intl.DateTimeFormat,timezone:string,time:n
  const parts=formatter.formatToParts(time),day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts.find(part=>part.type==='weekday')?.value||''),hour=Number(parts.find(part=>part.type==='hour')?.value),minute=Number(parts.find(part=>part.type==='minute')?.value);
  if(day<0||!Number.isInteger(hour)||!Number.isInteger(minute))return null;
  const value={day,minute:hour*60+minute};
- if(workingTimeCache.size>=65536)workingTimeCache.delete(workingTimeCache.keys().next().value!);
+ if(workingTimeCache.size>=65536)workingTimeCache.clear();
  workingTimeCache.set(key,value);return value;
 }
 const workingDayCache = new Map<string, Uint16Array>();
@@ -149,4 +149,9 @@ export function workingTimeReached(start:string,now:string,policy:WorkingHoursPo
   if(elapsed>=policy.targetMinutes*60000)return true;
  }
  return limit<end?null:false;
+}
+
+export function currentUnassignedEscalation(lead:{$id:string;$createdAt:string;owner?:string;stage:string;duplicateOf?:string;version:number},recipient:{$id:string;active:boolean;role:string;managerScope?:string;revocationPending?:string},notice:{recipient:string;entityId:string;sourceId:string;sourceVersion:number;dueAt:string},now:string,policy:WorkingHoursPolicy){
+ if(!activeCaseReviewer(recipient)||lead.owner||lead.stage!=='New'||lead.duplicateOf||!Number.isSafeInteger(lead.version)||lead.version<1||notice.recipient!==recipient.$id||notice.entityId!==lead.$id||notice.sourceId!==lead.$id||notice.sourceVersion!==lead.version||notice.dueAt!==lead.$createdAt)return false;
+ return workingTimeReached(lead.$createdAt,now,policy)===true;
 }
