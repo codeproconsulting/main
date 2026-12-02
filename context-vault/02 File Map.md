@@ -708,3 +708,8 @@ CRM-08 in-progress files: app/admin/note-revisions.server.ts, note-history.tsx, 
 ## Note corrections source acceptance
 
 CRM-08 connects note-revisions.server.ts and note-history.tsx to lead timeline and mobile-api.ts. Native NoteCorrections.tsx and NativeWorkspace.tsx provide correction controls.
+
+
+## Scoped pipeline board
+
+CRM-09 read-only stage board uses the existing lead scope, with independently paginated 25-row columns. Synthetic counselor/global/team access and rendered narrow/wide paging tests pass; CRM verifier passes. Twelve stage queries per load; target performance and deployment remain unverified.

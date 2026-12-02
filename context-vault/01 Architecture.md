@@ -631,3 +631,8 @@ CRM-08 in-progress source adds append-only internal note corrections as determin
 ## Note corrections source acceptance
 
 CRM-08 uses immutable activity revisions, scoped reads, lead/staff/note locks and ten bounded multi-ID queries. Missing intermediate revisions fail closed; a 100-correction limit applies.
+
+
+## Scoped pipeline board
+
+CRM-09 read-only stage board uses the existing lead scope, with independently paginated 25-row columns. Synthetic counselor/global/team access and rendered narrow/wide paging tests pass; CRM verifier passes. Twelve stage queries per load; target performance and deployment remain unverified.

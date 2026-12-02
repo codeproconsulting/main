@@ -369,6 +369,14 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const browserHeaders = { Origin: "https://crm.example.invalid" };
     const browserLogin = await webSignIn(new Request("https://crm.example.invalid/admin/login", { headers: browserHeaders }), "fixture@example.invalid", "synthetic");
     const cookie = browserLogin.headers.get("Set-Cookie").split(";")[0];
+    const pipeline=await vite.ssrLoadModule("/app/admin/pipeline.tsx");
+    const board=await pipeline.loader({request:new Request("https://crm.example.invalid/admin/pipeline?p0=2",{headers:{Cookie:cookie}})});
+    assert.equal(board.columns.length,12);assert.equal(board.columns[0].page,2);assert.ok(board.columns.every(column=>column.documents.every(lead=>lead.$id!=="foreign")));
+    leads.push({$id:"board-other",owner:"other",teamId:"other-team",name:"Synthetic other",stage:"New"});leads[0].teamId="synthetic-team";
+    role="manager";const globalBoard=await pipeline.loader({request:new Request("https://crm.example.invalid/admin/pipeline",{headers:{Cookie:cookie}})});assert.ok(globalBoard.columns[0].documents.some(lead=>lead.$id==="board-other"));
+    managerScope="team";const teamBoard=await pipeline.loader({request:new Request("https://crm.example.invalid/admin/pipeline",{headers:{Cookie:cookie}})});assert.ok(teamBoard.columns[0].documents.some(lead=>lead.$id==="owned"));assert.ok(teamBoard.columns.every(column=>column.documents.every(lead=>lead.$id!=="board-other")));managerScope="";role="counselor";leads.pop();delete leads[0].teamId;
+
+
     const timeline = () => send("lead-activity?id=owned", auth);
     const webTimeline = async () => (await webLead({params:{id:"owned"}, request:new Request("https://crm.example.invalid/admin/leads/owned", {headers:{Cookie:cookie}})})).activities;
     assert.equal((await send("lead-activity?id=owned")).status,401);

@@ -108,7 +108,7 @@ export default function Leads() {
   const assignees = initial.team.filter(member => member.active && canUseCRM(member));
   const saved = initial.views?.some(view => view.stage === stage && view.priority === priority);
   return <>
-    <PageHeading eyebrow="LEAD MANAGEMENT" title="Leads & enquiries" description="Find enquiries and manage their next steps.">
+    <p><Link to="/admin/pipeline">View pipeline</Link></p><PageHeading eyebrow="LEAD MANAGEMENT" title="Leads & enquiries" description="Find enquiries and manage their next steps.">
       {!initial.create && !initial.teamOnly && <Link className="crm-button" to="?new=1">Add enquiry</Link>}
     </PageHeading>
     <ActionError error={result?.kind === "error" ? result.error : undefined} />

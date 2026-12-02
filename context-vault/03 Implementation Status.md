@@ -795,3 +795,8 @@ CRM-08 remains in progress. Synthetic service, API, rendered web and mocked mobi
 ## Note corrections source acceptance
 
 CRM-08 locally implemented and synthetic service/API/web/Router checks pass. Actual target performance, production integration, physical device and OTA acceptance remain pending.
+
+
+## Scoped pipeline board
+
+CRM-09 read-only stage board uses the existing lead scope, with independently paginated 25-row columns. Synthetic counselor/global/team access and rendered narrow/wide paging tests pass; CRM verifier passes. Twelve stage queries per load; target performance and deployment remain unverified.
