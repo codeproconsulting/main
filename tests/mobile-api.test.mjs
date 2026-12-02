@@ -397,6 +397,17 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal(movedApplication.success,true);assert.equal(movedApplication.application,true);assert.equal(cases.at(-1).leadId,"duplicate-retained");assert.equal(cases.at(-1).version,3);
     role="counselor";assert.equal((await moveInbox.noticesFor(inboxStaff,"","2030-01-01T13:00:00Z")).notices.length,0);
     delete process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED;cases.pop();leads.splice(-2);notifications.splice(0,notifications.length,...priorNotices);
+    const previousBookingNotices=notifications.splice(0);
+    leads.push({...pair,$id:"booking-source"},{...pair,$id:"booking-retained"});
+    appointments.push({$id:"move-booking",leadId:"booking-source",owner:"staff",title:"Synthetic meeting",startsAt:"2030-01-01T13:00:00.000Z",endsAt:"2030-01-01T14:00:00.000Z",status:"Booked",version:2});
+    notifications.push({$id:"old-booking-notice",$createdAt:"2030-01-01T00:00:00Z",recipient:"staff",entityId:"booking-source",kind:"appointment",sourceId:"move-booking",sourceVersion:2,dueAt:"2030-01-01T12:00:00.000Z",read:false});
+    assert.equal((await moveInbox.noticesFor(inboxStaff,"","2030-01-01T12:30:00Z")).notices.length,1);
+    const moveBookingForm=new FormData();for(const [key,value] of Object.entries({intent:"move-appointment",appointment:"move-booking:2",retainedEnquiry:"booking-retained",version:"1",targetVersion:"1",reason:"Synthetic duplicate"}))moveBookingForm.set(key,value);
+    process.env.CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED="true";role="manager";
+    const movedBooking=await duplicateWeb.action({params:{id:"booking-source"},request:new Request("https://crm.example.invalid/admin/duplicates/booking-source",{method:"POST",headers:{Cookie:cookie,Origin:"https://crm.example.invalid"},body:moveBookingForm})});
+    assert.equal(movedBooking.success,true);assert.equal(movedBooking.appointment,true);assert.equal(appointments.at(-1).leadId,"booking-retained");assert.equal(appointments.at(-1).version,3);
+    role="counselor";assert.equal((await moveInbox.noticesFor(inboxStaff,"","2030-01-01T12:30:00Z")).notices.length,0);
+    delete process.env.CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED;appointments.pop();leads.splice(-2);notifications.splice(0,notifications.length,...previousBookingNotices);
     const claimWeb=await vite.ssrLoadModule("/app/admin/claim-queue.tsx");
     assert.equal((await send("claim-queue",auth)).status,404);
     process.env.CRM_LEAD_CLAIM_ENABLED="true";

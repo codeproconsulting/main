@@ -1,14 +1,14 @@
 import { Form, Link, data, useActionData, useLoaderData } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
-import { field, moveDuplicateApplication, moveDuplicateConsultation, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
+import { field, moveDuplicateAppointment, moveDuplicateApplication, moveDuplicateConsultation, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
 import { displayDate } from "./domain";
 import { ActionError, Back, PageHeading, Submit } from "./ui";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const staff = await requireStaff(request);
   const search = new URL(request.url).searchParams;
-  return data(await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1", queuePage(search.get("taskPage")), queuePage(search.get("consultationPage")), queuePage(search.get("applicationPage"))), {
+  return data(await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1", queuePage(search.get("taskPage")), queuePage(search.get("consultationPage")), queuePage(search.get("applicationPage")), queuePage(search.get("appointmentPage"))), {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
@@ -19,9 +19,14 @@ export async function action({ request, params }: ActionFunctionArgs) {
   try {
     const form = await request.formData();
     const intent = field(form, "intent");
-    const consultation = intent === "move-consultation", application = intent === "move-application";
+    const consultation = intent === "move-consultation", application = intent === "move-application", appointment = intent === "move-appointment";
     if (consultation) await moveDuplicateConsultation(staff, params.id ?? "", form);
-    else if (application) {
+    else if (appointment) {
+      const [appointmentId, appointmentVersion, unexpected] = field(form, "appointment", 54).split(":");
+      if (unexpected !== undefined) throw new Response("Choose one appointment.", { status: 400 });
+      form.set("appointmentId", appointmentId); form.set("appointmentVersion", appointmentVersion ?? "");
+      await moveDuplicateAppointment(staff, params.id ?? "", form);
+    } else if (application) {
       const [applicationId, applicationVersion, unexpected] = field(form, "application", 54).split(":");
       if (unexpected !== undefined) throw new Response("Choose one application.", { status: 400 });
       form.set("applicationId", applicationId); form.set("applicationVersion", applicationVersion ?? "");
@@ -33,20 +38,20 @@ export async function action({ request, params }: ActionFunctionArgs) {
       form.set("taskVersion", taskVersion ?? "");
       await moveDuplicateTask(staff, params.id ?? "", form);
     }
-    return { success: true, error: "", uncertain: false, consultation, application };
+    return { success: true, error: "", uncertain: false, consultation, application, appointment };
   } catch (error) {
     if (error instanceof Response) {
       if (error instanceof UnconfirmedMutation || [400, 409].includes(error.status)) {
-        return data({ success: false, error: await error.text(), uncertain: error instanceof UnconfirmedMutation, consultation: false, application: false }, { status: error.status });
+        return data({ success: false, error: await error.text(), uncertain: error instanceof UnconfirmedMutation, consultation: false, application: false, appointment: false }, { status: error.status });
       }
       throw error;
     }
-    return data({ success: false, error: "Could not confirm the move. Ask an administrator to reconcile it before retrying.", uncertain: true, consultation: false, application: false }, { status: 503 });
+    return data({ success: false, error: "Could not confirm the move. Ask an administrator to reconcile it before retrying.", uncertain: true, consultation: false, application: false, appointment: false }, { status: 503 });
   }
 }
 
 export default function DuplicateReview() {
-  const { source, retained, checks, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal } = useLoaderData<typeof loader>();
+  const { source, retained, checks, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;
   const blocked = checks.some(check => check.blocked);
@@ -55,7 +60,7 @@ export default function DuplicateReview() {
     <PageHeading eyebrow="CONFIRMED CONTACT" title="Review duplicate enquiry"
       description="Review which enquiry to retain and resolve any linked work before archiving."/>
     <ActionError error={result?.error}/>
-    {result?.success && <p className="crm-success" role="status">{result.application ? "Application moved to the retained enquiry." : result.consultation ? "Consultation moved to the retained enquiry." : "Follow-up moved to the retained enquiry."}</p>}
+    {result?.success && <p className="crm-success" role="status">{result.appointment ? "Appointment moved to the retained enquiry." : result.application ? "Application moved to the retained enquiry." : result.consultation ? "Consultation moved to the retained enquiry." : "Follow-up moved to the retained enquiry."}</p>}
     <section className="crm-panel crm-padded">
       <h2>Enquiries</h2>
       <dl className="crm-details">
@@ -101,6 +106,26 @@ export default function DuplicateReview() {
         </table></div>
       </> : <Link className="crm-button secondary" to={`?retain=${encodeURIComponent(retained.$id)}&merge=1`}>Compare linked work</Link>}
     </section>
+    {appointmentMoveAvailable && <section className="crm-panel crm-padded">
+      <h2>Move an appointment</h2>
+      <p>The counselor, time, status and calendar reservation stay unchanged. Earlier reminders become stale.</p>
+      {consultationBlocker ? <p>{consultationBlocker}</p> : appointments.length ? <Form method="post" className="crm-form">
+        <input type="hidden" name="intent" value="move-appointment"/>
+        <input type="hidden" name="retainedEnquiry" value={retained.$id}/>
+        <input type="hidden" name="version" value={source.version}/><input type="hidden" name="targetVersion" value={retained.version}/>
+        <label>Appointment<select name="appointment" required defaultValue="">
+          <option value="" disabled>Choose an appointment</option>
+          {appointments.map(item => <option key={item.$id} value={`${item.$id}:${item.version}`}>{item.title} · {displayDate(item.startsAt)} · {item.status}</option>)}
+        </select></label>
+        <label>Reason for moving<textarea name="reason" required maxLength={2000}/></label>
+        {result?.uncertain ? <p>Ask an administrator to reconcile the previous move before retrying.</p> : <div><Submit>Move appointment</Submit></div>}
+      </Form> : <p>No appointments on this page.</p>}
+      {!consultationBlocker && (appointmentPage > 1 || appointmentTotal > 25) && <nav aria-label="Appointment pages" className="crm-pagination">
+        {appointmentPage > 1 && <Link to={`?retain=${encodeURIComponent(retained.$id)}&merge=1&taskPage=${taskPage}&consultationPage=${consultationPage}&applicationPage=${applicationPage}&appointmentPage=${appointmentPage-1}`}>Previous appointments</Link>}
+        <span>Page {appointmentPage}</span>
+        {appointmentPage < 10000 && appointmentPage * 25 < appointmentTotal && <Link to={`?retain=${encodeURIComponent(retained.$id)}&merge=1&taskPage=${taskPage}&consultationPage=${consultationPage}&applicationPage=${applicationPage}&appointmentPage=${appointmentPage+1}`}>Next appointments</Link>}
+      </nav>}
+    </section>}
     {applicationMoveAvailable && <section className="crm-panel crm-padded">
       <h2>Move an application</h2>
       <p>Application details remain unchanged. Previous reminders become stale; the reminder worker must run to create current notices.</p>

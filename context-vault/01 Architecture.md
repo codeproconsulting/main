@@ -644,3 +644,5 @@ The default-off claim service exposes a minimal scoped unassigned queue and seri
 CRM-11 source adds default-off consultation relinking during duplicate review, serialized by the existing two lead locks and staff-access lock; consultation reporting fields and original activity remain unchanged. Full merge remains open.
 
 CRM-12 source adds default-off versioned application relinking to duplicate review. Both enquiry locks and staff access lock protect the move; stale notices are invalidated by the application version.
+
+CRM-13 adds default-off appointment relinking to duplicate review, serialized under both enquiry locks, staff access and the shared appointment calendar lock. Only lead linkage and version change; existing calendar slot and attributes remain.

@@ -515,3 +515,7 @@ Corrections append private activity revisions and preserve original notes. Each 
 ### Duplicate application reconciliation (local source)
 
 `CRM_DUPLICATE_APPLICATION_MOVE_ENABLED` defaults off. The manager-only review moves individual applications between confirmed duplicate enquiries with the same counselor and team. Each move increments the application version, invalidating older notices and edits; application details and historical activity remain intact. Before release, verify target synthetic access, concurrency, reminder-worker regeneration and recovery. Reconcile the application and audit before targeted lock recovery after an uncertain write. Full duplicate merging remains unfinished.
+
+### Duplicate appointment reconciliation (local source)
+
+`CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED` defaults off. A manager may move an individual appointment between confirmed duplicate enquiries with the same counselor and team; the existing time, owner and reservation stay unchanged, and the version changes to invalidate old notices. Verify target synthetic scope, booking concurrency, reminders and recovery before enabling. An uncertain transfer or audit retains both enquiry locks, the staff lock and the global appointment calendar lock; reconcile the appointment and audit before targeted lock recovery. Full duplicate merging remains unfinished.

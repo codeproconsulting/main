@@ -476,3 +476,5 @@ CRM-12 in progress: individual application transfer between confirmed duplicates
 CRM-12 continuation: the actual authenticated web action successfully moved a synthetic application; its previous notice disappeared, and the isolated reminder worker generated a fresh notice for the retained enquiry and new version. Audit-before-write failure retains locks and leaves the application unchanged. Full CRM verifier and target release remain separate.
 
 CRM-12 local acceptance: 78 targeted service, actual web-action and worker tests pass; rendered pagination/uncertainty and full CRM verifier pass. Target synthetic release checks remain pending and the flag is off. Full merge remains open.
+
+CRM-13 source: manager-only appointment transfer between confirmed duplicates preserves reservation and attribution with both enquiry, staff and global calendar locks. Synthetic role/team/version/concurrency, audit/write uncertainty, actual web action, rendered and reminder regeneration checks pass. General verifier and target release gates remain pending. Full merge and remaining linked types remain open.

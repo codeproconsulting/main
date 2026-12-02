@@ -478,7 +478,44 @@ export async function moveDuplicateApplication(staff: Staff, sourceId: string, f
   })));
 }
 
-export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false, requestedPage = 1, requestedConsultationPage = 1, requestedApplicationPage = 1) {
+type DuplicateAppointment = { $id: string; leadId: string; owner: string; version: number; title: string; startsAt: string; status: string };
+
+export async function moveDuplicateAppointment(staff: Staff, sourceId: string, form: FormData) {
+  if (process.env.CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED !== "true") throw new Response("Appointment movement is not enabled.", { status: 404 });
+  allow(staff.active && !staff.revocationPending && canManage(staff));
+  const retainedId = field(form, "retainedEnquiry", 36), appointmentId = field(form, "appointmentId", 36), reason = field(form, "reason", 2000);
+  const sourceVersion = field(form, "version"), retainedVersion = field(form, "targetVersion"), appointmentVersion = field(form, "appointmentVersion");
+  if (sourceId === retainedId || ![sourceId, retainedId, appointmentId].every(id => enquiryIdPattern.test(id)) ||
+      ![sourceVersion, retainedVersion, appointmentVersion].every(version => /^[1-9][0-9]*$/.test(version) && Number.isSafeInteger(Number(version))) || !reason) {
+    throw new Response("Choose a current appointment and enter a reason.", { status: 400 });
+  }
+  const [first, second] = [sourceId, retainedId].sort();
+  return serialized(`lead:${first}`, () => serialized(`lead:${second}`, () => serialized(staffAccessLock, () => serialized(appointmentCalendarLock, async () => {
+    const actor = await getDocument<Staff>("staff", staff.$id);
+    allow(actor.active && !actor.revocationPending && canManage(actor));
+    const [source, retained, appointment] = await Promise.all([
+      leadFor(actor, sourceId), leadFor(actor, retainedId), getDocument<DuplicateAppointment>("appointments", appointmentId),
+    ]);
+    requireDuplicatePair(source, retained);
+    if (String(source.version) !== sourceVersion || String(retained.version) !== retainedVersion || appointment.leadId !== sourceId || String(appointment.version) !== appointmentVersion || appointment.version >= Number.MAX_SAFE_INTEGER) {
+      throw new Response("The enquiries or appointment changed. Refresh before moving it.", { status: 409 });
+    }
+    if (!source.owner || source.owner !== retained.owner || appointment.owner !== source.owner || (source.teamId || "") !== (retained.teamId || "") || closedLeadStages.includes(retained.stage)) {
+      throw new Response("Both enquiries and the appointment need the same counselor and team, and the retained enquiry must be open.", { status: 409 });
+    }
+    const changes = { leadId: retainedId, version: appointment.version + 1 };
+    const details = { reason, appointmentId, before: { leadId: sourceId, version: appointment.version }, after: changes };
+    let event;
+    try { event = await audit(actor, sourceId, "lead", "Duplicate appointment move requested", { ...details, state: "pending" }); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The appointment move audit could not be confirmed. Ask an administrator to reconcile it."); }
+    try { await updateDocument("appointments", appointmentId, changes); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The appointment move could not be confirmed. Ask an administrator to reconcile it."); }
+    try { await updateDocument("activities", event.$id, { event: "Duplicate appointment moved", details: JSON.stringify({ ...details, state: "completed" }) }); }
+    catch { throw new UnconfirmedMutation("The appointment moved but its audit could not be confirmed. Ask an administrator to reconcile it."); }
+  }))));
+}
+
+export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false, requestedPage = 1, requestedConsultationPage = 1, requestedApplicationPage = 1, requestedAppointmentPage = 1) {
   allow(staff.active && !staff.revocationPending && canManage(staff));
   if (!enquiryIdPattern.test(sourceId) || !enquiryIdPattern.test(retainedId) || sourceId === retainedId) {
     throw new Response("Choose two different enquiries.", { status: 400 });
@@ -510,11 +547,16 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
   const applicationPage = queuePage(String(requestedApplicationPage));
   const applications = applicationMoveAvailable && !consultationBlocker
     ? await listDocuments<DuplicateApplication>("cases", [query("equal", "leadId", [source.$id]), query("orderAsc", "$id"), query("select", undefined, ["$id", "owner", "version", "kind", "institution", "course", "stage"]), query("limit", undefined, [25]), query("offset", undefined, [(applicationPage - 1) * 25])]) : null;
+  const appointmentMoveAvailable = process.env.CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED === "true" && includePlan;
+  const appointmentPage = queuePage(String(requestedAppointmentPage));
+  const appointments = appointmentMoveAvailable && !consultationBlocker
+    ? await listDocuments<DuplicateAppointment>("appointments", [query("equal", "leadId", [source.$id]), query("orderAsc", "$id"), query("select", undefined, ["$id", "owner", "version", "title", "startsAt", "status"]), query("limit", undefined, [25]), query("offset", undefined, [(appointmentPage - 1) * 25])]) : null;
   return {
     source: summary(source), retained: summary(retained), checks, mergePlan, moveBlocker, taskPage, taskTotal: tasks?.total ?? 0,
     movableTasks: tasks?.documents.map(({ $id, title, dueAt, version }) => ({ $id, title, dueAt, version })) ?? [],
     consultationMoveAvailable, consultationBlocker, consultationPage, consultations: consultations?.documents ?? [], consultationTotal: consultations?.total ?? 0,
     applicationMoveAvailable, applicationPage, applications: applications?.documents ?? [], applicationTotal: applications?.total ?? 0,
+    appointmentMoveAvailable, appointmentPage, appointments: appointments?.documents ?? [], appointmentTotal: appointments?.total ?? 0,
   };
 }
 

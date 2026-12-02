@@ -3,40 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-05]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-06]].
 
 ## Resume here
 
-**Session:** 2026-12-02-05
+**Session:** 2026-12-02-06
 
-**Active feature:** CRM-12
+**Active feature:** CRM-13
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Safely reconcile linked applications during duplicate enquiry review.
+**Objective:** Safely reconcile appointments during duplicate enquiry review.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Move individual application records with version checks and preserved application details
-- Web review, current access checks and fail-closed audit recovery
+- Move individual appointments while preserving calendar reservation and incrementing version
+- Web review, audit and stale reminder protection
 
 ## Out of scope
 
-- Automatic full duplicate merge or production data changes
+- Automatic full merge
+- Production changes
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Safe serialized versioned application transfer with audit and current access | passed | Synthetic tests cover disabled feature, current roles/team, stale and simultaneous writes, preserved fields, audit and uncertain write/final-audit lock retention. Old reminder is hidden and isolated worker creates a new versioned notice. Full verifier passes. |
-| WEB | Review and move eligible applications with bounded pagination and uncertain outcome handling | passed | Actual authenticated web action moved a synthetic application; rendered pagination, selection and uncertain response freeze passed. Full verifier passes. |
+| SERVICE | Versioned appointment movement preserves calendar, access and audit | pending | Synthetic tests cover disabled capability, role/team/version checks, competing moves, field preservation and audit/write failures with four retained locks. Actual reminder worker emits a new versioned notice. Booking/reschedule race test remains pending. |
+| WEB | Bounded review and safe appointment transfer controls | pending | Actual authenticated web action, stale-notice filtering and synthetic rendered pagination/uncertain submission pass. Dedicated interleaving test remains before local acceptance. |
 
 ## Exact next actions
 
-1. Continue approved duplicate-enquiry reconciliation with remaining linked-record types. Keep CRM-12 default-off pending target synthetic role, concurrency, reminder and recovery checks.
-   Files: `context-vault/Feature Ledger.md`, `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`
+1. Exercise appointment move against concurrent booking/rescheduling under shared calendar lock, then reconcile local acceptance. Keep flag default-off pending target synthetic tests.
+   Files: `app/admin/crm.server.ts`, `app/admin/operations.server.ts`, `tests/manual-leads.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -71,12 +72,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - CRM-10 stays default-off until synthetic target role/race acceptance and coordinated release; uncertain writes retain locks for reconciliation.
 - CRM-11 remains default-off until target synthetic scope, concurrency, report and recovery checks. Uncertain transfer or audit retains both lead locks and staff lock. Full merge remains unfinished.
 - CRM-12 stays default-off until synthetic target role, concurrency, reminder and recovery checks pass. Uncertain writes retain both lead locks and staff lock. Full duplicate merge remains unfinished.
+- CRM-13 appointment transfer is default-off and local acceptance incomplete; an uncertain transfer retains the global calendar lock as well as two enquiry locks and staff lock, temporarily blocking booking until reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:21:33.391Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ODy0i/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:21:42.569Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ODy0i/test.log`
-- **passed**: `npm run build` (2026-12-02T05:21:48.035Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0ODy0i/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:25:23.228Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kl4u4M/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:25:32.339Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kl4u4M/test.log`
+- **passed**: `npm run build` (2026-12-02T05:25:37.812Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kl4u4M/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -224,5 +226,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **counselorSelfClaim**: Source locally accepted, default-off; mobile commit 69ba18e local only. Read-only random-identifier target basic and nested query accepted. No synthetic target data, deployment, device or OTA action.
 - **duplicateConsultationTransfer**: Source locally accepted; capability default-off. No target synthetic-data test, deployment or customer record change.
 - **duplicateApplicationTransfer**: Source locally accepted; default-off. No target synthetic-data testing, deployment or customer record changes.
+- **duplicateAppointmentTransfer**: Default-off source in progress; synthetic service, authenticated action, rendered UI and isolated reminder checks pass. No deployment or customer record changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

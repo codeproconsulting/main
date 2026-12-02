@@ -225,3 +225,10 @@ test('moving an application causes a new reminder for the retained enquiry and v
  assert.deepEqual(notices.map(({entityId,sourceVersion})=>({entityId,sourceVersion})),[{entityId:'lead-one',sourceVersion:1},{entityId:'retained',sourceVersion:2}]);
  assert.equal((await f.run(false,true)).duplicate,1);
 });
+
+test('moving an appointment creates a new versioned reminder for the retained enquiry',async()=>{
+ const f=fixture([]);f.stores.leads.set('retained',{$id:'retained',owner:'counselor-one',stage:'New'});
+ f.stores.appointments.set('booking',{$id:'booking',leadId:'lead-one',owner:'counselor-one',status:'Booked',startsAt:'2030-01-01T13:00:00.000Z',version:1,title:'Synthetic'});
+ assert.equal((await f.run(true)).created,1);Object.assign(f.stores.appointments.get('booking'),{leadId:'retained',version:2});assert.equal((await f.run(true)).created,1);
+ assert.deepEqual([...f.stores.notifications.values()].map(({entityId,sourceVersion})=>({entityId,sourceVersion})),[{entityId:'lead-one',sourceVersion:1},{entityId:'retained',sourceVersion:2}]);assert.equal((await f.run(true)).duplicate,1);
+});

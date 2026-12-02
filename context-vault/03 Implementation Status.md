@@ -806,3 +806,5 @@ Counselor self-claim is implemented in local web, service and native source behi
 CRM-11 consultation relinking is implemented behind a default-off flag; local service, access and rendered failure checks pass. No production records were modified.
 
 CRM-12 duplicate application reconciliation is locally verified behind a default-off flag; no deployment or customer record changes.
+
+CRM-13 duplicate appointment transfer is locally implemented behind a default-off flag. Synthetic service, web action, rendered and reminder checks pass; deployment remains pending.

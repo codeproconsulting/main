@@ -719,3 +719,5 @@ Counselor claim source: `app/admin/lead-claim.server.ts`, `app/admin/claim-queue
 Duplicate consultation reconciliation extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx` and `tests/manual-leads.test.mjs`.
 
 CRM-12 extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, and synthetic tests in `tests/manual-leads.test.mjs`.
+
+CRM-13 extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs` and `tests/reminders.test.mjs`.

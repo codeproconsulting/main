@@ -657,3 +657,5 @@ Counselor self-claim uses existing lead/staff locks and audit-before-write; unce
 Duplicate consultation transfers preserve consultation attribution and original enquiry activity, record an audit and require matching counselor/team; other linked record types and full merge remain separate.
 
 Application relinking preserves all application details and historical activity while incrementing its version; reminders based on the earlier version become stale. Full duplicate merge is not implied.
+
+Duplicate appointment movement retains the shared calendar lock with both enquiry and staff locks. The owner and booking time do not change; uncertain writes retain the global calendar lock for reconciliation.
