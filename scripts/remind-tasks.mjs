@@ -1,5 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,currentUnassignedEscalation,advanceWorkingTime} from '../app/admin/reminder-policy.ts';
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,advanceWorkingTime} from '../app/admin/reminder-policy.ts';
 const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const q=(method,attribute,values)=>JSON.stringify({method,attribute,values});
 export const reminderId=(task,offset=0)=>offset===0?hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}`):hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}:offset:${offset}`);
@@ -108,16 +108,19 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
       for(const entry of recipients){
        const manager=await optional('staff',entry.$id),raw=manager?.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);if(!policy)continue;
        const policyHash=hash(raw),data={recipient:manager.$id,entityId:lead.$id,kind:'first-response',sourceId:lead.$id,sourceVersion:lead.version,dueAt:lead.$createdAt,policyHash,title:'Unassigned enquiry needs attention',body:'The enquiry has passed its working-hours response target. Assign a counselor.',read:false};
-       let due=currentUnassignedEscalation(lead,manager,data,now,policy);const noticeId=hash(`first-response:${lead.$id}:${lead.version}:${manager.$id}:${policyHash}`);
-       if(due===null){
+       if(!unassignedEscalationEligible(lead,manager,data))continue;
+       let due=false;const noticeId=hash(`first-response:${lead.$id}:${lead.version}:${manager.$id}:${policyHash}`);
+       {
         const progress=await optional('first_response_progress',noticeId),target=policy.targetMinutes*60000;
         if(progress&&(progress.leadId!==lead.$id||progress.leadVersion!==lead.version||progress.recipient!==manager.$id||progress.policyHash!==policyHash||progress.startAt!==lead.$createdAt||!/^\d{1,16}$/.test(progress.elapsedMs)||!Number.isSafeInteger(Number(progress.elapsedMs))||Number(progress.elapsedMs)<0||Number(progress.elapsedMs)>target||!Number.isFinite(Date.parse(progress.through))||Date.parse(progress.through)<Date.parse(lead.$createdAt)||Date.parse(progress.through)>Date.parse(now)||typeof progress.reached!=='boolean'||progress.reached!==(Number(progress.elapsedMs)===target)))throw new Error('Invalid first-response progress');
         if(progress?.reached)due=true;
         else{
          const slice=advanceWorkingTime(progress?.through||lead.$createdAt,now,policy,progress?Number(progress.elapsedMs):0);if(!slice)throw new Error('Invalid first-response working time');
          const saved={leadId:lead.$id,leadVersion:lead.version,recipient:manager.$id,policyHash,startAt:lead.$createdAt,through:slice.through,elapsedMs:String(slice.elapsedMs),reached:slice.reached};
-         try{if(progress)await api(path('first_response_progress',noticeId),'PATCH',{data:saved});else await api(path('first_response_progress'),'POST',{documentId:noticeId,data:saved,permissions:[]});}
-         catch(error){if([400,401,403,404,409,422].includes(error?.status))throw error;const uncertain=new Error('First-response progress write needs reconciliation');uncertain.retainProgressLocks=true;throw uncertain;}
+         if(progress||(!slice.reached&&!slice.complete)){
+          try{if(progress)await api(path('first_response_progress',noticeId),'PATCH',{data:saved});else await api(path('first_response_progress'),'POST',{documentId:noticeId,data:saved,permissions:[]});}
+          catch(error){if([400,401,403,404,409,422].includes(error?.status))throw error;const uncertain=new Error('First-response progress write needs reconciliation');uncertain.retainProgressLocks=true;throw uncertain;}
+         }
          due=slice.reached;
         }
        }
