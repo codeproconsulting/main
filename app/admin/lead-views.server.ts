@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { AppwriteError, appwrite, createDocument, listDocuments, query } from "~/lib/appwrite.server";
 import { allow } from "./crm.server";
-import { canUseCRM, priorities, stages, type Staff } from "./domain";
+import { canUseCRM, priorities, stages, noFirstContactStage, type Staff } from "./domain";
 
 type LeadView = { $id: string; staffId: string; stage: string; priority: string };
 
@@ -10,7 +10,7 @@ export async function leadViews(staff: Staff) {
   try {
     const { documents } = await listDocuments<LeadView>("lead_views", [
       query("equal", "staffId", [staff.$id]),
-      query("limit", undefined, [(stages.length + 1) * (priorities.length + 1) - 1]),
+      query("limit", undefined, [(stages.length + 2) * (priorities.length + 1) - 1]),
     ]);
     return documents;
   } catch (error) {
@@ -21,7 +21,7 @@ export async function leadViews(staff: Staff) {
 
 export async function changeLeadView(staff: Staff, operation: "save" | "remove", stage: string, priority: string) {
   allow(staff.active && canUseCRM(staff));
-  if ((!stage && !priority) || (stage && !stages.some(value => value === stage)) ||
+  if ((!stage && !priority) || (stage && stage !== noFirstContactStage && !stages.some(value => value === stage)) ||
       (priority && !priorities.some(value => value === priority))) {
     throw new Response("Choose a valid stage or priority to save.", { status: 400 });
   }

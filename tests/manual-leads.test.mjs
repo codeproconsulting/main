@@ -1218,3 +1218,10 @@ test('first-contact retries a pending audit after an enquiry enters attempting c
  try{options.failTaskCreate=400;await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'attempt'));delete options.failTaskCreate;leads.get('attempt').stage='Attempting contact';assert.equal(await firstContact.createFirstContactTask(manager.$id,'attempt'),'created');assert.equal(dependencies.tasks.size,1);assert.equal(activities.size,1);}
  finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
 });
+
+test('no-first-contact discovery respects counselor and team scope, pagination and saved views',async()=>{
+ const base={priority:'High',owner:counselor.$id,teamId:'alpha',name:'Synthetic',emailKey:'',phoneKey:''};for(const [id,stage,owner,teamId] of [['new','New',counselor.$id,'alpha'],['attempt','Attempting contact',counselor.$id,'alpha'],['contacted','Contacted',counselor.$id,'alpha'],['other','New','other','beta']])leads.set(id,{$id:id,...base,stage,owner,teamId});
+ const own=await crm.leadsFor(counselor,'','@first-contact',1,'High');assert.deepEqual(own.documents.map(row=>row.$id).sort(),['attempt','new']);assert.ok(queries.some(q=>q.attribute==='stage'&&q.values.join(',')==='New,Attempting contact'));assert.ok(queries.some(q=>q.attribute==='owner'&&q.values[0]===counselor.$id));
+ const team={...manager,managerScope:'team',teamId:'alpha'};const scoped=await crm.leadsFor(team,'','@first-contact',2,'High');assert.equal(scoped.documents.length,0);assert.ok(queries.some(q=>q.attribute==='teamId'&&q.values[0]==='alpha'));assert.ok(queries.some(q=>q.method==='offset'&&q.values[0]===25));
+ await views.changeLeadView(counselor,'save','@first-contact','High');assert.ok([...dependencies.lead_views.values()].some(row=>row.stage==='@first-contact'&&row.staffId===counselor.$id));await views.changeLeadView(counselor,'remove','@first-contact','High');assert.equal(dependencies.lead_views.size,0);
+});

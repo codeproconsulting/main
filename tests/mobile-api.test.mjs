@@ -1124,6 +1124,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     leads.push({$id:"foreign-filtered",owner:"other",name:"Synthetic foreign",stage:"Qualified",priority:"Urgent"});
     const filteredFirst=await(await filterLeads("Qualified","Urgent")).json();assert.equal(filteredFirst.totalLeads,26);assert.equal(filteredFirst.leads.length,25);assert.equal(filteredFirst.hasMore,true);assert.equal(filteredFirst.stage,"Qualified");assert.equal(filteredFirst.priority,"Urgent");assert.ok(filteredFirst.leadStages.includes("Lost"));
     const filteredNext=await(await filterLeads("Qualified","Urgent",2)).json();assert.deepEqual(filteredNext.leads.map(row=>row.id),["filtered-25"]);assert.equal(filteredNext.hasMore,false);
+    leads.push({$id:"pre-attempt",owner:"staff",name:"Synthetic attempt",stage:"Attempting contact",priority:"High"},{$id:"pre-contacted",owner:"staff",name:"Synthetic contacted",stage:"Contacted",priority:"High"},{$id:"pre-foreign",owner:"other",name:"Synthetic foreign",stage:"New",priority:"High"});
+    const beforeContact=await(await filterLeads("@first-contact","High")).json();assert.equal(beforeContact.firstContactFilterAvailable,true);assert.deepEqual(beforeContact.leads.map(row=>row.id),["pre-attempt"]);leads.splice(-3);
     assert.equal((await filterLeads("Invalid","Urgent")).status,400);assert.equal((await filterLeads("Qualified",{})).status,400);
     assert.equal((await send("lead-views")).status,401);
     savedViews.set("foreign-view",{$id:"foreign-view",staffId:"other",stage:"New",priority:"Normal"});

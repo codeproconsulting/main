@@ -2,13 +2,13 @@ import {prepareRecurringSuccessor,activateRecurringSuccessor} from "./task-recur
 import {pendingRecurrenceStatus} from "./task-recurrence";
 import {snoozedDue} from "./task-snooze";
 import { emailKey, phoneKey } from "~/lib/lead-contact";
-import { currentTaskAssignment,delegatedTaskGrant,closedLeadStages } from "./reminder-policy";
+import { currentTaskAssignment,delegatedTaskGrant,closedLeadStages,firstContactStages } from "./reminder-policy";
 import { requireActiveTeam } from "./team-scope.server";
 import { appointmentCalendarLock, appointmentsForHandoff } from "./calendar.server";
 import { createHash, randomUUID } from "node:crypto";
 import { AppwriteError, appwrite, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import {parseTaskReminderOffsets} from "./reminder-policy";
-import { canAccessLead, canManage, canUseCRM, isRestrictedManager, taskTypes, priorities, requiresClosureReason, stages, type Activity, type Lead, type Staff, type Task } from "./domain";
+import { canAccessLead, canManage, canUseCRM, isRestrictedManager, taskTypes, priorities, requiresClosureReason, stages, noFirstContactStage, type Activity, type Lead, type Staff, type Task } from "./domain";
 
 export function allow(condition: boolean) { if (!condition) throw new Response("Access denied", { status: 403 }); }
 export function field(form: FormData, name: string, max = 1000) {
@@ -40,7 +40,8 @@ export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, 
   const queries = [query("select", undefined, [...leadListFields]), query("orderDesc", "$createdAt"), query("limit", undefined, [25]), query("offset", undefined, [(page - 1) * 25])];
   if (!canManage(staff)) queries.push(leadScopeFilter(staff));
   else if (ownerFilter) queries.push(query("equal", "owner", [ownerFilter === "-" ? "" : ownerFilter]));
-  if (stage && stages.includes(stage as typeof stages[number])) queries.push(query("equal", "stage", [stage]));
+  if (stage === noFirstContactStage) queries.push(query("equal", "stage", [...firstContactStages]));
+  else if (stage && stages.includes(stage as typeof stages[number])) queries.push(query("equal", "stage", [stage]));
   if (priorities.some(value => value === priority)) queries.push(query("equal", "priority", [priority]));
   const term = search.trim();
   const phone = phoneKey(term);

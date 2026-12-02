@@ -1,3 +1,4 @@
+import {noFirstContactStage} from "./domain";
 import {firstResponseSettings,saveFirstResponsePolicy} from "./first-response-settings.server";
 import {boundedUploadForm} from "./storage.server";
 import {closedCaseStages} from "./reminder-policy";
@@ -143,7 +144,7 @@ async function mobileStaff(request: Request) {
 
 function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>) {
   return {
-    totalLeads: total, leadStages:stages,
+    totalLeads: total, leadStages:stages,firstContactFilterAvailable:true,
     leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp }) =>
       ({ id: $id, name, service, country, stage, priority, nextFollowUp })),
   };
@@ -798,7 +799,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       }
       const page = queuePage(typeof body.page === "number" ? String(body.page) : null);
       const stage=body.stage??"",priority=body.priority??"";
-      if(typeof stage!=="string"||typeof priority!=="string"||(stage&&!stages.some(value=>value===stage))||(priority&&!priorities.some(value=>value===priority)))return reply({error:"Invalid lead filters."},400);
+      if(typeof stage!=="string"||typeof priority!=="string"||(stage&&stage!==noFirstContactStage&&!stages.some(value=>value===stage))||(priority&&!priorities.some(value=>value===priority)))return reply({error:"Invalid lead filters."},400);
       const owner=body.owner??"";
       if(typeof owner!=="string"||(owner!=="-"&&owner!==""&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(owner)))return reply({error:"Invalid owner filter."},400);
       if(owner&&!canManage(staff))return reply({error:"Management access required."},403);

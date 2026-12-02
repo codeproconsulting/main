@@ -1,4 +1,5 @@
 export const stages = ["New", "Attempting contact", "Contacted", "Counselling booked", "Counselled", "Qualified", "Converted", "Nurture", "Unresponsive", "Not eligible", "Lost", "Archived"] as const;
+export const noFirstContactStage = "@first-contact";
 export const priorities = ["Normal", "High", "Urgent"] as const;
 export const closureStages = ["Lost", "Not eligible", "Archived"] as const;
 export const requiresClosureReason = (current: string, next: string) =>

@@ -5,7 +5,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { Search, ArrowUpRight } from "lucide-react";
 import { leadServices } from "~/lib/lead-contact";
 import { requireStaff, sameOrigin } from "./auth.server";
-import { bulkLeadLimit, canManage, canUseCRM, isRestrictedManager, displayDate, priorities, stages } from "./domain";
+import { bulkLeadLimit, canManage, canUseCRM, isRestrictedManager, displayDate, priorities, stages, noFirstContactStage } from "./domain";
 import { field, leadsFor, listStaff } from "./crm.server";
 import { bulkUpdateLeads } from "./bulk-leads.server";
 import { saveRoutingSettings } from "./lead-routing.server";
@@ -142,7 +142,7 @@ export default function Leads() {
       {initial.views.length === 0 ? <p>Apply a stage or priority filter to save your first view.</p> :
         <ul className="flex flex-wrap gap-2">{initial.views.map(view => <li key={view.$id}>
           <Link className="crm-button secondary" to={`?${new URLSearchParams({ stage: view.stage, priority: view.priority })}`}>
-            {[view.stage, view.priority].filter(Boolean).join(" · ")}
+            {[view.stage===noFirstContactStage?"No first contact":view.stage, view.priority].filter(Boolean).join(" · ")}
           </Link>
         </li>)}</ul>}
       {(stage || priority) && <Form method="post" className="crm-form">
@@ -160,7 +160,7 @@ export default function Leads() {
           <input aria-label="Search by name, email or phone" name="q" defaultValue={search} placeholder="Name, full email or phone" minLength={3} maxLength={254} />
         </div>
         <select aria-label="Filter by stage" name="stage" defaultValue={stage}>
-          <option value="">All stages</option>{stages.map(value => <option key={value}>{value}</option>)}
+          <option value="">All stages</option><option value={noFirstContactStage}>No first contact</option>{stages.map(value => <option key={value}>{value}</option>)}
         </select>
         <select aria-label="Filter by priority" name="priority" defaultValue={priority}>
           <option value="">All priorities</option>{priorities.map(value => <option key={value}>{value}</option>)}
@@ -171,6 +171,7 @@ export default function Leads() {
         </select>}
         <button className="crm-button secondary">Apply filters</button>
       </Form>
+      {stage===noFirstContactStage&&<p className="crm-muted crm-padded">Based on the New and Attempting contact stages.</p>}
       {initial.manager && leads.documents.length > 0 && <Form id="bulk-leads" method="post" className="crm-form crm-padded" key={result?.kind === "bulk" ? result.batchId : "bulk"}>
         <input type="hidden" name="intent" value="bulk-update"/>
         <input type="hidden" name="q" value={search}/>

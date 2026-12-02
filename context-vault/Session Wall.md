@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-18]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-19]].
 
 ## Resume here
 
-**Session:** 2026-12-02-18
+**Session:** 2026-12-02-19
 
-**Active feature:** REMIND-12
+**Active feature:** CRM-19
 
 **State:** in_progress
 
-**Objective:** Implement working-hours first-response targets and unassigned lead escalation.
+**Objective:** Add scoped no-first-contact enquiry discovery on web and mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Validated timezone-aware working-hours policy
-- Configured first-response threshold and unassigned manager escalation with current-scope notice validation
+- Scoped paginated filter for enquiries before recorded contact
+- Web and native discovery controls using existing lead access boundaries
 
 ## Out of scope
 
-- Provider delivery, target provisioning and production activation
-- Automatic customer outreach
+- Treating an internal note as proof of external contact
+- Deployment, target provisioning and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Worker now starts with bounded 30-day slices instead of a 400-day direct scan; long-schedule restart/retry and timezone tests plus full verifier pass. A local synthetic 25-slice benchmark across five zones took 2087ms cold; target workload remains unverified. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Manager settings directory now pages all active management accounts and rereads actor authorization; synthetic test covers 105 managers and restricted/revoked exclusions. Worker/scope tests and full verifier pass. Visual web/native, target load/schema and retention policy remain pending. |
+| QUERY | No-first-contact filter is scoped, paginated and honors compatible filters | passed | Synthetic lead query tests cover New/Attempting contact, exclusion of Contacted and foreign leads, counselor/team scopes, priority, second-page offset and saved views. Mobile API validates and echoes the filter; full verifier passes. |
+| CLIENTS | Web and native users can discover and open matching enquiries | pending | Web filter and native capability-gated filter/saved-view labels implemented; native triage tests, typecheck, lint and 57 tests pass. Signed-in rendered web and native client interaction remain unverified; browser is disabled in Work settings. |
 
 ## Exact next actions
 
-1. Record REMIND-12 as staged with visual/target/retention gates deferred, then select and implement the next independent approved source feature.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Verify rendered web/native discovery and saved-view flows when available; assess cross-version behavior and target Appwrite multi-stage query. Keep release/device gates separate.
+   Files: `app/admin/leads.tsx`, `tests/mobile-api.test.mjs`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/SavedLeadViews.tsx`
 
 ## Known risks and unfinished work
 
@@ -95,12 +95,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - REMIND-12 progress records are retained when a lead version or manager policy changes; old records are not automatically cleaned. Separate-process restart and delayed-write behavior were tested against a synthetic local HTTP server, not target Appwrite.
 - REMIND-12 worker now limits each lead/manager computation to a 30-day slice, but 25 leads multiplied by the active manager roster can still create long cold cycles; synthetic 25-slice/five-zone benchmark took 2087ms without HTTP overhead. Progress retention policy is undecided; no automatic deletion. Local browser use is disabled in Work settings.
 - First-response worker selects eligible configured recipients from a cycle-start roster and rereads each under the staff lock; policies newly enabled after that snapshot are picked up in a later cycle. The full active-staff roster and up to 25 enquiry candidates are still scanned, so target load remains unverified.
+- CRM-19 no-first-contact is stage-based (New and Attempting contact), not evidence of a logged conversation. Browser use is disabled in Work settings; native/device and target Appwrite multi-stage query acceptance remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T18:08:09.728Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sGeRMx/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T18:08:25.283Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sGeRMx/test.log`
-- **passed**: `npm run build` (2026-12-02T18:08:31.112Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sGeRMx/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T18:12:10.144Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DqX6P2/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T18:12:25.537Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DqX6P2/test.log`
+- **passed**: `npm run build` (2026-12-02T18:12:31.201Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DqX6P2/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -261,5 +262,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
 - **firstResponseEscalation**: Settings directory now pages eligible management rather than silently truncating; synthetic pagination and general verifier pass. Visual/device, target schema/load, retention and activation remain pending.
+- **firstContactDiscovery**: Web/native source staged; native ea801ff local only. Synthetic scope/query/API and native checks pass. No target query, deployment, OTA or device acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
