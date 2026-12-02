@@ -641,3 +641,13 @@ Shared contact corrections are stored once per confirmed group. Preserve origina
 ## Native expense receipt progress
 
 Receipt uploads retain a stable submission and immutable file fingerprint for safe retry; unresolved writes keep locks for targeted reconciliation. Existing receipt limits and owner-only access remain authoritative.
+
+
+## CRM-08 maintenance observation — 2 December 2026
+
+CRM-08 currently retains original note activity and appends deterministic correction activities; no original enquiry or historical note is overwritten. History gap checks and uncertain-write locks are implemented in source but not release-accepted.
+
+
+## Note corrections source acceptance
+
+Preserve original notes and append immutable corrections; reject revision gaps and uncertain writes. Cap at 100 corrections with bounded batch queries.

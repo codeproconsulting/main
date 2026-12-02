@@ -672,3 +672,13 @@ CRM-06 source verified: ambiguous audit intent retains both lead locks and staff
 ## Contact and duplicate audit recovery
 
 CRM-07 local acceptance: uncertain audit retains contact-link or duplicate-decision locks before enquiry mutation; definite rejection releases them. Production-mode synthetic test and full CRM verifier pass. Stop owners and reconcile audit before targeted lock recovery. No deployment.
+
+
+## CRM-08 maintenance observation — 2 December 2026
+
+CRM-08 is uncommitted and not deployed. Review the up-to-100-read history cost, lock recovery, web/native acceptance and coordinated release before enabling in production.
+
+
+## Note corrections source acceptance
+
+CRM-08 reuses private activities collection. Validate query performance, access and lock reconciliation on target before release; no deployment was performed.

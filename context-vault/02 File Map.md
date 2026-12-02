@@ -698,3 +698,13 @@ Expense receipt service and mobile-api.ts handle owner authorization, scanning a
 ## Duplicate follow-up pagination
 
 CRM-05 adds bounded 25-item pages to management duplicate review; pair, merge context, owner scope and versioned move guards remain intact. Targeted synthetic 30-item paging/access test passes. Rendered interface acceptance remains pending.
+
+
+## CRM-08 maintenance observation — 2 December 2026
+
+CRM-08 in-progress files: app/admin/note-revisions.server.ts, note-history.tsx, lead.tsx, mobile-api.ts and app/routes.ts. Native NoteCorrections.tsx and NativeWorkspace.tsx contain the corresponding unaccepted client source.
+
+
+## Note corrections source acceptance
+
+CRM-08 connects note-revisions.server.ts and note-history.tsx to lead timeline and mobile-api.ts. Native NoteCorrections.tsx and NativeWorkspace.tsx provide correction controls.

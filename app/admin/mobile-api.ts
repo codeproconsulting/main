@@ -20,6 +20,7 @@ import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
 import {recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {noteHistory,correctNote} from "./note-revisions.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
 import {nativeExpenseReceipt,attachExpenseReceipt,downloadExpenseReceipt,receiptLimit} from "./expense-receipts.server";
 
@@ -198,6 +199,10 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==="note-history"){
+      const staff=await mobileStaff(request),id=recordId(request),noteId=new URL(request.url).searchParams.get("note")||"";
+      return reply({history:await noteHistory(staff,id,noteId)});
+    }
     if(params.resource==="expense-receipt")return reply(await nativeExpenseReceipt(await mobileStaff(request),recordId(request)));
     if(params.resource==="expense-receipt-upload")return reply({error:"Method not allowed."},405);
     if(params.resource==="expense-receipt-download"){
@@ -329,7 +334,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         activityFor(staff, lead), canManage(staff) ? listStaff() : [],
       ]);
       const names = new Map(team.map(person => [person.$id, person.name]));
-      return reply({ activities: activities.map(({actor, ...entry}) => ({
+      return reply({ noteCorrectionsAvailable:true, activities: activities.map(({actor, ...entry}) => ({
         ...entry, author: actor === staff.$id ? "You" : names.get(actor) || "Team member",
       })) });
     }
@@ -383,6 +388,14 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==="note-history"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request),noteId=new URL(request.url).searchParams.get("note")||"";
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,24576,"Note correction")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body.note!=="string"||typeof body.reason!=="string"||!Number.isSafeInteger(body.version)||body.version<0)return reply({error:"Invalid note correction."},400);
+      const form=new FormData();for(const key of ["note","reason","version"])form.set(key,String(body[key]));await correctNote(staff,id,noteId,form);return reply({saved:true});
+    }
     if(params.resource==="expense-receipt-upload"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request),id=recordId(request);await nativeExpenseReceipt(staff,id);

@@ -36,6 +36,7 @@ export default [
     index("admin/overview.tsx"),
     route("leads", "admin/leads.tsx"),
     route("leads/:id/duplicate-review", "admin/duplicate-review.tsx"),
+    route("leads/:id/notes/:noteId", "admin/note-history.tsx"),
     route("leads/:id/contact", "admin/contact-profile.tsx"),
     route("leads/:id/consultations", "admin/consultations.tsx"),
     route("leads/:id/documents", "admin/documents.tsx"),

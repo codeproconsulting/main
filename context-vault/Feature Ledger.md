@@ -450,3 +450,8 @@ CRM-06 source verified: ambiguous audit intent retains both lead locks and staff
 ## Contact and duplicate audit recovery
 
 CRM-07 local acceptance: uncertain audit retains contact-link or duplicate-decision locks before enquiry mutation; definite rejection releases them. Production-mode synthetic test and full CRM verifier pass. Stop owners and reconcile audit before targeted lock recovery. No deployment.
+
+
+## Note correction source acceptance
+
+CRM-08 local source criteria pass: immutable revisions, scoped access, stale/concurrent guards, gap and incomplete-query detection, web/native correction and mocked lifecycle checks. Ten-query history caps at 100 corrections; deletion of an entire trailing segment is not detectable. Configured Appwrite synthetic multi-ID query passed with cleanup. CRM verifier and native typecheck/lint/tests/exports pass. Target performance, physical device and production/OTA remain separate.

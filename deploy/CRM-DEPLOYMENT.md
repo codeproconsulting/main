@@ -498,3 +498,8 @@ Writes lock anchor lead, staff access and contact group. An uncertain audit/pers
 Native receipt metadata, upload and private binary download reuse the owner-only expense service and scanner. Matched server/mobile source is required; older servers retain the secure-browser handoff. Only scanned PDF/JPEG/PNG up to 5 MiB are accepted. Upload submissions bind the actor, expense and immutable file fingerprint; an unresolved write retains expense/staff locks. Stop lock owners and reconcile the private activity, expense metadata and storage before targeted lock removal or another submission. No automatic retry with a new submission or public file URLs.
 
 Verify configured scanner and owner access before rollout; exercise synthetic upload, retry, denied access and download on the target host. Native viewer, actual phone and OTA acceptance are separate gates. No infrastructure or deployment was changed by this source work.
+
+
+### Internal note corrections (CRM-08 source)
+
+Corrections append private activity revisions and preserve original notes. Each note supports at most 100 corrections; history uses ten bounded multi-ID queries and rejects malformed, missing-intermediate or incomplete results. Existing activity collection and permissions are reused. Ambiguous correction writes retain lead/staff/note locks; stop lock owners and reconcile activity records before targeted lock recovery. Verify matched web/mobile versions, access changes, target performance and actual device behavior before rollout. Synthetic target query records were removed. No deployment performed.

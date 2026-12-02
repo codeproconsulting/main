@@ -3,39 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-01-14]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-01]].
 
 ## Resume here
 
-**Session:** 2026-12-01-14
+**Session:** 2026-12-02-01
 
-**Active feature:** CRM-07
+**Active feature:** CRM-08
 
 **State:** completed
 
-**Objective:** Protect contact links and duplicate decisions against uncertain audit acknowledgements.
+**Objective:** Versioned corrections for internal notes with preserved revision history on web and native.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Contact-group and duplicate-decision audit intent failures
-- Production lock retention regression
+- Scoped reasoned note correction with immutable revision history and concurrency protection
+- Web and native note correction with current-access and draft protections
+- Fail-closed ambiguous writes and documented rollout
 
 ## Out of scope
 
-- Other CRM mutations
-- Production deployment
+- Deleting historical notes or editing original enquiry text
+- Production schema/deployment or OTA publication
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| LOCKS | Unknown audit acknowledgements retain locks and do not change enquiries | passed | Production-mode synthetic test verifies contact unlink retains two locks and duplicate decision retains three after uncertain audit; enquiry data remains unchanged. Definitive 400 releases locks. Targeted tests and CRM verifier pass. |
+| SERVICE | Scoped versioned corrections preserve all prior note text | passed | Synthetic access, concurrency, uncertain writes, malformed/gapped history and truncated query tests pass. Two synthetic target activities returned by multi-ID query and deleted. 100-correction cap; target performance remains release gate. |
+| WEB | Web correction workflow and version/conflict handling | passed | Route auth/origin/stale tests and rendered history/correction/conflict check pass. |
+| NATIVE | Native correction workflow and offline/privacy guards | passed | Native typecheck/lint/tests and both exports pass; mocked actual Router checks cover separate drafts, background, delayed completion and navigation. Physical-device and production acceptance pending. |
 
 ## Exact next actions
 
-1. Choose next unfinished approved CRM/mobile source workflow from Feature Ledger.
+1. Choose the next unfinished approved CRM/mobile workflow from Feature Ledger; preserve note release gates.
    Files: `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
@@ -66,12 +69,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - MOB-39 creates queued work only from an online-loaded enquiry form. Saved-enquiry cold-offline creation is separate MOB-40. Queue holds five immutable notes, is not a backup, and requires matching identity API plus sign-in for legacy sessions; sync is explicit foreground-only. Native source remains local without a remote; handset and publication gates are deferred.
 - CRM-04 contact_profiles schema is source-only and CRM_CONTACT_MASTER_ENABLED stays default-off. Shared corrections do not propagate to original enquiries/search keys/consent/outbound recipients. Ambiguous audit/write retains anchor/staff/contact locks requiring targeted reconciliation.
 - MOB-44 target scanner/owner API, physical device and OTA acceptance remain pending; uncertain receipt attachment requires targeted lock reconciliation.
+- Note corrections cap 100 revisions, scan ten batches and cannot detect deletion of an entire tail of revisions. Target performance, physical-device and deployment acceptance remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-01T19:03:28.847Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rIAmaT/typecheck.log`
-- **passed**: `npm run test` (2026-12-01T19:21:16.808Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rIAmaT/test.log`
-- **passed**: `npm run build` (2026-12-01T19:21:24.694Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rIAmaT/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T04:41:15.544Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GbIwlq/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T04:41:25.110Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GbIwlq/test.log`
+- **passed**: `npm run build` (2026-12-02T04:41:31.071Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GbIwlq/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

@@ -11,6 +11,7 @@ const manager={$id:'synthetic-manager',role:'manager',active:true};
 const counselor={$id:'synthetic-counselor',role:'counselor',active:true};
 const errorStatus=status=>error=>error instanceof Response&&error.status===status;
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
+let noteRevisions;
 let vite,manual,crm,views,bulk,routing,worker,teamQueues,operations,consultations,documentWorkflow,leads,activities,profiles,queries,options,dependencies;
 
 function form(changes={}){
@@ -27,6 +28,7 @@ before(async()=>{
  vite=await createServer({configFile:false,root,resolve:{alias:{'~':root+'app'}},server:{middlewareMode:true,hmr:false,ws:false},logLevel:'error'});
  manual=await vite.ssrLoadModule('/app/admin/manual-leads.server.ts');
  crm=await vite.ssrLoadModule('/app/admin/crm.server.ts');
+ noteRevisions=await vite.ssrLoadModule('/app/admin/note-revisions.server.ts');
  views=await vite.ssrLoadModule('/app/admin/lead-views.server.ts');
  bulk=await vite.ssrLoadModule('/app/admin/bulk-leads.server.ts');
  routing=await vite.ssrLoadModule('/app/admin/lead-routing.server.ts');
@@ -54,6 +56,7 @@ before(async()=>{
     if(selected)matches=matches.map(row=>Object.fromEntries(selected.filter(key=>key in row).map(key=>[key,row[key]])));
     if(collection==="tasks"&&options.moveParent) leads.get(options.moveParent).teamId="team-beta";
    }
+   if(options.truncateNoteQuery&&queries.some(q=>q.method==='equal'&&q.attribute==='$id'))return Response.json({documents:[],total:1});
    const limit=queries.find(q=>q.method==='limit')?.values[0];
    const offset=queries.find(q=>q.method==='offset')?.values[0]??0;
    return Response.json({documents:matches.slice(offset,offset+(limit??matches.length)),total:matches.length});
@@ -66,7 +69,7 @@ before(async()=>{
    if(store.has(documentId))return Response.json({}, {status:409});
    const row={...data,$id:documentId};
    store.set(documentId,row);
-   if(collection==='leads'&&options.loseAck)throw new Error('Synthetic lost acknowledgement');
+   if(collection==='leads'&&options.loseAck||collection==='activities'&&options.loseNoteAck&&data.event==='Note corrected')throw new Error('Synthetic lost acknowledgement');
    return Response.json(row);
   }
   if(collection==='tasks'&&options.failTaskActivation&&data.status==='Open')return Response.json({}, {status:503});
@@ -832,4 +835,37 @@ test('contact links and duplicate decisions retain production locks on uncertain
   await assert.rejects(mark,e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(leads.get('source').stage,'New');assert.equal(leads.get('source').duplicateOf,undefined);
   dependencies.locks.clear();options.auditStatus=400;await assert.rejects(mark,e=>e.status===400);assert.equal(dependencies.locks.size,0);
  }finally{process.env.NODE_ENV='test';}
+});
+
+test('note corrections preserve original text and reject stale edits and unauthorized staff',async()=>{
+ leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});activities.set('note',{$id:'note',actor:counselor.$id,entityId:'lead',entityType:'lead',event:'Note added',details:JSON.stringify({note:'Synthetic original'})});
+ const correction=form({note:'Synthetic corrected',reason:'Synthetic correction',version:'0'});await noteRevisions.correctNote(counselor,'lead','note',correction);const history=await noteRevisions.noteHistory(counselor,'lead','note');assert.ok(queries.some(q=>q.method==='equal'&&q.attribute==='$id'&&q.values.length===10));assert.deepEqual(history.map(x=>x.note),['Synthetic original','Synthetic corrected']);assert.equal(JSON.parse(activities.get('note').details).note,'Synthetic original');await assert.rejects(()=>noteRevisions.correctNote(counselor,'lead','note',correction),errorStatus(409));profiles.set('other',{...counselor,$id:'other'});await assert.rejects(()=>noteRevisions.noteHistory({...counselor,$id:'other'},'lead','note'),errorStatus(403));
+});
+
+test('note revisions serialize concurrent edits and confirm a lost create acknowledgement',async()=>{
+ leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});activities.set('note',{$id:'note',actor:counselor.$id,entityId:'lead',entityType:'lead',event:'Note added',details:JSON.stringify({note:'Synthetic original'})});
+ options.loseNoteAck=true;const input=form({note:'Synthetic correction',reason:'Correction',version:'0'});await noteRevisions.correctNote(counselor,'lead','note',input);assert.equal((await noteRevisions.noteHistory(counselor,'lead','note')).length,2);options.loseNoteAck=false;
+ const results=await Promise.allSettled([noteRevisions.correctNote(counselor,'lead','note',form({note:'Version two A',reason:'Correction',version:'1'})),noteRevisions.correctNote(counselor,'lead','note',form({note:'Version two B',reason:'Correction',version:'1'}))]);assert.equal(results.filter(x=>x.status==='fulfilled').length,1);assert.equal(results.find(x=>x.status==='rejected').reason.status,409);assert.equal((await noteRevisions.noteHistory(counselor,'lead','note')).length,3);
+});
+
+test('note correction rejects corrupt history and retains locks after uncertain write',async()=>{
+ leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});activities.set('note',{$id:'note',actor:counselor.$id,entityId:'lead',entityType:'lead',event:'Note added',details:JSON.stringify({note:'Synthetic original'})});
+ const correction=form({note:'Synthetic corrected',reason:'Correction',version:'0'});await noteRevisions.correctNote(counselor,'lead','note',correction);
+ const revision=[...activities.values()].find(row=>row.event==='Note corrected');revision.details='{invalid';await assert.rejects(()=>noteRevisions.noteHistory(counselor,'lead','note'),errorStatus(503));await assert.rejects(()=>noteRevisions.correctNote(counselor,'lead','note',form({note:'Another',reason:'Correction',version:'1'})),errorStatus(503));
+ activities.delete(revision.$id);dependencies.locks=new Map();process.env.NODE_ENV='production';options.failAudit=true;
+ try{await assert.rejects(()=>noteRevisions.correctNote(counselor,'lead','note',correction),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(activities.size,1);}finally{process.env.NODE_ENV='test';}
+});
+
+test('note history rejects corrections attached to another enquiry or malformed revision metadata',async()=>{
+ leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});activities.set('note',{$id:'note',actor:counselor.$id,entityId:'lead',entityType:'lead',event:'Note added',details:JSON.stringify({note:'Synthetic original'})});
+ await noteRevisions.correctNote(counselor,'lead','note',form({note:'Synthetic correction',reason:'Reason',version:'0'}));const revision=[...activities.values()].find(row=>row.event==='Note corrected');revision.entityId='other';await assert.rejects(()=>noteRevisions.noteHistory(counselor,'lead','note'),errorStatus(503));revision.entityId='lead';revision.details=JSON.stringify({noteId:'other',version:1,note:'Synthetic correction',reason:'Reason'});await assert.rejects(()=>noteRevisions.noteHistory(counselor,'lead','note'),errorStatus(503));
+});
+
+test('note history fails closed if a later revision survives a deleted intermediate version',async()=>{
+ leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});activities.set('note',{$id:'note',actor:counselor.$id,entityId:'lead',entityType:'lead',event:'Note added',details:JSON.stringify({note:'Synthetic original'})});
+ await noteRevisions.correctNote(counselor,'lead','note',form({note:'First',reason:'Correction',version:'0'}));await noteRevisions.correctNote(counselor,'lead','note',form({note:'Second',reason:'Correction',version:'1'}));const first=[...activities.values()].find(row=>row.event==='Note corrected'&&JSON.parse(row.details).version===1);activities.delete(first.$id);await assert.rejects(()=>noteRevisions.noteHistory(counselor,'lead','note'),errorStatus(503));await assert.rejects(()=>noteRevisions.correctNote(counselor,'lead','note',form({note:'Replacement',reason:'Correction',version:'0'})),errorStatus(503));
+});
+
+test('note history rejects incomplete batch responses rather than hiding revisions',async()=>{
+ leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});activities.set('note',{$id:'note',actor:counselor.$id,entityId:'lead',entityType:'lead',event:'Note added',details:JSON.stringify({note:'Synthetic original'})});options.truncateNoteQuery=true;await assert.rejects(()=>noteRevisions.noteHistory(counselor,'lead','note'),errorStatus(503));
 });

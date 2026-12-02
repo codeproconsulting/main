@@ -1,30 +1,43 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-01-14",
+  "sessionId": "2026-12-02-01",
   "sessionStatus": "completed",
-  "activeFeature": "CRM-07",
-  "objective": "Protect contact links and duplicate decisions against uncertain audit acknowledgements.",
+  "activeFeature": "CRM-08",
+  "objective": "Versioned corrections for internal notes with preserved revision history on web and native.",
   "scope": [
-    "Contact-group and duplicate-decision audit intent failures",
-    "Production lock retention regression"
+    "Scoped reasoned note correction with immutable revision history and concurrency protection",
+    "Web and native note correction with current-access and draft protections",
+    "Fail-closed ambiguous writes and documented rollout"
   ],
   "outOfScope": [
-    "Other CRM mutations",
-    "Production deployment"
+    "Deleting historical notes or editing original enquiry text",
+    "Production schema/deployment or OTA publication"
   ],
   "acceptance": [
     {
-      "id": "LOCKS",
-      "description": "Unknown audit acknowledgements retain locks and do not change enquiries",
+      "id": "SERVICE",
+      "description": "Scoped versioned corrections preserve all prior note text",
       "status": "passed",
-      "evidence": "Production-mode synthetic test verifies contact unlink retains two locks and duplicate decision retains three after uncertain audit; enquiry data remains unchanged. Definitive 400 releases locks. Targeted tests and CRM verifier pass."
+      "evidence": "Synthetic access, concurrency, uncertain writes, malformed/gapped history and truncated query tests pass. Two synthetic target activities returned by multi-ID query and deleted. 100-correction cap; target performance remains release gate."
+    },
+    {
+      "id": "WEB",
+      "description": "Web correction workflow and version/conflict handling",
+      "status": "passed",
+      "evidence": "Route auth/origin/stale tests and rendered history/correction/conflict check pass."
+    },
+    {
+      "id": "NATIVE",
+      "description": "Native correction workflow and offline/privacy guards",
+      "status": "passed",
+      "evidence": "Native typecheck/lint/tests and both exports pass; mocked actual Router checks cover separate drafts, background, delayed completion and navigation. Physical-device and production acceptance pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Choose next unfinished approved CRM/mobile source workflow from Feature Ledger.",
+      "action": "Choose the next unfinished approved CRM/mobile workflow from Feature Ledger; preserve note release gates.",
       "files": [
         "context-vault/Feature Ledger.md"
       ]
@@ -56,7 +69,8 @@
     "Case review rollout requires additive offset/reviewer fields and matched API/worker/native versions. Reviewer must be explicitly nominated active global management; restricted reviewer support remains unimplemented. Invalid assignment/deadline hides settings while application view remains available. Unknown writes/audit failures retain reconciliation locks.",
     "MOB-39 creates queued work only from an online-loaded enquiry form. Saved-enquiry cold-offline creation is separate MOB-40. Queue holds five immutable notes, is not a backup, and requires matching identity API plus sign-in for legacy sessions; sync is explicit foreground-only. Native source remains local without a remote; handset and publication gates are deferred.",
     "CRM-04 contact_profiles schema is source-only and CRM_CONTACT_MASTER_ENABLED stays default-off. Shared corrections do not propagate to original enquiries/search keys/consent/outbound recipients. Ambiguous audit/write retains anchor/staff/contact locks requiring targeted reconciliation.",
-    "MOB-44 target scanner/owner API, physical device and OTA acceptance remain pending; uncertain receipt attachment requires targeted lock reconciliation."
+    "MOB-44 target scanner/owner API, physical device and OTA acceptance remain pending; uncertain receipt attachment requires targeted lock reconciliation.",
+    "Note corrections cap 100 revisions, scan ten batches and cannot detect deletion of an entire tail of revisions. Target performance, physical-device and deployment acceptance remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -204,24 +218,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T19:03:28.847Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rIAmaT/typecheck.log"
+      "checkedAt": "2026-12-02T04:41:15.544Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GbIwlq/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T19:21:16.808Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rIAmaT/test.log"
+      "checkedAt": "2026-12-02T04:41:25.110Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GbIwlq/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-01T19:21:24.694Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rIAmaT/build.log"
+      "checkedAt": "2026-12-02T04:41:31.071Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GbIwlq/build.log"
     }
   ],
-  "updatedAt": "2026-12-01T22:58:41.334Z",
-  "verifiedSourceFingerprint": "d11d22c4d266d11539bd92f3cee6885bc9590389bbfa628dd438254a0b6684d0"
+  "updatedAt": "2026-12-02T04:41:47.208Z",
+  "verifiedSourceFingerprint": "086f5ba77845af0232f8af3dd60cee52e267569d2f47991dc4d4ab4ccfd4ab1a"
 }

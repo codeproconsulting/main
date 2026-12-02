@@ -785,3 +785,13 @@ MOB-44 receipt source is implemented with synthetic API, file helper and rendere
 ## Duplicate follow-up pagination
 
 CRM-05 adds bounded 25-item pages to management duplicate review; pair, merge context, owner scope and versioned move guards remain intact. Targeted synthetic 30-item paging/access test passes. Rendered interface acceptance remains pending.
+
+
+## CRM-08 maintenance observation — 2 December 2026
+
+CRM-08 remains in progress. Synthetic service, API, rendered web and mocked mobile navigation checks are recorded in [[Sessions/2026-12-02-01]]. Revision-gap detection scans up to 100 records; performance/design review and final acceptance are pending.
+
+
+## Note corrections source acceptance
+
+CRM-08 locally implemented and synthetic service/API/web/Router checks pass. Actual target performance, production integration, physical device and OTA acceptance remain pending.

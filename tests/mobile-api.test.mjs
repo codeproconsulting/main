@@ -125,6 +125,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       }
       if (!id) {
         const filters = url.searchParams.getAll("queries[]").map(JSON.parse);
+        const idFilter=filters.find(f=>f.method==="equal" && f.attribute==="$id");
+        if(idFilter){const rows=[...activities.values()].filter(row=>idFilter.values.includes(row.$id));return Response.json({documents:rows,total:rows.length});}
         const leadId = filters.find(f => f.method === "equal" && f.attribute === "entityId").values[0];
         assert.ok(filters.some(f => f.method === "orderDesc" && f.attribute === "$createdAt"));
         assert.ok(filters.some(f => f.method === "limit" && f.values[0] === 100));
@@ -372,7 +374,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("lead-activity?id=owned")).status,401);
     assert.equal((await send("lead-activity?id=invalid/id",auth)).status,400);
     assert.equal((await send("lead-activity?id=missing",auth)).status,404);
-    assert.deepEqual(await (await timeline()).json(),{activities:[]});
+    assert.deepEqual(await (await timeline()).json(),{noteCorrectionsAvailable:true,activities:[]});
     const baseEvent = {actor:"staff", entityType:"lead", entityId:"owned", $createdAt:"2020-01-01T00:00:00Z", details:"{}"};
     for (const row of [
       {$id:"bad", event:"Older entry", details:"{"},
@@ -388,6 +390,22 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.deepEqual(leadHistory.map(row=>row.id),["note","bad"]);
     assert.deepEqual(leadHistory[0],{id:"note",at:"2020-01-02T00:00:00Z",event:"Note added",author:"Team member",note:"Example note",reason:"Example reason",title:"Example task",dueAt:"2020-01-03T00:00:00Z"});
     assert.equal(leadHistory[1].note,""); assert.equal(leadHistory[1].author,"You");
+    const revisions=()=>send("note-history?id=owned&note=note",auth);
+    assert.equal((await send("note-history?id=owned&note=note")).status,401);
+    assert.equal((await revisions()).status,200);
+    const revise=(payload)=>send("note-history?id=owned&note=note",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    assert.equal((await revise({note:"Corrected synthetic note",reason:"Synthetic reason",version:"0"})).status,400);
+    assert.equal((await revise({note:"Corrected synthetic note",reason:"Synthetic reason",version:0})).status,200);
+    assert.equal((await revise({note:"Stale correction",reason:"Synthetic reason",version:0})).status,409);
+    assert.deepEqual((await (await revisions()).json()).history.map(row=>row.note),["Example note","Corrected synthetic note"]);
+    activities.delete([...activities.keys()].find(key=>key!=="note"&&activities.get(key).event==="Note corrected"));
+    const noteWeb=await vite.ssrLoadModule("/app/admin/note-history.tsx"),noteParams={id:"owned",noteId:"note"};
+    const noteWebForm=new FormData();noteWebForm.set("note","Web synthetic correction");noteWebForm.set("reason","Synthetic reason");noteWebForm.set("version","0");
+    await assert.rejects(()=>noteWeb.loader({params:noteParams,request:new Request("https://crm.example.invalid/admin/leads/owned/notes/note")}),e=>e instanceof Response&&e.status===302);
+    await assert.rejects(()=>noteWeb.action({params:noteParams,request:new Request("https://crm.example.invalid/admin/leads/owned/notes/note",{method:"POST",headers:{Cookie:cookie,Origin:"https://other.example.invalid"},body:noteWebForm})}),e=>e instanceof Response&&e.status===403);
+    const savedWeb=await noteWeb.action({params:noteParams,request:new Request("https://crm.example.invalid/admin/leads/owned/notes/note",{method:"POST",headers:{Cookie:cookie,Origin:"https://crm.example.invalid"},body:noteWebForm})});assert.equal(savedWeb.success,true);
+    const staleWeb=await noteWeb.action({params:noteParams,request:new Request("https://crm.example.invalid/admin/leads/owned/notes/note",{method:"POST",headers:{Cookie:cookie,Origin:"https://crm.example.invalid"},body:noteWebForm})});assert.equal(staleWeb.init.status,409);assert.equal(staleWeb.data.reload,true);
+    activities.delete([...activities.keys()].find(key=>key!=="note"&&activities.get(key).event==="Note corrected"));
     const webHistory=await webTimeline();
     assert.deepEqual(webHistory.map(row=>row.id),["note","bad"]);
     assert.equal(webHistory[0].note,leadHistory[0].note); assert.equal(webHistory[0].details,undefined);
