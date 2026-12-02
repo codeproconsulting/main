@@ -1119,6 +1119,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     leads[0].owner="other";
     assert.equal((await createCase(application)).status,403);
     leads[0].owner="staff";
+    const refSearch=q=>send("leads",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({q,page:1})});
+    const refFound=await(await refSearch("ref:owned")).json();assert.equal(refFound.referenceSearchAvailable,true);assert.deepEqual(refFound.leads.map(row=>row.id),["owned"]);assert.deepEqual((await(await refSearch("ref:foreign")).json()).leads,[]);assert.equal((await refSearch("ref:../bad")).status,400);
     const filterLeads=(stage,priority,page=1)=>send("leads",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({q:"",stage,priority,page})});
     for(let i=0;i<26;i++)leads.push({$id:"filtered-"+i,owner:"staff",name:"Synthetic filtered enquiry",stage:"Qualified",priority:"Urgent"});
     leads.push({$id:"foreign-filtered",owner:"other",name:"Synthetic foreign",stage:"Qualified",priority:"Urgent"});

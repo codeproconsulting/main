@@ -1225,3 +1225,9 @@ test('no-first-contact discovery respects counselor and team scope, pagination a
  const team={...manager,managerScope:'team',teamId:'alpha'};const scoped=await crm.leadsFor(team,'','@first-contact',2,'High');assert.equal(scoped.documents.length,0);assert.ok(queries.some(q=>q.attribute==='teamId'&&q.values[0]==='alpha'));assert.ok(queries.some(q=>q.method==='offset'&&q.values[0]===25));
  await views.changeLeadView(counselor,'save','@first-contact','High');assert.ok([...dependencies.lead_views.values()].some(row=>row.stage==='@first-contact'&&row.staffId===counselor.$id));await views.changeLeadView(counselor,'remove','@first-contact','High');assert.equal(dependencies.lead_views.size,0);
 });
+test('reference search is exact, scoped and fails closed on malformed references',async()=>{
+ for(const [id,owner,teamId] of [['abc-123',counselor.$id,'alpha'],['foreign','other','beta']])leads.set(id,{$id:id,name:'Synthetic',owner,teamId,stage:'New',priority:'High'});
+ const found=await crm.leadsFor(counselor,'ref:abc-123','New',1,'High');assert.deepEqual(found.documents.map(row=>row.$id),['abc-123']);assert.ok(queries.some(q=>q.attribute==='$id'&&q.values[0]==='abc-123'));assert.ok(queries.some(q=>q.attribute==='owner'&&q.values[0]===counselor.$id));assert.equal((await crm.leadsFor(counselor,'REF:foreign')).documents.length,0);
+ const scoped={...manager,managerScope:'team',teamId:'alpha'};assert.equal((await crm.leadsFor(scoped,'ref:foreign')).documents.length,0);assert.ok(queries.some(q=>q.attribute==='teamId'&&q.values[0]==='alpha'));
+ for(const term of ['ref:','ref:../invalid','ref:bad id','ref:'+'x'.repeat(37)])await assert.rejects(()=>crm.leadsFor(manager,term),errorStatus(400));
+});

@@ -44,8 +44,11 @@ export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, 
   else if (stage && stages.includes(stage as typeof stages[number])) queries.push(query("equal", "stage", [stage]));
   if (priorities.some(value => value === priority)) queries.push(query("equal", "priority", [priority]));
   const term = search.trim();
+  const reference = /^ref:/i.test(term) ? term.slice(4).trim() : null;
+  if(reference!==null&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(reference))throw new Response("Enter a valid enquiry reference after ref:.",{status:400});
   const phone = phoneKey(term);
-  if (term.includes("@")) queries.push(query("equal", "emailKey", [emailKey(term.slice(0, 254))]));
+  if(reference!==null)queries.push(query("equal","$id",[reference]));
+  else if (term.includes("@")) queries.push(query("equal", "emailKey", [emailKey(term.slice(0, 254))]));
   else if (phone) queries.push(query("equal", "phoneKey", [phone]));
   else if (term.length >= 3) queries.push(query("search", "name", [term.slice(0, 100)]));
   return listDocuments<Pick<Lead, typeof leadListFields[number]>>("leads", queries);

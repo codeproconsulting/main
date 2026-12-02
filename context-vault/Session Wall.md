@@ -3,40 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-19]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-20]].
 
 ## Resume here
 
-**Session:** 2026-12-02-19
+**Session:** 2026-12-02-20
 
-**Active feature:** CRM-19
+**Active feature:** CRM-20
 
 **State:** in_progress
 
-**Objective:** Add scoped no-first-contact enquiry discovery on web and mobile.
+**Objective:** Add scoped enquiry-reference search on web and mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped paginated filter for enquiries before recorded contact
-- Web and native discovery controls using existing lead access boundaries
+- Explicit exact reference search through existing scoped lead query
+- Web and native search guidance and compatibility
 
 ## Out of scope
 
-- Treating an internal note as proof of external contact
-- Deployment, target provisioning and device acceptance
+- Changing public enquiry references or searching across access boundaries
+- Deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| QUERY | No-first-contact filter is scoped, paginated and honors compatible filters | passed | Synthetic lead query tests cover New/Attempting contact, exclusion of Contacted and foreign leads, counselor/team scopes, priority, second-page offset and saved views. Mobile API validates and echoes the filter; full verifier passes. |
-| CLIENTS | Web and native users can discover and open matching enquiries | pending | Signed-in synthetic web HTML filter and saved-view round trip pass. Native explicitly requires server capability even when filter is echoed; focused compatibility tests, typecheck and lint pass. Visual browser/native device acceptance remains pending; local browser use is disabled in Work settings. |
+| QUERY | Reference search is exact, validated and respects access and combined filters | passed | Synthetic tests cover exact reference, malformed input, counselor/team scope, combined stage/priority and mobile API access; full verifier passes. |
+| CLIENTS | Web and mobile support the same reference-search syntax | pending | Web and native support ref: syntax; signed-in synthetic web search and invalid-input HTTP flow passed. Native capability-guard test and typecheck/lint/57 tests pass. Visual web/native and target query remain pending. |
 
 ## Exact next actions
 
-1. Keep CRM-19 visual/device and target query gates deferred; select next independent approved source feature. Revisit browser verification when local browser use is available.
+1. Keep visual/device and target query verification pending; continue next approved independent source feature without treating push as deployment.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -96,12 +96,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - REMIND-12 worker now limits each lead/manager computation to a 30-day slice, but 25 leads multiplied by the active manager roster can still create long cold cycles; synthetic 25-slice/five-zone benchmark took 2087ms without HTTP overhead. Progress retention policy is undecided; no automatic deletion. Local browser use is disabled in Work settings.
 - First-response worker selects eligible configured recipients from a cycle-start roster and rereads each under the staff lock; policies newly enabled after that snapshot are picked up in a later cycle. The full active-staff roster and up to 25 enquiry candidates are still scanned, so target load remains unverified.
 - CRM-19 no-first-contact is stage-based (New and Attempting contact), not evidence of a logged conversation. Browser use is disabled in Work settings; native/device and target Appwrite multi-stage query acceptance remain pending.
+- CRM-20 reference search requires explicit ref: prefix and exact case-sensitive document ID. Native rejects older servers lacking explicit capability. Target Appwrite query and visual/device checks remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T18:12:10.144Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DqX6P2/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T18:12:25.537Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DqX6P2/test.log`
-- **passed**: `npm run build` (2026-12-02T18:12:31.201Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DqX6P2/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T18:15:47.345Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6d2CmT/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T18:16:02.717Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6d2CmT/test.log`
+- **passed**: `npm run build` (2026-12-02T18:16:08.544Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6d2CmT/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -263,5 +264,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
 - **firstResponseEscalation**: Settings directory now pages eligible management rather than silently truncating; synthetic pagination and general verifier pass. Visual/device, target schema/load, retention and activation remain pending.
 - **firstContactDiscovery**: Synthetic signed-in web filter/save HTML passed; native capability guard 2d2fcc4 local only. Visual/device and target multi-stage query/release remain pending.
+- **referenceSearch**: Web and native source staged; native c82bca4 local only. Synthetic scope/API and web HTTP checks pass; no target query, deployment, OTA or device acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -144,7 +144,7 @@ async function mobileStaff(request: Request) {
 
 function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>) {
   return {
-    totalLeads: total, leadStages:stages,firstContactFilterAvailable:true,
+    totalLeads: total, leadStages:stages,firstContactFilterAvailable:true,referenceSearchAvailable:true,
     leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp }) =>
       ({ id: $id, name, service, country, stage, priority, nextFollowUp })),
   };

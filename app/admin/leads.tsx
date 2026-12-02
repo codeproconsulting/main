@@ -157,7 +157,7 @@ export default function Leads() {
       <Form method="post" className="crm-filters" key={`${search}:${stage}:${priority}:${ownerFilter}`}>
         <input type="hidden" name="intent" value="search" />
         <div className="crm-search"><Search size={18} aria-hidden="true" />
-          <input aria-label="Search by name, email or phone" name="q" defaultValue={search} placeholder="Name, full email or phone" minLength={3} maxLength={254} />
+          <input aria-label="Search by name, email, phone or enquiry reference" name="q" defaultValue={search} placeholder="Name, email, phone or ref:reference" minLength={3} maxLength={254} />
         </div>
         <select aria-label="Filter by stage" name="stage" defaultValue={stage}>
           <option value="">All stages</option><option value={noFirstContactStage}>No first contact</option>{stages.map(value => <option key={value}>{value}</option>)}
