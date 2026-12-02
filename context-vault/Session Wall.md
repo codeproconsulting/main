@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | SERVICE | Contact attempts are scoped, validated, audited and retry safe | passed | Synthetic tests cover disabled feature, channel/outcome validation, duplicate retry, lost acknowledgement, payload conflict, counselor scope, inactive/restricted roles and duplicate enquiries. Full verifier passes. |
-| CLIENTS | Counselors can record and review attempts from web and native lead workspaces | pending | Gated web and native source records and displays channel/outcome. Signed-in synthetic web submission/timeline, mobile API and native client tests pass; mobile typecheck/lint/58 tests and CRM verifier pass. Rendered native/device and target acceptance remain pending. |
+| CLIENTS | Counselors can record and review attempts from web and native lead workspaces | pending | Native draft protection includes channel/outcome, conflicting submissions offer guarded reload, and static rendering with stubbed React Native controls checks initial labels. Native checks and CRM verifier pass. Interactive native/device and target acceptance remain pending. |
 
 ## Exact next actions
 
-1. Verify rendered native contact-attempt retry, navigation and timeline workflows; assess contact-log integration with first-response reporting separately. Keep target/device/release gates open.
-   Files: `app/admin/contact-attempt.server.ts`, `app/admin/lead.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/ContactAttempt.tsx`
+1. Design and implement durable explicit Connected outcome projection for first-response views and reports, including idempotent multi-record recovery and legacy unknown semantics; do not infer successful contact from unanswered attempts or internal notes.
+   Files: `app/admin/contact-attempt.server.ts`, `app/admin/crm.server.ts`, `app/admin/reminder-policy.ts`, `scripts/appwrite-schema.mjs`, `tests/manual-leads.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -98,12 +98,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-19 no-first-contact is stage-based (New and Attempting contact), not evidence of a logged conversation. Browser use is disabled in Work settings; native/device and target Appwrite multi-stage query acceptance remain pending.
 - CRM-20 reference search requires explicit ref: prefix and exact case-sensitive document ID. Native rejects older servers lacking explicit capability. Target Appwrite query and visual/device checks remain pending.
 - CRM-21 contact attempts are explicit timeline records only: they do not update stage, first-response metrics or escalation and do not send messages. Feature flag defaults off; rendered native/device, target access and coordinated release remain pending.
+- CRM-21 contact outcomes still do not update a first-connected projection. Any integration with first-response views requires scoped, retry-safe event/projection writes and explicit legacy unknown semantics; do not infer connected status from absent historical records. Native static render used stubs, not device or interactive verification.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T18:22:52.723Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jZ5iXK/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T18:23:08.097Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jZ5iXK/test.log`
-- **passed**: `npm run build` (2026-12-02T18:23:13.986Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jZ5iXK/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T18:26:02.650Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wngl77/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T18:26:18.252Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wngl77/test.log`
+- **passed**: `npm run build` (2026-12-02T18:26:23.976Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wngl77/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -266,6 +267,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **firstResponseEscalation**: Settings directory now pages eligible management rather than silently truncating; synthetic pagination and general verifier pass. Visual/device, target schema/load, retention and activation remain pending.
 - **firstContactDiscovery**: Synthetic signed-in web filter/save HTML passed; native capability guard 2d2fcc4 local only. Visual/device and target multi-stage query/release remain pending.
 - **referenceSearch**: Web and native source staged; native c82bca4 local only. Synthetic scope/API and web HTTP checks pass; no target query, deployment, OTA or device acceptance.
-- **structuredContact**: Gated web/native contact-attempt source staged; native 289c9a1 local only. Synthetic service, API and signed-in web flow plus general checks pass. No target changes, deployment or OTA.
+- **structuredContact**: Native conflict recovery and draft guard locally implemented in mobile 5246ace; static stubbed render and native/general checks pass. First-response integration, native interaction/device, target and release remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
