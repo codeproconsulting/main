@@ -152,7 +152,7 @@ export function workingTimeReached(start:string,now:string,policy:WorkingHoursPo
 }
 
 export function unassignedEscalationEligible(lead:{$id:string;$createdAt:string;owner?:string;stage:string;duplicateOf?:string;version:number},recipient:{$id:string;active:boolean;role:string;managerScope?:string;revocationPending?:string},notice:{recipient:string;entityId:string;sourceId:string;sourceVersion:number;dueAt:string}){
- return activeCaseReviewer(recipient)&&!lead.owner&&lead.stage==='New'&&!lead.duplicateOf&&Number.isSafeInteger(lead.version)&&lead.version>=1&&notice.recipient===recipient.$id&&notice.entityId===lead.$id&&notice.sourceId===lead.$id&&notice.sourceVersion===lead.version&&notice.dueAt===lead.$createdAt;
+ return activeCaseReviewer(recipient)&&!lead.owner&&['New','Attempting contact'].includes(lead.stage)&&!lead.duplicateOf&&Number.isSafeInteger(lead.version)&&lead.version>=1&&notice.recipient===recipient.$id&&notice.entityId===lead.$id&&notice.sourceId===lead.$id&&notice.sourceVersion===lead.version&&notice.dueAt===lead.$createdAt;
 }
 export function currentUnassignedEscalation(lead:Parameters<typeof unassignedEscalationEligible>[0],recipient:Parameters<typeof unassignedEscalationEligible>[1],notice:Parameters<typeof unassignedEscalationEligible>[2],now:string,policy:WorkingHoursPolicy){
  if(!unassignedEscalationEligible(lead,recipient,notice))return false;

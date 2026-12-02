@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Worker now starts with bounded 30-day slices instead of a 400-day direct scan; long-schedule restart/retry and timezone tests plus full verifier pass. A local synthetic 25-slice benchmark across five zones took 2087ms cold; target workload remains unverified. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Synthetic authenticated web settings HTML and save/reload pass. Local browser use is disabled in Work settings, so visual browser acceptance and native rendered/device checks remain pending. Worker scope, paging and progress tests pass. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Unassigned New and Attempting contact stages now remain eligible until Contacted, with versioned notice refresh verified synthetically. Worker/inbox/API checks and full verifier pass. Visual web/native, target load/schema and retention policy remain pending. |
 
 ## Exact next actions
 
-1. Complete visual web/native checks when permitted; assess progress retention with business policy and validate target schema/load before release. Continue independent approved source work rather than assuming deployment.
-   Files: `app/admin/settings.tsx`, `scripts/remind-tasks.mjs`, `tests/first-response-restart.test.mjs`, `/Users/fidaali/Proconsulting-App/src/FirstResponseSettings.tsx`
+1. Review first-contact task generation for Attempting contact as a separate follow-up; complete visual web/native checks when permitted and retain target/schema/load gates. Continue independent approved source work without claiming feature completion.
+   Files: `app/admin/first-contact.server.ts`, `scripts/remind-tasks.mjs`, `tests/reminders.test.mjs`, `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -94,12 +94,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - REMIND-12 ambiguous progress writes now retain both lead and staff locks; recovery requires stopping writers, ensuring the remote request cannot complete late, inspecting the bound progress and releasing only verified locks. Target procedure and restart behavior remain unverified.
 - REMIND-12 progress records are retained when a lead version or manager policy changes; old records are not automatically cleaned. Separate-process restart and delayed-write behavior were tested against a synthetic local HTTP server, not target Appwrite.
 - REMIND-12 worker now limits each lead/manager computation to a 30-day slice, but 25 leads multiplied by the active manager roster can still create long cold cycles; synthetic 25-slice/five-zone benchmark took 2087ms without HTTP overhead. Progress retention policy is undecided; no automatic deletion. Local browser use is disabled in Work settings.
+- REMIND-12 now includes unassigned Attempting contact as well as New, but first-contact task generation still skips non-New stages; review that separate behavior before claiming consistent pre-contact automation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T17:53:32.482Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZvTVZd/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T17:53:47.939Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZvTVZd/test.log`
-- **passed**: `npm run build` (2026-12-02T17:53:53.739Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZvTVZd/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T17:55:34.639Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gbk3HW/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T17:55:50.169Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gbk3HW/test.log`
+- **passed**: `npm run build` (2026-12-02T17:55:55.855Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gbk3HW/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -259,6 +260,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Worker now uses bounded 30-day slices from the start; synthetic signed-in web HTML and save/reload plus full verifier passed. Browser use disabled in Work settings; native visual/device, target schema, retention decision and release remain pending.
+- **firstResponseEscalation**: Worker now includes unassigned Attempting contact with synthetic versioned-notice coverage. Browser disabled in Work settings; target schema, retention decision and release remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -13,7 +13,7 @@ function fixture(tasks=[task()]){
  const api=async(path,method='GET',payload)=>{
   const url=new URL(path,'http://localhost'),[,collection,id]=url.pathname.match(/\/collections\/(\w+)\/documents(?:\/([^/]+))?$/)||[],store=stores[collection];if(!store)throw new Error('Unexpected collection');calls.push({collection,id,method});
   if(collection==='worker_health'&&failHealth)throw failure(503);
-  if(method==='GET'&&collection==='leads'&&!id){const queries=url.searchParams.getAll('queries[]').map(JSON.parse),cursor=queries.find(q=>q.method==='cursorAfter')?.values[0]||'';return {documents:[...store.values()].filter(row=>row.stage==='New'&&row.$id>cursor).sort((a,b)=>a.$id.localeCompare(b.$id)).slice(0,25)};}
+  if(method==='GET'&&collection==='leads'&&!id){const queries=url.searchParams.getAll('queries[]').map(JSON.parse),cursor=queries.find(q=>q.method==='cursorAfter')?.values[0]||'';return {documents:[...store.values()].filter(row=>['New','Attempting contact'].includes(row.stage)&&row.$id>cursor).sort((a,b)=>a.$id.localeCompare(b.$id)).slice(0,25)};}
   if(method==='GET'&&!id)return {documents:[],total:0};
   if(method==='GET'){if(!store.has(id))throw failure(404);return structuredClone(store.get(id));}
   if(method==='POST'){
@@ -326,4 +326,14 @@ test('late progress commit cannot race a later worker before lock reconciliation
 test('changed policy and enquiry version do not reuse stale first-response progress',async()=>{
  const f=fixture([]),policy=JSON.stringify({timezone:'Asia/Karachi',days:[0],startMinute:540,endMinute:541,targetMinutes:60});f.stores.leads.clear();f.stores.leads.set('old',{$id:'old',$createdAt:'2028-01-01T00:00:00.000Z',owner:'',stage:'New',version:1});f.stores.staff.set('manager',{$id:'manager',role:'manager',active:true,firstResponsePolicy:policy});const run=()=>f.run(false,false,false,false,undefined,false,false,false,true);
  assert.equal((await run()).failed,0);const original=[...f.stores.first_response_progress.keys()][0];f.stores.staff.get('manager').firstResponsePolicy=JSON.stringify({...JSON.parse(policy),targetMinutes:61});assert.equal((await run()).failed,0);assert.equal(f.stores.first_response_progress.size,2);assert.ok(f.stores.first_response_progress.has(original));f.stores.leads.get('old').version=2;assert.equal((await run()).failed,0);assert.equal(f.stores.first_response_progress.size,3);f.stores.leads.get('old').owner='counselor-one';assert.equal((await run()).created,0);assert.equal(f.stores.notifications.size,0);
+});
+
+
+test('unassigned attempting-contact enquiries remain eligible until contact is recorded',async()=>{
+ const f=fixture([]),policy=JSON.stringify({timezone:'Asia/Karachi',days:[2],startMinute:540,endMinute:1020,targetMinutes:60});f.stores.leads.clear();f.stores.staff.set('manager',{$id:'manager',role:'manager',active:true,firstResponsePolicy:policy});for(const [id,stage] of [['attempt','Attempting contact'],['contacted','Contacted']])f.stores.leads.set(id,{$id:id,$createdAt:'2030-01-01T04:00:00.000Z',owner:'',stage,version:1});
+ const result=await f.run(false,false,false,false,undefined,false,false,false,true);assert.equal(result.created,1);assert.equal([...f.stores.notifications.values()][0].entityId,'attempt');
+});
+test('moving an unassigned enquiry to attempting contact refreshes its versioned notice',async()=>{
+ const f=fixture([]),policy=JSON.stringify({timezone:'Asia/Karachi',days:[2],startMinute:540,endMinute:1020,targetMinutes:60});f.stores.leads.clear();const lead={$id:'lead',$createdAt:'2030-01-01T04:00:00.000Z',owner:'',stage:'New',version:1};f.stores.leads.set(lead.$id,lead);f.stores.staff.set('manager',{$id:'manager',role:'manager',active:true,firstResponsePolicy:policy});const run=()=>f.run(false,false,false,false,undefined,false,false,false,true);
+ assert.equal((await run()).created,1);lead.stage='Attempting contact';lead.version=2;assert.equal((await run()).created,1);assert.deepEqual([...f.stores.notifications.values()].map(row=>row.sourceVersion),[1,2]);lead.stage='Contacted';lead.version=3;assert.equal((await run()).created,0);
 });

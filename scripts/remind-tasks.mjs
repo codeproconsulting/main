@@ -99,7 +99,7 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
     }catch(error){result.failed++;onError({id:candidate.$id,status:error.status??'operation_failed'});}
    }
    if(includeFirstResponse&&!signal?.aborted){
-    const searches=[q('equal','stage',['New']),q('orderAsc','$id'),q('limit',undefined,[25]),...(firstResponseCursor?[q('cursorAfter',undefined,[firstResponseCursor])]:[])],params=new URLSearchParams();for(const item of searches)params.append('queries[]',item);
+    const searches=[q('equal','stage',['New','Attempting contact']),q('orderAsc','$id'),q('limit',undefined,[25]),...(firstResponseCursor?[q('cursorAfter',undefined,[firstResponseCursor])]:[])],params=new URLSearchParams();for(const item of searches)params.append('queries[]',item);
     const page=await api(`${path('leads')}?${params}`);result.firstResponseCursor=page.documents.length===25?page.documents.at(-1).$id:undefined;
     for(const candidate of page.documents){
      if(signal?.aborted){result.stopped=true;break;}
