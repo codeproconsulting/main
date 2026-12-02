@@ -356,7 +356,7 @@
   "tests/reminder-email-pilot.test.mjs": "410ed7c5709fffa7055bfc4d5ed7cb9d2645018b2cee3647da168fe3bc031cda",
   "tests/reminder-preferences.test.mjs": "01e65f01bab643afa864ddf14aadd0bb6d313a7ecd50e67bf0734c2a9cde5a4a",
   "tests/reminder-workflow.test.mjs": "593aa9498ae88019850bfcacb482ff9cffc084b47acf5de742725031bb4f6a40",
-  "tests/reminders.test.mjs": "570de7552bda0885451683ebd91ec524279c16c8c8eb4c4eb5f892e6a2b8c4e2",
+  "tests/reminders.test.mjs": "ad28391d7b2dba6631ecfba68c0b9da34d84b5f1ba1ee814cec04330b6733352",
   "tests/reports.test.mjs": "274e50c0977456c2556144d62002f837e476bcefa76947a0a3cc8a1568556784",
   "tests/resend-webhook.test.mjs": "dedb6ea3b5d2a7dfb445257b27f2b03e4546ac0d79ffd4d72cf7e70c0279505b",
   "tests/scheduled-publishing.test.mjs": "8aa16bf2db244c20bc29b82983995bf4cf9d73b24ebb6691881b801b0c970998",

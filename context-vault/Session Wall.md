@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | DST, partial-minute and multi-zone oracle tests pass. For calculations beyond the 400-day bound, the worker now reports degraded health instead of silently treating the enquiry as not due. A complete long-schedule solution remains pending. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Synthetic worker interleaving now exercises actual updateLead and saveFirstResponsePolicy actions: both reject lock conflicts while notice write is held. Reverse ordering uses CRM lock primitive; policy stale-save, paging/retry and scoped inbox tests plus full verifier pass. Rendered UI and target acceptance remain pending. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Synthetic empty-linked-record storage tests exercise actual updateLead and policy-save actions against worker locks in both orders. Paging, retry, scope, mobile API and general verifier checks pass. Rendered UI and target checks remain pending. |
 
 ## Exact next actions
 
-1. Resolve exact long working-hour calculations beyond 400 days without blocking worker cycles; verify reverse ordering with complete mutation actions and rendered web/native workflows.
-   Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `tests/reminders.test.mjs`, `tests/first-response-settings.test.mjs`
+1. Resolve exact long working-hour calculations beyond 400 days without blocking worker cycles; verify rendered web/native policy and notice workflows.
+   Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `tests/working-hours.test.mjs`, `/Users/fidaali/Proconsulting-App/src/FirstResponseSettings.tsx`
 
 ## Known risks and unfinished work
 
@@ -92,9 +92,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T17:26:49.775Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c4HLi5/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T17:27:01.519Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c4HLi5/test.log`
-- **passed**: `npm run build` (2026-12-02T17:35:16.778Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c4HLi5/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T17:42:02.825Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XJPhhY/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T17:42:20.710Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XJPhhY/test.log`
+- **passed**: `npm run build` (2026-12-02T17:42:26.994Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XJPhhY/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -254,6 +254,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Synthetic worker notice-write race now exercises actual enquiry update and policy-save actions. Full verifier passes. Long-schedule bound, reverse action races, rendered/device checks, target schema and activation remain pending.
+- **firstResponseEscalation**: Worker and complete assignment/policy actions tested in both lock orders using synthetic empty-linked-record storage. Full verifier passes. Long-schedule bound, rendered/device checks, target schema and activation remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

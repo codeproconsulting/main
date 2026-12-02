@@ -24,18 +24,18 @@
       "id": "WORKFLOW",
       "description": "Eligible managers receive durable unassigned first-contact escalations with current-state access checks",
       "status": "pending",
-      "evidence": "Synthetic worker interleaving now exercises actual updateLead and saveFirstResponsePolicy actions: both reject lock conflicts while notice write is held. Reverse ordering uses CRM lock primitive; policy stale-save, paging/retry and scoped inbox tests plus full verifier pass. Rendered UI and target acceptance remain pending."
+      "evidence": "Synthetic empty-linked-record storage tests exercise actual updateLead and policy-save actions against worker locks in both orders. Paging, retry, scope, mobile API and general verifier checks pass. Rendered UI and target checks remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Resolve exact long working-hour calculations beyond 400 days without blocking worker cycles; verify reverse ordering with complete mutation actions and rendered web/native workflows.",
+      "action": "Resolve exact long working-hour calculations beyond 400 days without blocking worker cycles; verify rendered web/native policy and notice workflows.",
       "files": [
         "app/admin/reminder-policy.ts",
         "scripts/remind-tasks.mjs",
-        "tests/reminders.test.mjs",
-        "tests/first-response-settings.test.mjs"
+        "tests/working-hours.test.mjs",
+        "/Users/fidaali/Proconsulting-App/src/FirstResponseSettings.tsx"
       ]
     }
   ],
@@ -244,31 +244,31 @@
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
     "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
-    "firstResponseEscalation": "Synthetic worker notice-write race now exercises actual enquiry update and policy-save actions. Full verifier passes. Long-schedule bound, reverse action races, rendered/device checks, target schema and activation remain pending."
+    "firstResponseEscalation": "Worker and complete assignment/policy actions tested in both lock orders using synthetic empty-linked-record storage. Full verifier passes. Long-schedule bound, rendered/device checks, target schema and activation remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:26:49.775Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c4HLi5/typecheck.log"
+      "checkedAt": "2026-12-02T17:42:02.825Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XJPhhY/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:27:01.519Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c4HLi5/test.log"
+      "checkedAt": "2026-12-02T17:42:20.710Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XJPhhY/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:35:16.778Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c4HLi5/build.log"
+      "checkedAt": "2026-12-02T17:42:26.994Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XJPhhY/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T17:40:32.177Z",
-  "verifiedSourceFingerprint": "c1cd6df4fce962c5b91762d963262308225c6003c4308bfb5c8d9b313ebb156f"
+  "updatedAt": "2026-12-02T17:42:42.366Z",
+  "verifiedSourceFingerprint": "a9f19cdc55f0110eecdaca6dce449a23f14bdb860e3a5a6679d0b440dd2b5810"
 }
