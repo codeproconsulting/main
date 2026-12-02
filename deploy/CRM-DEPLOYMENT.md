@@ -508,6 +508,6 @@ Corrections append private activity revisions and preserve original notes. Each 
 
 `CRM_LEAD_CLAIM_ENABLED` defaults off. Before enabling, verify the target Appwrite query and indexes for owner, team and active stage, including null and empty team values and the counselor’s team. Verify current-role and team isolation, concurrent automatic routing and two-counselor claims with synthetic data on the target system. Deploy matching server and mobile versions before mobile acceptance. If an audit or assignment acknowledgement is uncertain, retain the operation locks and reconcile the lead and audit record before targeted operator recovery. Do not assume source verification means this feature is deployed.
 
-### Duplicate consultation reconciliation (source in progress)
+### Duplicate consultation reconciliation (local source)
 
 `CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED` defaults off. The manager-only review moves one consultation at a time between confirmed duplicate enquiries with the same counselor and team; it preserves reporting attribution and historical enquiry activity. Do not enable until source acceptance and target synthetic scope, concurrency, audit and report checks pass. An uncertain audit or move retains operation locks; reconcile both the consultation and audit before targeted lock recovery. This does not execute a full enquiry merge.

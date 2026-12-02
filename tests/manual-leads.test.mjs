@@ -76,7 +76,7 @@ before(async()=>{
    return Response.json(row);
   }
   if(collection==='tasks'&&options.failTaskActivation&&data.status==='Open')return Response.json({}, {status:503});
-  if (options.failPatch === collection) return Response.json({}, {status:503});
+  if (options.failPatch === collection) return Response.json({}, {status:options.failPatchStatus||503});
   const row={...store.get(id),...data};
   store.set(id,row);
   return Response.json(row);
@@ -919,4 +919,17 @@ test('uncertain duplicate consultation audit retains locks and does not move the
  process.env.CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED='true';process.env.NODE_ENV='production';options.failAudit=true;
  try {await assert.rejects(()=>crm.moveDuplicateConsultation(manager,'source',form({retainedEnquiry:'retained',consultationId:'consultation',reason:'Review',version:'1',targetVersion:'1'})),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(dependencies.consultations.get('consultation').leadId,'source');}
  finally {delete process.env.CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED;process.env.NODE_ENV='test';}
+});
+
+
+test('consultation move write and final audit failures retain locks unless rejection is definite',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};
+ leads.set('source',{...lead,$id:'source'});leads.set('retained',{...lead,$id:'retained'});dependencies.consultations.set('consultation',{$id:'consultation',leadId:'source'});dependencies.locks=new Map();
+ const fields=form({retainedEnquiry:'retained',consultationId:'consultation',reason:'Review',version:'1',targetVersion:'1'});
+ process.env.CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED='true';process.env.NODE_ENV='production';
+ try {
+  options.failPatch='consultations';await assert.rejects(()=>crm.moveDuplicateConsultation(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(dependencies.consultations.get('consultation').leadId,'source');
+  dependencies.locks.clear();options.failPatchStatus=400;await assert.rejects(()=>crm.moveDuplicateConsultation(manager,'source',fields),e=>e.status===400);assert.equal(dependencies.locks.size,0);
+  options.failPatch='activities';delete options.failPatchStatus;await assert.rejects(()=>crm.moveDuplicateConsultation(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(dependencies.consultations.get('consultation').leadId,'retained');
+ } finally {delete process.env.CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED;process.env.NODE_ENV='test';}
 });

@@ -71,7 +71,7 @@ export default function DuplicateReview() {
           <input type="hidden" name="retainedEnquiry" value={retained.$id}/>
           <input type="hidden" name="targetVersion" value={retained.version}/>
           <label>Reason for archiving<textarea name="reason" required maxLength={2000}/></label>
-          <div><Submit>Archive this duplicate</Submit></div>
+          {result?.uncertain ? <p>Reconcile the previous move before archiving.</p> : <div><Submit>Archive this duplicate</Submit></div>}
         </Form>
       </>}
     </section>
@@ -129,7 +129,7 @@ export default function DuplicateReview() {
           </option>)}
         </select></label>
         <label>Reason for moving<textarea name="reason" required maxLength={2000}/></label>
-        <div><Submit>Move to retained enquiry</Submit></div>
+        {result?.uncertain ? <p>Reconcile the previous move before moving follow-ups.</p> : <div><Submit>Move to retained enquiry</Submit></div>}
       </Form> : <p>No open follow-ups match this page.</p>}
       {!moveBlocker && taskTotal > 25 && <nav aria-label="Follow-up pages" className="crm-pagination">
         {taskPage > 1 && <Link to={`?retain=${encodeURIComponent(retained.$id)}&merge=1&taskPage=${taskPage-1}`}>Previous follow-ups</Link>}

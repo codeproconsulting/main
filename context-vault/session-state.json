@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "project": "ProConsulting",
   "sessionId": "2026-12-02-04",
-  "sessionStatus": "in_progress",
+  "sessionStatus": "completed",
   "activeFeature": "CRM-11",
   "objective": "Safely reconcile consultation records during duplicate-enquiry review.",
   "scope": [
@@ -17,24 +17,24 @@
     {
       "id": "SERVICE",
       "description": "Scoped, serialized, auditable consultation movement preserves reporting data",
-      "status": "pending",
-      "evidence": "43 synthetic service tests pass, including disabled flag, wrong role/team, concurrent move, unchanged attribution and ambiguous audit lock retention. Move-write/final-audit failure cases remain."
+      "status": "passed",
+      "evidence": "Synthetic tests pass disabled capability, role/team denial, concurrent moves, attribution preservation, ambiguous audit/write and final audit failure, definite rejection, and production lock retention. General verifier passes."
     },
     {
       "id": "WEB",
       "description": "Managers can review and move eligible consultations safely",
-      "status": "pending",
-      "evidence": "Rendered task and consultation pagination, retained enquiry and consultation options pass (/tmp/proconsulting-consult-transfer-render.log); action-level submission and uncertain response tests remain."
+      "status": "passed",
+      "evidence": "Rendered synthetic review checks pagination and consultation submission and freezes all duplicate writes after uncertain response; web action denies cross-origin and unauthenticated submissions. General verifier passes."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Test consultation write/final-audit failure and response handling, action authorization and rendered submission/uncertainty. Complete local acceptance, keep feature default-off pending target synthetic release checks.",
+      "action": "Continue the approved duplicate-enquiry reconciliation with the next linked-record type. CRM-11 stays default-off pending target synthetic scope, concurrency, reporting and recovery acceptance.",
       "files": [
+        "context-vault/Feature Ledger.md",
         "app/admin/crm.server.ts",
-        "app/admin/duplicate-review.tsx",
-        "tests/manual-leads.test.mjs"
+        "app/admin/duplicate-review.tsx"
       ]
     }
   ],
@@ -68,7 +68,7 @@
     "Note corrections cap 100 revisions, scan ten batches and cannot detect deletion of an entire tail of revisions. Target performance, physical-device and deployment acceptance remain pending.",
     "CRM-09 pipeline runs 12 scoped stage queries per load, capped at 25 per column. Target performance remains unverified.",
     "CRM-10 stays default-off until synthetic target role/race acceptance and coordinated release; uncertain writes retain locks for reconciliation.",
-    "CRM-11 consultation movement is default-off and source acceptance incomplete; uncertain transfer or audit holds both lead locks and staff lock for targeted reconciliation. Full duplicate merge remains unfinished."
+    "CRM-11 remains default-off until target synthetic scope, concurrency, report and recovery checks. Uncertain transfer or audit retains both lead locks and staff lock. Full merge remains unfinished."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -211,31 +211,31 @@
     "contactMaster": "CRM-04 locally accepted source only. Private contact_profiles unapplied; default-off feature gate. No production/device/OTA action.",
     "nativeDocumentPreview": "MOB-43 locally accepted with actual synthetic Android image/panel return cleanup. Native5c838d7 local only; production/iOS/phone remain unverified.",
     "counselorSelfClaim": "Source locally accepted, default-off; mobile commit 69ba18e local only. Read-only random-identifier target basic and nested query accepted. No synthetic target data, deployment, device or OTA action.",
-    "duplicateConsultationTransfer": "Default-off source in progress; service tests and rendered pagination pass. No production deployment or records modified."
+    "duplicateConsultationTransfer": "Source locally accepted; capability default-off. No target synthetic-data test, deployment or customer record change."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:12:19.992Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IPjHTC/typecheck.log"
+      "checkedAt": "2026-12-02T05:14:43.163Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RXD9dV/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:12:29.348Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IPjHTC/test.log"
+      "checkedAt": "2026-12-02T05:14:52.300Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RXD9dV/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T05:12:34.817Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IPjHTC/build.log"
+      "checkedAt": "2026-12-02T05:14:57.769Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RXD9dV/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T05:13:03.323Z",
-  "verifiedSourceFingerprint": "878fbed38660499a8a50b23c07e473d564480fd0e15f3e6f97166dd1112002e6"
+  "updatedAt": "2026-12-02T05:15:12.505Z",
+  "verifiedSourceFingerprint": "e3805b90af8f745e561241e07ecbcf4c1b19b7e245a87f3efd8e166eacbb5ba3"
 }

@@ -803,4 +803,4 @@ CRM-09 read-only stage board uses the existing lead scope, with independently pa
 
 Counselor self-claim is implemented in local web, service and native source behind a default-off flag. Synthetic concurrency, API and native rendered checks passed; rendered web and target synthetic-data acceptance is pending. No deployment or OTA publication was performed.
 
-CRM-11 consultation relinking is in source behind a default-off flag; local acceptance is in progress. No production records were modified.
+CRM-11 consultation relinking is implemented behind a default-off flag; local service, access and rendered failure checks pass. No production records were modified.

@@ -377,6 +377,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     managerScope="team";const teamBoard=await pipeline.loader({request:new Request("https://crm.example.invalid/admin/pipeline",{headers:{Cookie:cookie}})});assert.ok(teamBoard.columns[0].documents.some(lead=>lead.$id==="owned"));assert.ok(teamBoard.columns.every(column=>column.documents.every(lead=>lead.$id!=="board-other")));managerScope="";role="counselor";leads.pop();delete leads[0].teamId;
 
 
+    const duplicateWeb=await vite.ssrLoadModule("/app/admin/duplicate-review.tsx");
+    const invalidMove=new FormData();invalidMove.set("intent","move-consultation");
+    await assert.rejects(()=>duplicateWeb.action({params:{id:"owned"},request:new Request("https://crm.example.invalid/admin/duplicates/owned",{method:"POST",headers:{Cookie:cookie,Origin:"https://other.example.invalid"},body:invalidMove})}),e=>e instanceof Response&&e.status===403);
+    const noSession=new FormData();noSession.set("intent","move-consultation");
+    await assert.rejects(()=>duplicateWeb.action({params:{id:"owned"},request:new Request("https://crm.example.invalid/admin/duplicates/owned",{method:"POST",headers:{Origin:"https://crm.example.invalid"},body:noSession})}),e=>e instanceof Response&&[302,401,403].includes(e.status));
     const claimWeb=await vite.ssrLoadModule("/app/admin/claim-queue.tsx");
     assert.equal((await send("claim-queue",auth)).status,404);
     process.env.CRM_LEAD_CLAIM_ENABLED="true";
