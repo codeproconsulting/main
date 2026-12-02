@@ -30,7 +30,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     leadsFor(staff, search, stage, page, priority, ownerFilter), canManage(staff) ? listStaff() : Promise.resolve([staff]), leadViews(staff),
   ]);
   const create = !isRestrictedManager(staff) && url.searchParams.get("new") === "1";
-  return { leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff) };
+  return { leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -108,7 +108,7 @@ export default function Leads() {
   const assignees = initial.team.filter(member => member.active && canUseCRM(member));
   const saved = initial.views?.some(view => view.stage === stage && view.priority === priority);
   return <>
-    <p><Link to="/admin/pipeline">View pipeline</Link></p><PageHeading eyebrow="LEAD MANAGEMENT" title="Leads & enquiries" description="Find enquiries and manage their next steps.">
+    {initial.claimAvailable&&<p><Link to="/admin/claim-queue">Available enquiries</Link></p>}<p><Link to="/admin/pipeline">View pipeline</Link></p><PageHeading eyebrow="LEAD MANAGEMENT" title="Leads & enquiries" description="Find enquiries and manage their next steps.">
       {!initial.create && !initial.teamOnly && <Link className="crm-button" to="?new=1">Add enquiry</Link>}
     </PageHeading>
     <ActionError error={result?.kind === "error" ? result.error : undefined} />

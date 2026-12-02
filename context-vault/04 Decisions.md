@@ -651,3 +651,5 @@ CRM-08 currently retains original note activity and appends deterministic correc
 ## Note corrections source acceptance
 
 Preserve original notes and append immutable corrections; reject revision gaps and uncertain writes. Cap at 100 corrections with bounded batch queries.
+
+Counselor self-claim uses existing lead/staff locks and audit-before-write; uncertain mutations retain locks for operator reconciliation. Queue projection excludes contact data before ownership and is limited by counselor team. The capability stays off pending target verification.

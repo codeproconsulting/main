@@ -460,3 +460,5 @@ CRM-08 local source criteria pass: immutable revisions, scoped access, stale/con
 ## Scoped pipeline board
 
 CRM-09 read-only stage board uses the existing lead scope, with independently paginated 25-row columns. Synthetic counselor/global/team access and rendered narrow/wide paging tests pass; CRM verifier passes. Twelve stage queries per load; target performance and deployment remain unverified.
+
+CRM-10 counselor self-claim: local gated shared service, web route and native queue implemented; minimal projection, competing claims, routing lock order, team changes, uncertain audit and API authorization covered synthetically. Actual Router success navigation and native inactive-state checks pass; screen-unmount uncertainty guard added. Rendered web, target index/legacy team checks and final acceptance remain pending. No deployment or publication.

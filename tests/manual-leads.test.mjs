@@ -11,7 +11,7 @@ const manager={$id:'synthetic-manager',role:'manager',active:true};
 const counselor={$id:'synthetic-counselor',role:'counselor',active:true};
 const errorStatus=status=>error=>error instanceof Response&&error.status===status;
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
-let noteRevisions;
+let noteRevisions,claimService;
 let vite,manual,crm,views,bulk,routing,worker,teamQueues,operations,consultations,documentWorkflow,leads,activities,profiles,queries,options,dependencies;
 
 function form(changes={}){
@@ -29,6 +29,7 @@ before(async()=>{
  manual=await vite.ssrLoadModule('/app/admin/manual-leads.server.ts');
  crm=await vite.ssrLoadModule('/app/admin/crm.server.ts');
  noteRevisions=await vite.ssrLoadModule('/app/admin/note-revisions.server.ts');
+ claimService=await vite.ssrLoadModule('/app/admin/lead-claim.server.ts');
  views=await vite.ssrLoadModule('/app/admin/lead-views.server.ts');
  bulk=await vite.ssrLoadModule('/app/admin/bulk-leads.server.ts');
  routing=await vite.ssrLoadModule('/app/admin/lead-routing.server.ts');
@@ -57,6 +58,7 @@ before(async()=>{
     if(collection==="tasks"&&options.moveParent) leads.get(options.moveParent).teamId="team-beta";
    }
    if(options.truncateNoteQuery&&queries.some(q=>q.method==='equal'&&q.attribute==='$id'))return Response.json({documents:[],total:1});
+   if(options.changeClaimTeam&&collection==='leads'&&queries.some(q=>q.attribute==='teamId'))profiles.set(counselor.$id,{...counselor,teamId:'changed-team'});
    const limit=queries.find(q=>q.method==='limit')?.values[0];
    const offset=queries.find(q=>q.method==='offset')?.values[0]??0;
    return Response.json({documents:matches.slice(offset,offset+(limit??matches.length)),total:matches.length});
@@ -868,4 +870,26 @@ test('note history fails closed if a later revision survives a deleted intermedi
 
 test('note history rejects incomplete batch responses rather than hiding revisions',async()=>{
  leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});activities.set('note',{$id:'note',actor:counselor.$id,entityId:'lead',entityType:'lead',event:'Note added',details:JSON.stringify({note:'Synthetic original'})});options.truncateNoteQuery=true;await assert.rejects(()=>noteRevisions.noteHistory(counselor,'lead','note'),errorStatus(503));
+});
+
+test('unassigned claims disclose minimal queue and serialize competing assignments',async()=>{
+ process.env.CRM_LEAD_CLAIM_ENABLED='true';try{const other={...counselor,$id:'other'};profiles.set('other',other);leads.set('unassigned',{$id:'unassigned',$createdAt:'2030-01-01T00:00:00Z',owner:'',teamId:'',name:'Private name',email:'hidden@example.invalid',service:'Education',country:'Italy',stage:'New',version:1});leads.set('other-team',{$id:'other-team',owner:'',teamId:'private-team',name:'Other private',service:'Education',stage:'New',version:1});await assert.rejects(()=>claimService.claimEnquiry(counselor,'other-team',1),errorStatus(409));const q=await claimService.unassignedClaimQueue(counselor,1);assert.equal(q.items.length,1);assert.doesNotMatch(JSON.stringify(q),/Private name|hidden@example/);await assert.rejects(()=>claimService.unassignedClaimQueue(manager,1),errorStatus(403));
+ const r=await Promise.allSettled([claimService.claimEnquiry(counselor,'unassigned',1),claimService.claimEnquiry(other,'unassigned',1)]);assert.equal(r.filter(x=>x.status==='fulfilled').length,1);assert.equal(r.find(x=>x.status==='rejected').reason.status,409);assert.equal(leads.get('unassigned').version,2);
+ }finally{delete process.env.CRM_LEAD_CLAIM_ENABLED;}
+});
+
+test('claim queue rejects changed team and ambiguous audit holds production locks',async()=>{
+ process.env.CRM_LEAD_CLAIM_ENABLED='true';leads.set('available',{$id:'available',owner:'',teamId:'',stage:'New',version:1,service:'Education'});options.changeClaimTeam=true;await assert.rejects(()=>claimService.unassignedClaimQueue(counselor,1),errorStatus(409));options.changeClaimTeam=false;profiles.set(counselor.$id,counselor);dependencies.locks=new Map();process.env.NODE_ENV='production';options.failAudit=true;
+ try{await assert.rejects(()=>claimService.claimEnquiry(counselor,'available',1),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal(leads.get('available').owner,'');dependencies.locks.clear();options.auditStatus=400;await assert.rejects(()=>claimService.claimEnquiry(counselor,'available',1),e=>e.status===400);assert.equal(dependencies.locks.size,0);}finally{process.env.NODE_ENV='test';delete process.env.CRM_LEAD_CLAIM_ENABLED;}
+});
+
+test('self-claim and automatic routing serialize on the same enquiry lock',async()=>{
+ process.env.CRM_LEAD_CLAIM_ENABLED='true';try{
+ await routing.saveRoutingSettings(manager,form({counselor:counselor.$id,availability:'available',capacity:'5'}));
+ const lead=await manual.createManualLead(manager,form());leads.set(lead.$id,{...lead,teamId:'',intakeRouting:'pending'});
+ const results=await Promise.allSettled([claimService.claimEnquiry(counselor,lead.$id,1),worker.routeIntakePage(manager.$id)]);
+ assert.equal(results[0].status,'fulfilled');assert.equal(leads.get(lead.$id).owner,counselor.$id);assert.equal(leads.get(lead.$id).version,2);assert.equal(leads.get(lead.$id).intakeRouting,'');assert.equal([...activities.values()].filter(a=>a.event==='Enquiry claim requested').length,1);
+ const next=await manual.createManualLead(manager,form({submissionId:'d21265d0-363f-4a4c-b777-0e67b36930ee'}));leads.set(next.$id,{...next,teamId:'',intakeRouting:'pending'});
+ const reverse=await Promise.allSettled([routing.routeEnquiry(manager,next.$id,form({version:'1',reason:'Synthetic routing'}),true),claimService.claimEnquiry(counselor,next.$id,1)]);assert.equal(reverse[1].status,'rejected');assert.equal(reverse[1].reason.status,409);assert.equal(leads.get(next.$id).owner,counselor.$id);assert.equal(leads.get(next.$id).version,2);
+ }finally{delete process.env.CRM_LEAD_CLAIM_ENABLED;}
 });

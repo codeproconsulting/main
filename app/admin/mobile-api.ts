@@ -20,6 +20,7 @@ import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
 import {recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {unassignedClaimQueue,claimEnquiry} from "./lead-claim.server";
 import {noteHistory,correctNote} from "./note-revisions.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
 import {nativeExpenseReceipt,attachExpenseReceipt,downloadExpenseReceipt,receiptLimit} from "./expense-receipts.server";
@@ -212,6 +213,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const staff=await mobileStaff(request),id=recordId(request);
       return reply({available:contactMasterEnabled(),master:await contactMasterFor(staff,id)});
     }
+    if(params.resource === "claim-queue")return reply(await unassignedClaimQueue(await mobileStaff(request),queuePage(new URL(request.url).searchParams.get("page"))));
     if(params.resource === "identity"){const staff=await mobileStaff(request);return reply({staffId:staff.$id,role:staff.role});}
     if(params.resource === "case-reminders")return reply(await caseReminderSettings(await mobileStaff(request),recordId(request,"application")));
     if(params.resource === "contact-enquiries"){
@@ -376,7 +378,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       new URL(request.url).searchParams.get("applications")==="1" ? personalApplications(staff) : undefined,
     ]);
     return reply({
-      escalationSettingsAvailable:canManage(staff),updatedAt, agenda, deadlines, applications,
+      escalationSettingsAvailable:canManage(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true",updatedAt, agenda, deadlines, applications,
       ...(new URL(request.url).searchParams.get("offlineNotes")==="1"?{offlineNotes:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,forms:leads.documents.map(lead=>({leadId:lead.$id,submissionId:randomUUID()}))}}:{}),
       ...mobileLeads(leads),
       leadsHaveMore: leads.total > 25,
@@ -388,6 +390,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "claim-enquiry"){
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);const staff=await mobileStaff(request),id=recordId(request);if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,1024,"Claim")).text().then(JSON.parse).catch(()=>null);if(!body||!Number.isSafeInteger(body.version))return reply({error:"Invalid claim version."},400);return reply(await claimEnquiry(staff,id,body.version));
+    }
+
     if(params.resource==="note-history"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request),id=recordId(request),noteId=new URL(request.url).searchParams.get("note")||"";

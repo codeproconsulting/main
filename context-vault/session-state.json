@@ -1,38 +1,48 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-02-02",
-  "sessionStatus": "completed",
-  "activeFeature": "CRM-09",
-  "objective": "Scoped lead pipeline board with independently paginated stage columns.",
+  "sessionId": "2026-12-02-03",
+  "sessionStatus": "in_progress",
+  "activeFeature": "CRM-10",
+  "objective": "Safe counselor claim of unassigned enquiries.",
   "scope": [
-    "Read-only paginated stage columns using existing lead scope",
-    "Responsive web navigation to lead details and table"
+    "Minimal unassigned queue and atomic lock/version-guarded self-claim",
+    "Web and native access preserving current lead privacy",
+    "Audit, uncertainty and race handling"
   ],
   "outOfScope": [
-    "Drag-and-drop stage writes",
-    "Production deployment"
+    "Automatic assignment changes",
+    "Production activation or schema provisioning"
   ],
   "acceptance": [
     {
-      "id": "BOARD",
-      "description": "Scoped bounded stage queries and correct page navigation",
-      "status": "passed",
-      "evidence": "Synthetic counselor, global manager and team manager loader checks verify scoped rows. Independent 25-row column paging uses existing lead service; rendered links preserve other column pages."
+      "id": "SERVICE",
+      "description": "Scoped minimal queue and race-safe claim with audit",
+      "status": "pending",
+      "evidence": "Synthetic minimal projection, team-change, uncertain audit, competing claim and routing lock-order tests passed. Target query/index and legacy null-team behavior remain unverified."
     },
     {
-      "id": "UI",
-      "description": "Usable branded responsive pipeline board",
-      "status": "passed",
-      "evidence": "Rendered 390px and 1200px component checks verify horizontal column navigation, independent paging and enquiry links (/tmp/proconsulting-pipeline-render.log). Visual uses repository CRM classes; target/browser production acceptance remains separate."
+      "id": "WEB",
+      "description": "Counselor queue and claim controls",
+      "status": "pending",
+      "evidence": "Synthetic API authentication, role, flag-off, projection, validation, claim and cross-origin tests passed. Rendered web acceptance remains pending."
+    },
+    {
+      "id": "NATIVE",
+      "description": "Native queue and claim controls with lifecycle guards",
+      "status": "pending",
+      "evidence": "Native typecheck, lint, tests, rendered component and Router claim/navigation checks passed. In-flight uncertainty now survives screen unmount; a dedicated remount lifecycle check and device acceptance remain pending. Mobile local commit 69ba18e."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Select next unfinished approved workflow; retain production pipeline load/performance checks as release gate.",
+      "action": "Verify native remount during an in-flight claim and rendered web queue; verify Appwrite query/index and legacy null-team handling before acceptance. Keep capability default-off.",
       "files": [
-        "context-vault/Feature Ledger.md"
+        "app/admin/claim-queue.tsx",
+        "app/admin/lead-claim.server.ts",
+        "../Proconsulting-App/src/ClaimQueue.tsx",
+        "../Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     }
   ],
@@ -64,7 +74,8 @@
     "CRM-04 contact_profiles schema is source-only and CRM_CONTACT_MASTER_ENABLED stays default-off. Shared corrections do not propagate to original enquiries/search keys/consent/outbound recipients. Ambiguous audit/write retains anchor/staff/contact locks requiring targeted reconciliation.",
     "MOB-44 target scanner/owner API, physical device and OTA acceptance remain pending; uncertain receipt attachment requires targeted lock reconciliation.",
     "Note corrections cap 100 revisions, scan ten batches and cannot detect deletion of an entire tail of revisions. Target performance, physical-device and deployment acceptance remain pending.",
-    "CRM-09 pipeline runs 12 scoped stage queries per load, capped at 25 per column. Target performance remains unverified."
+    "CRM-09 pipeline runs 12 scoped stage queries per load, capped at 25 per column. Target performance remains unverified.",
+    "CRM-10 self-claim stays default-off: target query/index, legacy null or missing team visibility, rendered web and in-flight native remount acceptance remain pending. Ambiguous writes retain locks for targeted reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -205,31 +216,32 @@
     "androidTooling": "Installed and verified: Studio2026.2.2.11/JBR25.0.4.1, SDK command tools22, platform tools37.0.3, emulator37.3.10, API36/build tools36/image ARM64r7. Isolated Pixel7 ProConsulting_API_36 booted with HVF; adb ready and boot_completed1; SDK58 Expo Go installed. Shell setup appended without replacing existing content.",
     "emulatorControl": "User explicitly authorized ADB capture/input only for ProConsulting emulator-5554. Native blank sign-in and keyboard/Back locally accepted; authenticated/device feature acceptance remains pending.",
     "contactMaster": "CRM-04 locally accepted source only. Private contact_profiles unapplied; default-off feature gate. No production/device/OTA action.",
-    "nativeDocumentPreview": "MOB-43 locally accepted with actual synthetic Android image/panel return cleanup. Native5c838d7 local only; production/iOS/phone remain unverified."
+    "nativeDocumentPreview": "MOB-43 locally accepted with actual synthetic Android image/panel return cleanup. Native5c838d7 local only; production/iOS/phone remain unverified.",
+    "counselorSelfClaim": "Source implemented behind default-off gate; mobile commit 69ba18e local only. Target index/legacy data, web rendering and native remount acceptance pending. No production deployment or OTA."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T04:46:53.669Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7813fQ/typecheck.log"
+      "checkedAt": "2026-12-02T05:03:11.557Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BCZwIz/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T04:47:03.463Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7813fQ/test.log"
+      "checkedAt": "2026-12-02T05:03:21.158Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BCZwIz/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T04:47:14.512Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7813fQ/build.log"
+      "checkedAt": "2026-12-02T05:03:26.932Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BCZwIz/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T04:47:19.991Z",
-  "verifiedSourceFingerprint": "2748bdaed324ae280d9f026a70c299808a0332815d227023e603665b17d03de0"
+  "updatedAt": "2026-12-02T05:04:43.391Z",
+  "verifiedSourceFingerprint": "7bbd4f7954637578af51675d0517561ebbf3466f644d99ae6be905d02e4b6a93"
 }

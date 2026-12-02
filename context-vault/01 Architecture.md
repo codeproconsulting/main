@@ -636,3 +636,7 @@ CRM-08 uses immutable activity revisions, scoped reads, lead/staff/note locks an
 ## Scoped pipeline board
 
 CRM-09 read-only stage board uses the existing lead scope, with independently paginated 25-row columns. Synthetic counselor/global/team access and rendered narrow/wide paging tests pass; CRM verifier passes. Twelve stage queries per load; target performance and deployment remain unverified.
+
+## Counselor self-claim (local source)
+
+The default-off claim service exposes a minimal scoped unassigned queue and serializes claims with the existing lead and staff-access locks. Web and native clients use the same authorization and audit path. The native client clears its saved workspace before a write and retains uncertain claim state across screen unmounts. Release and target query verification remain separate.

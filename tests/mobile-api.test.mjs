@@ -202,7 +202,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const filters = url.searchParams.getAll("queries[]").map(JSON.parse);
     if(role==="counselor"){
       const leadReview=match[1]==="tasks"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true"&&filters.some(filter=>filter.method==="equal"&&filter.attribute==="leadId"&&leads.some(lead=>filter.values.includes(lead.$id)&&lead.owner===accountId));
-      assert.ok(leadReview||filters.some(filter=>filter.attribute==="owner"&&filter.values[0]===accountId));
+      assert.ok(leadReview||filters.some(filter=>filter.attribute==="owner"&&(filter.values[0]===accountId||process.env.CRM_LEAD_CLAIM_ENABLED==="true"&&filter.values[0]==="")));
     }
     if (deadlineFailure && match[1]==="cases" && filters.some(f=>f.method==="greaterThanEqual")) return Response.json({}, {status:deadlineFailure});
     if (agendaFailure && match[1]==="appointments" && filters.some(f=>f.method==="greaterThanEqual")) return Response.json({}, {status:agendaFailure});
@@ -377,6 +377,15 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     managerScope="team";const teamBoard=await pipeline.loader({request:new Request("https://crm.example.invalid/admin/pipeline",{headers:{Cookie:cookie}})});assert.ok(teamBoard.columns[0].documents.some(lead=>lead.$id==="owned"));assert.ok(teamBoard.columns.every(column=>column.documents.every(lead=>lead.$id!=="board-other")));managerScope="";role="counselor";leads.pop();delete leads[0].teamId;
 
 
+    const claimWeb=await vite.ssrLoadModule("/app/admin/claim-queue.tsx");
+    assert.equal((await send("claim-queue",auth)).status,404);
+    process.env.CRM_LEAD_CLAIM_ENABLED="true";
+    leads.push({$id:"claimable",owner:"",teamId:"synthetic-team",stage:"New",version:1,name:"Private synthetic",email:"hidden@example.invalid",service:"Education",country:"Italy"});
+    assert.equal((await send("claim-queue")).status,401);const claimList=await send("claim-queue",auth);assert.equal(claimList.status,200);const claimRows=await claimList.json();assert.ok(claimRows.items.some(row=>row.id==="claimable"));assert.doesNotMatch(JSON.stringify(claimRows),/Private synthetic|hidden@example/);
+    assert.equal((await send("claim-enquiry?id=claimable",{...auth,method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({version:"1"})})).status,400);
+    const claimForm=new FormData();claimForm.set("id","claimable");claimForm.set("version","1");await assert.rejects(()=>claimWeb.action({request:new Request("https://crm.example.invalid/admin/claim-queue",{method:"POST",headers:{Cookie:cookie,Origin:"https://other.example.invalid"},body:claimForm})}),e=>e instanceof Response&&e.status===403);
+    role="manager";assert.equal((await send("claim-queue",auth)).status,403);role="counselor";
+    const claimResult=await send("claim-enquiry?id=claimable",{...auth,method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({version:1})});assert.equal(claimResult.status,200);assert.equal(leads.find(row=>row.$id==="claimable").owner,"staff");leads.pop();delete process.env.CRM_LEAD_CLAIM_ENABLED;
     const timeline = () => send("lead-activity?id=owned", auth);
     const webTimeline = async () => (await webLead({params:{id:"owned"}, request:new Request("https://crm.example.invalid/admin/leads/owned", {headers:{Cookie:cookie}})})).activities;
     assert.equal((await send("lead-activity?id=owned")).status,401);

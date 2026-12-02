@@ -3,41 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-02]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-03]].
 
 ## Resume here
 
-**Session:** 2026-12-02-02
+**Session:** 2026-12-02-03
 
-**Active feature:** CRM-09
+**Active feature:** CRM-10
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Scoped lead pipeline board with independently paginated stage columns.
+**Objective:** Safe counselor claim of unassigned enquiries.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Read-only paginated stage columns using existing lead scope
-- Responsive web navigation to lead details and table
+- Minimal unassigned queue and atomic lock/version-guarded self-claim
+- Web and native access preserving current lead privacy
+- Audit, uncertainty and race handling
 
 ## Out of scope
 
-- Drag-and-drop stage writes
-- Production deployment
+- Automatic assignment changes
+- Production activation or schema provisioning
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| BOARD | Scoped bounded stage queries and correct page navigation | passed | Synthetic counselor, global manager and team manager loader checks verify scoped rows. Independent 25-row column paging uses existing lead service; rendered links preserve other column pages. |
-| UI | Usable branded responsive pipeline board | passed | Rendered 390px and 1200px component checks verify horizontal column navigation, independent paging and enquiry links (/tmp/proconsulting-pipeline-render.log). Visual uses repository CRM classes; target/browser production acceptance remains separate. |
+| SERVICE | Scoped minimal queue and race-safe claim with audit | pending | Synthetic minimal projection, team-change, uncertain audit, competing claim and routing lock-order tests passed. Target query/index and legacy null-team behavior remain unverified. |
+| WEB | Counselor queue and claim controls | pending | Synthetic API authentication, role, flag-off, projection, validation, claim and cross-origin tests passed. Rendered web acceptance remains pending. |
+| NATIVE | Native queue and claim controls with lifecycle guards | pending | Native typecheck, lint, tests, rendered component and Router claim/navigation checks passed. In-flight uncertainty now survives screen unmount; a dedicated remount lifecycle check and device acceptance remain pending. Mobile local commit 69ba18e. |
 
 ## Exact next actions
 
-1. Select next unfinished approved workflow; retain production pipeline load/performance checks as release gate.
-   Files: `context-vault/Feature Ledger.md`
+1. Verify native remount during an in-flight claim and rendered web queue; verify Appwrite query/index and legacy null-team handling before acceptance. Keep capability default-off.
+   Files: `app/admin/claim-queue.tsx`, `app/admin/lead-claim.server.ts`, `../Proconsulting-App/src/ClaimQueue.tsx`, `../Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
@@ -69,12 +71,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - MOB-44 target scanner/owner API, physical device and OTA acceptance remain pending; uncertain receipt attachment requires targeted lock reconciliation.
 - Note corrections cap 100 revisions, scan ten batches and cannot detect deletion of an entire tail of revisions. Target performance, physical-device and deployment acceptance remain pending.
 - CRM-09 pipeline runs 12 scoped stage queries per load, capped at 25 per column. Target performance remains unverified.
+- CRM-10 self-claim stays default-off: target query/index, legacy null or missing team visibility, rendered web and in-flight native remount acceptance remain pending. Ambiguous writes retain locks for targeted reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T04:46:53.669Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7813fQ/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T04:47:03.463Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7813fQ/test.log`
-- **passed**: `npm run build` (2026-12-02T04:47:14.512Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7813fQ/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:03:11.557Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BCZwIz/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:03:21.158Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BCZwIz/test.log`
+- **passed**: `npm run build` (2026-12-02T05:03:26.932Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BCZwIz/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -219,5 +222,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **emulatorControl**: User explicitly authorized ADB capture/input only for ProConsulting emulator-5554. Native blank sign-in and keyboard/Back locally accepted; authenticated/device feature acceptance remains pending.
 - **contactMaster**: CRM-04 locally accepted source only. Private contact_profiles unapplied; default-off feature gate. No production/device/OTA action.
 - **nativeDocumentPreview**: MOB-43 locally accepted with actual synthetic Android image/panel return cleanup. Native5c838d7 local only; production/iOS/phone remain unverified.
+- **counselorSelfClaim**: Source implemented behind default-off gate; mobile commit 69ba18e local only. Target index/legacy data, web rendering and native remount acceptance pending. No production deployment or OTA.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

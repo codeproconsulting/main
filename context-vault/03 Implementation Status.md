@@ -800,3 +800,5 @@ CRM-08 locally implemented and synthetic service/API/web/Router checks pass. Act
 ## Scoped pipeline board
 
 CRM-09 read-only stage board uses the existing lead scope, with independently paginated 25-row columns. Synthetic counselor/global/team access and rendered narrow/wide paging tests pass; CRM verifier passes. Twelve stage queries per load; target performance and deployment remain unverified.
+
+Counselor self-claim is implemented in local web, service and native source behind a default-off flag. Synthetic concurrency, API and native rendered checks passed; rendered web and target query/index and legacy data behavior are not yet accepted. No deployment or OTA publication was performed.

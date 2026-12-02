@@ -503,3 +503,7 @@ Verify configured scanner and owner access before rollout; exercise synthetic up
 ### Internal note corrections (CRM-08 source)
 
 Corrections append private activity revisions and preserve original notes. Each note supports at most 100 corrections; history uses ten bounded multi-ID queries and rejects malformed, missing-intermediate or incomplete results. Existing activity collection and permissions are reused. Ambiguous correction writes retain lead/staff/note locks; stop lock owners and reconcile activity records before targeted lock recovery. Verify matched web/mobile versions, access changes, target performance and actual device behavior before rollout. Synthetic target query records were removed. No deployment performed.
+
+### Counselor self-claim (source only)
+
+`CRM_LEAD_CLAIM_ENABLED` defaults off. Before enabling, verify the target Appwrite query and indexes for owner, team and active stage, and account for legacy records with null or missing team values: the current queue matches empty strings and the counselor’s team only. Verify current-role and team isolation, concurrent automatic routing and two-counselor claims with synthetic data on the target system. Deploy matching server and mobile versions before mobile acceptance. If an audit or assignment acknowledgement is uncertain, retain the operation locks and reconcile the lead and audit record before targeted operator recovery. Do not assume source verification means this feature is deployed.
