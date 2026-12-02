@@ -1,11 +1,11 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee} from '../app/admin/reminder-policy.ts';
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,currentUnassignedEscalation} from '../app/admin/reminder-policy.ts';
 const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const q=(method,attribute,values)=>JSON.stringify({method,attribute,values});
 export const reminderId=(task,offset=0)=>offset===0?hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}`):hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}:offset:${offset}`);
 
 // In-app delivery is the durable notification write itself, not an external send.
-export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false,enqueueStaffReminder}){
+export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false,includeFirstResponse=false,firstResponseCursor,enqueueStaffReminder}){
  if(!Number.isFinite(Date.parse(now)))throw new Error('Invalid reminder cycle time');
  const base=`/databases/${encodeURIComponent(databaseId)}/collections`;
  const path=(collection,id)=>`${base}/${collection}/documents${id?'/'+encodeURIComponent(id):''}`;
@@ -31,14 +31,14 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
   catch(error){
    if(error.status!==409)throw error;
    const saved=await api(path('notifications',documentId));
-   if(saved.recipient!==data.recipient||saved.sourceId!==data.sourceId||saved.sourceVersion!==data.sourceVersion||saved.dueAt!==data.dueAt||saved.entityId!==data.entityId||saved.kind!==data.kind||(saved.reminderOffset||'')!==(data.reminderOffset||'')||(data.kind==='task-escalation'&&saved.escalationHours!==data.escalationHours))throw new Error('Notification identity conflict');
+   if(saved.recipient!==data.recipient||saved.sourceId!==data.sourceId||saved.sourceVersion!==data.sourceVersion||saved.dueAt!==data.dueAt||saved.entityId!==data.entityId||saved.kind!==data.kind||(saved.reminderOffset||'')!==(data.reminderOffset||'')||(data.kind==='task-escalation'&&saved.escalationHours!==data.escalationHours)||(data.kind==='first-response'&&saved.policyHash!==data.policyHash))throw new Error('Notification identity conflict');
    result.duplicate++;return saved;
   }
  }
  const acquired=await lock('worker:reminders',async()=>{
   await health({status:'running',startedAt:now,finishedAt:'',summary:'',errorCount:0});
   try{
-   const recipients=includeTaskEscalations?await allDocuments('staff',[q('equal','active',[true])]).catch(()=>{result.failed++;onError({id:'escalation-roster',status:'roster_unavailable'});return [];}):[];
+   const recipients=(includeTaskEscalations||includeFirstResponse)?await allDocuments('staff',[q('equal','active',[true])]).catch(()=>{result.failed++;onError({id:'escalation-roster',status:'roster_unavailable'});return [];}):[];
    const tasks=await allDocuments('tasks',[q('equal','status',['Open']),q('lessThanEqual','dueAt',[includeTaskOffsets?new Date(Date.parse(now)+86400000).toISOString():now])]);
    const appointments=includeAppointments ? await allDocuments('appointments',[
     q('equal','status',['Booked']),q('greaterThan','startsAt',[now]),
@@ -98,10 +98,26 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
      if(!done){result.skipped++;result.failed++;onError({id:candidate.$id,status:'lead_lock_busy'});}
     }catch(error){result.failed++;onError({id:candidate.$id,status:error.status??'operation_failed'});}
    }
+   if(includeFirstResponse&&!signal?.aborted){
+    const searches=[q('equal','stage',['New']),q('orderAsc','$id'),q('limit',undefined,[25]),...(firstResponseCursor?[q('cursorAfter',undefined,[firstResponseCursor])]:[])],params=new URLSearchParams();for(const item of searches)params.append('queries[]',item);
+    const page=await api(`${path('leads')}?${params}`);result.firstResponseCursor=page.documents.length===25?page.documents.at(-1).$id:undefined;
+    for(const candidate of page.documents){
+     if(signal?.aborted){result.stopped=true;break;}
+     try{let staffLocked=false;const acquired=await lock(`lead:${candidate.$id}`,async()=>{staffLocked=await lock('staff:access',async()=>{
+      const lead=await optional('leads',candidate.$id);if(!lead)return;
+      for(const entry of recipients){
+       const manager=await optional('staff',entry.$id),raw=manager?.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);if(!policy)continue;
+       const policyHash=hash(raw),data={recipient:manager.$id,entityId:lead.$id,kind:'first-response',sourceId:lead.$id,sourceVersion:lead.version,dueAt:lead.$createdAt,policyHash,title:'Unassigned enquiry needs attention',body:'The enquiry has passed its working-hours response target. Assign a counselor.',read:false};
+       if(currentUnassignedEscalation(lead,manager,data,now,policy))await deliver(data,hash(`first-response:${lead.$id}:${lead.version}:${manager.$id}:${policyHash}`));
+      }
+     });});if(!acquired||!staffLocked){result.failed++;onError({id:candidate.$id,status:acquired?'staff_lock_busy':'lead_lock_busy'});}}
+     catch(error){result.failed++;onError({id:candidate.$id,status:error.status??'first_response_failed'});}
+    }
+   }
    const finishedAt=clock();
-   await health({status:result.stopped?'stopped':result.failed?'degraded':'healthy',finishedAt,summary:JSON.stringify(result),errorCount:result.failed,...(!result.failed&&!result.stopped?{lastSuccessAt:finishedAt}:{})});
+   await health({status:result.stopped?'stopped':result.failed?'degraded':'healthy',finishedAt,summary:JSON.stringify({...result,firstResponseCursor:undefined}),errorCount:result.failed,...(!result.failed&&!result.stopped?{lastSuccessAt:finishedAt}:{})});
   }catch(error){
-   await health({status:'failed',finishedAt:clock(),summary:JSON.stringify(result),errorCount:Math.max(1,result.failed)});
+   await health({status:'failed',finishedAt:clock(),summary:JSON.stringify({...result,firstResponseCursor:undefined}),errorCount:Math.max(1,result.failed)});
    throw error;
   }
  });

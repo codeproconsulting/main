@@ -155,3 +155,10 @@ export function currentUnassignedEscalation(lead:{$id:string;$createdAt:string;o
  if(!activeCaseReviewer(recipient)||lead.owner||lead.stage!=='New'||lead.duplicateOf||!Number.isSafeInteger(lead.version)||lead.version<1||notice.recipient!==recipient.$id||notice.entityId!==lead.$id||notice.sourceId!==lead.$id||notice.sourceVersion!==lead.version||notice.dueAt!==lead.$createdAt)return false;
  return workingTimeReached(lead.$createdAt,now,policy)===true;
 }
+
+export function parseFirstResponsePolicy(raw:string):WorkingHoursPolicy|null{
+ if(!raw||raw.length>512)return null;
+ try{const value=JSON.parse(raw);if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).sort().join(',')!=='days,endMinute,startMinute,targetMinutes,timezone')return null;
+  return workingTimeReached('2030-01-01T00:00:00Z','2030-01-01T00:00:00Z',value)===false?value:null;
+ }catch{return null;}
+}

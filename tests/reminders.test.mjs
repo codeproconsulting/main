@@ -11,8 +11,9 @@ function fixture(tasks=[task()]){
  let beforeNotification=false,afterNotification=false,afterList=null,failQuery=false,failHealth=false,releaseFailure=false,signal,escalationFailure='',reviewFailure='',failRoster=false;
  const failure=status=>Object.assign(new Error('Synthetic failure'),{status});
  const api=async(path,method='GET',payload)=>{
-  const [,collection,id]=path.match(/\/collections\/(\w+)\/documents(?:\/([^/]+))?$/)||[],store=stores[collection];if(!store)throw new Error('Unexpected collection');calls.push({collection,id,method});
+  const url=new URL(path,'http://localhost'),[,collection,id]=url.pathname.match(/\/collections\/(\w+)\/documents(?:\/([^/]+))?$/)||[],store=stores[collection];if(!store)throw new Error('Unexpected collection');calls.push({collection,id,method});
   if(collection==='worker_health'&&failHealth)throw failure(503);
+  if(method==='GET'&&collection==='leads'&&!id){const queries=url.searchParams.getAll('queries[]').map(JSON.parse),cursor=queries.find(q=>q.method==='cursorAfter')?.values[0]||'';return {documents:[...store.values()].filter(row=>row.stage==='New'&&row.$id>cursor).sort((a,b)=>a.$id.localeCompare(b.$id)).slice(0,25)};}
   if(method==='GET'){if(!store.has(id))throw failure(404);return structuredClone(store.get(id));}
   if(method==='POST'){
    assert.deepEqual(payload.permissions,[]);if(store.has(payload.documentId))throw failure(409);
@@ -43,7 +44,7 @@ function fixture(tasks=[task()]){
   const horizon=queries.map(JSON.parse).find(q=>q.attribute==='dueAt'&&q.method==='lessThanEqual').values[0];assert.ok([now,'2030-01-02T12:00:00.000Z'].includes(horizon));
   const rows=[...stores.tasks.values()].filter(t=>t.status==='Open'&&t.dueAt<=horizon).map(t=>structuredClone(t));if(afterList){afterList(stores);afterList=null;}return rows;
  };
- return {stores,calls,errors,failReview:mode=>reviewFailure=mode,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,enqueueStaffReminder,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false)=>remindDueTasks({includeCaseOffsets,includeAppointmentOffsets,includeTaskOffsets,includeAppointments,includeCases,includeTaskEscalations,includeDelegatedTasks,enqueueStaffReminder,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
+ return {stores,calls,errors,failReview:mode=>reviewFailure=mode,failEscalation:mode=>escalationFailure=mode,failRoster:()=>failRoster=true,setSignal:value=>signal=value,run:(includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,enqueueStaffReminder,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false,includeFirstResponse=false,firstResponseCursor)=>remindDueTasks({includeFirstResponse,firstResponseCursor,includeCaseOffsets,includeAppointmentOffsets,includeTaskOffsets,includeAppointments,includeCases,includeTaskEscalations,includeDelegatedTasks,enqueueStaffReminder,api,allDocuments,databaseId:'synthetic',now,clock:()=>now,onError:event=>errors.push(event),signal}),failBefore:()=>beforeNotification=true,loseAck:()=>afterNotification=true,afterList:fn=>afterList=fn,failQuery:()=>failQuery=true,failHealth:()=>failHealth=true,failRelease:()=>releaseFailure=true};
 }
 test('due task is delivered once with private metadata and remains read across retry/restart',async()=>{
  const f=fixture([task(),task('future',{dueAt:'2031-01-01T00:00:00.000Z'})]);let result=await f.run();assert.equal(result.created,1);assert.equal(f.stores.notifications.size,1);const notice=[...f.stores.notifications.values()][0];assert.equal(notice.read,false);assert.equal(notice.sourceId,'task-one');assert.equal(notice.sourceVersion,1);assert.equal(notice.recipient,'counselor-one');assert.equal(f.stores.worker_health.get('reminders').status,'healthy');notice.read=true;notice.escalationHours="";
@@ -231,4 +232,13 @@ test('moving an appointment creates a new versioned reminder for the retained en
  f.stores.appointments.set('booking',{$id:'booking',leadId:'lead-one',owner:'counselor-one',status:'Booked',startsAt:'2030-01-01T13:00:00.000Z',version:1,title:'Synthetic'});
  assert.equal((await f.run(true)).created,1);Object.assign(f.stores.appointments.get('booking'),{leadId:'retained',version:2});assert.equal((await f.run(true)).created,1);
  assert.deepEqual([...f.stores.notifications.values()].map(({entityId,sourceVersion})=>({entityId,sourceVersion})),[{entityId:'lead-one',sourceVersion:1},{entityId:'retained',sourceVersion:2}]);assert.equal((await f.run(true)).duplicate,1);
+});
+
+
+test('unassigned first-response worker sends one private current manager notice and resumes after retry',async()=>{
+ const f=fixture([]),policy=JSON.stringify({timezone:'Asia/Karachi',days:[2],startMinute:540,endMinute:1020,targetMinutes:60});
+ f.stores.leads.set('unassigned',{$id:'unassigned',$createdAt:'2030-01-01T04:00:00.000Z',owner:'',stage:'New',version:1});f.stores.staff.set('manager',{$id:'manager',role:'manager',active:true,firstResponsePolicy:policy});f.stores.staff.set('restricted',{$id:'restricted',role:'manager',active:true,managerScope:'team',firstResponsePolicy:policy});
+ let result=await f.run(false,false,false,false,undefined,false,false,false,true);assert.equal(result.created,1);assert.equal(f.stores.notifications.size,1);assert.equal([...f.stores.notifications.values()][0].recipient,'manager');
+ result=await f.run(false,false,false,false,undefined,false,false,false,true);assert.equal(result.duplicate,1);assert.equal(f.stores.notifications.size,1);assert.equal(f.stores.locks.size,0);
+ f.stores.leads.get('unassigned').owner='counselor-one';result=await f.run(false,false,false,false,undefined,false,false,false,true);assert.equal(result.created,0);
 });
