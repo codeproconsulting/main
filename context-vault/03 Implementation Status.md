@@ -813,4 +813,4 @@ CRM-14 duplicate private document transfer is locally verified and default-off; 
 
 CRM-15 archived duplicate-reference transfer is local source behind a default-off flag; target and deployment verification remain pending.
 
-CRM-16 next-follow-up date reconciliation is source in progress behind a default-off flag; no target or production changes.
+CRM-16 next-follow-up date reconciliation is locally verified behind a default-off flag; no target or production changes.

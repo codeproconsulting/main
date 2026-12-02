@@ -496,3 +496,7 @@ CRM-15 source: default-off manager review and archived-reference repoint with th
 CRM-15 local acceptance: 56 targeted tests, actual web action, rendered paging/freeze and full verifier pass. Full merge and target synthetic release gates remain pending; flag off.
 
 CRM-16 source in progress: explicit manager choice of duplicate next-follow-up date, target-first writes under two enquiry/staff locks and audit; partial outcomes retain locks. Synthetic source/retained choice, stale and partial-write tests, actual web action and rendered choice/freeze checks pass. General verifier and target acceptance pending. Separate follow-up tasks and full merge remain unchanged.
+
+CRM-16 continuation: synthetic audit, target, source-only and final-audit failures retain required locks; definite second-write rejection after target update retains both lead/staff locks. Ordinary edits and reconciliation serialize in both orders, stale work is rejected, and no-op target writes are avoided. Full verifier pending; target recovery and release remain separate.
+
+CRM-16 local acceptance: 61 targeted service/API tests, actual authenticated action, rendered form/freeze and full verifier pass. Default-off; target partial-write recovery and deployment remain pending. Full merge remains unfinished.

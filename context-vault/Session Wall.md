@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** CRM-16
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Safely reconcile duplicate enquiry next-follow-up dates.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Versioned, serialized date reconciliation handles partial writes without silent loss | pending | Synthetic tests verify both explicit date choices, disabled flag, role/stale denial and a definite second-write failure after the first write retaining three locks. Audit failure, concurrent edits and remaining failure cases pending. |
-| WEB | Managers explicitly review and choose dates with guarded submission | pending | Actual authenticated action moves a synthetic date; rendered explicit-choice form and uncertain response freeze pass (/tmp/proconsulting-duplicate-date-render.log). Additional failure and concurrency checks remain. |
+| SERVICE | Versioned, serialized date reconciliation handles partial writes without silent loss | passed | Synthetic tests cover explicit choices, empty/no-op target, roles, stale and simultaneous ordinary edits in both orders, audit and each write failure, and retained locks on partial writes. Full verifier passes. |
+| WEB | Managers explicitly review and choose dates with guarded submission | passed | Actual authenticated action and rendered explicit-choice form/uncertainty freeze pass. Full verifier passes. |
 
 ## Exact next actions
 
-1. Test audit and target/source/final-audit uncertainty, no-overwrite choices and concurrent edits in both lock orders; complete source acceptance. Keep flag off pending target synthetic recovery.
-   Files: `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `tests/manual-leads.test.mjs`
+1. Continue approved duplicate-enquiry merge requirements, including conflict resolution and preserving records. Keep date reconciliation disabled pending target synthetic recovery checks.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -75,13 +75,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-13 remains default-off pending target synthetic release checks. An uncertain transfer retains the global calendar lock plus both enquiry and staff locks until targeted reconciliation. Full duplicate merge remains unfinished.
 - CRM-14 stays default-off pending document review-version schema and target synthetic access/scanning/recovery checks. Uncertain moves retain both enquiry and staff locks; legacy unscanned downloads remain blocked. Full merge remains unfinished.
 - CRM-15 is default-off pending target synthetic scope, cycle, query and recovery checks. Uncertain repoints retain three enquiry locks and staff lock. Full duplicate merge remains unfinished.
-- CRM-16 date reconciliation remains default-off and source acceptance incomplete. A partial two-record write may leave both dates or mixed versions; held locks require operator inspection of both records and audit before recovery.
+- CRM-16 remains default-off pending target access and partial-write recovery checks. A partial write can leave mixed date versions; both enquiry and staff locks require targeted reconciliation. Full merge remains unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:49:53.590Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bieBDi/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:50:02.928Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bieBDi/test.log`
-- **passed**: `npm run build` (2026-12-02T05:50:08.457Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bieBDi/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:51:56.267Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hIv3yM/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:52:05.533Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hIv3yM/test.log`
+- **passed**: `npm run build` (2026-12-02T05:52:11.112Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hIv3yM/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -232,6 +232,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **duplicateAppointmentTransfer**: Source locally accepted; default-off. No target synthetic test, deployment or customer record changes.
 - **duplicateDocumentTransfer**: Local source acceptance passed; default-off. No target schema, file storage or production changes.
 - **duplicateReferenceTransfer**: Source locally accepted; default-off. No target synthetic data, deployment or customer record changes.
-- **duplicateFollowUpDate**: Source in progress, default-off. Initial synthetic and actual action/rendered checks plus full verifier passed. No target or production changes.
+- **duplicateFollowUpDate**: Source locally accepted; default-off. No target synthetic testing or production changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

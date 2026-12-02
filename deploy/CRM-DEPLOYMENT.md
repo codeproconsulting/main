@@ -528,6 +528,6 @@ Corrections append private activity revisions and preserve original notes. Each 
 
 `CRM_DUPLICATE_REFERENCE_MOVE_ENABLED` defaults off. Managers can repoint an archived reference from a source enquiry to the retained enquiry only when all three match in contact, service, destination, counselor and team. Each record and its history stays intact; the reference version changes. Verify target synthetic role, query, version, cycle and recovery behavior before enabling. Uncertain writes retain three enquiry locks and the staff lock until targeted reconciliation. Full duplicate merging remains unfinished.
 
-### Duplicate next-follow-up reconciliation (source in progress)
+### Duplicate next-follow-up reconciliation (local source)
 
 `CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED` defaults off. A manager explicitly chooses the source or retained enquiry's existing date. The retained record is updated first when needed, then the source date is cleared; follow-up tasks remain separate. An interrupted or uncertain operation can leave both dates populated or partially reconciled. Both enquiry locks and the staff lock remain held after a partial/uncertain write: inspect both versions, dates and the audit before targeted recovery. Verify target synthetic access, interleaving and recovery before enabling. This is not a complete duplicate merge.

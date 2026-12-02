@@ -1046,3 +1046,34 @@ test('partly reconciled duplicate dates retain both enquiry locks and staff lock
  try {options.failPatch='leads';options.failPatchId='source';options.failPatchStatus=400;await assert.rejects(()=>crm.reconcileDuplicateFollowUp(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(leads.get('retained').nextFollowUp,'2030-01-02T10:00:00Z');assert.equal(leads.get('source').nextFollowUp,'2030-01-02T10:00:00Z');assert.equal(leads.get('retained').version,2);assert.equal(leads.get('source').version,1);}
  finally{delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;process.env.NODE_ENV='test';}
 });
+
+test('duplicate date reconciliation retains locks for ambiguous audit and each write phase',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};const sourceDate='2030-01-02T10:00:00Z',targetDate='2030-01-03T10:00:00Z';
+ process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED='true';process.env.NODE_ENV='production';
+ try {for(const phase of ['audit','target','source-only','final-audit']){
+  leads=new Map([['source',{...lead,$id:'source',nextFollowUp:sourceDate}],['retained',{...lead,$id:'retained',nextFollowUp:targetDate}]]);activities=new Map();dependencies.locks=new Map();options={};
+  const choice=phase==='source-only'?'retained':'source',fields=form({retainedEnquiry:'retained',dateChoice:choice,reason:'Review',version:'1',targetVersion:'1'});
+  if(phase==='audit')options.failAudit=true;else if(phase==='target'){options.failPatch='leads';options.failPatchId='retained';}else if(phase==='source-only'){options.failPatch='leads';options.failPatchId='source';}else options.failPatch='activities';
+  await assert.rejects(()=>crm.reconcileDuplicateFollowUp(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);
+  if(phase==='final-audit'){assert.equal(leads.get('source').nextFollowUp,'');assert.equal(leads.get('retained').nextFollowUp,sourceDate);}else{assert.equal(leads.get('source').nextFollowUp,sourceDate);assert.equal(leads.get('retained').nextFollowUp,targetDate);}
+ }
+ }finally{delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;process.env.NODE_ENV='test';}
+});
+
+test('duplicate date reconciliation and ordinary lead edits serialize in either order',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id,priority:'Normal'};const sourceDate='2030-01-02T10:00:00Z',targetDate='2030-01-03T10:00:00Z',editedDate='2030-01-04T10:00:00Z';process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED='true';
+ try {for(const first of ['reconcile','edit']){
+  leads=new Map([['source',{...lead,$id:'source',nextFollowUp:sourceDate}],['retained',{...lead,$id:'retained',nextFollowUp:targetDate}]]);activities=new Map();options={};
+  const reconcileFields=form({retainedEnquiry:'retained',dateChoice:'source',reason:'Review',version:'1',targetVersion:'1'}),editFields=form({stage:'New',priority:'Normal',nextFollowUp:editedDate,version:'1'});
+  let release,entered;const wait=new Promise(r=>release=r),hit=new Promise(r=>entered=r);options.pause={collection:'leads',method:'PATCH',enter:entered,wait};
+  const reconcile=()=>crm.reconcileDuplicateFollowUp(manager,'source',reconcileFields),edit=()=>crm.updateLead(counselor,'source',editFields);const initial=first==='reconcile'?reconcile():edit();await hit;const concurrent=first==='reconcile'?edit():reconcile();await new Promise(r=>setImmediate(r));release();const results=await Promise.allSettled([initial,concurrent]);assert.equal(results[0].status,'fulfilled');assert.equal(results[1].status,'rejected');assert.equal(results[1].reason.status,409);
+  if(first==='reconcile'){assert.equal(leads.get('source').nextFollowUp,'');assert.equal(leads.get('retained').nextFollowUp,sourceDate);}else{assert.equal(leads.get('source').nextFollowUp,'2030-01-04T10:00:00.000Z');assert.equal(leads.get('retained').nextFollowUp,targetDate);}
+ }
+ }finally{delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;}
+});
+
+test('duplicate date reconciliation avoids unnecessary target writes and refuses an empty retained choice',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id},date='2030-01-02T10:00:00Z';leads.set('source',{...lead,$id:'source',nextFollowUp:date});leads.set('retained',{...lead,$id:'retained',nextFollowUp:''});const fields=form({retainedEnquiry:'retained',dateChoice:'retained',reason:'Review',version:'1',targetVersion:'1'});process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED='true';
+ try{await assert.rejects(()=>crm.reconcileDuplicateFollowUp(manager,'source',fields),errorStatus(409));leads.get('retained').nextFollowUp=date;fields.set('dateChoice','source');options.failPatch='leads';options.failPatchId='retained';await crm.reconcileDuplicateFollowUp(manager,'source',fields);assert.equal(leads.get('retained').version,1);assert.equal(leads.get('retained').nextFollowUp,date);assert.equal(leads.get('source').nextFollowUp,'');}
+ finally{delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;}
+});
