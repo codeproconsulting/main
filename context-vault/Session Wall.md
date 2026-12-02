@@ -3,43 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-03]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-04]].
 
 ## Resume here
 
-**Session:** 2026-12-02-03
+**Session:** 2026-12-02-04
 
-**Active feature:** CRM-10
+**Active feature:** CRM-11
 
-**State:** complete
+**State:** in_progress
 
-**Objective:** Safe counselor claim of unassigned enquiries.
+**Objective:** Safely reconcile consultation records during duplicate-enquiry review.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Minimal unassigned queue and atomic lock/version-guarded self-claim
-- Web and native access preserving current lead privacy
-- Audit, uncertainty and race handling
+- Move individual consultations from a duplicate to its retained enquiry, preserving reporting fields and audit history
+- Scoped version and concurrency checks, web workflow and tests
 
 ## Out of scope
 
-- Automatic assignment changes
-- Production activation or schema provisioning
+- Automatic merge or deletion of enquiries
+- Deployment or migration of production records
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Scoped minimal queue and race-safe claim with audit | passed | Synthetic privacy, null/missing/blank/team scope, competing claims, routing races, team change and uncertain audit tests passed. Read-only random-identifier target query including nested null/team accepted with zero results. Target synthetic data and release checks deferred. |
-| WEB | Counselor queue and claim controls | passed | API authentication, role, validation, cross-origin, minimal projection and claim tests passed; rendered pagination, form values and uncertain-response freeze passed (/tmp/proconsulting-claim-web.log). |
-| NATIVE | Native queue and claim controls with lifecycle guards | passed | Native typecheck, lint and tests plus synthetic Router, background, in-flight unmount/remount and uncertainty freeze passed (/tmp/proconsulting-claim-remount.log). Mobile local commit 69ba18e. Physical-device acceptance deferred. |
+| SERVICE | Scoped, serialized, auditable consultation movement preserves reporting data | pending | 43 synthetic service tests pass, including disabled flag, wrong role/team, concurrent move, unchanged attribution and ambiguous audit lock retention. Move-write/final-audit failure cases remain. |
+| WEB | Managers can review and move eligible consultations safely | pending | Rendered task and consultation pagination, retained enquiry and consultation options pass (/tmp/proconsulting-consult-transfer-render.log); action-level submission and uncertain response tests remain. |
 
 ## Exact next actions
 
-1. Select the next approved unfinished source feature from the ledger. Keep CRM-10 default-off until target synthetic role/race checks and coordinated release are accepted.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Test consultation write/final-audit failure and response handling, action authorization and rendered submission/uncertainty. Complete local acceptance, keep feature default-off pending target synthetic release checks.
+   Files: `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `tests/manual-leads.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -72,12 +70,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Note corrections cap 100 revisions, scan ten batches and cannot detect deletion of an entire tail of revisions. Target performance, physical-device and deployment acceptance remain pending.
 - CRM-09 pipeline runs 12 scoped stage queries per load, capped at 25 per column. Target performance remains unverified.
 - CRM-10 stays default-off until synthetic target role/race acceptance and coordinated release; uncertain writes retain locks for reconciliation.
+- CRM-11 consultation movement is default-off and source acceptance incomplete; uncertain transfer or audit holds both lead locks and staff lock for targeted reconciliation. Full duplicate merge remains unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:08:08.908Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-A6FYkI/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:08:18.491Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-A6FYkI/test.log`
-- **passed**: `npm run build` (2026-12-02T05:08:24.353Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-A6FYkI/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:12:19.992Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IPjHTC/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:12:29.348Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IPjHTC/test.log`
+- **passed**: `npm run build` (2026-12-02T05:12:34.817Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IPjHTC/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -223,5 +222,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **contactMaster**: CRM-04 locally accepted source only. Private contact_profiles unapplied; default-off feature gate. No production/device/OTA action.
 - **nativeDocumentPreview**: MOB-43 locally accepted with actual synthetic Android image/panel return cleanup. Native5c838d7 local only; production/iOS/phone remain unverified.
 - **counselorSelfClaim**: Source locally accepted, default-off; mobile commit 69ba18e local only. Read-only random-identifier target basic and nested query accepted. No synthetic target data, deployment, device or OTA action.
+- **duplicateConsultationTransfer**: Default-off source in progress; service tests and rendered pagination pass. No production deployment or records modified.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -653,3 +653,5 @@ CRM-08 currently retains original note activity and appends deterministic correc
 Preserve original notes and append immutable corrections; reject revision gaps and uncertain writes. Cap at 100 corrections with bounded batch queries.
 
 Counselor self-claim uses existing lead/staff locks and audit-before-write; uncertain mutations retain locks for operator reconciliation. Queue projection excludes contact data before ownership and is limited by counselor team. The capability stays off pending target verification.
+
+Duplicate consultation transfers preserve consultation attribution and original enquiry activity, record an audit and require matching counselor/team; other linked record types and full merge remain separate.

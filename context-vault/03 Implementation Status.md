@@ -802,3 +802,5 @@ CRM-08 locally implemented and synthetic service/API/web/Router checks pass. Act
 CRM-09 read-only stage board uses the existing lead scope, with independently paginated 25-row columns. Synthetic counselor/global/team access and rendered narrow/wide paging tests pass; CRM verifier passes. Twelve stage queries per load; target performance and deployment remain unverified.
 
 Counselor self-claim is implemented in local web, service and native source behind a default-off flag. Synthetic concurrency, API and native rendered checks passed; rendered web and target synthetic-data acceptance is pending. No deployment or OTA publication was performed.
+
+CRM-11 consultation relinking is in source behind a default-off flag; local acceptance is in progress. No production records were modified.

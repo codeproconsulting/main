@@ -894,3 +894,29 @@ test('self-claim and automatic routing serialize on the same enquiry lock',async
  const reverse=await Promise.allSettled([routing.routeEnquiry(manager,next.$id,form({version:'1',reason:'Synthetic routing'}),true),claimService.claimEnquiry(counselor,next.$id,1)]);assert.equal(reverse[1].status,'rejected');assert.equal(reverse[1].reason.status,409);assert.equal(leads.get(next.$id).owner,counselor.$id);assert.equal(leads.get(next.$id).version,2);
  }finally{delete process.env.CRM_LEAD_CLAIM_ENABLED;}
 });
+
+test('duplicate consultation move preserves attribution, enforces scope and survives races safely',async()=>{
+ const owner=counselor.$id,lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner};
+ leads.set('source',{...lead,$id:'source'});leads.set('retained',{...lead,$id:'retained'});
+ const consultation={$id:'consultation',leadId:'source',counselor:owner,counselorName:'Synthetic counselor',destination:'Italy',destinationKey:'italy',heldOn:'2030-01-01',recordedBy:'synthetic-manager'};
+ dependencies.consultations.set('consultation',consultation);
+ const fields=form({retainedEnquiry:'retained',consultationId:'consultation',reason:'Confirmed duplicate',version:'1',targetVersion:'1'});
+ await assert.rejects(()=>crm.moveDuplicateConsultation(manager,'source',fields),errorStatus(404));
+ process.env.CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED='true';
+ try {
+  await assert.rejects(()=>crm.moveDuplicateConsultation(counselor,'source',fields),errorStatus(403));
+  const preview=await crm.previewDuplicate(manager,'source','retained',true);assert.equal(preview.consultationTotal,1);assert.equal(preview.consultations[0].$id,'consultation');
+  leads.get('retained').teamId='other';await assert.rejects(()=>crm.moveDuplicateConsultation(manager,'source',fields),errorStatus(409));leads.get('retained').teamId='';
+  const attempts=await Promise.allSettled([crm.moveDuplicateConsultation(manager,'source',fields),crm.moveDuplicateConsultation(manager,'source',fields)]);
+  assert.equal(attempts.filter(result=>result.status==='fulfilled').length,1);assert.equal(attempts.find(result=>result.status==='rejected').reason.status,409);
+  assert.deepEqual(dependencies.consultations.get('consultation'),{...consultation,leadId:'retained'});
+ } finally {delete process.env.CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED;}
+});
+
+test('uncertain duplicate consultation audit retains locks and does not move the record',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};
+ leads.set('source',{...lead,$id:'source'});leads.set('retained',{...lead,$id:'retained'});dependencies.consultations.set('consultation',{$id:'consultation',leadId:'source'});dependencies.locks=new Map();
+ process.env.CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED='true';process.env.NODE_ENV='production';options.failAudit=true;
+ try {await assert.rejects(()=>crm.moveDuplicateConsultation(manager,'source',form({retainedEnquiry:'retained',consultationId:'consultation',reason:'Review',version:'1',targetVersion:'1'})),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(dependencies.consultations.get('consultation').leadId,'source');}
+ finally {delete process.env.CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED;process.env.NODE_ENV='test';}
+});

@@ -715,3 +715,5 @@ CRM-08 connects note-revisions.server.ts and note-history.tsx to lead timeline a
 CRM-09 read-only stage board uses the existing lead scope, with independently paginated 25-row columns. Synthetic counselor/global/team access and rendered narrow/wide paging tests pass; CRM verifier passes. Twelve stage queries per load; target performance and deployment remain unverified.
 
 Counselor claim source: `app/admin/lead-claim.server.ts`, `app/admin/claim-queue.tsx`, `app/admin/mobile-api.ts`, and the sibling native project’s `src/ClaimQueue.tsx` and `src/NativeWorkspace.tsx`.
+
+Duplicate consultation reconciliation extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx` and `tests/manual-leads.test.mjs`.

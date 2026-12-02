@@ -1,14 +1,14 @@
 import { Form, Link, data, useActionData, useLoaderData } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
-import { field, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
+import { field, moveDuplicateConsultation, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
 import { displayDate } from "./domain";
 import { ActionError, Back, PageHeading, Submit } from "./ui";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const staff = await requireStaff(request);
   const search = new URL(request.url).searchParams;
-  return data(await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1", queuePage(search.get("taskPage"))), {
+  return data(await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1", queuePage(search.get("taskPage")), queuePage(search.get("consultationPage"))), {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
@@ -18,25 +18,29 @@ export async function action({ request, params }: ActionFunctionArgs) {
   const staff = await requireStaff(request);
   try {
     const form = await request.formData();
-    const [taskId, taskVersion, unexpected] = field(form, "task", 54).split(":");
-    if (unexpected !== undefined) throw new Response("Choose one follow-up.", { status: 400 });
-    form.set("taskId", taskId);
-    form.set("taskVersion", taskVersion ?? "");
-    await moveDuplicateTask(staff, params.id ?? "", form);
-    return { success: true, error: "" };
+    const consultation = field(form, "intent") === "move-consultation";
+    if (consultation) await moveDuplicateConsultation(staff, params.id ?? "", form);
+    else {
+      const [taskId, taskVersion, unexpected] = field(form, "task", 54).split(":");
+      if (unexpected !== undefined) throw new Response("Choose one follow-up.", { status: 400 });
+      form.set("taskId", taskId);
+      form.set("taskVersion", taskVersion ?? "");
+      await moveDuplicateTask(staff, params.id ?? "", form);
+    }
+    return { success: true, error: "", uncertain: false, consultation };
   } catch (error) {
     if (error instanceof Response) {
       if (error instanceof UnconfirmedMutation || [400, 409].includes(error.status)) {
-        return data({ success: false, error: await error.text() }, { status: error.status });
+        return data({ success: false, error: await error.text(), uncertain: error instanceof UnconfirmedMutation, consultation: false }, { status: error.status });
       }
       throw error;
     }
-    return data({ success: false, error: "Could not confirm the move. Refresh the enquiry before retrying." }, { status: 503 });
+    return data({ success: false, error: "Could not confirm the move. Ask an administrator to reconcile it before retrying.", uncertain: true, consultation: false }, { status: 503 });
   }
 }
 
 export default function DuplicateReview() {
-  const { source, retained, checks, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal } = useLoaderData<typeof loader>();
+  const { source, retained, checks, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;
   const blocked = checks.some(check => check.blocked);
@@ -45,7 +49,7 @@ export default function DuplicateReview() {
     <PageHeading eyebrow="CONFIRMED CONTACT" title="Review duplicate enquiry"
       description="Review which enquiry to retain and resolve any linked work before archiving."/>
     <ActionError error={result?.error}/>
-    {result?.success && <p className="crm-success" role="status">Follow-up moved to the retained enquiry.</p>}
+    {result?.success && <p className="crm-success" role="status">{result.consultation ? "Consultation moved to the retained enquiry." : "Follow-up moved to the retained enquiry."}</p>}
     <section className="crm-panel crm-padded">
       <h2>Enquiries</h2>
       <dl className="crm-details">
@@ -91,6 +95,27 @@ export default function DuplicateReview() {
         </table></div>
       </> : <Link className="crm-button secondary" to={`?retain=${encodeURIComponent(retained.$id)}&merge=1`}>Compare linked work</Link>}
     </section>
+    {consultationMoveAvailable && <section className="crm-panel crm-padded">
+      <h2>Move a consultation</h2>
+      <p>The original counselor, destination and date remain unchanged. Historical activity stays on the original enquiry.</p>
+      {consultationBlocker ? <p>{consultationBlocker}</p> : consultations.length ? <Form method="post" className="crm-form">
+        <input type="hidden" name="intent" value="move-consultation"/>
+        <input type="hidden" name="retainedEnquiry" value={retained.$id}/>
+        <input type="hidden" name="version" value={source.version}/>
+        <input type="hidden" name="targetVersion" value={retained.version}/>
+        <label>Consultation<select name="consultationId" required defaultValue="">
+          <option value="" disabled>Choose a consultation</option>
+          {consultations.map(item => <option key={item.$id} value={item.$id}>{item.counselorName} · {item.destination} · {displayDate(item.heldOn)}</option>)}
+        </select></label>
+        <label>Reason for moving<textarea name="reason" required maxLength={2000}/></label>
+        {result?.uncertain ? <p>Ask an administrator to reconcile the previous move before retrying.</p> : <div><Submit>Move consultation</Submit></div>}
+      </Form> : <p>No consultations on this page.</p>}
+      {!consultationBlocker && (consultationPage > 1 || consultationTotal > 25) && <nav aria-label="Consultation pages" className="crm-pagination">
+        {consultationPage > 1 && <Link to={`?retain=${encodeURIComponent(retained.$id)}&merge=1&taskPage=${taskPage}&consultationPage=${consultationPage-1}`}>Previous consultations</Link>}
+        <span>Page {consultationPage}</span>
+        {consultationPage < 10000 && consultationPage * 25 < consultationTotal && <Link to={`?retain=${encodeURIComponent(retained.$id)}&merge=1&taskPage=${taskPage}&consultationPage=${consultationPage+1}`}>Next consultations</Link>}
+      </nav>}
+    </section>}
     {mergePlan && <section className="crm-panel crm-padded">
       <h2>Move an open follow-up</h2>
       {moveBlocker ? <p>{moveBlocker}</p> : movableTasks.length ? <Form method="post" className="crm-form">
