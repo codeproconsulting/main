@@ -267,6 +267,12 @@ test('first-response worker holds the shared lead and staff locks against concur
  let resume,entered;const wait=new Promise(resolve=>resume=resolve),hit=new Promise(resolve=>entered=resolve);f.pauseNotice({wait,enter:entered});
  try{const worker=f.run(false,false,false,false,undefined,false,false,false,true);await hit;
   for(const key of ['lead:lead','staff:access'])await assert.rejects(()=>crm.serialized(key,async()=>{}),error=>error.status===409);
+  const settings=await vite.ssrLoadModule('/app/admin/first-response-settings.server.ts'),manager=f.stores.staff.get('manager'),leadForm=new FormData(),policyForm=new FormData();
+  for(const [key,value] of Object.entries({version:'1',stage:'New',priority:'Normal',owner:'counselor-one',reason:'Synthetic reassignment'}))leadForm.set(key,value);
+  for(const [key,value] of Object.entries({recipient:'manager',policy:'',expectedPolicy:policy}))policyForm.set(key,value);
+  process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED='true';
+  await assert.rejects(()=>crm.updateLead(manager,'lead',leadForm),error=>error.status===409);
+  await assert.rejects(()=>settings.saveFirstResponsePolicy(manager,policyForm),error=>error.status===409);
   resume();assert.equal((await worker).created,1);let releaseEdit,enteredEdit;const editWait=new Promise(resolve=>releaseEdit=resolve),editHit=new Promise(resolve=>enteredEdit=resolve);const edit=crm.serialized('lead:lead',async()=>{enteredEdit();await editWait;f.stores.leads.get('lead').owner='counselor-one';});await editHit;assert.equal((await f.run(false,false,false,false,undefined,false,false,false,true)).failed,1);releaseEdit();await edit;assert.equal((await f.run(false,false,false,false,undefined,false,false,false,true)).created,0);assert.equal(f.stores.leads.get('lead').owner,'counselor-one');assert.equal(f.stores.locks.size,0);
  }finally{resume();globalThis.fetch=oldFetch;for(const key of Object.keys(process.env))if(!(key in oldEnv))delete process.env[key];Object.assign(process.env,oldEnv);await vite.close();}
 });
