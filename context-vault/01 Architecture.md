@@ -642,3 +642,5 @@ CRM-09 read-only stage board uses the existing lead scope, with independently pa
 The default-off claim service exposes a minimal scoped unassigned queue and serializes claims with the existing lead and staff-access locks. Web and native clients use the same authorization and audit path. The native client clears its saved workspace before a write and retains uncertain claim state across screen unmounts. Release and target query verification remain separate.
 
 CRM-11 source adds default-off consultation relinking during duplicate review, serialized by the existing two lead locks and staff-access lock; consultation reporting fields and original activity remain unchanged. Full merge remains open.
+
+CRM-12 source adds default-off versioned application relinking to duplicate review. Both enquiry locks and staff access lock protect the move; stale notices are invalidated by the application version.

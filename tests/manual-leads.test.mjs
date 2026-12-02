@@ -933,3 +933,23 @@ test('consultation move write and final audit failures retain locks unless rejec
   options.failPatch='activities';delete options.failPatchStatus;await assert.rejects(()=>crm.moveDuplicateConsultation(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(dependencies.consultations.get('consultation').leadId,'retained');
  } finally {delete process.env.CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED;process.env.NODE_ENV='test';}
 });
+
+test('duplicate application transfer preserves details, increments version and rejects stale or concurrent moves',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};leads.set('source',{...lead,$id:'source'});leads.set('retained',{...lead,$id:'retained'});
+ const application={$id:'application',leadId:'source',owner:counselor.$id,version:3,kind:'Education',institution:'Synthetic school',course:'Engineering',stage:'New',deadline:'2030-01-01'};dependencies.cases.set('application',application);
+ const fields=form({retainedEnquiry:'retained',applicationId:'application',applicationVersion:'3',reason:'Confirmed duplicate',version:'1',targetVersion:'1'});
+ await assert.rejects(()=>crm.moveDuplicateApplication(manager,'source',fields),errorStatus(404));process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED='true';
+ try {
+  await assert.rejects(()=>crm.moveDuplicateApplication(counselor,'source',fields),errorStatus(403));
+  const preview=await crm.previewDuplicate(manager,'source','retained',true);assert.equal(preview.applicationTotal,1);assert.equal(preview.applications[0].$id,'application');
+  fields.set('applicationVersion','2');await assert.rejects(()=>crm.moveDuplicateApplication(manager,'source',fields),errorStatus(409));fields.set('applicationVersion','3');
+  leads.get('retained').teamId='other';await assert.rejects(()=>crm.moveDuplicateApplication(manager,'source',fields),errorStatus(409));leads.get('retained').teamId='';
+  const results=await Promise.allSettled([crm.moveDuplicateApplication(manager,'source',fields),crm.moveDuplicateApplication(manager,'source',fields)]);assert.equal(results.filter(x=>x.status==='fulfilled').length,1);assert.equal(results.find(x=>x.status==='rejected').reason.status,409);assert.deepEqual(dependencies.cases.get('application'),{...application,leadId:'retained',version:4});
+ }finally{delete process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED;}
+});
+
+test('uncertain application transfer and final audit retain the duplicate locks',async()=>{
+ const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};leads.set('source',{...lead,$id:'source'});leads.set('retained',{...lead,$id:'retained'});dependencies.cases.set('application',{$id:'application',leadId:'source',owner:counselor.$id,version:1});dependencies.locks=new Map();const fields=form({retainedEnquiry:'retained',applicationId:'application',applicationVersion:'1',reason:'Review',version:'1',targetVersion:'1'});process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED='true';process.env.NODE_ENV='production';
+ try {options.failPatch='cases';await assert.rejects(()=>crm.moveDuplicateApplication(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(dependencies.cases.get('application').leadId,'source');dependencies.locks.clear();options.failPatchStatus=400;await assert.rejects(()=>crm.moveDuplicateApplication(manager,'source',fields),e=>e.status===400);assert.equal(dependencies.locks.size,0);delete options.failPatchStatus;options.failPatch='activities';await assert.rejects(()=>crm.moveDuplicateApplication(manager,'source',fields),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(dependencies.cases.get('application').leadId,'retained');assert.equal(dependencies.cases.get('application').version,2);}
+ finally{delete process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED;process.env.NODE_ENV='test';}
+});

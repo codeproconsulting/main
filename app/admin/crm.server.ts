@@ -441,7 +441,44 @@ export async function moveDuplicateConsultation(staff: Staff, sourceId: string, 
   })));
 }
 
-export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false, requestedPage = 1, requestedConsultationPage = 1) {
+type DuplicateApplication = { $id: string; leadId: string; owner: string; version: number; kind: string; institution: string; course: string; stage: string };
+
+export async function moveDuplicateApplication(staff: Staff, sourceId: string, form: FormData) {
+  if (process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED !== "true") throw new Response("Application movement is not enabled.", { status: 404 });
+  allow(staff.active && !staff.revocationPending && canManage(staff));
+  const retainedId = field(form, "retainedEnquiry", 36), applicationId = field(form, "applicationId", 36), reason = field(form, "reason", 2000);
+  const sourceVersion = field(form, "version"), retainedVersion = field(form, "targetVersion"), applicationVersion = field(form, "applicationVersion");
+  if (sourceId === retainedId || ![sourceId, retainedId, applicationId].every(id => enquiryIdPattern.test(id)) ||
+      ![sourceVersion, retainedVersion, applicationVersion].every(version => /^[1-9][0-9]*$/.test(version) && Number.isSafeInteger(Number(version))) || !reason) {
+    throw new Response("Choose a current application and enter a reason.", { status: 400 });
+  }
+  const [first, second] = [sourceId, retainedId].sort();
+  return serialized(`lead:${first}`, () => serialized(`lead:${second}`, () => serialized(staffAccessLock, async () => {
+    const actor = await getDocument<Staff>("staff", staff.$id);
+    allow(actor.active && !actor.revocationPending && canManage(actor));
+    const [source, retained, application] = await Promise.all([
+      leadFor(actor, sourceId), leadFor(actor, retainedId), getDocument<DuplicateApplication>("cases", applicationId),
+    ]);
+    requireDuplicatePair(source, retained);
+    if (String(source.version) !== sourceVersion || String(retained.version) !== retainedVersion || application.leadId !== sourceId || String(application.version) !== applicationVersion || application.version >= Number.MAX_SAFE_INTEGER) {
+      throw new Response("The enquiries or application changed. Refresh before moving it.", { status: 409 });
+    }
+    if (!source.owner || source.owner !== retained.owner || application.owner !== source.owner || (source.teamId || "") !== (retained.teamId || "") || closedLeadStages.includes(retained.stage)) {
+      throw new Response("Both enquiries and the application need the same counselor and team, and the retained enquiry must be open.", { status: 409 });
+    }
+    const changes = { leadId: retainedId, version: application.version + 1 };
+    const details = { reason, applicationId, before: { leadId: sourceId, version: application.version }, after: changes };
+    let event;
+    try { event = await audit(actor, sourceId, "lead", "Duplicate application move requested", { ...details, state: "pending" }); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The application move audit could not be confirmed. Ask an administrator to reconcile it."); }
+    try { await updateDocument("cases", applicationId, changes); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The application move could not be confirmed. Ask an administrator to reconcile it."); }
+    try { await updateDocument("activities", event.$id, { event: "Duplicate application moved", details: JSON.stringify({ ...details, state: "completed" }) }); }
+    catch { throw new UnconfirmedMutation("The application moved but its audit could not be confirmed. Ask an administrator to reconcile it."); }
+  })));
+}
+
+export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false, requestedPage = 1, requestedConsultationPage = 1, requestedApplicationPage = 1) {
   allow(staff.active && !staff.revocationPending && canManage(staff));
   if (!enquiryIdPattern.test(sourceId) || !enquiryIdPattern.test(retainedId) || sourceId === retainedId) {
     throw new Response("Choose two different enquiries.", { status: 400 });
@@ -469,10 +506,15 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
   const consultationPage = queuePage(String(requestedConsultationPage));
   const consultations = consultationMoveAvailable && !consultationBlocker
     ? await listDocuments<DuplicateConsultation>("consultations", [query("equal", "leadId", [source.$id]), query("orderAsc", "$id"), query("select", undefined, ["$id", "counselorName", "destination", "heldOn"]), query("limit", undefined, [25]), query("offset", undefined, [(consultationPage - 1) * 25])]) : null;
+  const applicationMoveAvailable = process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED === "true" && includePlan;
+  const applicationPage = queuePage(String(requestedApplicationPage));
+  const applications = applicationMoveAvailable && !consultationBlocker
+    ? await listDocuments<DuplicateApplication>("cases", [query("equal", "leadId", [source.$id]), query("orderAsc", "$id"), query("select", undefined, ["$id", "owner", "version", "kind", "institution", "course", "stage"]), query("limit", undefined, [25]), query("offset", undefined, [(applicationPage - 1) * 25])]) : null;
   return {
     source: summary(source), retained: summary(retained), checks, mergePlan, moveBlocker, taskPage, taskTotal: tasks?.total ?? 0,
     movableTasks: tasks?.documents.map(({ $id, title, dueAt, version }) => ({ $id, title, dueAt, version })) ?? [],
     consultationMoveAvailable, consultationBlocker, consultationPage, consultations: consultations?.documents ?? [], consultationTotal: consultations?.total ?? 0,
+    applicationMoveAvailable, applicationPage, applications: applications?.documents ?? [], applicationTotal: applications?.total ?? 0,
   };
 }
 

@@ -3,41 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-04]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-05]].
 
 ## Resume here
 
-**Session:** 2026-12-02-04
+**Session:** 2026-12-02-05
 
-**Active feature:** CRM-11
+**Active feature:** CRM-12
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Safely reconcile consultation records during duplicate-enquiry review.
+**Objective:** Safely reconcile linked applications during duplicate enquiry review.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Move individual consultations from a duplicate to its retained enquiry, preserving reporting fields and audit history
-- Scoped version and concurrency checks, web workflow and tests
+- Move individual application records with version checks and preserved application details
+- Web review, current access checks and fail-closed audit recovery
 
 ## Out of scope
 
-- Automatic merge or deletion of enquiries
-- Deployment or migration of production records
+- Automatic full duplicate merge or production data changes
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Scoped, serialized, auditable consultation movement preserves reporting data | passed | Synthetic tests pass disabled capability, role/team denial, concurrent moves, attribution preservation, ambiguous audit/write and final audit failure, definite rejection, and production lock retention. General verifier passes. |
-| WEB | Managers can review and move eligible consultations safely | passed | Rendered synthetic review checks pagination and consultation submission and freezes all duplicate writes after uncertain response; web action denies cross-origin and unauthenticated submissions. General verifier passes. |
+| SERVICE | Safe serialized versioned application transfer with audit and current access | pending | 46 synthetic tests pass including disabled flag, counselor and team denial, stale and concurrent version, preserved application fields and ambiguous move/final audit lock retention. Reminder-worker and target tests remain release gates. |
+| WEB | Review and move eligible applications with bounded pagination and uncertain outcome handling | pending | Rendered synthetic application paging, selection, submission and uncertainty freeze pass (/tmp/proconsulting-duplicate-case-render.log). Action-level successful submission and stale reminder checks remain pending. |
 
 ## Exact next actions
 
-1. Continue the approved duplicate-enquiry reconciliation with the next linked-record type. CRM-11 stays default-off pending target synthetic scope, concurrency, reporting and recovery acceptance.
-   Files: `context-vault/Feature Ledger.md`, `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`
+1. Verify real web action submission and stale application reminder behavior after move; cover audit-before-write failure. Complete source acceptance while keeping feature default-off pending target synthetic tests.
+   Files: `app/admin/duplicate-review.tsx`, `app/admin/crm.server.ts`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -71,12 +70,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - CRM-09 pipeline runs 12 scoped stage queries per load, capped at 25 per column. Target performance remains unverified.
 - CRM-10 stays default-off until synthetic target role/race acceptance and coordinated release; uncertain writes retain locks for reconciliation.
 - CRM-11 remains default-off until target synthetic scope, concurrency, report and recovery checks. Uncertain transfer or audit retains both lead locks and staff lock. Full merge remains unfinished.
+- CRM-12 application movement is default-off and local acceptance incomplete; application version changes make old notices stale, and target reminder worker/regeneration remains unverified. Uncertain writes retain both lead/staff locks.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:14:43.163Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RXD9dV/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:14:52.300Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RXD9dV/test.log`
-- **passed**: `npm run build` (2026-12-02T05:14:57.769Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RXD9dV/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:19:04.738Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JBjTuZ/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:19:13.962Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JBjTuZ/test.log`
+- **passed**: `npm run build` (2026-12-02T05:19:19.549Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JBjTuZ/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -223,5 +223,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeDocumentPreview**: MOB-43 locally accepted with actual synthetic Android image/panel return cleanup. Native5c838d7 local only; production/iOS/phone remain unverified.
 - **counselorSelfClaim**: Source locally accepted, default-off; mobile commit 69ba18e local only. Read-only random-identifier target basic and nested query accepted. No synthetic target data, deployment, device or OTA action.
 - **duplicateConsultationTransfer**: Source locally accepted; capability default-off. No target synthetic-data test, deployment or customer record change.
+- **duplicateApplicationTransfer**: Default-off source in progress; targeted service and rendered synthetic checks plus general verifier passed. No production deployment or customer data changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

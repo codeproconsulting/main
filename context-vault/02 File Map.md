@@ -717,3 +717,5 @@ CRM-09 read-only stage board uses the existing lead scope, with independently pa
 Counselor claim source: `app/admin/lead-claim.server.ts`, `app/admin/claim-queue.tsx`, `app/admin/mobile-api.ts`, and the sibling native project’s `src/ClaimQueue.tsx` and `src/NativeWorkspace.tsx`.
 
 Duplicate consultation reconciliation extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx` and `tests/manual-leads.test.mjs`.
+
+CRM-12 extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, and synthetic tests in `tests/manual-leads.test.mjs`.

@@ -470,3 +470,5 @@ CRM-11 duplicate consultation reconciliation is in progress: gated manager-only 
 CRM-11 follow-up: synthetic transfer failure checks cover ambiguous and definite writes and final-audit failure; web rejects cross-origin/unauthenticated requests. Rendered consultation submission and uncertain-response freeze pass, including disabling other duplicate mutations. Full CRM verifier pending; target synthetic checks and deployment remain separate, default-off.
 
 CRM-11 local source acceptance: 45 targeted service/API tests passed; synthetic rendered pagination and submission/uncertainty guards passed; full verifier passed typecheck, tests and build. Flag remains default-off; synthetic target and release checks not performed. Duplicate merge and remaining linked record types remain open.
+
+CRM-12 in progress: individual application transfer between confirmed duplicates uses lead/staff locks, version checks, audit-first writes and bounded web review. Synthetic stale/team/concurrency/uncertain-write tests pass; rendered checks and full verifier remain pending. Full merge and target release remain open.

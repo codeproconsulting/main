@@ -511,3 +511,7 @@ Corrections append private activity revisions and preserve original notes. Each 
 ### Duplicate consultation reconciliation (local source)
 
 `CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED` defaults off. The manager-only review moves one consultation at a time between confirmed duplicate enquiries with the same counselor and team; it preserves reporting attribution and historical enquiry activity. Do not enable until source acceptance and target synthetic scope, concurrency, audit and report checks pass. An uncertain audit or move retains operation locks; reconcile both the consultation and audit before targeted lock recovery. This does not execute a full enquiry merge.
+
+### Duplicate application reconciliation (source in progress)
+
+`CRM_DUPLICATE_APPLICATION_MOVE_ENABLED` defaults off. The manager-only review moves individual applications between confirmed duplicate enquiries with the same counselor and team. Each move increments the application version, invalidating older notices and edits; application details and historical activity remain intact. Before release, verify target synthetic access, concurrency, reminder-worker regeneration and recovery. Reconcile the application and audit before targeted lock recovery after an uncertain write. Full duplicate merging remains unfinished.
