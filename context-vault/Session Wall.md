@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-17]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-18]].
 
 ## Resume here
 
-**Session:** 2026-12-02-17
+**Session:** 2026-12-02-18
 
-**Active feature:** REMIND-11
+**Active feature:** REMIND-12
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Create a durable first-contact task for newly assigned public and manual enquiries.
+**Objective:** Implement working-hours first-response targets and unassigned lead escalation.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Default-off public/manual intake marker and bounded worker with deterministic task identity
-- Current assignment, audit, retry and fail-closed recovery
+- Validated timezone-aware working-hours policy
+- Configured first-response threshold and unassigned manager escalation with current-scope notice validation
 
 ## Out of scope
 
-- Working-hours SLA, client outreach and production activation
-- Backfilling older enquiries
+- Provider delivery, target provisioning and production activation
+- Automatic customer outreach
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | First-contact task is durable, assigned and idempotent across retries and failures | passed | 75 focused tests include concurrent creation, reassignment order, lost acknowledgement, rejected and uncertain skip audits, inconsistent audit, final marker failure, retained locks and safe task reconciliation without duplication. |
-| WORKER | Default-off worker processes bounded new-intake markers and handles deferred assignments | passed | Public/manual marker and bounded page tests pass. Built worker passed a two-cycle synthetic HTTP integration with assigned, unassigned and advanced enquiries; optional schema setup declares the marker and index. Target schema is unapplied. |
+| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Policy implementation and tests not started. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Worker, inbox, settings and synthetic integration are not yet implemented. |
 
 ## Exact next actions
 
-1. Start a new session for the approved first-response working-hours and unassigned escalation workflow; inspect existing reminder policy, inbox and role boundaries before selecting a bounded implementation. Preserve all release gates.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`
+1. Implement and verify bounded timezone-aware working-hours evaluation, then connect configured policy, worker and scoped notification lifecycle.
+   Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `tests/reminders.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -249,5 +249,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
+- **firstResponseEscalation**: Planned source only; no policy, provisioning or worker activation.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

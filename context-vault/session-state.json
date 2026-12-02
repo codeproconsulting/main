@@ -1,41 +1,41 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-02-17",
-  "sessionStatus": "completed",
-  "activeFeature": "REMIND-11",
-  "objective": "Create a durable first-contact task for newly assigned public and manual enquiries.",
+  "sessionId": "2026-12-02-18",
+  "sessionStatus": "in_progress",
+  "activeFeature": "REMIND-12",
+  "objective": "Implement working-hours first-response targets and unassigned lead escalation.",
   "scope": [
-    "Default-off public/manual intake marker and bounded worker with deterministic task identity",
-    "Current assignment, audit, retry and fail-closed recovery"
+    "Validated timezone-aware working-hours policy",
+    "Configured first-response threshold and unassigned manager escalation with current-scope notice validation"
   ],
   "outOfScope": [
-    "Working-hours SLA, client outreach and production activation",
-    "Backfilling older enquiries"
+    "Provider delivery, target provisioning and production activation",
+    "Automatic customer outreach"
   ],
   "acceptance": [
     {
-      "id": "SERVICE",
-      "description": "First-contact task is durable, assigned and idempotent across retries and failures",
-      "status": "passed",
-      "evidence": "75 focused tests include concurrent creation, reassignment order, lost acknowledgement, rejected and uncertain skip audits, inconsistent audit, final marker failure, retained locks and safe task reconciliation without duplication."
+      "id": "POLICY",
+      "description": "Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration",
+      "status": "pending",
+      "evidence": "Policy implementation and tests not started."
     },
     {
-      "id": "WORKER",
-      "description": "Default-off worker processes bounded new-intake markers and handles deferred assignments",
-      "status": "passed",
-      "evidence": "Public/manual marker and bounded page tests pass. Built worker passed a two-cycle synthetic HTTP integration with assigned, unassigned and advanced enquiries; optional schema setup declares the marker and index. Target schema is unapplied."
+      "id": "WORKFLOW",
+      "description": "Eligible managers receive durable unassigned first-contact escalations with current-state access checks",
+      "status": "pending",
+      "evidence": "Worker, inbox, settings and synthetic integration are not yet implemented."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Start a new session for the approved first-response working-hours and unassigned escalation workflow; inspect existing reminder policy, inbox and role boundaries before selecting a bounded implementation. Preserve all release gates.",
+      "action": "Implement and verify bounded timezone-aware working-hours evaluation, then connect configured policy, worker and scoped notification lifecycle.",
       "files": [
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
         "app/admin/reminder-policy.ts",
         "scripts/remind-tasks.mjs",
-        "app/admin/notifications.server.ts"
+        "app/admin/notifications.server.ts",
+        "tests/reminders.test.mjs"
       ]
     }
   ],
@@ -238,7 +238,8 @@
     "nativeDuplicateLinkedMoves": "Locally accepted source; native d1f61c5 local only, no remote. No target synthetic testing, deployment, physical-device or OTA publication.",
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
-    "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release."
+    "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
+    "firstResponseEscalation": "Planned source only; no policy, provisioning or worker activation."
   },
   "checks": [
     {
@@ -263,6 +264,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SsU4A7/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T12:09:12.018Z",
+  "updatedAt": "2026-12-02T12:10:07.888Z",
   "verifiedSourceFingerprint": "f07cc463072d0d13d102896a19e572dd4c57b615286001770a28b427bd41f954"
 }
