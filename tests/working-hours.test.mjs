@@ -25,3 +25,9 @@ test('cached timezone readings remain isolated across schedules and zones',()=>{
  assert.equal(workingTimeReached(start,end,{...policy,timezone:'Europe/London',targetMinutes:60}),false);
  assert.equal(workingTimeReached(start,end,{...policy,targetMinutes:60}),true);
 });
+test('day-prefix evaluation matches minute-by-minute calculation across DST and partial boundaries',()=>{
+ const zones=['Asia/Karachi','America/New_York','Australia/Lord_Howe'];
+ for(const timezone of zones){const p={timezone,days:[0,1,2,3,4,5,6],startMinute:75,endMinute:1020,targetMinutes:180};const f=new Intl.DateTimeFormat('en-US',{timeZone:timezone,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  for(const start of ['2026-03-07T21:11:37.123Z','2026-11-01T03:22:13.456Z','2026-10-03T12:15:01.000Z']){const begin=Date.parse(start),end=begin+36*3600000;let time=begin,total=0;while(time<end){const next=Math.min(end,(Math.floor(time/60000)+1)*60000),parts=f.formatToParts(time),h=Number(parts.find(x=>x.type==='hour').value),m=Number(parts.find(x=>x.type==='minute').value);if(h*60+m>=p.startMinute&&h*60+m<p.endMinute)total+=next-time;time=next;}for(const targetMinutes of [1,180,1200])assert.equal(workingTimeReached(start,new Date(end).toISOString(),{...p,targetMinutes}),total>=targetMinutes*60000,`${timezone} ${start} ${targetMinutes}`);}
+ }
+});

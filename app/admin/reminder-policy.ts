@@ -113,6 +113,18 @@ function localWorkingMinute(formatter:Intl.DateTimeFormat,timezone:string,time:n
  if(workingTimeCache.size>=65536)workingTimeCache.delete(workingTimeCache.keys().next().value!);
  workingTimeCache.set(key,value);return value;
 }
+const workingDayCache = new Map<string, Uint16Array>();
+function workingDay(formatter:Intl.DateTimeFormat,policy:WorkingHoursPolicy,day:number){
+ const key=JSON.stringify([policy.timezone,[...policy.days].sort(),policy.startMinute,policy.endMinute,day]),cached=workingDayCache.get(key);
+ if(cached)return cached;
+ const prefix=new Uint16Array(1441);
+ for(let minute=0;minute<1440;minute++){
+  const local=localWorkingMinute(formatter,policy.timezone,day*86400000+minute*60000);if(!local)return null;
+  prefix[minute+1]=prefix[minute]+Number(policy.days.includes(local.day)&&local.minute>=policy.startMinute&&local.minute<policy.endMinute);
+ }
+ if(workingDayCache.size>=512)workingDayCache.delete(workingDayCache.keys().next().value!);
+ workingDayCache.set(key,prefix);return prefix;
+}
 // Returns null when the policy or bounded evaluation cannot be trusted.
 export function workingTimeReached(start:string,now:string,policy:WorkingHoursPolicy):boolean|null {
  const begin=Date.parse(start),end=Date.parse(now);
@@ -123,10 +135,18 @@ export function workingTimeReached(start:string,now:string,policy:WorkingHoursPo
  // shortcut: scans at most 400 days, return indeterminate for older sparse schedules until optimized.
  const limit=Math.min(end,begin+400*86400000);
  while(time<limit){
-  const next=Math.min(limit,(Math.floor(time/60000)+1)*60000),local=localWorkingMinute(formatter,policy.timezone,time);
-  if(!local)return null;
-  if(policy.days.includes(local.day)&&local.minute>=policy.startMinute&&local.minute<policy.endMinute){elapsed+=next-time;if(elapsed>=policy.targetMinutes*60000)return true;}
-  time=next;
+  const day=Math.floor(time/86400000),dayEnd=(day+1)*86400000,nextMinute=(Math.floor(time/60000)+1)*60000;
+  if(time%60000===0&&Math.min(limit,dayEnd)-time>=3600000){
+   const last=Math.floor((Math.min(limit,dayEnd)-day*86400000)/60000),first=(time-day*86400000)/60000,prefix=workingDay(formatter,policy,day);
+   if(!prefix)return null;
+   elapsed+=(prefix[last]-prefix[first])*60000;time=day*86400000+last*60000;
+  }else{
+   const next=Math.min(limit,nextMinute),local=localWorkingMinute(formatter,policy.timezone,time);
+   if(!local)return null;
+   if(policy.days.includes(local.day)&&local.minute>=policy.startMinute&&local.minute<policy.endMinute)elapsed+=next-time;
+   time=next;
+  }
+  if(elapsed>=policy.targetMinutes*60000)return true;
  }
  return limit<end?null:false;
 }

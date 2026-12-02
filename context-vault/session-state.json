@@ -18,7 +18,7 @@
       "id": "POLICY",
       "description": "Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration",
       "status": "pending",
-      "evidence": "Timezone and schedule cache isolation, weekend, partial-minute, DST and invalid-input tests pass. A local repeated 50-enquiry/five-working-day batch took 106ms cold and 78ms warm. Sparse/older intervals, policy configuration and connected behavior remain unverified."
+      "evidence": "Day-prefix evaluation matches a minute-by-minute synthetic oracle across Karachi, New York and Lord Howe DST, including partial boundaries; focused tests and full verifier pass. Sparse annual scenario: 25 evaluations 9.458s cold, 3ms warm; cold worker-load latency and 400-day bound remain unresolved."
     },
     {
       "id": "WORKFLOW",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Benchmark sparse/old schedules and improve the 400-day bounded scan as needed. Connect manager-configured policy, unassigned escalation worker and scoped web/native inbox; test permissions, stale notices and retries.",
+      "action": "Address 9.458s sparse cold-cache worker stall and 400-day limit, then connect and verify manager configuration, unassigned escalation and scoped web/native notifications.",
       "files": [
         "app/admin/reminder-policy.ts",
         "scripts/remind-tasks.mjs",
@@ -83,7 +83,7 @@
     "CRM-18 readiness reflects configured controls, not target schema or permission verification. Individual reconciliation remains explicit; no automatic bulk merge. Target/device/deployment acceptance remains pending.",
     "CORE-02 compares currently stored original submission fields on retry. Out-of-band edits to those fields can cause a conservative conflict; submission IDs remain opaque and case-sensitive. Target and production rollout remain unverified.",
     "REMIND-11 is default-off and source locally accepted. Optional lead marker/index are unapplied. Elapsed-minute delay is not a working-hours SLA; existing manual tasks do not suppress generation, and partial states require targeted reconciliation.",
-    "REMIND-12 evaluator scans UTC minutes up to 400 days and returns indeterminate beyond that. It is not connected to a worker and must be optimized and workload-tested before use. Working-hours configuration, escalation and inbox remain unimplemented."
+    "REMIND-12 uses a bounded day-prefix cache and returns indeterminate after 400 days. A sparse 25-item cold batch blocked for 9.458 seconds despite a 3ms warm batch; optimize cold work and validate workload before connecting it to the worker. Settings, escalation and inbox remain unimplemented."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -240,31 +240,31 @@
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
     "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
-    "firstResponseEscalation": "Working-time evaluator uses bounded shared timezone-minute cache; focused tests and full verifier pass locally. Worker/settings/inbox remain unimplemented; no provisioning or activation."
+    "firstResponseEscalation": "Working-time policy day-prefix caching locally tested; cold sparse evaluation still unsuitable for worker. Worker/settings/inbox unimplemented; no provisioning or activation."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:13:00.243Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lp0K6d/typecheck.log"
+      "checkedAt": "2026-12-02T12:14:44.199Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hw7Mys/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:13:10.339Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lp0K6d/test.log"
+      "checkedAt": "2026-12-02T12:14:54.554Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hw7Mys/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:13:15.957Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lp0K6d/build.log"
+      "checkedAt": "2026-12-02T12:15:00.666Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hw7Mys/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T12:13:27.765Z",
-  "verifiedSourceFingerprint": "84ecb23543832126862153881f3b3783478a3f94dc5d89a662834c798542a0b7"
+  "updatedAt": "2026-12-02T12:15:17.470Z",
+  "verifiedSourceFingerprint": "4118c6774a68cd21660ec3d278ba44674eca569da7560be76a7413374c7471fa"
 }
