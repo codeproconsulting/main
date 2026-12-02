@@ -539,3 +539,7 @@ Corrections append private activity revisions and preserve original notes. Each 
 ### Native duplicate review and archive (local source)
 
 `CRM_MOBILE_DUPLICATE_REVIEW_ENABLED` defaults off. With matching server and native releases, management can compare two confirmed linked enquiries and archive only after shared dependency/version checks pass. Mobile preview omits contact details and raw enquiry content; linked-record transfers remain web workflows. An uncertain archive is frozen for administrator reconciliation. Verify target scope, dependency blocking, offline/background behavior and recovery before enabling or publishing a compatible mobile update. Full duplicate merge remains unfinished.
+
+### Native duplicate follow-up movement (source in progress)
+
+`CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED` and `CRM_MOBILE_DUPLICATE_REVIEW_ENABLED` both default off. With matching server/native releases, management can page through eligible open follow-ups and move one using the existing duplicate task audit and scope checks. Other unresolved linked work may block movement. Verify synthetic target access, paging, stale versions, offline/background recovery and matched releases before enabling. An uncertain move retains the same locks and requires administrator reconciliation; this does not enable automatic merge.

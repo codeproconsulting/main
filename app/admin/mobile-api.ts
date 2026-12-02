@@ -19,7 +19,7 @@ import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwr
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
-import {previewDuplicate, resolveDuplicate, recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {previewDuplicate, resolveDuplicate, moveDuplicateTask, recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 import {unassignedClaimQueue,claimEnquiry} from "./lead-claim.server";
 import {noteHistory,correctNote} from "./note-revisions.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
@@ -220,11 +220,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true")return reply({error:"Duplicate review is not enabled."},404);
       const staff=await mobileStaff(request),id=recordId(request),target=new URL(request.url).searchParams.get("target")||"";
       if(!canManage(staff))return reply({error:"Management access required."},403);
-      const before=await leadFor(staff,id),result=await previewDuplicate(staff,id,target,true);
+      const before=await leadFor(staff,id),page=queuePage(new URL(request.url).searchParams.get("taskPage")),result=await previewDuplicate(staff,id,target,true,page);
       const current=await mobileStaff(request);if(!canManage(current))return reply({error:"Management access required."},403);
       const [after,retained]=await Promise.all([leadFor(current,id),leadFor(current,target)]);
       if(!before.contactGroup||before.contactGroup!==after.contactGroup||after.contactGroup!==retained.contactGroup||after.version!==result.source.version||retained.version!==result.retained.version)return reply({error:"The enquiries changed. Reload the review."},409);
-      return reply({source:result.source,retained:result.retained,checks:result.checks,plan:result.mergePlan});
+      return reply({source:result.source,retained:result.retained,checks:result.checks,plan:result.mergePlan,...(process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED==="true"?{tasks:{page:result.taskPage,total:result.taskTotal,blocker:result.moveBlocker,items:result.movableTasks}}:{})});
     }
     if(params.resource === "contact-enquiries"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -400,6 +400,16 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "duplicate-task-move"){
+      if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true"||process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED!=="true")return reply({error:"Duplicate task movement is not enabled."},404);
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request);if(!canManage(staff))return reply({error:"Management access required."},403);
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,4096,"Duplicate follow-up move")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.target!=="string"||typeof body.taskId!=="string"||typeof body.reason!=="string"||![body.version,body.targetVersion,body.taskVersion].every(Number.isSafeInteger))return reply({error:"Invalid duplicate follow-up move."},400);
+      const form=new FormData();for(const [key,value] of Object.entries({retainedEnquiry:body.target,taskId:body.taskId,reason:body.reason,version:body.version,targetVersion:body.targetVersion,taskVersion:body.taskVersion}))form.set(key,String(value));
+      await moveDuplicateTask(staff,id,form);return reply({saved:true});
+    }
     if(params.resource === "duplicate-archive"){
       if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true")return reply({error:"Duplicate review is not enabled."},404);
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);

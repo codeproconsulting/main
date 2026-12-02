@@ -3,40 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-11]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-12]].
 
 ## Resume here
 
-**Session:** 2026-12-02-11
+**Session:** 2026-12-02-12
 
-**Active feature:** MOB-45
+**Active feature:** MOB-46
 
 **State:** completed
 
-**Objective:** Native duplicate enquiry review and guarded archive.
+**Objective:** Native duplicate follow-up task reconciliation.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Authenticated manager-only mobile duplicate preview with current scope checks
-- Native archive action sharing web dependency, audit and version checks
+- Expose bounded eligible duplicate task pages through current manager scope
+- Move one task via shared audit, version and access checks in native duplicate review
 
 ## Out of scope
 
-- Automatic merge or mobile transfer of linked records
-- Production and OTA publication
+- Other linked-work transfers
+- Production or OTA publication
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| API | Capability-gated native preview and archive preserve authorization and privacy | passed | Synthetic API tests cover default-off flag, authentication and management scope, minimal preview projection, blocked linked work, stale versions and successful archive via shared audit/locks. CRM verifier passes. |
-| NATIVE | Native review and archive protect drafts and uncertain writes | passed | Native typecheck/lint, 53 tests and both exports pass. Synthetic Router review/archive/reload and old-server fallback plus component blocked/background/remount freeze pass. Native 354c75e is local only. |
+| API | Capability-gated task review and movement preserves scope and shared checks | passed | Synthetic API tests cover both flags, current management, 25/1 paging, linked-work blockers, input/version validation and successful shared-service task move. CRM verifier passes. |
+| NATIVE | Native task paging and move protect drafts and uncertain writes | passed | Native typecheck/lint, 54 tests, Android/iOS exports; actual synthetic Router paging and move, legacy capability fallback, and background uncertainty freeze pass. Native 154e1d5 local only. |
 
 ## Exact next actions
 
-1. Continue remaining approved duplicate merge and native linked-work transfer requirements. Keep mobile duplicate review disabled pending target synthetic and device acceptance.
+1. Continue remaining approved duplicate merge and native linked-work transfers. Keep both native duplicate task flags off until matched release, target and device checks.
    Files: `context-vault/Feature Ledger.md`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/DuplicateReview.tsx`
 
 ## Known risks and unfinished work
@@ -78,12 +78,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - CRM-16 remains default-off pending target access and partial-write recovery checks. A partial write can leave mixed date versions; both enquiry and staff locks require targeted reconciliation. Full merge remains unfinished.
 - CRM-17 remains default-off pending target synthetic access, stale-write and recovery checks. Priority is selectable; contact details, stage and attribution remain historical. Full duplicate merge remains unfinished.
 - MOB-45 is default-off pending matching server/native release, target and device acceptance. Native can review and archive only when dependencies are resolved; linked-work transfers and full merge remain unfinished. Uncertain archive requires reconciliation.
+- MOB-46 is default-off and requires matching server/native versions and target/device acceptance. An uncertain task move needs administrator reconciliation; other linked-work transfers and full merge remain unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T11:34:40.466Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XIyPCr/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T11:34:49.914Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XIyPCr/test.log`
-- **passed**: `npm run build` (2026-12-02T11:34:55.665Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XIyPCr/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T11:38:41.329Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-973Q2E/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T11:38:51.164Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-973Q2E/test.log`
+- **passed**: `npm run build` (2026-12-02T11:38:56.868Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-973Q2E/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -237,5 +238,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **duplicateFollowUpDate**: Source locally accepted; default-off. No target synthetic testing or production changes.
 - **duplicateFieldReview**: Source locally accepted; default-off. No target synthetic-data tests or production changes.
 - **nativeDuplicateReview**: Local source accepted: native commit 354c75e has no remote; API on CRM branch. No target synthetic acceptance, deployment, device or OTA publication.
+- **nativeDuplicateTaskMove**: Locally accepted source; native commit 154e1d5 local only, no remote. No target synthetic test, deployment, device or OTA publication.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

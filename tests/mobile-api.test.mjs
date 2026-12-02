@@ -438,9 +438,15 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const duplicateArchive=body=>send("duplicate-archive?id=native-duplicate-source",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
     assert.equal((await duplicateArchive({target:"native-duplicate-retained",version:"1",targetVersion:1,reason:"Synthetic review"})).status,400);
     assert.equal((await duplicateArchive({target:"native-duplicate-retained",version:2,targetVersion:1,reason:"Synthetic review"})).status,409);
-    tasks.push({$id:"duplicate-blocking-task",leadId:"native-duplicate-source",owner:"staff",status:"Open",version:1});
-    const blockedPreview=await(await send("duplicate-preview?id=native-duplicate-source&target=native-duplicate-retained",auth)).json();assert.ok(blockedPreview.checks.some(item=>item.blocked));
-    assert.equal((await duplicateArchive({target:"native-duplicate-retained",version:1,targetVersion:1,reason:"Synthetic review"})).status,409);tasks.pop();
+    tasks.push({$id:"duplicate-blocking-task",leadId:"native-duplicate-source",owner:"staff",title:"Synthetic follow-up",dueAt:"2030-01-01T10:00:00Z",status:"Open",version:1});
+    for(let i=0;i<25;i++)tasks.push({$id:`duplicate-task-${i}`,leadId:"native-duplicate-source",owner:"staff",title:`Synthetic ${i}`,dueAt:"2030-01-01T10:00:00Z",status:"Open",version:1});
+    const duplicateMove=body=>send("duplicate-task-move?id=native-duplicate-source",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const moveInput={target:"native-duplicate-retained",version:1,targetVersion:1,taskId:"duplicate-blocking-task",taskVersion:1,reason:"Synthetic review"};
+    assert.equal((await duplicateMove(moveInput)).status,404);process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED="true";
+    const blockedPreview=await(await send("duplicate-preview?id=native-duplicate-source&target=native-duplicate-retained",auth)).json();assert.ok(blockedPreview.checks.some(item=>item.blocked));assert.equal(blockedPreview.tasks.items[0].$id,"duplicate-blocking-task");assert.equal(blockedPreview.tasks.total,26);assert.equal(blockedPreview.tasks.items.length,25);assert.equal(blockedPreview.tasks.blocker,null);const secondTaskPage=await(await send("duplicate-preview?id=native-duplicate-source&target=native-duplicate-retained&taskPage=2",auth)).json();assert.equal(secondTaskPage.tasks.items.length,1);assert.equal(secondTaskPage.tasks.page,2);
+    assert.equal((await duplicateArchive({target:"native-duplicate-retained",version:1,targetVersion:1,reason:"Synthetic review"})).status,409);
+    assert.equal((await duplicateMove({...moveInput,taskVersion:"1"})).status,400);role="counselor";assert.equal((await duplicateMove(moveInput)).status,403);role="manager";
+    assert.equal((await duplicateMove({...moveInput,taskVersion:2})).status,409);assert.equal((await duplicateMove(moveInput)).status,200);assert.equal(tasks.find(row=>row.$id==="duplicate-blocking-task").leadId,"native-duplicate-retained");assert.equal(tasks.find(row=>row.$id==="duplicate-blocking-task").version,2);tasks.splice(-26);delete process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED;
     assert.equal((await duplicateArchive({target:"native-duplicate-retained",version:1,targetVersion:1,reason:"Synthetic review"})).status,200);assert.equal(leads.at(-2).duplicateOf,"native-duplicate-retained");
     role="counselor";delete process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED;leads.splice(-2);
     const claimWeb=await vite.ssrLoadModule("/app/admin/claim-queue.tsx");

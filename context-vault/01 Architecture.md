@@ -658,3 +658,5 @@ CRM-16 source adds default-off explicit duplicate follow-up-date reconciliation 
 CRM-17 source adds default-off manager-only duplicate field comparison and auditable retained-priority selection under both enquiry and staff locks. Original identity, consent, stage and attribution remain on their original records.
 
 MOB-45 source adds default-off manager-only native duplicate preview and archive endpoints reusing shared duplicate validation, audit and locks. Native linked-enquiry review uses current versions and clears the offline workspace before an archive; uncertain results freeze retry.
+
+MOB-46 source extends native duplicate review with gated paged open-task projection and movement through the existing shared duplicate task service. Offline cache is cleared before the write; uncertain outcomes freeze the flow.

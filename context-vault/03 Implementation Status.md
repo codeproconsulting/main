@@ -818,3 +818,5 @@ CRM-16 next-follow-up date reconciliation is locally verified behind a default-o
 CRM-17 duplicate field comparison and explicit priority selection are locally verified behind a default-off flag; full field conflict resolution and deployment remain open.
 
 MOB-45 native duplicate preview/archive is locally verified and default-off. Target and physical-device acceptance, server deployment and OTA publication remain pending.
+
+MOB-46 native duplicate task movement is in source behind two default-off flags. Target/device/release acceptance remains pending.

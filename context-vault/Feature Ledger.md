@@ -510,3 +510,7 @@ CRM-17 local acceptance: 66 targeted service/API tests, actual authenticated act
 MOB-45 in progress: default-off native duplicate preview and archive reuse shared scoped review/dependency/version/audit rules. Synthetic API authorization, no-private-contact projection, blocking and archive pass; rendered native lifecycle and Router workflow pass. Mobile transfer actions and full merge remain open; no production or OTA.
 
 MOB-45 local acceptance: API flag, current manager, minimal projection, blocked dependencies, stale and valid archive tests pass. Native transport, typecheck/lint, 53 tests and both exports pass; synthetic actual Router navigation/reload, old-server capability fallback and component blocked/background/remount uncertainty pass. Native commit 354c75e local only. No target/device/deployment/OTA; linked-work transfers and full merge remain open.
+
+MOB-46 in progress: gated native duplicate follow-up paging and movement using shared version/scope/audit checks. Synthetic API covers roles, flags, 25/1 pagination, blockers, invalid/stale versions and successful move; Router and lifecycle checks pass. General checks and release gates remain pending.
+
+MOB-46 local acceptance: API role/flag/blocker, 25/1 paging, stale and valid task move pass. Native typecheck/lint, 54 tests, both exports, synthetic Router paging/move, legacy fallback and background freeze pass. Native 154e1d5 local only; target/device/deployment/OTA pending. Other linked-work transfers and full merge remain open.

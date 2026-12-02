@@ -671,3 +671,5 @@ Duplicate date conflicts require explicit manager selection. Preserve the chosen
 Original enquiry identity, consent, stage and source attribution remain preserved during duplicate reconciliation. Shared contact corrections use the existing contact profile rather than modifying historical submissions; retained priority requires an explicit auditable choice.
 
 Native duplicate review projects only scoped enquiry summaries and dependency counts; archiving delegates to existing shared audit and dependency checks. An uncertain archive blocks retry until reconciliation.
+
+Native duplicate task movement uses the same source/target/task versions, blockers and audit as web and remains online-only; uncertain writes require reconciliation.
