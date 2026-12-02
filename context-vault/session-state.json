@@ -24,17 +24,16 @@
       "id": "WORKFLOW",
       "description": "Eligible managers receive durable unassigned first-contact escalations with current-state access checks",
       "status": "pending",
-      "evidence": "First-contact task generation and unassigned escalation share New/Attempting contact stages. Synthetic deferred assignment and pending-audit retry tests plus full verifier pass. Visual web/native, target load/schema and retention policy remain pending."
+      "evidence": "Synthetic worker tests verify per-manager isolation for definitive progress rejection and graceful shutdown between recipients; uncertain writes still retain locks. Existing workflow tests and full verifier pass. Visual web/native, target load/schema and retention policy remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Review remaining first-response source behavior and capacity limits; keep visual web/native, target/schema/load and retention decisions open. Continue independent approved source work without claiming deployment.",
+      "action": "Continue first-response source review and capacity checks; preserve visual web/native, target/schema/load and retention decisions as open release gates.",
       "files": [
-        "app/admin/first-contact.server.ts",
-        "app/admin/reminder-policy.ts",
         "scripts/remind-tasks.mjs",
+        "tests/reminders.test.mjs",
         "context-vault/Feature Ledger.md"
       ]
     }
@@ -249,31 +248,31 @@
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
     "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
-    "firstResponseEscalation": "First-contact task and escalation share New/Attempting contact source criteria; synthetic tests and general verifier pass. Visual/device, target schema/load, retention and release remain pending."
+    "firstResponseEscalation": "Worker isolates definite per-manager progress failures and checks shutdown between managers; synthetic and general checks pass. No target schema, activation or deployment."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:57:12.114Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TyBnYK/typecheck.log"
+      "checkedAt": "2026-12-02T17:59:46.631Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RlbVXJ/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:58:06.436Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TyBnYK/test.log"
+      "checkedAt": "2026-12-02T18:00:02.518Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RlbVXJ/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:58:12.130Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TyBnYK/build.log"
+      "checkedAt": "2026-12-02T18:00:08.419Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RlbVXJ/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T17:58:32.460Z",
-  "verifiedSourceFingerprint": "31c295b3b03d60659d281f0c90795ae8ca139adc1a05e4aa865526346d073637"
+  "updatedAt": "2026-12-02T18:05:14.989Z",
+  "verifiedSourceFingerprint": "674741f97732a11d52347378ddd9d553f9d76db85305f6ba61adfb37d200935b"
 }

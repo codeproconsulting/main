@@ -106,7 +106,8 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
      try{let staffLocked=false;const acquired=await lock(`lead:${candidate.$id}`,async()=>{staffLocked=await lock('staff:access',async()=>{
       const lead=await optional('leads',candidate.$id);if(!lead)return;
       for(const entry of recipients){
-       const manager=await optional('staff',entry.$id),raw=manager?.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);if(!policy)continue;
+       if(signal?.aborted){result.stopped=true;break;}
+       try{const manager=await optional('staff',entry.$id),raw=manager?.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);if(!policy)continue;
        const policyHash=hash(raw),data={recipient:manager.$id,entityId:lead.$id,kind:'first-response',sourceId:lead.$id,sourceVersion:lead.version,dueAt:lead.$createdAt,policyHash,title:'Unassigned enquiry needs attention',body:'The enquiry has passed its working-hours response target. Assign a counselor.',read:false};
        if(!unassignedEscalationEligible(lead,manager,data))continue;
        let due=false;const noticeId=hash(`first-response:${lead.$id}:${lead.version}:${manager.$id}:${policyHash}`);
@@ -125,6 +126,7 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
         }
        }
        if(due)await deliver(data,noticeId);
+       }catch(error){if(error?.retainProgressLocks)throw error;result.failed++;onError({id:'first-response-recipient',status:error.status??'first_response_failed'});}
       }
      });});if(!acquired||!staffLocked){result.failed++;onError({id:candidate.$id,status:acquired?'staff_lock_busy':'lead_lock_busy'});}}
      catch(error){result.failed++;onError({id:candidate.$id,status:error.status??'first_response_failed'});}
