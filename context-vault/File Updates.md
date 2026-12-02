@@ -1,15 +1,12 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 2, 2026, 5:10 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 2, 2026, 5:12 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
 Review these changes and update human-authored architecture/status notes where needed. For cumulative history, read the dated notes in Changes/.
 
-## Added
-
-- `tests/working-hours.test.mjs`
-
 ## Modified
 
 - `app/admin/reminder-policy.ts`
+- `tests/working-hours.test.mjs`

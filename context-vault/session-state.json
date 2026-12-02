@@ -18,7 +18,7 @@
       "id": "POLICY",
       "description": "Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration",
       "status": "pending",
-      "evidence": "Unconnected working-time evaluator passes weekend, partial-minute, DST spring/fall and invalid-input tests. Runtime performance, configuration and connected behavior remain unverified."
+      "evidence": "Timezone and schedule cache isolation, weekend, partial-minute, DST and invalid-input tests pass. A local repeated 50-enquiry/five-working-day batch took 106ms cold and 78ms warm. Sparse/older intervals, policy configuration and connected behavior remain unverified."
     },
     {
       "id": "WORKFLOW",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Optimize and workload-test timezone-aware evaluation, then connect manager configuration, unassigned escalation worker and scoped web/native inbox. Test permissions, stale notices and retries.",
+      "action": "Benchmark sparse/old schedules and improve the 400-day bounded scan as needed. Connect manager-configured policy, unassigned escalation worker and scoped web/native inbox; test permissions, stale notices and retries.",
       "files": [
         "app/admin/reminder-policy.ts",
         "scripts/remind-tasks.mjs",
@@ -240,31 +240,31 @@
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
     "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
-    "firstResponseEscalation": "Timezone working-time evaluator and focused tests added locally; worker/settings/inbox remain unimplemented. No provisioning or activation."
+    "firstResponseEscalation": "Working-time evaluator uses bounded shared timezone-minute cache; focused tests and full verifier pass locally. Worker/settings/inbox remain unimplemented; no provisioning or activation."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:11:04.042Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6au5Z9/typecheck.log"
+      "checkedAt": "2026-12-02T12:13:00.243Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lp0K6d/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:11:14.495Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6au5Z9/test.log"
+      "checkedAt": "2026-12-02T12:13:10.339Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lp0K6d/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T12:11:20.515Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6au5Z9/build.log"
+      "checkedAt": "2026-12-02T12:13:15.957Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lp0K6d/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T12:11:39.862Z",
-  "verifiedSourceFingerprint": "7f70bb89b4a2e4e61dc02f5de170fa8bcca798fea688d000d20ea4bebb5b15dd"
+  "updatedAt": "2026-12-02T12:13:27.765Z",
+  "verifiedSourceFingerprint": "84ecb23543832126862153881f3b3783478a3f94dc5d89a662834c798542a0b7"
 }

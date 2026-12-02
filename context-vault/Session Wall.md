@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Unconnected working-time evaluator passes weekend, partial-minute, DST spring/fall and invalid-input tests. Runtime performance, configuration and connected behavior remain unverified. |
+| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Timezone and schedule cache isolation, weekend, partial-minute, DST and invalid-input tests pass. A local repeated 50-enquiry/five-working-day batch took 106ms cold and 78ms warm. Sparse/older intervals, policy configuration and connected behavior remain unverified. |
 | WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Worker, inbox, settings and synthetic integration are not yet implemented. |
 
 ## Exact next actions
 
-1. Optimize and workload-test timezone-aware evaluation, then connect manager configuration, unassigned escalation worker and scoped web/native inbox. Test permissions, stale notices and retries.
+1. Benchmark sparse/old schedules and improve the 400-day bounded scan as needed. Connect manager-configured policy, unassigned escalation worker and scoped web/native inbox; test permissions, stale notices and retries.
    Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `tests/working-hours.test.mjs`
 
 ## Known risks and unfinished work
@@ -88,9 +88,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T12:11:04.042Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6au5Z9/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T12:11:14.495Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6au5Z9/test.log`
-- **passed**: `npm run build` (2026-12-02T12:11:20.515Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6au5Z9/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T12:13:00.243Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lp0K6d/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T12:13:10.339Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lp0K6d/test.log`
+- **passed**: `npm run build` (2026-12-02T12:13:15.957Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lp0K6d/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -250,6 +250,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Timezone working-time evaluator and focused tests added locally; worker/settings/inbox remain unimplemented. No provisioning or activation.
+- **firstResponseEscalation**: Working-time evaluator uses bounded shared timezone-minute cache; focused tests and full verifier pass locally. Worker/settings/inbox remain unimplemented; no provisioning or activation.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

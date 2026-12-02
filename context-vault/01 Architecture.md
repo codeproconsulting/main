@@ -672,3 +672,5 @@ CORE-02 hardens the shared public intake boundary: a reference collision is acce
 REMIND-11 source adds a default-off first-contact marker for new public/manual enquiries and a bounded intake-worker pass. After assignment, a deterministic task/audit ID and shared lead/staff locks support retry and partial-write recovery. Delay uses elapsed minutes, not business hours.
 
 REMIND-12 source in progress: an unconnected timezone-aware working-time evaluator handles weekday windows, partial minutes and DST; targeted synthetic cases pass. Its minute-by-minute scan is bounded to 400 days and may be too slow under worker load. Optimize and verify it before integrating manager configuration, escalation worker and scoped web/native inbox; no deployment or activation.
+
+REMIND-12 continuation: bounded cache shares timezone-minute lookups across enquiries; cross-zone and cross-schedule isolation tests pass along with existing DST checks. A local synthetic batch of 50 identical five-working-day targets took 106ms cold and 78ms warm. This is not a sparse/older-range or production load test. Worker, manager configuration, inbox, rollout and source acceptance remain pending.

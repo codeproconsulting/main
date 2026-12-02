@@ -18,3 +18,10 @@ test('working-time threshold fails closed for malformed inputs',()=>{
  assert.equal(workingTimeReached('2030-01-07T04:00:00Z','2030-01-07T05:00:00Z',{...policy,timezone:'invalid'}),null);
  assert.equal(workingTimeReached('2030-01-07T04:00:00Z','2030-01-07T05:00:00Z',{...policy,days:[1,1]}),null);
 });
+test('cached timezone readings remain isolated across schedules and zones',()=>{
+ const start='2030-01-07T04:00:00Z',end='2030-01-07T05:00:00Z';
+ assert.equal(workingTimeReached(start,end,{...policy,targetMinutes:60}),true);
+ assert.equal(workingTimeReached(start,end,{...policy,startMinute:600,targetMinutes:60}),false);
+ assert.equal(workingTimeReached(start,end,{...policy,timezone:'Europe/London',targetMinutes:60}),false);
+ assert.equal(workingTimeReached(start,end,{...policy,targetMinutes:60}),true);
+});

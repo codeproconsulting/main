@@ -540,3 +540,5 @@ REMIND-11 local acceptance: 75 focused tests pass, including marker write failur
 REMIND-12 in progress: first-response working-hours policy and unassigned-lead escalation. Reuse existing private reminder/role infrastructure; policy, worker, inbox and settings remain to implement. Provider delivery and release remain separate. [[Sessions/2026-12-02-18]]
 
 REMIND-12 source in progress: an unconnected timezone-aware working-time evaluator handles weekday windows, partial minutes and DST; targeted synthetic cases pass. Its minute-by-minute scan is bounded to 400 days and may be too slow under worker load. Optimize and verify it before integrating manager configuration, escalation worker and scoped web/native inbox; no deployment or activation.
+
+REMIND-12 continuation: bounded cache shares timezone-minute lookups across enquiries; cross-zone and cross-schedule isolation tests pass along with existing DST checks. A local synthetic batch of 50 identical five-working-day targets took 106ms cold and 78ms warm. This is not a sparse/older-range or production load test. Worker, manager configuration, inbox, rollout and source acceptance remain pending.
