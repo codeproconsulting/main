@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-07]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-08]].
 
 ## Resume here
 
-**Session:** 2026-12-02-07
+**Session:** 2026-12-02-08
 
-**Active feature:** CRM-14
+**Active feature:** CRM-15
 
 **State:** completed
 
-**Objective:** Safely reconcile private documents during duplicate enquiry review.
+**Objective:** Safely preserve and repoint archived duplicate enquiry references.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Move document metadata without moving, exposing or rescanning private files
-- Web review, current scope, review version and fail-closed audit controls
+- Review and repoint existing duplicate references under deterministic locks
+- Preserve original enquiries and historical audit with versioned manager-only action
 
 ## Out of scope
 
-- Automatic full merge
+- Automatic full duplicate merge
 - Production data changes
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Scoped, serialized document relinking preserves file identity and review metadata | passed | Synthetic tests cover roles, team, version, preserved file/scan metadata, competing moves and reviews, uncertain audit/write retention, scoped downloads and deterministic stale-link transfer/download race. Full verifier passes. |
-| WEB | Bounded document review and guarded transfer controls | passed | Actual authenticated web action moved synthetic scanned and unscanned records; file bytes, access after owner change, stale review denial and unscanned download block passed. Rendered pagination and uncertain state pass. |
+| SERVICE | Scoped, serialized, versioned alias repoint preserves history and prevents cycles | passed | Synthetic service tests cover disabled capability, role/team/version checks, cycle denial, concurrent repoints, preserved history, subsequent source archive and ambiguous audit/write with four retained locks. Full verifier passes. |
+| WEB | Bounded review and guarded alias repoint controls | passed | Actual authenticated web action and synthetic rendered reference pagination, submission and uncertain-state freeze pass. Full verifier passes. |
 
 ## Exact next actions
 
-1. Continue approved duplicate-enquiry reconciliation for remaining dependencies. Keep document transfer default-off pending target schema, synthetic storage/access and recovery tests.
-   Files: `context-vault/Feature Ledger.md`, `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`
+1. Continue approved duplicate-enquiry reconciliation for remaining merge requirements. Keep reference movement disabled pending target synthetic query, scope, cycle and recovery checks.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -74,12 +74,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - CRM-12 stays default-off until synthetic target role, concurrency, reminder and recovery checks pass. Uncertain writes retain both lead locks and staff lock. Full duplicate merge remains unfinished.
 - CRM-13 remains default-off pending target synthetic release checks. An uncertain transfer retains the global calendar lock plus both enquiry and staff locks until targeted reconciliation. Full duplicate merge remains unfinished.
 - CRM-14 stays default-off pending document review-version schema and target synthetic access/scanning/recovery checks. Uncertain moves retain both enquiry and staff locks; legacy unscanned downloads remain blocked. Full merge remains unfinished.
+- CRM-15 is default-off pending target synthetic scope, cycle, query and recovery checks. Uncertain repoints retain three enquiry locks and staff lock. Full duplicate merge remains unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:42:22.019Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fI2bmc/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:42:31.183Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fI2bmc/test.log`
-- **passed**: `npm run build` (2026-12-02T05:42:36.945Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fI2bmc/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:46:18.038Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xSp5D4/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:46:27.286Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xSp5D4/test.log`
+- **passed**: `npm run build` (2026-12-02T05:46:32.733Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xSp5D4/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -229,5 +230,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **duplicateApplicationTransfer**: Source locally accepted; default-off. No target synthetic-data testing, deployment or customer record changes.
 - **duplicateAppointmentTransfer**: Source locally accepted; default-off. No target synthetic test, deployment or customer record changes.
 - **duplicateDocumentTransfer**: Local source acceptance passed; default-off. No target schema, file storage or production changes.
+- **duplicateReferenceTransfer**: Source locally accepted; default-off. No target synthetic data, deployment or customer record changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

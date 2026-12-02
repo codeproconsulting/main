@@ -490,3 +490,7 @@ CRM-14 continuation: actual authenticated web action moves synthetic scanned and
 CRM-14 access hardening: download now holds the initial enquiry lock, rereads the document and rejects a moved link. A deterministic synthetic transfer/download interleaving verifies no stale-link file response. Full verifier pending.
 
 CRM-14 local acceptance: actual authenticated action, scoped file downloads and later owner change, legacy unscanned denial, deterministic review/move and download/move interleavings, and full verifier pass. Flag stays off; target schema/storage/recovery and release remain pending. Full merge remains open.
+
+CRM-15 source: default-off manager review and archived-reference repoint with three enquiry/staff locks, strict match and version checks, audit and uncertainty handling. Synthetic service/API tests cover cyclic choices, mismatched team, concurrency, final archive and failure recovery; rendered paging passes. General verifier and target release remain pending.
+
+CRM-15 local acceptance: 56 targeted tests, actual web action, rendered paging/freeze and full verifier pass. Full merge and target synthetic release gates remain pending; flag off.

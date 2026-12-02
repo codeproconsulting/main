@@ -663,3 +663,5 @@ Duplicate appointment movement retains the shared calendar lock with both enquir
 Private document relinking preserves storage identity, scan state and prior activity. Increment review version and require matching counselor/team to avoid stale reviews and unintended scope expansion.
 
 Document downloads serialize with enquiry changes and reject a changed document link before authorizing the stored file.
+
+Archived references can be repointed only across matching contact, service, destination, counselor and team, with three enquiry locks and version checks to avoid stale or cyclic links.

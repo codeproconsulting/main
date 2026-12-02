@@ -408,6 +408,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal(movedBooking.success,true);assert.equal(movedBooking.appointment,true);assert.equal(appointments.at(-1).leadId,"booking-retained");assert.equal(appointments.at(-1).version,3);
     role="counselor";assert.equal((await moveInbox.noticesFor(inboxStaff,"","2030-01-01T12:30:00Z")).notices.length,0);
     delete process.env.CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED;appointments.pop();leads.splice(-2);notifications.splice(0,notifications.length,...previousBookingNotices);
+    leads.push({...pair,$id:"reference-source"},{...pair,$id:"reference-retained"},{...pair,$id:"reference-child",stage:"Archived",duplicateOf:"reference-source",duplicatePriorStage:"New",version:2});
+    const referenceForm=new FormData();for(const [key,value] of Object.entries({intent:"move-reference",reference:"reference-child:2",retainedEnquiry:"reference-retained",version:"1",targetVersion:"1",reason:"Synthetic duplicate"}))referenceForm.set(key,value);
+    process.env.CRM_DUPLICATE_REFERENCE_MOVE_ENABLED="true";role="manager";
+    const movedReference=await duplicateWeb.action({params:{id:"reference-source"},request:new Request("https://crm.example.invalid/admin/duplicates/reference-source",{method:"POST",headers:{Cookie:cookie,Origin:"https://crm.example.invalid"},body:referenceForm})});
+    assert.equal(movedReference.success,true);assert.equal(movedReference.reference,true);assert.equal(leads.at(-1).duplicateOf,"reference-retained");assert.equal(leads.at(-1).version,3);assert.equal(leads.at(-1).duplicatePriorStage,"New");
+    role="counselor";delete process.env.CRM_DUPLICATE_REFERENCE_MOVE_ENABLED;leads.splice(-3);
     const claimWeb=await vite.ssrLoadModule("/app/admin/claim-queue.tsx");
     assert.equal((await send("claim-queue",auth)).status,404);
     process.env.CRM_LEAD_CLAIM_ENABLED="true";

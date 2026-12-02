@@ -523,3 +523,7 @@ Corrections append private activity revisions and preserve original notes. Each 
 ### Duplicate private-document reconciliation (local source)
 
 `CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED` defaults off. The manager-only review changes the enquiry link and increments the document review version; it does not alter stored files, scan metadata, or review details. Both enquiries must have the same counselor and team. Ensure the optional document review version attribute is provisioned and verify synthetic target access, review/move contention, scanning and recovery before enabling. An uncertain write retains both enquiry locks and the staff lock; reconcile the document and audit before targeted recovery. Legacy unscanned documents still require scanned replacement before download. Full duplicate merge remains unfinished.
+
+### Duplicate reference reconciliation (local source)
+
+`CRM_DUPLICATE_REFERENCE_MOVE_ENABLED` defaults off. Managers can repoint an archived reference from a source enquiry to the retained enquiry only when all three match in contact, service, destination, counselor and team. Each record and its history stays intact; the reference version changes. Verify target synthetic role, query, version, cycle and recovery behavior before enabling. Uncertain writes retain three enquiry locks and the staff lock until targeted reconciliation. Full duplicate merging remains unfinished.

@@ -554,7 +554,41 @@ export async function moveDuplicateDocument(staff: Staff, sourceId: string, form
   })));
 }
 
-export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false, requestedPage = 1, requestedConsultationPage = 1, requestedApplicationPage = 1, requestedAppointmentPage = 1, requestedDocumentPage = 1) {
+export async function repointDuplicateReference(staff: Staff, sourceId: string, form: FormData) {
+  if (process.env.CRM_DUPLICATE_REFERENCE_MOVE_ENABLED !== "true") throw new Response("Duplicate reference movement is not enabled.", { status: 404 });
+  allow(staff.active && !staff.revocationPending && canManage(staff));
+  const retainedId = field(form, "retainedEnquiry", 36), referenceId = field(form, "referenceId", 36), reason = field(form, "reason", 2000);
+  const sourceVersion = field(form, "version"), retainedVersion = field(form, "targetVersion"), referenceVersion = field(form, "referenceVersion");
+  if (new Set([sourceId, retainedId, referenceId]).size !== 3 || ![sourceId, retainedId, referenceId].every(id => enquiryIdPattern.test(id)) ||
+      ![sourceVersion, retainedVersion, referenceVersion].every(version => /^[1-9][0-9]*$/.test(version) && Number.isSafeInteger(Number(version))) || !reason) {
+    throw new Response("Choose a current duplicate reference and enter a reason.", { status: 400 });
+  }
+  const [first, second, third] = [sourceId, retainedId, referenceId].sort();
+  return serialized(`lead:${first}`, () => serialized(`lead:${second}`, () => serialized(`lead:${third}`, () => serialized(staffAccessLock, async () => {
+    const actor = await getDocument<Staff>("staff", staff.$id);
+    allow(actor.active && !actor.revocationPending && canManage(actor));
+    const [source, retained, reference] = await Promise.all([leadFor(actor, sourceId), leadFor(actor, retainedId), leadFor(actor, referenceId)]);
+    requireDuplicatePair(source, retained);
+    if (String(source.version) !== sourceVersion || String(retained.version) !== retainedVersion || String(reference.version) !== referenceVersion || reference.version >= Number.MAX_SAFE_INTEGER || reference.duplicateOf !== sourceId || reference.stage !== "Archived") {
+      throw new Response("The enquiries or reference changed. Refresh before moving it.", { status: 409 });
+    }
+    if (!source.owner || source.owner !== retained.owner || source.owner !== reference.owner || (source.teamId || "") !== (retained.teamId || "") || (source.teamId || "") !== (reference.teamId || "") || closedLeadStages.includes(retained.stage) ||
+        reference.contactGroup !== source.contactGroup || reference.service.trim().toLowerCase() !== source.service.trim().toLowerCase() || reference.country.trim().toLowerCase() !== source.country.trim().toLowerCase()) {
+      throw new Response("All enquiries must have matching contact, service, destination, counselor and team, and the retained enquiry must be open.", { status: 409 });
+    }
+    const changes = { duplicateOf: retainedId, version: reference.version + 1 };
+    const details = { reason, referenceId, before: { duplicateOf: sourceId, version: reference.version }, after: changes };
+    let event;
+    try { event = await audit(actor, referenceId, "lead", "Duplicate reference move requested", { ...details, state: "pending" }); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The reference move audit could not be confirmed. Ask an administrator to reconcile it."); }
+    try { await updateDocument("leads", referenceId, changes); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The reference move could not be confirmed. Ask an administrator to reconcile it."); }
+    try { await updateDocument("activities", event.$id, { event: "Duplicate reference moved", details: JSON.stringify({ ...details, state: "completed" }) }); }
+    catch { throw new UnconfirmedMutation("The reference moved but its audit could not be confirmed. Ask an administrator to reconcile it."); }
+  }))));
+}
+
+export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false, requestedPage = 1, requestedConsultationPage = 1, requestedApplicationPage = 1, requestedAppointmentPage = 1, requestedDocumentPage = 1, requestedReferencePage = 1) {
   allow(staff.active && !staff.revocationPending && canManage(staff));
   if (!enquiryIdPattern.test(sourceId) || !enquiryIdPattern.test(retainedId) || sourceId === retainedId) {
     throw new Response("Choose two different enquiries.", { status: 400 });
@@ -594,6 +628,10 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
   const documentPage = queuePage(String(requestedDocumentPage));
   const documents = documentMoveAvailable && !consultationBlocker
     ? await listDocuments<DuplicateDocument>("documents", [query("equal", "leadId", [source.$id]), query("orderAsc", "$id"), query("select", undefined, ["$id", "name", "category", "status", "scannedAt", "reviewVersion"]), query("limit", undefined, [25]), query("offset", undefined, [(documentPage - 1) * 25])]) : null;
+  const referenceMoveAvailable = process.env.CRM_DUPLICATE_REFERENCE_MOVE_ENABLED === "true" && includePlan;
+  const referencePage = queuePage(String(requestedReferencePage));
+  const references = referenceMoveAvailable && !consultationBlocker
+    ? await listDocuments<Lead>("leads", [query("equal", "duplicateOf", [source.$id]), query("orderAsc", "$id"), query("select", undefined, ["$id", "name", "stage", "version"]), query("limit", undefined, [25]), query("offset", undefined, [(referencePage - 1) * 25])]) : null;
   return {
     source: summary(source), retained: summary(retained), checks, mergePlan, moveBlocker, taskPage, taskTotal: tasks?.total ?? 0,
     movableTasks: tasks?.documents.map(({ $id, title, dueAt, version }) => ({ $id, title, dueAt, version })) ?? [],
@@ -601,6 +639,7 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
     applicationMoveAvailable, applicationPage, applications: applications?.documents ?? [], applicationTotal: applications?.total ?? 0,
     appointmentMoveAvailable, appointmentPage, appointments: appointments?.documents ?? [], appointmentTotal: appointments?.total ?? 0,
     documentMoveAvailable, documentPage, documents: documents?.documents ?? [], documentTotal: documents?.total ?? 0,
+    referenceMoveAvailable, referencePage, references: references?.documents ?? [], referenceTotal: references?.total ?? 0,
   };
 }
 

@@ -650,3 +650,5 @@ CRM-13 adds default-off appointment relinking to duplicate review, serialized un
 CRM-14 source introduces default-off private document relinking under two enquiry locks and staff lock; only the document link and review version change, never the storage object or scan metadata.
 
 Private document downloads now hold the initial enquiry lock and reread the metadata before access checks; a concurrent relink is rejected so a stale enquiry link cannot authorize a file after movement.
+
+CRM-15 adds default-off archived duplicate-reference repointing under sorted locks for all three enquiries and the staff lock; records and history remain intact.

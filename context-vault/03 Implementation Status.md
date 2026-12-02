@@ -810,3 +810,5 @@ CRM-12 duplicate application reconciliation is locally verified behind a default
 CRM-13 duplicate appointment transfer is locally implemented behind a default-off flag. Synthetic service, web action, rendered and reminder checks pass; deployment remains pending.
 
 CRM-14 duplicate private document transfer is locally verified and default-off; target and production acceptance remain pending.
+
+CRM-15 archived duplicate-reference transfer is local source behind a default-off flag; target and deployment verification remain pending.
