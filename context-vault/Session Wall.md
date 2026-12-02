@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Beyond-400-day slices persist and resume in synthetic tests. Progress create/update rejection and uncertain acknowledgement tests now verify retained lead/staff locks and controlled synthetic recovery; target and process-restart checks remain pending. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Progress writes with uncertain outcomes retain lead and staff locks; definite rejection releases them. Synthetic before/after-create/update failure cases and general verifier pass. Process restart, rendered web/native and target checks remain pending. |
+| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Beyond-400-day bounded progress and inbox binding pass synthetic tests. Two separate worker processes resume one progress record over local HTTP; simulated late write retains locks until controlled reconciliation. Target schema and production workload remain pending. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Synthetic paging, retry, stale policy/version/assignment, lock interleavings, late write recovery and separate-process restart pass. Rendered web/native and target checks remain pending. |
 
 ## Exact next actions
 
-1. Verify process restart and delayed in-flight progress reconciliation, stale policy/assignment transitions and bounded workload. Check rendered web/native before feature acceptance.
-   Files: `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `tests/reminders.test.mjs`, `deploy/CRM-DEPLOYMENT.md`
+1. Verify rendered web/native policy and notice workflows and assess bounded workload; keep target schema and deployment separate. Review progress retention and cleanup requirements.
+   Files: `tests/first-response-restart.test.mjs`, `tests/reminders.test.mjs`, `app/admin/settings.tsx`, `/Users/fidaali/Proconsulting-App/src/FirstResponseSettings.tsx`
 
 ## Known risks and unfinished work
 
@@ -92,12 +92,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - REMIND-12 resumable slices are unconnected; persisted progress must be validated and bound to lead/version/recipient/policy, with safe retry, restart, access and schema handling before use.
 - REMIND-12 now stages private first_response_progress records for long schedules. Ambiguous or delayed progress writes, restart and target access/load require explicit checks; a late write may cause repeated calculation. Old 400-day direct evaluation is only bypassed after bound progress is accepted. No schema or activation has occurred.
 - REMIND-12 ambiguous progress writes now retain both lead and staff locks; recovery requires stopping writers, ensuring the remote request cannot complete late, inspecting the bound progress and releasing only verified locks. Target procedure and restart behavior remain unverified.
+- REMIND-12 progress records are retained when a lead version or manager policy changes; old records are not automatically cleaned. Separate-process restart and delayed-write behavior were tested against a synthetic local HTTP server, not target Appwrite.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T17:47:56.301Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NPlYIU/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T17:48:12.393Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NPlYIU/test.log`
-- **passed**: `npm run build` (2026-12-02T17:48:18.878Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NPlYIU/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T17:50:22.201Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yz6zrz/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T17:50:40.262Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yz6zrz/test.log`
+- **passed**: `npm run build` (2026-12-02T17:50:46.290Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yz6zrz/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -257,6 +258,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Synthetic progress create/update definite and uncertain failures checked; uncertain writes retain locks and synthetic operator recovery succeeds. No target schema, activation or deployment.
+- **firstResponseEscalation**: Separate worker processes resumed synthetic long-schedule progress over local HTTP. Late-write locking and stale binding passed synthetic checks; no target schema, activation or deployment.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
