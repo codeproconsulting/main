@@ -676,6 +676,20 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
     duplicateArchiveChecks(source),
     includePlan ? duplicateMergePlan(source, retained) : null,
   ]);
+  const readiness = includePlan ? checks.map(check => {
+    const entry = ({
+      "Next follow-up date": ["date", "CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED"],
+      "Existing duplicate references": ["reference", "CRM_DUPLICATE_REFERENCE_MOVE_ENABLED"],
+      "Open follow-up tasks": ["task", ""],
+      "Pending recurring follow-ups": ["recurrence", "manual"],
+      "Applications and cases": ["application", "CRM_DUPLICATE_APPLICATION_MOVE_ENABLED"],
+      "Appointments": ["appointment", "CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED"],
+      "Private documents": ["document", "CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED"],
+      "Consultations": ["consultation", "CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED"],
+    } as Record<string, [string, string]>)[check.label];
+    const [kind, flag] = entry || ["unknown", "manual"];
+    return { ...check, kind, webEnabled: flag !== "manual" && (!flag || process.env[flag] === "true"), manual: flag === "manual" };
+  }) : [];
   const moveBlocker = includePlan ? taskMoveBlocker(source, retained, checks) : null;
   const taskPage = queuePage(String(requestedPage));
   const tasks = includePlan && !moveBlocker && checks.some(check => check.label === openFollowUpLabel && check.blocked)
@@ -708,7 +722,7 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
   const references = referenceMoveAvailable && !consultationBlocker
     ? await listDocuments<Lead>("leads", [query("equal", "duplicateOf", [source.$id]), query("orderAsc", "$id"), query("select", undefined, ["$id", "name", "stage", "version"]), query("limit", undefined, [25]), query("offset", undefined, [(referencePage - 1) * 25])]) : null;
   return {
-    source: summary(source), retained: summary(retained), checks, mergePlan, moveBlocker, taskPage, taskTotal: tasks?.total ?? 0,
+    source: summary(source), retained: summary(retained), checks, readiness, mergePlan, moveBlocker, taskPage, taskTotal: tasks?.total ?? 0,
     movableTasks: tasks?.documents.map(({ $id, title, dueAt, version }) => ({ $id, title, dueAt, version })) ?? [],
     consultationMoveAvailable, consultationBlocker, consultationPage, consultations: consultations?.documents ?? [], consultationTotal: consultations?.total ?? 0,
     applicationMoveAvailable, applicationPage, applications: applications?.documents ?? [], applicationTotal: applications?.total ?? 0,

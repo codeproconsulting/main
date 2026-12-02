@@ -63,7 +63,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function DuplicateReview() {
-  const { source, retained, checks, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview } = useLoaderData<typeof loader>();
+  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;
   const blocked = checks.some(check => check.blocked);
@@ -98,6 +98,12 @@ export default function DuplicateReview() {
         </Form>
       </>}
     </section>
+    {mergePlan && <section className="crm-panel crm-padded">
+      <h2>Reconciliation steps</h2>
+      <p>Resolve the flagged work, review the retained enquiry, then archive the source. Individual actions preserve the original enquiry and its history.</p>
+      <ul>{readiness.filter(item => item.blocked).map(item => <li key={item.kind}>{item.label}: {item.manual ? "Resolve this separately before archiving." : item.webEnabled ? "Review is enabled; other blockers, scope and version checks still apply." : "Review controls are not enabled; ask an administrator about setup."}</li>)}</ul>
+      {!readiness.some(item => item.blocked) && <p>No linked-work blockers remain. Review the two enquiries before archiving.</p>}
+    </section>}
     <section className="crm-panel crm-padded">
       <h2>Merge planning</h2>
       {mergePlan ? <>

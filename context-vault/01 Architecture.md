@@ -664,3 +664,5 @@ MOB-46 source extends native duplicate review with gated paged open-task project
 MOB-47 adds default-off native duplicate priority and follow-up date decisions, projecting only the needed values and invoking the existing audited versioned shared services. Native clears its offline workspace before writing and freezes uncertain outcomes.
 
 MOB-48 source adds gated native duplicate linked-record paging and individual moves for consultations, applications, appointments, private documents and archived references. Minimal per-kind projections invoke existing shared services and invalidate offline workspace before writes.
+
+CRM-18 guided duplicate review derives readiness from live blockers and feature flags. Web and native present channel-specific control availability; individual moves and the final archive still use existing shared services.

@@ -706,3 +706,5 @@ MOB-46 requires matching server/native releases and both default-off flags, plus
 MOB-47 requires mobile review and field flags plus each relevant shared priority/date flag, matched releases and synthetic target/device checks; see `deploy/CRM-DEPLOYMENT.md`.
 
 MOB-48 requires mobile review and linked-move flags plus each selected shared web flag, matched releases and synthetic target/device checks; see `deploy/CRM-DEPLOYMENT.md`.
+
+CRM-18 readiness reflects configured flags and blockers; it is not proof of target schema, permissions, deployment or runtime acceptance.

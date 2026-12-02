@@ -522,3 +522,7 @@ MOB-47 local acceptance: API flags, scope, privacy, stale and successful priorit
 MOB-48 in progress: five gated native duplicate linked-record types page and move through existing shared services. Synthetic API tests cover role, flag combinations, privacy, 25/1 paging, stale versions and all five moves; synthetic Router and background tests pass. General checks and release gates remain pending.
 
 MOB-48 local acceptance: five-kind API flags/scope/privacy, 25/1 paging, stale and successful moves pass. Native typecheck/lint, 56 tests, both exports, synthetic Router five-kind moves, legacy fallback and background freeze pass. Native d1f61c5 local only; target/device/deployment/OTA pending. Full automatic merge remains open.
+
+CRM-18 in progress: web/native capability-aware readiness and a synthetic full duplicate sequence covering priority, date, aliases, consultations, cases, appointments, documents, open/closed tasks and final archive. Source submissions and history remain intact. General checks and target release pending; automatic merge remains unimplemented.
+
+CRM-18 local acceptance: synthetic ordered end-to-end duplicate reconciliation and archive preserve original records/history; web/native readiness and feature flags pass; CRM verifier, native 56 tests and both exports pass. Native 81243f2 local only. Automatic bulk merge and target/device/release verification remain unimplemented or pending.

@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-14]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-15]].
 
 ## Resume here
 
-**Session:** 2026-12-02-14
+**Session:** 2026-12-02-15
 
-**Active feature:** MOB-48
+**Active feature:** CRM-18
 
 **State:** completed
 
-**Objective:** Native duplicate linked-record reconciliation.
+**Objective:** Integrate the guided duplicate merge workflow across linked record types.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Gated paged review of consultation, application, appointment, private document and archived reference dependencies
-- Move individual records through existing shared scope, version, audit and recovery services
+- Verify full ordered reconciliation and final archive while preserving source submissions and history
+- Show actionable readiness for web and native feature availability
 
 ## Out of scope
 
-- Automatic full merge
+- Automatic bulk transfer of linked records
 - Production and OTA publication
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| API | Gated bounded record projection and moves preserve shared scope, version and privacy controls | passed | Synthetic API tests cover per-kind and mobile flags, manager scope, minimal projection, 25/1 paging, stale versions and successful consultation/application/appointment/document/reference moves via shared services. CRM verifier passes. |
-| NATIVE | Native linked record paging and moves protect drafts and uncertain writes | passed | Native typecheck/lint, 56 tests and Android/iOS exports pass. Synthetic Router covers all five kinds, paging and versioned moves; legacy fallback and background uncertainty freeze pass. Native d1f61c5 local only. |
+| WORKFLOW | Ordered linked-record reconciliation and archive preserve all data and scope | passed | Synthetic end-to-end sequence reconciles priority/date, aliases, consultations, applications, appointments, documents and open tasks, then archives the source. Original enquiry, attribution, closed task, activity and file identity remain intact. CRM verifier passes. |
+| CLIENTS | Web and native review identify blocked and unavailable reconciliation actions | passed | Synthetic web and native rendered reviews distinguish channel-enabled, disabled and separate-recovery blockers; API feature flags tested. Native typecheck/lint, 56 tests and both exports pass. Native 81243f2 local only. |
 
 ## Exact next actions
 
-1. Continue remaining approved duplicate merge requirements. Keep mobile linked moves and relevant shared flags off until matched releases and target/device verification.
-   Files: `context-vault/Feature Ledger.md`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/DuplicateReview.tsx`
+1. Continue the approved unfinished CRM/CMS/mobile backlog. Guided merge remains explicit rather than automatic; target schema, role, recovery and release checks remain pending.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -81,12 +81,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - MOB-46 is default-off and requires matching server/native versions and target/device acceptance. An uncertain task move needs administrator reconciliation; other linked-work transfers and full merge remain unfinished.
 - MOB-47 requires matching server/native versions, mobile flags plus relevant shared feature flags and target/device acceptance. Partial date outcomes require administrator reconciliation; full merge remains unfinished.
 - MOB-48 requires matching server/native releases, mobile and per-kind shared flags and target/device checks. Uncertain moves need administrator reconciliation; appointment moves may retain the global calendar lock. Full automatic merge remains unfinished.
+- CRM-18 readiness reflects configured controls, not target schema or permission verification. Individual reconciliation remains explicit; no automatic bulk merge. Target/device/deployment acceptance remains pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T11:48:21.294Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UPWbaO/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T11:48:31.193Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UPWbaO/test.log`
-- **passed**: `npm run build` (2026-12-02T11:48:37.052Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UPWbaO/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T11:53:32.331Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ar5gAs/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T11:53:42.851Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ar5gAs/test.log`
+- **passed**: `npm run build` (2026-12-02T11:53:48.610Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ar5gAs/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -243,5 +244,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeDuplicateTaskMove**: Locally accepted source; native commit 154e1d5 local only, no remote. No target synthetic test, deployment, device or OTA publication.
 - **nativeDuplicateFieldDecisions**: Source locally accepted; native 8ee20ae local only, no remote. No target synthetic data, deployment, device or OTA publication.
 - **nativeDuplicateLinkedMoves**: Locally accepted source; native d1f61c5 local only, no remote. No target synthetic testing, deployment, physical-device or OTA publication.
+- **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

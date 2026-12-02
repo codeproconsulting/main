@@ -824,3 +824,5 @@ MOB-46 native duplicate task movement is in source behind two default-off flags.
 MOB-47 native duplicate priority/date decisions are source in progress and default-off; target/device/release acceptance pending.
 
 MOB-48 native duplicate linked-record moves are source in progress and default-off; target/device/release acceptance remains pending.
+
+CRM-18 guided duplicate review is locally verified. A synthetic end-to-end sequence covers all linked types and final archive; target and release checks remain pending.
