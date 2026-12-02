@@ -673,3 +673,5 @@ Original enquiry identity, consent, stage and source attribution remain preserve
 Native duplicate review projects only scoped enquiry summaries and dependency counts; archiving delegates to existing shared audit and dependency checks. An uncertain archive blocks retry until reconciliation.
 
 Native duplicate task movement uses the same source/target/task versions, blockers and audit as web and remains online-only; uncertain writes require reconciliation.
+
+Native duplicate decisions expose only the selected priority/date values, require explicit choices and use the existing shared audit, version and partial-write safeguards.

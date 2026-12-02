@@ -660,3 +660,5 @@ CRM-17 source adds default-off manager-only duplicate field comparison and audit
 MOB-45 source adds default-off manager-only native duplicate preview and archive endpoints reusing shared duplicate validation, audit and locks. Native linked-enquiry review uses current versions and clears the offline workspace before an archive; uncertain results freeze retry.
 
 MOB-46 source extends native duplicate review with gated paged open-task projection and movement through the existing shared duplicate task service. Offline cache is cleared before the write; uncertain outcomes freeze the flow.
+
+MOB-47 adds default-off native duplicate priority and follow-up date decisions, projecting only the needed values and invoking the existing audited versioned shared services. Native clears its offline workspace before writing and freezes uncertain outcomes.

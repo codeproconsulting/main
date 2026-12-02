@@ -702,3 +702,5 @@ CRM-17 remains default-off pending target synthetic access, stale-write and reco
 MOB-45 requires coordinated server/native versions and synthetic target scope, background and recovery checks before enabling; see `deploy/CRM-DEPLOYMENT.md`.
 
 MOB-46 requires matching server/native releases and both default-off flags, plus target synthetic and device acceptance. See `deploy/CRM-DEPLOYMENT.md`.
+
+MOB-47 requires mobile review and field flags plus each relevant shared priority/date flag, matched releases and synthetic target/device checks; see `deploy/CRM-DEPLOYMENT.md`.

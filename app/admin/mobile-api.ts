@@ -19,7 +19,7 @@ import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwr
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
-import {previewDuplicate, resolveDuplicate, moveDuplicateTask, recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {previewDuplicate, resolveDuplicate, moveDuplicateTask, reconcileDuplicatePriority, reconcileDuplicateFollowUp, recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 import {unassignedClaimQueue,claimEnquiry} from "./lead-claim.server";
 import {noteHistory,correctNote} from "./note-revisions.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
@@ -224,7 +224,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const current=await mobileStaff(request);if(!canManage(current))return reply({error:"Management access required."},403);
       const [after,retained]=await Promise.all([leadFor(current,id),leadFor(current,target)]);
       if(!before.contactGroup||before.contactGroup!==after.contactGroup||after.contactGroup!==retained.contactGroup||after.version!==result.source.version||retained.version!==result.retained.version)return reply({error:"The enquiries changed. Reload the review."},409);
-      return reply({source:result.source,retained:result.retained,checks:result.checks,plan:result.mergePlan,...(process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED==="true"?{tasks:{page:result.taskPage,total:result.taskTotal,blocker:result.moveBlocker,items:result.movableTasks}}:{})});
+      const fields=process.env.CRM_MOBILE_DUPLICATE_FIELDS_ENABLED==="true";
+      const priority=fields&&result.fieldReview?{source:result.fieldReview.source.priority,retained:result.fieldReview.retained.priority}:undefined;
+      const followUp=fields&&result.followUpDateAvailable?{source:result.sourceFollowUpDate,retained:result.retainedFollowUpDate}:undefined;
+      return reply({source:result.source,retained:result.retained,checks:result.checks,plan:result.mergePlan,...(process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED==="true"?{tasks:{page:result.taskPage,total:result.taskTotal,blocker:result.moveBlocker,items:result.movableTasks}}:{}),...(priority||followUp?{decisions:{...(priority?{priority}:{}),...(followUp?{followUp}:{})}}:{})});
     }
     if(params.resource === "contact-enquiries"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -400,6 +403,17 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "duplicate-field-decision"){
+      if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true"||process.env.CRM_MOBILE_DUPLICATE_FIELDS_ENABLED!=="true")return reply({error:"Duplicate field decisions are not enabled."},404);
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request);if(!canManage(staff))return reply({error:"Management access required."},403);
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,4096,"Duplicate field decision")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||!["priority","followUp"].includes(body.kind)||!["source","retained"].includes(body.choice)||typeof body.target!=="string"||typeof body.reason!=="string"||!Number.isSafeInteger(body.version)||!Number.isSafeInteger(body.targetVersion))return reply({error:"Invalid duplicate field decision."},400);
+      const form=new FormData();for(const [key,value] of Object.entries({retainedEnquiry:body.target,reason:body.reason,version:body.version,targetVersion:body.targetVersion,[body.kind==="priority"?"priorityChoice":"dateChoice"]:body.choice}))form.set(key,String(value));
+      if(body.kind==="priority")await reconcileDuplicatePriority(staff,id,form);else await reconcileDuplicateFollowUp(staff,id,form);
+      return reply({saved:true});
+    }
     if(params.resource === "duplicate-task-move"){
       if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true"||process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED!=="true")return reply({error:"Duplicate task movement is not enabled."},404);
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);

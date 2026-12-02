@@ -514,3 +514,7 @@ MOB-45 local acceptance: API flag, current manager, minimal projection, blocked 
 MOB-46 in progress: gated native duplicate follow-up paging and movement using shared version/scope/audit checks. Synthetic API covers roles, flags, 25/1 pagination, blockers, invalid/stale versions and successful move; Router and lifecycle checks pass. General checks and release gates remain pending.
 
 MOB-46 local acceptance: API role/flag/blocker, 25/1 paging, stale and valid task move pass. Native typecheck/lint, 54 tests, both exports, synthetic Router paging/move, legacy fallback and background freeze pass. Native 154e1d5 local only; target/device/deployment/OTA pending. Other linked-work transfers and full merge remain open.
+
+MOB-47 in progress: gated native duplicate priority/date choices and minimal projection invoke shared web services. Synthetic API tests cover flag combinations, roles, privacy, stale and successful choices; native Router and background checks pass. General checks and release gates remain pending.
+
+MOB-47 local acceptance: API flags, scope, privacy, stale and successful priority/date decisions pass. Native typecheck/lint, 55 tests, both exports, synthetic Router choices, old-server fallback and background freeze pass. Native 8ee20ae local only; target/device/deployment/OTA pending. Full merge remains open.

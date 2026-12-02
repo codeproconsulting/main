@@ -1,36 +1,36 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-02-12",
+  "sessionId": "2026-12-02-13",
   "sessionStatus": "completed",
-  "activeFeature": "MOB-46",
-  "objective": "Native duplicate follow-up task reconciliation.",
+  "activeFeature": "MOB-47",
+  "objective": "Native duplicate priority and follow-up date reconciliation.",
   "scope": [
-    "Expose bounded eligible duplicate task pages through current manager scope",
-    "Move one task via shared audit, version and access checks in native duplicate review"
+    "Gated minimal mobile preview of duplicate priority and dates",
+    "Explicit native decisions through existing shared audit and version safeguards"
   ],
   "outOfScope": [
-    "Other linked-work transfers",
-    "Production or OTA publication"
+    "Other linked-record transfers",
+    "Production and OTA publication"
   ],
   "acceptance": [
     {
       "id": "API",
-      "description": "Capability-gated task review and movement preserves scope and shared checks",
+      "description": "Gated scoped projection and both decision actions reuse web validation",
       "status": "passed",
-      "evidence": "Synthetic API tests cover both flags, current management, 25/1 paging, linked-work blockers, input/version validation and successful shared-service task move. CRM verifier passes."
+      "evidence": "Synthetic API tests cover mobile/shared flag combinations, management scope, minimal priority/date projection, invalid and stale choices and successful shared priority/date writes. CRM verifier passes."
     },
     {
       "id": "NATIVE",
-      "description": "Native task paging and move protect drafts and uncertain writes",
+      "description": "Native explicit choices preserve drafts and freeze uncertain writes",
       "status": "passed",
-      "evidence": "Native typecheck/lint, 54 tests, Android/iOS exports; actual synthetic Router paging and move, legacy capability fallback, and background uncertainty freeze pass. Native 154e1d5 local only."
+      "evidence": "Native typecheck/lint, 55 tests and both exports pass. Synthetic Router priority/date choices, old-server fallback and background uncertainty freeze pass. Native 8ee20ae local only."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue remaining approved duplicate merge and native linked-work transfers. Keep both native duplicate task flags off until matched release, target and device checks.",
+      "action": "Continue remaining approved duplicate merge and native linked-work transfers. Keep mobile field decisions disabled pending matched server/native target and device checks.",
       "files": [
         "context-vault/Feature Ledger.md",
         "app/admin/mobile-api.ts",
@@ -76,7 +76,8 @@
     "CRM-16 remains default-off pending target access and partial-write recovery checks. A partial write can leave mixed date versions; both enquiry and staff locks require targeted reconciliation. Full merge remains unfinished.",
     "CRM-17 remains default-off pending target synthetic access, stale-write and recovery checks. Priority is selectable; contact details, stage and attribution remain historical. Full duplicate merge remains unfinished.",
     "MOB-45 is default-off pending matching server/native release, target and device acceptance. Native can review and archive only when dependencies are resolved; linked-work transfers and full merge remain unfinished. Uncertain archive requires reconciliation.",
-    "MOB-46 is default-off and requires matching server/native versions and target/device acceptance. An uncertain task move needs administrator reconciliation; other linked-work transfers and full merge remain unfinished."
+    "MOB-46 is default-off and requires matching server/native versions and target/device acceptance. An uncertain task move needs administrator reconciliation; other linked-work transfers and full merge remain unfinished.",
+    "MOB-47 requires matching server/native versions, mobile flags plus relevant shared feature flags and target/device acceptance. Partial date outcomes require administrator reconciliation; full merge remains unfinished."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -227,31 +228,32 @@
     "duplicateFollowUpDate": "Source locally accepted; default-off. No target synthetic testing or production changes.",
     "duplicateFieldReview": "Source locally accepted; default-off. No target synthetic-data tests or production changes.",
     "nativeDuplicateReview": "Local source accepted: native commit 354c75e has no remote; API on CRM branch. No target synthetic acceptance, deployment, device or OTA publication.",
-    "nativeDuplicateTaskMove": "Locally accepted source; native commit 154e1d5 local only, no remote. No target synthetic test, deployment, device or OTA publication."
+    "nativeDuplicateTaskMove": "Locally accepted source; native commit 154e1d5 local only, no remote. No target synthetic test, deployment, device or OTA publication.",
+    "nativeDuplicateFieldDecisions": "Source locally accepted; native 8ee20ae local only, no remote. No target synthetic data, deployment, device or OTA publication."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T11:38:41.329Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-973Q2E/typecheck.log"
+      "checkedAt": "2026-12-02T11:43:02.919Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qn7xKe/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T11:38:51.164Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-973Q2E/test.log"
+      "checkedAt": "2026-12-02T11:43:12.186Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qn7xKe/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T11:38:56.868Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-973Q2E/build.log"
+      "checkedAt": "2026-12-02T11:43:17.697Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qn7xKe/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T11:39:29.944Z",
-  "verifiedSourceFingerprint": "a0cdff8b5f79f5173893861e60b0354ce5903d16c7df9156cc8f96ea7e90c29d"
+  "updatedAt": "2026-12-02T11:43:38.316Z",
+  "verifiedSourceFingerprint": "7e2e6f1aedcd67a6704884e5476509a94cc2e3bcb80571084796ddfefac8f67d"
 }

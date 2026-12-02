@@ -543,3 +543,7 @@ Corrections append private activity revisions and preserve original notes. Each 
 ### Native duplicate follow-up movement (source in progress)
 
 `CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED` and `CRM_MOBILE_DUPLICATE_REVIEW_ENABLED` both default off. With matching server/native releases, management can page through eligible open follow-ups and move one using the existing duplicate task audit and scope checks. Other unresolved linked work may block movement. Verify synthetic target access, paging, stale versions, offline/background recovery and matched releases before enabling. An uncertain move retains the same locks and requires administrator reconciliation; this does not enable automatic merge.
+
+### Native duplicate priority and date decisions (source in progress)
+
+`CRM_MOBILE_DUPLICATE_FIELDS_ENABLED` and `CRM_MOBILE_DUPLICATE_REVIEW_ENABLED` default off. Priority and date controls also require their respective shared web reconciliation flags. The mobile preview projects only the priority/date values needed for the decision; existing contact details and original enquiry contents are not exposed through this addition. The shared services enforce explicit choice, versions, scope, audit and partial-write recovery. Verify synthetic target behavior and matched server/native releases before enabling; uncertain changes require administrator reconciliation. Full merge remains unfinished.
