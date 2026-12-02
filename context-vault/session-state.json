@@ -24,17 +24,17 @@
       "id": "WORKFLOW",
       "description": "Eligible managers receive durable unassigned first-contact escalations with current-state access checks",
       "status": "pending",
-      "evidence": "Unassigned New and Attempting contact stages now remain eligible until Contacted, with versioned notice refresh verified synthetically. Worker/inbox/API checks and full verifier pass. Visual web/native, target load/schema and retention policy remain pending."
+      "evidence": "First-contact task generation and unassigned escalation share New/Attempting contact stages. Synthetic deferred assignment and pending-audit retry tests plus full verifier pass. Visual web/native, target load/schema and retention policy remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Review first-contact task generation for Attempting contact as a separate follow-up; complete visual web/native checks when permitted and retain target/schema/load gates. Continue independent approved source work without claiming feature completion.",
+      "action": "Review remaining first-response source behavior and capacity limits; keep visual web/native, target/schema/load and retention decisions open. Continue independent approved source work without claiming deployment.",
       "files": [
         "app/admin/first-contact.server.ts",
+        "app/admin/reminder-policy.ts",
         "scripts/remind-tasks.mjs",
-        "tests/reminders.test.mjs",
         "context-vault/Feature Ledger.md"
       ]
     }
@@ -92,8 +92,7 @@
     "REMIND-12 now stages private first_response_progress records for long schedules. Ambiguous or delayed progress writes, restart and target access/load require explicit checks; a late write may cause repeated calculation. Old 400-day direct evaluation is only bypassed after bound progress is accepted. No schema or activation has occurred.",
     "REMIND-12 ambiguous progress writes now retain both lead and staff locks; recovery requires stopping writers, ensuring the remote request cannot complete late, inspecting the bound progress and releasing only verified locks. Target procedure and restart behavior remain unverified.",
     "REMIND-12 progress records are retained when a lead version or manager policy changes; old records are not automatically cleaned. Separate-process restart and delayed-write behavior were tested against a synthetic local HTTP server, not target Appwrite.",
-    "REMIND-12 worker now limits each lead/manager computation to a 30-day slice, but 25 leads multiplied by the active manager roster can still create long cold cycles; synthetic 25-slice/five-zone benchmark took 2087ms without HTTP overhead. Progress retention policy is undecided; no automatic deletion. Local browser use is disabled in Work settings.",
-    "REMIND-12 now includes unassigned Attempting contact as well as New, but first-contact task generation still skips non-New stages; review that separate behavior before claiming consistent pre-contact automation."
+    "REMIND-12 worker now limits each lead/manager computation to a 30-day slice, but 25 leads multiplied by the active manager roster can still create long cold cycles; synthetic 25-slice/five-zone benchmark took 2087ms without HTTP overhead. Progress retention policy is undecided; no automatic deletion. Local browser use is disabled in Work settings."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -250,31 +249,31 @@
     "guidedDuplicateMerge": "Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.",
     "publicIntakeRetryIntegrity": "Source locally accepted. No target or production data changes or deployment.",
     "firstContactAutomation": "Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.",
-    "firstResponseEscalation": "Worker now includes unassigned Attempting contact with synthetic versioned-notice coverage. Browser disabled in Work settings; target schema, retention decision and release remain pending."
+    "firstResponseEscalation": "First-contact task and escalation share New/Attempting contact source criteria; synthetic tests and general verifier pass. Visual/device, target schema/load, retention and release remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:55:34.639Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gbk3HW/typecheck.log"
+      "checkedAt": "2026-12-02T17:57:12.114Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TyBnYK/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:55:50.169Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gbk3HW/test.log"
+      "checkedAt": "2026-12-02T17:58:06.436Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TyBnYK/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-02T17:55:55.855Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gbk3HW/build.log"
+      "checkedAt": "2026-12-02T17:58:12.130Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TyBnYK/build.log"
     }
   ],
-  "updatedAt": "2026-12-02T17:56:12.470Z",
-  "verifiedSourceFingerprint": "c20ee17361ddddeab35095cd683f47f69e92b24c7c0b0acaa8a15e6b4629c14a"
+  "updatedAt": "2026-12-02T17:58:32.460Z",
+  "verifiedSourceFingerprint": "31c295b3b03d60659d281f0c90795ae8ca139adc1a05e4aa865526346d073637"
 }

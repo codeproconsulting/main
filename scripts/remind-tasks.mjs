@@ -1,5 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,advanceWorkingTime} from '../app/admin/reminder-policy.ts';
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,advanceWorkingTime,firstContactStages} from '../app/admin/reminder-policy.ts';
 const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const q=(method,attribute,values)=>JSON.stringify({method,attribute,values});
 export const reminderId=(task,offset=0)=>offset===0?hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}`):hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}:offset:${offset}`);
@@ -99,7 +99,7 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
     }catch(error){result.failed++;onError({id:candidate.$id,status:error.status??'operation_failed'});}
    }
    if(includeFirstResponse&&!signal?.aborted){
-    const searches=[q('equal','stage',['New','Attempting contact']),q('orderAsc','$id'),q('limit',undefined,[25]),...(firstResponseCursor?[q('cursorAfter',undefined,[firstResponseCursor])]:[])],params=new URLSearchParams();for(const item of searches)params.append('queries[]',item);
+    const searches=[q('equal','stage',[...firstContactStages]),q('orderAsc','$id'),q('limit',undefined,[25]),...(firstResponseCursor?[q('cursorAfter',undefined,[firstResponseCursor])]:[])],params=new URLSearchParams();for(const item of searches)params.append('queries[]',item);
     const page=await api(`${path('leads')}?${params}`);result.firstResponseCursor=page.documents.length===25?page.documents.at(-1).$id:undefined;
     for(const candidate of page.documents){
      if(signal?.aborted){result.stopped=true;break;}

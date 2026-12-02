@@ -1206,3 +1206,15 @@ test('first-contact skip failures preserve evidence and require reconciliation',
   delete options.failAudit;dependencies.locks.clear();options.failPatch='leads';await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'source'),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal([...activities.values()][0].event,'First-contact task skipped');assert.equal(leads.get('source').firstContactState,'pending');assert.equal(dependencies.tasks.size,0);
  }finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;process.env.NODE_ENV='test';}
 });
+
+test('first-contact task remains pending through attempts and is created after assignment',async()=>{
+ process.env.ENABLE_FIRST_CONTACT_TASKS='true';leads.set('attempt',{$id:'attempt',$createdAt:'2030-01-01T10:00:00.000Z',owner:'',stage:'Attempting contact',version:1,firstContactState:'pending'});
+ try{assert.equal(await firstContact.createFirstContactTask(manager.$id,'attempt'),'deferred');assert.equal(leads.get('attempt').firstContactState,'pending');leads.get('attempt').owner=counselor.$id;assert.equal(await firstContact.createFirstContactTask(manager.$id,'attempt'),'created');assert.equal(dependencies.tasks.size,1);assert.equal([...dependencies.tasks.values()][0].owner,counselor.$id);assert.equal(await firstContact.createFirstContactTask(manager.$id,'attempt'),'already-handled');}
+ finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
+});
+
+test('first-contact retries a pending audit after an enquiry enters attempting contact',async()=>{
+ process.env.ENABLE_FIRST_CONTACT_TASKS='true';leads.set('attempt',{$id:'attempt',$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'New',version:1,firstContactState:'pending'});
+ try{options.failTaskCreate=400;await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'attempt'));delete options.failTaskCreate;leads.get('attempt').stage='Attempting contact';assert.equal(await firstContact.createFirstContactTask(manager.$id,'attempt'),'created');assert.equal(dependencies.tasks.size,1);assert.equal(activities.size,1);}
+ finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
+});
