@@ -495,3 +495,11 @@ test('case reminder writes read back lost acknowledgements and fail closed on un
  }
  }finally{globalThis.fetch=transport;delete process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED;}
 });
+
+test('first-response notice rechecks current assignment, policy and manager access before read',async()=>{
+ const {createHash}=await import('node:crypto');const raw=JSON.stringify({timezone:'Asia/Karachi',days:[2],startMinute:540,endMinute:1020,targetMinutes:60}),hash=createHash('sha256').update(raw).digest('hex').slice(0,32);
+ const setup=()=>{reset();process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED='true';Object.assign(stores.leads.get('lead-one'),{$createdAt:'2030-01-01T04:00:00.000Z',owner:'',stage:'New',version:1});stores.staff.get('manager-one').firstResponsePolicy=raw;stores.notifications.set('first',{$id:'first',recipient:'manager-one',entityId:'lead-one',kind:'first-response',sourceId:'lead-one',sourceVersion:1,dueAt:'2030-01-01T04:00:00.000Z',policyHash:hash,title:'stored',body:'stored',read:false});};
+ try{setup();assert.equal((await notices.noticesFor(staff('manager'),'',now)).notices.length,1);await notices.readNotice(staff('manager'),'first',now);assert.equal(stores.notifications.get('first').read,true);
+  for(const mutate of [()=>stores.leads.get('lead-one').owner='counselor-one',()=>stores.leads.get('lead-one').stage='Contacted',()=>stores.leads.get('lead-one').version=2,()=>stores.staff.get('manager-one').firstResponsePolicy='',()=>stores.staff.get('manager-one').managerScope='team',()=>stores.staff.get('manager-one').revocationPending='pending',()=>stores.notifications.get('first').policyHash='wrong']){setup();mutate();assert.equal((await notices.noticesFor(staff('manager'),'',now)).notices.length,0);await assert.rejects(()=>notices.readNotice(staff('manager'),'first',now),e=>e.status===409);}
+ }finally{delete process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED;}
+});

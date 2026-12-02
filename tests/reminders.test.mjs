@@ -242,3 +242,14 @@ test('unassigned first-response worker sends one private current manager notice 
  result=await f.run(false,false,false,false,undefined,false,false,false,true);assert.equal(result.duplicate,1);assert.equal(f.stores.notifications.size,1);assert.equal(f.stores.locks.size,0);
  f.stores.leads.get('unassigned').owner='counselor-one';result=await f.run(false,false,false,false,undefined,false,false,false,true);assert.equal(result.created,0);
 });
+test('first-response worker pages more than 25 enquiries and restarts at the beginning',async()=>{
+ const f=fixture([]),policy=JSON.stringify({timezone:'Asia/Karachi',days:[2],startMinute:540,endMinute:1020,targetMinutes:60});f.stores.leads.clear();f.stores.staff.set('manager',{$id:'manager',role:'manager',active:true,firstResponsePolicy:policy});for(let i=0;i<26;i++){const id='lead-'+String(i).padStart(2,'0');f.stores.leads.set(id,{$id:id,$createdAt:'2030-01-01T04:00:00.000Z',owner:'',stage:'New',version:1});}
+ const run=cursor=>f.run(false,false,false,false,undefined,false,false,false,true,cursor);let page=await run();assert.equal(page.created,25);assert.equal(page.firstResponseCursor,'lead-24');page=await run(page.firstResponseCursor);assert.equal(page.created,1);assert.equal(page.firstResponseCursor,undefined);page=await run();assert.equal(page.duplicate,25);assert.equal(f.stores.notifications.size,26);
+});
+test('first-response worker rechecks changes and retries failed notice writes without duplication',async()=>{
+ for(const mode of ['assigned','staff-lock','failBefore','loseAck']){const f=fixture([]),policy=JSON.stringify({timezone:'Asia/Karachi',days:[2],startMinute:540,endMinute:1020,targetMinutes:60});f.stores.leads.clear();f.stores.leads.set('lead',{$id:'lead',$createdAt:'2030-01-01T04:00:00.000Z',owner:'',stage:'New',version:1});f.stores.staff.set('manager',{$id:'manager',role:'manager',active:true,firstResponsePolicy:policy});
+ const run=()=>f.run(false,false,false,false,undefined,false,false,false,true);
+ if(mode==='assigned')f.afterList(stores=>stores.leads.get('lead').owner='counselor-one');else if(mode==='staff-lock')f.stores.locks.set(hash('staff:access'),{owner:'busy'});else f[mode]();
+ const result=await run();if(mode==='assigned'){assert.equal(result.created,0);continue;}assert.equal(result.failed,1);if(mode==='staff-lock')f.stores.locks.delete(hash('staff:access'));await run();assert.equal(f.stores.notifications.size,1);assert.equal(f.stores.locks.size,0);
+ }
+});
