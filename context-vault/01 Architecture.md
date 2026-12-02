@@ -646,3 +646,5 @@ CRM-11 source adds default-off consultation relinking during duplicate review, s
 CRM-12 source adds default-off versioned application relinking to duplicate review. Both enquiry locks and staff access lock protect the move; stale notices are invalidated by the application version.
 
 CRM-13 adds default-off appointment relinking to duplicate review, serialized under both enquiry locks, staff access and the shared appointment calendar lock. Only lead linkage and version change; existing calendar slot and attributes remain.
+
+CRM-14 source introduces default-off private document relinking under two enquiry locks and staff lock; only the document link and review version change, never the storage object or scan metadata.

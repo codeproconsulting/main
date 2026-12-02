@@ -659,3 +659,5 @@ Duplicate consultation transfers preserve consultation attribution and original 
 Application relinking preserves all application details and historical activity while incrementing its version; reminders based on the earlier version become stale. Full duplicate merge is not implied.
 
 Duplicate appointment movement retains the shared calendar lock with both enquiry and staff locks. The owner and booking time do not change; uncertain writes retain the global calendar lock for reconciliation.
+
+Private document relinking preserves storage identity, scan state and prior activity. Increment review version and require matching counselor/team to avoid stale reviews and unintended scope expansion.

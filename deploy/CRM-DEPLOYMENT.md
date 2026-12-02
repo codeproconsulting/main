@@ -519,3 +519,7 @@ Corrections append private activity revisions and preserve original notes. Each 
 ### Duplicate appointment reconciliation (local source)
 
 `CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED` defaults off. A manager may move an individual appointment between confirmed duplicate enquiries with the same counselor and team; the existing time, owner and reservation stay unchanged, and the version changes to invalidate old notices. Verify target synthetic scope, booking concurrency, reminders and recovery before enabling. An uncertain transfer or audit retains both enquiry locks, the staff lock and the global appointment calendar lock; reconcile the appointment and audit before targeted lock recovery. Full duplicate merging remains unfinished.
+
+### Duplicate private-document reconciliation (source in progress)
+
+`CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED` defaults off. The manager-only review changes the enquiry link and increments the document review version; it does not alter stored files, scan metadata, or review details. Both enquiries must have the same counselor and team. Ensure the optional document review version attribute is provisioned and verify synthetic target access, review/move contention, scanning and recovery before enabling. An uncertain write retains both enquiry locks and the staff lock; reconcile the document and audit before targeted recovery. Legacy unscanned documents still require scanned replacement before download. Full duplicate merge remains unfinished.

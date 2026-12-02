@@ -690,3 +690,5 @@ CRM-11 remains default-off with target synthetic scope, concurrency, reporting a
 CRM-12 stays default-off until synthetic target scope, concurrency, reminder regeneration and retained-lock recovery acceptance; see `deploy/CRM-DEPLOYMENT.md`.
 
 CRM-13 requires target synthetic scope, calendar contention, reminder and recovery checks before enabling its default-off flag; see `deploy/CRM-DEPLOYMENT.md`.
+
+CRM-14 requires provisioned document review version and synthetic target scope, scanning, contention and recovery checks before enabling; see `deploy/CRM-DEPLOYMENT.md`.

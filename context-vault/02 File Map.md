@@ -721,3 +721,5 @@ Duplicate consultation reconciliation extends `app/admin/crm.server.ts`, `app/ad
 CRM-12 extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, and synthetic tests in `tests/manual-leads.test.mjs`.
 
 CRM-13 extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs` and `tests/reminders.test.mjs`.
+
+CRM-14 extends `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, and `tests/manual-leads.test.mjs`; existing file access and review are in `app/admin/documents.server.ts`.

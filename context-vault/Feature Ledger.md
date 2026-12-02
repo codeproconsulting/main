@@ -482,3 +482,5 @@ CRM-13 source: manager-only appointment transfer between confirmed duplicates pr
 CRM-13 continuation: deterministic synthetic interleavings exercise appointment transfer versus an overlapping booking in both lock orders; the transfer completes, the competing booking is rejected and the original time remains reserved. Full verifier pending. Target release remains separate.
 
 CRM-13 local acceptance: actual booking/move race passed both lock orders; web action, synthetic rendered controls, old/new reminders and audit/write uncertainty passed. Full CRM verifier passed. Target synthetic checks and release remain pending, flag off; full merge remains open.
+
+CRM-14 source in progress: manager-only private document metadata transfer preserves file and scan metadata, increments review version and uses two enquiry plus staff locks. Synthetic role/team/version, uncertainty and review/move interleaving checks pass. Rendered action and target acceptance remain pending. No deployment.
