@@ -826,3 +826,5 @@ MOB-47 native duplicate priority/date decisions are source in progress and defau
 MOB-48 native duplicate linked-record moves are source in progress and default-off; target/device/release acceptance remains pending.
 
 CRM-18 guided duplicate review is locally verified. A synthetic end-to-end sequence covers all linked types and final archive; target and release checks remain pending.
+
+CORE-02 public intake retry integrity is locally verified; exact retry, changed content, lost acknowledgement, concurrent collision and both public callers have synthetic coverage. No production deployment.

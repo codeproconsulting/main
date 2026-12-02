@@ -739,3 +739,5 @@ MOB-47 spans `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs` and sibling 
 MOB-48 spans `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs` and sibling native `src/DuplicateReview.tsx`, `src/mobile-api.ts`, `tests/contact-enquiries-api.test.mjs`.
 
 CRM-18 spans `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs`, and sibling native `src/DuplicateReview.tsx`, `src/mobile-api.ts`.
+
+CORE-02 affects `app/lib/intake.server.ts` and `tests/workspace.test.mjs`; callers remain `app/routes/api.leads.ts` and `app/education/routes/contact.tsx`.

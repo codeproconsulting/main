@@ -3,40 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-15]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-16]].
 
 ## Resume here
 
-**Session:** 2026-12-02-15
+**Session:** 2026-12-02-16
 
-**Active feature:** CRM-18
+**Active feature:** CORE-02
 
 **State:** completed
 
-**Objective:** Integrate the guided duplicate merge workflow across linked record types.
+**Objective:** Make public intake retries compare the complete submitted enquiry.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Verify full ordered reconciliation and final archive while preserving source submissions and history
-- Show actionable readiness for web and native feature availability
+- Reject a reused submission reference when any immutable submitted content changes
+- Preserve safe exact retries after CRM routing or status changes
 
 ## Out of scope
 
-- Automatic bulk transfer of linked records
-- Production and OTA publication
+- Production deployment
+- Changing or deleting existing leads
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| WORKFLOW | Ordered linked-record reconciliation and archive preserve all data and scope | passed | Synthetic end-to-end sequence reconciles priority/date, aliases, consultations, applications, appointments, documents and open tasks, then archives the source. Original enquiry, attribution, closed task, activity and file identity remain intact. CRM verifier passes. |
-| CLIENTS | Web and native review identify blocked and unavailable reconciliation actions | passed | Synthetic web and native rendered reviews distinguish channel-enabled, disabled and separate-recovery blockers; API feature flags tested. Native typecheck/lint, 56 tests and both exports pass. Native 81243f2 local only. |
+| INTAKE | Stable reference retries match all submitted fields and reject changed content | passed | Synthetic tests pass exact retries after CRM status/assignment updates, changed original fields, lost acknowledgement and simultaneous conflicting submissions; shared CRM verifier passes. |
+| CALLERS | Website form and API retain correct retry/error behavior | passed | Both actual JSON API and education assessment actions return a conflict rather than false success when submitted content changes. CRM verifier passes. |
 
 ## Exact next actions
 
-1. Continue the approved unfinished CRM/CMS/mobile backlog. Guided merge remains explicit rather than automatic; target schema, role, recovery and release checks remain pending.
+1. Continue the approved CRM/CMS/mobile backlog. Verify intake retry behavior on synthetic target data only after coordinated rollout; preserve existing submissions.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -82,12 +82,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - MOB-47 requires matching server/native versions, mobile flags plus relevant shared feature flags and target/device acceptance. Partial date outcomes require administrator reconciliation; full merge remains unfinished.
 - MOB-48 requires matching server/native releases, mobile and per-kind shared flags and target/device checks. Uncertain moves need administrator reconciliation; appointment moves may retain the global calendar lock. Full automatic merge remains unfinished.
 - CRM-18 readiness reflects configured controls, not target schema or permission verification. Individual reconciliation remains explicit; no automatic bulk merge. Target/device/deployment acceptance remains pending.
+- CORE-02 compares currently stored original submission fields on retry. Out-of-band edits to those fields can cause a conservative conflict; submission IDs remain opaque and case-sensitive. Target and production rollout remain unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T11:53:32.331Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ar5gAs/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T11:53:42.851Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ar5gAs/test.log`
-- **passed**: `npm run build` (2026-12-02T11:53:48.610Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ar5gAs/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T11:57:37.301Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gu7mfg/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T11:57:46.982Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gu7mfg/test.log`
+- **passed**: `npm run build` (2026-12-02T11:57:52.596Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gu7mfg/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -245,5 +246,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeDuplicateFieldDecisions**: Source locally accepted; native 8ee20ae local only, no remote. No target synthetic data, deployment, device or OTA publication.
 - **nativeDuplicateLinkedMoves**: Locally accepted source; native d1f61c5 local only, no remote. No target synthetic testing, deployment, physical-device or OTA publication.
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
+- **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

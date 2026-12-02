@@ -708,3 +708,5 @@ MOB-47 requires mobile review and field flags plus each relevant shared priority
 MOB-48 requires mobile review and linked-move flags plus each selected shared web flag, matched releases and synthetic target/device checks; see `deploy/CRM-DEPLOYMENT.md`.
 
 CRM-18 readiness reflects configured flags and blockers; it is not proof of target schema, permissions, deployment or runtime acceptance.
+
+CORE-02 needs normal synthetic public-form retry and collision smoke checks after a coordinated application rollout; source verification does not imply production deployment.

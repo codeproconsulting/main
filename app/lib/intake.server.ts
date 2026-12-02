@@ -30,5 +30,5 @@ export async function captureLead(request:Request,input:Record<string,unknown>) 
   }
   return await createDocument('leads',payload,id);
  }
- catch(e){if(e instanceof AppwriteError&&e.status===409){const previous=await getDocument<Lead>('leads',id);if(previous.email===email&&previous.name===name&&previous.phone===phone)return previous;throw new Response('This submission reference was already used. Refresh and try again.',{status:409});}throw e;}
+ catch(e){if(e instanceof AppwriteError&&e.status===409){const previous=await getDocument<Lead>('leads',id);const originalFields=['name','email','phone','service','source','country','details'] as const;if(originalFields.every(key=>previous[key]===payload[key]))return previous;throw new Response('This submission reference was already used for different details. Refresh and submit the corrected enquiry.',{status:409});}throw e;}
 }

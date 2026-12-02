@@ -666,3 +666,5 @@ MOB-47 adds default-off native duplicate priority and follow-up date decisions, 
 MOB-48 source adds gated native duplicate linked-record paging and individual moves for consultations, applications, appointments, private documents and archived references. Minimal per-kind projections invoke existing shared services and invalidate offline workspace before writes.
 
 CRM-18 guided duplicate review derives readiness from live blockers and feature flags. Web and native present channel-specific control availability; individual moves and the final archive still use existing shared services.
+
+CORE-02 hardens the shared public intake boundary: a reference collision is accepted only when submitted name, email, phone, service, source, destination and allowlisted enquiry details match the stored original. CRM routing/status fields are excluded from the comparison.

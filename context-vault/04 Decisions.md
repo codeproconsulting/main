@@ -679,3 +679,5 @@ Native duplicate decisions expose only the selected priority/date values, requir
 Native duplicate linked-record projections omit private file IDs, checksums, notes and original enquiry content. Individual moves use the existing per-kind shared audit, version, lock and recovery rules.
 
 Duplicate reconciliation is guided and explicit: readiness distinguishes enabled controls, unavailable controls and separate recovery; it does not infer that scope checks pass or perform bulk moves.
+
+A reused public submission reference cannot confirm a different enquiry. Compare persisted original submission fields, ignoring ordinary CRM status/assignment/version changes; reject mismatches without modifying the existing lead.

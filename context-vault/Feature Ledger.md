@@ -526,3 +526,7 @@ MOB-48 local acceptance: five-kind API flags/scope/privacy, 25/1 paging, stale a
 CRM-18 in progress: web/native capability-aware readiness and a synthetic full duplicate sequence covering priority, date, aliases, consultations, cases, appointments, documents, open/closed tasks and final archive. Source submissions and history remain intact. General checks and target release pending; automatic merge remains unimplemented.
 
 CRM-18 local acceptance: synthetic ordered end-to-end duplicate reconciliation and archive preserve original records/history; web/native readiness and feature flags pass; CRM verifier, native 56 tests and both exports pass. Native 81243f2 local only. Automatic bulk merge and target/device/release verification remain unimplemented or pending.
+
+CORE-02 in progress: public intake reference collisions compare the complete normalized submitted payload rather than only name/email/phone. Synthetic tests cover exact retries after staff changes, changed fields, lost acknowledgements, concurrent collisions and both public callers. General verifier and rollout remain pending.
+
+CORE-02 local acceptance: synthetic complete-content collision, exact retry after staff changes, lost acknowledgement, simultaneous conflict and both public callers pass; CRM verifier passes. Submission IDs remain opaque/case-sensitive; out-of-band original-field changes may conservatively reject retries. No target/production action.

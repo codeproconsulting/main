@@ -84,7 +84,7 @@ test('intake reports Appwrite failures instead of false success',async()=>{
  await assert.rejects(()=>intake.captureLead(req,{name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'11111111-1111-4111-8111-111111111111',source:'main-contact'}),e=>e instanceof Error&&e.status===503);
 });
 test('retried intake uses one stable document ID',async()=>{
- let postId;globalThis.fetch=async(_url,options)=>{if(options.method==='POST'){postId=JSON.parse(options.body).documentId;return reply({},409);}return reply({$id:postId,name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890'});};
+ let postId,original;globalThis.fetch=async(_url,options)=>{if(options.method==='POST'){const body=JSON.parse(options.body);postId=body.documentId;original=body.data;return reply({},409);}return reply({$id:postId,...original,stage:'Contacted',owner:'synthetic-staff',version:2});};
  const req=request('/api/leads',{method:'POST',headers:{Origin:'http://localhost:5173'}});
  const result=await intake.captureLead(req,{name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'22222222-2222-4222-8222-222222222222',source:'main-contact'});assert.equal(result.$id,'22222222-2222-4222-8222-222222222222');
 });
@@ -174,4 +174,39 @@ test('intake queues only when enabled and falls back on a definitive schema reje
   if(original===undefined)delete process.env.ENABLE_INTAKE_ROUTING;
   else process.env.ENABLE_INTAKE_ROUTING=original;
  }
+});
+
+test('intake collision rejects changed submitted content while preserving exact retries after staff updates',async()=>{
+ let stored,creates=0;const previous=process.env.ENABLE_INTAKE_ROUTING;process.env.ENABLE_INTAKE_ROUTING='false';
+ globalThis.fetch=async(_url,options)=>{if(options.method==='POST'){creates++;const body=JSON.parse(options.body);if(stored)return reply({},409);stored={$id:body.documentId,...body.data};return reply(stored,201);}return reply(stored);};
+ const req=request('/api/leads',{method:'POST',headers:{Origin:'http://localhost:5173'}}),input={name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',source:'main-contact',service:'Education',targetCountry:'Italy',message:'Synthetic enquiry'};
+ try {await intake.captureLead(req,input);Object.assign(stored,{owner:'synthetic-staff',stage:'Contacted',priority:'Urgent',version:3,intakeRouting:''});assert.equal((await intake.captureLead(req,input)).$id,input.submissionId);for(const change of [{name:'Other synthetic'},{email:'other@example.invalid'},{phone:'+441234567891'},{service:'Immigration'},{source:'different-source'},{targetCountry:'Germany'},{message:'Changed synthetic enquiry'}])await assert.rejects(()=>intake.captureLead(req,{...input,...change}),failStatus(409));assert.equal(stored.service,'Education');assert.equal(stored.country,'Italy');assert.equal(JSON.parse(stored.details).message,'Synthetic enquiry');assert.equal(creates,9);}
+ finally{if(previous===undefined)delete process.env.ENABLE_INTAKE_ROUTING;else process.env.ENABLE_INTAKE_ROUTING=previous;}
+});
+
+test('lost intake acknowledgement can be retried without creating another record',async()=>{
+ let stored,lose=true,created=0;const previous=process.env.ENABLE_INTAKE_ROUTING;process.env.ENABLE_INTAKE_ROUTING='false';
+ globalThis.fetch=async(_url,options)=>{if(options.method==='POST'){const body=JSON.parse(options.body);if(stored)return reply({},409);stored={$id:body.documentId,...body.data};created++;if(lose){lose=false;throw new Error('Synthetic lost acknowledgement');}return reply(stored,201);}return reply(stored);};
+ const req=request('/api/leads',{method:'POST',headers:{Origin:'http://localhost:5173'}}),input={name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',source:'main-contact',service:'Education',targetCountry:'Italy'};
+ try {await assert.rejects(()=>intake.captureLead(req,input));assert.equal((await intake.captureLead(req,input)).$id,input.submissionId);assert.equal(created,1);}
+ finally{if(previous===undefined)delete process.env.ENABLE_INTAKE_ROUTING;else process.env.ENABLE_INTAKE_ROUTING=previous;}
+});
+
+test('both public intake callers report changed-content collisions instead of a false success',async()=>{
+ const api=await server.ssrLoadModule('/app/routes/api.leads.ts'),education=await server.ssrLoadModule('/app/education/routes/contact.tsx');let stored;const previous=process.env.ENABLE_INTAKE_ROUTING,previousNodeEnv=process.env.NODE_ENV;process.env.ENABLE_INTAKE_ROUTING='false';process.env.NODE_ENV='production';
+ globalThis.fetch=async(_url,options)=>{if(options.method==='POST'){const body=JSON.parse(options.body);if(stored)return reply({},409);stored={$id:body.documentId,...body.data};return reply(stored,201);}return reply(stored);};
+ const jsonInput={name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',source:'main-contact',service:'Education',targetCountry:'Italy'};
+ const jsonRequest=body=>request('/api/leads',{method:'POST',headers:{Origin:'http://localhost:5173','Content-Type':'application/json','X-Real-IP':'synthetic-caller-test'},body:JSON.stringify(body)});
+ try {assert.equal((await api.action({request:jsonRequest(jsonInput)})).data.success,true);const conflict=await api.action({request:jsonRequest({...jsonInput,targetCountry:'Germany'})});assert.equal(conflict.init.status,409);assert.equal(conflict.data.success,false);
+  stored=undefined;const formRequest=country=>{const body=new FormData();for(const [key,value] of Object.entries({fullName:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',targetCountry:country}))body.set(key,value);return request('/education/contact',{method:'POST',headers:{Origin:'http://localhost:5173','X-Real-IP':'synthetic-caller-test'},body});};
+  assert.equal((await education.action({request:formRequest('Italy')})).success,true);const assessmentConflict=await education.action({request:formRequest('Germany')});assert.equal(assessmentConflict.success,false);assert.match(assessmentConflict.error,/different details/);
+ }finally{process.env.NODE_ENV=previousNodeEnv;if(previous===undefined)delete process.env.ENABLE_INTAKE_ROUTING;else process.env.ENABLE_INTAKE_ROUTING=previous;}
+});
+
+test('simultaneous different enquiries with the same reference cannot both succeed',async()=>{
+ let stored,created=0;const previous=process.env.ENABLE_INTAKE_ROUTING,previousNodeEnv=process.env.NODE_ENV;process.env.ENABLE_INTAKE_ROUTING='false';process.env.NODE_ENV='production';
+ globalThis.fetch=async(_url,options)=>{if(options.method==='POST'){const body=JSON.parse(options.body);if(stored)return reply({},409);stored={$id:body.documentId,...body.data};created++;return reply(stored,201);}return reply(stored);};
+ const req=request('/api/leads',{method:'POST',headers:{Origin:'http://localhost:5173','X-Real-IP':'synthetic-parallel-test'}}),input={name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',source:'main-contact',service:'Education',targetCountry:'Italy'};
+ try {const results=await Promise.allSettled([intake.captureLead(req,input),intake.captureLead(req,{...input,targetCountry:'Germany'})]);assert.equal(results.filter(item=>item.status==='fulfilled').length,1);assert.equal(results.find(item=>item.status==='rejected').reason.status,409);assert.equal(created,1);assert.equal(stored.country,'Italy');}
+ finally{process.env.NODE_ENV=previousNodeEnv;if(previous===undefined)delete process.env.ENABLE_INTAKE_ROUTING;else process.env.ENABLE_INTAKE_ROUTING=previous;}
 });

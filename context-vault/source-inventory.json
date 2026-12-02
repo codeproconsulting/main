@@ -232,7 +232,7 @@
   "app/lib/expense-search.ts": "3d32a8d4ebd713b4d00294feb8a9c7f19434262baab83428bd99599522ea2bb1",
   "app/lib/featurable-reviews.ts": "6239e70e84d7971ef2fc9c8ef2bcc2083c5d2558fdce8dcf76a76eb5446a8dee",
   "app/lib/ghost-api.ts": "7aaa03dcf4b7da76c279724045fa898623ca6b2f293f8e3d9d62473580c23879",
-  "app/lib/intake.server.ts": "c89b538aa733cd424e0c5401f208d515cca2ac0a0360071e5ee415d037906991",
+  "app/lib/intake.server.ts": "10c0c00d18368d7b9e62d61d09ec592e3f26589b27510457e316630f726351a1",
   "app/lib/lead-contact.ts": "4cee4f39408c15cd688c19d8d25189aa99fc162c0ceb1b04e4ee0b799bf65e11",
   "app/lib/public-content.server.ts": "455876a0ee1d7fb274417a7261750291f40155ea7eef03cb28e058f0a96a2c98",
   "app/lib/rate-limit.server.ts": "9e4155991f4b8650fd87808cd54c3e8df864e4585d48112fd0441e52a1d695c5",
@@ -367,7 +367,7 @@
   "tests/task-snooze.test.mjs": "c06c4e5f59cfcf87c48585087a7db77e36d1089531654f65cd3dc58297515048",
   "tests/team-migration.test.mjs": "a787cf2af2958aa76fee93c5c49c582d667a83cce43783d58ebef25fcd81d76c",
   "tests/team.test.mjs": "2372a960a2caa730f60c4eb8aa3e57200b316752ddd6502146f6881b284ab2fd",
-  "tests/workspace.test.mjs": "a4571c491702155a286d6f6d3c9277d3f5ebefcd8cdd2ed83ba98f5c4acb91c0",
+  "tests/workspace.test.mjs": "6581401308899fc03daf0a9872fe9180028dd4080d47d3ff56255d6111fee090",
   "tsconfig.json": "c1d18cd9ff4d1f90e735bf433894feba305e4d1fb14bdc01fea0cf65c159d5e7",
   "vite.config.ts": "615c4b3994a7eacc3403935102359097af4829993c1a07d5107f5b5a89c36672"
 }
