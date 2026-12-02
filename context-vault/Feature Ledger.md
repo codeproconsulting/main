@@ -484,3 +484,9 @@ CRM-13 continuation: deterministic synthetic interleavings exercise appointment 
 CRM-13 local acceptance: actual booking/move race passed both lock orders; web action, synthetic rendered controls, old/new reminders and audit/write uncertainty passed. Full CRM verifier passed. Target synthetic checks and release remain pending, flag off; full merge remains open.
 
 CRM-14 source in progress: manager-only private document metadata transfer preserves file and scan metadata, increments review version and uses two enquiry plus staff locks. Synthetic role/team/version, uncertainty and review/move interleaving checks pass. Rendered action and target acceptance remain pending. No deployment.
+
+CRM-14 continuation: actual authenticated web action moves synthetic scanned and legacy unscanned documents. Scanned file bytes and metadata remain intact, stale review is denied, ownership change changes download access, and unscanned download stays blocked. Feature-specific service/document tests pass; full verifier and target release remain pending.
+
+CRM-14 access hardening: download now holds the initial enquiry lock, rereads the document and rejects a moved link. A deterministic synthetic transfer/download interleaving verifies no stale-link file response. Full verifier pending.
+
+CRM-14 local acceptance: actual authenticated action, scoped file downloads and later owner change, legacy unscanned denial, deterministic review/move and download/move interleavings, and full verifier pass. Flag stays off; target schema/storage/recovery and release remain pending. Full merge remains open.

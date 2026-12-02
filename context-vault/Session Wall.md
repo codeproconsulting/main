@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** CRM-14
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Safely reconcile private documents during duplicate enquiry review.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Scoped, serialized document relinking preserves file identity and review metadata | pending | 53 synthetic tests pass including feature-off, role/team denial, stale/competing moves, unchanged file metadata, audit/write uncertainty and both review/move lock orders. Scoped document download integration remains pending. |
-| WEB | Bounded document review and guarded transfer controls | pending | Rendered synthetic document paging, selection and uncertainty freeze passed (/tmp/proconsulting-duplicate-document-render.log). Actual authenticated action and scoped access checks remain pending. |
+| SERVICE | Scoped, serialized document relinking preserves file identity and review metadata | passed | Synthetic tests cover roles, team, version, preserved file/scan metadata, competing moves and reviews, uncertain audit/write retention, scoped downloads and deterministic stale-link transfer/download race. Full verifier passes. |
+| WEB | Bounded document review and guarded transfer controls | passed | Actual authenticated web action moved synthetic scanned and unscanned records; file bytes, access after owner change, stale review denial and unscanned download block passed. Rendered pagination and uncertain state pass. |
 
 ## Exact next actions
 
-1. Verify actual authenticated document move action and scoped access/download behavior, including unscanned files, before local acceptance; keep flag off pending target setup and release checks.
-   Files: `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `app/admin/documents.server.ts`, `tests/mobile-api.test.mjs`
+1. Continue approved duplicate-enquiry reconciliation for remaining dependencies. Keep document transfer default-off pending target schema, synthetic storage/access and recovery tests.
+   Files: `context-vault/Feature Ledger.md`, `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`
 
 ## Known risks and unfinished work
 
@@ -73,13 +73,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-11 remains default-off until target synthetic scope, concurrency, report and recovery checks. Uncertain transfer or audit retains both lead locks and staff lock. Full merge remains unfinished.
 - CRM-12 stays default-off until synthetic target role, concurrency, reminder and recovery checks pass. Uncertain writes retain both lead locks and staff lock. Full duplicate merge remains unfinished.
 - CRM-13 remains default-off pending target synthetic release checks. An uncertain transfer retains the global calendar lock plus both enquiry and staff locks until targeted reconciliation. Full duplicate merge remains unfinished.
-- CRM-14 is default-off with local action and scoped download acceptance incomplete. Review version attribute must exist before enabling; uncertain moves retain both enquiry locks and staff lock. Legacy unscanned documents remain blocked from download.
+- CRM-14 stays default-off pending document review-version schema and target synthetic access/scanning/recovery checks. Uncertain moves retain both enquiry and staff locks; legacy unscanned downloads remain blocked. Full merge remains unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:39:14.403Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-usMpTL/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:39:24.963Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-usMpTL/test.log`
-- **passed**: `npm run build` (2026-12-02T05:39:31.601Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-usMpTL/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:42:22.019Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fI2bmc/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:42:31.183Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fI2bmc/test.log`
+- **passed**: `npm run build` (2026-12-02T05:42:36.945Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fI2bmc/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -228,6 +228,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **duplicateConsultationTransfer**: Source locally accepted; capability default-off. No target synthetic-data test, deployment or customer record change.
 - **duplicateApplicationTransfer**: Source locally accepted; default-off. No target synthetic-data testing, deployment or customer record changes.
 - **duplicateAppointmentTransfer**: Source locally accepted; default-off. No target synthetic test, deployment or customer record changes.
-- **duplicateDocumentTransfer**: Default-off source in progress; synthetic service, review race and rendered checks plus CRM verifier passed. No target schema, storage or production changes.
+- **duplicateDocumentTransfer**: Local source acceptance passed; default-off. No target schema, file storage or production changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

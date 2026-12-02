@@ -15,7 +15,7 @@ const sample=()=>new File([pdf],'synthetic.pdf',{type:'application/pdf'});
 const reject=status=>error=>error instanceof Response&&error.status===status;
 const json=(value,status=200)=>Response.json(value,{status});
 const leadId='synthetic-lead';
-let vite,workflow,domain,storage,scanner,stores,files,ranges,behavior,scanned,mobile;
+let vite,workflow,domain,storage,scanner,stores,files,ranges,behavior,scanned,mobile,duplicateReview,auth;
 
 before(async()=>{
  scanner=await documentScanner(bytes=>{scanned=bytes.length;return behavior.verdict;});
@@ -25,11 +25,13 @@ before(async()=>{
  domain=await vite.ssrLoadModule('/app/admin/document-domain.ts');
  storage=await vite.ssrLoadModule('/app/admin/storage.server.ts');
  mobile=await vite.ssrLoadModule('/app/admin/mobile-api.ts');
+ duplicateReview=await vite.ssrLoadModule('/app/admin/duplicate-review.tsx');
+ auth=await vite.ssrLoadModule('/app/admin/auth.server.ts');
  globalThis.fetch=async(input,options={})=>{
   const url=new URL(input);
   const method=options.method??'GET';
   if(url.pathname.endsWith('/account/sessions/email'))return json({secret:'synthetic-doc-session',expire:new Date(Date.now()+3600000).toISOString()});
-  if(url.pathname.endsWith('/account'))return json({$id:counselor.$id});
+  if(url.pathname.endsWith('/account'))return json({$id:behavior.accountId??counselor.$id});
   const doc=url.pathname.match(/\/collections\/(leads|documents|activities|crm_teams|staff)\/documents(?:\/([^/]+))?$/);
   if(doc){
    const [,collection,id]=doc;
@@ -38,6 +40,7 @@ before(async()=>{
    if(method==='GET'){
     if(id){
      if(collection==='documents'&&behavior.uncertain)return json({},503);
+     if(collection==='documents'&&behavior.onDocumentRead){const notify=behavior.onDocumentRead;behavior.onDocumentRead=null;notify();}
      return store.has(id)?json(store.get(id)):json({},404);
     }
     const queries=url.searchParams.getAll('queries[]').map(JSON.parse);
@@ -58,6 +61,7 @@ before(async()=>{
     return json(record,201);
    }
    if(method==='PATCH'){
+    if(collection==='documents'&&behavior.pauseDocumentPatch){const pause=behavior.pauseDocumentPatch;behavior.pauseDocumentPatch=null;pause.enter();await pause.wait;}
     const record={...store.get(id),...body.data};
     store.set(id,record);
     if(collection==='documents'&&behavior.loseReviewAck)throw new Error('Lost acknowledgement');
@@ -351,4 +355,16 @@ test('native binary download preserves private bytes and denies missing scans, r
  stores.staff.set(counselor.$id,{...counselor,role:'editor'});assert.equal((await send(resource,{headers})).status,403);stores.staff.set(counselor.$id,counselor);
  behavior.transferOnDownload=true;assert.equal((await send(resource,{headers})).status,403);assert.equal(behavior.downloads,1);
  assert.equal((await send('document-upload?id='+leadId,{headers})).status,405);assert.equal((await send('document-review?id='+leadId,{headers})).status,405);
+});
+
+
+test('authenticated duplicate document move preserves file and current scoped download checks',async()=>{
+ const pair={contactGroup:'synthetic-contact',service:'Education',country:'Italy',stage:'New',version:1,owner:counselor.$id};Object.assign(stores.leads.get(leadId),pair);stores.leads.set('retained',{$id:'retained',...pair});stores.staff.set(manager.$id,manager);
+ await upload();const document=saved(),fileId=document.fileId,scannedAt=document.scannedAt;const legacy={$id:'legacy',leadId, fileId:'legacy-file',name:'legacy.pdf',mime:'application/pdf',category:'Passport',status:'Pending review'};stores.documents.set(legacy.$id,legacy);files.set('legacy-file',pdf);
+ behavior.accountId=manager.$id;const login=await auth.signIn(new Request('https://crm.example.invalid/admin/login',{headers:{Origin:'https://crm.example.invalid'}}),'manager@example.invalid','synthetic');const cookie=login.headers.get('Set-Cookie').split(';')[0];process.env.CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED='true';
+ const move=async(id,version)=>{const body=new FormData();for(const [key,value] of Object.entries({intent:'move-document',document:`${id}:${version}`,retainedEnquiry:'retained',version:'1',targetVersion:'1',reason:'Synthetic duplicate'}))body.set(key,value);return duplicateReview.action({params:{id:leadId},request:new Request('https://crm.example.invalid/admin/duplicate',{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body})});};
+ try {const result=await move(document.$id,0);assert.equal(result.success,true);assert.equal(result.document,true);const current=stores.documents.get(document.$id);assert.equal(current.leadId,'retained');assert.equal(current.reviewVersion,1);assert.equal(current.fileId,fileId);assert.equal(current.scannedAt,scannedAt);assert.deepEqual(Buffer.from(await(await workflow.downloadClientDocument(counselor,document.$id)).arrayBuffer()),pdf);await assert.rejects(()=>workflow.downloadClientDocument(other,document.$id),reject(403));await assert.rejects(()=>workflow.reviewClientDocument(counselor,leadId,document.$id,'Accepted','','','0'),reject(403));stores.leads.get('retained').owner=other.$id;await assert.rejects(()=>workflow.downloadClientDocument(counselor,document.$id),reject(403));assert.equal((await workflow.downloadClientDocument(other,document.$id)).status,200);stores.leads.get('retained').owner=counselor.$id;assert.equal((await move(legacy.$id,0)).success,true);await assert.rejects(()=>workflow.downloadClientDocument(counselor,legacy.$id),reject(409));assert.equal(behavior.downloads,2);
+  stores.documents.set('racing',{$id:'racing',leadId,fileId:'legacy-file',name:'synthetic.pdf',mime:'application/pdf',category:'Passport',status:'Accepted',scannedAt:'2030-01-01T00:00:00Z',reviewVersion:0});
+  let release,entered,read;const wait=new Promise(r=>release=r),hit=new Promise(r=>entered=r),initialRead=new Promise(r=>read=r);behavior.pauseDocumentPatch={enter:entered,wait};const moving=move('racing',0);await hit;behavior.onDocumentRead=read;const downloading=workflow.downloadClientDocument(counselor,'racing');await initialRead;release();assert.equal((await moving).success,true);await assert.rejects(()=>downloading,reject(409));assert.equal(behavior.downloads,2);
+ } finally{delete process.env.CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED;}
 });

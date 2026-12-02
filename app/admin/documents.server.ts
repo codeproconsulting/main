@@ -189,7 +189,10 @@ export async function downloadClientDocument(staff: Staff, id: string, refreshSt
   const teamScoped = isRestrictedManager(staff);
   allow(canUseCRM(staff) && (!teamScoped || Boolean(refreshStaff)));
   if (teamScoped) await requireActiveTeam(staff);
+  const initial = await documentFor(id);
+  return serialized(`lead:${initial.leadId}`, async () => {
   const doc = await documentFor(id);
+  if (doc.leadId !== initial.leadId) throw new Response("Document moved. Refresh before downloading.", { status: 409 });
   const checkLead = (actor: Staff) => leadFor(actor, doc.leadId).catch(error => {
     if (teamScoped && error instanceof Response && error.status === 404) throw new Response("Document not found", { status: 404 });
     throw error;
@@ -207,4 +210,5 @@ export async function downloadClientDocument(staff: Staff, id: string, refreshSt
     await checkLead(current);
   } else await checkLead(staff);
   return downloadFile(privateBucket(), doc.fileId, teamScoped ? `document.${extension}` : doc.name);
+  });
 }
