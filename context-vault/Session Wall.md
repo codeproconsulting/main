@@ -3,40 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-13]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-14]].
 
 ## Resume here
 
-**Session:** 2026-12-02-13
+**Session:** 2026-12-02-14
 
-**Active feature:** MOB-47
+**Active feature:** MOB-48
 
 **State:** completed
 
-**Objective:** Native duplicate priority and follow-up date reconciliation.
+**Objective:** Native duplicate linked-record reconciliation.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Gated minimal mobile preview of duplicate priority and dates
-- Explicit native decisions through existing shared audit and version safeguards
+- Gated paged review of consultation, application, appointment, private document and archived reference dependencies
+- Move individual records through existing shared scope, version, audit and recovery services
 
 ## Out of scope
 
-- Other linked-record transfers
+- Automatic full merge
 - Production and OTA publication
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| API | Gated scoped projection and both decision actions reuse web validation | passed | Synthetic API tests cover mobile/shared flag combinations, management scope, minimal priority/date projection, invalid and stale choices and successful shared priority/date writes. CRM verifier passes. |
-| NATIVE | Native explicit choices preserve drafts and freeze uncertain writes | passed | Native typecheck/lint, 55 tests and both exports pass. Synthetic Router priority/date choices, old-server fallback and background uncertainty freeze pass. Native 8ee20ae local only. |
+| API | Gated bounded record projection and moves preserve shared scope, version and privacy controls | passed | Synthetic API tests cover per-kind and mobile flags, manager scope, minimal projection, 25/1 paging, stale versions and successful consultation/application/appointment/document/reference moves via shared services. CRM verifier passes. |
+| NATIVE | Native linked record paging and moves protect drafts and uncertain writes | passed | Native typecheck/lint, 56 tests and Android/iOS exports pass. Synthetic Router covers all five kinds, paging and versioned moves; legacy fallback and background uncertainty freeze pass. Native d1f61c5 local only. |
 
 ## Exact next actions
 
-1. Continue remaining approved duplicate merge and native linked-work transfers. Keep mobile field decisions disabled pending matched server/native target and device checks.
+1. Continue remaining approved duplicate merge requirements. Keep mobile linked moves and relevant shared flags off until matched releases and target/device verification.
    Files: `context-vault/Feature Ledger.md`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/DuplicateReview.tsx`
 
 ## Known risks and unfinished work
@@ -80,12 +80,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - MOB-45 is default-off pending matching server/native release, target and device acceptance. Native can review and archive only when dependencies are resolved; linked-work transfers and full merge remain unfinished. Uncertain archive requires reconciliation.
 - MOB-46 is default-off and requires matching server/native versions and target/device acceptance. An uncertain task move needs administrator reconciliation; other linked-work transfers and full merge remain unfinished.
 - MOB-47 requires matching server/native versions, mobile flags plus relevant shared feature flags and target/device acceptance. Partial date outcomes require administrator reconciliation; full merge remains unfinished.
+- MOB-48 requires matching server/native releases, mobile and per-kind shared flags and target/device checks. Uncertain moves need administrator reconciliation; appointment moves may retain the global calendar lock. Full automatic merge remains unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T11:43:02.919Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qn7xKe/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T11:43:12.186Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qn7xKe/test.log`
-- **passed**: `npm run build` (2026-12-02T11:43:17.697Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qn7xKe/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T11:48:21.294Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UPWbaO/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T11:48:31.193Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UPWbaO/test.log`
+- **passed**: `npm run build` (2026-12-02T11:48:37.052Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UPWbaO/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -241,5 +242,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nativeDuplicateReview**: Local source accepted: native commit 354c75e has no remote; API on CRM branch. No target synthetic acceptance, deployment, device or OTA publication.
 - **nativeDuplicateTaskMove**: Locally accepted source; native commit 154e1d5 local only, no remote. No target synthetic test, deployment, device or OTA publication.
 - **nativeDuplicateFieldDecisions**: Source locally accepted; native 8ee20ae local only, no remote. No target synthetic data, deployment, device or OTA publication.
+- **nativeDuplicateLinkedMoves**: Locally accepted source; native d1f61c5 local only, no remote. No target synthetic testing, deployment, physical-device or OTA publication.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

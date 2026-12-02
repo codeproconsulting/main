@@ -822,3 +822,5 @@ MOB-45 native duplicate preview/archive is locally verified and default-off. Tar
 MOB-46 native duplicate task movement is in source behind two default-off flags. Target/device/release acceptance remains pending.
 
 MOB-47 native duplicate priority/date decisions are source in progress and default-off; target/device/release acceptance pending.
+
+MOB-48 native duplicate linked-record moves are source in progress and default-off; target/device/release acceptance remains pending.

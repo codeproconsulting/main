@@ -19,7 +19,7 @@ import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwr
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
-import {previewDuplicate, resolveDuplicate, moveDuplicateTask, reconcileDuplicatePriority, reconcileDuplicateFollowUp, recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {previewDuplicate, resolveDuplicate, moveDuplicateTask, reconcileDuplicatePriority, reconcileDuplicateFollowUp, moveDuplicateConsultation, moveDuplicateApplication, moveDuplicateAppointment, moveDuplicateDocument, repointDuplicateReference, recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 import {unassignedClaimQueue,claimEnquiry} from "./lead-claim.server";
 import {noteHistory,correctNote} from "./note-revisions.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
@@ -29,6 +29,9 @@ import { consultationReport, consultationPage, consultationPageSize, leadConsult
 
 import { canUseCRM, canManage, caseStages, caseStagesFor, isRestrictedManager, closureStages, priorities, stages, type Staff, type Lead, type Task } from "./domain";
 
+const duplicateLinkedFlags = {consultation:"CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED",application:"CRM_DUPLICATE_APPLICATION_MOVE_ENABLED",appointment:"CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED",document:"CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED",reference:"CRM_DUPLICATE_REFERENCE_MOVE_ENABLED"} as const;
+type DuplicateLinkedKind = keyof typeof duplicateLinkedFlags;
+function duplicateLinkedEnabled(kind: string): kind is DuplicateLinkedKind {return Object.hasOwn(duplicateLinkedFlags,kind)&&process.env.CRM_MOBILE_DUPLICATE_LINKED_MOVE_ENABLED==="true"&&process.env[duplicateLinkedFlags[kind as DuplicateLinkedKind]]==="true";}
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 const reply = (body: unknown, status = 200) => Response.json(body, { headers, status });
 
@@ -220,14 +223,18 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true")return reply({error:"Duplicate review is not enabled."},404);
       const staff=await mobileStaff(request),id=recordId(request),target=new URL(request.url).searchParams.get("target")||"";
       if(!canManage(staff))return reply({error:"Management access required."},403);
-      const before=await leadFor(staff,id),page=queuePage(new URL(request.url).searchParams.get("taskPage")),result=await previewDuplicate(staff,id,target,true,page);
+      const search=new URL(request.url).searchParams,kind=search.get("linkedKind")||"",linkedPage=queuePage(search.get("linkedPage"));
+      if(kind&&!duplicateLinkedEnabled(kind))return reply({error:"This linked record review is not enabled."},404);
+      const before=await leadFor(staff,id),page=queuePage(search.get("taskPage")),result=await previewDuplicate(staff,id,target,true,page,kind==="consultation"?linkedPage:1,kind==="application"?linkedPage:1,kind==="appointment"?linkedPage:1,kind==="document"?linkedPage:1,kind==="reference"?linkedPage:1);
       const current=await mobileStaff(request);if(!canManage(current))return reply({error:"Management access required."},403);
       const [after,retained]=await Promise.all([leadFor(current,id),leadFor(current,target)]);
       if(!before.contactGroup||before.contactGroup!==after.contactGroup||after.contactGroup!==retained.contactGroup||after.version!==result.source.version||retained.version!==result.retained.version)return reply({error:"The enquiries changed. Reload the review."},409);
       const fields=process.env.CRM_MOBILE_DUPLICATE_FIELDS_ENABLED==="true";
       const priority=fields&&result.fieldReview?{source:result.fieldReview.source.priority,retained:result.fieldReview.retained.priority}:undefined;
       const followUp=fields&&result.followUpDateAvailable?{source:result.sourceFollowUpDate,retained:result.retainedFollowUpDate}:undefined;
-      return reply({source:result.source,retained:result.retained,checks:result.checks,plan:result.mergePlan,...(process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED==="true"?{tasks:{page:result.taskPage,total:result.taskTotal,blocker:result.moveBlocker,items:result.movableTasks}}:{}),...(priority||followUp?{decisions:{...(priority?{priority}:{}),...(followUp?{followUp}:{})}}:{})});
+      const linkedKinds=Object.keys(duplicateLinkedFlags).filter(duplicateLinkedEnabled);
+      const linked=kind==="consultation"?{kind,page:result.consultationPage,total:result.consultationTotal,items:result.consultations.map(item=>({id:item.$id,label:item.counselorName,detail:[item.destination,item.heldOn].filter(Boolean).join(" · ")}))}:kind==="application"?{kind,page:result.applicationPage,total:result.applicationTotal,items:result.applications.map(item=>({id:item.$id,label:item.institution,detail:[item.kind,item.course,item.stage].filter(Boolean).join(" · "),version:item.version}))}:kind==="appointment"?{kind,page:result.appointmentPage,total:result.appointmentTotal,items:result.appointments.map(item=>({id:item.$id,label:item.title,detail:[item.startsAt,item.status].filter(Boolean).join(" · "),version:item.version}))}:kind==="document"?{kind,page:result.documentPage,total:result.documentTotal,items:result.documents.map(item=>({id:item.$id,label:item.name,detail:[item.category,item.status,...(!item.scannedAt?["Scan required"]:[])].filter(Boolean).join(" · "),version:item.reviewVersion??0}))}:kind==="reference"?{kind,page:result.referencePage,total:result.referenceTotal,items:result.references.map(item=>({id:item.$id,label:item.name,detail:item.stage,version:item.version}))}:undefined;
+      return reply({source:result.source,retained:result.retained,checks:result.checks,plan:result.mergePlan,...(process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED==="true"?{tasks:{page:result.taskPage,total:result.taskTotal,blocker:result.moveBlocker,items:result.movableTasks}}:{}),...(priority||followUp?{decisions:{...(priority?{priority}:{}),...(followUp?{followUp}:{})}}:{}),...(linkedKinds.length?{linkedKinds}:{}),...(linked?{linked:{...linked,blocker:result.consultationBlocker}}:{})});
     }
     if(params.resource === "contact-enquiries"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -403,6 +410,22 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "duplicate-linked-move"){
+      if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true")return reply({error:"Duplicate review is not enabled."},404);
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request);if(!canManage(staff))return reply({error:"Management access required."},403);
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,4096,"Duplicate linked record move")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.kind!=="string"||typeof body.target!=="string"||typeof body.recordId!=="string"||typeof body.reason!=="string"||!Number.isSafeInteger(body.version)||!Number.isSafeInteger(body.targetVersion)||(body.kind!=="consultation"&&!Number.isSafeInteger(body.recordVersion)))return reply({error:"Invalid duplicate linked record move."},400);
+      if(!duplicateLinkedEnabled(body.kind))return reply({error:"This linked record move is not enabled."},404);
+      const form=new FormData();for(const [key,value] of Object.entries({retainedEnquiry:body.target,reason:body.reason,version:body.version,targetVersion:body.targetVersion}))form.set(key,String(value));
+      if(body.kind==="consultation"){form.set("consultationId",body.recordId);await moveDuplicateConsultation(staff,id,form);}
+      else if(body.kind==="application"){form.set("applicationId",body.recordId);form.set("applicationVersion",String(body.recordVersion));await moveDuplicateApplication(staff,id,form);}
+      else if(body.kind==="appointment"){form.set("appointmentId",body.recordId);form.set("appointmentVersion",String(body.recordVersion));await moveDuplicateAppointment(staff,id,form);}
+      else if(body.kind==="document"){form.set("documentId",body.recordId);form.set("documentVersion",String(body.recordVersion));await moveDuplicateDocument(staff,id,form);}
+      else {form.set("referenceId",body.recordId);form.set("referenceVersion",String(body.recordVersion));await repointDuplicateReference(staff,id,form);}
+      return reply({saved:true});
+    }
     if(params.resource === "duplicate-field-decision"){
       if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true"||process.env.CRM_MOBILE_DUPLICATE_FIELDS_ENABLED!=="true")return reply({error:"Duplicate field decisions are not enabled."},404);
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);

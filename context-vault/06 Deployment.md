@@ -704,3 +704,5 @@ MOB-45 requires coordinated server/native versions and synthetic target scope, b
 MOB-46 requires matching server/native releases and both default-off flags, plus target synthetic and device acceptance. See `deploy/CRM-DEPLOYMENT.md`.
 
 MOB-47 requires mobile review and field flags plus each relevant shared priority/date flag, matched releases and synthetic target/device checks; see `deploy/CRM-DEPLOYMENT.md`.
+
+MOB-48 requires mobile review and linked-move flags plus each selected shared web flag, matched releases and synthetic target/device checks; see `deploy/CRM-DEPLOYMENT.md`.

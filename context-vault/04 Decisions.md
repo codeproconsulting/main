@@ -675,3 +675,5 @@ Native duplicate review projects only scoped enquiry summaries and dependency co
 Native duplicate task movement uses the same source/target/task versions, blockers and audit as web and remains online-only; uncertain writes require reconciliation.
 
 Native duplicate decisions expose only the selected priority/date values, require explicit choices and use the existing shared audit, version and partial-write safeguards.
+
+Native duplicate linked-record projections omit private file IDs, checksums, notes and original enquiry content. Individual moves use the existing per-kind shared audit, version, lock and recovery rules.

@@ -32,7 +32,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   let loseNoteReply = false;
   let failCreationFinish = false;
   const consultations = [];
-  let lostConsultationAck = false;
+  let lostConsultationAck = false, duplicateDoc=null;
   let lostTaskAck = false;
   let lostManualAck = false;
   let assignmentAuditFailure=false;
@@ -148,7 +148,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
         if (lostConsultationAck) throw Error("synthetic lost acknowledgment");
         return Response.json(row);
       }
-      if (id) return consultations.find(row => row.$id === id) ? Response.json(consultations.find(row => row.$id === id)) : Response.json({}, {status:404});
+      if (id) {const record=consultations.find(row=>row.$id===id);if(!record)return Response.json({}, {status:404});if(options.method==="PATCH")Object.assign(record,JSON.parse(options.body).data);return Response.json(record);}
       const filters = url.searchParams.getAll("queries[]").map(JSON.parse);
       const rows = consultations.filter(row => filters.every(q => {
         if (q.method === "equal") return q.values.includes(row[q.attribute]);
@@ -160,13 +160,15 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       const limit = filters.find(q => q.method === "limit")?.values[0] ?? 100;
       return Response.json({ documents: rows.slice(offset, offset + limit), total: rows.length });
     }
+    if(url.pathname.endsWith("/documents/documents/duplicate-document")){if(!duplicateDoc)return Response.json({}, {status:404});if(options.method==="PATCH")Object.assign(duplicateDoc,JSON.parse(options.body).data);return Response.json(duplicateDoc);}
     if(url.pathname.endsWith("/documents/documents/passport")){
       if(options.method==="PATCH")Object.assign(reviewRecord,JSON.parse(options.body).data);
       return Response.json(reviewRecord);
     }
     if (url.pathname.endsWith("/documents/documents")) {
       const queries=url.searchParams.getAll("queries[]").map(JSON.parse);
-      if(queries.some(q=>q.method==="equal"&&q.attribute==="leadId"&&String(q.values[0]).startsWith("native-duplicate-")))return Response.json({documents:[],total:0});
+      const duplicateLead=queries.find(q=>q.method==="equal"&&q.attribute==="leadId"&&String(q.values[0]).startsWith("native-duplicate-"))?.values[0];
+      if(duplicateLead){const rows=duplicateDoc?.leadId===duplicateLead?[duplicateDoc]:[];return Response.json({documents:rows,total:rows.length});}
       assert.ok(queries.some(q=>q.method==="equal" && q.attribute==="leadId" && q.values[0]==="owned"));
       const projection=queries.find(q=>q.method==="select");
       if(projection)assert.deepEqual(projection.values,["$id","category","status","expiresAt","scannedAt"]);
@@ -439,6 +441,26 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await fieldDecision({...fieldInput,choice:"invalid"})).status,400);assert.equal((await fieldDecision({...fieldInput,version:2})).status,409);assert.equal((await fieldDecision(fieldInput)).status,200);assert.equal(leads.at(-1).priority,"Urgent");
     assert.equal((await fieldDecision({...fieldInput,kind:"followUp",targetVersion:2})).status,200);assert.equal(leads.at(-2).nextFollowUp,"");assert.equal(leads.at(-1).nextFollowUp,"2030-01-02T10:00:00Z");
     role="counselor";for(const key of ["CRM_MOBILE_DUPLICATE_REVIEW_ENABLED","CRM_MOBILE_DUPLICATE_FIELDS_ENABLED","CRM_DUPLICATE_FIELD_REVIEW_ENABLED","CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED"])delete process.env[key];leads.splice(-2);
+    const linkedPair={...pair,priority:"Normal",nextFollowUp:""};
+    leads.push({...linkedPair,$id:"native-duplicate-linked-source"},{...linkedPair,$id:"native-duplicate-linked-retained"},{...linkedPair,$id:"duplicate-reference",stage:"Archived",duplicateOf:"native-duplicate-linked-source",duplicatePriorStage:"New",version:1});
+    consultations.push({$id:"duplicate-consultation",leadId:"native-duplicate-linked-source",counselor:"staff",counselorName:"Synthetic",destination:"Italy",heldOn:"2030-01-01",privateField:"hidden"});
+    for(let i=0;i<25;i++)consultations.push({$id:`duplicate-consultation-${i}`,leadId:"native-duplicate-linked-source",counselor:"staff",counselorName:"Synthetic",destination:"Italy",heldOn:"2030-01-01"});
+    cases.push({$id:"duplicate-application",leadId:"native-duplicate-linked-source",owner:"staff",version:1,kind:"Education",institution:"Synthetic school",course:"Synthetic course",stage:"New",notes:"hidden"});
+    appointments.push({$id:"duplicate-appointment",leadId:"native-duplicate-linked-source",owner:"staff",version:1,title:"Synthetic appointment",startsAt:"2030-01-01T10:00:00Z",status:"Booked",notes:"hidden"});
+    duplicateDoc={$id:"duplicate-document",leadId:"native-duplicate-linked-source",name:"Synthetic.pdf",category:"Passport",status:"Accepted",scannedAt:"2030-01-01T00:00:00Z",reviewVersion:0,fileId:"hidden-file",checksum:"hidden"};
+    const linkedMove=body=>send("duplicate-linked-move?id=native-duplicate-linked-source",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});const linkedBase={target:"native-duplicate-linked-retained",version:1,targetVersion:1,reason:"Synthetic review"};
+    process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED="true";assert.equal((await linkedMove({...linkedBase,kind:"consultation",recordId:"duplicate-consultation"})).status,403);role="manager";
+    assert.equal((await linkedMove({...linkedBase,kind:"consultation",recordId:"duplicate-consultation"})).status,404);process.env.CRM_MOBILE_DUPLICATE_LINKED_MOVE_ENABLED="true";
+    const linkedFlags={consultation:"CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED",application:"CRM_DUPLICATE_APPLICATION_MOVE_ENABLED",appointment:"CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED",document:"CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED",reference:"CRM_DUPLICATE_REFERENCE_MOVE_ENABLED"};for(const flag of Object.values(linkedFlags))process.env[flag]="true";
+    delete process.env.CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED;assert.equal((await send("duplicate-preview?id=native-duplicate-linked-source&target=native-duplicate-linked-retained&linkedKind=document",auth)).status,404);assert.equal((await linkedMove({...linkedBase,kind:"document",recordId:"duplicate-document",recordVersion:0})).status,404);process.env.CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED="true";
+    assert.equal((await linkedMove({...linkedBase,kind:"unknown",recordId:"duplicate-document",recordVersion:0})).status,404);
+    const secondLinkedPage=await(await send("duplicate-preview?id=native-duplicate-linked-source&target=native-duplicate-linked-retained&linkedKind=consultation&linkedPage=2",auth)).json();assert.equal(secondLinkedPage.linked.page,2);assert.equal(secondLinkedPage.linked.total,26);assert.equal(secondLinkedPage.linked.items.length,1);
+    for(const [kind,id,recordVersion] of [["consultation","duplicate-consultation",undefined],["application","duplicate-application",1],["appointment","duplicate-appointment",1],["document","duplicate-document",0],["reference","duplicate-reference",1]]){
+      const response=await send(`duplicate-preview?id=native-duplicate-linked-source&target=native-duplicate-linked-retained&linkedKind=${kind}`,auth);assert.equal(response.status,200);const view=await response.json();assert.ok(view.linkedKinds.includes(kind));assert.equal(view.linked.items[0].id,id);assert.doesNotMatch(JSON.stringify(view.linked),/hidden-file|privateField|checksum|notes/);
+      const body={...linkedBase,kind,recordId:id,...(recordVersion===undefined?{}:{recordVersion})};if(recordVersion!==undefined)assert.equal((await linkedMove({...body,recordVersion:recordVersion+1})).status,409);assert.equal((await linkedMove(body)).status,200);
+    }
+    assert.equal(duplicateDoc.leadId,"native-duplicate-linked-retained");assert.equal(duplicateDoc.fileId,"hidden-file");assert.equal(leads.at(-1).duplicateOf,"native-duplicate-linked-retained");
+    role="counselor";for(const key of ["CRM_MOBILE_DUPLICATE_REVIEW_ENABLED","CRM_MOBILE_DUPLICATE_LINKED_MOVE_ENABLED",...Object.values(linkedFlags)])delete process.env[key];leads.splice(-3);consultations.splice(-26);cases.pop();appointments.pop();duplicateDoc=null;
     const nativePair={...pair,priority:"Normal",nextFollowUp:"",email:"private@example.invalid",phone:"private",details:"private details",source:"private attribution"};
     leads.push({...nativePair,$id:"native-duplicate-source"},{...nativePair,$id:"native-duplicate-retained"});
     assert.equal((await send("duplicate-preview?id=native-duplicate-source&target=native-duplicate-retained",auth)).status,404);
