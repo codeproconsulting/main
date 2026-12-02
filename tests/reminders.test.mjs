@@ -7,7 +7,7 @@ const now='2030-01-01T12:00:00.000Z';
 const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const task=(id='task-one',changes={})=>({$id:id,leadId:'lead-one',owner:'counselor-one',status:'Open',title:'Synthetic follow-up',dueAt:'2030-01-01T11:00:00.000Z',version:1,...changes});
 function fixture(tasks=[task()]){
- const stores={activities:new Map(),cases:new Map(),appointments:new Map(),tasks:new Map(tasks.map(row=>[row.$id,row])),leads:new Map([['lead-one',{$id:'lead-one',owner:'counselor-one',stage:'New'}]]),staff:new Map([['counselor-one',{$id:'counselor-one',role:'counselor',active:true}]]),notifications:new Map(),locks:new Map(),worker_health:new Map()},calls=[],errors=[];
+ const stores={first_response_progress:new Map(),activities:new Map(),cases:new Map(),appointments:new Map(),tasks:new Map(tasks.map(row=>[row.$id,row])),leads:new Map([['lead-one',{$id:'lead-one',owner:'counselor-one',stage:'New'}]]),staff:new Map([['counselor-one',{$id:'counselor-one',role:'counselor',active:true}]]),notifications:new Map(),locks:new Map(),worker_health:new Map()},calls=[],errors=[];
  let pauseLeadUpdate,pauseStaffUpdate,pauseNotification, beforeNotification=false,afterNotification=false,afterList=null,failQuery=false,failHealth=false,releaseFailure=false,signal,escalationFailure='',reviewFailure='',failRoster=false;
  const failure=status=>Object.assign(new Error('Synthetic failure'),{status});
  const api=async(path,method='GET',payload)=>{
@@ -257,10 +257,13 @@ test('first-response worker rechecks changes and retries failed notice writes wi
  const result=await run();if(mode==='assigned'){assert.equal(result.created,0);continue;}assert.equal(result.failed,1);if(mode==='staff-lock')f.stores.locks.delete(hash('staff:access'));await run();assert.equal(f.stores.notifications.size,1);assert.equal(f.stores.locks.size,0);
  }
 });
-test('first-response worker reports an indeterminate working-time calculation as degraded',async()=>{
- const f=fixture([]),policy=JSON.stringify({timezone:'Asia/Karachi',days:[0],startMinute:540,endMinute:541,targetMinutes:43200});f.stores.leads.clear();f.stores.leads.set('old',{$id:'old',$createdAt:'2028-01-01T00:00:00.000Z',owner:'',stage:'New',version:1});f.stores.staff.set('manager',{$id:'manager',role:'manager',active:true,firstResponsePolicy:policy});
- const result=await f.run(false,false,false,false,undefined,false,false,false,true);assert.equal(result.failed,1);assert.equal(f.stores.notifications.size,0);assert.equal(f.stores.worker_health.get('reminders').status,'degraded');assert.equal(f.errors[0].status,'working_time_indeterminate');
+test('first-response worker persists bounded slices beyond 400 days and resumes without duplicate notices',async()=>{
+ const f=fixture([]),policy=JSON.stringify({timezone:'Asia/Karachi',days:[0],startMinute:540,endMinute:541,targetMinutes:60});f.stores.leads.clear();f.stores.leads.set('old',{$id:'old',$createdAt:'2028-01-01T00:00:00.000Z',owner:'',stage:'New',version:1});f.stores.staff.set('manager',{$id:'manager',role:'manager',active:true,firstResponsePolicy:policy});
+ const run=()=>f.run(false,false,false,false,undefined,false,false,false,true);let result=await run();assert.equal(result.failed,0);assert.equal(f.stores.notifications.size,0);assert.equal(f.stores.first_response_progress.size,1);
+ let previous=Date.parse([...f.stores.first_response_progress.values()][0].through),cycles=1;while(!f.stores.notifications.size&&cycles++<30){result=await run();const current=Date.parse([...f.stores.first_response_progress.values()][0].through);assert.ok(current>=previous);previous=current;}
+ assert.equal(f.stores.notifications.size,1);assert.ok(cycles>13);assert.equal([...f.stores.first_response_progress.values()][0].reached,true);assert.equal((await run()).duplicate,1);
 });
+
 
 
 test('first-response worker holds the shared lead and staff locks against concurrent edits',async()=>{

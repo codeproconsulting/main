@@ -16,7 +16,14 @@ async function currentNotice(staff:Staff,notice:Notice,now:string){
   if(notice.kind==="first-response"){
    if(process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED!=="true")return null;
    const current=await getDocument<Staff>('staff',staff.$id),raw=current.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);
-   if(!policy||notice.policyHash!==createHash('sha256').update(raw).digest('hex').slice(0,32)||!currentUnassignedEscalation(lead,current,notice,now,policy))return null;
+   const policyHash=createHash('sha256').update(raw).digest('hex').slice(0,32);if(!policy||notice.policyHash!==policyHash)return null;
+   const due=currentUnassignedEscalation(lead,current,notice,now,policy);
+   if(due===false)return null;
+   if(due===null){
+    const id=createHash('sha256').update(`first-response:${lead.$id}:${lead.version}:${current.$id}:${policyHash}`).digest('hex').slice(0,32);
+    const progress=await getDocument<{leadId:string;leadVersion:number;recipient:string;policyHash:string;startAt:string;through:string;elapsedMs:string;reached:boolean}>('first_response_progress',id);
+    if(notice.$id!==id||progress.leadId!==lead.$id||progress.leadVersion!==lead.version||progress.recipient!==current.$id||progress.policyHash!==policyHash||progress.startAt!==lead.$createdAt||progress.reached!==true||progress.elapsedMs!==String(policy.targetMinutes*60000)||!Number.isFinite(Date.parse(progress.through))||Date.parse(progress.through)<Date.parse(lead.$createdAt)||Date.parse(progress.through)>Date.parse(now))return null;
+   }
    return {...notice,eventAt:lead.$createdAt,title:'Unassigned enquiry needs attention',body:'The enquiry has passed its working-hours response target. Assign a counselor.'};
   }
   if(notice.kind==="appointment"){

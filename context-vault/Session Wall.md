@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Timezone/DST direct evaluation and resumable 30-day slices pass synthetic tests including a sparse schedule exceeding 400 days. Slices are not yet connected to durable worker progress or inbox validation; worker still has the 400-day limit. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Synthetic empty-linked-record storage tests exercise actual updateLead and policy-save actions against worker locks in both orders. Paging, retry, scope, mobile API and general verifier checks pass. Rendered UI and target checks remain pending. |
+| POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | Bounded 30-day slices and persisted progress reach a sparse target beyond 400 days in synthetic worker cycles; inbox validates binding and completed progress. Focused tests and full verifier pass. Progress-write uncertainty/restart, target schema and load acceptance remain pending. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Worker persists private progress under lead/staff locks and inbox validates completed progress against current lead, manager and policy. Synthetic long-schedule tests pass; failure/recovery, rendered web/native and target checks remain pending. |
 
 ## Exact next actions
 
-1. Design and implement private durable progress bound to lead/version/recipient/policy, integrate bounded slices into worker and inbox with retry/restart/race tests, then verify rendered web/native workflows.
-   Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `scripts/appwrite-schema.mjs`, `tests/working-hours.test.mjs`
+1. Test long-schedule progress creation/update failures, lost acknowledgements, restart, stale policy/assignment and concurrent writes; check bounded workload and rendered web/native before acceptance.
+   Files: `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `scripts/appwrite-schema.mjs`, `tests/reminders.test.mjs`, `tests/reminder-workflow.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -90,12 +90,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - REMIND-12 worker now resets its cursor when a cycle throws, avoiding persistent invalid-cursor retries. Synthetic tests cover 26-item paging and stale-scope checks but not real Appwrite cursor/index behavior or deterministic concurrent mutation interleavings.
 - REMIND-12 indeterminate working-hours evaluation now degrades worker health and emits a non-applicant-specific status; old sparse schedules still need an exact bounded-progress solution.
 - REMIND-12 resumable slices are unconnected; persisted progress must be validated and bound to lead/version/recipient/policy, with safe retry, restart, access and schema handling before use.
+- REMIND-12 now stages private first_response_progress records for long schedules. Ambiguous or delayed progress writes, restart and target access/load require explicit checks; a late write may cause repeated calculation. Old 400-day direct evaluation is only bypassed after bound progress is accepted. No schema or activation has occurred.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T17:43:46.046Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-obQplb/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T17:44:00.510Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-obQplb/test.log`
-- **passed**: `npm run build` (2026-12-02T17:44:06.876Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-obQplb/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T17:46:08.312Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Al0npl/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T17:46:24.169Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Al0npl/test.log`
+- **passed**: `npm run build` (2026-12-02T17:46:30.259Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Al0npl/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -255,6 +256,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Resumable working-time slices tested locally past 400 days but not connected or persisted. Existing worker remains limited; no target schema, activation or deployment.
+- **firstResponseEscalation**: Bounded durable long-schedule worker/inbox source and synthetic beyond-400-day tests staged; private progress collection unapplied. Recovery, target, rendered/device and activation remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

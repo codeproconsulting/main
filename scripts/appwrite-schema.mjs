@@ -1,5 +1,6 @@
 // Repeatable setup: creates missing schema and applies explicitly documented safe defaults; never drops records.
 export const schema = {
+ first_response_progress: {fields:{leadId:36,leadVersion:'integer',recipient:36,policyHash:64,startAt:40,through:40,elapsedMs:16,reached:'boolean'},indexes:{}},
  contact_profiles: {fields:{name:200,email:254,phone:80,version:'integer',updatedBy:36},indexes:{}},
  expense_budgets: {fields:{month:7,amountMinor:16,version:"integer",updatedBy:36},indexes:{}},
  expenses: {fields:{description:500,category:40,spentOn:10,amountMinor:16,currency:3,recordedBy:36,voidedAt:40,voidedBy:36,voidReason:500,payee:200,paymentMethod:30,reference:100,receiptFileId:36,receiptName:200,receiptMime:100,receiptChecksum:64,receiptScannedAt:40},indexes:{spent:['spentOn']}},
