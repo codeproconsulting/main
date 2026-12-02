@@ -683,4 +683,4 @@ CRM-08 is uncommitted and not deployed. Review the up-to-100-read history cost, 
 
 CRM-08 reuses private activities collection. Validate query performance, access and lock reconciliation on target before release; no deployment was performed.
 
-Counselor self-claim remains default-off. Verify Appwrite queue indexes and legacy blank/null team behavior and run target synthetic role/race checks before enabling; see the self-claim section of `deploy/CRM-DEPLOYMENT.md`. Source changes are not a production release.
+Counselor self-claim remains default-off. Verify Appwrite queue indexes and run target synthetic role/race checks before enabling; see the self-claim section of `deploy/CRM-DEPLOYMENT.md`. Source changes are not a production release.

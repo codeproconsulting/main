@@ -7,7 +7,7 @@ async function counselor(staff:Staff){const actor=await getDocument<Staff>('staf
 export async function unassignedClaimQueue(staff:Staff,page:number){
  if(!enabled())throw new Response('Claiming enquiries is not enabled.',{status:404});const actor=await counselor(staff);
  const current=Math.max(1,Math.min(10000,Number.isSafeInteger(page)?page:1));
- const result=await listDocuments<Lead>('leads',[query('equal','owner',['']),query('equal','teamId',actor.teamId?['',actor.teamId]:['']),query('equal','stage',[...activeStages]),query('orderAsc','$id'),query('limit',undefined,[25]),query('offset',undefined,[(current-1)*25]),query('select',undefined,['$id','$createdAt','service','country','version'])]);
+ const result=await listDocuments<Lead>('leads',[query('equal','owner',['']),query('or',undefined,[{method:'equal',attribute:'teamId',values:actor.teamId?['',actor.teamId]:['']},{method:'isNull',attribute:'teamId'}]),query('equal','stage',[...activeStages]),query('orderAsc','$id'),query('limit',undefined,[25]),query('offset',undefined,[(current-1)*25]),query('select',undefined,['$id','$createdAt','service','country','version'])]);
  const latest=await counselor(staff);if((latest.teamId||'')!==(actor.teamId||''))throw new Response('Your team changed. Reload the queue.',{status:409});return {page:current,total:result.total,items:result.documents.map(({ $id,$createdAt,service,country,version})=>({id:$id,receivedAt:$createdAt,service,country,version}))};
 }
 export async function claimEnquiry(staff:Staff,id:string,version:number){

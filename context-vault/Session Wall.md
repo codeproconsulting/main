@@ -11,7 +11,7 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** CRM-10
 
-**State:** in_progress
+**State:** complete
 
 **Objective:** Safe counselor claim of unassigned enquiries.
 
@@ -32,14 +32,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Scoped minimal queue and race-safe claim with audit | pending | Synthetic minimal projection, team-change, uncertain audit, competing claim and routing lock-order tests passed. Target query/index and legacy null-team behavior remain unverified. |
-| WEB | Counselor queue and claim controls | pending | Synthetic API authentication, role, flag-off, projection, validation, claim and cross-origin tests passed. Rendered web acceptance remains pending. |
-| NATIVE | Native queue and claim controls with lifecycle guards | pending | Native typecheck, lint, tests, rendered component and Router claim/navigation checks passed. In-flight uncertainty now survives screen unmount; a dedicated remount lifecycle check and device acceptance remain pending. Mobile local commit 69ba18e. |
+| SERVICE | Scoped minimal queue and race-safe claim with audit | passed | Synthetic privacy, null/missing/blank/team scope, competing claims, routing races, team change and uncertain audit tests passed. Read-only random-identifier target query including nested null/team accepted with zero results. Target synthetic data and release checks deferred. |
+| WEB | Counselor queue and claim controls | passed | API authentication, role, validation, cross-origin, minimal projection and claim tests passed; rendered pagination, form values and uncertain-response freeze passed (/tmp/proconsulting-claim-web.log). |
+| NATIVE | Native queue and claim controls with lifecycle guards | passed | Native typecheck, lint and tests plus synthetic Router, background, in-flight unmount/remount and uncertainty freeze passed (/tmp/proconsulting-claim-remount.log). Mobile local commit 69ba18e. Physical-device acceptance deferred. |
 
 ## Exact next actions
 
-1. Verify native remount during an in-flight claim and rendered web queue; verify Appwrite query/index and legacy null-team handling before acceptance. Keep capability default-off.
-   Files: `app/admin/claim-queue.tsx`, `app/admin/lead-claim.server.ts`, `../Proconsulting-App/src/ClaimQueue.tsx`, `../Proconsulting-App/src/NativeWorkspace.tsx`
+1. Select the next approved unfinished source feature from the ledger. Keep CRM-10 default-off until target synthetic role/race checks and coordinated release are accepted.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -71,13 +71,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - MOB-44 target scanner/owner API, physical device and OTA acceptance remain pending; uncertain receipt attachment requires targeted lock reconciliation.
 - Note corrections cap 100 revisions, scan ten batches and cannot detect deletion of an entire tail of revisions. Target performance, physical-device and deployment acceptance remain pending.
 - CRM-09 pipeline runs 12 scoped stage queries per load, capped at 25 per column. Target performance remains unverified.
-- CRM-10 self-claim stays default-off: target query/index, legacy null or missing team visibility, rendered web and in-flight native remount acceptance remain pending. Ambiguous writes retain locks for targeted reconciliation.
+- CRM-10 stays default-off until synthetic target role/race acceptance and coordinated release; uncertain writes retain locks for reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T05:03:11.557Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BCZwIz/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T05:03:21.158Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BCZwIz/test.log`
-- **passed**: `npm run build` (2026-12-02T05:03:26.932Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BCZwIz/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T05:08:08.908Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-A6FYkI/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T05:08:18.491Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-A6FYkI/test.log`
+- **passed**: `npm run build` (2026-12-02T05:08:24.353Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-A6FYkI/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -222,6 +222,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **emulatorControl**: User explicitly authorized ADB capture/input only for ProConsulting emulator-5554. Native blank sign-in and keyboard/Back locally accepted; authenticated/device feature acceptance remains pending.
 - **contactMaster**: CRM-04 locally accepted source only. Private contact_profiles unapplied; default-off feature gate. No production/device/OTA action.
 - **nativeDocumentPreview**: MOB-43 locally accepted with actual synthetic Android image/panel return cleanup. Native5c838d7 local only; production/iOS/phone remain unverified.
-- **counselorSelfClaim**: Source implemented behind default-off gate; mobile commit 69ba18e local only. Target index/legacy data, web rendering and native remount acceptance pending. No production deployment or OTA.
+- **counselorSelfClaim**: Source locally accepted, default-off; mobile commit 69ba18e local only. Read-only random-identifier target basic and nested query accepted. No synthetic target data, deployment, device or OTA action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

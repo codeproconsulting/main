@@ -46,7 +46,8 @@ before(async()=>{
   if(request.method==='GET'){
    if(id)return store.has(id)?Response.json(store.get(id)):Response.json({}, {status:404});
    queries=url.searchParams.getAll('queries[]').map(JSON.parse);
-   let matches=[...store.values()].filter(row=>queries.every(q=>(q.method!=='equal'||q.values.includes(row[q.attribute]))&&(q.method!=='notEqual'||!q.values.includes(row[q.attribute]))&&(q.method!=='greaterThan'||row[q.attribute]>q.values[0])&&(q.method!=='greaterThanEqual'||row[q.attribute]>=q.values[0])&&(q.method!=='lessThanEqual'||row[q.attribute]<=q.values[0])));
+   const matchesQuery=(row,q)=>q.method==='or'?q.values.some(nested=>matchesQuery(row,nested)):q.method==='isNull'?row[q.attribute]==null:(q.method!=='equal'||q.values.includes(row[q.attribute]))&&(q.method!=='notEqual'||!q.values.includes(row[q.attribute]))&&(q.method!=='greaterThan'||row[q.attribute]>q.values[0])&&(q.method!=='greaterThanEqual'||row[q.attribute]>=q.values[0])&&(q.method!=='lessThanEqual'||row[q.attribute]<=q.values[0]);
+   let matches=[...store.values()].filter(row=>queries.every(q=>matchesQuery(row,q)));
    const latest=queries.find(q=>q.method==='orderDesc'&&q.attribute==='routedAt');
    if(latest) matches.sort((a,b)=>(b.routedAt??'').localeCompare(a.routedAt??''));
    if(options.strictQueue){
@@ -58,7 +59,7 @@ before(async()=>{
     if(collection==="tasks"&&options.moveParent) leads.get(options.moveParent).teamId="team-beta";
    }
    if(options.truncateNoteQuery&&queries.some(q=>q.method==='equal'&&q.attribute==='$id'))return Response.json({documents:[],total:1});
-   if(options.changeClaimTeam&&collection==='leads'&&queries.some(q=>q.attribute==='teamId'))profiles.set(counselor.$id,{...counselor,teamId:'changed-team'});
+   if(options.changeClaimTeam&&collection==='leads'&&queries.some(q=>q.attribute==='teamId'||q.method==='or'&&q.values.some(v=>v.attribute==='teamId')))profiles.set(counselor.$id,{...counselor,teamId:'changed-team'});
    const limit=queries.find(q=>q.method==='limit')?.values[0];
    const offset=queries.find(q=>q.method==='offset')?.values[0]??0;
    return Response.json({documents:matches.slice(offset,offset+(limit??matches.length)),total:matches.length});
@@ -873,7 +874,7 @@ test('note history rejects incomplete batch responses rather than hiding revisio
 });
 
 test('unassigned claims disclose minimal queue and serialize competing assignments',async()=>{
- process.env.CRM_LEAD_CLAIM_ENABLED='true';try{const other={...counselor,$id:'other'};profiles.set('other',other);leads.set('unassigned',{$id:'unassigned',$createdAt:'2030-01-01T00:00:00Z',owner:'',teamId:'',name:'Private name',email:'hidden@example.invalid',service:'Education',country:'Italy',stage:'New',version:1});leads.set('other-team',{$id:'other-team',owner:'',teamId:'private-team',name:'Other private',service:'Education',stage:'New',version:1});await assert.rejects(()=>claimService.claimEnquiry(counselor,'other-team',1),errorStatus(409));const q=await claimService.unassignedClaimQueue(counselor,1);assert.equal(q.items.length,1);assert.doesNotMatch(JSON.stringify(q),/Private name|hidden@example/);await assert.rejects(()=>claimService.unassignedClaimQueue(manager,1),errorStatus(403));
+ process.env.CRM_LEAD_CLAIM_ENABLED='true';try{const other={...counselor,$id:'other'};profiles.set('other',other);leads.set('unassigned',{$id:'unassigned',$createdAt:'2030-01-01T00:00:00Z',owner:'',teamId:'',name:'Private name',email:'hidden@example.invalid',service:'Education',country:'Italy',stage:'New',version:1});leads.set('other-team',{$id:'other-team',owner:'',teamId:'private-team',name:'Other private',service:'Education',stage:'New',version:1});leads.set('missing-team',{$id:'missing-team',owner:'',stage:'New',version:1,service:'Education'});leads.set('null-team',{$id:'null-team',owner:'',teamId:null,stage:'New',version:1,service:'Education'});await assert.rejects(()=>claimService.claimEnquiry(counselor,'other-team',1),errorStatus(409));const q=await claimService.unassignedClaimQueue(counselor,1);assert.deepEqual(q.items.map(item=>item.id).sort(),['missing-team','null-team','unassigned']);assert.doesNotMatch(JSON.stringify(q),/Private name|hidden@example/);await assert.rejects(()=>claimService.unassignedClaimQueue(manager,1),errorStatus(403));
  const r=await Promise.allSettled([claimService.claimEnquiry(counselor,'unassigned',1),claimService.claimEnquiry(other,'unassigned',1)]);assert.equal(r.filter(x=>x.status==='fulfilled').length,1);assert.equal(r.find(x=>x.status==='rejected').reason.status,409);assert.equal(leads.get('unassigned').version,2);
  }finally{delete process.env.CRM_LEAD_CLAIM_ENABLED;}
 });
