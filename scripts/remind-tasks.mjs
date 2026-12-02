@@ -12,13 +12,13 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
  const result={checked:0,created:0,duplicate:0,skipped:0,failed:0,contended:false,stopped:false};
  if(signal?.aborted)return {...result,stopped:true};
  async function lock(key,work){
-  const id=hash(key),owner=`reminder-${randomUUID()}`;let acquired=false;
+  const id=hash(key),owner=`reminder-${randomUUID()}`;let acquired=false,release=true;
   try{
    try{await api(path('locks'),'POST',{documentId:id,data:{key,owner,acquiredAt:now},permissions:[]});acquired=true;}
    catch(error){if(error.status===409)return false;throw error;}
    await work();return true;
-  }finally{
-   if(acquired){const saved=await api(path('locks',id));if(saved.owner!==owner)throw new Error('Lock ownership changed');await api(path('locks',id),'DELETE');}
+  }catch(error){if(error?.retainProgressLocks)release=false;throw error;}finally{
+   if(acquired&&release){const saved=await api(path('locks',id));if(saved.owner!==owner)throw new Error('Lock ownership changed');await api(path('locks',id),'DELETE');}
   }
  }
  async function health(data){
@@ -116,7 +116,8 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
         else{
          const slice=advanceWorkingTime(progress?.through||lead.$createdAt,now,policy,progress?Number(progress.elapsedMs):0);if(!slice)throw new Error('Invalid first-response working time');
          const saved={leadId:lead.$id,leadVersion:lead.version,recipient:manager.$id,policyHash,startAt:lead.$createdAt,through:slice.through,elapsedMs:String(slice.elapsedMs),reached:slice.reached};
-         if(progress)await api(path('first_response_progress',noticeId),'PATCH',{data:saved});else await api(path('first_response_progress'),'POST',{documentId:noticeId,data:saved,permissions:[]});
+         try{if(progress)await api(path('first_response_progress',noticeId),'PATCH',{data:saved});else await api(path('first_response_progress'),'POST',{documentId:noticeId,data:saved,permissions:[]});}
+         catch(error){if([400,401,403,404,409,422].includes(error?.status))throw error;const uncertain=new Error('First-response progress write needs reconciliation');uncertain.retainProgressLocks=true;throw uncertain;}
          due=slice.reached;
         }
        }
