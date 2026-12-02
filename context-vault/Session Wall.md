@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | POLICY | Working-hours targets handle schedules, timezones, daylight-saving changes and invalid configuration | pending | DST, partial-minute, invalid-policy and multi-zone oracle checks pass. Cache eviction change reduced synthetic 25-enquiry sparse annual batch from 9458ms to 758ms cold and 3ms warm. The 400-day bound and actual worker workload remain unverified. |
-| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Shared eligibility predicate now rejects assigned, contacted, duplicate or changed enquiries and inactive, restricted or revoked managers. Configuration, durable worker writes and scoped inbox/mobile integration remain unimplemented. |
+| WORKFLOW | Eligible managers receive durable unassigned first-contact escalations with current-state access checks | pending | Protected, default-off staff policy save service validates timezone/schedule and enforces current manager roles, optimistic stale checks, audit and lost-acknowledgement handling. Focused synthetic tests pass. Settings screens, worker and scoped inbox remain unimplemented. |
 
 ## Exact next actions
 
-1. Implement manager-configured policy and bounded unassigned escalation worker with deterministic notices and current-scope inbox/mobile integration; test access, stale notices, retries and real workload. Resolve 400-day evaluation limit before acceptance.
-   Files: `app/admin/reminder-policy.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `app/admin/settings.tsx`, `tests/working-hours.test.mjs`
+1. Connect validated first-response settings to manager web/native controls, then build bounded unassigned escalation worker and scoped notice lifecycle. Test access, races, retries and the 400-day limit.
+   Files: `app/admin/first-response-settings.server.ts`, `app/admin/settings.tsx`, `app/admin/mobile-api.ts`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`
 
 ## Known risks and unfinished work
 
@@ -85,12 +85,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CORE-02 compares currently stored original submission fields on retry. Out-of-band edits to those fields can cause a conservative conflict; submission IDs remain opaque and case-sensitive. Target and production rollout remain unverified.
 - REMIND-11 is default-off and source locally accepted. Optional lead marker/index are unapplied. Elapsed-minute delay is not a working-hours SLA; existing manual tasks do not suppress generation, and partial states require targeted reconciliation.
 - REMIND-12 policy is not connected; the 400-day limit can yield indeterminate results for sparse schedules. The 758ms cold synthetic batch is not target workload verification. Settings, worker, web/native inbox and release remain pending.
+- REMIND-12 adds optional firstResponsePolicy staff schema in source only. The default-off settings service has no user interface or worker consumer; do not apply or activate until feature acceptance.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-02T12:16:17.164Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4U8CIq/typecheck.log`
-- **passed**: `npm run test` (2026-12-02T12:16:28.041Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4U8CIq/test.log`
-- **passed**: `npm run build` (2026-12-02T12:16:33.896Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4U8CIq/build.log`
+- **passed**: `npm run typecheck` (2026-12-02T12:18:00.712Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w2LgWI/typecheck.log`
+- **passed**: `npm run test` (2026-12-02T12:18:10.976Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w2LgWI/test.log`
+- **passed**: `npm run build` (2026-12-02T12:18:16.735Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w2LgWI/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -250,6 +251,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **guidedDuplicateMerge**: Source locally accepted; native 81243f2 local only. Full synthetic ordered workflow passed. No target, device, production or OTA action.
 - **publicIntakeRetryIntegrity**: Source locally accepted. No target or production data changes or deployment.
 - **firstContactAutomation**: Locally accepted: 75 focused tests, built synthetic worker and full verifier pass. Optional schema not applied; no worker activation, backfill or production release.
-- **firstResponseEscalation**: Working-time evaluator and unassigned eligibility predicate source tested locally; configuration/worker/inbox unimplemented. No provisioning or activation.
+- **firstResponseEscalation**: Protected policy save service and optional staff schema definition locally tested; no settings UI, worker, inbox, provisioning or activation.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

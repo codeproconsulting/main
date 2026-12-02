@@ -712,3 +712,5 @@ CRM-18 readiness reflects configured flags and blockers; it is not proof of targ
 CORE-02 needs normal synthetic public-form retry and collision smoke checks after a coordinated application rollout; source verification does not imply production deployment.
 
 REMIND-11 requires optional marker/index, isolated synthetic worker/recovery tests and explicit release before enabling. No backfill; the delay is not a working-hours SLA. See `deploy/CRM-DEPLOYMENT.md`.
+
+REMIND-12 continuation: a default-off manager-only policy save service validates timezone and working schedule, canonicalizes days, checks current role and stale values, records an audit, and handles uncertain writes under the staff lock. Synthetic tests and the full verifier pass. Optional staff policy schema is source-only; no settings UI, worker, scoped inbox, target provisioning or release.

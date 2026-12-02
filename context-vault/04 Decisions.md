@@ -685,3 +685,5 @@ A reused public submission reference cannot confirm a different enquiry. Compare
 First-contact generation uses one deterministic task/audit identity per newly marked enquiry and shared lead/staff locks. Unassigned enquiries wait; advanced enquiries are skipped. Delay is elapsed minutes, and existing manual tasks do not imply automatic suppression.
 
 REMIND-12 source in progress: an unconnected timezone-aware working-time evaluator handles weekday windows, partial minutes and DST; targeted synthetic cases pass. Its minute-by-minute scan is bounded to 400 days and may be too slow under worker load. Optimize and verify it before integrating manager configuration, escalation worker and scoped web/native inbox; no deployment or activation.
+
+REMIND-12 continuation: a default-off manager-only policy save service validates timezone and working schedule, canonicalizes days, checks current role and stale values, records an audit, and handles uncertain writes under the staff lock. Synthetic tests and the full verifier pass. Optional staff policy schema is source-only; no settings UI, worker, scoped inbox, target provisioning or release.
