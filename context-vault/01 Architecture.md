@@ -790,3 +790,5 @@ Staged visual image insertion selects only published media, locks article/media/
 The staged visual editor recognizes exact simple first-party media figures and permits image description edits, replacement, deletion and swapping. All other figures stay protected. Replacement locks and rechecks the new public image; edits retain other source fragments.
 
 The staged visual editor recognizes canonical plain numbered/bulleted lists and supports versioned list creation and editing. Nested, formatted or noncanonical lists remain protected. Server validates and escapes every item while preserving unrelated source fragments.
+
+The staged visual editor recognizes bounded canonical plain tables and supports versioned creation and editing. Noncanonical, formatted or merged-cell tables stay protected; unrelated source fragments remain unchanged. The mobile table draft is held by the parent editor during foreground revalidation.

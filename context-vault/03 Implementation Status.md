@@ -976,3 +976,5 @@ CMS-MOB-01 visual image insertion is staged under the default-off visual capabil
 CMS-MOB-01 staged visual image controls support description edits, replacement, deletion and swapping of exact simple first-party figures. Synthetic tests cover protected imported figures, escaped descriptions, withdrawn replacements and stale versions. Other complex blocks and target/device/lifecycle acceptance remain open.
 
 CMS-MOB-01 staged visual editing now supports simple numbered and bulleted lists. Synthetic checks cover protected nested markup, item validation, preservation, stale versions and uncertain writes. Complex lists and target/device/lifecycle acceptance remain open.
+
+CMS-MOB-01 staged visual editing supports bounded canonical plain tables. Synthetic checks cover table shape, escaped cells, protected unsupported tables, stale versions and uncertain saves. Complex tables and target/device/lifecycle acceptance remain open.

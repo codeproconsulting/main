@@ -818,3 +818,5 @@ CMS-MOB-01 private media library uses `src/ArticleMediaLibrary.tsx` and `src/doc
 CMS-MOB-01 native HTML source editing uses `src/ArticleBodyEditor.tsx`, `src/ArticleLibrary.tsx` and `src/mobile-api.ts` in the mobile checkout; body source, preview and write live in the shared content and mobile API services.
 
 CMS-MOB-01 visual text block editing uses `app/admin/mobile-visual-blocks.server.ts`, shared content/mobile APIs, and `src/ArticleVisualEditor.tsx` in the separate mobile checkout.
+
+CMS-MOB-01 native plain-table editing uses `src/ArticleTableForm.tsx` and `src/ArticleVisualEditor.tsx` in the mobile checkout, backed by `app/admin/mobile-visual-blocks.server.ts` and the shared visual structure API.

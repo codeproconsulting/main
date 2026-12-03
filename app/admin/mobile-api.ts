@@ -508,7 +508,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true')return reply({error:'Visual editing is not enabled.'},404);
       if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);
       if(!isJson(request))return reply({error:'Expected JSON.'},415);
-      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,65536,'Article block')).text();
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,1024*1024,'Article block')).text();
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||!Number.isSafeInteger(body.version)||!body.operation||typeof body.operation!=='object'||Array.isArray(body.operation))return reply({error:'Invalid block operation.'},400);
       return reply(await updateMobileVisualBlocks(staff,id,body.version,[],refresh,body.operation as VisualStructureOperation));

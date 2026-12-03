@@ -47,3 +47,5 @@ Staged visual insertion of public media with opt-in native previews, escaped fig
 Extended staged visual images with recognition of exact simple first-party figures, description editing, public-image replacement, deletion and swapping. Noncanonical/external figures remain protected; replacements recheck current media visibility under locks. Focused server/API suite passed 43 tests. Other complex blocks and lifecycle/target/device acceptance remain pending.
 
 Staged visual creation and editing of bounded plain numbered/bulleted lists; nested, formatted and noncanonical lists remain protected. Focused server/API suite passed 45 tests. Complex list formatting and lifecycle/target/device acceptance remain pending.
+
+Staged visual plain-table creation and editing with bounded rectangular cells, protected complex tables, source preservation and existing version/audit/lock recovery. The mobile table draft is parent-owned across foreground revalidation. Focused server/API suite passed 47 tests. An initial command targeted the wrong checkout for the API limit edit; corrected it. Target/device acceptance remains pending.
