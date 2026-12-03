@@ -122,6 +122,26 @@ export function csvCell(value: unknown) {
   return '"' + text.replaceAll('"', '""') + '"';
 }
 
+export async function exportIntake(staff:Staff, refreshStaff:()=>Promise<Staff>, period=12) {
+  const report=await operationalReport(staff,refreshStaff,period);
+  if(report.truncated)throw new Response("Export exceeds 10,000 leads.",{status:413});
+  const current=await refreshStaff();
+  if(report.teamScoped)requireSameTeam(staff,current);
+  else {requireReportAccess(current);allow(current.$id===staff.$id);}
+  const rows=[['UTC creation month','Current source','Source group','Enquiries','Month total','Invalid creation dates excluded','Future creation dates excluded'].map(csvCell).join(',')];
+  for(const month of report.intake.months){
+    const entries:[string,string,number][]=month.sources.rows.map(([name,count])=>[name,'Source',count]);
+    if(month.sources.remainder)entries.push(['','Remaining sources',month.sources.remainder]);
+    if(!entries.length)entries.push(['','No enquiries',0]);
+    for(const [source,group,count] of entries)rows.push([month.month,source,group,count,month.total,report.intake.invalidCreationDates,report.intake.futureCreationDates].map(csvCell).join(','));
+  }
+  await audit(current,current.$id,'export','Intake report export requested',{period,count:report.total,...(report.teamScoped?{scope:'team',teamId:staff.teamId}:{})});
+  const afterAudit=await refreshStaff();
+  if(report.teamScoped)requireSameTeam(staff,afterAudit);
+  else {requireReportAccess(afterAudit);allow(afterAudit.$id===staff.$id);}
+  return new Response('\uFEFF'+rows.join('\r\n')+'\r\n',{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="proconsulting-intake.csv"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+}
+
 export async function exportLeads(staff: Staff, refreshStaff: () => Promise<Staff>) {
   const teamScoped = isRestrictedManager(staff);
   if (teamScoped) {

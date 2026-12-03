@@ -902,3 +902,5 @@ CRM-21 connection reporting is implemented for global management in native sourc
 CRM-22 intake-by-month/source is implemented on web and online native source (native commit a7bd281 local only). Synthetic scoped/date and mobile API role checks pass; mobile typecheck/lint and 59 tests pass. Target, visual/device and release remain pending.
 
 CRM-22 period choices are implemented on web/native; native 8b9310a is local only. Synthetic period validation and old-server mismatch checks pass. Rendered/device, target and coordinated release remain pending.
+
+CRM-22 aggregate intake CSV is implemented on web with scope, audit, formula-safe output, access recheck and truncated-scan rejection. Synthetic cases pass; native export, target, visual/device and release remain pending.

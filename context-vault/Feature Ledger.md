@@ -616,3 +616,5 @@ CRM-21 source is staged; target, rendered/device and release acceptance remain o
 CRM-22 in progress: web/native monthly enquiry cohorts group current source values within the existing bounded, scoped lead scan, excluding invalid and future dates. Synthetic role/date and 59 native tests plus native typecheck/lint pass; native a7bd281 is local only. Target, visual/device and release are pending.
 
 CRM-22 continuation: managers can choose 3, 6, 12 or 24 UTC creation months on web/native; the native client detects an older server returning a mismatched period. Synthetic service/API and legacy-client tests pass; native 8b9310a local only, target/device/release pending.
+
+CRM-22 continuation: managers can export selected intake cohort aggregates as an audited, scoped and formula-safe CSV on web; incomplete scans are refused. Synthetic role/scope, audit failure, revocation and >10,000 checks pass. Native export, target, visual/device and release remain pending.

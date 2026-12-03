@@ -718,3 +718,5 @@ CRM-21 native management reads connection aggregates through a private no-store 
 CRM-22 intake cohorts derive the latest 12 UTC creation months and current source breakdowns from the existing scoped bounded lead scan; invalid and future creation dates are counted separately. The native endpoint exposes aggregate data without caching and preserves mobile restricted-manager denial.
 
 CRM-22 intake cohorts support 3, 6, 12 or 24 UTC months; 12 remains the default. Native validates the returned month count so older servers cannot silently misrepresent a selection.
+
+CRM-22 web cohort CSV uses the shared scoped scan, revalidates staff scope, audits release and fails if the 10,000-record limit is exceeded. CSV contains aggregates only; each month lists up to 20 source groups plus a separate remainder.

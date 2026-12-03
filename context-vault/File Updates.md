@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 3, 2026, 7:21 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 3, 2026, 7:23 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,12 +8,11 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Added
 
-- `app/admin/intake-period.ts`
+- `app/admin/intake-export.ts`
 
 ## Modified
 
-- `app/admin/mobile-api.ts`
 - `app/admin/reports.server.ts`
 - `app/admin/reports.tsx`
-- `tests/mobile-api.test.mjs`
+- `app/routes.ts`
 - `tests/reports.test.mjs`

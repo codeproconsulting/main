@@ -769,3 +769,5 @@ CRM-21 continuation: with the default-off connection projection enabled, pre-con
 CRM-21 connection reporting: app/admin/reports.server.ts calculates scoped aggregates; app/admin/mobile-api.ts exposes the private mobile summary. The separate native repository uses src/ConnectionReport.tsx and src/app/connections.tsx for its online management screen.
 
 CRM-22 uses app/admin/reports.server.ts and reports.tsx for intake cohorts, app/admin/mobile-api.ts for the aggregate endpoint, and the separate native repository src/IntakeReport.tsx and src/app/intake-report.tsx.
+
+CRM-22 CSV export uses app/admin/intake-export.ts, app/admin/reports.server.ts and the intake.csv route; tests/reports.test.mjs covers scope and release behavior.

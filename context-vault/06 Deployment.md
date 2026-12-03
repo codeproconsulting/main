@@ -736,3 +736,5 @@ CRM-21 mobile connection reports require a coordinated server and compatible nat
 CRM-22 native intake reporting needs matching server and native releases; no deployment or OTA has been performed. Mobile restricted managers remain web-only. Reports disclose UTC months and incomplete scans over 10,000 records.
 
 CRM-22 period choices require a compatible API and native release; the native client reports an unsupported selection if an older server returns a different period. No release has occurred.
+
+CRM-22 aggregate CSV is source-only until the web app is deployed. It exports selected UTC cohort months, top 20 current source groups and a distinct remainder; it refuses a scan over 10,000.

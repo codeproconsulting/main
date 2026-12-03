@@ -56,6 +56,7 @@ export default [
     route("reports", "admin/reports.tsx"),
     route("reports/consultations", "admin/consultation-report.tsx"),
     route("leads.csv", "admin/export.ts"),
+    route("intake.csv", "admin/intake-export.ts"),
     route("notifications", "admin/notifications.tsx"),
     route("applications", "admin/work.tsx", {id:"applications-list"}),
     route("applications/:id", "admin/work.tsx", {id:"application-detail"}),

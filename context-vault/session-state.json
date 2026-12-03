@@ -18,19 +18,19 @@
       "id": "SERVICE",
       "description": "Counts and source breakdowns use explicit creation-date cohorts and current manager scope",
       "status": "passed",
-      "evidence": "Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution. Supported cohort periods are 3, 6, 12 and 24 months; invalid periods are rejected."
+      "evidence": "Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution. Supported cohort periods are 3, 6, 12 and 24 months; invalid periods are rejected. Web CSV export independently scans the selected scoped period, audits release, rechecks access and rejects truncated scans; synthetic role/scope, spreadsheet-formula and >10,000 tests pass."
     },
     {
       "id": "CLIENTS",
       "description": "Managers can inspect cohort counts and source breakdowns on web and native",
       "status": "pending",
-      "evidence": "Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only. Period selection added on web and native; native rejects mismatched responses from older servers. Native 8b9310a local only, typecheck/lint/59 tests pass."
+      "evidence": "Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only. Period selection added on web and native; native rejects mismatched responses from older servers. Native 8b9310a local only, typecheck/lint/59 tests pass. Managers can export the selected aggregate cohort as CSV on web; native export remains unimplemented. No applicant rows are included."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved independent reporting implementation; defer target and visual/device acceptance. Period selection and legacy server mismatch are covered synthetically.",
+      "action": "Continue approved independent reporting implementation; keep native CSV export, target and visual/device acceptance as separate open work.",
       "files": [
         "app/admin/reports.server.ts",
         "app/admin/reports.tsx",
@@ -100,7 +100,8 @@
     "CRM-21 contact outcomes still do not update a first-connected projection. Any integration with first-response views requires scoped, retry-safe event/projection writes and explicit legacy unknown semantics; do not infer connected status from absent historical records. Native static render used stubs, not device or interactive verification.",
     "CRM-21 first-connected projection is default-off and records the first successful contact logged after enablement; absent values remain historically unknown. Event/projection uncertainty retains lead/staff locks. Stage-based discovery and reports do not yet consume the projection; optional schema and target recovery remain unverified.",
     "Projection-enabled pre-contact discovery relies on two empty-or-null Appwrite queries and new indexes, which have not been verified or applied on the target. Missing markers remain historically unknown. Reports count recorded evidence, not an actual contact rate or historical first-response time.",
-    "CRM-22 monthly intake uses UTC creation months and current source values within the bounded ID-ordered scan; above 10,000 results are incomplete. Invalid and future creation timestamps are excluded. Target, visual/device and coordinated release are pending; restricted mobile managers use web."
+    "CRM-22 monthly intake uses UTC creation months and current source values within the bounded ID-ordered scan; above 10,000 results are incomplete. Invalid and future creation timestamps are excluded. Target, visual/device and coordinated release are pending; restricted mobile managers use web.",
+    "CRM-22 CSV exports aggregated top 20 current-source groups plus a distinct remainder group per month; no raw applicant data. Export rejects scans over 10,000. Native export and target/visual/device acceptance remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -267,24 +268,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:21:37.046Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/typecheck.log"
+      "checkedAt": "2026-12-03T02:24:04.433Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-goQL6E/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:21:52.950Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/test.log"
+      "checkedAt": "2026-12-03T02:24:20.953Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-goQL6E/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:21:58.657Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/build.log"
+      "checkedAt": "2026-12-03T02:24:27.149Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-goQL6E/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T02:21:58.658Z",
-  "verifiedSourceFingerprint": "e0d4ae886664ca83bdbd6afd91b4503e69d312d42d1e371561af090bac5b2ac7"
+  "updatedAt": "2026-12-03T02:24:27.150Z",
+  "verifiedSourceFingerprint": "cef316d36322a35d9787644c9e181e00b9e2e157546f7400873678c59c0a949b"
 }

@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Counts and source breakdowns use explicit creation-date cohorts and current manager scope | passed | Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution. Supported cohort periods are 3, 6, 12 and 24 months; invalid periods are rejected. |
-| CLIENTS | Managers can inspect cohort counts and source breakdowns on web and native | pending | Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only. Period selection added on web and native; native rejects mismatched responses from older servers. Native 8b9310a local only, typecheck/lint/59 tests pass. |
+| SERVICE | Counts and source breakdowns use explicit creation-date cohorts and current manager scope | passed | Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution. Supported cohort periods are 3, 6, 12 and 24 months; invalid periods are rejected. Web CSV export independently scans the selected scoped period, audits release, rechecks access and rejects truncated scans; synthetic role/scope, spreadsheet-formula and >10,000 tests pass. |
+| CLIENTS | Managers can inspect cohort counts and source breakdowns on web and native | pending | Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only. Period selection added on web and native; native rejects mismatched responses from older servers. Native 8b9310a local only, typecheck/lint/59 tests pass. Managers can export the selected aggregate cohort as CSV on web; native export remains unimplemented. No applicant rows are included. |
 
 ## Exact next actions
 
-1. Continue approved independent reporting implementation; defer target and visual/device acceptance. Period selection and legacy server mismatch are covered synthetically.
+1. Continue approved independent reporting implementation; keep native CSV export, target and visual/device acceptance as separate open work.
    Files: `app/admin/reports.server.ts`, `app/admin/reports.tsx`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`
 
 ## Known risks and unfinished work
@@ -102,12 +102,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-21 first-connected projection is default-off and records the first successful contact logged after enablement; absent values remain historically unknown. Event/projection uncertainty retains lead/staff locks. Stage-based discovery and reports do not yet consume the projection; optional schema and target recovery remain unverified.
 - Projection-enabled pre-contact discovery relies on two empty-or-null Appwrite queries and new indexes, which have not been verified or applied on the target. Missing markers remain historically unknown. Reports count recorded evidence, not an actual contact rate or historical first-response time.
 - CRM-22 monthly intake uses UTC creation months and current source values within the bounded ID-ordered scan; above 10,000 results are incomplete. Invalid and future creation timestamps are excluded. Target, visual/device and coordinated release are pending; restricted mobile managers use web.
+- CRM-22 CSV exports aggregated top 20 current-source groups plus a distinct remainder group per month; no raw applicant data. Export rejects scans over 10,000. Native export and target/visual/device acceptance remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T02:21:37.046Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T02:21:52.950Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/test.log`
-- **passed**: `npm run build` (2026-12-03T02:21:58.657Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T02:24:04.433Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-goQL6E/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T02:24:20.953Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-goQL6E/test.log`
+- **passed**: `npm run build` (2026-12-03T02:24:27.149Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-goQL6E/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

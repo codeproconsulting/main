@@ -215,3 +215,23 @@ test('intake period accepts only supported choices and includes the requested nu
  for(const value of ['3','6','12','24']){const period=reports.intakePeriod(value);const result=await reports.operationalReport(staff,refresh,period);assert.equal(result.intake.months.length,Number(value));}
  assert.equal(reports.intakePeriod(null),12);for(const value of ['', '0','13','012','3.0',' 3','NaN'])assert.throws(()=>reports.intakePeriod(value),isStatus(400));
 });
+
+test('intake CSV is scoped, audited, formula-safe and fails closed on access changes',async()=>{
+ const actor={...staff,managerScope:'team',teamId:'team-alpha'};
+ const current=new Date();current.setUTCDate(1);current.setUTCHours(0,0,0,0);
+ leads=[makeLead(0,{$createdAt:current.toISOString(),teamId:'team-alpha',source:'=synthetic'}),makeLead(1,{$createdAt:current.toISOString(),teamId:'team-beta',source:'Outside'})];
+ const response=await reports.exportIntake(actor,async()=>actor,3);
+ assert.match(response.headers.get('cache-control'),/private, no-store/);assert.match(response.headers.get('content-disposition'),/proconsulting-intake/);
+ const csv=await response.text();assert.match(csv,/"'=synthetic"/);assert.doesNotMatch(csv,/Outside/);assert.equal(csv.trim().split('\r\n').length,4);
+ assert.deepEqual(JSON.parse(audits[0].details),{period:3,count:1,scope:'team',teamId:'team-alpha'});
+ await assert.rejects(()=>reports.exportIntake({...staff,role:'counselor'},refresh,3),isStatus(403));
+ await assert.rejects(()=>reports.exportIntake(actor,async()=>({...actor,teamId:'team-beta'}),3),isStatus(403));
+ let count=0;await assert.rejects(()=>reports.exportIntake(actor,async()=>++count<3?actor:{...actor,active:false},3),isStatus(403));
+ failAudit=true;await assert.rejects(()=>reports.exportIntake(actor,async()=>actor,3),error=>error.status===503);
+});
+
+test('intake CSV refuses incomplete scans before auditing or releasing data',async()=>{
+ leads=Array.from({length:10001},(_,i)=>makeLead(i));
+ await assert.rejects(()=>reports.exportIntake(staff,refresh,3),isStatus(413));
+ assert.equal(audits.length,0);
+});
