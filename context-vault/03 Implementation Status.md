@@ -966,3 +966,5 @@ CMS-MOB-01 native visual editing of canonical plain text blocks is staged behind
 CMS-MOB-01 staged visual editing includes text within supported bold, italic and link runs, with markup and targets preserved. Creating/removing formatting, changing link targets, complex blocks and lifecycle/target/device acceptance remain pending.
 
 CMS-MOB-01 staged visual text formatting adds bold, italic and HTTPS links to selections with server validation. Synthetic tests cover preserved markup, unsafe URLs, overlapping ranges, nested links and surrogate splits. Removing existing formatting, editing existing link targets and device text selection remain open.
+
+CMS-MOB-01 staged visual editing supports removing simple bold/italic/link wrappers and changing simple existing link targets to HTTPS. Synthetic tests cover preservation and unsafe or ambiguous operations. Complex wrapper/block editing and target/device/lifecycle acceptance remain pending.

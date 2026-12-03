@@ -163,3 +163,15 @@ test('visual formatting rejects unsafe links, overlapping or invalid ranges and 
  for(const marks of bad)await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,text:'Hi 😀 there',marks}],async()=>actor),reject(400));
  await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:1,runs:[{index:0,text:'linked',marks:[{start:0,end:6,kind:'link',url:'https://example.invalid/'}]}]}],async()=>actor),reject(400));assert.equal(posts.get('article-one').body,body);
 });
+
+test('visual formatting can remove a simple mark and update a link without changing other markup',async()=>{
+ const actor=user('editor'),body='<p>Before <strong>bold</strong>, <em>italic</em> and <a href="https://old.example/" rel="noopener noreferrer">link</a>.</p><figure><img src="https://example.invalid/a.png"></figure>';reset({...basePost(),body});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:1,text:'bold',removeFormat:true},{index:5,text:'link',linkUrl:'https://new.example/path?a=1&b=2'}]}],async()=>actor);
+ assert.equal(posts.get('article-one').body,'<p>Before bold, <em>italic</em> and <a href="https://new.example/path?a=1&amp;b=2" rel="noopener noreferrer">link</a>.</p><figure><img src="https://example.invalid/a.png"></figure>');
+});
+test('visual formatting rejects unsafe target and non-simple wrapper edits',async()=>{
+ const actor=user('editor'),body='<p><strong>one <em>two</em></strong> <a href="https://old.example/" rel="noopener noreferrer">link</a></p>';reset({...basePost(),body});
+ await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:0,text:'one ',removeFormat:true}]}],async()=>actor),reject(400));
+ await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:3,text:'link',linkUrl:'javascript:alert(1)'}]}],async()=>actor),reject(400));
+ await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:3,text:'link',linkUrl:'https://new.example/',removeFormat:true}]}],async()=>actor),reject(400));assert.equal(posts.get('article-one').body,body);
+});

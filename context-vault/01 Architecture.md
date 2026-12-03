@@ -780,3 +780,5 @@ CMS-MOB-01 staged visual text editing parses the current article into indexed so
 The staged visual editor can also change individual text runs within canonical bold, italic and link tags. Server-derived source offsets preserve the existing tags, link targets and unrelated fragments; only selected text is escaped and replaced. Unsupported or noncanonical structures remain protected.
 
 The staged visual editor can add bold, italic and HTTPS links to selected non-overlapping ranges in supported text runs. The server validates UTF-16 range boundaries and URL safety before escaping and inserting only the chosen markup; unsupported fragments remain unchanged.
+
+The staged visual editor exposes removal and HTTPS-target changes only for simple inline wrappers enclosing one text node. The server derives wrapper offsets, validates the intended operation and preserves unrelated bytes; complex and ambiguous wrappers are not exposed for these operations.
