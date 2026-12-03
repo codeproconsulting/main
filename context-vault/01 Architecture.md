@@ -804,3 +804,5 @@ Staged visual nested-list operations can delete or swap supported sibling items 
 Staged visual formatted-table editing projects supported cell text runs with row/column positions and preserves existing cell, inline and neighboring markup. Merged or unsupported table structures remain protected.
 
 CMS-MOB-01 stages server-side status and section filtering for the paginated native article library. The server validates filters and rechecks the content role; only metadata is returned.
+
+CMS-MOB-01 now stages bounded, server-side title full-text search alongside article filters. The index definition is source-only; Appwrite determines tokenization and matching.

@@ -990,3 +990,5 @@ CMS-MOB-01 stages nested-list item deletion and sibling swapping with descendant
 CMS-MOB-01 stages text editing inside supported formatted table cells. Synthetic checks cover cell positions, markup and links, merged-cell protection, stale versions and uncertain saves. Target/device/lifecycle acceptance remains open.
 
 CMS-MOB-01 status and website-section filters are implemented in source behind a default-off server flag. Synthetic server/API and mobile pagination checks passed. They do not provide title search; target Appwrite query/index and device acceptance are pending.
+
+Native article title search is staged behind a separate default-off flag. Synthetic API and interaction checks passed. Full-text index provisioning, target semantics, combined-query/index behavior and device acceptance remain pending. This supersedes the earlier statement that title search was absent.

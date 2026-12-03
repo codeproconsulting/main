@@ -697,3 +697,5 @@ CRM-21 continuation: with the default-off connection projection enabled, pre-con
 CMS-04 route validation never invents historical URLs or changes the provider. Evidence references and editorial decisions require human verification; a successful consistency result is not migration acceptance.
 
 Mobile article filters use server-side equality queries so page counts and results reflect the selected criteria. Capability is advertised explicitly; a filtered request fails closed if disabled. Query ordering/index behavior must be verified on target before activation.
+
+Article title discovery uses the existing Appwrite full-text query pattern with explicit capability detection and a 3–100 character bound. It is not substring or body search; target full-text semantics require acceptance.
