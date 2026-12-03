@@ -754,3 +754,7 @@ CMS-04 candidate link response checks now bind their indexes to an inventory dig
 CMS-MOB-01 adds a content-only mobile workspace for editor/publisher roles without CRM data, plus scoped paginated article metadata reads that recheck staff access. Native overview does not expose or render article body.
 
 CMS-MOB-01 optional body reads convert server-sanitized HTML into bounded native text/image blocks using the explicitly declared existing htmlparser2 dependency. Authorized clients load HTTPS images only on user action; no article body is saved for offline access.
+
+CMS-MOB-01 working tree contains an unverified mobile metadata update service and API branch; it uses article and staff locks and patches metadata fields while preserving article body. This is staged source work, not accepted or deployed.
+
+CMS-MOB-01 staged metadata writes use a default-off server capability, current staff revalidation, per-article and staff-access serialization, version checks, a revision snapshot and audit intent. Native editing is limited to metadata; article content and publication state are preserved. Uncertain writes retain locks for operator reconciliation.

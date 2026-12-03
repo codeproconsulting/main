@@ -3,7 +3,7 @@ import { safeArticle, hasArticleContent } from "~/lib/article-html";
 export { safeArticle } from "~/lib/article-html";
 import { AppwriteError, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { canEditContent, canPublish, type Post, type Staff } from "./domain";
-import { allow, audit, field, dateField, serialized } from "./crm.server";
+import { allow, audit, definitiveWriteRejection, field, dateField, serialized, staffAccessLock, UnconfirmedMutation } from "./crm.server";
 export const protectedPublication = (post: Post) => ["published", "scheduled"].includes(post.status);
 export async function postsFor(staff: Staff) {
   allow(canEditContent(staff));
@@ -34,6 +34,30 @@ async function snapshot(staff: Staff, post: Post) {
     const existing = await getDocument<typeof data>("revisions", id);
     if (existing.postId !== post.$id || existing.version !== post.version || existing.payload !== data.payload) throw new Response("Revision history needs review before this article can change.", { status: 409 });
   }
+}
+export type MobileMetadataInput={version:number;title:string;excerpt:string;metaTitle:string;metaDescription:string;author:string};
+export async function updateMobileMetadata(staff:Staff,id:string,input:MobileMetadataInput,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(input.version)||input.version<1)throw new Response('Invalid article version.',{status:400});
+ const limits={title:300,excerpt:2000,metaTitle:300,metaDescription:1000,author:200} as const;
+ for(const [key,limit] of Object.entries(limits))if(typeof input[key as keyof typeof limits]!=='string'||input[key as keyof typeof limits].length>limit)throw new Response('Invalid article fields.',{status:400});
+ const title=input.title.trim();if(!title)throw new Response('Enter an article title.',{status:400});
+ return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+  const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
+  if(post.version!==input.version)throw new Response('This article changed. Reload before saving.',{status:409});
+  allow(!protectedPublication(post)||canPublish(actor));
+  const changes={title,excerpt:input.excerpt.trim(),metaTitle:input.metaTitle.trim(),metaDescription:input.metaDescription.trim(),author:input.author.trim()||actor.name};
+  if(Object.entries(changes).every(([key,value])=>post[key as keyof typeof changes]===value))return {version:post.version,unchanged:true};
+  try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
+  let intent:{ $id:string }|undefined;
+  try{
+   intent=await audit(actor,id,'post','Post save requested',{title,status:post.status,fromVersion:post.version,version:post.version+1,state:'pending'});
+   await updateDocument('posts',id,{...changes,version:post.version+1});
+   await updateDocument('activities',intent.$id,{event:'Post updated',details:JSON.stringify({title,status:post.status,version:post.version+1,state:'completed'})});
+   return {version:post.version+1,unchanged:false};
+  }catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article save could not be confirmed. Contact an administrator before retrying.');}
+ }));
 }
 export async function savePost(staff: Staff, id: string, form: FormData) {
   allow(canEditContent(staff));

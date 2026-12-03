@@ -9,3 +9,9 @@ CRM session verifier passed typecheck, tests and build for the metadata library 
 CMS-MOB-01 continuation: implemented optional authorized article body reads as bounded sanitized native blocks and a native reader with headings, inline formatting, HTTPS links, opt-in images, truncation warning and metadata/body version mismatch detection. Declared the already installed htmlparser2 version directly. Synthetic parser/access/transport/static-render tests and native typecheck/lint/61 tests pass. An initial test expected an unmerged text run and was corrected. Native 5a60877 local only; layout is simplified, embeds/offline reading and native authoring remain open; target/device/release pending.
 
 CRM session verifier passed typecheck, tests and build for native article reading.
+
+Maintenance checkpoint: uncommitted source adds a mobile metadata update service and API branch. It has not been verified; complete native editor, failure recovery and feature-specific tests before acceptance. No deployment recorded.
+
+Later inspection found an uncommitted native metadata editor and integration as well. It guards dirty drafts, checks current article access and version, and avoids retries after uncertain saves. Verify the actual end-to-end behavior and recovery, complete feature-specific checks and update the structured session state before acceptance. Full article-body authoring, publication, device acceptance and release remain pending.
+
+Metadata editing continuation: added a default-off server capability and native capability check. The focused server suite passed 16 tests, including concurrent and uncertain-write cases. Mobile transport, typecheck/lint and 61 tests passed. Editor lifecycle and full authoring/publication remain pending; target, device and release are deferred.

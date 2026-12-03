@@ -797,3 +797,6 @@ CMS-04 failed-link source correlation uses scripts/ghost-link-issues.mjs, script
 CMS-MOB-01 metadata reads use app/admin/mobile-content.server.ts and app/admin/mobile-api.ts; native article overview uses src/ArticleLibrary.tsx and src/app/articles.tsx in the separate mobile repository.
 
 CMS-MOB-01 native reading uses app/admin/mobile-article-blocks.server.ts and app/admin/mobile-content.server.ts, with native rendering in src/ArticleBodyView.tsx in the separate mobile repository.
+
+CMS-MOB-01 staged metadata-write work currently touches app/admin/content.server.ts and app/admin/mobile-api.ts; native editing UI and acceptance remain unfinished.
+CMS-MOB-01 in-progress mobile files include `src/ArticleMetadataEditor.tsx`, `src/ArticleLibrary.tsx`, `src/NativeWorkspace.tsx`, `src/mobile-api.ts`, and `tests/articles-api.test.mjs` in the separate mobile checkout. Server changes are in `app/admin/content.server.ts`, `app/admin/mobile-api.ts`, and their focused tests.

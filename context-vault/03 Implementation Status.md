@@ -938,3 +938,9 @@ CMS-04 private current-response review identified one 404 target referenced by t
 CMS-MOB-01 native article metadata library/overview and content-only workspace are implemented (mobile 353909f local only). Synthetic role/access tests and native typecheck/lint/60 tests pass. Full body, authoring, publication, device and release remain pending.
 
 CMS-MOB-01 native article reading is implemented in source (mobile 5a60877 local only). Sanitized text/formatting/HTTPS links and opt-in images render with truncation/version warnings; synthetic tests and native typecheck/lint/61 tests pass. Rich layout, embeds, offline reading, authoring, device and release remain open.
+
+CMS-MOB-01 metadata-write service/API changes are present as uncommitted source. No feature verification or native editor acceptance has been recorded for these changes; authoring remains in progress.
+
+Subsequent source inspection also found an uncommitted native metadata editor and its library integration in the separate mobile checkout. The editor covers title, excerpt, author and SEO fields; body editing and publication remain outside this work. These changes are in progress, not accepted or deployed.
+
+CMS-MOB-01 metadata editing is staged behind `CRM_MOBILE_ARTICLE_METADATA_ENABLED` (default off). Local focused server tests cover metadata preservation, access, version conflicts and uncertain writes; native transport, typecheck, lint and 61 tests pass. Native editor lifecycle, end-to-end/device and target acceptance remain open. Body authoring and publication remain unfinished.

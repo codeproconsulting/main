@@ -662,3 +662,7 @@ CMS-04 remains staged pending route evidence, rights, editorial decisions, stagi
 CMS-MOB-01 in progress: editor/publisher mobile workspace no longer requests CRM data; authorized native users can browse a paginated metadata-only article library/overview. Synthetic role/access and native typecheck/lint/60 tests pass; mobile 353909f local only. Full body, native authoring, publication, device and release remain pending.
 
 CMS-MOB-01 continuation: native article reading uses sanitized, bounded server-parsed text/image blocks, HTTPS links and opt-in image loads. Synthetic parser/access/transport/static-render checks and native typecheck/lint/61 tests pass; mobile 5a60877 local only. Simplified layout, unsupported embeds, offline reading, authoring, target/device and release remain pending.
+
+CMS-MOB-01 maintenance observation: uncommitted metadata-update service and mobile API branch are present. The native editor, failure recovery and tests remain unfinished; this is not accepted or deployed.
+
+CMS-MOB-01 metadata-only native editor and scoped server write are staged with a default-off capability. Source checks cover authorization, version conflicts, preservation and uncertain writes; editor lifecycle and complete authoring/publication remain pending.
