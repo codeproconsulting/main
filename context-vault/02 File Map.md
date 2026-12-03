@@ -828,3 +828,5 @@ Native title search uses the existing mobile article API/library and adds `posts
 Formatted-table row operations use `app/admin/mobile-visual-blocks.server.ts`, `tests/cms-workflow.test.mjs` and the mobile visual editor and interaction test.
 
 Formatted-table row insertion extends `app/admin/mobile-visual-blocks.server.ts` and the native visual editor; preservation and interaction tests cover the operation.
+
+Empty formatted-table cell support extends `app/admin/mobile-visual-blocks.server.ts`, `tests/cms-workflow.test.mjs`, and the native row insertion UI.

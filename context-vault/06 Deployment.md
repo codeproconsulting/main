@@ -804,3 +804,5 @@ Native visual image insertion is staged. Validate public origin, media query/vis
 Formatted-table row operations require matched server and native releases and target synthetic access, preservation and recovery checks. The visual editor remains default off; no deployment has occurred.
 
 Formatted-table row insertion requires matched native/server source and target preservation, authorization and recovery acceptance. No deployment has occurred.
+
+Empty formatted-table cells need matched server/native release and target source-preservation and recovery acceptance. No target change was made.

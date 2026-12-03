@@ -996,3 +996,5 @@ Native article title search is staged behind a separate default-off flag. Synthe
 Formatted-table row movement and deletion are staged; synthetic source-preservation, bounds, stale-version and native interaction checks passed. Adding rows to formatted tables and target/device acceptance remain pending.
 
 Formatted-table row insertion is now staged, superseding the earlier insertion gap. Synthetic preservation, limits and native confirmation checks passed; target and device acceptance remain pending.
+
+Empty canonical formatted-table cells and empty inserted row cells are now editable in staged source, superseding the earlier nonempty-cell restriction. Empty formatted wrappers still require further handling; target and device checks remain pending.

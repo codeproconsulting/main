@@ -810,3 +810,5 @@ CMS-MOB-01 now stages bounded, server-side title full-text search alongside arti
 CMS-MOB-01 formatted-table row moves and deletion use validated source offsets and reparse the result, preserving other rows and protected blocks. At least one body row must remain.
 
 Formatted-table row insertion validates a bounded row of plain text, inserts it at a parsed row boundary and reparses the result; existing markup remains intact.
+
+Canonical empty formatted-table cells are now projected as zero-length editable text runs at validated source offsets; other markup is preserved.
