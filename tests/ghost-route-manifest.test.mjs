@@ -42,3 +42,8 @@ test('offline CLI emits generic findings and never echoes supplied URLs or evide
   assert.equal(result.status,1);assert.doesNotMatch(result.stdout+result.stderr,/synthetic-secret|synthetic-private-reference|example\.invalid/);assert.equal(JSON.parse(result.stdout).publicProviderUnchanged,true);
  }finally{await rm(directory,{recursive:true,force:true});}
 });
+test('candidate links are summarized against reviewed routes without disclosing targets',()=>{
+ const input={...plan,links:[{target:'https://example.invalid/old-a',originUnresolved:false,hasQuery:false,hasFragment:false},{target:'https://example.invalid/unreviewed',originUnresolved:false,hasQuery:true,hasFragment:true},{target:'https://example.invalid/unreviewed',originUnresolved:false,hasQuery:false,hasFragment:false}]};
+ const result=validateGhostRoutes(input,{routes:routes()});assert.deepEqual(result.linkReview,{available:true,references:3,uniqueTargets:2,matchingManifest:1,unreviewedTargets:1,unresolvedOrigin:0,withQuery:1,withFragment:1});assert.doesNotMatch(JSON.stringify(result),/example\.invalid/);
+ assert.equal(validateGhostRoutes({...plan,links:[{}]},{routes:routes()}).valid,false);assert.equal(validateGhostRoutes(plan,{routes:routes()}).linkReview.available,false);
+});

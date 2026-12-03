@@ -18,21 +18,22 @@
       "id": "MANIFEST",
       "description": "Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence",
       "status": "passed",
-      "evidence": "Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth."
+      "evidence": "Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. Fresh import plans also inventory sanitized same-origin link candidates and the route validator summarizes matching and unreviewed targets without printing URLs; this is not comprehensive or a route verification."
     },
     {
       "id": "CUTOVER",
       "description": "Historical routes and content migration are verified in staging before public provider switch",
       "status": "pending",
-      "evidence": "A separate private dry-run inventory of the supplied export now includes 30 feature image references and no inline images; availability, rights, historical URLs, untagged/page decisions, staging and cutover remain unverified. The original apply report was preserved; Ghost remains active."
+      "evidence": "Separate private dry runs of the supplied export recorded 30 feature images and 65 candidate same-origin links to 12 distinct targets. No route decisions were supplied to the comparison; availability, rights, actual historical routes, untagged/page decisions, staging and cutover remain unverified. Earlier apply evidence is preserved and Ghost remains active."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CMS-04 media and route review preparation. Independently verify image availability and rights, historical routes, untagged/page decisions and staging before any cutover. Preserve the private original apply report.",
+      "action": "Continue CMS-04 migration preparation, independently review candidate links and media, and obtain historical route and untagged/page decisions before any public cutover.",
       "files": [
         "scripts/import-ghost.mjs",
+        "scripts/ghost-route-manifest.mjs",
         "tests/ghost-import-media.test.mjs",
         "docs/GHOST-ROUTE-REVIEW.md"
       ]
@@ -110,7 +111,8 @@
     "CRM-24 filtered owner lists scan up to 10,000 open tasks for the owner on each load, ordered by ID, and classify using fresh server time; counts may differ from the earlier global summary or change between pages. A truncated scan is disclosed. Target query/index/load and native device remain unverified.",
     "CRM-25 measures the lead document update timestamp, not last contact or activity: linked notes, calls and tasks may change independently. Lists are live and can change between pages. Target update-time/stage/team query/index, mobile device and coordinated release remain pending.",
     "CMS-04 offline route validator checks consistency only; it does not verify production traffic, aliases, encoded-path equivalence or actual redirect behavior. Untagged content, exported page, media and staging acceptance remain unresolved. Public Ghost remains active.",
-    "CMS-04 dry-run media inventory now includes feature images plus sanitized inline images, but does not establish remote availability, rights, all linked resources or visual equivalence. A separate private dry-run report was created without replacing the prior apply report; no public provider was changed."
+    "CMS-04 dry-run media inventory now includes feature images plus sanitized inline images, but does not establish remote availability, rights, all linked resources or visual equivalence. A separate private dry-run report was created without replacing the prior apply report; no public provider was changed.",
+    "CMS-04 candidate link inventory comes from sanitized anchor HTML and is not exhaustive. Query strings and fragments are omitted from saved targets, with their presence flagged; unmatched targets need manual review and may be non-blog pages. Source origins and actual routes remain unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -277,24 +279,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:18:28.501Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/typecheck.log"
+      "checkedAt": "2026-12-03T05:21:51.859Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ePmgS0/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:18:45.734Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/test.log"
+      "checkedAt": "2026-12-03T05:22:08.397Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ePmgS0/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:18:52.125Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/build.log"
+      "checkedAt": "2026-12-03T05:22:14.550Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ePmgS0/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T05:18:52.126Z",
-  "verifiedSourceFingerprint": "6b7f2e72e993229e01b169b3b94756a8cc59ba87d44537eb481f394d0610707a"
+  "updatedAt": "2026-12-03T05:22:14.551Z",
+  "verifiedSourceFingerprint": "e12d7a78853c7ce2697e2bded38d2c9f8e72fd0fc4415c00f20fedaa2dcae243"
 }

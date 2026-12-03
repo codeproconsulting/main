@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| MANIFEST | Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence | passed | Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. |
-| CUTOVER | Historical routes and content migration are verified in staging before public provider switch | pending | A separate private dry-run inventory of the supplied export now includes 30 feature image references and no inline images; availability, rights, historical URLs, untagged/page decisions, staging and cutover remain unverified. The original apply report was preserved; Ghost remains active. |
+| MANIFEST | Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence | passed | Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. Fresh import plans also inventory sanitized same-origin link candidates and the route validator summarizes matching and unreviewed targets without printing URLs; this is not comprehensive or a route verification. |
+| CUTOVER | Historical routes and content migration are verified in staging before public provider switch | pending | Separate private dry runs of the supplied export recorded 30 feature images and 65 candidate same-origin links to 12 distinct targets. No route decisions were supplied to the comparison; availability, rights, actual historical routes, untagged/page decisions, staging and cutover remain unverified. Earlier apply evidence is preserved and Ghost remains active. |
 
 ## Exact next actions
 
-1. Continue CMS-04 media and route review preparation. Independently verify image availability and rights, historical routes, untagged/page decisions and staging before any cutover. Preserve the private original apply report.
-   Files: `scripts/import-ghost.mjs`, `tests/ghost-import-media.test.mjs`, `docs/GHOST-ROUTE-REVIEW.md`
+1. Continue CMS-04 migration preparation, independently review candidate links and media, and obtain historical route and untagged/page decisions before any public cutover.
+   Files: `scripts/import-ghost.mjs`, `scripts/ghost-route-manifest.mjs`, `tests/ghost-import-media.test.mjs`, `docs/GHOST-ROUTE-REVIEW.md`
 
 ## Known risks and unfinished work
 
@@ -113,12 +113,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-25 measures the lead document update timestamp, not last contact or activity: linked notes, calls and tasks may change independently. Lists are live and can change between pages. Target update-time/stage/team query/index, mobile device and coordinated release remain pending.
 - CMS-04 offline route validator checks consistency only; it does not verify production traffic, aliases, encoded-path equivalence or actual redirect behavior. Untagged content, exported page, media and staging acceptance remain unresolved. Public Ghost remains active.
 - CMS-04 dry-run media inventory now includes feature images plus sanitized inline images, but does not establish remote availability, rights, all linked resources or visual equivalence. A separate private dry-run report was created without replacing the prior apply report; no public provider was changed.
+- CMS-04 candidate link inventory comes from sanitized anchor HTML and is not exhaustive. Query strings and fragments are omitted from saved targets, with their presence flagged; unmatched targets need manual review and may be non-blog pages. Source origins and actual routes remain unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T05:18:28.501Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T05:18:45.734Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/test.log`
-- **passed**: `npm run build` (2026-12-03T05:18:52.125Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T05:21:51.859Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ePmgS0/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T05:22:08.397Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ePmgS0/test.log`
+- **passed**: `npm run build` (2026-12-03T05:22:14.550Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ePmgS0/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

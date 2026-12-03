@@ -12,9 +12,19 @@ const origin=(process.env.GHOST_PUBLIC_URL||process.env.VITE_GHOST_API_URL||proc
 const tags=new Map(data.tags.map(t=>[t.id,t])),authors=new Map(data.users.map(u=>[u.id,{name:u.name,slug:u.slug,bio:u.bio,profile_image:u.profile_image}]));
 const metas=new Map((data.posts_meta??[]).map(m=>[m.post_id,m]));
 const base=`/databases/${process.env.APPWRITE_DATABASE_ID}/collections`;
-const report={mode:apply?'apply':'dry-run',sourceChecksum:createHash('sha256').update(await readFile(source)).digest('hex'),posts:[],pages:[],unresolved:[],images:[],counts:{posts:0,pages:0,created:0,skipped:0}};
+const report={mode:apply?'apply':'dry-run',sourceChecksum:createHash('sha256').update(await readFile(source)).digest('hex'),posts:[],pages:[],unresolved:[],images:[],links:[],counts:{posts:0,pages:0,created:0,skipped:0}};
 const plans=[];
 function resolve(value){if(!value)return '';const original=value.replaceAll('__GHOST_URL__',origin);if(original.startsWith('/')&&!origin){report.unresolved.push(original);return original;}try{return new URL(original,origin||undefined).href;}catch{report.unresolved.push(original);return original;}}
+function internalLink(value){
+ try{
+  if(value.startsWith('#')||value.startsWith('?'))return null;
+  const base=origin?new URL(origin).origin:null;
+  if(!base&&value.startsWith('/')&&!value.startsWith('//')){const [path]=value.split(/[?#]/);return {target:path,hasQuery:value.includes('?'),hasFragment:value.includes('#'),originUnresolved:true};}
+  if(!base)return null;
+  const url=new URL(value,base);if(!['http:','https:'].includes(url.protocol)||url.origin!==base||url.username||url.password)return null;
+  return {target:url.origin+url.pathname,hasQuery:Boolean(url.search),hasFragment:Boolean(url.hash),originUnresolved:false};
+ }catch{return null;}
+}
 for(const p of data.posts){
  const postTags=(data.posts_tags??[]).filter(t=>t.post_id===p.id).sort((a,b)=>(a.sort_order??0)-(b.sort_order??0)).map(t=>tags.get(t.tag_id)).filter(Boolean);
  const postAuthors=(data.posts_authors??[]).filter(a=>a.post_id===p.id).sort((a,b)=>(a.sort_order??0)-(b.sort_order??0)).map(a=>authors.get(a.author_id)).filter(Boolean);
@@ -27,6 +37,9 @@ for(const p of data.posts){
  if(payload.length>1000000)throw new Error(`Source ${p.slug} exceeds source-record limit; use private file storage before importing`);
  let html=(p.html??'').replace(/(src|href)=(['"])([^'"]+)\2/g,(match,attr,quote,url)=>/^(?:\/|__GHOST_URL__)/.test(url)?`${attr}=${quote}${resolve(url)}${quote}`:match);
  html=safeArticle(html);
+ for(const match of html.matchAll(/<a\b[^>]*\shref=(['"])([^'"]+)\1/gi)){
+  const target=internalLink(match[2]);if(target)report.links.push({contentId:p.id,slug:p.slug,...target});
+ }
  for(const match of html.matchAll(/<img[^>]+src=['"]([^'"]+)/g))report.images.push({slug:p.slug,kind:'inline',url:match[1]});
  const featureImage=resolve(p.feature_image);
  if(featureImage)report.images.push({slug:p.slug,kind:'feature',url:featureImage});

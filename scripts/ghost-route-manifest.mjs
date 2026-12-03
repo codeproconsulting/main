@@ -41,5 +41,13 @@ export function validateGhostRoutes(plan,manifest) {
  for(const id of ids)if(!decisions.has(id))errors.push('A content item has no route or exclusion decision.');
  const redirectSources=new Set(redirects.map(route=>route.from));
  for(const route of redirects)if(redirectSources.has(route.to))errors.push('Redirect chain or loop detected.');
- return {valid:errors.length===0,errors,counts:{content:contents.length,decisions:decisions.size,routes:manifest.routes.length},requiresHumanVerification:true,publicProviderUnchanged:true};
+ let linkReview={available:false};
+ if(plan.links!==undefined){
+  if(!Array.isArray(plan.links)||plan.links.some(link=>typeof link?.target!=='string'||typeof link?.originUnresolved!=='boolean'||typeof link?.hasQuery!=='boolean'||typeof link?.hasFragment!=='boolean'))errors.push('Invalid candidate link inventory.');
+  else {
+   const targets=new Set(plan.links.map(link=>link.target));
+   linkReview={available:true,references:plan.links.length,uniqueTargets:targets.size,matchingManifest:[...targets].filter(target=>sources.has(target)||destinations.has(target)).length,unreviewedTargets:[...targets].filter(target=>!sources.has(target)&&!destinations.has(target)).length,unresolvedOrigin:plan.links.filter(link=>link.originUnresolved).length,withQuery:plan.links.filter(link=>link.hasQuery).length,withFragment:plan.links.filter(link=>link.hasFragment).length};
+  }
+ }
+ return {valid:errors.length===0,errors,counts:{content:contents.length,decisions:decisions.size,routes:manifest.routes.length},linkReview,requiresHumanVerification:true,publicProviderUnchanged:true};
 }

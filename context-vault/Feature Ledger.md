@@ -646,3 +646,5 @@ CRM-25 remains staged pending target, visual/device and release acceptance. CMS-
 CMS-04 continuation: offline manifest validator checks full imported post/page decision coverage, explicit evidence, HTTPS URL safety, duplicate/conflicting sources, destinations and redirect chains. Five synthetic tests pass; actual route evidence, untagged/page decisions, media, staging and cutover remain pending. Ghost stays active.
 
 CMS-04 continuation: fixed Ghost dry-run media inventory to include feature images as well as sanitized inline images. Synthetic isolated test passes; a separate private dry run recorded 30 feature images, zero inline and zero unresolved references without replacing the prior apply report. Availability, rights, routes, staging and cutover remain open.
+
+CMS-04 continuation: private dry-run import now inventories sanitized candidate same-origin anchor links and offline manifest validation summarizes matching/unreviewed targets without outputting URLs. Synthetic tests pass; actual dry run recorded 65 references to 12 distinct targets, none evaluated against a supplied route manifest. Real route/link, media and cutover gates remain open.

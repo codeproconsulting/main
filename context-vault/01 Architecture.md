@@ -740,3 +740,5 @@ CRM-25 identifies open enquiries by built-in lead document update time and curre
 CMS-04 adds a purely offline, read-only validator for a human-reviewed Ghost route and visibility manifest against an import plan. It neither verifies historical traffic nor changes routes, content or providers.
 
 CMS-04 Ghost dry-run inventory includes both feature and sanitized inline image references; it does not download media or verify rights or availability.
+
+CMS-04 dry-run importer inventories candidate same-origin HTML anchor links without query/fragment values. The offline manifest validator summarizes matching and unreviewed targets without printing URLs; it does not establish link validity.
