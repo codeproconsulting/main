@@ -25,7 +25,7 @@
       "id": "LIBRARY",
       "description": "Staff can find and preview articles in a native library",
       "status": "pending",
-      "evidence": "Native paginated article metadata and bounded sanitized reading are implemented; synthetic parser, role, transport and render checks passed. Native visual/device and target acceptance remain pending; mobile source is local only. Default-off server-backed status and section filters added, including pagination and capability detection. Synthetic API, role, validation and native interaction checks passed; mobile b5970bb is local. Target query/index and device acceptance remain pending. Default-off bounded full-text title search now combines with filters; source declares title index and synthetic API/role/transport/interaction checks pass. Mobile 4bf8907 local only; target index and semantics remain unverified."
+      "evidence": "Native paginated article metadata and bounded sanitized reading are implemented; synthetic parser, role, transport and render checks passed. Native visual/device and target acceptance remain pending; mobile source is local only. Default-off server-backed status and section filters added, including pagination and capability detection. Synthetic API, role, validation and native interaction checks passed; mobile b5970bb is local. Target query/index and device acceptance remain pending. Default-off bounded full-text title search now combines with filters; source declares title index and synthetic API/role/transport/interaction checks pass. Mobile 4bf8907 local only; target index and semantics remain unverified. Exact stored-author filtering now combines with title/status/section; synthetic API and mobile interaction checks pass. Source-only author index is unapplied; mobile 2190264 is local."
     },
     {
       "id": "AUTHOR",
@@ -37,7 +37,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CMS-MOB-01 with remaining approved editor lifecycle and rich-block gaps; preserve unsupported content and defer target/device/release acceptance.",
+      "action": "Continue CMS-MOB-01: assess remaining approved web/native article discovery and editing workflows; preserve unsupported content and defer target/device/release acceptance.",
       "files": [
         "app/admin/mobile-content.server.ts",
         "../Proconsulting-App/src/ArticleLibrary.tsx",
@@ -131,7 +131,8 @@
     "Six native article confirmation workflows have synthetic reconnect coverage; real native modal behavior and end-to-end device interaction remain unverified. React test renderer emits a deprecation warning.",
     "CMS-MOB-01 article status/section filters remain default-off; Appwrite equality, update-time/ID ordering, indexes and pagination need target verification. Counts are live, not snapshots.",
     "CMS-MOB-01 title search requires the unapplied posts title full-text index and target tests for tokenization, combined filters, ordering, pagination and role revocation. Results are live; this is not substring or body search.",
-    "Formatted-table row moves/deletion only support canonical parsed tables and require at least one body row; inserted formatted-table rows can have empty cells but cannot include tabs or newlines; unsupported inline markup remains protected. Target access/recovery and device acceptance are pending."
+    "Formatted-table row moves/deletion only support canonical parsed tables and require at least one body row; inserted formatted-table rows can have empty cells but cannot include tabs or newlines; unsupported inline markup remains protected. Target access/recovery and device acceptance are pending.",
+    "Native author filtering matches trimmed input against stored names; target case/collation and combined query/index behavior are unverified, and historical names are not normalized."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -298,24 +299,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T19:29:08.380Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XG2BxT/typecheck.log"
+      "checkedAt": "2026-12-03T19:31:30.621Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJ6uEO/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T19:29:25.947Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XG2BxT/test.log"
+      "checkedAt": "2026-12-03T19:31:50.056Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJ6uEO/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T19:29:31.779Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XG2BxT/build.log"
+      "checkedAt": "2026-12-03T19:31:56.071Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJ6uEO/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T19:29:48.484Z",
-  "verifiedSourceFingerprint": "58591cca6ca10c85f7d3c22dd5fcd10e5dcaef518ca4c616ed34763530acf750"
+  "updatedAt": "2026-12-03T19:32:18.397Z",
+  "verifiedSourceFingerprint": "12c9e6905317139b98fa05bfb2520ce7e00fc6ff7a19ef5cf8a90b19088227d6"
 }

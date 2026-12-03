@@ -1000,3 +1000,5 @@ Formatted-table row insertion is now staged, superseding the earlier insertion g
 Empty canonical formatted-table cells and empty inserted row cells are now editable in staged source, superseding the earlier nonempty-cell restriction. Empty formatted wrappers still require further handling; target and device checks remain pending.
 
 Supported empty inline wrappers can now be edited after text is cleared; simple wrappers also support formatting removal and safe link changes. This supersedes the earlier empty-wrapper gap. Target and device acceptance remain pending.
+
+Native exact-author filtering is staged behind the existing default-off article filter capability. Synthetic access, combined-query and interaction checks passed; target index/collation, device and release acceptance remain pending.

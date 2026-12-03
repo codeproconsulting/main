@@ -814,3 +814,5 @@ Formatted-table row insertion validates a bounded row of plain text, inserts it 
 Canonical empty formatted-table cells are now projected as zero-length editable text runs at validated source offsets; other markup is preserved.
 
 Supported empty inline bold, italic and link wrappers project zero-length text runs at validated source offsets, including in supported lists and tables.
+
+Native article discovery now stages exact stored-author filtering alongside title, status and section queries, with server role rechecks and paginated metadata-only results.

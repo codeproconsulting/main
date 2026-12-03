@@ -707,3 +707,5 @@ New formatted-table rows require nonempty plain text in each cell so every inser
 The previous requirement that all inserted cells be nonempty is superseded: canonical empty cells receive validated zero-length runs. Tabs and newlines remain disallowed in newly inserted rows.
 
 Empty supported inline wrappers are retained and projected as editable runs; more complex unsupported content remains protected.
+
+The author filter compares the trimmed input to the stored author field; it does not normalize historical names or resolve author profiles. Case matching follows target Appwrite/database behavior.

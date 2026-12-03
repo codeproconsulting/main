@@ -808,3 +808,5 @@ Formatted-table row insertion requires matched native/server source and target p
 Empty formatted-table cells need matched server/native release and target source-preservation and recovery acceptance. No target change was made.
 
 Empty inline wrapper support requires target source-preservation, authorization and recovery checks before enabling visual editing. No deployment was performed.
+
+Author filtering requires target verification of its source-only index, matching/collation and combined queries before enabling the article filter capability. No schema or deployment action was performed.

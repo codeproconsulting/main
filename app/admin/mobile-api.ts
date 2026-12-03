@@ -370,7 +370,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "articles") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);
-      return reply(await mobileArticles(await refresh(),refresh,url.searchParams.get('page'),url.searchParams.get('status'),url.searchParams.get('section'),url.searchParams.get('search')));
+      return reply(await mobileArticles(await refresh(),refresh,url.searchParams.get('page'),url.searchParams.get('status'),url.searchParams.get('section'),url.searchParams.get('search'),url.searchParams.get('author')));
     }
     if (params.resource === "article") {
       const refresh=()=>mobileStaff(request);

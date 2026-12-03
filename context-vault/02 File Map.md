@@ -832,3 +832,5 @@ Formatted-table row insertion extends `app/admin/mobile-visual-blocks.server.ts`
 Empty formatted-table cell support extends `app/admin/mobile-visual-blocks.server.ts`, `tests/cms-workflow.test.mjs`, and the native row insertion UI.
 
 Empty inline wrapper projection and preservation checks live in `app/admin/mobile-visual-blocks.server.ts` and `tests/cms-workflow.test.mjs`.
+
+Native article author filtering extends the mobile article API/library, `app/admin/mobile-content.server.ts`, and the source schema index declaration in `scripts/appwrite-schema.mjs`.
