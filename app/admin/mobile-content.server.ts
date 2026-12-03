@@ -52,12 +52,14 @@ export async function mobileRevision(staff:Staff,refresh:()=>Promise<Staff>,id:s
  let old:Post;try{old=JSON.parse(revision.payload);}catch{throw new Response('Revision needs review.',{status:409});}if(!old||typeof old.body!=='string'||typeof old.title!=='string')throw new Response('Revision needs review.',{status:409});
  await recheck(staff,refresh);return {currentVersion:post.version,version:revision.version,title:old.title,bodyVersion:1,body:mobileArticleBlocks(safeArticle(old.body))};
 }
-export async function mobileArticles(staff:Staff,refresh:()=>Promise<Staff>,pageValue:string|null){
- requireContent(staff);const page=queuePage(pageValue),size=25;
- const {documents,total}=await listDocuments<Pick<Post,'$id'|'title'|'slug'|'section'|'status'|'excerpt'|'author'|'version'>>('posts',[query('select',undefined,['$id','title','slug','section','status','excerpt','author','version']),query('orderDesc','$updatedAt'),query('orderAsc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size])]);
+export async function mobileArticles(staff:Staff,refresh:()=>Promise<Staff>,pageValue:string|null,status:string|null=null,section:string|null=null){
+ requireContent(staff);const page=queuePage(pageValue),size=25,filterAvailable=process.env.CRM_MOBILE_ARTICLE_FILTER_ENABLED==='true';
+ if((status||section)&&!filterAvailable)throw new Response('Article filters unavailable.',{status:404});
+ if(status&&!['draft','review','scheduled','published','archived'].includes(status)||section&&!['education','immigration','general'].includes(section))throw new Response('Invalid article filter.',{status:400});
+ const {documents,total}=await listDocuments<Pick<Post,'$id'|'title'|'slug'|'section'|'status'|'excerpt'|'author'|'version'>>('posts',[query('select',undefined,['$id','title','slug','section','status','excerpt','author','version']),...(status?[query('equal','status',[status])]:[]),...(section?[query('equal','section',[section])]:[]),query('orderDesc','$updatedAt'),query('orderAsc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size])]);
  if(documents.length>size)throw new Response('Article list could not be paged safely.',{status:503});
  await recheck(staff,refresh);
- return {page,total,hasMore:page<10000&&page*size<total,createAvailable:process.env.CRM_MOBILE_ARTICLE_CREATE_ENABLED==='true',mediaUploadAvailable:process.env.CRM_MOBILE_ARTICLE_MEDIA_UPLOAD_ENABLED==='true',mediaLibraryAvailable:process.env.CRM_MOBILE_ARTICLE_MEDIA_LIBRARY_ENABLED==='true',articles:documents.map(({ $id,title,slug,section,status,excerpt,author,version })=>({id:$id,title,slug,section,status,excerpt,author,version}))};
+ return {page,total,hasMore:page<10000&&page*size<total,filterAvailable,createAvailable:process.env.CRM_MOBILE_ARTICLE_CREATE_ENABLED==='true',mediaUploadAvailable:process.env.CRM_MOBILE_ARTICLE_MEDIA_UPLOAD_ENABLED==='true',mediaLibraryAvailable:process.env.CRM_MOBILE_ARTICLE_MEDIA_LIBRARY_ENABLED==='true',articles:documents.map(({ $id,title,slug,section,status,excerpt,author,version })=>({id:$id,title,slug,section,status,excerpt,author,version}))};
 }
 export async function mobileArticle(staff:Staff,refresh:()=>Promise<Staff>,id:string,includeBody=false){
  requireContent(staff);if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id))throw new Response('Invalid article ID.',{status:400});

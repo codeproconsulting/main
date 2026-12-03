@@ -988,3 +988,5 @@ CMS-MOB-01 stages native sibling/child insertion in supported nested lists. Synt
 CMS-MOB-01 stages nested-list item deletion and sibling swapping with descendant warnings and last-item protection. Synthetic tests cover preservation, boundaries, protected content and uncertain saves. Device/target/lifecycle acceptance remains open.
 
 CMS-MOB-01 stages text editing inside supported formatted table cells. Synthetic checks cover cell positions, markup and links, merged-cell protection, stale versions and uncertain saves. Target/device/lifecycle acceptance remains open.
+
+CMS-MOB-01 status and website-section filters are implemented in source behind a default-off server flag. Synthetic server/API and mobile pagination checks passed. They do not provide title search; target Appwrite query/index and device acceptance are pending.

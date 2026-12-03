@@ -820,3 +820,5 @@ CMS-MOB-01 native HTML source editing uses `src/ArticleBodyEditor.tsx`, `src/Art
 CMS-MOB-01 visual text block editing uses `app/admin/mobile-visual-blocks.server.ts`, shared content/mobile APIs, and `src/ArticleVisualEditor.tsx` in the separate mobile checkout.
 
 CMS-MOB-01 native plain-table editing uses `src/ArticleTableForm.tsx` and `src/ArticleVisualEditor.tsx` in the mobile checkout, backed by `app/admin/mobile-visual-blocks.server.ts` and the shared visual structure API.
+
+CMS-MOB-01 article filters use `app/admin/mobile-content.server.ts`, `app/admin/mobile-api.ts` and the separate mobile checkout’s `src/ArticleLibrary.tsx` and `src/mobile-api.ts`; synthetic coverage is in `tests/mobile-content.test.mjs`, `tests/mobile-api.test.mjs` and mobile `tests/article-library-filter.test.mjs`.

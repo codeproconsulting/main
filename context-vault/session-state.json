@@ -25,7 +25,7 @@
       "id": "LIBRARY",
       "description": "Staff can find and preview articles in a native library",
       "status": "pending",
-      "evidence": "Native paginated article metadata and bounded sanitized reading are implemented; synthetic parser, role, transport and render checks passed. Native visual/device and target acceptance remain pending; mobile source is local only."
+      "evidence": "Native paginated article metadata and bounded sanitized reading are implemented; synthetic parser, role, transport and render checks passed. Native visual/device and target acceptance remain pending; mobile source is local only. Default-off server-backed status and section filters added, including pagination and capability detection. Synthetic API, role, validation and native interaction checks passed; mobile b5970bb is local. Target query/index and device acceptance remain pending."
     },
     {
       "id": "AUTHOR",
@@ -37,9 +37,9 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CMS-MOB-01: verify connected editor lifecycle and remaining approved rich content workflows; preserve unsupported content and defer device, target and release acceptance.",
+      "action": "Continue CMS-MOB-01: assess approved article discovery/search and remaining rich editing workflows, verify connected lifecycle, and keep target/device/release acceptance pending.",
       "files": [
-        "../Proconsulting-App/src/ArticleVisualEditor.tsx",
+        "app/admin/mobile-content.server.ts",
         "../Proconsulting-App/src/ArticleLibrary.tsx",
         "app/admin/mobile-visual-blocks.server.ts",
         "tests/cms-workflow.test.mjs"
@@ -128,7 +128,8 @@
     "CMS-MOB-01 native article reading is online only and simplifies rich layout; unsupported embeds or non-HTTPS media are not rendered, images load only on user action, and output is bounded to 1,000 blocks/200,000 characters/5,000 text runs with truncation warning. Native creation/editing/publication, device and release remain pending.",
     "Native visual formatting clears a collapsed selection. Android/iOS selection events and toolbar focus need interactive acceptance; formatting may require reselecting if the platform collapses selection on blur.",
     "Visual editor component interactions use the deprecated react-test-renderer with synthetic React Native controls; they do not verify real native focus, dialogs or device lifecycle. Other editors have not received equivalent reconnect confirmation checks.",
-    "Six native article confirmation workflows have synthetic reconnect coverage; real native modal behavior and end-to-end device interaction remain unverified. React test renderer emits a deprecation warning."
+    "Six native article confirmation workflows have synthetic reconnect coverage; real native modal behavior and end-to-end device interaction remain unverified. React test renderer emits a deprecation warning.",
+    "CMS-MOB-01 article status/section filters remain default-off; Appwrite equality, update-time/ID ordering, indexes and pagination need target verification. Filters are not title search; counts are live, not snapshots."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -295,24 +296,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T18:42:49.369Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ivRpzM/typecheck.log"
+      "checkedAt": "2026-12-03T19:15:56.374Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqVBRz/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T18:43:06.787Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ivRpzM/test.log"
+      "checkedAt": "2026-12-03T19:16:14.379Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqVBRz/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T18:43:12.560Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ivRpzM/build.log"
+      "checkedAt": "2026-12-03T19:16:20.737Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqVBRz/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T18:43:55.834Z",
-  "verifiedSourceFingerprint": "2e40c16fae67df3767a04b3c1f59bb6331141a038153f83a374422300f567d99"
+  "updatedAt": "2026-12-03T19:16:50.906Z",
+  "verifiedSourceFingerprint": "e3df09ce13087ad2bdfbf57f9b698a7cdd6855987ee13e786baed6b332c37f99"
 }

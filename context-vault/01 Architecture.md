@@ -802,3 +802,5 @@ Staged visual list structure editing inserts a sibling or child at a validated i
 Staged visual nested-list operations can delete or swap supported sibling items using validated source positions. Nested children remain with their parent; the last item cannot be deleted through this control. Writes preserve unrelated source and use existing version/audit/lock recovery.
 
 Staged visual formatted-table editing projects supported cell text runs with row/column positions and preserves existing cell, inline and neighboring markup. Merged or unsupported table structures remain protected.
+
+CMS-MOB-01 stages server-side status and section filtering for the paginated native article library. The server validates filters and rechecks the content role; only metadata is returned.

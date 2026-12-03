@@ -33,13 +33,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | ACCESS | Content-only and CMS staff can use mobile content without CRM data exposure | passed | Synthetic mobile API tests verify editor content-only workspace returns no CRM leads/tasks, CMS roles can read metadata and counselor/manager roles are denied. Reads refresh active staff role and do not return article body or private metadata. Explicit body reads require the same current content role and return sanitized native blocks, never raw private metadata. |
-| LIBRARY | Staff can find and preview articles in a native library | pending | Native paginated article metadata and bounded sanitized reading are implemented; synthetic parser, role, transport and render checks passed. Native visual/device and target acceptance remain pending; mobile source is local only. |
+| LIBRARY | Staff can find and preview articles in a native library | pending | Native paginated article metadata and bounded sanitized reading are implemented; synthetic parser, role, transport and render checks passed. Native visual/device and target acceptance remain pending; mobile source is local only. Default-off server-backed status and section filters added, including pagination and capability detection. Synthetic API, role, validation and native interaction checks passed; mobile b5970bb is local. Target query/index and device acceptance remain pending. |
 | AUTHOR | Authorized staff can safely create and edit content with version and publication controls | pending | Staged, default-off native workflows cover draft creation, metadata, sanitized HTML source, supported visual blocks including formatted and nested list text, simple/ formatted tables, first-party image insertion and editing, private media upload/visibility, revisions and publication. Focused server/API suite passed 58 tests; CRM session verifier passed typecheck/tests/build; mobile typecheck/lint and 63 tests passed. Mobile checkpoint f10f75c is local only. Unsupported structures remain protected; approved embed policy, connected editor lifecycle, target and device acceptance remain open. No deployment or OTA publication. Mobile afb0ddd records collapsed selections and displays selection length; typecheck, lint and 63 existing tests passed. Interactive selection/toolbar behavior remains untested. Mobile c8682b7 adds component interaction checks for selection, reviewed save, access loss/restoration and stale deletion confirmation; 67 mobile tests, typecheck and lint passed. The first lint run failed due to a render-time ref update; corrected and reran. Mobile 6b0eeb3 invalidates stale confirmations after reconnect for HTML, append, publication, cover, history and media visibility; six synthetic interactive scenarios passed. Mobile typecheck, lint and 73 tests passed. |
 
 ## Exact next actions
 
-1. Continue CMS-MOB-01: verify connected editor lifecycle and remaining approved rich content workflows; preserve unsupported content and defer device, target and release acceptance.
-   Files: `../Proconsulting-App/src/ArticleVisualEditor.tsx`, `../Proconsulting-App/src/ArticleLibrary.tsx`, `app/admin/mobile-visual-blocks.server.ts`, `tests/cms-workflow.test.mjs`
+1. Continue CMS-MOB-01: assess approved article discovery/search and remaining rich editing workflows, verify connected lifecycle, and keep target/device/release acceptance pending.
+   Files: `app/admin/mobile-content.server.ts`, `../Proconsulting-App/src/ArticleLibrary.tsx`, `app/admin/mobile-visual-blocks.server.ts`, `tests/cms-workflow.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -125,12 +125,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Native visual formatting clears a collapsed selection. Android/iOS selection events and toolbar focus need interactive acceptance; formatting may require reselecting if the platform collapses selection on blur.
 - Visual editor component interactions use the deprecated react-test-renderer with synthetic React Native controls; they do not verify real native focus, dialogs or device lifecycle. Other editors have not received equivalent reconnect confirmation checks.
 - Six native article confirmation workflows have synthetic reconnect coverage; real native modal behavior and end-to-end device interaction remain unverified. React test renderer emits a deprecation warning.
+- CMS-MOB-01 article status/section filters remain default-off; Appwrite equality, update-time/ID ordering, indexes and pagination need target verification. Filters are not title search; counts are live, not snapshots.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T18:42:49.369Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ivRpzM/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T18:43:06.787Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ivRpzM/test.log`
-- **passed**: `npm run build` (2026-12-03T18:43:12.560Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ivRpzM/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T19:15:56.374Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqVBRz/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T19:16:14.379Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqVBRz/test.log`
+- **passed**: `npm run build` (2026-12-03T19:16:20.737Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqVBRz/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
