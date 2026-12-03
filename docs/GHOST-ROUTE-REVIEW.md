@@ -59,3 +59,11 @@ node scripts/check-ghost-links.mjs /private/path/import-plan.json /private/path/
 ```
 
 The hostname is synthetic. The checker deduplicates targets, skips links whose original query, fragment or origin was omitted, and stores status categories and private-plan indexes rather than URLs. Add `--get` with a separate output file to issue bounded-header GET requests when a server handles HEAD differently; response bodies are not retained and redirects are not followed. A present-day response is not proof of a historical route, redirect destination, rendered page or public migration readiness. Review failures and redirects against the actual routing configuration and retained evidence.
+
+New link-check reports bind their indexes to the exact candidate inventory using a digest. To create a private follow-up report for non-success responses, run:
+
+```sh
+node scripts/review-ghost-link-issues.mjs /private/path/import-plan.json /private/path/link-check.json /private/path/new-issue-review.json
+```
+
+The issue report contains indexes into the plan's `links` array and the combined `posts` followed by `pages` arrays, plus any exact planned-path matches. The command refuses a different or older unbound inventory and does not print the paths. The digest prevents accidental use of a stale inventory; it does not authenticate a report or prove a route. An exact path match is only a review hint, not permission to create a redirect. Review source articles and route evidence privately, and decide the correct destination before changing content or routing.

@@ -18,23 +18,23 @@
       "id": "MANIFEST",
       "description": "Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence",
       "status": "passed",
-      "evidence": "Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. Fresh import plans also inventory sanitized same-origin link candidates and the route validator summarizes matching and unreviewed targets without printing URLs; this is not comprehensive or a route verification."
+      "evidence": "Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. Fresh import plans also inventory sanitized same-origin link candidates and the route validator summarizes matching and unreviewed targets without printing URLs; this is not comprehensive or a route verification. Candidate link check results now bind to the exact inventory and can be correlated to source content indexes without printing URLs; synthetic stale/malformed report and no-overwrite tests pass."
     },
     {
       "id": "CUTOVER",
       "description": "Historical routes and content migration are verified in staging before public provider switch",
       "status": "pending",
-      "evidence": "Private read-only review on 2026-12-03 found 30/30 feature-image signature matches and current HEAD responses of 200 for 11 of 12 candidate links; one returned 404 to both HEAD and GET. Historical behavior, content rendering, full image decode, rights, untagged/page decisions, staging and cutover remain unverified. Ghost remains active."
+      "evidence": "Private review on 2026-12-03 found 30/30 feature-image signature matches and 11/12 candidate link HEAD 200; one 404 was also confirmed by GET. The failed target occurs in two exported posts and has no exact planned destination path match. Historical behavior, replacement, rights, staging and cutover remain unverified; Ghost remains active."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CMS-04 independent preparation. Review the one current 404 candidate and independently verify historical routes, image rights, untagged/page decisions and staging before cutover.",
+      "action": "Continue independent CMS-04 preparation; privately review the indexed 404 source references and obtain evidence before choosing any replacement or redirect. Historical routes, image rights, editorial decisions and staging remain open.",
       "files": [
         "scripts/ghost-link-check.mjs",
-        "scripts/check-ghost-links.mjs",
-        "tests/ghost-link-check.test.mjs",
+        "scripts/ghost-link-issues.mjs",
+        "scripts/review-ghost-link-issues.mjs",
         "docs/GHOST-ROUTE-REVIEW.md"
       ]
     }
@@ -115,7 +115,8 @@
     "CMS-04 candidate link inventory comes from sanitized anchor HTML and is not exhaustive. Query strings and fragments are omitted from saved targets, with their presence flagged; unmatched targets need manual review and may be non-blog pages. Source origins and actual routes remain unverified.",
     "CMS-04 HEAD availability check returned successful image content-type headers for 30 references on 2026-12-03, without following redirects or inspecting bytes. Query-bearing links may expire; rights, file size, content and future availability remain unverified.",
     "CMS-04 bounded GET signature check found matching declared type signatures for 30/30 referenced images on 2026-12-03, but does not fully decode or malware-scan images, determine rights or guarantee future URL availability. No image bytes were saved or migrated.",
-    "CMS-04 current link review on 2026-12-03 returned HEAD 200 for 11 of 12 distinct candidate targets and HEAD/GET 404 for one. No redirects were followed, page bodies inspected or historical behavior established; the private indexed report identifies the candidate for review."
+    "CMS-04 current link review on 2026-12-03 returned HEAD 200 for 11 of 12 distinct candidate targets and HEAD/GET 404 for one. No redirects were followed, page bodies inspected or historical behavior established; the private indexed report identifies the candidate for review.",
+    "CMS-04 private link issue report binds to the exact inventory and identifies the current 404 in two source posts; no exact planned destination path matched. The digest protects against accidental stale inventories, not tampering, and no redirect was inferred."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -282,24 +283,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:33:02.519Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ge0CwD/typecheck.log"
+      "checkedAt": "2026-12-03T05:37:07.261Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:33:18.922Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ge0CwD/test.log"
+      "checkedAt": "2026-12-03T05:37:24.219Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:33:30.243Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ge0CwD/build.log"
+      "checkedAt": "2026-12-03T05:37:30.135Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T05:33:30.244Z",
-  "verifiedSourceFingerprint": "811ed661da13eb30b1ab7b0ff09d6c7762cc4d437200bb8b806e471a5e2a7818"
+  "updatedAt": "2026-12-03T05:37:30.135Z",
+  "verifiedSourceFingerprint": "0664fda25b7e931cc2ae3f77e301562facefe9819ea20b03fb2e1a848aadb382"
 }

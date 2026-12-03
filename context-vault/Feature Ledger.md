@@ -654,3 +654,5 @@ CMS-04 continuation: added allowlisted, public-IP-pinned read-only media HEAD re
 CMS-04 continuation: added allowlisted bounded image byte-signature and hash review with no saved media bytes. Six synthetic security/stream tests pass; actual supplied-export check found 30/30 signature matches within limit. Full decoding, malware scanning, rights, future availability and cutover remain open.
 
 CMS-04 continuation: added allowlisted current candidate-link HEAD/GET checks with no URL output or redirect following. Synthetic security/CLI tests pass. A private actual review found 11/12 HEAD 200 and one HEAD/GET 404 on 2026-12-03. Historical routing, rendered destinations, rights and cutover remain open.
+
+CMS-04 continuation: added inventory-bound, index-only failed-link correlation. Synthetic mismatch/tampering/CLI tests pass; private review found one 404 target referenced by two exported posts and no exact planned destination path match. No replacement or redirect was inferred; historical route and cutover gates remain open.

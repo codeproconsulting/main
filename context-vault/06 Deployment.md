@@ -766,3 +766,5 @@ CMS-04 media HEAD check is not a download, migration, rights check or deployment
 CMS-04 signature review is not a full image validation, rights determination or migration. No image bytes were saved or uploaded; query-bearing URLs may expire. Ghost remains active.
 
 CMS-04 current link-response checks are read-only and not historical route or rendered-page acceptance. One candidate needs 404 investigation; no redirects were followed and Ghost remains active.
+
+CMS-04 link issue correlation performs no routing or deployment. An inventory digest prevents accidental stale-index matching but does not authenticate evidence; human route review remains required.

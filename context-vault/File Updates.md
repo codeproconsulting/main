@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 3, 2026, 10:32 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 3, 2026, 10:36 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,11 +8,11 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Added
 
-- `scripts/check-ghost-links.mjs`
-- `scripts/ghost-link-check.mjs`
-- `tests/ghost-link-check.test.mjs`
+- `scripts/ghost-link-issues.mjs`
+- `scripts/review-ghost-link-issues.mjs`
+- `tests/ghost-link-issues.test.mjs`
 
 ## Modified
 
 - `docs/GHOST-ROUTE-REVIEW.md`
-- `scripts/ghost-media-check.mjs`
+- `scripts/ghost-link-check.mjs`

@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| MANIFEST | Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence | passed | Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. Fresh import plans also inventory sanitized same-origin link candidates and the route validator summarizes matching and unreviewed targets without printing URLs; this is not comprehensive or a route verification. |
-| CUTOVER | Historical routes and content migration are verified in staging before public provider switch | pending | Private read-only review on 2026-12-03 found 30/30 feature-image signature matches and current HEAD responses of 200 for 11 of 12 candidate links; one returned 404 to both HEAD and GET. Historical behavior, content rendering, full image decode, rights, untagged/page decisions, staging and cutover remain unverified. Ghost remains active. |
+| MANIFEST | Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence | passed | Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. Fresh import plans also inventory sanitized same-origin link candidates and the route validator summarizes matching and unreviewed targets without printing URLs; this is not comprehensive or a route verification. Candidate link check results now bind to the exact inventory and can be correlated to source content indexes without printing URLs; synthetic stale/malformed report and no-overwrite tests pass. |
+| CUTOVER | Historical routes and content migration are verified in staging before public provider switch | pending | Private review on 2026-12-03 found 30/30 feature-image signature matches and 11/12 candidate link HEAD 200; one 404 was also confirmed by GET. The failed target occurs in two exported posts and has no exact planned destination path match. Historical behavior, replacement, rights, staging and cutover remain unverified; Ghost remains active. |
 
 ## Exact next actions
 
-1. Continue CMS-04 independent preparation. Review the one current 404 candidate and independently verify historical routes, image rights, untagged/page decisions and staging before cutover.
-   Files: `scripts/ghost-link-check.mjs`, `scripts/check-ghost-links.mjs`, `tests/ghost-link-check.test.mjs`, `docs/GHOST-ROUTE-REVIEW.md`
+1. Continue independent CMS-04 preparation; privately review the indexed 404 source references and obtain evidence before choosing any replacement or redirect. Historical routes, image rights, editorial decisions and staging remain open.
+   Files: `scripts/ghost-link-check.mjs`, `scripts/ghost-link-issues.mjs`, `scripts/review-ghost-link-issues.mjs`, `docs/GHOST-ROUTE-REVIEW.md`
 
 ## Known risks and unfinished work
 
@@ -117,12 +117,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CMS-04 HEAD availability check returned successful image content-type headers for 30 references on 2026-12-03, without following redirects or inspecting bytes. Query-bearing links may expire; rights, file size, content and future availability remain unverified.
 - CMS-04 bounded GET signature check found matching declared type signatures for 30/30 referenced images on 2026-12-03, but does not fully decode or malware-scan images, determine rights or guarantee future URL availability. No image bytes were saved or migrated.
 - CMS-04 current link review on 2026-12-03 returned HEAD 200 for 11 of 12 distinct candidate targets and HEAD/GET 404 for one. No redirects were followed, page bodies inspected or historical behavior established; the private indexed report identifies the candidate for review.
+- CMS-04 private link issue report binds to the exact inventory and identifies the current 404 in two source posts; no exact planned destination path matched. The digest protects against accidental stale inventories, not tampering, and no redirect was inferred.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T05:33:02.519Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ge0CwD/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T05:33:18.922Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ge0CwD/test.log`
-- **passed**: `npm run build` (2026-12-03T05:33:30.243Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ge0CwD/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T05:37:07.261Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T05:37:24.219Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/test.log`
+- **passed**: `npm run build` (2026-12-03T05:37:30.135Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

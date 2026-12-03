@@ -791,3 +791,5 @@ CMS-04 link candidate extraction lives in scripts/import-ghost.mjs, summary comp
 CMS-04 media availability checks use scripts/ghost-media-check.mjs, scripts/check-ghost-media.mjs and tests/ghost-media-check.test.mjs; private reports remain ignored.
 
 CMS-04 candidate response review uses scripts/ghost-link-check.mjs, scripts/check-ghost-links.mjs and tests/ghost-link-check.test.mjs with shared network controls in scripts/ghost-media-check.mjs.
+
+CMS-04 failed-link source correlation uses scripts/ghost-link-issues.mjs, scripts/review-ghost-link-issues.mjs and tests/ghost-link-issues.test.mjs; the private inventories and reports remain ignored.

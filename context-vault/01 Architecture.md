@@ -748,3 +748,5 @@ CMS-04 media HEAD review is read-only, requires explicit hostname allowlisting, 
 CMS-04 media review optionally performs a public-IP-pinned GET with a 10 MiB per-image streaming limit, supported image signature checks and SHA-256 metadata. It stores no image bytes and does not fully decode or determine rights.
 
 CMS-04 candidate link review uses explicit host allowlisting, public IPv4 pinning, HEAD or bounded-header GET, and no redirect following. Private reports contain candidate indexes/status, not URLs.
+
+CMS-04 candidate link response checks now bind their indexes to an inventory digest. A read-only correlator creates private index-only issue reports; digest binding is not authenticity or route verification.
