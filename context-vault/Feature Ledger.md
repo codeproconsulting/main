@@ -708,3 +708,5 @@ CMS-MOB-01 stages supported nested-list text editing. Nested structure creation 
 CMS-MOB-01 stages nested list sibling/child insertion; nested item deletion/reordering and target/device acceptance remain open.
 
 CMS-MOB-01 stages nested list insertion, item deletion and sibling swapping. Unsupported list markup and target/device acceptance remain open.
+
+CMS-MOB-01 stages text edits inside supported formatted table cells; merged or unsupported tables and target/device acceptance remain open.

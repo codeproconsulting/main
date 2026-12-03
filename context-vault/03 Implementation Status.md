@@ -986,3 +986,5 @@ CMS-MOB-01 stages text editing inside supported nested lists, with depth/item bo
 CMS-MOB-01 stages native sibling/child insertion in supported nested lists. Synthetic checks cover preserved markup, path validation, depth/item limits and stale versions. Nested deletion/reordering and target/device/lifecycle acceptance remain open.
 
 CMS-MOB-01 stages nested-list item deletion and sibling swapping with descendant warnings and last-item protection. Synthetic tests cover preservation, boundaries, protected content and uncertain saves. Device/target/lifecycle acceptance remains open.
+
+CMS-MOB-01 stages text editing inside supported formatted table cells. Synthetic checks cover cell positions, markup and links, merged-cell protection, stale versions and uncertain saves. Target/device/lifecycle acceptance remains open.
