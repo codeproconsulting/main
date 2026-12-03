@@ -18,19 +18,19 @@
       "id": "SERVICE",
       "description": "Counts and source breakdowns use explicit creation-date cohorts and current manager scope",
       "status": "passed",
-      "evidence": "Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution."
+      "evidence": "Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution. Supported cohort periods are 3, 6, 12 and 24 months; invalid periods are rejected."
     },
     {
       "id": "CLIENTS",
       "description": "Managers can inspect cohort counts and source breakdowns on web and native",
       "status": "pending",
-      "evidence": "Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only."
+      "evidence": "Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only. Period selection added on web and native; native rejects mismatched responses from older servers. Native 8b9310a local only, typecheck/lint/59 tests pass."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify source rendering and cohort edge cases as practical, then continue an approved independent reporting feature while target, visual/device and release gates remain deferred.",
+      "action": "Continue approved independent reporting implementation; defer target and visual/device acceptance. Period selection and legacy server mismatch are covered synthetically.",
       "files": [
         "app/admin/reports.server.ts",
         "app/admin/reports.tsx",
@@ -267,24 +267,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:18:51.578Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/typecheck.log"
+      "checkedAt": "2026-12-03T02:21:37.046Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:19:07.555Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/test.log"
+      "checkedAt": "2026-12-03T02:21:52.950Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:19:13.435Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/build.log"
+      "checkedAt": "2026-12-03T02:21:58.657Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T02:19:13.435Z",
-  "verifiedSourceFingerprint": "a3206cf968c20ecb3c6e6b25028c5ea1f6e2cd80ba46431477bc6eb2c4f0f5ac"
+  "updatedAt": "2026-12-03T02:21:58.658Z",
+  "verifiedSourceFingerprint": "e0d4ae886664ca83bdbd6afd91b4503e69d312d42d1e371561af090bac5b2ac7"
 }

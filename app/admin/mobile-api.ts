@@ -1,6 +1,6 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {recordContactAttempt} from "./contact-attempt.server";
-import {operationalReport} from "./reports.server";
+import {intakePeriod,operationalReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
 import {firstResponseSettings,saveFirstResponsePolicy} from "./first-response-settings.server";
 import {boundedUploadForm} from "./storage.server";
@@ -332,7 +332,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "intake-report") {
       const refresh=()=>mobileStaff(request);
-      const report=await operationalReport(await refresh(),refresh);
+      const report=await operationalReport(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get("months")));
       return reply({intake:report.intake,total:report.total,truncated:report.truncated});
     }
     if (params.resource === "connection-report") {

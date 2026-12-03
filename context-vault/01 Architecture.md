@@ -716,3 +716,5 @@ CRM-21 reporting derives an elapsed-time average from each scoped enquiry creati
 CRM-21 native management reads connection aggregates through a private no-store mobile API which reuses the web operational report. The existing mobile API rejects team-restricted managers; they use the scoped web report. Native results require online access and are not cached.
 
 CRM-22 intake cohorts derive the latest 12 UTC creation months and current source breakdowns from the existing scoped bounded lead scan; invalid and future creation dates are counted separately. The native endpoint exposes aggregate data without caching and preserves mobile restricted-manager denial.
+
+CRM-22 intake cohorts support 3, 6, 12 or 24 UTC months; 12 remains the default. Native validates the returned month count so older servers cannot silently misrepresent a selection.

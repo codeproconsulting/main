@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Counts and source breakdowns use explicit creation-date cohorts and current manager scope | passed | Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution. |
-| CLIENTS | Managers can inspect cohort counts and source breakdowns on web and native | pending | Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only. |
+| SERVICE | Counts and source breakdowns use explicit creation-date cohorts and current manager scope | passed | Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution. Supported cohort periods are 3, 6, 12 and 24 months; invalid periods are rejected. |
+| CLIENTS | Managers can inspect cohort counts and source breakdowns on web and native | pending | Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only. Period selection added on web and native; native rejects mismatched responses from older servers. Native 8b9310a local only, typecheck/lint/59 tests pass. |
 
 ## Exact next actions
 
-1. Verify source rendering and cohort edge cases as practical, then continue an approved independent reporting feature while target, visual/device and release gates remain deferred.
+1. Continue approved independent reporting implementation; defer target and visual/device acceptance. Period selection and legacy server mismatch are covered synthetically.
    Files: `app/admin/reports.server.ts`, `app/admin/reports.tsx`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`
 
 ## Known risks and unfinished work
@@ -105,9 +105,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T02:18:51.578Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T02:19:07.555Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/test.log`
-- **passed**: `npm run build` (2026-12-03T02:19:13.435Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T02:21:37.046Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T02:21:52.950Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/test.log`
+- **passed**: `npm run build` (2026-12-03T02:21:58.657Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nuex8T/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

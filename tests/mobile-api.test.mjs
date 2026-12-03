@@ -834,6 +834,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     role = "owner";
     process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED="true";
     Object.assign(leads[0],{$createdAt:"2030-01-01T00:00:00.000Z",firstConnectedAt:"2030-01-01T02:00:00.000Z",firstConnectedEvent:"synthetic-event",teamId:"synthetic-team"});
+    assert.equal((await send("intake-report?months=13",auth)).status,400);
+    const shorterIntake=await (await send("intake-report?months=3",auth)).json();assert.equal(shorterIntake.intake.months.length,3);
     const intakeResponse=await send("intake-report",auth);assert.equal(intakeResponse.status,200);assert.match(intakeResponse.headers.get("Cache-Control"),/private, no-store/);const intake=await intakeResponse.json();assert.equal(intake.intake.months.length,12);assert.deepEqual(Object.keys(intake).sort(),["intake","total","truncated"]);
     const connectionResponse=await send("connection-report",auth);
     assert.equal(connectionResponse.status,200);assert.match(connectionResponse.headers.get("Cache-Control"),/private, no-store/);

@@ -209,3 +209,9 @@ test('intake cohorts count UTC creation months and current source within team sc
  leads=[makeLead(0,{$createdAt:current,teamId:'team-alpha',source:'Web'}),makeLead(1,{$createdAt:previous,teamId:'team-alpha',source:''}),makeLead(2,{$createdAt:'bad',teamId:'team-alpha'}),makeLead(3,{$createdAt:old,teamId:'team-alpha'}),makeLead(4,{$createdAt:new Date(now.getTime()+86400000).toISOString(),teamId:'team-alpha'}),makeLead(5,{$createdAt:current,teamId:'team-beta',source:'Foreign'})];
  const result=await reports.operationalReport(actor,async()=>actor);assert.equal(result.total,5);assert.equal(result.intake.months.length,12);assert.equal(result.intake.months[0].month,current.slice(0,7));assert.deepEqual(result.intake.months[0].sources.rows,[['Web',1]]);assert.deepEqual(result.intake.months[1].sources.rows,[['Unknown',1]]);assert.equal(result.intake.invalidCreationDates,1);assert.equal(result.intake.futureCreationDates,1);
 });
+
+
+test('intake period accepts only supported choices and includes the requested number of UTC months',async()=>{
+ for(const value of ['3','6','12','24']){const period=reports.intakePeriod(value);const result=await reports.operationalReport(staff,refresh,period);assert.equal(result.intake.months.length,Number(value));}
+ assert.equal(reports.intakePeriod(null),12);for(const value of ['', '0','13','012','3.0',' 3','NaN'])assert.throws(()=>reports.intakePeriod(value),isStatus(400));
+});

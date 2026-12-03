@@ -614,3 +614,5 @@ CRM-21 continuation: native global management has an online-only connection summ
 CRM-21 source is staged; target, rendered/device and release acceptance remain open. CRM-22 starts the approved new-enquiries-by-period/source report. [[Sessions/2026-12-03-22]]
 
 CRM-22 in progress: web/native monthly enquiry cohorts group current source values within the existing bounded, scoped lead scan, excluding invalid and future dates. Synthetic role/date and 59 native tests plus native typecheck/lint pass; native a7bd281 is local only. Target, visual/device and release are pending.
+
+CRM-22 continuation: managers can choose 3, 6, 12 or 24 UTC creation months on web/native; the native client detects an older server returning a mismatched period. Synthetic service/API and legacy-client tests pass; native 8b9310a local only, target/device/release pending.

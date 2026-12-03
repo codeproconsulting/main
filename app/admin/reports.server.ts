@@ -3,10 +3,17 @@ import { allow, audit } from "./crm.server";
 import {firstConnectedState} from "./reminder-policy";
 import { requireActiveTeam } from "./team-scope.server";
 import { canManage, isRestrictedManager, type Lead, type Staff } from "./domain";
+import { intakePeriods } from "./intake-period";
 
 export const reportLimit = 10_000;
 const pageSize = 100;
 const displayGroups = 20;
+export function intakePeriod(value:string|null) {
+  if(value===null)return 12;
+  const period=Number(value);
+  if(!intakePeriods.some(option=>String(option)===value&&option===period))throw new Response("Choose a valid reporting period.",{status:400});
+  return period;
+}
 const reportFields = ["stage", "source", "country", "owner"] as const;
 const exportFields = ["$id", "$createdAt", "name", "email", "phone", "service", "source", "country", "stage", "owner", "priority", "nextFollowUp"] as const;
 
@@ -60,7 +67,8 @@ function requireSameTeam(staff: Staff, current: Staff) {
     current.managerScope === "team" && current.teamId === staff.teamId);
 }
 
-export async function operationalReport(staff: Staff, refreshStaff?: () => Promise<Staff>) {
+export async function operationalReport(staff: Staff, refreshStaff?: () => Promise<Staff>, period=12) {
+  if(!intakePeriods.some(option=>option===period))throw new Response("Choose a valid reporting period.",{status:400});
   const teamScoped = isRestrictedManager(staff);
   if (teamScoped) {
     allow(staff.active && Boolean(refreshStaff));
@@ -75,7 +83,7 @@ export async function operationalReport(staff: Staff, refreshStaff?: () => Promi
   const connection={recorded:0,unknown:0,invalid:0,timed:0,invalidTiming:0,averageHours:null as number|null};
   let elapsedMilliseconds=0;
   const now=new Date();
-  const months=Array.from({length:12},(_,index)=>new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-index,1)).toISOString().slice(0,7));
+  const months=Array.from({length:period},(_,index)=>new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-index,1)).toISOString().slice(0,7));
   const cohorts=new Map(months.map(month=>[month,{total:0,sources:new Map<string,number>()}]));
   let invalidCreationDates=0,futureCreationDates=0;
 

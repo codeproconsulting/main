@@ -734,3 +734,5 @@ CRM-21 continuation: with the default-off connection projection enabled, pre-con
 CRM-21 mobile connection reports require a coordinated server and compatible native release, enabled connection projection and its accepted schema. No deployment or OTA has been performed. Existing mobile policy blocks team-restricted managers, who use web reporting.
 
 CRM-22 native intake reporting needs matching server and native releases; no deployment or OTA has been performed. Mobile restricted managers remain web-only. Reports disclose UTC months and incomplete scans over 10,000 records.
+
+CRM-22 period choices require a compatible API and native release; the native client reports an unsupported selection if an older server returns a different period. No release has occurred.
