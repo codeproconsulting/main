@@ -1,6 +1,6 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
-import {mobileArticle,mobileArticles,mobileRevision,mobileRevisions} from "./mobile-content.server";
-import {appendMobileContent,createMobilePost,restoreMobilePost,updateMobileMetadata,updateMobilePublication,type MobileAppendInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
+import {mobileArticle,mobileArticles,mobilePublicMedia,mobileRevision,mobileRevisions} from "./mobile-content.server";
+import {appendMobileContent,createMobilePost,restoreMobilePost,setMobileCover,updateMobileMetadata,updateMobilePublication,type MobileAppendInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
@@ -210,6 +210,10 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-cover-images'){
+      if(process.env.CRM_MOBILE_ARTICLE_COVER_ENABLED!=='true')return reply({error:'Article cover selection is not enabled.'},404);
+      const refresh=()=>mobileStaff(request),staff=await refresh();return reply(await mobilePublicMedia(staff,refresh,new URL(request.url).searchParams.get('page')));
+    }
     if(params.resource==='article-revisions'||params.resource==='article-revision'){
       if(process.env.CRM_MOBILE_ARTICLE_REVISIONS_ENABLED!=='true')return reply({error:'Article history is not enabled.'},404);
       const refresh=()=>mobileStaff(request),staff=await refresh(),url=new URL(request.url),id=recordId(request,'article');
@@ -479,6 +483,15 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-cover'){
+      if(process.env.CRM_MOBILE_ARTICLE_COVER_ENABLED!=='true')return reply({error:'Article cover selection is not enabled.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,2048,'Article cover')).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||typeof body.mediaId!=='string'||!Number.isSafeInteger(body.version))return reply({error:'Invalid cover fields.'},400);
+      return reply(await setMobileCover(staff,id,body.mediaId,body.version,refresh));
+    }
     if(params.resource==='article-restore'){
       if(process.env.CRM_MOBILE_ARTICLE_REVISIONS_ENABLED!=='true')return reply({error:'Article history is not enabled.'},404);
       if(request.method!=='POST')return reply({error:'Method not allowed.'},405);

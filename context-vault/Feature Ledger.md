@@ -674,3 +674,5 @@ CMS-MOB-01 staged native authoring can append plain-text headings and paragraphs
 CMS-MOB-01 native draft creation is staged with fixed section/slug, optional plain text and guarded uncertain-write recovery. Full rich editing, media, revision controls and lifecycle/target/device acceptance remain open.
 
 CMS-MOB-01 native revision list, sanitized preview and guarded restore are staged. Full rich editing, media and lifecycle/target/device acceptance remain open.
+
+CMS-MOB-01 can select already-public media as an article cover in staged source. Native upload, media visibility, full rich editing and lifecycle/target/device acceptance remain open.

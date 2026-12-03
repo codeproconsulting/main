@@ -784,3 +784,5 @@ Native article text additions are staged and default off. Target validation and 
 Native article draft creation is staged and default off. Verify the unique posts section/slug index and the reconciliation procedure in `deploy/CRM-DEPLOYMENT.md` before release. No deployment or Ghost migration is recorded.
 
 Native revision history and restore are staged and default off. Verify target revision query/index support and reconciliation as described in `deploy/CRM-DEPLOYMENT.md`; no deployment or Ghost cutover is recorded.
+
+Native cover selection is staged and default off. Verify the public origin and target media query/index support, then follow the lock-reconciliation procedure in `deploy/CRM-DEPLOYMENT.md`. No release or Ghost cutover is recorded.

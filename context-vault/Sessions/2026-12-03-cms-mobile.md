@@ -23,3 +23,5 @@ Staged append-only native content authoring with an independent default-off capa
 Staged native draft creation: server-issued submission identity, fixed section/slug uniqueness checks, escaped plain text, current staff access and audit/lock recovery; added native guarded draft form. The focused server/API suite passed 22 tests. Unique-index target verification and native lifecycle/device acceptance remain pending.
 
 Staged revision history and restore: bounded projected listing, sanitized content preview, current role/version validation, content restore preserving current URL and publication state, audit/snapshot and retained locks on ambiguous writes. Focused synthetic server/API tests passed. Target index support and mobile lifecycle/device acceptance remain pending.
+
+Staged native cover selection from public media: projected paginated list and opt-in previews, current image visibility and staff access rechecks, versioned article update, snapshots/audit and retained article/media/staff locks on uncertainty. Focused server/API suite passed 26 tests. Native upload, lifecycle and target/device acceptance remain pending.

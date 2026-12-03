@@ -4,6 +4,7 @@ export { safeArticle } from "~/lib/article-html";
 import { AppwriteError, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { canEditContent, canPublish, type Post, type Staff } from "./domain";
 import { allow, audit, definitiveWriteRejection, field, dateField, serialized, staffAccessLock, UnconfirmedMutation } from "./crm.server";
+import {imageTypes,mediaFor} from "./media.server";
 export const protectedPublication = (post: Post) => ["published", "scheduled"].includes(post.status);
 export async function postsFor(staff: Staff) {
   allow(canEditContent(staff));
@@ -37,6 +38,24 @@ async function snapshot(staff: Staff, post: Post) {
 }
 export type MobileMetadataInput={version:number;title:string;excerpt:string;metaTitle:string;metaDescription:string;author:string};
 export type MobilePublicationInput={version:number;status:string;publishedAt:string};
+export async function setMobileCover(staff:Staff,id:string,mediaId:string,version:number,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(mediaId)||!Number.isSafeInteger(version)||version<1)throw new Response('Invalid cover request.',{status:400});
+ let origin:string;try{const url=new URL(process.env.VITE_APP_URL||'https://proconsulting.uk');if(url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error();origin=url.origin;}catch{throw new Response('Public website address needs review.',{status:503});}
+ return serialized(`post:${id}`,()=>serialized(`media:${mediaId}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+  const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
+  if(post.version!==version)throw new Response('This article changed. Reload before saving.',{status:409});allow(!protectedPublication(post)||canPublish(actor));
+  const media=await mediaFor(mediaId);if(!media.published||!imageTypes.includes(media.mime)||!media.alt.trim()||media.alt.length>300)throw new Response('This image is no longer available for public use.',{status:409});
+  const existing=imageMetadata(post.metadata);if(!existing)throw new Response('Article image metadata needs review.',{status:409});
+  const metadata=JSON.stringify({...existing,feature_image_alt:media.alt});if(metadata.length>65536)throw new Response('Article metadata exceeds the supported size.',{status:400});
+  const image=`${origin}/media/${mediaId}`;if(post.image===image&&featureImageAlt(post)===media.alt)return {version:post.version,unchanged:true};
+  try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
+  let intent:{$id:string}|undefined;
+  try{intent=await audit(actor,id,'post','Post cover change requested',{mediaId,fromVersion:post.version,version:post.version+1,state:'pending'});await updateDocument('posts',id,{image,metadata,version:post.version+1});await updateDocument('activities',intent.$id,{event:'Post cover changed',details:JSON.stringify({mediaId,version:post.version+1,state:'completed'})});return {version:post.version+1,unchanged:false};}
+  catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article cover could not be confirmed. Contact an administrator before retrying.');}
+ })));
+}
 export async function restoreMobilePost(staff:Staff,id:string,revisionId:string,version:number,refresh:()=>Promise<Staff>){
  allow(staff.active&&canEditContent(staff));
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(revisionId)||!Number.isSafeInteger(version)||version<1)throw new Response('Invalid revision request.',{status:400});
