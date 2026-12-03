@@ -152,8 +152,8 @@ export function workingTimeReached(start:string,now:string,policy:WorkingHoursPo
 }
 
 export const firstContactStages = ['New','Attempting contact'] as const;
-export function unassignedEscalationEligible(lead:{$id:string;$createdAt:string;owner?:string;stage:string;duplicateOf?:string;version:number},recipient:{$id:string;active:boolean;role:string;managerScope?:string;revocationPending?:string},notice:{recipient:string;entityId:string;sourceId:string;sourceVersion:number;dueAt:string}){
- return activeCaseReviewer(recipient)&&!lead.owner&&firstContactStages.some(stage=>stage===lead.stage)&&!lead.duplicateOf&&Number.isSafeInteger(lead.version)&&lead.version>=1&&notice.recipient===recipient.$id&&notice.entityId===lead.$id&&notice.sourceId===lead.$id&&notice.sourceVersion===lead.version&&notice.dueAt===lead.$createdAt;
+export function unassignedEscalationEligible(lead:{$id:string;$createdAt:string;owner?:string;stage:string;duplicateOf?:string;firstConnectedAt?:string;firstConnectedEvent?:string;version:number},recipient:{$id:string;active:boolean;role:string;managerScope?:string;revocationPending?:string},notice:{recipient:string;entityId:string;sourceId:string;sourceVersion:number;dueAt:string}){
+ return activeCaseReviewer(recipient)&&firstConnectedState(lead)==='unknown'&&!lead.owner&&firstContactStages.some(stage=>stage===lead.stage)&&!lead.duplicateOf&&Number.isSafeInteger(lead.version)&&lead.version>=1&&notice.recipient===recipient.$id&&notice.entityId===lead.$id&&notice.sourceId===lead.$id&&notice.sourceVersion===lead.version&&notice.dueAt===lead.$createdAt;
 }
 export function currentUnassignedEscalation(lead:Parameters<typeof unassignedEscalationEligible>[0],recipient:Parameters<typeof unassignedEscalationEligible>[1],notice:Parameters<typeof unassignedEscalationEligible>[2],now:string,policy:WorkingHoursPolicy){
  if(!unassignedEscalationEligible(lead,recipient,notice))return false;
@@ -187,4 +187,10 @@ export function advanceWorkingTime(start:string,now:string,policy:WorkingHoursPo
   if(elapsed>=policy.targetMinutes*60000)return {through:new Date(time).toISOString(),elapsedMs:policy.targetMinutes*60000,reached:true,complete:time===end};
  }
  return {through:new Date(time).toISOString(),elapsedMs:elapsed,reached:false,complete:time===end};
+}
+
+export function firstConnectedState(lead:{firstConnectedAt?:string;firstConnectedEvent?:string}):'unknown'|'connected'|'invalid'{
+ const at=lead.firstConnectedAt||'',event=lead.firstConnectedEvent||'';
+ if(!at&&!event)return 'unknown';
+ return at&&event&&Number.isFinite(Date.parse(at))&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(event)?'connected':'invalid';
 }

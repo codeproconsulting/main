@@ -75,7 +75,7 @@ before(async()=>{
    if(collection==='tasks'&&options.failTaskCreate)return Response.json({}, {status:options.failTaskCreate});
    assert.deepEqual(permissions,[]);
    if(store.has(documentId))return Response.json({}, {status:409});
-   const row={...data,$id:documentId};
+   const row={...data,$id:documentId,...(collection==='activities'&&data.event==='Contact attempt logged'?{$createdAt:'2030-01-01T10:00:00.000Z'}:{})};
    store.set(documentId,row);
    if(collection==='tasks'&&options.loseTaskCreateAck)throw new Error('Synthetic lost acknowledgement');
    if(collection==='leads'&&options.loseAck||collection==='activities'&&options.loseNoteAck&&data.event==='Note corrected'||collection==='activities'&&options.loseContactAck&&data.event==='Contact attempt logged')throw new Error('Synthetic lost acknowledgement');
@@ -1245,4 +1245,26 @@ test('contact logging blocks disabled, inactive, restricted and duplicate contex
  const input={submissionId:token,channel:'Phone',outcome:'Connected',note:''};leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New'});
  try{delete process.env.CRM_CONTACT_LOG_ENABLED;await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',input),errorStatus(404));process.env.CRM_CONTACT_LOG_ENABLED='true';profiles.set(counselor.$id,{...counselor,active:false});await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',input),errorStatus(403));profiles.set(counselor.$id,counselor);profiles.set(manager.$id,{...manager,managerScope:'team',teamId:'a'});await assert.rejects(()=>contactAttempt.recordContactAttempt(manager,'lead',input),errorStatus(403));leads.get('lead').duplicateOf='other';await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',input),errorStatus(409));assert.equal(activities.size,0);}
  finally{delete process.env.CRM_CONTACT_LOG_ENABLED;}
+});
+
+
+test('connected contact projects the first timestamp once and unanswered attempts do not',async()=>{
+ process.env.CRM_CONTACT_LOG_ENABLED='true';process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});const input={submissionId:token,channel:'Phone',outcome:'No answer',note:''};
+ try{await contactAttempt.recordContactAttempt(counselor,'lead',input);assert.equal(leads.get('lead').firstConnectedAt,undefined);const connected={...input,submissionId:'d21265d0-363f-4a4c-b777-0e67b36930db',outcome:'Connected'};options.loseContactAck=true;const first=await contactAttempt.recordContactAttempt(counselor,'lead',connected);delete options.loseContactAck;assert.equal(leads.get('lead').firstConnectedAt,first.$createdAt);assert.equal(leads.get('lead').firstConnectedEvent,first.$id);assert.equal(leads.get('lead').version,2);await contactAttempt.recordContactAttempt(counselor,'lead',connected);assert.equal(leads.get('lead').version,2);await contactAttempt.recordContactAttempt(counselor,'lead',{...connected,submissionId:'d21265d0-363f-4a4c-b777-0e67b36930dc'});assert.equal(leads.get('lead').firstConnectedEvent,first.$id);assert.equal(leads.get('lead').version,2);}
+ finally{delete process.env.CRM_CONTACT_LOG_ENABLED;delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;}
+});
+test('uncertain connected projection retains lead and staff locks for reconciliation',async()=>{
+ process.env.CRM_CONTACT_LOG_ENABLED='true';process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';process.env.NODE_ENV='production';dependencies.locks=new Map();leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});options.failPatch='leads';
+ try{await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',{submissionId:token,channel:'Phone',outcome:'Connected',note:''}),error=>error instanceof crm.UnconfirmedMutation);assert.equal(activities.size,1);assert.equal(dependencies.locks.size,2);assert.equal(leads.get('lead').firstConnectedAt,undefined);delete options.failPatch;dependencies.locks.clear();await contactAttempt.recordContactAttempt(counselor,'lead',{submissionId:token,channel:'Phone',outcome:'Connected',note:''});assert.equal(activities.size,1);assert.ok(leads.get('lead').firstConnectedAt);assert.equal(dependencies.locks.size,0);}
+ finally{delete process.env.CRM_CONTACT_LOG_ENABLED;delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;process.env.NODE_ENV='test';}
+});
+test('unknown connected event creation retains locks and malformed projections fail closed',async()=>{
+ process.env.CRM_CONTACT_LOG_ENABLED='true';process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';process.env.NODE_ENV='production';dependencies.locks=new Map();leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});const input={submissionId:token,channel:'Phone',outcome:'Connected',note:''};
+ try{options.failAudit=true;options.auditStatus=503;await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',input),error=>error instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal(activities.size,0);dependencies.locks.clear();delete options.failAudit;leads.get('lead').firstConnectedAt='invalid';leads.get('lead').firstConnectedEvent='event';await assert.rejects(()=>contactAttempt.recordContactAttempt(counselor,'lead',input),errorStatus(409));assert.equal(activities.size,0);assert.equal(dependencies.locks.size,0);}
+ finally{delete process.env.CRM_CONTACT_LOG_ENABLED;delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;process.env.NODE_ENV='test';}
+});
+test('first-contact worker skips a connected enquiry and rejects malformed connection evidence',async()=>{
+ process.env.ENABLE_FIRST_CONTACT_TASKS='true';leads.set('lead',{$id:'lead',$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'New',version:1,firstContactState:'pending',firstConnectedAt:'2030-01-01T11:00:00.000Z',firstConnectedEvent:'event'});
+ try{assert.equal(await firstContact.createFirstContactTask(manager.$id,'lead'),'skipped');assert.equal(dependencies.tasks.size,0);leads.set('bad',{$id:'bad',$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'New',version:1,firstContactState:'pending',firstConnectedAt:'invalid'});await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'bad'),errorStatus(409));}
+ finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
 });

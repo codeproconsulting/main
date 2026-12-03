@@ -1,5 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,advanceWorkingTime,firstContactStages} from '../app/admin/reminder-policy.ts';
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,advanceWorkingTime,firstContactStages,firstConnectedState} from '../app/admin/reminder-policy.ts';
 const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const q=(method,attribute,values)=>JSON.stringify({method,attribute,values});
 export const reminderId=(task,offset=0)=>offset===0?hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}`):hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}:offset:${offset}`);
@@ -106,6 +106,7 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
      if(signal?.aborted){result.stopped=true;break;}
      try{let staffLocked=false,needsStaffLock=false;const acquired=await lock(`lead:${candidate.$id}`,async()=>{
       const lead=await optional('leads',candidate.$id);if(!lead||lead.owner||lead.duplicateOf||!firstContactStages.includes(lead.stage)||!responseRecipients.length)return;
+      if(firstConnectedState(lead)==='invalid'){result.failed++;onError({id:'first-connected-record',status:'invalid_connection_projection'});return;}
       needsStaffLock=true;staffLocked=await lock('staff:access',async()=>{
       for(const entry of responseRecipients){
        if(signal?.aborted){result.stopped=true;break;}

@@ -50,3 +50,7 @@ test('bounded working-time slices match direct evaluation across daylight saving
  let through=start,elapsed=0,result;do{result=advanceWorkingTime(through,end,p,elapsed,1);assert.ok(result);through=result.through;elapsed=result.elapsedMs;}while(!result.reached&&!result.complete);
  assert.equal(result.reached,workingTimeReached(start,end,p));
 });
+test('explicit connection suppresses unassigned first-response escalation',async()=>{
+ const {currentUnassignedEscalation}=await import('../app/admin/reminder-policy.ts');const lead={$id:'lead',$createdAt:'2030-01-07T04:00:00.000Z',owner:'',stage:'New',version:1},manager={$id:'manager',role:'manager',active:true},notice={recipient:'manager',entityId:'lead',sourceId:'lead',sourceVersion:1,dueAt:lead.$createdAt};
+ assert.equal(currentUnassignedEscalation({...lead,firstConnectedAt:'2030-01-07T05:00:00.000Z',firstConnectedEvent:'event'},manager,notice,'2030-01-07T06:00:00.000Z',policy),false);assert.equal(currentUnassignedEscalation({...lead,firstConnectedAt:'invalid'},manager,notice,'2030-01-07T06:00:00.000Z',policy),false);
+});

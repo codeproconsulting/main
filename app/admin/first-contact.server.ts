@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {firstContactStages} from './reminder-policy';
+import {firstContactStages,firstConnectedState} from './reminder-policy';
 import {AppwriteError,createDocument,getDocument,listDocuments,query,updateDocument} from '~/lib/appwrite.server';
 import {allow,definitiveWriteRejection,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
 import {canManage,canUseCRM,isRestrictedManager,stages,type Activity,type Lead,type Staff,type Task} from './domain';
@@ -16,8 +16,9 @@ export async function createFirstContactTask(actorId:string,leadId:string){
   const actor=await getDocument<Staff>('staff',actorId);allow(actor.active&&!actor.revocationPending&&canManage(actor));
   const lead=await getDocument<Lead>('leads',leadId);if(lead.firstContactState!=='pending')return 'already-handled' as const;
   if(!Number.isSafeInteger(lead.version)||lead.version<1||lead.version>=Number.MAX_SAFE_INTEGER||!stages.some(stage=>stage===lead.stage))throw new Response('The enquiry needs first-contact review.',{status:409});
+  const connected=firstConnectedState(lead);if(connected==='invalid')throw new Response('The first-contact record needs review.',{status:409});
   const id=stableId(leadId),existing=await readOptional<Activity>('activities',id);
-  if((!firstContactStages.some(stage=>stage===lead.stage)||lead.duplicateOf)&&!existing){
+  if((connected==='connected'||!firstContactStages.some(stage=>stage===lead.stage)||lead.duplicateOf)&&!existing){
    try{await createDocument('activities',{actor:actor.$id,entityId:leadId,entityType:'lead',event:'First-contact task skipped',details:JSON.stringify({state:'skipped',taskId:id})},id);}
    catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('The skipped first-contact audit needs reconciliation.');}
    try{await updateDocument('leads',leadId,{firstContactState:'skipped',version:lead.version+1});}
@@ -30,7 +31,7 @@ export async function createFirstContactTask(actorId:string,leadId:string){
   if(!Number.isFinite(created)||!Number.isFinite(due))throw new Response('The enquiry needs first-contact review.',{status:409});
   const dueAt=new Date(due).toISOString();let event=existing;
   if(!event){
-   if(!firstContactStages.some(stage=>stage===lead.stage)||lead.duplicateOf)throw new Response('The enquiry changed before first-contact creation.',{status:409});
+   if(connected==='connected'||!firstContactStages.some(stage=>stage===lead.stage)||lead.duplicateOf)throw new Response('The enquiry changed before first-contact creation.',{status:409});
    try{event=await createDocument('activities',{actor:actor.$id,entityId:leadId,entityType:'lead',event:'First-contact task requested',details:JSON.stringify({state:'pending',taskId:id,owner:lead.owner,title,dueAt})},id);}
    catch(error){event=await readOptional<Activity>('activities',id).catch(()=>null);if(!event){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('The first-contact audit could not be confirmed.');}}
   }
@@ -38,7 +39,7 @@ export async function createFirstContactTask(actorId:string,leadId:string){
   if(event.entityId!==leadId||event.entityType!=='lead'||!((original.state==='pending'&&event.event==='First-contact task requested')||(original.state==='completed'&&event.event==='First-contact task created'))||original.taskId!==id||original.title!==title||typeof original.owner!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(original.owner)||typeof original.dueAt!=='string'||!Number.isFinite(Date.parse(original.dueAt)))throw new UnconfirmedMutation('The first-contact audit needs reconciliation.');
   let task=await readOptional<Task>('tasks',id);
   if(!task){
-   if(original.state==='completed'||original.owner!==lead.owner||!firstContactStages.some(stage=>stage===lead.stage)||lead.duplicateOf)throw new UnconfirmedMutation('The first-contact task needs reconciliation before retrying.');
+   if(original.state==='completed'||original.owner!==lead.owner||connected==='connected'||!firstContactStages.some(stage=>stage===lead.stage)||lead.duplicateOf)throw new UnconfirmedMutation('The first-contact task needs reconciliation before retrying.');
    try{task=await createDocument('tasks',{leadId,title,dueAt:original.dueAt,owner:lead.owner,status:'Open',outcome:'',version:1},id);}
    catch(error){task=await readOptional<Task>('tasks',id).catch(()=>null);if(!task){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('The first-contact task could not be confirmed.');}}
   }
