@@ -907,7 +907,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const editorialWorkspace=await send("workspace",auth);assert.equal(editorialWorkspace.status,200);const editorialData=await editorialWorkspace.json();assert.equal(editorialData.contentOnly,true);assert.deepEqual(editorialData.leads,[]);assert.deepEqual(editorialData.tasks,[]);
     const articleList=await send("articles?page=1",auth);assert.equal(articleList.status,200);assert.match(articleList.headers.get("Cache-Control"),/private, no-store/);const articles=await articleList.json();assert.equal(articles.articles[0].id,"synthetic-article");assert.doesNotMatch(JSON.stringify(articles),/private metadata|Synthetic body/);
     const articleResponse=await send("article?id=synthetic-article",auth);assert.equal(articleResponse.status,200);assert.doesNotMatch(JSON.stringify(await articleResponse.json()),/private metadata|Synthetic body/);assert.equal((await send("article?id=missing",auth)).status,404);
-    role="counselor";assert.equal((await send("articles",auth)).status,403);assert.equal((await send("article?id=synthetic-article",auth)).status,403);role="publisher";assert.equal((await send("articles",auth)).status,200);
+    const articleBody=await send("article?id=synthetic-article&body=1",auth);assert.equal(articleBody.status,200);const readable=await articleBody.json();assert.equal(readable.bodyVersion,1);assert.equal(readable.body.blocks[0].runs[0].text,"Synthetic body");assert.doesNotMatch(JSON.stringify(readable),/private metadata/);
+    role="counselor";assert.equal((await send("article?id=synthetic-article&body=1",auth)).status,403);assert.equal((await send("articles",auth)).status,403);assert.equal((await send("article?id=synthetic-article",auth)).status,403);role="publisher";assert.equal((await send("articles",auth)).status,200);
 
     role = "counselor";
     assert.equal((await send("consultation-report",auth)).status,403);

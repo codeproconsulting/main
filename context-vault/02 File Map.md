@@ -795,3 +795,5 @@ CMS-04 candidate response review uses scripts/ghost-link-check.mjs, scripts/chec
 CMS-04 failed-link source correlation uses scripts/ghost-link-issues.mjs, scripts/review-ghost-link-issues.mjs and tests/ghost-link-issues.test.mjs; the private inventories and reports remain ignored.
 
 CMS-MOB-01 metadata reads use app/admin/mobile-content.server.ts and app/admin/mobile-api.ts; native article overview uses src/ArticleLibrary.tsx and src/app/articles.tsx in the separate mobile repository.
+
+CMS-MOB-01 native reading uses app/admin/mobile-article-blocks.server.ts and app/admin/mobile-content.server.ts, with native rendering in src/ArticleBodyView.tsx in the separate mobile repository.

@@ -936,3 +936,5 @@ CMS-04 current-response link check returned HEAD 200 for 11 of 12 distinct candi
 CMS-04 private current-response review identified one 404 target referenced by two exported posts, with no exact planned destination path match. Replacement, historical route and staging remain unverified.
 
 CMS-MOB-01 native article metadata library/overview and content-only workspace are implemented (mobile 353909f local only). Synthetic role/access tests and native typecheck/lint/60 tests pass. Full body, authoring, publication, device and release remain pending.
+
+CMS-MOB-01 native article reading is implemented in source (mobile 5a60877 local only). Sanitized text/formatting/HTTPS links and opt-in images render with truncation/version warnings; synthetic tests and native typecheck/lint/61 tests pass. Rich layout, embeds, offline reading, authoring, device and release remain open.

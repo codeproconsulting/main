@@ -770,3 +770,5 @@ CMS-04 current link-response checks are read-only and not historical route or re
 CMS-04 link issue correlation performs no routing or deployment. An inventory digest prevents accidental stale-index matching but does not authenticate evidence; human route review remains required.
 
 CMS-MOB-01 requires matching server/native releases. Content-only staff workspaces and article overviews are source-only; no device, OTA or production deployment occurred. Ghost remains the public provider.
+
+CMS-MOB-01 body reading requires matching server/native versions and the declared server parser dependency. No deployment or OTA occurred. Full rich layout, native authoring and device acceptance remain pending; Ghost stays active.

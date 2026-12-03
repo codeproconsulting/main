@@ -337,7 +337,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "article") {
       const refresh=()=>mobileStaff(request);
-      return reply(await mobileArticle(await refresh(),refresh,recordId(request,'article')));
+      return reply(await mobileArticle(await refresh(),refresh,recordId(request,'article'),new URL(request.url).searchParams.get('body')==='1'));
     }
     if (params.resource === "aged-enquiries") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);

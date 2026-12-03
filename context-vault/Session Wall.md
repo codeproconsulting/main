@@ -32,13 +32,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ACCESS | Content-only and CMS staff can use mobile content without CRM data exposure | passed | Synthetic mobile API tests verify editor content-only workspace returns no CRM leads/tasks, CMS roles can read metadata and counselor/manager roles are denied. Reads refresh active staff role and do not return article body or private metadata. |
-| LIBRARY | Staff can find and preview articles in a native library | pending | Native paginated article metadata library and article overview implemented; full article body rendering is not implemented. Synthetic role/access/transport tests, mobile typecheck/lint and 60 tests pass; mobile 353909f local only. Visual/device, target and release pending. |
+| ACCESS | Content-only and CMS staff can use mobile content without CRM data exposure | passed | Synthetic mobile API tests verify editor content-only workspace returns no CRM leads/tasks, CMS roles can read metadata and counselor/manager roles are denied. Reads refresh active staff role and do not return article body or private metadata. Explicit body reads require the same current content role and return sanitized native blocks, never raw private metadata. |
+| LIBRARY | Staff can find and preview articles in a native library | pending | Native paginated article metadata library and article overview implemented; full article body rendering is not implemented. Synthetic role/access/transport tests, mobile typecheck/lint and 60 tests pass; mobile 353909f local only. Visual/device, target and release pending. Native reading now renders sanitized headings, text, formatting, HTTPS links and opt-in images, with explicit truncation and version mismatch handling. Synthetic parser/access/transport and static render checks plus native typecheck/lint/61 tests pass. Native 5a60877 local only; device, target and release pending. |
 | AUTHOR | Authorized staff can safely create and edit content with version and publication controls | pending | Native editing, creation, media, revision history and publication are not implemented; shared web CMS remains available. |
 
 ## Exact next actions
 
-1. Continue CMS-MOB-01 with safe full article reading and native authoring workflows, preserving rich content and shared CMS permissions, version/retry handling and draft protection.
+1. Continue CMS-MOB-01 with safe native authoring that preserves rich content, shared role/version checks, uncertain-write recovery and unsaved-draft protection. Device/visual and release acceptance remain pending.
    Files: `app/admin/mobile-content.server.ts`, `app/admin/content.server.ts`, `app/admin/mobile-api.ts`, `tests/mobile-content.test.mjs`
 
 ## Known risks and unfinished work
@@ -121,12 +121,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CMS-04 current link review on 2026-12-03 returned HEAD 200 for 11 of 12 distinct candidate targets and HEAD/GET 404 for one. No redirects were followed, page bodies inspected or historical behavior established; the private indexed report identifies the candidate for review.
 - CMS-04 private link issue report binds to the exact inventory and identifies the current 404 in two source posts; no exact planned destination path matched. The digest protects against accidental stale inventories, not tampering, and no redirect was inferred.
 - CMS-MOB-01 article overview is metadata-only: native full body, creation, editing, media and publication remain unimplemented. Content-only workspace returns no CRM data; device/visual, target and coordinated releases remain pending. Ghost remains the public provider.
+- CMS-MOB-01 native article reading is online only and simplifies rich layout; unsupported embeds or non-HTTPS media are not rendered, images load only on user action, and output is bounded to 1,000 blocks/200,000 characters/5,000 text runs with truncation warning. Native creation/editing/publication, device and release remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T05:48:08.000Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fK7cui/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T05:48:24.777Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fK7cui/test.log`
-- **passed**: `npm run build` (2026-12-03T05:48:30.470Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fK7cui/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T05:55:23.020Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gFnULR/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T05:55:41.088Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gFnULR/test.log`
+- **passed**: `npm run build` (2026-12-03T05:55:47.150Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gFnULR/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

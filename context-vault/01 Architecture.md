@@ -752,3 +752,5 @@ CMS-04 candidate link review uses explicit host allowlisting, public IPv4 pinnin
 CMS-04 candidate link response checks now bind their indexes to an inventory digest. A read-only correlator creates private index-only issue reports; digest binding is not authenticity or route verification.
 
 CMS-MOB-01 adds a content-only mobile workspace for editor/publisher roles without CRM data, plus scoped paginated article metadata reads that recheck staff access. Native overview does not expose or render article body.
+
+CMS-MOB-01 optional body reads convert server-sanitized HTML into bounded native text/image blocks using the explicitly declared existing htmlparser2 dependency. Authorized clients load HTTPS images only on user action; no article body is saved for offline access.
