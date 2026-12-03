@@ -760,3 +760,5 @@ CMS-MOB-01 working tree contains an unverified mobile metadata update service an
 CMS-MOB-01 staged metadata writes use a default-off server capability, current staff revalidation, per-article and staff-access serialization, version checks, a revision snapshot and audit intent. Native editing is limited to metadata; article content and publication state are preserved. Uncertain writes retain locks for operator reconciliation.
 
 CMS-MOB-01 staged publication uses a separate default-off capability and a publisher-only server write. It revalidates current access and version, snapshots the existing article, records an audit intent, and changes only status, scheduled/published time and version. Uncertain outcomes retain the article and staff-access locks. Ghost remains the public provider until migration acceptance.
+
+CMS-MOB-01 append-only native text authoring is staged behind a separate default-off capability. The server escapes plain text, appends structured heading/paragraph markup to the original body, revalidates access and version, snapshots and audits the write, and retains locks on ambiguous results. It does not replace existing rich content.

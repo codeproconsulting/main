@@ -37,6 +37,28 @@ async function snapshot(staff: Staff, post: Post) {
 }
 export type MobileMetadataInput={version:number;title:string;excerpt:string;metaTitle:string;metaDescription:string;author:string};
 export type MobilePublicationInput={version:number;status:string;publishedAt:string};
+export type MobileAppendInput={version:number;heading:string;text:string};
+export async function appendMobileContent(staff:Staff,id:string,input:MobileAppendInput,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(input.version)||input.version<1||typeof input.heading!=='string'||input.heading.length>300||typeof input.text!=='string'||input.text.length>10000||!input.text.trim())throw new Response('Enter text to add to the article.',{status:400});
+ const escape=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+ const added=(input.heading.trim()?`<h2>${escape(input.heading.trim())}</h2>`:'')+input.text.trim().split(/\r?\n\s*\r?\n/).map(paragraph=>`<p>${escape(paragraph.trim()).replace(/\r?\n/g,'<br>')}</p>`).join('');
+ return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+  const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
+  if(post.version!==input.version)throw new Response('This article changed. Reload before saving.',{status:409});
+  allow(!protectedPublication(post)||canPublish(actor));
+  if(typeof post.body!=='string'||post.body.length+added.length>500000)throw new Response('This article is too large to add text safely.',{status:400});
+  try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
+  let intent:{$id:string}|undefined;
+  try{
+   intent=await audit(actor,id,'post','Post content addition requested',{fromVersion:post.version,version:post.version+1,state:'pending'});
+   await updateDocument('posts',id,{body:post.body+added,version:post.version+1});
+   await updateDocument('activities',intent.$id,{event:'Post content added',details:JSON.stringify({version:post.version+1,state:'completed'})});
+   return {version:post.version+1};
+  }catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article content could not be confirmed. Contact an administrator before retrying.');}
+ }));
+}
 export async function updateMobilePublication(staff:Staff,id:string,input:MobilePublicationInput,refresh:()=>Promise<Staff>){
  allow(staff.active&&canEditContent(staff));
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(input.version)||input.version<1||typeof input.status!=='string'||!['draft','review','scheduled','published','archived'].includes(input.status)||typeof input.publishedAt!=='string'||input.publishedAt.length>40)throw new Response('Invalid publication settings.',{status:400});

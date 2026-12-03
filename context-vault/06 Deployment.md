@@ -778,3 +778,5 @@ CMS-MOB-01 uncommitted metadata-write changes have not been verified, provisione
 CMS-MOB-01 native metadata editing is staged and default off. See the native article metadata editing section in `deploy/CRM-DEPLOYMENT.md` for coordinated release and retained-lock recovery. No target rollout is recorded.
 
 Native publication is default off and staged only. See `deploy/CRM-DEPLOYMENT.md` for matching releases, target verification and ambiguous-write recovery. Appwrite status changes do not imply Ghost migration or deployment.
+
+Native article text additions are staged and default off. Target validation and uncertain-write reconciliation are described in `deploy/CRM-DEPLOYMENT.md`; no deployment or Ghost cutover is recorded.

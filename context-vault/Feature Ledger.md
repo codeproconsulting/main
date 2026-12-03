@@ -668,3 +668,5 @@ CMS-MOB-01 maintenance observation: uncommitted metadata-update service and mobi
 CMS-MOB-01 metadata-only native editor and scoped server write are staged with a default-off capability. Source checks cover authorization, version conflicts, preservation and uncertain writes; editor lifecycle and complete authoring/publication remain pending.
 
 CMS-MOB-01 staged native publication supports publisher-only draft/review/schedule/publish/archive transitions with version checks and uncertain-write recovery; lifecycle, target and device acceptance remain pending. Rich-body authoring, creation, media and revision workflows remain open.
+
+CMS-MOB-01 staged native authoring can append plain-text headings and paragraphs without replacing existing rich content. This is not complete rich editing or article creation; editor lifecycle, target and device acceptance remain pending.

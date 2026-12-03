@@ -78,3 +78,15 @@ test('mobile publication rejects unauthorized, empty, invalid and ambiguous chan
  reset();await assert.rejects(()=>content.updateMobilePublication(publisher,'article-one',{...input,status:'scheduled',publishedAt:'2099-01-01T09:00'},async()=>publisher),reject(400));
  process.env.NODE_ENV='production';try{reset();failWrite='after';await assert.rejects(()=>content.updateMobilePublication(publisher,'article-one',input,async()=>publisher),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').status,'published');await assert.rejects(()=>content.updateMobilePublication(publisher,'article-one',input,async()=>publisher),reject(409));}finally{process.env.NODE_ENV='test';}
 });
+
+test('native text additions retain rich content and escape untrusted markup',async()=>{
+ const actor=user('editor'),original={...basePost(),body:'<figure><img src="https://example.invalid/img"><figcaption>Caption</figcaption></figure>',metadata:'{"tags":["example"]}'};reset(original);
+ const result=await content.appendMobileContent(actor,'article-one',{version:1,heading:'<Unsafe>',text:'First & second\nline\n\n<script>alert(1)</script>'},async()=>actor);assert.equal(result.version,2);
+ const saved=posts.get('article-one');assert.ok(saved.body.startsWith(original.body));assert.ok(saved.body.includes('<h2>&lt;Unsafe&gt;</h2><p>First &amp; second<br>line</p><p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'));for(const key of ['metadata','status','slug','section','image'])assert.equal(saved[key],original[key]);assert.equal(revisions.size,1);assert.ok([...activities.values()].some(row=>row.event==='Post content added'));
+});
+test('native additions enforce role, version, length and ambiguous write recovery',async()=>{
+ const editor=user('editor'),input={version:1,heading:'',text:'Synthetic addition'};reset({...basePost(),status:'published'});await assert.rejects(()=>content.appendMobileContent(editor,'article-one',input,async()=>editor),reject(403));
+ reset();await assert.rejects(()=>content.appendMobileContent(editor,'article-one',{...input,version:2},async()=>editor),reject(409));await assert.rejects(()=>content.appendMobileContent(editor,'article-one',{...input,text:' '},async()=>editor),reject(400));await assert.rejects(()=>content.appendMobileContent(editor,'article-one',input,async()=>({...editor,active:false})),reject(403));
+ reset({...basePost(),body:'a'.repeat(500000)});await assert.rejects(()=>content.appendMobileContent(editor,'article-one',input,async()=>editor),reject(400));
+ process.env.NODE_ENV='production';try{reset();failWrite='after';await assert.rejects(()=>content.appendMobileContent(editor,'article-one',input,async()=>editor),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,2);await assert.rejects(()=>content.appendMobileContent(editor,'article-one',input,async()=>editor),reject(409));}finally{process.env.NODE_ENV='test';}
+});

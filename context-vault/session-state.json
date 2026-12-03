@@ -31,13 +31,13 @@
       "id": "AUTHOR",
       "description": "Authorized staff can safely create and edit content with version and publication controls",
       "status": "pending",
-      "evidence": "Native metadata-only editing is implemented in uncommitted source with version checks, current-role revalidation, revision and audit records, dirty-draft protection and uncertain-write lock retention. Focused server tests pass; native typecheck/lint and transport test passed. Full body editing, creation, media, revision history, publication, device and target acceptance remain pending. CRM session verifier passed typecheck, tests and build. Mobile source checkpoint 2dd342b is local only; editor lifecycle acceptance is still pending. Native publication controls and a default-off versioned server endpoint are staged; focused synthetic tests cover role, schedule, preservation, conflicts and uncertain writes. Device and full workflow acceptance remain pending. CRM session verifier passed typecheck, tests and build; mobile typecheck/lint and 61 tests passed. Publication source is local mobile checkpoint a9b8b3b."
+      "evidence": "Native metadata-only editing is implemented in uncommitted source with version checks, current-role revalidation, revision and audit records, dirty-draft protection and uncertain-write lock retention. Focused server tests pass; native typecheck/lint and transport test passed. Full body editing, creation, media, revision history, publication, device and target acceptance remain pending. CRM session verifier passed typecheck, tests and build. Mobile source checkpoint 2dd342b is local only; editor lifecycle acceptance is still pending. Native publication controls and a default-off versioned server endpoint are staged; focused synthetic tests cover role, schedule, preservation, conflicts and uncertain writes. Device and full workflow acceptance remain pending. CRM session verifier passed typecheck, tests and build; mobile typecheck/lint and 61 tests passed. Publication source is local mobile checkpoint a9b8b3b. Native append-only heading and paragraphs are staged behind a separate default-off gate; server tests verify rich-body preservation, escaping, authorization, conflicts and ambiguous writes. This is not full rich editing or article creation. CRM session verifier passed typecheck, tests and build. Mobile typecheck/lint and 61 tests passed; append source checkpoint 5f8d869 is local only."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CMS-MOB-01 with safe native rich body authoring, creation, media and revisions. Verify metadata/publication editor lifecycle and target scheduling independently; keep device and release acceptance deferred.",
+      "action": "Continue CMS-MOB-01 with native article creation and full rich body editing, media and revision workflows. Verify metadata/publication/append editor lifecycle and target behavior; keep device and release acceptance deferred.",
       "files": [
         "app/admin/content.server.ts",
         "app/admin/mobile-api.ts",
@@ -292,24 +292,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T09:19:47.987Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HZhdBw/typecheck.log"
+      "checkedAt": "2026-12-03T09:23:18.625Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EQpJrm/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T09:20:04.656Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HZhdBw/test.log"
+      "checkedAt": "2026-12-03T09:23:35.311Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EQpJrm/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T09:20:10.506Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HZhdBw/build.log"
+      "checkedAt": "2026-12-03T09:23:41.005Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EQpJrm/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T09:20:21.465Z",
-  "verifiedSourceFingerprint": "913d39c5f6e0b6c58e7c6ad07e09b44982f2436870250caf4c1bb58c8a8c287a"
+  "updatedAt": "2026-12-03T09:23:49.031Z",
+  "verifiedSourceFingerprint": "49356afc4f433c562e979f0bcffc669796771a19644582130e8fd13b78d8beca"
 }

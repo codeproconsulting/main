@@ -922,6 +922,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     role="publisher";assert.equal((await (await send("article?id=synthetic-article",auth)).json()).publicationAvailable,true);
     assert.equal((await send("article-publication?id=synthetic-article",metadataRequest({...publicationPayload,body:"unsafe"}))).status,400);
     assert.equal((await send("article-publication?id=missing",metadataRequest(publicationPayload))).status,404);role="editor";
+    const appendPayload={version:1,heading:"Synthetic heading",text:"Synthetic text"};
+    assert.equal((await send("article-append?id=synthetic-article",metadataRequest(appendPayload))).status,404);
+    process.env.CRM_MOBILE_ARTICLE_APPEND_ENABLED="true";
+    assert.equal((await (await send("article?id=synthetic-article",auth)).json()).appendAvailable,true);
+    assert.equal((await send("article-append?id=synthetic-article",metadataRequest({...appendPayload,body:"unsafe"}))).status,400);
+    assert.equal((await send("article-append?id=missing",metadataRequest(appendPayload))).status,404);
     const articleBody=await send("article?id=synthetic-article&body=1",auth);assert.equal(articleBody.status,200);const readable=await articleBody.json();assert.equal(readable.bodyVersion,1);assert.equal(readable.body.blocks[0].runs[0].text,"Synthetic body");assert.doesNotMatch(JSON.stringify(readable),/private metadata/);
     role="counselor";assert.equal((await send("article-metadata?id=synthetic-article",metadataRequest(metadataPayload))).status,403);assert.equal((await send("article?id=synthetic-article&body=1",auth)).status,403);assert.equal((await send("articles",auth)).status,403);assert.equal((await send("article?id=synthetic-article",auth)).status,403);role="publisher";assert.equal((await send("articles",auth)).status,200);
 
