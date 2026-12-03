@@ -1,41 +1,48 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-03-cms04",
+  "sessionId": "2026-12-03-cms-mobile",
   "sessionStatus": "in_progress",
-  "activeFeature": "CMS-04",
-  "objective": "Prepare verified historical Ghost route and visibility decisions for safe migration.",
+  "activeFeature": "CMS-MOB-01",
+  "objective": "Build a native mobile blog studio using shared CMS authorization and workflows.",
   "scope": [
-    "Offline migration route manifest validation and coverage",
-    "Document explicit route evidence and migration gates"
+    "Content-role mobile workspace",
+    "Native article library and preview",
+    "Native authoring and publication workflows"
   ],
   "outOfScope": [
-    "Guessing historical URLs",
-    "Public blog provider switch or deployment"
+    "Ghost public provider cutover",
+    "Deployment, OTA and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "MANIFEST",
-      "description": "Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence",
+      "id": "ACCESS",
+      "description": "Content-only and CMS staff can use mobile content without CRM data exposure",
       "status": "passed",
-      "evidence": "Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. Fresh import plans also inventory sanitized same-origin link candidates and the route validator summarizes matching and unreviewed targets without printing URLs; this is not comprehensive or a route verification. Candidate link check results now bind to the exact inventory and can be correlated to source content indexes without printing URLs; synthetic stale/malformed report and no-overwrite tests pass."
+      "evidence": "Synthetic mobile API tests verify editor content-only workspace returns no CRM leads/tasks, CMS roles can read metadata and counselor/manager roles are denied. Reads refresh active staff role and do not return article body or private metadata."
     },
     {
-      "id": "CUTOVER",
-      "description": "Historical routes and content migration are verified in staging before public provider switch",
+      "id": "LIBRARY",
+      "description": "Staff can find and preview articles in a native library",
       "status": "pending",
-      "evidence": "Private review on 2026-12-03 found 30/30 feature-image signature matches and 11/12 candidate link HEAD 200; one 404 was also confirmed by GET. The failed target occurs in two exported posts and has no exact planned destination path match. Historical behavior, replacement, rights, staging and cutover remain unverified; Ghost remains active."
+      "evidence": "Native paginated article metadata library and article overview implemented; full article body rendering is not implemented. Synthetic role/access/transport tests, mobile typecheck/lint and 60 tests pass; mobile 353909f local only. Visual/device, target and release pending."
+    },
+    {
+      "id": "AUTHOR",
+      "description": "Authorized staff can safely create and edit content with version and publication controls",
+      "status": "pending",
+      "evidence": "Native editing, creation, media, revision history and publication are not implemented; shared web CMS remains available."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue independent CMS-04 preparation; privately review the indexed 404 source references and obtain evidence before choosing any replacement or redirect. Historical routes, image rights, editorial decisions and staging remain open.",
+      "action": "Continue CMS-MOB-01 with safe full article reading and native authoring workflows, preserving rich content and shared CMS permissions, version/retry handling and draft protection.",
       "files": [
-        "scripts/ghost-link-check.mjs",
-        "scripts/ghost-link-issues.mjs",
-        "scripts/review-ghost-link-issues.mjs",
-        "docs/GHOST-ROUTE-REVIEW.md"
+        "app/admin/mobile-content.server.ts",
+        "app/admin/content.server.ts",
+        "app/admin/mobile-api.ts",
+        "tests/mobile-content.test.mjs"
       ]
     }
   ],
@@ -116,7 +123,8 @@
     "CMS-04 HEAD availability check returned successful image content-type headers for 30 references on 2026-12-03, without following redirects or inspecting bytes. Query-bearing links may expire; rights, file size, content and future availability remain unverified.",
     "CMS-04 bounded GET signature check found matching declared type signatures for 30/30 referenced images on 2026-12-03, but does not fully decode or malware-scan images, determine rights or guarantee future URL availability. No image bytes were saved or migrated.",
     "CMS-04 current link review on 2026-12-03 returned HEAD 200 for 11 of 12 distinct candidate targets and HEAD/GET 404 for one. No redirects were followed, page bodies inspected or historical behavior established; the private indexed report identifies the candidate for review.",
-    "CMS-04 private link issue report binds to the exact inventory and identifies the current 404 in two source posts; no exact planned destination path matched. The digest protects against accidental stale inventories, not tampering, and no redirect was inferred."
+    "CMS-04 private link issue report binds to the exact inventory and identifies the current 404 in two source posts; no exact planned destination path matched. The digest protects against accidental stale inventories, not tampering, and no redirect was inferred.",
+    "CMS-MOB-01 article overview is metadata-only: native full body, creation, editing, media and publication remain unimplemented. Content-only workspace returns no CRM data; device/visual, target and coordinated releases remain pending. Ghost remains the public provider."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -283,24 +291,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:37:07.261Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/typecheck.log"
+      "checkedAt": "2026-12-03T05:48:08.000Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fK7cui/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:37:24.219Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/test.log"
+      "checkedAt": "2026-12-03T05:48:24.777Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fK7cui/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:37:30.135Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/build.log"
+      "checkedAt": "2026-12-03T05:48:30.470Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fK7cui/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T05:37:30.135Z",
-  "verifiedSourceFingerprint": "0664fda25b7e931cc2ae3f77e301562facefe9819ea20b03fb2e1a848aadb382"
+  "updatedAt": "2026-12-03T05:48:30.471Z",
+  "verifiedSourceFingerprint": "a1ba9ff876d76c74c246adbd890ff8accb8e4e5d0c2914ced71243901985294b"
 }

@@ -67,6 +67,9 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       assert.equal(options.headers["X-Appwrite-Session"], "synthetic-appwrite-session");
       return Response.json({ $id: accountId }, { status: revoked ? 401 : 200 });
     }
+    if(url.pathname.endsWith("/posts/documents/synthetic-article"))return Response.json({$id:"synthetic-article",title:"Synthetic article",slug:"synthetic-article",section:"education",status:"draft",excerpt:"Synthetic excerpt",author:"Synthetic author",version:1,metaTitle:"Synthetic SEO",metaDescription:"Synthetic description",publishedAt:"",body:"<p>Synthetic body</p>",metadata:"private metadata"});
+    if(url.pathname.endsWith("/posts/documents/missing"))return Response.json({}, {status:404});
+    if(url.pathname.endsWith("/posts/documents")){const queries=url.searchParams.getAll("queries[]").map(JSON.parse),select=queries.find(q=>q.method==="select");assert.ok(select&&!select.values.includes("body")&&!select.values.includes("metadata"));return Response.json({documents:[{$id:"synthetic-article",title:"Synthetic article",slug:"synthetic-article",section:"education",status:"draft",excerpt:"Synthetic excerpt",author:"Synthetic author",version:1}],total:1});}
     if (url.pathname.endsWith("/crm_teams/documents/synthetic-team")) return Response.json({$id:"synthetic-team",name:"Synthetic team",status:"active"});
     if(url.pathname.endsWith("/staff/documents/other"))return Response.json({$id:"other",name:"Former counselor",active:false});
     if(url.pathname.endsWith("/staff/documents/assignment-target"))return Response.json({$id:"assignment-target",role:"counselor",active:true,revocationPending:targetRevocation,name:"Synthetic target"});
@@ -901,6 +904,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     managerScope = "";
     role = "editor";
     assert.equal((await send("consultation-report",auth)).status,403);
+    const editorialWorkspace=await send("workspace",auth);assert.equal(editorialWorkspace.status,200);const editorialData=await editorialWorkspace.json();assert.equal(editorialData.contentOnly,true);assert.deepEqual(editorialData.leads,[]);assert.deepEqual(editorialData.tasks,[]);
+    const articleList=await send("articles?page=1",auth);assert.equal(articleList.status,200);assert.match(articleList.headers.get("Cache-Control"),/private, no-store/);const articles=await articleList.json();assert.equal(articles.articles[0].id,"synthetic-article");assert.doesNotMatch(JSON.stringify(articles),/private metadata|Synthetic body/);
+    const articleResponse=await send("article?id=synthetic-article",auth);assert.equal(articleResponse.status,200);assert.doesNotMatch(JSON.stringify(await articleResponse.json()),/private metadata|Synthetic body/);assert.equal((await send("article?id=missing",auth)).status,404);
+    role="counselor";assert.equal((await send("articles",auth)).status,403);assert.equal((await send("article?id=synthetic-article",auth)).status,403);role="publisher";assert.equal((await send("articles",auth)).status,200);
+
     role = "counselor";
     assert.equal((await send("consultation-report",auth)).status,403);
     assert.equal((await send("applications")).status,401);

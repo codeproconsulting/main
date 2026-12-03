@@ -656,3 +656,7 @@ CMS-04 continuation: added allowlisted bounded image byte-signature and hash rev
 CMS-04 continuation: added allowlisted current candidate-link HEAD/GET checks with no URL output or redirect following. Synthetic security/CLI tests pass. A private actual review found 11/12 HEAD 200 and one HEAD/GET 404 on 2026-12-03. Historical routing, rendered destinations, rights and cutover remain open.
 
 CMS-04 continuation: added inventory-bound, index-only failed-link correlation. Synthetic mismatch/tampering/CLI tests pass; private review found one 404 target referenced by two exported posts and no exact planned destination path match. No replacement or redirect was inferred; historical route and cutover gates remain open.
+
+CMS-04 remains staged pending route evidence, rights, editorial decisions, staging and cutover; Ghost remains active. CMS-MOB-01 starts the approved native mobile blog studio. [[Sessions/2026-12-03-cms-mobile]]
+
+CMS-MOB-01 in progress: editor/publisher mobile workspace no longer requests CRM data; authorized native users can browse a paginated metadata-only article library/overview. Synthetic role/access and native typecheck/lint/60 tests pass; mobile 353909f local only. Full body, native authoring, publication, device and release remain pending.

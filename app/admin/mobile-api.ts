@@ -1,4 +1,5 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
+import {mobileArticle,mobileArticles} from "./mobile-content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
@@ -32,7 +33,7 @@ import {nativeExpenseReceipt,attachExpenseReceipt,downloadExpenseReceipt,receipt
 
 import { consultationReport, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
 
-import { canUseCRM, canManage, caseStages, caseStagesFor, isRestrictedManager, closureStages, priorities, stages, type Staff, type Lead, type Task } from "./domain";
+import { canUseCRM, canManage, canEditContent, caseStages, caseStagesFor, isRestrictedManager, closureStages, priorities, stages, type Staff, type Lead, type Task } from "./domain";
 
 const duplicateLinkedFlags = {consultation:"CRM_DUPLICATE_CONSULTATION_MOVE_ENABLED",application:"CRM_DUPLICATE_APPLICATION_MOVE_ENABLED",appointment:"CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED",document:"CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED",reference:"CRM_DUPLICATE_REFERENCE_MOVE_ENABLED"} as const;
 type DuplicateLinkedKind = keyof typeof duplicateLinkedFlags;
@@ -330,6 +331,14 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const context=await taskContactContext(staff,id);if(context.version!==task.version)throw new Response("Task changed. Reload before opening its contact.",{status:409});
       return reply({...editableFollowUp(task,staff),taskContact:context.contact});
     }
+    if (params.resource === "articles") {
+      const refresh=()=>mobileStaff(request),url=new URL(request.url);
+      return reply(await mobileArticles(await refresh(),refresh,url.searchParams.get('page')));
+    }
+    if (params.resource === "article") {
+      const refresh=()=>mobileStaff(request);
+      return reply(await mobileArticle(await refresh(),refresh,recordId(request,'article')));
+    }
     if (params.resource === "aged-enquiries") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);
       return reply(await agedEnquiries(await refresh(),refresh,enquiryAge(url.searchParams.get('days')),url.searchParams.get('page')));
@@ -438,6 +447,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource !== "workspace") return reply({ error: "Unknown resource." }, 404);
     const staff = await mobileStaff(request);
     const updatedAt = new Date().toISOString();
+    if(!canUseCRM(staff)&&canEditContent(staff))return reply({contentOnly:true,updatedAt,totalLeads:0,leads:[],tasks:[],leadsHaveMore:false,tasksHaveMore:false});
     const includeAgenda = new URL(request.url).searchParams.get("agenda")==="1";
     const [leads, { records: tasks, hasMore }, agenda, deadlines, applications] = await Promise.all([
       leadsFor(staff), taskPage(staff,1), includeAgenda ? personalAgenda(staff,updatedAt) : undefined,

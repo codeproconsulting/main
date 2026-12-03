@@ -768,3 +768,5 @@ CMS-04 signature review is not a full image validation, rights determination or 
 CMS-04 current link-response checks are read-only and not historical route or rendered-page acceptance. One candidate needs 404 investigation; no redirects were followed and Ghost remains active.
 
 CMS-04 link issue correlation performs no routing or deployment. An inventory digest prevents accidental stale-index matching but does not authenticate evidence; human route review remains required.
+
+CMS-MOB-01 requires matching server/native releases. Content-only staff workspaces and article overviews are source-only; no device, OTA or production deployment occurred. Ghost remains the public provider.

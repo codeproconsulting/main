@@ -3,41 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-03-cms04]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-03-cms-mobile]].
 
 ## Resume here
 
-**Session:** 2026-12-03-cms04
+**Session:** 2026-12-03-cms-mobile
 
-**Active feature:** CMS-04
+**Active feature:** CMS-MOB-01
 
 **State:** in_progress
 
-**Objective:** Prepare verified historical Ghost route and visibility decisions for safe migration.
+**Objective:** Build a native mobile blog studio using shared CMS authorization and workflows.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Offline migration route manifest validation and coverage
-- Document explicit route evidence and migration gates
+- Content-role mobile workspace
+- Native article library and preview
+- Native authoring and publication workflows
 
 ## Out of scope
 
-- Guessing historical URLs
-- Public blog provider switch or deployment
+- Ghost public provider cutover
+- Deployment, OTA and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| MANIFEST | Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence | passed | Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. Fresh import plans also inventory sanitized same-origin link candidates and the route validator summarizes matching and unreviewed targets without printing URLs; this is not comprehensive or a route verification. Candidate link check results now bind to the exact inventory and can be correlated to source content indexes without printing URLs; synthetic stale/malformed report and no-overwrite tests pass. |
-| CUTOVER | Historical routes and content migration are verified in staging before public provider switch | pending | Private review on 2026-12-03 found 30/30 feature-image signature matches and 11/12 candidate link HEAD 200; one 404 was also confirmed by GET. The failed target occurs in two exported posts and has no exact planned destination path match. Historical behavior, replacement, rights, staging and cutover remain unverified; Ghost remains active. |
+| ACCESS | Content-only and CMS staff can use mobile content without CRM data exposure | passed | Synthetic mobile API tests verify editor content-only workspace returns no CRM leads/tasks, CMS roles can read metadata and counselor/manager roles are denied. Reads refresh active staff role and do not return article body or private metadata. |
+| LIBRARY | Staff can find and preview articles in a native library | pending | Native paginated article metadata library and article overview implemented; full article body rendering is not implemented. Synthetic role/access/transport tests, mobile typecheck/lint and 60 tests pass; mobile 353909f local only. Visual/device, target and release pending. |
+| AUTHOR | Authorized staff can safely create and edit content with version and publication controls | pending | Native editing, creation, media, revision history and publication are not implemented; shared web CMS remains available. |
 
 ## Exact next actions
 
-1. Continue independent CMS-04 preparation; privately review the indexed 404 source references and obtain evidence before choosing any replacement or redirect. Historical routes, image rights, editorial decisions and staging remain open.
-   Files: `scripts/ghost-link-check.mjs`, `scripts/ghost-link-issues.mjs`, `scripts/review-ghost-link-issues.mjs`, `docs/GHOST-ROUTE-REVIEW.md`
+1. Continue CMS-MOB-01 with safe full article reading and native authoring workflows, preserving rich content and shared CMS permissions, version/retry handling and draft protection.
+   Files: `app/admin/mobile-content.server.ts`, `app/admin/content.server.ts`, `app/admin/mobile-api.ts`, `tests/mobile-content.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -118,12 +120,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CMS-04 bounded GET signature check found matching declared type signatures for 30/30 referenced images on 2026-12-03, but does not fully decode or malware-scan images, determine rights or guarantee future URL availability. No image bytes were saved or migrated.
 - CMS-04 current link review on 2026-12-03 returned HEAD 200 for 11 of 12 distinct candidate targets and HEAD/GET 404 for one. No redirects were followed, page bodies inspected or historical behavior established; the private indexed report identifies the candidate for review.
 - CMS-04 private link issue report binds to the exact inventory and identifies the current 404 in two source posts; no exact planned destination path matched. The digest protects against accidental stale inventories, not tampering, and no redirect was inferred.
+- CMS-MOB-01 article overview is metadata-only: native full body, creation, editing, media and publication remain unimplemented. Content-only workspace returns no CRM data; device/visual, target and coordinated releases remain pending. Ghost remains the public provider.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T05:37:07.261Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T05:37:24.219Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/test.log`
-- **passed**: `npm run build` (2026-12-03T05:37:30.135Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ailSgr/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T05:48:08.000Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fK7cui/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T05:48:24.777Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fK7cui/test.log`
+- **passed**: `npm run build` (2026-12-03T05:48:30.470Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fK7cui/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

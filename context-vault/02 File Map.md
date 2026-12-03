@@ -793,3 +793,5 @@ CMS-04 media availability checks use scripts/ghost-media-check.mjs, scripts/chec
 CMS-04 candidate response review uses scripts/ghost-link-check.mjs, scripts/check-ghost-links.mjs and tests/ghost-link-check.test.mjs with shared network controls in scripts/ghost-media-check.mjs.
 
 CMS-04 failed-link source correlation uses scripts/ghost-link-issues.mjs, scripts/review-ghost-link-issues.mjs and tests/ghost-link-issues.test.mjs; the private inventories and reports remain ignored.
+
+CMS-MOB-01 metadata reads use app/admin/mobile-content.server.ts and app/admin/mobile-api.ts; native article overview uses src/ArticleLibrary.tsx and src/app/articles.tsx in the separate mobile repository.

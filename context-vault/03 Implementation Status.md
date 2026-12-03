@@ -934,3 +934,5 @@ CMS-04 bounded byte-signature review returned 30 matching image signatures for 3
 CMS-04 current-response link check returned HEAD 200 for 11 of 12 distinct candidates and HEAD/GET 404 for one on 2026-12-03. Historical behavior, destination rendering and cutover remain unverified.
 
 CMS-04 private current-response review identified one 404 target referenced by two exported posts, with no exact planned destination path match. Replacement, historical route and staging remain unverified.
+
+CMS-MOB-01 native article metadata library/overview and content-only workspace are implemented (mobile 353909f local only). Synthetic role/access tests and native typecheck/lint/60 tests pass. Full body, authoring, publication, device and release remain pending.
