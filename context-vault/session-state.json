@@ -31,18 +31,18 @@
       "id": "AUTHOR",
       "description": "Authorized staff can safely create and edit content with version and publication controls",
       "status": "pending",
-      "evidence": "Staged, default-off native workflows cover draft creation, metadata, sanitized HTML source, supported visual blocks including formatted and nested list text, simple/ formatted tables, first-party image insertion and editing, private media upload/visibility, revisions and publication. Focused server/API suite passed 58 tests; CRM session verifier passed typecheck/tests/build; mobile typecheck/lint and 63 tests passed. Mobile checkpoint f10f75c is local only. Unsupported structures remain protected; approved embed policy, connected editor lifecycle, target and device acceptance remain open. No deployment or OTA publication. Mobile afb0ddd records collapsed selections and displays selection length; typecheck, lint and 63 existing tests passed. Interactive selection/toolbar behavior remains untested."
+      "evidence": "Staged, default-off native workflows cover draft creation, metadata, sanitized HTML source, supported visual blocks including formatted and nested list text, simple/ formatted tables, first-party image insertion and editing, private media upload/visibility, revisions and publication. Focused server/API suite passed 58 tests; CRM session verifier passed typecheck/tests/build; mobile typecheck/lint and 63 tests passed. Mobile checkpoint f10f75c is local only. Unsupported structures remain protected; approved embed policy, connected editor lifecycle, target and device acceptance remain open. No deployment or OTA publication. Mobile afb0ddd records collapsed selections and displays selection length; typecheck, lint and 63 existing tests passed. Interactive selection/toolbar behavior remains untested. Mobile c8682b7 adds component interaction checks for selection, reviewed save, access loss/restoration and stale deletion confirmation; 67 mobile tests, typecheck and lint passed. The first lint run failed due to a render-time ref update; corrected and reran."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CMS-MOB-01 with remaining approved rich block workflows and feature-specific editor lifecycle verification. Preserve unsupported imported content; keep target/device/release acceptance deferred.",
+      "action": "Continue CMS-MOB-01: inspect other native editor confirmation and reconnect lifecycles, extend connected interaction checks and fix verified gaps; retain protected content and defer device/target/release acceptance.",
       "files": [
-        "app/admin/content.server.ts",
-        "app/admin/mobile-api.ts",
-        "tests/cms-workflow.test.mjs",
-        "../Proconsulting-App/src/ArticleMetadataEditor.tsx"
+        "../Proconsulting-App/src/ArticleBodyEditor.tsx",
+        "../Proconsulting-App/src/ArticleAppendEditor.tsx",
+        "../Proconsulting-App/src/ArticlePublicationEditor.tsx",
+        "../Proconsulting-App/tests/article-visual-interaction.test.mjs"
       ]
     }
   ],
@@ -126,7 +126,8 @@
     "CMS-04 private link issue report binds to the exact inventory and identifies the current 404 in two source posts; no exact planned destination path matched. The digest protects against accidental stale inventories, not tampering, and no redirect was inferred.",
     "CMS-MOB-01 article overview is metadata-only: native full body, creation, editing, media and publication remain unimplemented. Content-only workspace returns no CRM data; device/visual, target and coordinated releases remain pending. Ghost remains the public provider.",
     "CMS-MOB-01 native article reading is online only and simplifies rich layout; unsupported embeds or non-HTTPS media are not rendered, images load only on user action, and output is bounded to 1,000 blocks/200,000 characters/5,000 text runs with truncation warning. Native creation/editing/publication, device and release remain pending.",
-    "Native visual formatting clears a collapsed selection. Android/iOS selection events and toolbar focus need interactive acceptance; formatting may require reselecting if the platform collapses selection on blur."
+    "Native visual formatting clears a collapsed selection. Android/iOS selection events and toolbar focus need interactive acceptance; formatting may require reselecting if the platform collapses selection on blur.",
+    "Visual editor component interactions use the deprecated react-test-renderer with synthetic React Native controls; they do not verify real native focus, dialogs or device lifecycle. Other editors have not received equivalent reconnect confirmation checks."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -293,24 +294,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T18:38:15.435Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CzT6dZ/typecheck.log"
+      "checkedAt": "2026-12-03T18:40:40.548Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dZC9OT/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T18:38:33.416Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CzT6dZ/test.log"
+      "checkedAt": "2026-12-03T18:40:59.025Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dZC9OT/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T18:38:39.293Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CzT6dZ/build.log"
+      "checkedAt": "2026-12-03T18:41:05.268Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dZC9OT/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T18:38:55.661Z",
+  "updatedAt": "2026-12-03T18:41:28.785Z",
   "verifiedSourceFingerprint": "2e40c16fae67df3767a04b3c1f59bb6331141a038153f83a374422300f567d99"
 }
