@@ -56,6 +56,7 @@ export default [
     route("reports", "admin/reports.tsx"),
     route("reports/consultations", "admin/consultation-report.tsx"),
     route("reports/workload", "admin/workload-report.tsx"),
+    route("reports/aged-enquiries", "admin/aged-enquiries.tsx"),
     route("reports/follow-up-deadlines", "admin/task-deadline-report.tsx"),
     route("reports/follow-up-deadlines/tasks", "admin/task-deadline-entries.tsx"),
     route("reports/workload/enquiries", "admin/workload-enquiries.tsx"),

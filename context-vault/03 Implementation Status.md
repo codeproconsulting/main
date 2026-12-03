@@ -918,3 +918,5 @@ CRM-24 global follow-up deadline reporting is implemented on web/native source (
 CRM-24 task-owner drill-down is implemented on web/native source (mobile 2a11ca9 local only). Synthetic role, pagination, empty/null owner and mobile transport tests pass; target query, device and release pending.
 
 CRM-24 overdue, next-24-hour, later and invalid-date owner filters are implemented on web/native (mobile dad5ce2 local only). Synthetic timezone, cap, access and older-server compatibility tests pass; target load/device/release remain pending.
+
+CRM-25 lead-record update-age view is implemented on web/native source (mobile 548a200 local only). Synthetic threshold/team/role/paging tests and mobile typecheck/lint/59 tests pass. Target query/index, device and release remain pending.

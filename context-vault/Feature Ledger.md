@@ -636,3 +636,7 @@ CRM-24 in progress: global managers can inspect open task records grouped by cur
 CRM-24 continuation: web/native task-owner lists show paginated current open follow-ups and open their enquiry/task where available. Synthetic role/access/paging and native checks pass; mobile 2a11ca9 local only. Lists are live and unfiltered by individual deadline bucket; target/device/release pending.
 
 CRM-24 continuation: web/native task-owner lists filter overdue, next 24 hours, later and invalid dates using the shared report semantics. Synthetic date/access/cap and old-server checks pass; native dad5ce2 local only, target/load/device/release pending.
+
+CRM-24 remains staged pending target/load, visual/device and coordinated release. CRM-25 starts an explicitly labelled enquiry record-update age view, not a last-contact report. [[Sessions/2026-12-03-25]]
+
+CRM-25 in progress: web/native lists open lead records not updated for 30/60/90 elapsed days; this is not last-contact or activity data. Synthetic team/role/paging tests and mobile typecheck/lint/59 tests pass; mobile 548a200 local only. Target query, device and release pending.

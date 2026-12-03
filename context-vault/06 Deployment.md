@@ -752,3 +752,5 @@ CRM-24 requires target status-plus-ID cursor/index and load verification and mat
 CRM-24 task-owner drill-down needs target acceptance of combined status, owner, due-date ordering and empty-or-null OR query/index behavior. No deployment or OTA occurred.
 
 CRM-24 filtered lists require target owner/status/cursor query/index and load acceptance. The bounded 10,000-task scan runs per selected owner and request. No deployment or OTA occurred.
+
+CRM-25 requires target acceptance of the built-in lead update-time, active-stage, team and sort query/index combination and matched releases. It does not prove absence of contact. No deployment or OTA occurred.

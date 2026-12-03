@@ -40,12 +40,12 @@ before(async()=>{
    assert.ok(filters.orderAsc==='$id'||filters.orderDesc==='$createdAt');
    assert.ok(filters.limit[0]<=100);
    requests.push(filters);
-   const matching=leads.filter(row=>queries.every(item=>{if(item.method==='equal'&&!(ignoreTeamFilter&&item.attribute==='teamId'))return item.values.includes(row[item.attribute]);if(item.method==='or')return item.values.some(q=>q.method==='isNull'?row[q.attribute]==null:q.values.includes(row[q.attribute]));return true;}));
+   const matching=leads.filter(row=>queries.every(item=>{if(item.method==='equal'&&!(ignoreTeamFilter&&item.attribute==='teamId'))return item.values.includes(row[item.attribute]);if(item.method==='or')return item.values.some(q=>q.method==='isNull'?row[q.attribute]==null:q.values.includes(row[q.attribute]));if(item.method==='lessThanEqual')return row[item.attribute]<=item.values[0];return true;}));
    const start=filters.cursorAfter&&!repeatPage?matching.findIndex(lead=>lead.$id===filters.cursorAfter[0])+1:filters.offset?.[0]??0;
    const documents=matching.slice(start,start+filters.limit[0]).map(lead=>
     Object.fromEntries(filters.select.map(key=>[key,lead[key]])));
    // Deliberately inaccurate provider total, including for the cap cases.
-   return Response.json({documents,total:filters.orderDesc?matching.length:0});
+   return Response.json({documents,total:filters.orderDesc||filters.lessThanEqual?matching.length:0});
   }
   if(url.pathname.endsWith('/collections/activities/documents')&&options.method==='POST'){
    if(failAudit)return Response.json({}, {status:503});
@@ -292,4 +292,11 @@ test('filtered deadline lists use the report date semantics for legacy offsets a
 
 test('filtered task owner lists disclose a truncated scan',async()=>{
  tasks=Array.from({length:10001},(_,i)=>({$id:String(i).padStart(5,'0'),owner:'assigned',status:'Open',dueAt:'invalid',title:'Synthetic',leadId:'lead'}));const result=await reports.taskDeadlineEntries(staff,refresh,'assigned','1','invalid');assert.equal(result.total,10000);assert.equal(result.records.length,25);assert.equal(result.hasMore,true);assert.equal(result.truncated,true);
+});
+
+
+test('aged enquiry view filters record update age and current team with safe pagination',async()=>{
+ const actor={...staff,managerScope:'team',teamId:'team-alpha'},old=new Date(Date.now()-100*86400000).toISOString(),recent=new Date().toISOString();leads=[...Array.from({length:26},(_,i)=>makeLead(i,{$updatedAt:old,teamId:'team-alpha',stage:'New'})),makeLead(26,{$updatedAt:recent,teamId:'team-alpha',stage:'New'}),makeLead(27,{$updatedAt:old,teamId:'team-alpha',stage:'Converted'}),makeLead(28,{$updatedAt:old,teamId:'team-beta',stage:'New'})];
+ const first=await reports.agedEnquiries(actor,async()=>actor,30,'1');assert.equal(first.total,26);assert.equal(first.records.length,25);assert.equal(first.hasMore,true);assert.equal((await reports.agedEnquiries(actor,async()=>actor,30,'2')).records.length,1);assert.ok(first.records.every(row=>row.updatedAt===old));
+ assert.equal(reports.enquiryAge(null),30);for(const value of ['0','31','030','-1'])assert.throws(()=>reports.enquiryAge(value),isStatus(400));await assert.rejects(()=>reports.agedEnquiries({...staff,role:'counselor'},refresh,30,'1'),isStatus(403));await assert.rejects(()=>reports.agedEnquiries(actor,async()=>({...actor,teamId:'team-beta'}),30,'1'),isStatus(403));ignoreTeamFilter=true;await assert.rejects(()=>reports.agedEnquiries(actor,async()=>actor,30,'2'),isStatus(503));
 });

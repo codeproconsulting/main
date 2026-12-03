@@ -67,6 +67,25 @@ function requireSameTeam(staff: Staff, current: Staff) {
     current.managerScope === "team" && current.teamId === staff.teamId);
 }
 const workloadStages=leadStages.filter(stage=>stage!=="Converted"&&!closureStages.some(closed=>closed===stage));
+export function enquiryAge(value:string|null) {
+  if(value===null)return 30;
+  if(!['30','60','90'].includes(value))throw new Response('Choose a valid update age.',{status:400});
+  return Number(value);
+}
+
+export async function agedEnquiries(staff:Staff,refreshStaff:()=>Promise<Staff>,days:number,pageValue:string|null) {
+  const teamScoped=isRestrictedManager(staff);
+  if(teamScoped){allow(staff.active);await requireActiveTeam(staff);}else requireReportAccess(staff);
+  if(![30,60,90].includes(days))throw new Response('Choose a valid update age.',{status:400});
+  const page=queuePage(pageValue),size=25,asOf=new Date(),cutoff=new Date(asOf.getTime()-days*86_400_000).toISOString();
+  const {documents,total}=await listDocuments<Pick<Lead,'$id'|'name'|'stage'|'teamId'|'country'|'service'>&{$updatedAt:string}>('leads',[
+    query('select',undefined,['$id','$updatedAt','name','stage','teamId','country','service']),query('equal','stage',[...workloadStages]),query('lessThanEqual','$updatedAt',[cutoff]),
+    ...(teamScoped?[query('equal','teamId',[staff.teamId])]:[]),query('orderAsc','$updatedAt'),query('orderAsc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size]),
+  ]);
+  if(documents.length>size||documents.some(row=>!row.$id||!Number.isFinite(Date.parse(row.$updatedAt))||Date.parse(row.$updatedAt)>Date.parse(cutoff)||!workloadStages.some(stage=>stage===row.stage)||(teamScoped&&row.teamId!==staff.teamId)))throw new Response('Enquiry data could not be scoped safely.',{status:503});
+  const current=await refreshStaff();if(teamScoped)requireSameTeam(staff,current);else{requireReportAccess(current);allow(current.$id===staff.$id);}
+  return {teamScoped,days,asOf:asOf.toISOString(),cutoff,page,total,hasMore:page<10000&&page*size<total,records:documents.map(({ $id,$updatedAt,name,stage,country,service })=>({id:$id,updatedAt:$updatedAt,name,stage,country,service}))};
+}
 
 export async function workloadReport(staff:Staff,refreshStaff:()=>Promise<Staff>) {
   const teamScoped=isRestrictedManager(staff);

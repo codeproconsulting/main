@@ -1,6 +1,6 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {recordContactAttempt} from "./contact-attempt.server";
-import {exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
+import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
 import {firstResponseSettings,saveFirstResponsePolicy} from "./first-response-settings.server";
 import {boundedUploadForm} from "./storage.server";
@@ -329,6 +329,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(process.env.CRM_TASK_DELEGATION_ENABLED!=="true")return reply(editableFollowUp(task,staff));
       const context=await taskContactContext(staff,id);if(context.version!==task.version)throw new Response("Task changed. Reload before opening its contact.",{status:409});
       return reply({...editableFollowUp(task,staff),taskContact:context.contact});
+    }
+    if (params.resource === "aged-enquiries") {
+      const refresh=()=>mobileStaff(request),url=new URL(request.url);
+      return reply(await agedEnquiries(await refresh(),refresh,enquiryAge(url.searchParams.get('days')),url.searchParams.get('page')));
     }
     if (params.resource === "task-deadline-entries") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);
