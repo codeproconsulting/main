@@ -922,3 +922,5 @@ CRM-24 overdue, next-24-hour, later and invalid-date owner filters are implement
 CRM-25 lead-record update-age view is implemented on web/native source (mobile 548a200 local only). Synthetic threshold/team/role/paging tests and mobile typecheck/lint/59 tests pass. Target query/index, device and release remain pending.
 
 CMS-04 offline route manifest consistency validator and review guide are implemented and pass five synthetic tests. Actual route evidence, untagged/post-page decisions, media, staging and cutover remain open; Ghost public delivery remains active.
+
+CMS-04 importer now inventories feature images. A separate private dry run of the supplied export recorded 30 feature images, zero inline images and zero unresolved references; existing apply report preserved. Availability, rights and visual review are not verified.

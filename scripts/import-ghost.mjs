@@ -27,11 +27,13 @@ for(const p of data.posts){
  if(payload.length>1000000)throw new Error(`Source ${p.slug} exceeds source-record limit; use private file storage before importing`);
  let html=(p.html??'').replace(/(src|href)=(['"])([^'"]+)\2/g,(match,attr,quote,url)=>/^(?:\/|__GHOST_URL__)/.test(url)?`${attr}=${quote}${resolve(url)}${quote}`:match);
  html=safeArticle(html);
- for(const match of html.matchAll(/<img[^>]+src=['"]([^'"]+)/g))report.images.push({slug:p.slug,url:match[1]});
+ for(const match of html.matchAll(/<img[^>]+src=['"]([^'"]+)/g))report.images.push({slug:p.slug,kind:'inline',url:match[1]});
+ const featureImage=resolve(p.feature_image);
+ if(featureImage)report.images.push({slug:p.slug,kind:'feature',url:featureImage});
  const entry={id:p.id,slug:p.slug,section,status:publish&&p.status==='published'&&p.visibility==='public'?'published':'draft',path:section==='general'?null:`/${section}/blog/${p.slug}`,checksum};
  if(p.type==='page'){report.pages.push({id:p.id,slug:p.slug,decision:'Preserved privately; existing company pages are not overwritten'});report.counts.pages++;}
  else{report.posts.push(entry);report.counts.posts++;}
- const post={title:p.title,slug:p.slug,section,status:entry.status,body:html,excerpt:p.custom_excerpt||p.plaintext?.slice(0,240)||'',image:resolve(p.feature_image),publishedAt:p.published_at||'',metaTitle:meta.meta_title||'',metaDescription:meta.meta_description||'',author:postAuthors.map(a=>a.name).join(', ')||'ProConsulting',legacyId:p.id,metadata:JSON.stringify(metadata),version:1};
+ const post={title:p.title,slug:p.slug,section,status:entry.status,body:html,excerpt:p.custom_excerpt||p.plaintext?.slice(0,240)||'',image:featureImage,publishedAt:p.published_at||'',metaTitle:meta.meta_title||'',metaDescription:meta.meta_description||'',author:postAuthors.map(a=>a.name).join(', ')||'ProConsulting',legacyId:p.id,metadata:JSON.stringify(metadata),version:1};
  plans.push({id:p.id,kind:p.type,payload,checksum,post});
 }
 if(apply){

@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | MANIFEST | Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence | passed | Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. |
-| CUTOVER | Historical routes and content migration are verified in staging before public provider switch | pending | Actual historical URLs, evidence, untagged post and exported page decisions, media review, staging validation and provider switch remain unverified and unperformed. Ghost remains the public provider. |
+| CUTOVER | Historical routes and content migration are verified in staging before public provider switch | pending | A separate private dry-run inventory of the supplied export now includes 30 feature image references and no inline images; availability, rights, historical URLs, untagged/page decisions, staging and cutover remain unverified. The original apply report was preserved; Ghost remains active. |
 
 ## Exact next actions
 
-1. Continue CMS-04 independent migration preparation; obtain and independently review real historical route evidence and editorial decisions before creating a private manifest or activating redirects.
-   Files: `scripts/ghost-route-manifest.mjs`, `scripts/validate-ghost-routes.mjs`, `docs/GHOST-ROUTE-REVIEW.md`, `tests/ghost-route-manifest.test.mjs`
+1. Continue CMS-04 media and route review preparation. Independently verify image availability and rights, historical routes, untagged/page decisions and staging before any cutover. Preserve the private original apply report.
+   Files: `scripts/import-ghost.mjs`, `tests/ghost-import-media.test.mjs`, `docs/GHOST-ROUTE-REVIEW.md`
 
 ## Known risks and unfinished work
 
@@ -112,12 +112,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-24 filtered owner lists scan up to 10,000 open tasks for the owner on each load, ordered by ID, and classify using fresh server time; counts may differ from the earlier global summary or change between pages. A truncated scan is disclosed. Target query/index/load and native device remain unverified.
 - CRM-25 measures the lead document update timestamp, not last contact or activity: linked notes, calls and tasks may change independently. Lists are live and can change between pages. Target update-time/stage/team query/index, mobile device and coordinated release remain pending.
 - CMS-04 offline route validator checks consistency only; it does not verify production traffic, aliases, encoded-path equivalence or actual redirect behavior. Untagged content, exported page, media and staging acceptance remain unresolved. Public Ghost remains active.
+- CMS-04 dry-run media inventory now includes feature images plus sanitized inline images, but does not establish remote availability, rights, all linked resources or visual equivalence. A separate private dry-run report was created without replacing the prior apply report; no public provider was changed.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T05:15:35.991Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T05:15:52.721Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/test.log`
-- **passed**: `npm run build` (2026-12-03T05:15:58.856Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T05:18:28.501Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T05:18:45.734Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/test.log`
+- **passed**: `npm run build` (2026-12-03T05:18:52.125Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

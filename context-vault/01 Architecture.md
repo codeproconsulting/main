@@ -738,3 +738,5 @@ CRM-24 filtered owner task lists reuse the report deadline classification and sc
 CRM-25 identifies open enquiries by built-in lead document update time and current scope. It is explicitly not a last-activity or last-contact measure; linked records may change independently.
 
 CMS-04 adds a purely offline, read-only validator for a human-reviewed Ghost route and visibility manifest against an import plan. It neither verifies historical traffic nor changes routes, content or providers.
+
+CMS-04 Ghost dry-run inventory includes both feature and sanitized inline image references; it does not download media or verify rights or availability.

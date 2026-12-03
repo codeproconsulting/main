@@ -756,3 +756,5 @@ CRM-24 filtered lists require target owner/status/cursor query/index and load ac
 CRM-25 requires target acceptance of the built-in lead update-time, active-stage, team and sort query/index combination and matched releases. It does not prove absence of contact. No deployment or OTA occurred.
 
 CMS-04 validator is offline and performs no deployment or provider switch. Real routes, media, editorial decisions, staging acceptance and rollback rehearsal remain required before any cutover.
+
+CMS-04 media inventory is a dry-run artifact, not an asset migration or permission check. The previous apply report was not overwritten; public Ghost remains active.

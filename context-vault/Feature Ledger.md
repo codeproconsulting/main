@@ -644,3 +644,5 @@ CRM-25 in progress: web/native lists open lead records not updated for 30/60/90 
 CRM-25 remains staged pending target, visual/device and release acceptance. CMS-04 starts offline validation of explicitly reviewed Ghost route and visibility decisions; public Ghost remains active. [[Sessions/2026-12-03-cms04]]
 
 CMS-04 continuation: offline manifest validator checks full imported post/page decision coverage, explicit evidence, HTTPS URL safety, duplicate/conflicting sources, destinations and redirect chains. Five synthetic tests pass; actual route evidence, untagged/page decisions, media, staging and cutover remain pending. Ghost stays active.
+
+CMS-04 continuation: fixed Ghost dry-run media inventory to include feature images as well as sanitized inline images. Synthetic isolated test passes; a separate private dry run recorded 30 feature images, zero inline and zero unresolved references without replacing the prior apply report. Availability, rights, routes, staging and cutover remain open.

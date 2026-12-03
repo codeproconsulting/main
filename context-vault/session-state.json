@@ -24,18 +24,17 @@
       "id": "CUTOVER",
       "description": "Historical routes and content migration are verified in staging before public provider switch",
       "status": "pending",
-      "evidence": "Actual historical URLs, evidence, untagged post and exported page decisions, media review, staging validation and provider switch remain unverified and unperformed. Ghost remains the public provider."
+      "evidence": "A separate private dry-run inventory of the supplied export now includes 30 feature image references and no inline images; availability, rights, historical URLs, untagged/page decisions, staging and cutover remain unverified. The original apply report was preserved; Ghost remains active."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CMS-04 independent migration preparation; obtain and independently review real historical route evidence and editorial decisions before creating a private manifest or activating redirects.",
+      "action": "Continue CMS-04 media and route review preparation. Independently verify image availability and rights, historical routes, untagged/page decisions and staging before any cutover. Preserve the private original apply report.",
       "files": [
-        "scripts/ghost-route-manifest.mjs",
-        "scripts/validate-ghost-routes.mjs",
-        "docs/GHOST-ROUTE-REVIEW.md",
-        "tests/ghost-route-manifest.test.mjs"
+        "scripts/import-ghost.mjs",
+        "tests/ghost-import-media.test.mjs",
+        "docs/GHOST-ROUTE-REVIEW.md"
       ]
     }
   ],
@@ -110,7 +109,8 @@
     "CRM-24 drill-down lists current open tasks by owner in due-date order; it is live rather than a snapshot, does not filter individual deadline buckets, and orphaned tasks may not open. Target owner/status/sort and unassigned OR query/index acceptance is pending.",
     "CRM-24 filtered owner lists scan up to 10,000 open tasks for the owner on each load, ordered by ID, and classify using fresh server time; counts may differ from the earlier global summary or change between pages. A truncated scan is disclosed. Target query/index/load and native device remain unverified.",
     "CRM-25 measures the lead document update timestamp, not last contact or activity: linked notes, calls and tasks may change independently. Lists are live and can change between pages. Target update-time/stage/team query/index, mobile device and coordinated release remain pending.",
-    "CMS-04 offline route validator checks consistency only; it does not verify production traffic, aliases, encoded-path equivalence or actual redirect behavior. Untagged content, exported page, media and staging acceptance remain unresolved. Public Ghost remains active."
+    "CMS-04 offline route validator checks consistency only; it does not verify production traffic, aliases, encoded-path equivalence or actual redirect behavior. Untagged content, exported page, media and staging acceptance remain unresolved. Public Ghost remains active.",
+    "CMS-04 dry-run media inventory now includes feature images plus sanitized inline images, but does not establish remote availability, rights, all linked resources or visual equivalence. A separate private dry-run report was created without replacing the prior apply report; no public provider was changed."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -277,24 +277,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:15:35.991Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/typecheck.log"
+      "checkedAt": "2026-12-03T05:18:28.501Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:15:52.721Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/test.log"
+      "checkedAt": "2026-12-03T05:18:45.734Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:15:58.856Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/build.log"
+      "checkedAt": "2026-12-03T05:18:52.125Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JIMd7Z/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T05:15:58.857Z",
-  "verifiedSourceFingerprint": "1651072392747d4447d046208ecc4af38051d4042ea2d15eb82269883ed63ca3"
+  "updatedAt": "2026-12-03T05:18:52.126Z",
+  "verifiedSourceFingerprint": "6b7f2e72e993229e01b169b3b94756a8cc59ba87d44537eb481f394d0610707a"
 }
