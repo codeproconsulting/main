@@ -51,3 +51,5 @@ Staged visual creation and editing of bounded plain numbered/bulleted lists; nes
 Staged visual plain-table creation and editing with bounded rectangular cells, protected complex tables, source preservation and existing version/audit/lock recovery. The mobile table draft is parent-owned across foreground revalidation. Focused server/API suite passed 47 tests. An initial command targeted the wrong checkout for the API limit edit; corrected it. Target/device acceptance remains pending.
 
 Extended visual editing to supported inline runs inside canonical formatted lists while preserving item structure and unrelated markup. Synthetic server/API suite passed 49 tests, including nested-list protection and invalid runs. Nested authoring and lifecycle/target/device acceptance remain pending.
+
+Staged visual text editing inside supported nested lists with item paths, five-level/100-item limits and byte-preserved surrounding markup. Focused server/API suite passed 51 tests, including depth protection and uncertain saves. Nested structural authoring and lifecycle/target/device acceptance remain pending.

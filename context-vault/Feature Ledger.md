@@ -702,3 +702,5 @@ CMS-MOB-01 staged visual editor can create and edit canonical plain lists. Neste
 CMS-MOB-01 stages plain table creation and editing; merged/formatted/noncanonical tables and target/device acceptance remain open.
 
 CMS-MOB-01 stages supported formatted-list text editing; nested lists and target/device acceptance remain open.
+
+CMS-MOB-01 stages supported nested-list text editing. Nested structure creation and target/device acceptance remain open.

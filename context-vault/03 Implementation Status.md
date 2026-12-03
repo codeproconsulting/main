@@ -980,3 +980,5 @@ CMS-MOB-01 staged visual editing now supports simple numbered and bulleted lists
 CMS-MOB-01 staged visual editing supports bounded canonical plain tables. Synthetic checks cover table shape, escaped cells, protected unsupported tables, stale versions and uncertain saves. Complex tables and target/device/lifecycle acceptance remain open.
 
 CMS-MOB-01 visual editing stages text changes inside supported formatted-list items. Synthetic checks cover markup preservation, links, invalid runs and nested-list protection. Nested authoring and target/device/lifecycle acceptance remain open.
+
+CMS-MOB-01 stages text editing inside supported nested lists, with depth/item bounds and protected unsupported content. Synthetic checks cover paths, preservation, depth limit and uncertain saves. Nested structure creation and target/device/lifecycle acceptance remain open.

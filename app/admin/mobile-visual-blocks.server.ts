@@ -2,7 +2,7 @@ import {parseDocument} from 'htmlparser2';
 import {safeArticle} from '~/lib/article-html';
 import {mobileArticleBlocks} from './mobile-article-blocks.server';
 
-type Run={index:number;text:string;bold:boolean;italic:boolean;link:boolean;item?:number;removable?:'bold'|'italic'|'link';href?:string};
+type Run={index:number;text:string;bold:boolean;italic:boolean;link:boolean;item?:number;path?:number[];removable?:'bold'|'italic'|'link';href?:string};
 type OffsetRun=Run&{start:number;end:number;wrapper?:{openStart:number;openEnd:number;closeStart:number;closeEnd:number}};
 export type VisualBlock={index:number;kind:'paragraph'|'heading'|'subheading'|'quote'|'formatted'|'formatted-list'|'image'|'list'|'table'|'protected';text:string;runs?:Run[];image?:{src:string;alt:string;caption:string};list?:{ordered:boolean;items:string[]};table?:{headers:string[];rows:string[][]};ordered?:boolean};
 const tags={p:'paragraph',h2:'heading',h3:'subheading',blockquote:'quote'} as const;
@@ -17,10 +17,10 @@ export function visualArticleParts(body:string){
   const start=node.startIndex,end=node.endIndex;if(start==null||end==null||start<position||end<start||end>=body.length)throw new Response('This article requires the source editor.',{status:409});
   if(start>position)add(body.slice(position,start),'protected','');const raw=body.slice(start,end+1);let editable=false;
    const offsets:OffsetRun[]=[];let valid=true;const blockStart:number=start,blockEnd:number=end;
-   function walk(children:typeof doc.children,bold=false,italic=false,link=false,edit?:{kind:'bold'|'italic'|'link';href?:string;wrapper:NonNullable<OffsetRun['wrapper']>},item?:number){for(const child of children){if(child.type==='text'){const first=child.startIndex,last=child.endIndex;if(first==null||last==null||first<blockStart||last>blockEnd||child.data.length>10000||body.slice(first,last+1)!==escape(child.data)){valid=false;return;}offsets.push({index:offsets.length,text:child.data,bold,italic,link,...(item!==undefined?{item}:{}),start:first-blockStart,end:last-blockStart+1,...(edit?{removable:edit.kind,...(edit.href?{href:edit.href}:{}),wrapper:edit.wrapper}:{})});}else if(child.type==='tag'&&['strong','b','em','i','a'].includes(child.name)&&(!link||child.name!=='a')){
+   function walk(children:typeof doc.children,bold=false,italic=false,link=false,edit?:{kind:'bold'|'italic'|'link';href?:string;wrapper:NonNullable<OffsetRun['wrapper']>},item?:number,path?:number[]){for(const child of children){if(child.type==='text'){const first=child.startIndex,last=child.endIndex;if(first==null||last==null||first<blockStart||last>blockEnd||child.data.length>10000||body.slice(first,last+1)!==escape(child.data)){valid=false;return;}offsets.push({index:offsets.length,text:child.data,bold,italic,link,...(item!==undefined?{item}:{}),...(path?{path}:{}),start:first-blockStart,end:last-blockStart+1,...(edit?{removable:edit.kind,...(edit.href?{href:edit.href}:{}),wrapper:edit.wrapper}:{})});}else if(child.type==='tag'&&['strong','b','em','i','a'].includes(child.name)&&(!link||child.name!=='a')){
     let editable:typeof edit;const only=child.children.length===1?child.children[0]:undefined;
     if(only?.type==='text'&&child.startIndex!=null&&child.endIndex!=null&&only.startIndex!=null&&only.endIndex!=null){const opening=body.slice(child.startIndex,only.startIndex),closing=body.slice(only.endIndex+1,child.endIndex+1),kind=child.name==='a'?'link':['strong','b'].includes(child.name)?'bold':'italic';const simple=kind==='link'?/^<a href="[^"]*" rel="noopener noreferrer">$/.test(opening):opening===`<${child.name}>`;if(simple&&closing===`</${child.name}>`)editable={kind,...(kind==='link'?{href:child.attribs.href}:{}),wrapper:{openStart:child.startIndex-blockStart,openEnd:only.startIndex-blockStart,closeStart:only.endIndex+1-blockStart,closeEnd:child.endIndex+1-blockStart}};}
-    walk(child.children,bold||['strong','b'].includes(child.name),italic||['em','i'].includes(child.name),link||child.name==='a',editable,item);
+    walk(child.children,bold||['strong','b'].includes(child.name),italic||['em','i'].includes(child.name),link||child.name==='a',editable,item,path);
    }else{valid=false;return;}if(offsets.length>100){valid=false;return;}}}
   if(node.type==='tag'&&Object.hasOwn(tags,node.name)&&Object.keys(node.attribs).length===0&&safeArticle(raw)===raw){
 
@@ -41,7 +41,9 @@ export function visualArticleParts(body:string){
    const list={ordered:node.name==='ol',items};if(valid&&listMarkup(list.ordered,items)===raw&&safeArticle(raw)===raw){add(raw,'list',items.join(' • ').slice(0,180),undefined,undefined,list);editable=true;}
   }
   if(!editable&&node.type==='tag'&&['ul','ol'].includes(node.name)&&Object.keys(node.attribs).length===0&&node.children.length>0&&node.children.length<=100&&safeArticle(raw)===raw){
-   valid=true;offsets.length=0;for(let item=0;item<node.children.length;item++){const child=node.children[item];if(child.type!=='tag'||child.name!=='li'||Object.keys(child.attribs).length!==0||!child.children.length){valid=false;break;}walk(child.children,false,false,false,undefined,item);if(!valid)break;}
+   valid=true;offsets.length=0;let itemCount=0;
+   function walkList(children:typeof doc.children,path:number[]){if(path.length>=5){valid=false;return;}for(let item=0;item<children.length;item++){const child=children[item];if(child.type!=='tag'||child.name!=='li'||Object.keys(child.attribs).length!==0||!child.children.length||++itemCount>100){valid=false;return;}const next=[...path,item];for(const piece of child.children){if(piece.type==='tag'&&['ul','ol'].includes(piece.name)){if(Object.keys(piece.attribs).length!==0||!piece.children.length){valid=false;return;}walkList(piece.children,next);}else walk([piece],false,false,false,undefined,next[0],next);if(!valid)return;}}}
+   walkList(node.children,[]);
    if(valid&&offsets.length){add(raw,'formatted-list',offsets.map(run=>run.text).join(' '),offsets);parts[parts.length-1].block.ordered=node.name==='ol';editable=true;}
   }
   if(!editable&&node.type==='tag'&&node.name==='figure'&&Object.keys(node.attribs).length===0&&(node.children.length===1||node.children.length===2)){
