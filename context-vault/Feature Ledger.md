@@ -650,3 +650,5 @@ CMS-04 continuation: fixed Ghost dry-run media inventory to include feature imag
 CMS-04 continuation: private dry-run import now inventories sanitized candidate same-origin anchor links and offline manifest validation summarizes matching/unreviewed targets without outputting URLs. Synthetic tests pass; actual dry run recorded 65 references to 12 distinct targets, none evaluated against a supplied route manifest. Real route/link, media and cutover gates remain open.
 
 CMS-04 continuation: added allowlisted, public-IP-pinned read-only media HEAD review with generic private results. Four synthetic security/CLI tests pass; actual supplied-export check returned image content-type headers for 30/30 references on 2026-12-03. Bytes, rights, size, future availability and cutover remain pending.
+
+CMS-04 continuation: added allowlisted bounded image byte-signature and hash review with no saved media bytes. Six synthetic security/stream tests pass; actual supplied-export check found 30/30 signature matches within limit. Full decoding, malware scanning, rights, future availability and cutover remain open.

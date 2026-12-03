@@ -32,11 +32,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | MANIFEST | Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence | passed | Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. Fresh import plans also inventory sanitized same-origin link candidates and the route validator summarizes matching and unreviewed targets without printing URLs; this is not comprehensive or a route verification. |
-| CUTOVER | Historical routes and content migration are verified in staging before public provider switch | pending | A private read-only HEAD review of 30 feature-image references returned 30 successful image content-type headers on 2026-12-03. This did not inspect bytes or verify rights, future availability or redirect/browser behavior. Historical routes, untagged/page decisions, staging and cutover remain unverified. Ghost remains active. |
+| CUTOVER | Historical routes and content migration are verified in staging before public provider switch | pending | Private read-only checks on 2026-12-03 returned image content-type headers and matching supported image signatures for all 30 feature-image references within the per-image size limit. No full decode, malware scan, rights, future availability, historical routes, untagged/page decisions, staging or cutover have been verified. Ghost remains active. |
 
 ## Exact next actions
 
-1. Continue CMS-04 media, route and editorial review. Independently verify image bytes and rights, historical routes, untagged/page decisions and staging before public cutover; signed references may expire.
+1. Continue CMS-04 media and route review; obtain image rights and independently verify full rendering, historical routes, untagged/page decisions and staging before cutover. Query-bearing image references may expire.
    Files: `scripts/ghost-media-check.mjs`, `scripts/check-ghost-media.mjs`, `tests/ghost-media-check.test.mjs`, `docs/GHOST-ROUTE-REVIEW.md`
 
 ## Known risks and unfinished work
@@ -115,12 +115,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CMS-04 dry-run media inventory now includes feature images plus sanitized inline images, but does not establish remote availability, rights, all linked resources or visual equivalence. A separate private dry-run report was created without replacing the prior apply report; no public provider was changed.
 - CMS-04 candidate link inventory comes from sanitized anchor HTML and is not exhaustive. Query strings and fragments are omitted from saved targets, with their presence flagged; unmatched targets need manual review and may be non-blog pages. Source origins and actual routes remain unverified.
 - CMS-04 HEAD availability check returned successful image content-type headers for 30 references on 2026-12-03, without following redirects or inspecting bytes. Query-bearing links may expire; rights, file size, content and future availability remain unverified.
+- CMS-04 bounded GET signature check found matching declared type signatures for 30/30 referenced images on 2026-12-03, but does not fully decode or malware-scan images, determine rights or guarantee future URL availability. No image bytes were saved or migrated.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T05:25:20.801Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BPmG58/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T05:25:37.796Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BPmG58/test.log`
-- **passed**: `npm run build` (2026-12-03T05:25:43.676Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BPmG58/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T05:28:41.320Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z2c2yN/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T05:28:58.299Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z2c2yN/test.log`
+- **passed**: `npm run build` (2026-12-03T05:29:04.339Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z2c2yN/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

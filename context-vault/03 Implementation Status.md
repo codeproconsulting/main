@@ -928,3 +928,5 @@ CMS-04 importer now inventories feature images. A separate private dry run of th
 CMS-04 candidate link inventory and route-manifest comparison are implemented. A separate private dry run found 65 references and 12 distinct same-origin targets; no reviewed decisions were supplied to that comparison. Actual link validity and migration remain unverified.
 
 CMS-04 read-only media HEAD review returned 30 successful image content-type headers for 30 supplied-export feature-image references on 2026-12-03. Bytes, rights, size, future availability, staging and public cutover remain unverified.
+
+CMS-04 bounded byte-signature review returned 30 matching image signatures for 30 feature-image references on 2026-12-03. Full decoding, malware scanning, rights, future availability and staging/cutover remain unverified.

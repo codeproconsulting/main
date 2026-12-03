@@ -744,3 +744,5 @@ CMS-04 Ghost dry-run inventory includes both feature and sanitized inline image 
 CMS-04 dry-run importer inventories candidate same-origin HTML anchor links without query/fragment values. The offline manifest validator summarizes matching and unreviewed targets without printing URLs; it does not establish link validity.
 
 CMS-04 media HEAD review is read-only, requires explicit hostname allowlisting, pins public IPv4 resolution, limits concurrency/time and does not follow redirects. Reports contain indexes/status categories rather than image URLs.
+
+CMS-04 media review optionally performs a public-IP-pinned GET with a 10 MiB per-image streaming limit, supported image signature checks and SHA-256 metadata. It stores no image bytes and does not fully decode or determine rights.
