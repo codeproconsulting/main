@@ -1,5 +1,6 @@
 import { listDocuments, query } from "~/lib/appwrite.server";
 import { allow, audit } from "./crm.server";
+import {firstConnectedState} from "./reminder-policy";
 import { requireActiveTeam } from "./team-scope.server";
 import { canManage, isRestrictedManager, type Lead, type Staff } from "./domain";
 
@@ -70,21 +71,24 @@ export async function operationalReport(staff: Staff, refreshStaff?: () => Promi
   const countries = new Map<string, number>();
   let unassigned = 0;
   let converted = 0;
+  const connectionAvailable=process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true";
+  const connection={recorded:0,unknown:0,invalid:0};
 
   function add(counts: Map<string, number>, value: string | undefined) {
     const label = value?.trim() || "Unknown";
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
 
-  const { count, truncated } = await scanLeads(["$id", ...reportFields], lead => {
+  const { count, truncated } = await scanLeads(["$id", ...reportFields, ...(connectionAvailable?["firstConnectedAt","firstConnectedEvent"] as const:[])], lead => {
     add(stages, lead.stage);
     add(sources, lead.source);
     add(countries, lead.country);
     if (!lead.owner?.trim()) unassigned++;
     if (lead.stage === "Converted") converted++;
+    if(connectionAvailable){const state=firstConnectedState(lead);connection[state==="connected"?"recorded":state]++;}
   }, teamScoped ? staff.teamId : undefined);
   if (teamScoped) requireSameTeam(staff, await refreshStaff!());
-  return { teamScoped, total: count, truncated, unassigned, converted, stages: groups(stages), sources: groups(sources), countries: groups(countries) };
+  return { teamScoped, total: count, truncated, unassigned, converted, connection:connectionAvailable?connection:null, stages: groups(stages), sources: groups(sources), countries: groups(countries) };
 }
 
 export function csvCell(value: unknown) {

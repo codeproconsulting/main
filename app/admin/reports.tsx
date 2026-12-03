@@ -25,6 +25,7 @@ export default function Reports() {
     <div className="crm-stats">
       {counts.map(([label, value]) => <div className="crm-stat" key={label}><p>{label}</p><strong>{value.toLocaleString("en-GB")}</strong></div>)}
     </div>
+    {report.connection&&<section className="crm-panel crm-padded"><h2>Recorded connections</h2><p>These counts cover explicit successful contacts recorded after this feature was enabled. Missing records include older enquiries with unknown contact history.</p><div className="crm-stats"><div className="crm-stat"><p>Recorded</p><strong>{report.connection.recorded.toLocaleString("en-GB")}</strong></div><div className="crm-stat"><p>Not recorded / unknown</p><strong>{report.connection.unknown.toLocaleString("en-GB")}</strong></div><div className="crm-stat"><p>Needs review</p><strong>{report.connection.invalid.toLocaleString("en-GB")}</strong></div></div></section>}
     <div className="crm-two-col">
       {sections.map(([label, section]) => <section className="crm-panel crm-padded" key={label}>
         <h2>{label}</h2>

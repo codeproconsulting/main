@@ -190,3 +190,7 @@ test('team CSV independently scopes every page, audits release, and neutralizes 
  failAudit=true;
  await assert.rejects(scoped,error=>error.status===503);
 });
+test('connection counts distinguish recorded, unknown and invalid evidence within team scope',async()=>{
+ process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';const actor={...staff,managerScope:'team',teamId:'team-alpha'};leads=[makeLead(0,{teamId:'team-alpha',firstConnectedAt:'2030-01-02T10:00:00.000Z',firstConnectedEvent:'event'}),makeLead(1,{teamId:'team-alpha'}),makeLead(2,{teamId:'team-alpha',firstConnectedAt:'invalid'}),makeLead(3,{teamId:'team-beta',firstConnectedAt:'2030-01-02T10:00:00.000Z',firstConnectedEvent:'foreign'})];
+ try{const result=await reports.operationalReport(actor,async()=>actor);assert.deepEqual(result.connection,{recorded:1,unknown:1,invalid:1});assert.equal(result.total,3);assert.ok(requests[0].select.includes('firstConnectedAt'));assert.ok(requests[0].select.includes('firstConnectedEvent'));}finally{delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;}
+});

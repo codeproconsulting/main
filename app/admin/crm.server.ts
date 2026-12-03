@@ -40,7 +40,10 @@ export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, 
   const queries = [query("select", undefined, [...leadListFields]), query("orderDesc", "$createdAt"), query("limit", undefined, [25]), query("offset", undefined, [(page - 1) * 25])];
   if (!canManage(staff)) queries.push(leadScopeFilter(staff));
   else if (ownerFilter) queries.push(query("equal", "owner", [ownerFilter === "-" ? "" : ownerFilter]));
-  if (stage === noFirstContactStage) queries.push(query("equal", "stage", [...firstContactStages]));
+  if (stage === noFirstContactStage) {
+    queries.push(query("equal", "stage", [...firstContactStages]));
+    if(process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true")for(const attribute of ["firstConnectedAt","firstConnectedEvent"])queries.push(query("or",undefined,[{method:"equal",attribute,values:[""]},{method:"isNull",attribute}]));
+  }
   else if (stage && stages.includes(stage as typeof stages[number])) queries.push(query("equal", "stage", [stage]));
   if (priorities.some(value => value === priority)) queries.push(query("equal", "priority", [priority]));
   const term = search.trim();

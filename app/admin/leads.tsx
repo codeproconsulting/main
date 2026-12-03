@@ -30,7 +30,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     leadsFor(staff, search, stage, page, priority, ownerFilter), canManage(staff) ? listStaff() : Promise.resolve([staff]), leadViews(staff),
   ]);
   const create = !isRestrictedManager(staff) && url.searchParams.get("new") === "1";
-  return { leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
+  return { connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -171,7 +171,7 @@ export default function Leads() {
         </select>}
         <button className="crm-button secondary">Apply filters</button>
       </Form>
-      {stage===noFirstContactStage&&<p className="crm-muted crm-padded">Based on the New and Attempting contact stages.</p>}
+      {stage===noFirstContactStage&&<p className="crm-muted crm-padded">Based on the New and Attempting contact stages{initial.connectedProjectionAvailable?" and available recorded connections. Older history may be incomplete.":"; contact history may be incomplete."}</p>}
       {initial.manager && leads.documents.length > 0 && <Form id="bulk-leads" method="post" className="crm-form crm-padded" key={result?.kind === "bulk" ? result.batchId : "bulk"}>
         <input type="hidden" name="intent" value="bulk-update"/>
         <input type="hidden" name="q" value={search}/>

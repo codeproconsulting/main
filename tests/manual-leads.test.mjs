@@ -1268,3 +1268,7 @@ test('first-contact worker skips a connected enquiry and rejects malformed conne
  try{assert.equal(await firstContact.createFirstContactTask(manager.$id,'lead'),'skipped');assert.equal(dependencies.tasks.size,0);leads.set('bad',{$id:'bad',$createdAt:'2030-01-01T10:00:00.000Z',owner:counselor.$id,stage:'New',version:1,firstContactState:'pending',firstConnectedAt:'invalid'});await assert.rejects(()=>firstContact.createFirstContactTask(manager.$id,'bad'),errorStatus(409));}
  finally{delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
 });
+test('pre-contact discovery excludes explicit or malformed connection markers when projection is enabled',async()=>{
+ process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';const base={owner:counselor.$id,stage:'New',priority:'High'};for(const [id,extra] of [['unknown',{}],['empty',{firstConnectedAt:'',firstConnectedEvent:''}],['connected',{firstConnectedAt:'2030-01-01T10:00:00.000Z',firstConnectedEvent:'event'}],['partial',{firstConnectedEvent:'event'}],['bad',{firstConnectedAt:'invalid'}]])leads.set(id,{$id:id,...base,...extra});
+ try{const result=await crm.leadsFor(counselor,'','@first-contact',1,'High');assert.deepEqual(result.documents.map(row=>row.$id).sort(),['empty','unknown']);assert.equal(queries.filter(q=>q.method==='or').length,2);assert.ok(queries.some(q=>q.attribute==='owner'&&q.values[0]===counselor.$id));}finally{delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;}
+});
