@@ -19,19 +19,19 @@
       "id": "SERVICE",
       "description": "Task deadlines are counted consistently and scoped to authorized management",
       "status": "passed",
-      "evidence": "Synthetic tests cover overdue, next-24-hours, later and invalid dates, inactive/unassigned owners, role and changed-access denial, and 10,001-record truncation. Scope is global management only, based on stored task owner and open status."
+      "evidence": "Synthetic tests cover overdue, next-24-hours, later and invalid dates, inactive/unassigned owners, role and changed-access denial, and 10,001-record truncation. Scope is global management only, based on stored task owner and open status. Task-owner drill-down enforces current global management, open status and exact owner or empty/null owner, validates returned records and rechecks actor; synthetic role, unassigned and paging tests pass."
     },
     {
       "id": "CLIENTS",
       "description": "Global managers can inspect due and overdue follow-ups on web and native",
       "status": "pending",
-      "evidence": "Web/native source and private mobile endpoint implemented. Synthetic API role/no-store tests and mobile typecheck/lint/59 tests pass; mobile 1400ea8 local only. Target, visual/device and coordinated release remain pending."
+      "evidence": "Web/native source and private mobile endpoint implemented. Synthetic API role/no-store tests and mobile typecheck/lint/59 tests pass; mobile 1400ea8 local only. Target, visual/device and coordinated release remain pending. Web/native task-owner lists and navigation are implemented. Mobile 2a11ca9 local only; native typecheck/lint/59 tests and synthetic mobile API tests pass. Target combined sort/query and device remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CRM-24 with actionable follow-up navigation if it can preserve current access rules; defer target, visual/device and release acceptance.",
+      "action": "Continue CRM-24 or the next approved independent feature; target combined task owner/status/sort query and device/visual/release acceptance remain deferred.",
       "files": [
         "app/admin/reports.server.ts",
         "app/admin/task-deadline-report.tsx",
@@ -107,7 +107,8 @@
     "CRM-23 workload counts current lead owners, not historical counselor activity or task counts. Converted, lost, not eligible and archived are excluded; unknown stages are separately counted. Top 20 assignees are named with others aggregated; at most 10,000 ID-ordered leads are scanned. Native restricted managers remain web-only. Target, visual/device and release remain pending.",
     "CRM-23 drill-down is a live paged query that can change after the bounded report scan; count and list can differ after reassignment or concurrent updates. Invalid owner IDs cannot be opened; unassigned drill-down is not implemented. Target owner/stage/team query and index acceptance remains pending.",
     "CRM-23 unassigned means owner is empty or null; malformed whitespace owner is shown as an unavailable assignee instead. The empty-or-null OR query requires target Appwrite/index verification before release.",
-    "CRM-24 counts stored open task records by current task owner, including records whose lead may be unavailable; it is not historical attribution. At most 10,000 ID-ordered tasks and 20 named owners are shown. Team-restricted managers are denied. Target status/cursor/index and load, visual/device and release remain pending."
+    "CRM-24 counts stored open task records by current task owner, including records whose lead may be unavailable; it is not historical attribution. At most 10,000 ID-ordered tasks and 20 named owners are shown. Team-restricted managers are denied. Target status/cursor/index and load, visual/device and release remain pending.",
+    "CRM-24 drill-down lists current open tasks by owner in due-date order; it is live rather than a snapshot, does not filter individual deadline buckets, and orphaned tasks may not open. Target owner/status/sort and unassigned OR query/index acceptance is pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -274,24 +275,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:41:00.120Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QNxCtE/typecheck.log"
+      "checkedAt": "2026-12-03T05:04:05.637Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BaeVZu/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:42:05.430Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QNxCtE/test.log"
+      "checkedAt": "2026-12-03T05:04:22.977Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BaeVZu/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:42:36.032Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QNxCtE/build.log"
+      "checkedAt": "2026-12-03T05:04:28.946Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BaeVZu/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T02:42:36.033Z",
-  "verifiedSourceFingerprint": "cc3659f33dd376f70f1f0976301f78a2dddfcf04b3fc2013b3235ad3724c6c3d"
+  "updatedAt": "2026-12-03T05:04:28.947Z",
+  "verifiedSourceFingerprint": "515927c62998ea9c5670ed0a555ff9d8f344107fe9dca9775cf89ff10679760c"
 }

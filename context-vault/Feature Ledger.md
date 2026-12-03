@@ -632,3 +632,5 @@ CRM-23 continuation: web/native unassigned drill-down includes empty/null owners
 CRM-23 remains staged pending target/visual/device and coordinated release. CRM-24 starts the approved global follow-up deadline workload report. [[Sessions/2026-12-03-24]]
 
 CRM-24 in progress: global managers can inspect open task records grouped by current task owner and classified overdue, next 24 hours, later or invalid on web/native. Synthetic role/date/10,000 cap and mobile API tests plus native typecheck/lint/59 tests pass; mobile 1400ea8 local only. Team scope, target/load, device and release remain pending.
+
+CRM-24 continuation: web/native task-owner lists show paginated current open follow-ups and open their enquiry/task where available. Synthetic role/access/paging and native checks pass; mobile 2a11ca9 local only. Lists are live and unfiltered by individual deadline bucket; target/device/release pending.

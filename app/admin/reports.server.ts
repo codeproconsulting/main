@@ -148,6 +148,21 @@ export async function taskDeadlineReport(staff:Staff,refreshStaff:()=>Promise<St
   return {asOf,count,truncated,totals,rows,remainingAssignees:Math.max(0,sorted.length-20)};
 }
 
+export async function taskDeadlineEntries(staff:Staff,refreshStaff:()=>Promise<Staff>,owner:string,pageValue:string|null) {
+  requireReportAccess(staff);
+  const unassigned=owner==='-';
+  if(!unassigned&&!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(owner))throw new Response('Choose a valid task owner.',{status:400});
+  const page=queuePage(pageValue),size=25;
+  const {documents,total}=await listDocuments<Pick<Task,'$id'|'title'|'leadId'|'owner'|'status'|'dueAt'>>('tasks',[
+    query('select',undefined,['$id','title','leadId','owner','status','dueAt']),query('equal','status',['Open']),
+    ...(unassigned?[query('or',undefined,[{method:'equal',attribute:'owner',values:['']},{method:'isNull',attribute:'owner'}])]:[query('equal','owner',[owner])]),
+    query('orderAsc','dueAt'),query('orderAsc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size]),
+  ]);
+  if(documents.length>size||documents.some(task=>task.status!=='Open'||(unassigned?task.owner!=null&&task.owner!=='':task.owner!==owner)))throw new Response('Task report could not be scoped safely.',{status:503});
+  const current=await refreshStaff();requireReportAccess(current);allow(current.$id===staff.$id);
+  return {page,total,hasMore:page<10000&&page*size<total,records:documents.map(({ $id,title,leadId,dueAt })=>({id:$id,title,leadId,dueAt}))};
+}
+
 export async function operationalReport(staff: Staff, refreshStaff?: () => Promise<Staff>, period=12) {
   if(!intakePeriods.some(option=>option===period))throw new Response("Choose a valid reporting period.",{status:400});
   const teamScoped = isRestrictedManager(staff);

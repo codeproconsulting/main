@@ -829,6 +829,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     leads[0].owner = "staff";
     assert.equal((await send("consultation-report")).status,401);
     assert.equal((await send("consultation-report",auth)).status,403);
+    assert.equal((await send("task-deadline-entries?owner=staff")).status,401);
+    assert.equal((await send("task-deadline-entries?owner=staff",auth)).status,403);
     assert.equal((await send("task-deadline-report")).status,401);
     assert.equal((await send("task-deadline-report",auth)).status,403);
     assert.equal((await send("workload-enquiries?owner=staff")).status,401);
@@ -846,6 +848,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     Object.assign(leads[0],{$createdAt:"2030-01-01T00:00:00.000Z",firstConnectedAt:"2030-01-01T02:00:00.000Z",firstConnectedEvent:"synthetic-event",teamId:"synthetic-team"});
     assert.equal((await send("intake-report?months=13",auth)).status,400);
     const shorterIntake=await (await send("intake-report?months=3",auth)).json();assert.equal(shorterIntake.intake.months.length,3);
+    const deadlineEntries=await send("task-deadline-entries?owner=staff&page=1",auth);assert.equal(deadlineEntries.status,200);assert.match(deadlineEntries.headers.get("Cache-Control"),/private, no-store/);assert.ok((await deadlineEntries.json()).records.every(row=>typeof row.id==="string"));assert.equal((await send("task-deadline-entries?owner=..",auth)).status,400);
     const deadlineResponse=await send("task-deadline-report",auth);assert.equal(deadlineResponse.status,200);assert.match(deadlineResponse.headers.get("Cache-Control"),/private, no-store/);const deadlineReport=await deadlineResponse.json();assert.ok(deadlineReport.count>=1);assert.doesNotMatch(JSON.stringify(deadlineReport),/fixture@example.invalid/);
     const unassignedResponse=await send("workload-enquiries?owner=-&page=1",auth);assert.equal(unassignedResponse.status,200);assert.ok((await unassignedResponse.json()).records.every(row=>row.id!=="owned"));
     const workloadListResponse=await send("workload-enquiries?owner=staff&page=1",auth);assert.equal(workloadListResponse.status,200);assert.match(workloadListResponse.headers.get("Cache-Control"),/private, no-store/);const workloadList=await workloadListResponse.json();assert.ok(workloadList.records.some(row=>row.id==="owned"));assert.equal((await send("workload-enquiries?owner=..",auth)).status,400);
@@ -862,6 +865,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("workload-report",auth)).status,403);
     assert.equal((await send("workload-enquiries?owner=staff",auth)).status,403);
     assert.equal((await send("task-deadline-report",auth)).status,403);
+    assert.equal((await send("task-deadline-entries?owner=staff",auth)).status,403);
     managerScope="";role="owner";delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;
     assert.equal((await (await send("connection-report",auth)).json()).connection,null);
     consultations.push({...consultations[0],$id:"italy",leadId:"foreign",counselor:"other",counselorName:"Former counselor",destination:"Italy",destinationKey:"italy",heldOn:"2026-02-01"});

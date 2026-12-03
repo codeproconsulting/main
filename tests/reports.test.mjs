@@ -31,7 +31,7 @@ before(async()=>{
   if(url.pathname.endsWith('/collections/staff/documents/former'))return Response.json({name:'Former counselor',active:false});
   if(url.pathname.includes('/collections/staff/documents/'))return Response.json({}, {status:404});
   if(url.pathname.endsWith('/collections/tasks/documents')){
-   const queries=url.searchParams.getAll('queries[]').map(JSON.parse),limit=queries.find(q=>q.method==='limit').values[0],after=queries.find(q=>q.method==='cursorAfter')?.values[0],matching=tasks.filter(row=>row.status==='Open'),start=after?matching.findIndex(row=>row.$id===after)+1:0;
+   const queries=url.searchParams.getAll('queries[]').map(JSON.parse),limit=queries.find(q=>q.method==='limit').values[0],after=queries.find(q=>q.method==='cursorAfter')?.values[0],offset=queries.find(q=>q.method==='offset')?.values[0]??0,matching=tasks.filter(row=>queries.every(q=>q.method==='equal'?q.values.includes(row[q.attribute]):q.method==='or'?q.values.some(inner=>inner.method==='isNull'?row[inner.attribute]==null:inner.values.includes(row[inner.attribute])):true)),start=after?matching.findIndex(row=>row.$id===after)+1:offset;
    return Response.json({documents:matching.slice(start,start+limit),total:matching.length});
   }
   if(url.pathname.endsWith('/collections/leads/documents')){
@@ -276,4 +276,10 @@ test('task deadline report classifies scoped open records and rejects restricted
 
 test('task deadline report flags truncation after 10,000 records',async()=>{
  tasks=Array.from({length:10001},(_,i)=>({$id:String(i).padStart(5,'0'),owner:'assigned',status:'Open',dueAt:'invalid'}));const result=await reports.taskDeadlineReport(staff,refresh);assert.equal(result.count,10000);assert.equal(result.totals.invalid,10000);assert.equal(result.truncated,true);
+});
+
+
+test('deadline task list enforces current management access, owner and open status with pagination',async()=>{
+ tasks=[...Array.from({length:26},(_,i)=>({$id:String(i).padStart(5,'0'),title:'Synthetic task',leadId:'lead',owner:'assigned',status:'Open',dueAt:'2030-01-01T00:00:00Z'})),{$id:'x',title:'Closed',leadId:'lead',owner:'assigned',status:'Completed',dueAt:''},{$id:'y',title:'Other',leadId:'lead',owner:'other',status:'Open',dueAt:''},{$id:'z',title:'Unassigned',leadId:'lead',owner:'',status:'Open',dueAt:''},{$id:'zz',title:'Legacy',leadId:'lead',owner:null,status:'Open',dueAt:''}];
+ const first=await reports.taskDeadlineEntries(staff,refresh,'assigned','1');assert.equal(first.total,26);assert.equal(first.records.length,25);assert.equal(first.hasMore,true);assert.equal((await reports.taskDeadlineEntries(staff,refresh,'assigned','2')).records.length,1);const unassigned=await reports.taskDeadlineEntries(staff,refresh,'-','1');assert.equal(unassigned.total,2);await assert.rejects(()=>reports.taskDeadlineEntries({...staff,role:'counselor'},refresh,'assigned','1'),isStatus(403));await assert.rejects(()=>reports.taskDeadlineEntries(staff,async()=>({...staff,active:false}),'assigned','1'),isStatus(403));await assert.rejects(()=>reports.taskDeadlineEntries(staff,refresh,'../bad','1'),isStatus(400));
 });

@@ -777,3 +777,5 @@ CRM-23 uses app/admin/reports.server.ts, app/admin/workload-report.tsx and app/a
 CRM-23 drill-down uses app/admin/workload-enquiries.tsx, workloadEnquiries in app/admin/reports.server.ts and the mobile API; native list/navigation lives in src/WorkloadReport.tsx.
 
 CRM-24 uses taskDeadlineReport in app/admin/reports.server.ts, app/admin/task-deadline-report.tsx and app/admin/mobile-api.ts. Native screen/route live in the separate mobile repository src/TaskDeadlineReport.tsx and src/app/task-deadline-report.tsx.
+
+CRM-24 owner drill-down uses taskDeadlineEntries in app/admin/reports.server.ts, app/admin/task-deadline-entries.tsx and app/admin/mobile-api.ts; the native task list is in src/TaskDeadlineReport.tsx.
