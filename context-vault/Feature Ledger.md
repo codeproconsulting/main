@@ -628,3 +628,7 @@ CRM-23 in progress: web/native current enquiry workload shows recognized open-st
 CRM-23 continuation: web/native paginated assignee drill-down opens current assigned enquiries using shared active-stage and scoped query checks. Synthetic pagination, role/team/access and native transport tests plus mobile typecheck/lint/59 tests pass; mobile 31469bd local only. Target query/index, unassigned drill-down, visual/device and release remain pending.
 
 CRM-23 continuation: web/native unassigned drill-down includes empty/null owners, excludes malformed whitespace owner values, and applies the same stage/team checks. Synthetic tests and mobile typecheck/lint/59 tests pass; mobile b3de601 local only, target OR query/device/release pending.
+
+CRM-23 remains staged pending target/visual/device and coordinated release. CRM-24 starts the approved global follow-up deadline workload report. [[Sessions/2026-12-03-24]]
+
+CRM-24 in progress: global managers can inspect open task records grouped by current task owner and classified overdue, next 24 hours, later or invalid on web/native. Synthetic role/date/10,000 cap and mobile API tests plus native typecheck/lint/59 tests pass; mobile 1400ea8 local only. Team scope, target/load, device and release remain pending.

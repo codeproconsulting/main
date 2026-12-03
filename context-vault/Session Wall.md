@@ -3,41 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-03-23]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-03-24]].
 
 ## Resume here
 
-**Session:** 2026-12-03-23
+**Session:** 2026-12-03-24
 
-**Active feature:** CRM-23
+**Active feature:** CRM-24
 
 **State:** in_progress
 
-**Objective:** Report current counselor enquiry workload by assignee on web and native.
+**Objective:** Report current open follow-up deadlines by assignee for global management on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped current open-enquiry counts by current assignee
+- Bounded current open-task due and overdue summary
 - Web and online native management views
 
 ## Out of scope
 
-- Historical assignment attribution
+- Historical task attribution
+- Restricted-team task reporting
 - Deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Current open enquiry workload is scoped and explicitly defined | passed | Synthetic scoped report tests cover active-stage definitions, unassigned, unknown stages, inactive/missing staff, team isolation, changed access and >20 assignees. Counts reflect current ownership and the bounded ID-ordered scan. Drill-down query enforces assignee, active stages and team scope, checks returned rows and revalidates actor; synthetic paging and role/scope tests pass. Unassigned drill-down includes empty or null owner values and checks scope and status; malformed whitespace owner values remain separate unavailable assignees. |
-| CLIENTS | Managers can inspect current workload on web and native | pending | Web and native source plus mobile API implemented; role/no-store tests, native typecheck/lint and 59 tests pass. Native 45a665c local only; target, rendered/device and coordinated release pending. Restricted managers remain web-only. Web/native paginated assignee drill-down and enquiry navigation implemented; native 31469bd local only, typecheck/lint/59 tests pass. Target query/index and rendered/device acceptance remain pending. Web/native unassigned drill-down is implemented; synthetic role/scope and mobile checks pass. Mobile b3de601 local only; target OR query/index and device remain pending. |
+| SERVICE | Task deadlines are counted consistently and scoped to authorized management | passed | Synthetic tests cover overdue, next-24-hours, later and invalid dates, inactive/unassigned owners, role and changed-access denial, and 10,001-record truncation. Scope is global management only, based on stored task owner and open status. |
+| CLIENTS | Global managers can inspect due and overdue follow-ups on web and native | pending | Web/native source and private mobile endpoint implemented. Synthetic API role/no-store tests and mobile typecheck/lint/59 tests pass; mobile 1400ea8 local only. Target, visual/device and coordinated release remain pending. |
 
 ## Exact next actions
 
-1. Continue the next approved independent CRM source feature; target owner/stage/team and empty-or-null query, device/visual and release acceptance remain deferred.
-   Files: `app/admin/reports.server.ts`, `app/admin/workload-report.tsx`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`
+1. Continue CRM-24 with actionable follow-up navigation if it can preserve current access rules; defer target, visual/device and release acceptance.
+   Files: `app/admin/reports.server.ts`, `app/admin/task-deadline-report.tsx`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -107,12 +108,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-23 workload counts current lead owners, not historical counselor activity or task counts. Converted, lost, not eligible and archived are excluded; unknown stages are separately counted. Top 20 assignees are named with others aggregated; at most 10,000 ID-ordered leads are scanned. Native restricted managers remain web-only. Target, visual/device and release remain pending.
 - CRM-23 drill-down is a live paged query that can change after the bounded report scan; count and list can differ after reassignment or concurrent updates. Invalid owner IDs cannot be opened; unassigned drill-down is not implemented. Target owner/stage/team query and index acceptance remains pending.
 - CRM-23 unassigned means owner is empty or null; malformed whitespace owner is shown as an unavailable assignee instead. The empty-or-null OR query requires target Appwrite/index verification before release.
+- CRM-24 counts stored open task records by current task owner, including records whose lead may be unavailable; it is not historical attribution. At most 10,000 ID-ordered tasks and 20 named owners are shown. Team-restricted managers are denied. Target status/cursor/index and load, visual/device and release remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T02:36:51.920Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-g0a1m7/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T02:37:08.269Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-g0a1m7/test.log`
-- **passed**: `npm run build` (2026-12-03T02:37:14.582Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-g0a1m7/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T02:41:00.120Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QNxCtE/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T02:42:05.430Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QNxCtE/test.log`
+- **passed**: `npm run build` (2026-12-03T02:42:36.032Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QNxCtE/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

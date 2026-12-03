@@ -2,7 +2,7 @@ import { AppwriteError, getDocument, listDocuments, query } from "~/lib/appwrite
 import { allow, audit, queuePage } from "./crm.server";
 import {firstConnectedState} from "./reminder-policy";
 import { requireActiveTeam } from "./team-scope.server";
-import { canManage, closureStages, isRestrictedManager, stages as leadStages, type Lead, type Staff } from "./domain";
+import { canManage, closureStages, isRestrictedManager, stages as leadStages, type Lead, type Staff, type Task } from "./domain";
 import { intakePeriods } from "./intake-period";
 
 export const reportLimit = 10_000;
@@ -110,6 +110,42 @@ export async function workloadEnquiries(staff:Staff,refreshStaff:()=>Promise<Sta
   const current=await refreshStaff();
   if(teamScoped)requireSameTeam(staff,current);else{requireReportAccess(current);allow(current.$id===staff.$id);}
   return {page,total,hasMore:page<10000&&page*size<total,records:documents.map(({ $id,name,stage,country,service })=>({id:$id,name,stage,country,service}))};
+}
+
+export async function taskDeadlineReport(staff:Staff,refreshStaff:()=>Promise<Staff>) {
+  requireReportAccess(staff);
+  const now=Date.now(),asOf=new Date(now).toISOString(),seen=new Set<string>();
+  const owners=new Map<string,{overdue:number;next24:number;later:number;invalid:number}>();
+  const totals={overdue:0,next24:0,later:0,invalid:0};
+  let cursor:string|undefined,count=0,truncated=false;
+  while(true){
+    const limit=Math.min(pageSize,reportLimit+1-count);
+    const {documents}=await listDocuments<Pick<Task,'$id'|'owner'|'status'|'dueAt'>>('tasks',[
+      query('select',undefined,['$id','owner','status','dueAt']),query('equal','status',['Open']),query('orderAsc','$id'),query('limit',undefined,[limit]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[]),
+    ]);
+    if(documents.length>limit)throw new Response('Task report could not be paged safely.',{status:503});
+    for(const task of documents){
+      if(!task.$id||seen.has(task.$id)||task.status!=='Open')throw new Response('Task report could not be paged safely.',{status:503});
+      if(count===reportLimit){truncated=true;break;}
+      seen.add(task.$id);count++;
+      const due=typeof task.dueAt==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(task.dueAt)?Date.parse(task.dueAt):NaN;
+      const bucket=!Number.isFinite(due)?'invalid':due<now?'overdue':due<=now+86_400_000?'next24':'later';
+      totals[bucket]++;
+      const owner=typeof task.owner==='string'?task.owner:'';
+      const entry=owners.get(owner)??{overdue:0,next24:0,later:0,invalid:0};entry[bucket]++;owners.set(owner,entry);
+    }
+    if(truncated||documents.length<limit)break;
+    cursor=documents.at(-1)!.$id;
+  }
+  const sorted=[...owners].sort(([a,x],[b,y])=>y.overdue-x.overdue||y.next24-x.next24||a.localeCompare(b));
+  const rows=await Promise.all(sorted.slice(0,20).map(async([id,counts])=>{
+    if(!id)return {id,name:'Unassigned',active:false,...counts};
+    if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id))return {id,name:'Unavailable staff',active:false,...counts};
+    const person=await getDocument<Pick<Staff,'name'|'active'>>('staff',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)return null;throw error;});
+    return {id,name:person?.name?.trim()||'Unavailable staff',active:person?.active===true,...counts};
+  }));
+  const current=await refreshStaff();requireReportAccess(current);allow(current.$id===staff.$id);
+  return {asOf,count,truncated,totals,rows,remainingAssignees:Math.max(0,sorted.length-20)};
 }
 
 export async function operationalReport(staff: Staff, refreshStaff?: () => Promise<Staff>, period=12) {

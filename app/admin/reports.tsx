@@ -20,6 +20,7 @@ export default function Reports() {
       <div className="flex flex-wrap gap-2">
         <Link className="crm-button secondary" to="/admin/reports/consultations">Consultation tracking</Link>
         <Link className="crm-button secondary" to="/admin/reports/workload">Enquiry workload</Link>
+        {!report.teamScoped&&<Link className="crm-button secondary" to="/admin/reports/follow-up-deadlines">Follow-up deadlines</Link>}
         {!report.truncated && <a className="crm-button" href="/admin/leads.csv">{report.teamScoped ? "Export team leads as CSV" : "Export leads as CSV"}</a>}
       </div>
     </PageHeading>

@@ -775,3 +775,5 @@ CRM-22 CSV export uses app/admin/intake-export.ts, app/admin/reports.server.ts a
 CRM-23 uses app/admin/reports.server.ts, app/admin/workload-report.tsx and app/admin/mobile-api.ts. Native source uses src/WorkloadReport.tsx and src/app/workload-report.tsx.
 
 CRM-23 drill-down uses app/admin/workload-enquiries.tsx, workloadEnquiries in app/admin/reports.server.ts and the mobile API; native list/navigation lives in src/WorkloadReport.tsx.
+
+CRM-24 uses taskDeadlineReport in app/admin/reports.server.ts, app/admin/task-deadline-report.tsx and app/admin/mobile-api.ts. Native screen/route live in the separate mobile repository src/TaskDeadlineReport.tsx and src/app/task-deadline-report.tsx.

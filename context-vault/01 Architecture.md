@@ -728,3 +728,5 @@ CRM-23 current workload is derived from a bounded, scoped lead scan. It counts c
 CRM-23 assignee drill-down uses a scoped live paginated owner plus active-stage query, verifies each returned row and revalidates manager access; it is not a snapshot of the earlier aggregate scan.
 
 CRM-23 unassigned drill-down queries empty or null owner values with the same active-stage and team restrictions. Malformed whitespace-only owners are counted separately as unavailable assignees, avoiding a mismatch between counts and the query.
+
+CRM-24 reports globally scoped open task records in bounded ID-ordered pages, grouped by current task owner and classified by elapsed deadline. The report includes orphaned task records and does not infer historical assignments or team task scope.

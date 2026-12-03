@@ -912,3 +912,5 @@ CRM-23 workload reporting is implemented in web and native source (mobile 45a665
 CRM-23 assignee drill-down is implemented on web and native source (mobile 31469bd local only). Synthetic role/team/paging and mobile API tests pass; target multi-stage query, visual/device and release remain pending. Unassigned drill-down is not implemented.
 
 CRM-23 unassigned drill-down is implemented on web/native (mobile b3de601 local only), with synthetic empty/null/malformed/team checks and mobile typecheck/lint/59 tests. Target OR query, device and coordinated release remain pending.
+
+CRM-24 global follow-up deadline reporting is implemented on web/native source (mobile 1400ea8 local only). Synthetic role/date/truncation/API tests and mobile typecheck/lint/59 tests pass; target query/load, visual/device and release pending. Restricted team managers are denied.

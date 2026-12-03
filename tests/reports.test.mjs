@@ -9,7 +9,7 @@ const originalEnv={...process.env};
 const staff={ $id:'synthetic-manager',role:'manager',active:true };
 const refresh=async()=>staff;
 const isStatus=expected=>error=>error instanceof Response&&error.status===expected;
-let vite,reports,leads,requests,audits,failAudit,repeatPage,ignoreTeamFilter;
+let vite,reports,leads,tasks,requests,audits,failAudit,repeatPage,ignoreTeamFilter;
 
 function makeLead(index, fields={}){
  return {
@@ -30,6 +30,10 @@ before(async()=>{
   if(url.pathname.endsWith('/collections/staff/documents/assigned'))return Response.json({name:'Synthetic counselor',active:true});
   if(url.pathname.endsWith('/collections/staff/documents/former'))return Response.json({name:'Former counselor',active:false});
   if(url.pathname.includes('/collections/staff/documents/'))return Response.json({}, {status:404});
+  if(url.pathname.endsWith('/collections/tasks/documents')){
+   const queries=url.searchParams.getAll('queries[]').map(JSON.parse),limit=queries.find(q=>q.method==='limit').values[0],after=queries.find(q=>q.method==='cursorAfter')?.values[0],matching=tasks.filter(row=>row.status==='Open'),start=after?matching.findIndex(row=>row.$id===after)+1:0;
+   return Response.json({documents:matching.slice(start,start+limit),total:matching.length});
+  }
   if(url.pathname.endsWith('/collections/leads/documents')){
    const queries=url.searchParams.getAll('queries[]').map(JSON.parse);
    const filters=Object.fromEntries(queries.map(item=>[item.method,item.values??item.attribute]));
@@ -51,7 +55,7 @@ before(async()=>{
   throw new Error('Unexpected synthetic request');
  };
 });
-beforeEach(()=>{leads=[];requests=[];audits=[];failAudit=false;repeatPage=false;ignoreTeamFilter=false;});
+beforeEach(()=>{leads=[];tasks=[];requests=[];audits=[];failAudit=false;repeatPage=false;ignoreTeamFilter=false;});
 after(async()=>{
  globalThis.fetch=originalFetch;
  await vite.close();
@@ -261,4 +265,15 @@ test('workload enquiry drilldown filters owner, open stages and team on every pa
 test('unassigned workload drilldown includes empty and missing owners, not malformed or other-team records',async()=>{
  const actor={...staff,managerScope:'team',teamId:'team-alpha'};leads=[makeLead(0,{teamId:'team-alpha',owner:'',stage:'New'}),makeLead(1,{teamId:'team-alpha',owner:null,stage:'Counselled'}),makeLead(2,{teamId:'team-alpha',owner:' ',stage:'New'}),makeLead(3,{teamId:'team-alpha',owner:'',stage:'Converted'}),makeLead(4,{teamId:'team-beta',owner:'',stage:'New'})];
  const report=await reports.workloadReport(actor,async()=>actor);assert.equal(report.unassigned,2);assert.ok(report.rows.some(row=>row.id===' '&&row.name==='Unavailable staff'));const page=await reports.workloadEnquiries(actor,async()=>actor,'-','1');assert.equal(page.total,2);assert.deepEqual(page.records.map(row=>row.id),['00000','00001']);await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>({...actor,active:false}),'-','1'),isStatus(403));ignoreTeamFilter=true;await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>actor,'-','1'),isStatus(503));
+});
+
+
+test('task deadline report classifies scoped open records and rejects restricted roles',async()=>{
+ const now=Date.now();tasks=[{$id:'a',owner:'assigned',status:'Open',dueAt:new Date(now-3600000).toISOString()},{$id:'b',owner:'assigned',status:'Open',dueAt:new Date(now+3600000).toISOString()},{$id:'c',owner:'former',status:'Open',dueAt:new Date(now+172800000).toISOString()},{$id:'d',owner:'',status:'Open',dueAt:'invalid'},{$id:'e',owner:'assigned',status:'Completed',dueAt:new Date(now-3600000).toISOString()}];
+ const result=await reports.taskDeadlineReport(staff,refresh);assert.equal(result.count,4);assert.deepEqual(result.totals,{overdue:1,next24:1,later:1,invalid:1});assert.equal(result.rows.find(row=>row.id==='assigned').name,'Synthetic counselor');assert.equal(result.rows.find(row=>row.id==='').name,'Unassigned');assert.equal(result.rows.find(row=>row.id==='former').active,false);
+ await assert.rejects(()=>reports.taskDeadlineReport({...staff,role:'counselor'},refresh),isStatus(403));await assert.rejects(()=>reports.taskDeadlineReport({...staff,managerScope:'team',teamId:'team-alpha'},refresh),isStatus(403));await assert.rejects(()=>reports.taskDeadlineReport(staff,async()=>({...staff,active:false})),isStatus(403));
+});
+
+test('task deadline report flags truncation after 10,000 records',async()=>{
+ tasks=Array.from({length:10001},(_,i)=>({$id:String(i).padStart(5,'0'),owner:'assigned',status:'Open',dueAt:'invalid'}));const result=await reports.taskDeadlineReport(staff,refresh);assert.equal(result.count,10000);assert.equal(result.totals.invalid,10000);assert.equal(result.truncated,true);
 });

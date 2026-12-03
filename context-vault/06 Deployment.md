@@ -746,3 +746,5 @@ CRM-23 native workload reporting requires matching server and native releases. N
 CRM-23 assignee drill-down requires target validation of owner, multi-stage and team query/index behavior and matched web/native releases. No target schema, deployment or OTA action occurred.
 
 CRM-23 unassigned drill-down requires target acceptance of the empty-or-null owner OR query combined with active-stage and team filters. No target provisioning or release was performed.
+
+CRM-24 requires target status-plus-ID cursor/index and load verification and matched web/native release. Open task records are counted even if the linked enquiry is unavailable. No deployment or OTA was performed.
