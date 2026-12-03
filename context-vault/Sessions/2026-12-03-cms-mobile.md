@@ -41,3 +41,5 @@ Extended visual blocks with selected bold, italic and HTTPS-link formatting. Ser
 Extended visual editing with server-derived single-text wrapper removal and safe HTTPS link-target changes. Focused server/API suite passed 36 tests, including ambiguous wrappers and unsafe links. An initial transport-test edit used the wrong checkout path; corrected it and mobile tests passed. Complex blocks and lifecycle/target/device acceptance remain pending.
 
 Staged native visual structure operations for inserting plain paragraphs/headings/quotes, deleting editable blocks and swapping nearest editable blocks while protected fragments remain in place. Synthetic tests cover protection, stale versions and uncertain-write lock retention. Complex blocks and lifecycle/target/device acceptance remain pending.
+
+Staged visual insertion of public media with opt-in native previews, escaped figure metadata and article/media/staff locking. Focused server/API suite passed 41 tests; image block edits/removal and target/device acceptance remain pending.

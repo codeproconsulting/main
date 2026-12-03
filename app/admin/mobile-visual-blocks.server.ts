@@ -64,11 +64,15 @@ export function replaceVisualBlocks(body:string,changes:Change[]){
  const result=parts.map(part=>part.raw).join('');if(result.length>500000)throw new Response('Article content is too large.',{status:400});return result;
 }
 
-export type VisualStructureOperation={type:'insert';after:number;kind:'paragraph'|'heading'|'subheading'|'quote';text:string}|{type:'delete';index:number}|{type:'move';index:number;direction:'up'|'down'};
-export function changeVisualStructure(body:string,operation:VisualStructureOperation){
+export type VisualStructureOperation={type:'image';after:number;mediaId:string}|{type:'insert';after:number;kind:'paragraph'|'heading'|'subheading'|'quote';text:string}|{type:'delete';index:number}|{type:'move';index:number;direction:'up'|'down'};
+export function changeVisualStructure(body:string,operation:VisualStructureOperation,image?:{src:string;alt:string;caption:string}){
  const parts=visualArticleParts(body);
  if(!operation||typeof operation!=='object'||Array.isArray(operation)||typeof operation.type!=='string')throw new Response('Invalid block operation.',{status:400});
- if(operation.type==='insert'){
+ if(operation.type==='image'){
+  if(Object.keys(operation).length!==3||!Number.isSafeInteger(operation.after)||operation.after < -1||operation.after>=parts.length||typeof operation.mediaId!=='string'||!image)throw new Response('Invalid image block.',{status:400});
+  const attr=(value:string)=>escape(value).replace(/"/g,'&quot;');const raw=`<figure><img src="${attr(image.src)}" alt="${attr(image.alt)}">${image.caption?`<figcaption>${escape(image.caption)}</figcaption>`:''}</figure>`;
+  parts.splice(operation.after+1,0,{raw,block:{index:-1,kind:'protected',text:image.alt}});
+ }else if(operation.type==='insert'){
   if(Object.keys(operation).length!==4||!Number.isSafeInteger(operation.after)||operation.after < -1||operation.after>=parts.length||!['paragraph','heading','subheading','quote'].includes(operation.kind)||typeof operation.text!=='string'||operation.text.length>10000)throw new Response('Invalid new block.',{status:400});
   const tag={paragraph:'p',heading:'h2',subheading:'h3',quote:'blockquote'}[operation.kind];parts.splice(operation.after+1,0,{raw:`<${tag}>${escape(operation.text)}</${tag}>`,block:{index:-1,kind:operation.kind,text:operation.text}});
  }else if(operation.type==='delete'||operation.type==='move'){

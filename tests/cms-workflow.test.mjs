@@ -189,3 +189,12 @@ test('visual structure rejects protected deletions, invalid operations and stale
 test('uncertain visual block structural writes retain locks and prevent replay',async()=>{
  const actor=user('editor');process.env.NODE_ENV='production';try{reset();failWrite='after';const operation={type:'insert',after:0,kind:'paragraph',text:'Synthetic'};await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),reject(503));assert.equal(posts.get('article-one').version,2);assert.equal(locks.size,2);await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),reject(409));}finally{process.env.NODE_ENV='test';}
 });
+
+test('visual image insertion uses currently public media and escapes its description',async()=>{
+ const actor=user('editor'),body='<p>First</p><figure><img src="https://example.invalid/existing.png"></figure>';reset({...basePost(),body});media.set('image-one',{$id:'image-one',published:true,mime:'image/png',alt:'Synthetic "alt" & more',caption:'Caption <safe>',fileId:'private'});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'image',after:0,mediaId:'image-one'});assert.equal(posts.get('article-one').body,'<p>First</p><figure><img src="https://proconsulting.uk/media/image-one" alt="Synthetic &quot;alt&quot; &amp; more"><figcaption>Caption &lt;safe&gt;</figcaption></figure><figure><img src="https://example.invalid/existing.png"></figure>');assert.equal(JSON.parse([...revisions.values()][0].payload).body,body);
+});
+test('visual image insertion rejects withdrawn images and retains all locks on uncertain save',async()=>{
+ const actor=user('editor'),item={$id:'image-one',published:false,mime:'image/png',alt:'Synthetic',caption:'',fileId:'private'},operation={type:'image',after:0,mediaId:'image-one'};reset();media.set('image-one',item);await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),reject(409));assert.equal(revisions.size,0);
+ process.env.NODE_ENV='production';try{reset();media.set('image-one',{...item,published:true});failWrite='after';await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),reject(503));assert.equal(locks.size,3);assert.equal(posts.get('article-one').version,2);await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),reject(409));}finally{process.env.NODE_ENV='test';}
+});

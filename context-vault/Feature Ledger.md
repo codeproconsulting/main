@@ -692,3 +692,5 @@ CMS-MOB-01 staged visual editing adds selected bold/italic/HTTPS link markup. Ex
 CMS-MOB-01 staged visual editor can remove simple formatting and update simple HTTPS link targets. More complex wrappers, block operations and target/device acceptance remain open.
 
 CMS-MOB-01 visual editing stages insert/delete/swap operations for editable text blocks, preserving protected slots. Complex block authoring and target/device acceptance remain open.
+
+CMS-MOB-01 staged visual editor can insert published media as an image block. Image block editing/removal, other complex blocks and target/device acceptance remain open.

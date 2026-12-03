@@ -43,17 +43,24 @@ export type MobileBodyInput={version:number;body:string;acceptSanitization:boole
 export async function updateMobileVisualBlocks(staff:Staff,id:string,version:number,changes:{index:number;text?:string;marks?:VisualMark[];runs?:{index:number;text:string;marks?:VisualMark[];removeFormat?:boolean;linkUrl?:string}[]}[],refresh:()=>Promise<Staff>,operation?:VisualStructureOperation){
  allow(staff.active&&canEditContent(staff));
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(version)||version<1||!Array.isArray(changes)||(!operation&&changes.length<1)||(operation&&changes.length>0)||changes.length>100||changes.some(change=>!change||typeof change!=='object'||(Object.keys(change).length!==2&&!(Object.keys(change).length===3&&Object.hasOwn(change,'marks')&&Object.hasOwn(change,'text')))||!Object.hasOwn(change,'index')||!(Object.hasOwn(change,'text')||Object.hasOwn(change,'runs'))))throw new Response('Invalid article blocks.',{status:400});
- return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
+ if(operation?.type==='image'&&(typeof operation.mediaId!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(operation.mediaId)))throw new Response('Invalid image block.',{status:400});
+ const save=()=>serialized(staffAccessLock,async()=>{
   const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
   const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
   if(post.version!==version)throw new Response('This article changed. Reload before saving.',{status:409});allow(!protectedPublication(post)||canPublish(actor));
   if(typeof post.body!=='string'||post.body.length>500000)throw new Response('Article content needs review on the web.',{status:409});
-  const body=operation?changeVisualStructure(post.body,operation):replaceVisualBlocks(post.body,changes);if(body===post.body)return {version:post.version,unchanged:true};if(protectedPublication(post)&&!hasArticleContent(safeArticle(body)))throw new Response('A published or scheduled article needs content.',{status:400});
+  let image:{src:string;alt:string;caption:string}|undefined;
+  if(operation?.type==='image'){
+   const media=await mediaFor(operation.mediaId);if(!media.published||!imageTypes.includes(media.mime)||typeof media.alt!=='string'||!media.alt.trim()||media.alt.length>300||typeof media.caption!=='string'||media.caption.length>1000)throw new Response('This image is no longer available for public use.',{status:409});
+   let origin:string;try{const url=new URL(process.env.VITE_APP_URL||'https://proconsulting.uk');if(url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error();origin=url.origin;}catch{throw new Response('Public website address needs review.',{status:503});}image={src:`${origin}/media/${operation.mediaId}`,alt:media.alt,caption:media.caption};
+  }
+  const body=operation?changeVisualStructure(post.body,operation,image):replaceVisualBlocks(post.body,changes);if(body===post.body)return {version:post.version,unchanged:true};if(protectedPublication(post)&&!hasArticleContent(safeArticle(body)))throw new Response('A published or scheduled article needs content.',{status:400});
   try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
   let intent:{$id:string}|undefined;
   try{intent=await audit(actor,id,'post','Post blocks change requested',{fromVersion:version,version:version+1,state:'pending'});await updateDocument('posts',id,{body,version:version+1});await updateDocument('activities',intent.$id,{event:'Post blocks changed',details:JSON.stringify({version:version+1,state:'completed'})});return {version:version+1,unchanged:false};}
   catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article blocks could not be confirmed. Contact an administrator before retrying.');}
- }));
+ });
+ return serialized(`post:${id}`,()=>operation?.type==='image'?serialized(`media:${operation.mediaId}`,save):save());
 }
 export async function updateMobileBody(staff:Staff,id:string,input:MobileBodyInput,refresh:()=>Promise<Staff>){
  allow(staff.active&&canEditContent(staff));

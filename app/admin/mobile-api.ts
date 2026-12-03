@@ -232,7 +232,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       return reply({submissionId:randomUUID(),maxBytes:5*1024*1024});
     }
     if(params.resource==='article-cover-images'){
-      if(process.env.CRM_MOBILE_ARTICLE_COVER_ENABLED!=='true')return reply({error:'Article cover selection is not enabled.'},404);
+      if(process.env.CRM_MOBILE_ARTICLE_COVER_ENABLED!=='true'&&process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true')return reply({error:'Image selection is not enabled.'},404);
       const refresh=()=>mobileStaff(request),staff=await refresh();return reply(await mobilePublicMedia(staff,refresh,new URL(request.url).searchParams.get('page')));
     }
     if(params.resource==='article-revisions'||params.resource==='article-revision'){

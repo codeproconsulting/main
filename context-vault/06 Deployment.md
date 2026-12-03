@@ -794,3 +794,5 @@ Native media library and visibility are staged and default off. Verify target qu
 Native HTML source editing is staged and default off. Verify imported content, sanitization, permissions and recovery per `deploy/CRM-DEPLOYMENT.md`; no deployment or Ghost cutover is recorded.
 
 Native visual text block editing is staged and default off. Test mixed imported content, source fragmentation and retained-lock recovery per `deploy/CRM-DEPLOYMENT.md`; no deployment or Ghost cutover is recorded.
+
+Native visual image insertion is staged. Validate public origin, media query/visibility and three-lock recovery per `deploy/CRM-DEPLOYMENT.md`; no release or Ghost cutover is recorded.
