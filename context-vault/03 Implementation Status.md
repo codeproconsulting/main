@@ -954,3 +954,5 @@ CMS-MOB-01 native draft creation is staged behind `CRM_MOBILE_ARTICLE_CREATE_ENA
 CMS-MOB-01 native revision listing, sanitized preview and versioned restore are staged behind `CRM_MOBILE_ARTICLE_REVISIONS_ENABLED` (default off). Synthetic tests cover foreign/malformed revisions, role/version checks, content and URL/state preservation, and ambiguous writes. Full rich editing, native lifecycle and target/device/release acceptance remain pending.
 
 CMS-MOB-01 selection of already-public media as an article cover is staged behind `CRM_MOBILE_ARTICLE_COVER_ENABLED` (default off). Focused synthetic tests cover visibility, role/version checks, metadata/body preservation and uncertain writes. Native upload, rich editing, lifecycle and target/device/release acceptance remain pending.
+
+CMS-MOB-01 native private image upload is staged behind `CRM_MOBILE_ARTICLE_MEDIA_UPLOAD_ENABLED` (default off). Synthetic tests cover file signatures, private storage, role, duplicate submission, uncertain metadata and isolated temporary copies. Native visibility, rich editing, device lifecycle and target/release acceptance remain pending.

@@ -1,5 +1,6 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {mobileArticle,mobileArticles,mobilePublicMedia,mobileRevision,mobileRevisions} from "./mobile-content.server";
+import {mediaForm,uploadMobileMedia} from "./media.server";
 import {appendMobileContent,createMobilePost,restoreMobilePost,setMobileCover,updateMobileMetadata,updateMobilePublication,type MobileAppendInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
@@ -210,6 +211,11 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-media-upload'){
+      if(process.env.CRM_MOBILE_ARTICLE_MEDIA_UPLOAD_ENABLED!=='true')return reply({error:'Image upload is not enabled.'},404);
+      const staff=await mobileStaff(request);if(!canEditContent(staff))return reply({error:'Content access required.'},403);
+      return reply({submissionId:randomUUID(),maxBytes:5*1024*1024});
+    }
     if(params.resource==='article-cover-images'){
       if(process.env.CRM_MOBILE_ARTICLE_COVER_ENABLED!=='true')return reply({error:'Article cover selection is not enabled.'},404);
       const refresh=()=>mobileStaff(request),staff=await refresh();return reply(await mobilePublicMedia(staff,refresh,new URL(request.url).searchParams.get('page')));
@@ -483,6 +489,15 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-media-upload'){
+      if(process.env.CRM_MOBILE_ARTICLE_MEDIA_UPLOAD_ENABLED!=='true')return reply({error:'Image upload is not enabled.'},404);
+      if(request.method!=='POST')return reply({error:'Method not allowed.'},405);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),form=await mediaForm(request),keys=['submissionId','file','alt','caption'];
+      if([...form.keys()].length!==keys.length||keys.some(key=>form.getAll(key).length!==1))return reply({error:'Invalid image upload fields.'},400);
+      const file=form.get('file'),alt=form.get('alt'),caption=form.get('caption'),submissionId=form.get('submissionId');
+      if(!(file instanceof File)||typeof alt!=='string'||typeof caption!=='string'||typeof submissionId!=='string')return reply({error:'Invalid image upload fields.'},400);
+      return reply(await uploadMobileMedia(staff,file,alt,caption,submissionId,refresh));
+    }
     if(params.resource==='article-cover'){
       if(process.env.CRM_MOBILE_ARTICLE_COVER_ENABLED!=='true')return reply({error:'Article cover selection is not enabled.'},404);
       if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);

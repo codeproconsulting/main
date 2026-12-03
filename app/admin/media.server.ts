@@ -1,8 +1,8 @@
-import {randomUUID} from "node:crypto";
+import {createHash,randomUUID} from "node:crypto";
 import {AppwriteError,createDocument,getDocument,updateDocument} from "~/lib/appwrite.server";
-import {allow,audit,serialized} from "./crm.server";
+import {allow,audit,definitiveWriteRejection,serialized,staffAccessLock,UnconfirmedMutation} from "./crm.server";
 import {canEditContent,canPublish,type Staff} from "./domain";
-import {boundedUploadForm,mediaBucket,uploadFile,removeFile,storageRequest} from "./storage.server";
+import {boundedUploadForm,fileSignature,mediaBucket,uploadFile,removeFile,storageRequest} from "./storage.server";
 
 export type Media={$id:string;fileId:string;name:string;alt:string;caption:string;mime:string;published:boolean;checksum:string};
 export const imageTypes=["image/jpeg","image/png","image/webp"];
@@ -33,6 +33,24 @@ export async function uploadMedia(staff:Staff,file:File,alt:string,caption:strin
  }
  await updateDocument("activities",event.$id,{event:"Image uploaded",details:JSON.stringify({state:"completed",fileId:stored.fileId})});
  return media;
+}
+export async function uploadMobileMedia(staff:Staff,file:File,alt:string,caption:string,submissionId:string,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));alt=alt.trim();caption=caption.trim();
+ if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(submissionId)||!alt||alt.length>300||caption.length>1000||!imageTypes.includes(file.type)||!file.size||file.size>5*1024*1024)throw new Response('Choose a valid image and provide alternative text.',{status:400});
+ if(!fileSignature(new Uint8Array(await file.slice(0,12).arrayBuffer()),file.type))throw new Response('The selected image has an invalid file signature.',{status:400});
+ const id=createHash('sha256').update(`mobile-media:${staff.$id}:${submissionId}`).digest('hex').slice(0,32);
+ return serialized(`media:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+  try{await mediaFor(id);throw new Response('This upload already exists. Check the media library.',{status:409});}catch(error){if(!(error instanceof Response&&error.status===404))throw error;}
+  let intent:{$id:string}|undefined;
+  try{
+   intent=await audit(actor,id,'media','Image upload requested',{state:'pending',fileId:id});
+   const stored=await uploadFile(mediaBucket(),file,5*1024*1024,id);
+   await createDocument('media',{fileId:id,name:file.name.slice(-200),alt,caption,mime:file.type,published:false,checksum:stored.checksum},id);
+   await updateDocument('activities',intent.$id,{event:'Image uploaded',details:JSON.stringify({state:'completed',fileId:id})});
+   return {id};
+  }catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Image upload could not be confirmed. Contact an administrator before retrying.');}
+ }));
 }
 export async function setMediaVisibility(staff:Staff,id:string,published:string,expected:string){
  allow(canPublish(staff));

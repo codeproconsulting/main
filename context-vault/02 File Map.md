@@ -810,3 +810,5 @@ CMS-MOB-01 native draft creation is in `src/ArticleCreate.tsx` and `src/ArticleL
 CMS-MOB-01 native revision history is in `src/ArticleHistory.tsx` and `src/ArticleLibrary.tsx` in the mobile checkout; revision reads and restoration are implemented in `app/admin/mobile-content.server.ts`, `app/admin/content.server.ts` and `app/admin/mobile-api.ts`.
 
 CMS-MOB-01 cover selection uses `src/ArticleCover.tsx`, `src/ArticleLibrary.tsx` and `src/mobile-api.ts` in the mobile checkout, with shared content/media services and mobile APIs in this repository.
+
+CMS-MOB-01 private image upload uses `src/ArticleMediaUpload.tsx` and `src/document-files.ts` in the mobile checkout and `app/admin/media.server.ts`, `app/admin/storage.server.ts` and `app/admin/mobile-api.ts` in this repository.

@@ -768,3 +768,5 @@ CMS-MOB-01 staged native draft creation issues a server-generated submission ide
 CMS-MOB-01 staged revision history lists a limited projection, previews sanitized content blocks and restores content through a versioned, audited write. Restores keep current URL and publication state, snapshot current content and retain locks for uncertain writes. Raw revision metadata is not returned to the mobile client.
 
 CMS-MOB-01 staged native cover selection projects only public media metadata and locks the article, selected media and staff access before rechecking visibility, role and version. It snapshots/audits the change and retains all three locks on uncertain writes. Native upload and visibility management remain separate work.
+
+CMS-MOB-01 staged native image uploads use a server-issued submission identity, private media storage, signature/size validation, current staff recheck, audit intent and media/staff locks. An ambiguous upload retains those locks; the mobile app isolates and removes its temporary copy. Making an image public remains a separate publisher operation.

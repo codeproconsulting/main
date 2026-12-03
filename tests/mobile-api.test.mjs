@@ -940,6 +940,9 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("article-cover-images?page=1",auth)).status,404);process.env.CRM_MOBILE_ARTICLE_COVER_ENABLED="true";
     assert.equal((await (await send("article?id=synthetic-article",auth)).json()).coverAvailable,true);
     assert.equal((await send("article-cover?id=synthetic-article",metadataRequest({mediaId:"image",version:1,body:"unsafe"}))).status,400);
+    assert.equal((await send("article-media-upload",auth)).status,404);process.env.CRM_MOBILE_ARTICLE_MEDIA_UPLOAD_ENABLED="true";
+    assert.equal((await send("article-media-upload",auth)).status,200);assert.equal((await (await send("articles",auth)).json()).mediaUploadAvailable,true);
+    assert.equal((await send("article-media-upload",{...auth,method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:"{}"})).status,400);
     const articleBody=await send("article?id=synthetic-article&body=1",auth);assert.equal(articleBody.status,200);const readable=await articleBody.json();assert.equal(readable.bodyVersion,1);assert.equal(readable.body.blocks[0].runs[0].text,"Synthetic body");assert.doesNotMatch(JSON.stringify(readable),/private metadata/);
     role="counselor";assert.equal((await send("article-metadata?id=synthetic-article",metadataRequest(metadataPayload))).status,403);assert.equal((await send("article?id=synthetic-article&body=1",auth)).status,403);assert.equal((await send("articles",auth)).status,403);assert.equal((await send("article?id=synthetic-article",auth)).status,403);role="publisher";assert.equal((await send("articles",auth)).status,200);
 
