@@ -738,3 +738,5 @@ CRM-22 native intake reporting needs matching server and native releases; no dep
 CRM-22 period choices require a compatible API and native release; the native client reports an unsupported selection if an older server returns a different period. No release has occurred.
 
 CRM-22 aggregate CSV is source-only until the web app is deployed. It exports selected UTC cohort months, top 20 current source groups and a distinct remainder; it refuses a scan over 10,000.
+
+CRM-22 CSV sharing requires matching server/native versions and is untested on device. It shares aggregate CSV text rather than creating a CSV file; receiving-app behavior varies. No deployment or OTA has been performed.

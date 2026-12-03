@@ -720,3 +720,5 @@ CRM-22 intake cohorts derive the latest 12 UTC creation months and current sourc
 CRM-22 intake cohorts support 3, 6, 12 or 24 UTC months; 12 remains the default. Native validates the returned month count so older servers cannot silently misrepresent a selection.
 
 CRM-22 web cohort CSV uses the shared scoped scan, revalidates staff scope, audits release and fails if the 10,000-record limit is exceeded. CSV contains aggregates only; each month lists up to 20 source groups plus a separate remainder.
+
+CRM-22 native CSV sharing calls the existing audited aggregate export through a private no-store mobile API, then hands CSV text to the operating system share sheet on explicit action. It does not create a file attachment.

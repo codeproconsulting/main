@@ -1,6 +1,6 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {recordContactAttempt} from "./contact-attempt.server";
-import {intakePeriod,operationalReport} from "./reports.server";
+import {exportIntake,intakePeriod,operationalReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
 import {firstResponseSettings,saveFirstResponsePolicy} from "./first-response-settings.server";
 import {boundedUploadForm} from "./storage.server";
@@ -329,6 +329,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(process.env.CRM_TASK_DELEGATION_ENABLED!=="true")return reply(editableFollowUp(task,staff));
       const context=await taskContactContext(staff,id);if(context.version!==task.version)throw new Response("Task changed. Reload before opening its contact.",{status:409});
       return reply({...editableFollowUp(task,staff),taskContact:context.contact});
+    }
+    if (params.resource === "intake-export") {
+      const refresh=()=>mobileStaff(request);
+      const csv=await exportIntake(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get("months")));
+      return reply({csv:await csv.text()});
     }
     if (params.resource === "intake-report") {
       const refresh=()=>mobileStaff(request);

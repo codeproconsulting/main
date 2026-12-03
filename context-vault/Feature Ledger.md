@@ -618,3 +618,5 @@ CRM-22 in progress: web/native monthly enquiry cohorts group current source valu
 CRM-22 continuation: managers can choose 3, 6, 12 or 24 UTC creation months on web/native; the native client detects an older server returning a mismatched period. Synthetic service/API and legacy-client tests pass; native 8b9310a local only, target/device/release pending.
 
 CRM-22 continuation: managers can export selected intake cohort aggregates as an audited, scoped and formula-safe CSV on web; incomplete scans are refused. Synthetic role/scope, audit failure, revocation and >10,000 checks pass. Native export, target, visual/device and release remain pending.
+
+CRM-22 continuation: native management can request the audited scoped aggregate CSV and open the system share sheet with CSV text. It is not a file attachment. Synthetic API role and native transport tests pass, typecheck/lint and 59 tests pass. Native c1f46f8 local only; actual share/device, target and release remain pending.

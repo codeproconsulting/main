@@ -904,3 +904,5 @@ CRM-22 intake-by-month/source is implemented on web and online native source (na
 CRM-22 period choices are implemented on web/native; native 8b9310a is local only. Synthetic period validation and old-server mismatch checks pass. Rendered/device, target and coordinated release remain pending.
 
 CRM-22 aggregate intake CSV is implemented on web with scope, audit, formula-safe output, access recheck and truncated-scan rejection. Synthetic cases pass; native export, target, visual/device and release remain pending.
+
+CRM-22 native CSV text sharing is implemented locally (c1f46f8), with scoped endpoint checks and native typecheck/lint/59 tests. Actual share-sheet/device, native file attachment, target and coordinated release remain pending.
