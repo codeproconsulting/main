@@ -788,3 +788,5 @@ The staged visual editor supports one versioned structural operation at a time: 
 Staged visual image insertion selects only published media, locks article/media/staff access, revalidates current visibility, and inserts an escaped figure with alt text and caption. Other fragments remain byte-preserved; inserted figures are protected in the visual editor.
 
 The staged visual editor recognizes exact simple first-party media figures and permits image description edits, replacement, deletion and swapping. All other figures stay protected. Replacement locks and rechecks the new public image; edits retain other source fragments.
+
+The staged visual editor recognizes canonical plain numbered/bulleted lists and supports versioned list creation and editing. Nested, formatted or noncanonical lists remain protected. Server validates and escapes every item while preserving unrelated source fragments.

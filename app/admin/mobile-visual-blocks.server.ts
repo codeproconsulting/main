@@ -4,13 +4,14 @@ import {mobileArticleBlocks} from './mobile-article-blocks.server';
 
 type Run={index:number;text:string;bold:boolean;italic:boolean;link:boolean;removable?:'bold'|'italic'|'link';href?:string};
 type OffsetRun=Run&{start:number;end:number;wrapper?:{openStart:number;openEnd:number;closeStart:number;closeEnd:number}};
-export type VisualBlock={index:number;kind:'paragraph'|'heading'|'subheading'|'quote'|'formatted'|'image'|'protected';text:string;runs?:Run[];image?:{src:string;alt:string;caption:string}};
+export type VisualBlock={index:number;kind:'paragraph'|'heading'|'subheading'|'quote'|'formatted'|'image'|'list'|'protected';text:string;runs?:Run[];image?:{src:string;alt:string;caption:string};list?:{ordered:boolean;items:string[]}};
 const tags={p:'paragraph',h2:'heading',h3:'subheading',blockquote:'quote'} as const;
 const escape=(text:string)=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const imageMarkup=(image:{src:string;alt:string;caption:string})=>{const attr=(value:string)=>escape(value).replace(/"/g,'&quot;');return `<figure><img src="${attr(image.src)}" alt="${attr(image.alt)}">${image.caption?`<figcaption>${escape(image.caption)}</figcaption>`:''}</figure>`;};
+const listMarkup=(ordered:boolean,items:string[])=>`<${ordered?'ol':'ul'}>${items.map(item=>`<li>${escape(item)}</li>`).join('')}</${ordered?'ol':'ul'}>`;
 export function visualArticleParts(body:string){
  const doc=parseDocument(body,{withStartIndices:true,withEndIndices:true}),parts:{raw:string;block:VisualBlock;offsets?:OffsetRun[]}[]= [];let position=0;
- function add(raw:string,kind:VisualBlock['kind'],text:string,offsets?:OffsetRun[],image?:VisualBlock['image']){if(!raw)return;parts.push({raw,block:{index:parts.length,kind,text,...(offsets?{runs:offsets.map(({start,end,wrapper,...run})=>run)}:{}),...(image?{image}:{})},...(offsets?{offsets}:{})});}
+ function add(raw:string,kind:VisualBlock['kind'],text:string,offsets?:OffsetRun[],image?:VisualBlock['image'],list?:VisualBlock['list']){if(!raw)return;parts.push({raw,block:{index:parts.length,kind,text,...(offsets?{runs:offsets.map(({start,end,wrapper,...run})=>run)}:{}),...(image?{image}:{}),...(list?{list}:{})},...(offsets?{offsets}:{})});}
  for(const node of doc.children){
   const start=node.startIndex,end=node.endIndex;if(start==null||end==null||start<position||end<start||end>=body.length)throw new Response('This article requires the source editor.',{status:409});
   if(start>position)add(body.slice(position,start),'protected','');const raw=body.slice(start,end+1);let editable=false;
@@ -24,6 +25,10 @@ export function visualArticleParts(body:string){
    walk(node.children);
    if(valid&&node.children.length<=1&&(!node.children.length||node.children[0].type==='text')){const text=offsets[0]?.text||'';if(raw===`<${node.name}>${escape(text)}</${node.name}>`){add(raw,tags[node.name as keyof typeof tags],text);editable=true;}}
    else if(valid&&offsets.length){add(raw,'formatted',offsets.map(run=>run.text).join(''),offsets);editable=true;}
+  }
+  if(!editable&&node.type==='tag'&&['ul','ol'].includes(node.name)&&Object.keys(node.attribs).length===0&&node.children.length>0&&node.children.length<=100){
+   const items:string[]=[];let valid=true;for(const child of node.children){if(child.type!=='tag'||child.name!=='li'||Object.keys(child.attribs).length!==0||child.children.length!==1||child.children[0].type!=='text'||child.children[0].data.length>1000||/[\r\n]/.test(child.children[0].data)||!child.children[0].data.trim()){valid=false;break;}items.push(child.children[0].data);}
+   const list={ordered:node.name==='ol',items};if(valid&&listMarkup(list.ordered,items)===raw&&safeArticle(raw)===raw){add(raw,'list',items.join(' • ').slice(0,180),undefined,undefined,list);editable=true;}
   }
   if(!editable&&node.type==='tag'&&node.name==='figure'&&Object.keys(node.attribs).length===0&&(node.children.length===1||node.children.length===2)){
    const photo=node.children[0],captionNode=node.children[1];if(photo.type==='tag'&&photo.name==='img'&&Object.keys(photo.attribs).length===2&&typeof photo.attribs.src==='string'&&typeof photo.attribs.alt==='string'&&(!captionNode||captionNode.type==='tag'&&captionNode.name==='figcaption'&&Object.keys(captionNode.attribs).length===0&&captionNode.children.length===1&&captionNode.children[0].type==='text')){
@@ -54,7 +59,7 @@ function markedText(text:string,marks:VisualMark[]|undefined,alreadyLinked:boole
 export function replaceVisualBlocks(body:string,changes:Change[]){
  const parts=visualArticleParts(body),seen=new Set<number>();
  for(const change of changes){
-  if(!Number.isSafeInteger(change.index)||seen.has(change.index)||!parts[change.index]||(parts[change.index].block.kind==='protected'||parts[change.index].block.kind==='image'))throw new Response('Invalid or protected article block.',{status:400});seen.add(change.index);const part=parts[change.index];
+  if(!Number.isSafeInteger(change.index)||seen.has(change.index)||!parts[change.index]||(parts[change.index].block.kind==='protected'||parts[change.index].block.kind==='image'||parts[change.index].block.kind==='list'))throw new Response('Invalid or protected article block.',{status:400});seen.add(change.index);const part=parts[change.index];
   if(part.block.kind==='formatted'){
    if(Object.keys(change).length!==2||!Array.isArray(change.runs)||!change.runs.length||change.runs.length>100||!part.offsets)throw new Response('Invalid formatted article block.',{status:400});
    const ids=new Set<number>(),replacements:{start:number;end:number;text:string}[]=[];
@@ -72,11 +77,16 @@ export function replaceVisualBlocks(body:string,changes:Change[]){
  const result=parts.map(part=>part.raw).join('');if(result.length>500000)throw new Response('Article content is too large.',{status:400});return result;
 }
 
-export type VisualStructureOperation={type:'image-edit';index:number;alt:string;caption:string}|{type:'image-replace';index:number;mediaId:string}|{type:'image';after:number;mediaId:string}|{type:'insert';after:number;kind:'paragraph'|'heading'|'subheading'|'quote';text:string}|{type:'delete';index:number}|{type:'move';index:number;direction:'up'|'down'};
+export type VisualStructureOperation={type:'list';after:number;ordered:boolean;items:string[]}|{type:'list-edit';index:number;ordered:boolean;items:string[]}|{type:'image-edit';index:number;alt:string;caption:string}|{type:'image-replace';index:number;mediaId:string}|{type:'image';after:number;mediaId:string}|{type:'insert';after:number;kind:'paragraph'|'heading'|'subheading'|'quote';text:string}|{type:'delete';index:number}|{type:'move';index:number;direction:'up'|'down'};
 export function changeVisualStructure(body:string,operation:VisualStructureOperation,image?:{src:string;alt:string;caption:string}){
  const parts=visualArticleParts(body);
  if(!operation||typeof operation!=='object'||Array.isArray(operation)||typeof operation.type!=='string')throw new Response('Invalid block operation.',{status:400});
- if(operation.type==='image'){
+ if(operation.type==='list'||operation.type==='list-edit'){
+  if(Object.keys(operation).length!==4||typeof operation.ordered!=='boolean'||!Array.isArray(operation.items)||!operation.items.length||operation.items.length>100||operation.items.some(item=>typeof item!=='string'||!item.trim()||item.length>1000||/[\r\n]/.test(item)))throw new Response('Invalid list items.',{status:400});
+  const raw=listMarkup(operation.ordered,operation.items);
+  if(operation.type==='list'){if(!Number.isSafeInteger(operation.after)||operation.after < -1||operation.after>=parts.length)throw new Response('Invalid list position.',{status:400});parts.splice(operation.after+1,0,{raw,block:{index:-1,kind:'list',text:''}});}
+  else{if(!Number.isSafeInteger(operation.index)||!parts[operation.index]||parts[operation.index].block.kind!=='list')throw new Response('This list cannot be changed.',{status:400});parts[operation.index].raw=raw;}
+ }else if(operation.type==='image'){
   if(Object.keys(operation).length!==3||!Number.isSafeInteger(operation.after)||operation.after < -1||operation.after>=parts.length||typeof operation.mediaId!=='string'||!image)throw new Response('Invalid image block.',{status:400});
   const raw=imageMarkup(image);
   parts.splice(operation.after+1,0,{raw,block:{index:-1,kind:'protected',text:image.alt}});

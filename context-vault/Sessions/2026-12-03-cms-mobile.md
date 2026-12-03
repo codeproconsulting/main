@@ -45,3 +45,5 @@ Staged native visual structure operations for inserting plain paragraphs/heading
 Staged visual insertion of public media with opt-in native previews, escaped figure metadata and article/media/staff locking. Focused server/API suite passed 41 tests; image block edits/removal and target/device acceptance remain pending.
 
 Extended staged visual images with recognition of exact simple first-party figures, description editing, public-image replacement, deletion and swapping. Noncanonical/external figures remain protected; replacements recheck current media visibility under locks. Focused server/API suite passed 43 tests. Other complex blocks and lifecycle/target/device acceptance remain pending.
+
+Staged visual creation and editing of bounded plain numbered/bulleted lists; nested, formatted and noncanonical lists remain protected. Focused server/API suite passed 45 tests. Complex list formatting and lifecycle/target/device acceptance remain pending.

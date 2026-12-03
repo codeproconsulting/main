@@ -974,3 +974,5 @@ CMS-MOB-01 staged visual editor supports insertion, deletion and swapping of edi
 CMS-MOB-01 visual image insertion is staged under the default-off visual capability. Synthetic tests cover escaped media metadata, withdrawn images, preservation and uncertain writes. Image block editing/removal and target/device/lifecycle acceptance remain pending.
 
 CMS-MOB-01 staged visual image controls support description edits, replacement, deletion and swapping of exact simple first-party figures. Synthetic tests cover protected imported figures, escaped descriptions, withdrawn replacements and stale versions. Other complex blocks and target/device/lifecycle acceptance remain open.
+
+CMS-MOB-01 staged visual editing now supports simple numbered and bulleted lists. Synthetic checks cover protected nested markup, item validation, preservation, stale versions and uncertain writes. Complex lists and target/device/lifecycle acceptance remain open.
