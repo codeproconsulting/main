@@ -792,3 +792,5 @@ The staged visual editor recognizes exact simple first-party media figures and p
 The staged visual editor recognizes canonical plain numbered/bulleted lists and supports versioned list creation and editing. Nested, formatted or noncanonical lists remain protected. Server validates and escapes every item while preserving unrelated source fragments.
 
 The staged visual editor recognizes bounded canonical plain tables and supports versioned creation and editing. Noncanonical, formatted or merged-cell tables stay protected; unrelated source fragments remain unchanged. The mobile table draft is held by the parent editor during foreground revalidation.
+
+The staged visual editor can project and update supported inline text runs inside canonical formatted list items. Run offsets preserve surrounding list and formatting bytes; nested or unsupported lists remain protected.

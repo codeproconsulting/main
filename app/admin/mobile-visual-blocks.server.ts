@@ -2,9 +2,9 @@ import {parseDocument} from 'htmlparser2';
 import {safeArticle} from '~/lib/article-html';
 import {mobileArticleBlocks} from './mobile-article-blocks.server';
 
-type Run={index:number;text:string;bold:boolean;italic:boolean;link:boolean;removable?:'bold'|'italic'|'link';href?:string};
+type Run={index:number;text:string;bold:boolean;italic:boolean;link:boolean;item?:number;removable?:'bold'|'italic'|'link';href?:string};
 type OffsetRun=Run&{start:number;end:number;wrapper?:{openStart:number;openEnd:number;closeStart:number;closeEnd:number}};
-export type VisualBlock={index:number;kind:'paragraph'|'heading'|'subheading'|'quote'|'formatted'|'image'|'list'|'table'|'protected';text:string;runs?:Run[];image?:{src:string;alt:string;caption:string};list?:{ordered:boolean;items:string[]};table?:{headers:string[];rows:string[][]}};
+export type VisualBlock={index:number;kind:'paragraph'|'heading'|'subheading'|'quote'|'formatted'|'formatted-list'|'image'|'list'|'table'|'protected';text:string;runs?:Run[];image?:{src:string;alt:string;caption:string};list?:{ordered:boolean;items:string[]};table?:{headers:string[];rows:string[][]};ordered?:boolean};
 const tags={p:'paragraph',h2:'heading',h3:'subheading',blockquote:'quote'} as const;
 const escape=(text:string)=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const imageMarkup=(image:{src:string;alt:string;caption:string})=>{const attr=(value:string)=>escape(value).replace(/"/g,'&quot;');return `<figure><img src="${attr(image.src)}" alt="${attr(image.alt)}">${image.caption?`<figcaption>${escape(image.caption)}</figcaption>`:''}</figure>`;};
@@ -16,13 +16,14 @@ export function visualArticleParts(body:string){
  for(const node of doc.children){
   const start=node.startIndex,end=node.endIndex;if(start==null||end==null||start<position||end<start||end>=body.length)throw new Response('This article requires the source editor.',{status:409});
   if(start>position)add(body.slice(position,start),'protected','');const raw=body.slice(start,end+1);let editable=false;
-  if(node.type==='tag'&&Object.hasOwn(tags,node.name)&&Object.keys(node.attribs).length===0&&safeArticle(raw)===raw){
    const offsets:OffsetRun[]=[];let valid=true;const blockStart:number=start,blockEnd:number=end;
-   function walk(children:typeof doc.children,bold=false,italic=false,link=false,edit?:{kind:'bold'|'italic'|'link';href?:string;wrapper:NonNullable<OffsetRun['wrapper']>}){for(const child of children){if(child.type==='text'){const first=child.startIndex,last=child.endIndex;if(first==null||last==null||first<blockStart||last>blockEnd||child.data.length>10000||body.slice(first,last+1)!==escape(child.data)){valid=false;return;}offsets.push({index:offsets.length,text:child.data,bold,italic,link,start:first-blockStart,end:last-blockStart+1,...(edit?{removable:edit.kind,...(edit.href?{href:edit.href}:{}),wrapper:edit.wrapper}:{})});}else if(child.type==='tag'&&['strong','b','em','i','a'].includes(child.name)&&(!link||child.name!=='a')){
+   function walk(children:typeof doc.children,bold=false,italic=false,link=false,edit?:{kind:'bold'|'italic'|'link';href?:string;wrapper:NonNullable<OffsetRun['wrapper']>},item?:number){for(const child of children){if(child.type==='text'){const first=child.startIndex,last=child.endIndex;if(first==null||last==null||first<blockStart||last>blockEnd||child.data.length>10000||body.slice(first,last+1)!==escape(child.data)){valid=false;return;}offsets.push({index:offsets.length,text:child.data,bold,italic,link,...(item!==undefined?{item}:{}),start:first-blockStart,end:last-blockStart+1,...(edit?{removable:edit.kind,...(edit.href?{href:edit.href}:{}),wrapper:edit.wrapper}:{})});}else if(child.type==='tag'&&['strong','b','em','i','a'].includes(child.name)&&(!link||child.name!=='a')){
     let editable:typeof edit;const only=child.children.length===1?child.children[0]:undefined;
     if(only?.type==='text'&&child.startIndex!=null&&child.endIndex!=null&&only.startIndex!=null&&only.endIndex!=null){const opening=body.slice(child.startIndex,only.startIndex),closing=body.slice(only.endIndex+1,child.endIndex+1),kind=child.name==='a'?'link':['strong','b'].includes(child.name)?'bold':'italic';const simple=kind==='link'?/^<a href="[^"]*" rel="noopener noreferrer">$/.test(opening):opening===`<${child.name}>`;if(simple&&closing===`</${child.name}>`)editable={kind,...(kind==='link'?{href:child.attribs.href}:{}),wrapper:{openStart:child.startIndex-blockStart,openEnd:only.startIndex-blockStart,closeStart:only.endIndex+1-blockStart,closeEnd:child.endIndex+1-blockStart}};}
-    walk(child.children,bold||['strong','b'].includes(child.name),italic||['em','i'].includes(child.name),link||child.name==='a',editable);
+    walk(child.children,bold||['strong','b'].includes(child.name),italic||['em','i'].includes(child.name),link||child.name==='a',editable,item);
    }else{valid=false;return;}if(offsets.length>100){valid=false;return;}}}
+  if(node.type==='tag'&&Object.hasOwn(tags,node.name)&&Object.keys(node.attribs).length===0&&safeArticle(raw)===raw){
+
    walk(node.children);
    if(valid&&node.children.length<=1&&(!node.children.length||node.children[0].type==='text')){const text=offsets[0]?.text||'';if(raw===`<${node.name}>${escape(text)}</${node.name}>`){add(raw,tags[node.name as keyof typeof tags],text);editable=true;}}
    else if(valid&&offsets.length){add(raw,'formatted',offsets.map(run=>run.text).join(''),offsets);editable=true;}
@@ -38,6 +39,10 @@ export function visualArticleParts(body:string){
   if(!editable&&node.type==='tag'&&['ul','ol'].includes(node.name)&&Object.keys(node.attribs).length===0&&node.children.length>0&&node.children.length<=100){
    const items:string[]=[];let valid=true;for(const child of node.children){if(child.type!=='tag'||child.name!=='li'||Object.keys(child.attribs).length!==0||child.children.length!==1||child.children[0].type!=='text'||child.children[0].data.length>1000||/[\r\n]/.test(child.children[0].data)||!child.children[0].data.trim()){valid=false;break;}items.push(child.children[0].data);}
    const list={ordered:node.name==='ol',items};if(valid&&listMarkup(list.ordered,items)===raw&&safeArticle(raw)===raw){add(raw,'list',items.join(' • ').slice(0,180),undefined,undefined,list);editable=true;}
+  }
+  if(!editable&&node.type==='tag'&&['ul','ol'].includes(node.name)&&Object.keys(node.attribs).length===0&&node.children.length>0&&node.children.length<=100&&safeArticle(raw)===raw){
+   valid=true;offsets.length=0;for(let item=0;item<node.children.length;item++){const child=node.children[item];if(child.type!=='tag'||child.name!=='li'||Object.keys(child.attribs).length!==0||!child.children.length){valid=false;break;}walk(child.children,false,false,false,undefined,item);if(!valid)break;}
+   if(valid&&offsets.length){add(raw,'formatted-list',offsets.map(run=>run.text).join(' '),offsets);parts[parts.length-1].block.ordered=node.name==='ol';editable=true;}
   }
   if(!editable&&node.type==='tag'&&node.name==='figure'&&Object.keys(node.attribs).length===0&&(node.children.length===1||node.children.length===2)){
    const photo=node.children[0],captionNode=node.children[1];if(photo.type==='tag'&&photo.name==='img'&&Object.keys(photo.attribs).length===2&&typeof photo.attribs.src==='string'&&typeof photo.attribs.alt==='string'&&(!captionNode||captionNode.type==='tag'&&captionNode.name==='figcaption'&&Object.keys(captionNode.attribs).length===0&&captionNode.children.length===1&&captionNode.children[0].type==='text')){
@@ -69,7 +74,7 @@ export function replaceVisualBlocks(body:string,changes:Change[]){
  const parts=visualArticleParts(body),seen=new Set<number>();
  for(const change of changes){
   if(!Number.isSafeInteger(change.index)||seen.has(change.index)||!parts[change.index]||(parts[change.index].block.kind==='protected'||parts[change.index].block.kind==='image'||parts[change.index].block.kind==='list'||parts[change.index].block.kind==='table'))throw new Response('Invalid or protected article block.',{status:400});seen.add(change.index);const part=parts[change.index];
-  if(part.block.kind==='formatted'){
+  if(part.block.kind==='formatted'||part.block.kind==='formatted-list'){
    if(Object.keys(change).length!==2||!Array.isArray(change.runs)||!change.runs.length||change.runs.length>100||!part.offsets)throw new Response('Invalid formatted article block.',{status:400});
    const ids=new Set<number>(),replacements:{start:number;end:number;text:string}[]=[];
    for(const run of change.runs){if(!run||typeof run!=='object'||Object.keys(run).some(key=>!['index','text','marks','removeFormat','linkUrl'].includes(key))||!Number.isSafeInteger(run.index)||typeof run.text!=='string'||run.text.length>10000||ids.has(run.index)||!part.offsets[run.index]||(run.removeFormat!==undefined&&run.removeFormat!==true)||(run.linkUrl!==undefined&&typeof run.linkUrl!=='string')||(run.removeFormat&&run.linkUrl!==undefined))throw new Response('Invalid formatted text.',{status:400});ids.add(run.index);const original=part.offsets[run.index];

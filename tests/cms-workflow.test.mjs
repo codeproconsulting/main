@@ -233,3 +233,12 @@ test('visual tables reject irregular cells, protected tables and stale or uncert
  for(const operation of [{type:'table-edit',index:1,headers:['x'],rows:[['x']]},{type:'table',after:0,headers:['x','y'],rows:[['x']]},{type:'table',after:0,headers:['x'],rows:[['bad\tcell']]},{type:'table',after:0,headers:['x'],rows:[]}])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),reject(400));await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',2,[],async()=>actor,{type:'table-edit',index:0,headers:['x'],rows:[['x']]}),reject(409));
  process.env.NODE_ENV='production';try{reset({...basePost(),body});failWrite='after';await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'table-edit',index:0,headers:['x'],rows:[['x']]}),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,2);}finally{process.env.NODE_ENV='test';}
 });
+
+test('visual formatted-list edits preserve item structure, marks and unrelated markup',async()=>{
+ const actor=user('editor'),body='<ul><li>First <strong>bold</strong></li><li>Second <a href="https://example.invalid/" rel="noopener noreferrer">link</a></li></ul><figure><img src="https://external.invalid/a.png" alt="External"></figure>';reset({...basePost(),body});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:1,text:'changed <bold>'},{index:3,text:'new link',linkUrl:'https://new.example/'}]}],async()=>actor);
+ assert.equal(posts.get('article-one').body,'<ul><li>First <strong>changed &lt;bold&gt;</strong></li><li>Second <a href="https://new.example/" rel="noopener noreferrer">new link</a></li></ul><figure><img src="https://external.invalid/a.png" alt="External"></figure>');assert.equal(JSON.parse([...revisions.values()][0].payload).body,body);
+});
+test('visual formatted lists keep nested lists protected and reject invalid run changes',async()=>{
+ const actor=user('editor'),body='<ul><li>Outer<ul><li>Nested</li></ul></li></ul><ol><li>Simple <em>emphasis</em></li></ol>';reset({...basePost(),body});await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:0,text:'bad'}]}],async()=>actor),reject(400));await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:1,runs:[{index:1,text:'a'},{index:1,text:'b'}]}],async()=>actor),reject(400));assert.equal(posts.get('article-one').body,body);
+});

@@ -700,3 +700,5 @@ CMS-MOB-01 staged visual editing now manages exact simple first-party image figu
 CMS-MOB-01 staged visual editor can create and edit canonical plain lists. Nested/formatted lists, other complex blocks and target/device acceptance remain open.
 
 CMS-MOB-01 stages plain table creation and editing; merged/formatted/noncanonical tables and target/device acceptance remain open.
+
+CMS-MOB-01 stages supported formatted-list text editing; nested lists and target/device acceptance remain open.
