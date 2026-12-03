@@ -74,18 +74,26 @@ export async function operationalReport(staff: Staff, refreshStaff?: () => Promi
   const connectionAvailable=process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true";
   const connection={recorded:0,unknown:0,invalid:0,timed:0,invalidTiming:0,averageHours:null as number|null};
   let elapsedMilliseconds=0;
+  const now=new Date();
+  const months=Array.from({length:12},(_,index)=>new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-index,1)).toISOString().slice(0,7));
+  const cohorts=new Map(months.map(month=>[month,{total:0,sources:new Map<string,number>()}]));
+  let invalidCreationDates=0,futureCreationDates=0;
 
   function add(counts: Map<string, number>, value: string | undefined) {
     const label = value?.trim() || "Unknown";
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
 
-  const { count, truncated } = await scanLeads(["$id", ...reportFields, ...(connectionAvailable?["$createdAt","firstConnectedAt","firstConnectedEvent"] as const:[])], lead => {
+  const { count, truncated } = await scanLeads(["$id", "$createdAt", ...reportFields, ...(connectionAvailable?["firstConnectedAt","firstConnectedEvent"] as const:[])], lead => {
     add(stages, lead.stage);
     add(sources, lead.source);
     add(countries, lead.country);
     if (!lead.owner?.trim()) unassigned++;
     if (lead.stage === "Converted") converted++;
+    const created=Date.parse(lead.$createdAt);
+    if(!Number.isFinite(created))invalidCreationDates++;
+    else if(created>now.getTime())futureCreationDates++;
+    else {const cohort=cohorts.get(new Date(created).toISOString().slice(0,7));if(cohort){cohort.total++;add(cohort.sources,lead.source);}}
     if(connectionAvailable){
       const state=firstConnectedState(lead);connection[state==="connected"?"recorded":state]++;
       if(state==="connected"){
@@ -97,7 +105,7 @@ export async function operationalReport(staff: Staff, refreshStaff?: () => Promi
   }, teamScoped ? staff.teamId : undefined);
   if(connection.timed)connection.averageHours=elapsedMilliseconds/connection.timed/3_600_000;
   if (teamScoped) requireSameTeam(staff, await refreshStaff!());
-  return { teamScoped, total: count, truncated, unassigned, converted, connection:connectionAvailable?connection:null, stages: groups(stages), sources: groups(sources), countries: groups(countries) };
+  return { teamScoped, total: count, truncated, unassigned, converted, connection:connectionAvailable?connection:null, intake:{months:months.map(month=>({month,total:cohorts.get(month)!.total,sources:groups(cohorts.get(month)!.sources)})),invalidCreationDates,futureCreationDates}, stages: groups(stages), sources: groups(sources), countries: groups(countries) };
 }
 
 export function csvCell(value: unknown) {

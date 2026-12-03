@@ -732,3 +732,5 @@ CRM-21 continuation: a separate default-off projection records the first explici
 CRM-21 continuation: with the default-off connection projection enabled, pre-contact discovery excludes nonempty connection evidence and scoped operational reports classify recorded, unknown and invalid markers. Missing legacy markers remain unknown, not confirmed no-contact. Synthetic counselor/team/report tests, native checks and full verifier pass; native 45c5976 local only. New query indexes, target behavior, rendered/device checks, first-response time reporting and release remain pending.
 
 CRM-21 mobile connection reports require a coordinated server and compatible native release, enabled connection projection and its accepted schema. No deployment or OTA has been performed. Existing mobile policy blocks team-restricted managers, who use web reporting.
+
+CRM-22 native intake reporting needs matching server and native releases; no deployment or OTA has been performed. Mobile restricted managers remain web-only. Reports disclose UTC months and incomplete scans over 10,000 records.

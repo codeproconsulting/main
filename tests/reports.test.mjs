@@ -79,7 +79,7 @@ test('report scans across pages with only grouping fields and handles unusual la
  assert.deepEqual(report.sources.rows,[['__proto__',50],['constructor',40],['Secondary',7],['Unknown',6]]);
  assert.deepEqual(report.countries.rows,[['Unknown',73],['Pakistan',30]]);
  assert.equal(requests.length,2);
- assert.deepEqual(requests[0].select,['$id','stage','source','country','owner']);
+ assert.deepEqual(requests[0].select,['$id','$createdAt','stage','source','country','owner']);
  assert.deepEqual(requests[1].cursorAfter,['00099']);
  assert.equal(audits.length,0);
 });
@@ -200,4 +200,12 @@ test('connection timing uses only valid nonnegative elapsed durations in scope',
  process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';const actor={...staff,managerScope:'team',teamId:'team-alpha'};
  leads=[makeLead(0,{teamId:'team-alpha',firstConnectedAt:'2030-01-01T02:00:00.000Z',firstConnectedEvent:'a'}),makeLead(1,{teamId:'team-alpha',firstConnectedAt:'2030-01-01T06:00:00.000Z',firstConnectedEvent:'b'}),makeLead(2,{teamId:'team-alpha',firstConnectedAt:'2029-12-31T23:00:00.000Z',firstConnectedEvent:'c'}),makeLead(3,{teamId:'team-alpha',$createdAt:'invalid',firstConnectedAt:'2030-01-01T01:00:00.000Z',firstConnectedEvent:'d'}),makeLead(4,{teamId:'team-alpha'}),makeLead(5,{teamId:'team-beta',firstConnectedAt:'2030-01-10T00:00:00.000Z',firstConnectedEvent:'e'})];
  try{const result=await reports.operationalReport(actor,async()=>actor);assert.deepEqual(result.connection,{recorded:4,unknown:1,invalid:0,timed:2,invalidTiming:2,averageHours:4});assert.ok(requests[0].select.includes('$createdAt'));leads=leads.slice(2,5);assert.equal((await reports.operationalReport(actor,async()=>actor)).connection.averageHours,null);}finally{delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;}
+});
+
+
+test('intake cohorts count UTC creation months and current source within team scope',async()=>{
+ const now=new Date(), current=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1)).toISOString(), previous=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,1)).toISOString(),old=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-12,1)).toISOString();
+ const actor={...staff,managerScope:'team',teamId:'team-alpha'};
+ leads=[makeLead(0,{$createdAt:current,teamId:'team-alpha',source:'Web'}),makeLead(1,{$createdAt:previous,teamId:'team-alpha',source:''}),makeLead(2,{$createdAt:'bad',teamId:'team-alpha'}),makeLead(3,{$createdAt:old,teamId:'team-alpha'}),makeLead(4,{$createdAt:new Date(now.getTime()+86400000).toISOString(),teamId:'team-alpha'}),makeLead(5,{$createdAt:current,teamId:'team-beta',source:'Foreign'})];
+ const result=await reports.operationalReport(actor,async()=>actor);assert.equal(result.total,5);assert.equal(result.intake.months.length,12);assert.equal(result.intake.months[0].month,current.slice(0,7));assert.deepEqual(result.intake.months[0].sources.rows,[['Web',1]]);assert.deepEqual(result.intake.months[1].sources.rows,[['Unknown',1]]);assert.equal(result.intake.invalidCreationDates,1);assert.equal(result.intake.futureCreationDates,1);
 });

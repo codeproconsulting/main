@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-02-21]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-03-22]].
 
 ## Resume here
 
-**Session:** 2026-12-02-21
+**Session:** 2026-12-03-22
 
-**Active feature:** CRM-21
+**Active feature:** CRM-22
 
 **State:** in_progress
 
-**Objective:** Record structured contact attempts and outcomes on web and native lead timelines.
+**Objective:** Report new enquiries by creation period and source on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Retry-safe, scoped contact attempt events with channel and outcome
-- Web and native lead workflows and timeline display
+- Scoped creation-date cohorts and source breakdowns
+- Web and online native management reports
 
 ## Out of scope
 
-- Automatic stage changes or client messaging
 - Deployment and device acceptance
+- Historical conversion or counselor attribution
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Contact attempts are scoped, validated, audited and retry safe | passed | Explicit Connected outcomes now write a default-off first-recorded-connection projection under lead/staff locks; synthetic tests cover unanswered outcomes, idempotent retries, uncertain event/projection writes, malformed evidence and controlled recovery. Optional schema is unapplied; target checks remain pending. Synthetic concurrent connection/reassignment tests cover both operation orders and prevent stale access or lost evidence. |
-| CLIENTS | Counselors can record and review attempts from web and native lead workspaces | pending | When projection is enabled, stage-based discovery excludes explicit or malformed connection markers and scoped reports count recorded, unknown and invalid evidence separately. Synthetic counselor/team/query/report tests, native checks and full verifier pass. Target Appwrite query/index, rendered/device and release remain pending. The manager report also calculates mean elapsed hours to logging a recorded connection, with a valid-date sample and exclusion count; synthetic team-scope and invalid-date cases pass. Native global managers now have an online-only connection report using a private aggregate API; mobile intentionally rejects team-restricted managers, who use the web report. Mobile typecheck/lint and 59 tests pass; mobile commit 0f6d554 is local only. |
+| SERVICE | Counts and source breakdowns use explicit creation-date cohorts and current manager scope | passed | Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution. |
+| CLIENTS | Managers can inspect cohort counts and source breakdowns on web and native | pending | Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only. |
 
 ## Exact next actions
 
-1. Continue the next relevant CRM-21 implementation or move to the next approved source feature once independent CRM-21 work is exhausted. Keep target, rendered/device and coordinated release gates pending.
-   Files: `app/admin/contact-attempt.server.ts`, `app/admin/crm.server.ts`, `app/admin/reports.server.ts`, `tests/manual-leads.test.mjs`
+1. Verify source rendering and cohort edge cases as practical, then continue an approved independent reporting feature while target, visual/device and release gates remain deferred.
+   Files: `app/admin/reports.server.ts`, `app/admin/reports.tsx`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -101,12 +101,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-21 contact outcomes still do not update a first-connected projection. Any integration with first-response views requires scoped, retry-safe event/projection writes and explicit legacy unknown semantics; do not infer connected status from absent historical records. Native static render used stubs, not device or interactive verification.
 - CRM-21 first-connected projection is default-off and records the first successful contact logged after enablement; absent values remain historically unknown. Event/projection uncertainty retains lead/staff locks. Stage-based discovery and reports do not yet consume the projection; optional schema and target recovery remain unverified.
 - Projection-enabled pre-contact discovery relies on two empty-or-null Appwrite queries and new indexes, which have not been verified or applied on the target. Missing markers remain historically unknown. Reports count recorded evidence, not an actual contact rate or historical first-response time.
+- CRM-22 monthly intake uses UTC creation months and current source values within the bounded ID-ordered scan; above 10,000 results are incomplete. Invalid and future creation timestamps are excluded. Target, visual/device and coordinated release are pending; restricted mobile managers use web.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T02:15:18.356Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T02:15:34.442Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/test.log`
-- **passed**: `npm run build` (2026-12-03T02:15:40.388Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T02:18:51.578Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T02:19:07.555Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/test.log`
+- **passed**: `npm run build` (2026-12-03T02:19:13.435Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

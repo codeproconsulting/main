@@ -767,3 +767,5 @@ CRM-21 continuation: a separate default-off projection records the first explici
 CRM-21 continuation: with the default-off connection projection enabled, pre-contact discovery excludes nonempty connection evidence and scoped operational reports classify recorded, unknown and invalid markers. Missing legacy markers remain unknown, not confirmed no-contact. Synthetic counselor/team/report tests, native checks and full verifier pass; native 45c5976 local only. New query indexes, target behavior, rendered/device checks, first-response time reporting and release remain pending.
 
 CRM-21 connection reporting: app/admin/reports.server.ts calculates scoped aggregates; app/admin/mobile-api.ts exposes the private mobile summary. The separate native repository uses src/ConnectionReport.tsx and src/app/connections.tsx for its online management screen.
+
+CRM-22 uses app/admin/reports.server.ts and reports.tsx for intake cohorts, app/admin/mobile-api.ts for the aggregate endpoint, and the separate native repository src/IntakeReport.tsx and src/app/intake-report.tsx.

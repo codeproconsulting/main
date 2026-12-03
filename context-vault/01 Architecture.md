@@ -714,3 +714,5 @@ CRM-21 continuation: with the default-off connection projection enabled, pre-con
 CRM-21 reporting derives an elapsed-time average from each scoped enquiry creation time and its first explicitly logged Connected event. It excludes missing, invalid and negative intervals and reports the sample and exclusions; the metric measures logging time, not actual contact or working hours.
 
 CRM-21 native management reads connection aggregates through a private no-store mobile API which reuses the web operational report. The existing mobile API rejects team-restricted managers; they use the scoped web report. Native results require online access and are not cached.
+
+CRM-22 intake cohorts derive the latest 12 UTC creation months and current source breakdowns from the existing scoped bounded lead scan; invalid and future creation dates are counted separately. The native endpoint exposes aggregate data without caching and preserves mobile restricted-manager denial.

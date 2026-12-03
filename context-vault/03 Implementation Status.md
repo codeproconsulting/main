@@ -898,3 +898,5 @@ CRM-21 continuation: with the default-off connection projection enabled, pre-con
 CRM-21 elapsed time to recorded connection is implemented in the gated management report. Synthetic tests cover team scope, invalid dates, negative intervals and an empty sample; Appwrite target, rendered/device and release acceptance remain pending.
 
 CRM-21 connection reporting is implemented for global management in native source (local mobile commit 0f6d554) and uses the shared gated server aggregate. Mobile typecheck, lint, 59 tests and the synthetic mobile API access test pass. Device, target and coordinated release remain pending; restricted managers remain web-only.
+
+CRM-22 intake-by-month/source is implemented on web and online native source (native commit a7bd281 local only). Synthetic scoped/date and mobile API role checks pass; mobile typecheck/lint and 59 tests pass. Target, visual/device and release remain pending.

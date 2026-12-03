@@ -610,3 +610,7 @@ CRM-21 continuation: with the default-off connection projection enabled, pre-con
 CRM-21 continuation: the gated management report now shows average elapsed hours from enquiry creation to recorded connection, the valid sample and excluded invalid timing count. This is logging time, not actual first-response time or working hours; historical unknowns are excluded. Target and visual/device acceptance remain pending.
 
 CRM-21 continuation: native global management has an online-only connection summary and elapsed-time screen backed by the private scoped report API. Restricted managers remain blocked by existing mobile policy and use web. Native typecheck/lint and 59 tests pass, mobile commit 0f6d554 local only; target/device/release pending.
+
+CRM-21 source is staged; target, rendered/device and release acceptance remain open. CRM-22 starts the approved new-enquiries-by-period/source report. [[Sessions/2026-12-03-22]]
+
+CRM-22 in progress: web/native monthly enquiry cohorts group current source values within the existing bounded, scoped lead scan, excluding invalid and future dates. Synthetic role/date and 59 native tests plus native typecheck/lint pass; native a7bd281 is local only. Target, visual/device and release are pending.

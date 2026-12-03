@@ -330,6 +330,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const context=await taskContactContext(staff,id);if(context.version!==task.version)throw new Response("Task changed. Reload before opening its contact.",{status:409});
       return reply({...editableFollowUp(task,staff),taskContact:context.contact});
     }
+    if (params.resource === "intake-report") {
+      const refresh=()=>mobileStaff(request);
+      const report=await operationalReport(await refresh(),refresh);
+      return reply({intake:report.intake,total:report.total,truncated:report.truncated});
+    }
     if (params.resource === "connection-report") {
       const refresh=()=>mobileStaff(request);
       const report=await operationalReport(await refresh(),refresh);

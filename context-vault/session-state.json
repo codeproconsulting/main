@@ -1,41 +1,41 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-02-21",
+  "sessionId": "2026-12-03-22",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-21",
-  "objective": "Record structured contact attempts and outcomes on web and native lead timelines.",
+  "activeFeature": "CRM-22",
+  "objective": "Report new enquiries by creation period and source on web and native.",
   "scope": [
-    "Retry-safe, scoped contact attempt events with channel and outcome",
-    "Web and native lead workflows and timeline display"
+    "Scoped creation-date cohorts and source breakdowns",
+    "Web and online native management reports"
   ],
   "outOfScope": [
-    "Automatic stage changes or client messaging",
-    "Deployment and device acceptance"
+    "Deployment and device acceptance",
+    "Historical conversion or counselor attribution"
   ],
   "acceptance": [
     {
       "id": "SERVICE",
-      "description": "Contact attempts are scoped, validated, audited and retry safe",
+      "description": "Counts and source breakdowns use explicit creation-date cohorts and current manager scope",
       "status": "passed",
-      "evidence": "Explicit Connected outcomes now write a default-off first-recorded-connection projection under lead/staff locks; synthetic tests cover unanswered outcomes, idempotent retries, uncertain event/projection writes, malformed evidence and controlled recovery. Optional schema is unapplied; target checks remain pending. Synthetic concurrent connection/reassignment tests cover both operation orders and prevent stale access or lost evidence."
+      "evidence": "Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution."
     },
     {
       "id": "CLIENTS",
-      "description": "Counselors can record and review attempts from web and native lead workspaces",
+      "description": "Managers can inspect cohort counts and source breakdowns on web and native",
       "status": "pending",
-      "evidence": "When projection is enabled, stage-based discovery excludes explicit or malformed connection markers and scoped reports count recorded, unknown and invalid evidence separately. Synthetic counselor/team/query/report tests, native checks and full verifier pass. Target Appwrite query/index, rendered/device and release remain pending. The manager report also calculates mean elapsed hours to logging a recorded connection, with a valid-date sample and exclusion count; synthetic team-scope and invalid-date cases pass. Native global managers now have an online-only connection report using a private aggregate API; mobile intentionally rejects team-restricted managers, who use the web report. Mobile typecheck/lint and 59 tests pass; mobile commit 0f6d554 is local only."
+      "evidence": "Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next relevant CRM-21 implementation or move to the next approved source feature once independent CRM-21 work is exhausted. Keep target, rendered/device and coordinated release gates pending.",
+      "action": "Verify source rendering and cohort edge cases as practical, then continue an approved independent reporting feature while target, visual/device and release gates remain deferred.",
       "files": [
-        "app/admin/contact-attempt.server.ts",
-        "app/admin/crm.server.ts",
         "app/admin/reports.server.ts",
-        "tests/manual-leads.test.mjs"
+        "app/admin/reports.tsx",
+        "app/admin/mobile-api.ts",
+        "tests/reports.test.mjs"
       ]
     }
   ],
@@ -99,7 +99,8 @@
     "CRM-21 contact attempts are explicit timeline records only: they do not update stage, first-response metrics or escalation and do not send messages. Feature flag defaults off; rendered native/device, target access and coordinated release remain pending.",
     "CRM-21 contact outcomes still do not update a first-connected projection. Any integration with first-response views requires scoped, retry-safe event/projection writes and explicit legacy unknown semantics; do not infer connected status from absent historical records. Native static render used stubs, not device or interactive verification.",
     "CRM-21 first-connected projection is default-off and records the first successful contact logged after enablement; absent values remain historically unknown. Event/projection uncertainty retains lead/staff locks. Stage-based discovery and reports do not yet consume the projection; optional schema and target recovery remain unverified.",
-    "Projection-enabled pre-contact discovery relies on two empty-or-null Appwrite queries and new indexes, which have not been verified or applied on the target. Missing markers remain historically unknown. Reports count recorded evidence, not an actual contact rate or historical first-response time."
+    "Projection-enabled pre-contact discovery relies on two empty-or-null Appwrite queries and new indexes, which have not been verified or applied on the target. Missing markers remain historically unknown. Reports count recorded evidence, not an actual contact rate or historical first-response time.",
+    "CRM-22 monthly intake uses UTC creation months and current source values within the bounded ID-ordered scan; above 10,000 results are incomplete. Invalid and future creation timestamps are excluded. Target, visual/device and coordinated release are pending; restricted mobile managers use web."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -266,24 +267,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:15:18.356Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/typecheck.log"
+      "checkedAt": "2026-12-03T02:18:51.578Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:15:34.442Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/test.log"
+      "checkedAt": "2026-12-03T02:19:07.555Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:15:40.388Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/build.log"
+      "checkedAt": "2026-12-03T02:19:13.435Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L7iCA2/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T02:15:40.389Z",
-  "verifiedSourceFingerprint": "4843ad92821a8941ad066b855f903aecd75a1b8d166c6125ecf85e8777be40fe"
+  "updatedAt": "2026-12-03T02:19:13.435Z",
+  "verifiedSourceFingerprint": "a3206cf968c20ecb3c6e6b25028c5ea1f6e2cd80ba46431477bc6eb2c4f0f5ac"
 }
