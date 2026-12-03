@@ -834,3 +834,5 @@ Empty formatted-table cell support extends `app/admin/mobile-visual-blocks.serve
 Empty inline wrapper projection and preservation checks live in `app/admin/mobile-visual-blocks.server.ts` and `tests/cms-workflow.test.mjs`.
 
 Native article author filtering extends the mobile article API/library, `app/admin/mobile-content.server.ts`, and the source schema index declaration in `scripts/appwrite-schema.mjs`.
+
+Web article discovery uses `app/admin/blogs.tsx`, `app/admin/content.server.ts` and synthetic query/render checks in `tests/web-content-discovery.test.mjs` and `tests/web-content-discovery-render.test.mjs`.

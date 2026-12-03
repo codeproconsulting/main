@@ -709,3 +709,5 @@ The previous requirement that all inserted cells be nonempty is superseded: cano
 Empty supported inline wrappers are retained and projected as editable runs; more complex unsupported content remains protected.
 
 The author filter compares the trimmed input to the stored author field; it does not normalize historical names or resolve author profiles. Case matching follows target Appwrite/database behavior.
+
+Web and native article discovery use bounded live Appwrite queries and explicit release gates; paginated results are not a snapshot. The web legacy inventory stays available while the feature flag is off.

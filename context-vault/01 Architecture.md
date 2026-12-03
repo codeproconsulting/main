@@ -816,3 +816,5 @@ Canonical empty formatted-table cells are now projected as zero-length editable 
 Supported empty inline bold, italic and link wrappers project zero-length text runs at validated source offsets, including in supported lists and tables.
 
 Native article discovery now stages exact stored-author filtering alongside title, status and section queries, with server role rechecks and paginated metadata-only results.
+
+The web blog inventory stages metadata-only paginated discovery with title search and status, section and author filters. The loader rechecks current staff access after the query and returns private no-store responses.

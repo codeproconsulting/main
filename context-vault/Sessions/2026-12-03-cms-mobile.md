@@ -79,3 +79,5 @@ CMS-MOB-01 now projects canonical empty formatted-table cells as editable runs a
 CMS-MOB-01 now projects supported empty inline wrappers as editable runs in text, list and table blocks. Synthetic tests cover clearing/restoring text, wrapper removal and safe link updates; 64 focused CMS tests and CRM typecheck/tests/build passed. No mobile source changed. Target and device acceptance remain pending.
 
 CMS-MOB-01 staged exact-author filtering with combined title/status/section criteria and a source-only author index. Synthetic API, validation, transport and native interaction checks passed; mobile typecheck/lint and 76 tests passed; CRM session verifier passed typecheck/tests/build. Mobile commit `2190264` is local. Target matching/index/query and device acceptance remain pending.
+
+CMS-MOB-01 staged web article discovery with paginated title, status, section and exact-author filters and access recheck, behind a default-off flag. Synthetic query/role/validation and static render checks passed; CRM session verifier passed typecheck/tests/build. Target indexes, interactive browser and deployment remain unverified. No mobile source changed.

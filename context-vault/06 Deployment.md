@@ -810,3 +810,5 @@ Empty formatted-table cells need matched server/native release and target source
 Empty inline wrapper support requires target source-preservation, authorization and recovery checks before enabling visual editing. No deployment was performed.
 
 Author filtering requires target verification of its source-only index, matching/collation and combined queries before enabling the article filter capability. No schema or deployment action was performed.
+
+`CRM_WEB_ARTICLE_DISCOVERY_ENABLED` remains off pending target index/query, authorization, pagination and browser acceptance; consult `deploy/CRM-DEPLOYMENT.md`. No deployment occurred.

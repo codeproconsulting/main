@@ -3,13 +3,19 @@ import { safeArticle, hasArticleContent } from "~/lib/article-html";
 export { safeArticle } from "~/lib/article-html";
 import { AppwriteError, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { canEditContent, canPublish, type Post, type Staff } from "./domain";
-import { allow, audit, definitiveWriteRejection, field, dateField, serialized, staffAccessLock, UnconfirmedMutation } from "./crm.server";
+import { allow, audit, definitiveWriteRejection, field, dateField, serialized, staffAccessLock, UnconfirmedMutation, queuePage } from "./crm.server";
 import {imageTypes,mediaFor} from "./media.server";
 import {changeVisualStructure,replaceVisualBlocks,type VisualMark,type VisualStructureOperation} from "./mobile-visual-blocks.server";
 export const protectedPublication = (post: Post) => ["published", "scheduled"].includes(post.status);
-export async function postsFor(staff: Staff) {
-  allow(canEditContent(staff));
-  return listDocuments<Post>("posts", [query("orderDesc", "$updatedAt"), query("limit", undefined, [100])]);
+export async function postsFor(staff: Staff, params = new URLSearchParams()) {
+  allow(staff.active && canEditContent(staff));
+  const discovery=process.env.CRM_WEB_ARTICLE_DISCOVERY_ENABLED==='true';
+  if(!discovery){if(['search','status','section','author','page'].some(key=>params.has(key)))throw new Response('Article discovery is unavailable.',{status:404});return {...await listDocuments<Post>("posts", [query("orderDesc", "$updatedAt"), query("limit", undefined, [100])]),discovery,page:1,hasMore:false,search:'',status:'',section:'',author:''};}
+  const search=(params.get('search')||'').trim(),status=params.get('status')||'',section=params.get('section')||'',author=(params.get('author')||'').trim(),page=queuePage(params.get('page')),size=25;
+  if(search&&(search.length<3||search.length>100||/[\u0000-\u001f\u007f]/.test(search))||author&&(author.length>200||/[\u0000-\u001f\u007f]/.test(author))||status&&!['draft','review','scheduled','published','archived'].includes(status)||section&&!['education','immigration','general'].includes(section))throw new Response('Invalid article filters.',{status:400});
+  const result=await listDocuments<Pick<Post,'$id'|'title'|'slug'|'section'|'status'|'publishedAt'|'author'>>("posts",[query('select',undefined,['$id','title','slug','section','status','publishedAt','author']),...(search?[query('search','title',[search])]:[]),...(status?[query('equal','status',[status])]:[]),...(section?[query('equal','section',[section])]:[]),...(author?[query('equal','author',[author])]:[]),query('orderDesc','$updatedAt'),query('orderAsc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size])]);
+  if(result.documents.length>size)throw new Response('Article list could not be paged safely.',{status:503});
+  return {...result,discovery,page,hasMore:page<10000&&page*size<result.total,search,status,section,author};
 }
 export async function postFor(staff: Staff, id: string) {
   allow(canEditContent(staff));
