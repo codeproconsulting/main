@@ -18,7 +18,7 @@
       "id": "SERVICE",
       "description": "Contact attempts are scoped, validated, audited and retry safe",
       "status": "passed",
-      "evidence": "Explicit Connected outcomes now write a default-off first-recorded-connection projection under lead/staff locks; synthetic tests cover unanswered outcomes, idempotent retries, uncertain event/projection writes, malformed evidence and controlled recovery. Optional schema is unapplied; target checks remain pending."
+      "evidence": "Explicit Connected outcomes now write a default-off first-recorded-connection projection under lead/staff locks; synthetic tests cover unanswered outcomes, idempotent retries, uncertain event/projection writes, malformed evidence and controlled recovery. Optional schema is unapplied; target checks remain pending. Synthetic concurrent connection/reassignment tests cover both operation orders and prevent stale access or lost evidence."
     },
     {
       "id": "CLIENTS",
@@ -30,13 +30,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify projection query and report against a disposable target after release authorization; independently test connected recording versus concurrent lead updates, legacy semantics and rendered web/native controls.",
+      "action": "Continue implementation of the next relevant CRM-21 client or reporting capability; defer target, visual and device acceptance until available. Do not repeat passing checks without a relevant change or unresolved risk.",
       "files": [
         "app/admin/contact-attempt.server.ts",
         "app/admin/crm.server.ts",
         "app/admin/reports.server.ts",
-        "tests/manual-leads.test.mjs",
-        "tests/reports.test.mjs"
+        "tests/manual-leads.test.mjs"
       ]
     }
   ],
@@ -267,24 +266,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:06:44.155Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SIRTho/typecheck.log"
+      "checkedAt": "2026-12-03T02:09:52.684Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qq5K7U/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:07:00.401Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SIRTho/test.log"
+      "checkedAt": "2026-12-03T02:10:09.106Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qq5K7U/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:07:06.499Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SIRTho/build.log"
+      "checkedAt": "2026-12-03T02:10:14.968Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qq5K7U/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T02:07:30.855Z",
-  "verifiedSourceFingerprint": "cb6dd01dfc707cb7af4ce100a653aab1b246cc2fc37528e49012a94eb0048ca3"
+  "updatedAt": "2026-12-03T02:10:14.969Z",
+  "verifiedSourceFingerprint": "40198eba00c9dcb8e1a80a14f05a99673f90863214df31669c825cd7d29ce12b"
 }

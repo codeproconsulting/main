@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Contact attempts are scoped, validated, audited and retry safe | passed | Explicit Connected outcomes now write a default-off first-recorded-connection projection under lead/staff locks; synthetic tests cover unanswered outcomes, idempotent retries, uncertain event/projection writes, malformed evidence and controlled recovery. Optional schema is unapplied; target checks remain pending. |
+| SERVICE | Contact attempts are scoped, validated, audited and retry safe | passed | Explicit Connected outcomes now write a default-off first-recorded-connection projection under lead/staff locks; synthetic tests cover unanswered outcomes, idempotent retries, uncertain event/projection writes, malformed evidence and controlled recovery. Optional schema is unapplied; target checks remain pending. Synthetic concurrent connection/reassignment tests cover both operation orders and prevent stale access or lost evidence. |
 | CLIENTS | Counselors can record and review attempts from web and native lead workspaces | pending | When projection is enabled, stage-based discovery excludes explicit or malformed connection markers and scoped reports count recorded, unknown and invalid evidence separately. Synthetic counselor/team/query/report tests, native checks and full verifier pass. Target Appwrite query/index, rendered/device and release remain pending. |
 
 ## Exact next actions
 
-1. Verify projection query and report against a disposable target after release authorization; independently test connected recording versus concurrent lead updates, legacy semantics and rendered web/native controls.
-   Files: `app/admin/contact-attempt.server.ts`, `app/admin/crm.server.ts`, `app/admin/reports.server.ts`, `tests/manual-leads.test.mjs`, `tests/reports.test.mjs`
+1. Continue implementation of the next relevant CRM-21 client or reporting capability; defer target, visual and device acceptance until available. Do not repeat passing checks without a relevant change or unresolved risk.
+   Files: `app/admin/contact-attempt.server.ts`, `app/admin/crm.server.ts`, `app/admin/reports.server.ts`, `tests/manual-leads.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -104,9 +104,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T02:06:44.155Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SIRTho/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T02:07:00.401Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SIRTho/test.log`
-- **passed**: `npm run build` (2026-12-03T02:07:06.499Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SIRTho/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T02:09:52.684Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qq5K7U/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T02:10:09.106Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qq5K7U/test.log`
+- **passed**: `npm run build` (2026-12-03T02:10:14.968Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qq5K7U/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
