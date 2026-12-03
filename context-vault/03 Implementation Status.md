@@ -998,3 +998,5 @@ Formatted-table row movement and deletion are staged; synthetic source-preservat
 Formatted-table row insertion is now staged, superseding the earlier insertion gap. Synthetic preservation, limits and native confirmation checks passed; target and device acceptance remain pending.
 
 Empty canonical formatted-table cells and empty inserted row cells are now editable in staged source, superseding the earlier nonempty-cell restriction. Empty formatted wrappers still require further handling; target and device checks remain pending.
+
+Supported empty inline wrappers can now be edited after text is cleared; simple wrappers also support formatting removal and safe link changes. This supersedes the earlier empty-wrapper gap. Target and device acceptance remain pending.

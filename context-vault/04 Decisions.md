@@ -705,3 +705,5 @@ Formatted table row changes are limited to supported parsed tables and preserve 
 New formatted-table rows require nonempty plain text in each cell so every inserted cell remains editable as a visual text run. Tabs and line breaks are refused; unsupported markup remains protected.
 
 The previous requirement that all inserted cells be nonempty is superseded: canonical empty cells receive validated zero-length runs. Tabs and newlines remain disallowed in newly inserted rows.
+
+Empty supported inline wrappers are retained and projected as editable runs; more complex unsupported content remains protected.

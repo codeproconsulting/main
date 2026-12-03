@@ -830,3 +830,5 @@ Formatted-table row operations use `app/admin/mobile-visual-blocks.server.ts`, `
 Formatted-table row insertion extends `app/admin/mobile-visual-blocks.server.ts` and the native visual editor; preservation and interaction tests cover the operation.
 
 Empty formatted-table cell support extends `app/admin/mobile-visual-blocks.server.ts`, `tests/cms-workflow.test.mjs`, and the native row insertion UI.
+
+Empty inline wrapper projection and preservation checks live in `app/admin/mobile-visual-blocks.server.ts` and `tests/cms-workflow.test.mjs`.

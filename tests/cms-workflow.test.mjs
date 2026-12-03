@@ -318,3 +318,16 @@ test('formatted table empty cells can be inserted and edited without altering ma
  await content.updateMobileVisualBlocks(actor,'article-one',2,[],async()=>actor,{type:'table-row-insert',index:0,after:0,cells:['','200']});assert.match(posts.get('article-one').body,/<tr><td><\/td><td>200<\/td><\/tr>/);
  await content.updateMobileVisualBlocks(actor,'article-one',3,[{index:0,runs:[{index:4,text:'New'}]}],async()=>actor);assert.match(posts.get('article-one').body,/<tr><td>New<\/td><td>200<\/td><\/tr>/);
 });
+
+test('empty inline wrappers remain editable after clearing text',async()=>{
+ const actor=user('editor'),body='<p><strong></strong> and <a href="https://example.invalid/" rel="noopener noreferrer"></a></p><ul><li><em></em></li></ul><table><thead><tr><th>H</th></tr></thead><tbody><tr><td><strong></strong></td></tr></tbody></table>';reset({...basePost(),body});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:0,text:'Bold'},{index:2,text:'Link'}]},{index:1,runs:[{index:0,text:'Item'}]},{index:2,runs:[{index:1,text:'Cell'}]}],async()=>actor);
+ assert.equal(posts.get('article-one').body,'<p><strong>Bold</strong> and <a href="https://example.invalid/" rel="noopener noreferrer">Link</a></p><ul><li><em>Item</em></li></ul><table><thead><tr><th>H</th></tr></thead><tbody><tr><td><strong>Cell</strong></td></tr></tbody></table>');
+ await content.updateMobileVisualBlocks(actor,'article-one',2,[{index:0,runs:[{index:0,text:''}]}],async()=>actor);await content.updateMobileVisualBlocks(actor,'article-one',3,[{index:0,runs:[{index:0,text:'Restored'}]}],async()=>actor);assert.match(posts.get('article-one').body,/<strong>Restored<\/strong>/);
+});
+
+test('empty simple wrappers support safe removal and link edits',async()=>{
+ const actor=user('editor'),body='<p><strong></strong><a href="https://example.invalid/" rel="noopener noreferrer"></a></p>';reset({...basePost(),body});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:0,text:'Plain',removeFormat:true},{index:1,text:'New link',linkUrl:'https://new.example/'}]}],async()=>actor);
+ assert.equal(posts.get('article-one').body,'<p>Plain<a href="https://new.example/" rel="noopener noreferrer">New link</a></p>');
+});

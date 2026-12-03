@@ -812,3 +812,5 @@ CMS-MOB-01 formatted-table row moves and deletion use validated source offsets a
 Formatted-table row insertion validates a bounded row of plain text, inserts it at a parsed row boundary and reparses the result; existing markup remains intact.
 
 Canonical empty formatted-table cells are now projected as zero-length editable text runs at validated source offsets; other markup is preserved.
+
+Supported empty inline bold, italic and link wrappers project zero-length text runs at validated source offsets, including in supported lists and tables.

@@ -806,3 +806,5 @@ Formatted-table row operations require matched server and native releases and ta
 Formatted-table row insertion requires matched native/server source and target preservation, authorization and recovery acceptance. No deployment has occurred.
 
 Empty formatted-table cells need matched server/native release and target source-preservation and recovery acceptance. No target change was made.
+
+Empty inline wrapper support requires target source-preservation, authorization and recovery checks before enabling visual editing. No deployment was performed.
