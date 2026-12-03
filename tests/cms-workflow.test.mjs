@@ -252,3 +252,17 @@ test('visual nested lists reject malformed nested markup and unsafe writes',asyn
  const actor=user('editor'),body='<ul><li>Outer<ul><li><span>Protected</span></li></ul></li></ul><p>After</p>';reset({...basePost(),body});await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:0,text:'bad'}]}],async()=>actor),reject(400));assert.equal(posts.get('article-one').body,body);
  process.env.NODE_ENV='production';try{reset({...basePost(),body:'<ul><li>Outer<ul><li>Nested</li></ul></li></ul>'});failWrite='after';await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:1,text:'Changed'}]}],async()=>actor),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,2);}finally{process.env.NODE_ENV='test';}
 });
+
+test('visual nested lists insert sibling and child items without altering existing markup',async()=>{
+ const actor=user('editor'),body='<ul><li>First <strong>bold</strong></li><li>Second</li></ul><p>After</p>';reset({...basePost(),body});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'list-item',index:0,path:[0],position:'child',ordered:true,text:'Child & one'});assert.equal(posts.get('article-one').body,'<ul><li>First <strong>bold</strong><ol><li>Child &amp; one</li></ol></li><li>Second</li></ul><p>After</p>');
+ await content.updateMobileVisualBlocks(actor,'article-one',2,[],async()=>actor,{type:'list-item',index:0,path:[0,0],position:'after',ordered:true,text:'Sibling'});assert.equal(posts.get('article-one').body,'<ul><li>First <strong>bold</strong><ol><li>Child &amp; one</li><li>Sibling</li></ol></li><li>Second</li></ul><p>After</p>');assert.equal(revisions.size,2);
+});
+test('visual nested list insertion rejects protected, deep, mismatched and stale operations',async()=>{
+ const actor=user('editor'),body='<ul><li>Outer<ol><li>Child</li></ol></li></ul><ul><li><span>Protected</span></li></ul>';reset({...basePost(),body});
+ for(const op of [{type:'list-item',index:1,path:[0],position:'child',ordered:false,text:'x'},{type:'list-item',index:0,path:[0],position:'child',ordered:false,text:'x'},{type:'list-item',index:0,path:[4],position:'after',ordered:false,text:'x'},{type:'list-item',index:0,path:[0],position:'child',ordered:true,text:'bad\nline'}])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,op),error=>[400,409].includes(error.status));await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',2,[],async()=>actor,{type:'list-item',index:0,path:[0],position:'after',ordered:false,text:'x'}),reject(409));assert.equal(posts.get('article-one').body,body);
+});
+test('visual list insertion enforces nested depth and item count limits',async()=>{
+ const actor=user('editor'),deep='<ul><li>'.repeat(5)+'Leaf'+'</li></ul>'.repeat(5);reset({...basePost(),body:deep});await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'list-item',index:0,path:[0,0,0,0,0],position:'child',ordered:false,text:'Too deep'}),reject(400));assert.equal(posts.get('article-one').body,deep);
+ const full='<ul>'+Array.from({length:100},(_,i)=>`<li>Item ${i}</li>`).join('')+'</ul>';reset({...basePost(),body:full});await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'list-item',index:0,path:[99],position:'after',ordered:false,text:'Extra'}),reject(400));assert.equal(posts.get('article-one').body,full);
+});

@@ -796,3 +796,5 @@ The staged visual editor recognizes bounded canonical plain tables and supports 
 The staged visual editor can project and update supported inline text runs inside canonical formatted list items. Run offsets preserve surrounding list and formatting bytes; nested or unsupported lists remain protected.
 
 The staged visual editor projects supported nested-list text runs with item paths up to five levels and preserves surrounding nested structure byte for byte. Deeper or unsupported markup remains protected; matching mobile/server versions are required.
+
+Staged visual list structure editing inserts a sibling or child at a validated item path while retaining existing source bytes and enforcing depth/item limits. Nested item deletion and reordering remain separate work.

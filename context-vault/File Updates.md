@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 3, 2026, 11:20 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 3, 2026, 11:28 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -11,4 +11,4 @@ Review these changes and update human-authored architecture/status notes where n
 - `app/admin/mobile-visual-blocks.server.ts`
 - `deploy/CRM-DEPLOYMENT.md`
 - `tests/cms-workflow.test.mjs`
-- `tests/mobile-content.test.mjs`
+- `tests/mobile-api.test.mjs`

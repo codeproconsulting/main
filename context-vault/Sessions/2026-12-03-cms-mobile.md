@@ -53,3 +53,5 @@ Staged visual plain-table creation and editing with bounded rectangular cells, p
 Extended visual editing to supported inline runs inside canonical formatted lists while preserving item structure and unrelated markup. Synthetic server/API suite passed 49 tests, including nested-list protection and invalid runs. Nested authoring and lifecycle/target/device acceptance remain pending.
 
 Staged visual text editing inside supported nested lists with item paths, five-level/100-item limits and byte-preserved surrounding markup. Focused server/API suite passed 51 tests, including depth protection and uncertain saves. Nested structural authoring and lifecycle/target/device acceptance remain pending.
+
+Staged visual insertion of sibling/child items into supported nested lists, preserving source bytes and enforcing path/depth/item limits. Synthetic server/API checks and mobile typecheck/lint/tests passed. Nested deletion/reordering and lifecycle/target/device acceptance remain pending.
