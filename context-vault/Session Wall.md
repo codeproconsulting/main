@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Current open enquiry workload is scoped and explicitly defined | passed | Synthetic scoped report tests cover active-stage definitions, unassigned, unknown stages, inactive/missing staff, team isolation, changed access and >20 assignees. Counts reflect current ownership and the bounded ID-ordered scan. Drill-down query enforces assignee, active stages and team scope, checks returned rows and revalidates actor; synthetic paging and role/scope tests pass. |
-| CLIENTS | Managers can inspect current workload on web and native | pending | Web and native source plus mobile API implemented; role/no-store tests, native typecheck/lint and 59 tests pass. Native 45a665c local only; target, rendered/device and coordinated release pending. Restricted managers remain web-only. Web/native paginated assignee drill-down and enquiry navigation implemented; native 31469bd local only, typecheck/lint/59 tests pass. Target query/index and rendered/device acceptance remain pending. |
+| SERVICE | Current open enquiry workload is scoped and explicitly defined | passed | Synthetic scoped report tests cover active-stage definitions, unassigned, unknown stages, inactive/missing staff, team isolation, changed access and >20 assignees. Counts reflect current ownership and the bounded ID-ordered scan. Drill-down query enforces assignee, active stages and team scope, checks returned rows and revalidates actor; synthetic paging and role/scope tests pass. Unassigned drill-down includes empty or null owner values and checks scope and status; malformed whitespace owner values remain separate unavailable assignees. |
+| CLIENTS | Managers can inspect current workload on web and native | pending | Web and native source plus mobile API implemented; role/no-store tests, native typecheck/lint and 59 tests pass. Native 45a665c local only; target, rendered/device and coordinated release pending. Restricted managers remain web-only. Web/native paginated assignee drill-down and enquiry navigation implemented; native 31469bd local only, typecheck/lint/59 tests pass. Target query/index and rendered/device acceptance remain pending. Web/native unassigned drill-down is implemented; synthetic role/scope and mobile checks pass. Mobile b3de601 local only; target OR query/index and device remain pending. |
 
 ## Exact next actions
 
-1. Continue the approved CRM-23 workload workflow or next independent feature. Target multi-stage owner/team query, device/visual and release acceptance remain deferred.
+1. Continue the next approved independent CRM source feature; target owner/stage/team and empty-or-null query, device/visual and release acceptance remain deferred.
    Files: `app/admin/reports.server.ts`, `app/admin/workload-report.tsx`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`
 
 ## Known risks and unfinished work
@@ -106,12 +106,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-22 native shares aggregate CSV as text through the operating system; recipient apps may not save a CSV file and the share action itself cannot be revoked after it opens. No native file attachment or device acceptance yet.
 - CRM-23 workload counts current lead owners, not historical counselor activity or task counts. Converted, lost, not eligible and archived are excluded; unknown stages are separately counted. Top 20 assignees are named with others aggregated; at most 10,000 ID-ordered leads are scanned. Native restricted managers remain web-only. Target, visual/device and release remain pending.
 - CRM-23 drill-down is a live paged query that can change after the bounded report scan; count and list can differ after reassignment or concurrent updates. Invalid owner IDs cannot be opened; unassigned drill-down is not implemented. Target owner/stage/team query and index acceptance remains pending.
+- CRM-23 unassigned means owner is empty or null; malformed whitespace owner is shown as an unavailable assignee instead. The empty-or-null OR query requires target Appwrite/index verification before release.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T02:34:25.922Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JiO8XK/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T02:34:42.408Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JiO8XK/test.log`
-- **passed**: `npm run build` (2026-12-03T02:34:48.483Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JiO8XK/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T02:36:51.920Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-g0a1m7/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T02:37:08.269Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-g0a1m7/test.log`
+- **passed**: `npm run build` (2026-12-03T02:37:14.582Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-g0a1m7/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

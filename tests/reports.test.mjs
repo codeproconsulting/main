@@ -36,7 +36,7 @@ before(async()=>{
    assert.ok(filters.orderAsc==='$id'||filters.orderDesc==='$createdAt');
    assert.ok(filters.limit[0]<=100);
    requests.push(filters);
-   const matching=leads.filter(row=>queries.filter(item=>item.method==='equal'&&!(ignoreTeamFilter&&item.attribute==='teamId')).every(item=>item.values.includes(row[item.attribute])));
+   const matching=leads.filter(row=>queries.every(item=>{if(item.method==='equal'&&!(ignoreTeamFilter&&item.attribute==='teamId'))return item.values.includes(row[item.attribute]);if(item.method==='or')return item.values.some(q=>q.method==='isNull'?row[q.attribute]==null:q.values.includes(row[q.attribute]));return true;}));
    const start=filters.cursorAfter&&!repeatPage?matching.findIndex(lead=>lead.$id===filters.cursorAfter[0])+1:filters.offset?.[0]??0;
    const documents=matching.slice(start,start+filters.limit[0]).map(lead=>
     Object.fromEntries(filters.select.map(key=>[key,lead[key]])));
@@ -255,4 +255,10 @@ test('workload enquiry drilldown filters owner, open stages and team on every pa
  const actor={...staff,managerScope:'team',teamId:'team-alpha'};leads=[...Array.from({length:26},(_,i)=>makeLead(i,{teamId:'team-alpha',owner:'assigned',stage:'New'})),makeLead(26,{teamId:'team-alpha',owner:'assigned',stage:'Converted'}),makeLead(27,{teamId:'team-alpha',owner:'other',stage:'New'}),makeLead(28,{teamId:'team-beta',owner:'assigned',stage:'New'})];
  const first=await reports.workloadEnquiries(actor,async()=>actor,'assigned','1');assert.equal(first.total,26);assert.equal(first.records.length,25);assert.equal(first.hasMore,true);assert.deepEqual(Object.keys(first.records[0]).sort(),['country','id','name','service','stage']);const second=await reports.workloadEnquiries(actor,async()=>actor,'assigned','2');assert.equal(second.records.length,1);assert.equal(second.hasMore,false);
  await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>actor,'../bad','1'),isStatus(400));await assert.rejects(()=>reports.workloadEnquiries({...staff,role:'counselor'},refresh,'assigned','1'),isStatus(403));await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>({...actor,teamId:'team-beta'}),'assigned','1'),isStatus(403));ignoreTeamFilter=true;await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>actor,'assigned','2'),isStatus(503));
+});
+
+
+test('unassigned workload drilldown includes empty and missing owners, not malformed or other-team records',async()=>{
+ const actor={...staff,managerScope:'team',teamId:'team-alpha'};leads=[makeLead(0,{teamId:'team-alpha',owner:'',stage:'New'}),makeLead(1,{teamId:'team-alpha',owner:null,stage:'Counselled'}),makeLead(2,{teamId:'team-alpha',owner:' ',stage:'New'}),makeLead(3,{teamId:'team-alpha',owner:'',stage:'Converted'}),makeLead(4,{teamId:'team-beta',owner:'',stage:'New'})];
+ const report=await reports.workloadReport(actor,async()=>actor);assert.equal(report.unassigned,2);assert.ok(report.rows.some(row=>row.id===' '&&row.name==='Unavailable staff'));const page=await reports.workloadEnquiries(actor,async()=>actor,'-','1');assert.equal(page.total,2);assert.deepEqual(page.records.map(row=>row.id),['00000','00001']);await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>({...actor,active:false}),'-','1'),isStatus(403));ignoreTeamFilter=true;await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>actor,'-','1'),isStatus(503));
 });

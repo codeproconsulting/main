@@ -910,3 +910,5 @@ CRM-22 native CSV text sharing is implemented locally (c1f46f8), with scoped end
 CRM-23 workload reporting is implemented in web and native source (mobile 45a665c local only), with synthetic scope/role/stage/missing-staff tests and mobile typecheck/lint/59 tests. Target, visual/device and coordinated release remain pending.
 
 CRM-23 assignee drill-down is implemented on web and native source (mobile 31469bd local only). Synthetic role/team/paging and mobile API tests pass; target multi-stage query, visual/device and release remain pending. Unassigned drill-down is not implemented.
+
+CRM-23 unassigned drill-down is implemented on web/native (mobile b3de601 local only), with synthetic empty/null/malformed/team checks and mobile typecheck/lint/59 tests. Target OR query, device and coordinated release remain pending.

@@ -744,3 +744,5 @@ CRM-22 CSV sharing requires matching server/native versions and is untested on d
 CRM-23 native workload reporting requires matching server and native releases. No deployment or OTA occurred; team-restricted managers remain web-only. Counts are bounded to the first 10,000 lead IDs.
 
 CRM-23 assignee drill-down requires target validation of owner, multi-stage and team query/index behavior and matched web/native releases. No target schema, deployment or OTA action occurred.
+
+CRM-23 unassigned drill-down requires target acceptance of the empty-or-null owner OR query combined with active-stage and team filters. No target provisioning or release was performed.

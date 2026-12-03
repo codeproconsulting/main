@@ -726,3 +726,5 @@ CRM-22 native CSV sharing calls the existing audited aggregate export through a 
 CRM-23 current workload is derived from a bounded, scoped lead scan. It counts current owner assignments in recognized nonclosed/nonconverted stages, separately counts unassigned and unknown stages, and looks up at most 20 assignee names. Historical assignments and task workload are not inferred.
 
 CRM-23 assignee drill-down uses a scoped live paginated owner plus active-stage query, verifies each returned row and revalidates manager access; it is not a snapshot of the earlier aggregate scan.
+
+CRM-23 unassigned drill-down queries empty or null owner values with the same active-stage and team restrictions. Malformed whitespace-only owners are counted separately as unavailable assignees, avoiding a mismatch between counts and the query.
