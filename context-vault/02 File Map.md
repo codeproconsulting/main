@@ -771,3 +771,5 @@ CRM-21 connection reporting: app/admin/reports.server.ts calculates scoped aggre
 CRM-22 uses app/admin/reports.server.ts and reports.tsx for intake cohorts, app/admin/mobile-api.ts for the aggregate endpoint, and the separate native repository src/IntakeReport.tsx and src/app/intake-report.tsx.
 
 CRM-22 CSV export uses app/admin/intake-export.ts, app/admin/reports.server.ts and the intake.csv route; tests/reports.test.mjs covers scope and release behavior.
+
+CRM-23 uses app/admin/reports.server.ts, app/admin/workload-report.tsx and app/admin/mobile-api.ts. Native source uses src/WorkloadReport.tsx and src/app/workload-report.tsx.

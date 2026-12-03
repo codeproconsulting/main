@@ -19,6 +19,7 @@ export default function Reports() {
     <PageHeading eyebrow="LEAD INVENTORY" title="Operational reports" description={report.teamScoped ? "Your team’s lead counts by stage, source and destination." : "Current lead counts by stage, source and destination."}>
       <div className="flex flex-wrap gap-2">
         <Link className="crm-button secondary" to="/admin/reports/consultations">Consultation tracking</Link>
+        <Link className="crm-button secondary" to="/admin/reports/workload">Enquiry workload</Link>
         {!report.truncated && <a className="crm-button" href="/admin/leads.csv">{report.teamScoped ? "Export team leads as CSV" : "Export leads as CSV"}</a>}
       </div>
     </PageHeading>

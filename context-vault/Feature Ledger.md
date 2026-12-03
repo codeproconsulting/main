@@ -620,3 +620,7 @@ CRM-22 continuation: managers can choose 3, 6, 12 or 24 UTC creation months on w
 CRM-22 continuation: managers can export selected intake cohort aggregates as an audited, scoped and formula-safe CSV on web; incomplete scans are refused. Synthetic role/scope, audit failure, revocation and >10,000 checks pass. Native export, target, visual/device and release remain pending.
 
 CRM-22 continuation: native management can request the audited scoped aggregate CSV and open the system share sheet with CSV text. It is not a file attachment. Synthetic API role and native transport tests pass, typecheck/lint and 59 tests pass. Native c1f46f8 local only; actual share/device, target and release remain pending.
+
+CRM-22 remains staged with target, visual/device and release acceptance pending. CRM-23 starts the approved current counselor workload report. [[Sessions/2026-12-03-23]]
+
+CRM-23 in progress: web/native current enquiry workload shows recognized open-stage counts by current assignee, unassigned and unknown-stage totals; top 20 names and an other-assignee remainder. Synthetic scoped/role and stage tests and native typecheck/lint/59 tests pass; mobile 45a665c local only. Target, visual/device and release pending.

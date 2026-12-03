@@ -1,8 +1,8 @@
-import { listDocuments, query } from "~/lib/appwrite.server";
+import { AppwriteError, getDocument, listDocuments, query } from "~/lib/appwrite.server";
 import { allow, audit } from "./crm.server";
 import {firstConnectedState} from "./reminder-policy";
 import { requireActiveTeam } from "./team-scope.server";
-import { canManage, isRestrictedManager, type Lead, type Staff } from "./domain";
+import { canManage, closureStages, isRestrictedManager, stages as leadStages, type Lead, type Staff } from "./domain";
 import { intakePeriods } from "./intake-period";
 
 export const reportLimit = 10_000;
@@ -65,6 +65,32 @@ function groups(counts: Map<string, number>) {
 function requireSameTeam(staff: Staff, current: Staff) {
   allow(current.active && current.$id === staff.$id && isRestrictedManager(current) &&
     current.managerScope === "team" && current.teamId === staff.teamId);
+}
+
+export async function workloadReport(staff:Staff,refreshStaff:()=>Promise<Staff>) {
+  const teamScoped=isRestrictedManager(staff);
+  if(teamScoped){allow(staff.active);await requireActiveTeam(staff);}else requireReportAccess(staff);
+  const counts=new Map<string,number>();
+  let active=0,unassigned=0,invalidStage=0;
+  const {count,truncated}=await scanLeads(['$id','owner','stage'],lead=>{
+    if(!leadStages.some(stage=>stage===lead.stage)){invalidStage++;return;}
+    if(lead.stage==='Converted'||closureStages.some(stage=>stage===lead.stage))return;
+    active++;
+    const owner=lead.owner?.trim();
+    if(!owner)unassigned++;else counts.set(owner,(counts.get(owner)??0)+1);
+  },teamScoped?staff.teamId:undefined);
+  const sorted=[...counts].sort(([left,a],[right,b])=>b-a||left.localeCompare(right));
+  const rows=await Promise.all(sorted.slice(0,20).map(async([id,total])=>{
+    if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id))return {id,name:'Unavailable staff',active:false,total};
+    const person=await getDocument<Pick<Staff,'name'|'active'>>('staff',id).catch(error=>{
+      if(error instanceof AppwriteError&&error.status===404)return null;
+      throw error;
+    });
+    return {id,name:person?.name?.trim()||'Unavailable staff',active:person?.active===true,total};
+  }));
+  const current=await refreshStaff();
+  if(teamScoped)requireSameTeam(staff,current);else{requireReportAccess(current);allow(current.$id===staff.$id);}
+  return {teamScoped,total:count,truncated,active,unassigned,invalidStage,rows,remainder:sorted.slice(20).reduce((sum,[,n])=>sum+n,0)};
 }
 
 export async function operationalReport(staff: Staff, refreshStaff?: () => Promise<Staff>, period=12) {

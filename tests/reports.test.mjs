@@ -27,6 +27,9 @@ before(async()=>{
  globalThis.fetch=async(input,options)=>{
   const url=new URL(input);
   if(url.pathname.endsWith('/collections/crm_teams/documents/team-alpha'))return Response.json({status:'active'});
+  if(url.pathname.endsWith('/collections/staff/documents/assigned'))return Response.json({name:'Synthetic counselor',active:true});
+  if(url.pathname.endsWith('/collections/staff/documents/former'))return Response.json({name:'Former counselor',active:false});
+  if(url.pathname.includes('/collections/staff/documents/'))return Response.json({}, {status:404});
   if(url.pathname.endsWith('/collections/leads/documents')){
    const queries=url.searchParams.getAll('queries[]').map(JSON.parse);
    const filters=Object.fromEntries(queries.map(item=>[item.method,item.values??item.attribute]));
@@ -234,4 +237,15 @@ test('intake CSV refuses incomplete scans before auditing or releasing data',asy
  leads=Array.from({length:10001},(_,i)=>makeLead(i));
  await assert.rejects(()=>reports.exportIntake(staff,refresh,3),isStatus(413));
  assert.equal(audits.length,0);
+});
+
+
+test('workload report counts current open assignments only within team scope',async()=>{
+ const actor={...staff,managerScope:'team',teamId:'team-alpha'};leads=[makeLead(0,{teamId:'team-alpha',owner:'assigned',stage:'New'}),makeLead(1,{teamId:'team-alpha',owner:'assigned',stage:'Counselled'}),makeLead(2,{teamId:'team-alpha',owner:'former',stage:'Nurture'}),makeLead(3,{teamId:'team-alpha',owner:'',stage:'Qualified'}),makeLead(4,{teamId:'team-alpha',owner:'assigned',stage:'Converted'}),makeLead(5,{teamId:'team-alpha',owner:'assigned',stage:'Archived'}),makeLead(6,{teamId:'team-alpha',owner:'assigned',stage:'bad'}),makeLead(7,{teamId:'team-beta',owner:'foreign',stage:'New'})];
+ const result=await reports.workloadReport(actor,async()=>actor);assert.equal(result.total,7);assert.equal(result.active,4);assert.equal(result.unassigned,1);assert.equal(result.invalidStage,1);assert.deepEqual(result.rows,[{id:'assigned',name:'Synthetic counselor',active:true,total:2},{id:'former',name:'Former counselor',active:false,total:1}]);assert.ok(requests.every(q=>q.equal[0]==='team-alpha'));
+ await assert.rejects(()=>reports.workloadReport({...staff,role:'counselor'},refresh),isStatus(403));await assert.rejects(()=>reports.workloadReport(actor,async()=>({...actor,teamId:'team-beta'})),isStatus(403));ignoreTeamFilter=true;await assert.rejects(()=>reports.workloadReport(actor,async()=>actor),isStatus(503));
+});
+
+test('workload retains missing staff and sums assignees beyond the first 20',async()=>{
+ leads=Array.from({length:21},(_,i)=>makeLead(i,{owner:'missing-'+i,stage:'New'}));const result=await reports.workloadReport(staff,refresh);assert.equal(result.active,21);assert.equal(result.rows.length,20);assert.equal(result.remainder,1);assert.equal(result.rows[0].name,'Unavailable staff');assert.equal(result.rows[0].active,false);
 });

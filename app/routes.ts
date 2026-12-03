@@ -55,6 +55,7 @@ export default [
     route("media/:id/download", "admin/media-download.ts"),
     route("reports", "admin/reports.tsx"),
     route("reports/consultations", "admin/consultation-report.tsx"),
+    route("reports/workload", "admin/workload-report.tsx"),
     route("leads.csv", "admin/export.ts"),
     route("intake.csv", "admin/intake-export.ts"),
     route("notifications", "admin/notifications.tsx"),

@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-03-22]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-03-23]].
 
 ## Resume here
 
-**Session:** 2026-12-03-22
+**Session:** 2026-12-03-23
 
-**Active feature:** CRM-22
+**Active feature:** CRM-23
 
 **State:** in_progress
 
-**Objective:** Report new enquiries by creation period and source on web and native.
+**Objective:** Report current counselor enquiry workload by assignee on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped creation-date cohorts and source breakdowns
-- Web and online native management reports
+- Scoped current open-enquiry counts by current assignee
+- Web and online native management views
 
 ## Out of scope
 
+- Historical assignment attribution
 - Deployment and device acceptance
-- Historical conversion or counselor attribution
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Counts and source breakdowns use explicit creation-date cohorts and current manager scope | passed | Scoped synthetic tests cover UTC monthly cohorts, source grouping, team isolation, old/invalid/future dates and source selection. Results use current source values and the bounded 10,000-record scan, not immutable historical attribution. Supported cohort periods are 3, 6, 12 and 24 months; invalid periods are rejected. Web CSV export independently scans the selected scoped period, audits release, rechecks access and rejects truncated scans; synthetic role/scope, spreadsheet-formula and >10,000 tests pass. |
-| CLIENTS | Managers can inspect cohort counts and source breakdowns on web and native | pending | Web and native source implemented; native a7bd281 local only. Synthetic mobile role/no-store API and 59 mobile tests, typecheck and lint pass. Target, rendered/device and coordinated release acceptance remain pending. Restricted managers remain web-only. Period selection added on web and native; native rejects mismatched responses from older servers. Native 8b9310a local only, typecheck/lint/59 tests pass. Managers can export the selected aggregate cohort as CSV on web; native export remains unimplemented. No applicant rows are included. Native source now requests the same audited aggregate CSV and offers it as device share-sheet text, not a file attachment. Native c1f46f8 local only; role/API and native checks pass; actual share sheet/device remains unverified. |
+| SERVICE | Current open enquiry workload is scoped and explicitly defined | passed | Synthetic scoped report tests cover active-stage definitions, unassigned, unknown stages, inactive/missing staff, team isolation, changed access and >20 assignees. Counts reflect current ownership and the bounded ID-ordered scan. |
+| CLIENTS | Managers can inspect current workload on web and native | pending | Web and native source plus mobile API implemented; role/no-store tests, native typecheck/lint and 59 tests pass. Native 45a665c local only; target, rendered/device and coordinated release pending. Restricted managers remain web-only. |
 
 ## Exact next actions
 
-1. Continue the next approved independent feature; defer target, actual share-sheet/device and visual acceptance. Native file-attachment export is not implemented.
-   Files: `app/admin/reports.server.ts`, `app/admin/reports.tsx`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`
+1. Continue CRM-23 current workload workflow, including meaningful assignee drill-down; defer target, rendered/device and release acceptance.
+   Files: `app/admin/reports.server.ts`, `app/admin/workload-report.tsx`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -104,12 +104,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-22 monthly intake uses UTC creation months and current source values within the bounded ID-ordered scan; above 10,000 results are incomplete. Invalid and future creation timestamps are excluded. Target, visual/device and coordinated release are pending; restricted mobile managers use web.
 - CRM-22 CSV exports aggregated top 20 current-source groups plus a distinct remainder group per month; no raw applicant data. Export rejects scans over 10,000. Native export and target/visual/device acceptance remain pending.
 - CRM-22 native shares aggregate CSV as text through the operating system; recipient apps may not save a CSV file and the share action itself cannot be revoked after it opens. No native file attachment or device acceptance yet.
+- CRM-23 workload counts current lead owners, not historical counselor activity or task counts. Converted, lost, not eligible and archived are excluded; unknown stages are separately counted. Top 20 assignees are named with others aggregated; at most 10,000 ID-ordered leads are scanned. Native restricted managers remain web-only. Target, visual/device and release remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T02:26:41.281Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HCQVIZ/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T02:26:57.858Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HCQVIZ/test.log`
-- **passed**: `npm run build` (2026-12-03T02:27:03.865Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HCQVIZ/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T02:30:30.066Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ipylUR/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T02:30:46.924Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ipylUR/test.log`
+- **passed**: `npm run build` (2026-12-03T02:30:52.953Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ipylUR/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

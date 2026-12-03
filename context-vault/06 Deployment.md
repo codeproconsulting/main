@@ -740,3 +740,5 @@ CRM-22 period choices require a compatible API and native release; the native cl
 CRM-22 aggregate CSV is source-only until the web app is deployed. It exports selected UTC cohort months, top 20 current source groups and a distinct remainder; it refuses a scan over 10,000.
 
 CRM-22 CSV sharing requires matching server/native versions and is untested on device. It shares aggregate CSV text rather than creating a CSV file; receiving-app behavior varies. No deployment or OTA has been performed.
+
+CRM-23 native workload reporting requires matching server and native releases. No deployment or OTA occurred; team-restricted managers remain web-only. Counts are bounded to the first 10,000 lead IDs.
