@@ -764,3 +764,5 @@ CMS-04 candidate link counts are offline review evidence only. They do not verif
 CMS-04 media HEAD check is not a download, migration, rights check or deployment. Query-bearing references may expire; verify bytes and rights separately before cutover. Ghost remains active.
 
 CMS-04 signature review is not a full image validation, rights determination or migration. No image bytes were saved or uploaded; query-bearing URLs may expire. Ghost remains active.
+
+CMS-04 current link-response checks are read-only and not historical route or rendered-page acceptance. One candidate needs 404 investigation; no redirects were followed and Ghost remains active.

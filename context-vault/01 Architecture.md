@@ -746,3 +746,5 @@ CMS-04 dry-run importer inventories candidate same-origin HTML anchor links with
 CMS-04 media HEAD review is read-only, requires explicit hostname allowlisting, pins public IPv4 resolution, limits concurrency/time and does not follow redirects. Reports contain indexes/status categories rather than image URLs.
 
 CMS-04 media review optionally performs a public-IP-pinned GET with a 10 MiB per-image streaming limit, supported image signature checks and SHA-256 metadata. It stores no image bytes and does not fully decode or determine rights.
+
+CMS-04 candidate link review uses explicit host allowlisting, public IPv4 pinning, HEAD or bounded-header GET, and no redirect following. Private reports contain candidate indexes/status, not URLs.

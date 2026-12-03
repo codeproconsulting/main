@@ -652,3 +652,5 @@ CMS-04 continuation: private dry-run import now inventories sanitized candidate 
 CMS-04 continuation: added allowlisted, public-IP-pinned read-only media HEAD review with generic private results. Four synthetic security/CLI tests pass; actual supplied-export check returned image content-type headers for 30/30 references on 2026-12-03. Bytes, rights, size, future availability and cutover remain pending.
 
 CMS-04 continuation: added allowlisted bounded image byte-signature and hash review with no saved media bytes. Six synthetic security/stream tests pass; actual supplied-export check found 30/30 signature matches within limit. Full decoding, malware scanning, rights, future availability and cutover remain open.
+
+CMS-04 continuation: added allowlisted current candidate-link HEAD/GET checks with no URL output or redirect following. Synthetic security/CLI tests pass. A private actual review found 11/12 HEAD 200 and one HEAD/GET 404 on 2026-12-03. Historical routing, rendered destinations, rights and cutover remain open.

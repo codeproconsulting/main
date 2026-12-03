@@ -15,6 +15,12 @@ function head(url,address){
   request.setTimeout(8000,()=>request.destroy(new Error('timeout')));request.on('error',reject);request.end();
  });
 }
+function getStatus(url,address){
+ return new Promise((resolve,reject)=>{
+  const request=https.request(url,{method:'GET',family:4,lookup:(_name,_options,callback)=>callback(null,address,4),headers:{'User-Agent':'ProConsulting-Migration-Review/1.0','Range':'bytes=0-0'}},response=>{const status=response.statusCode??0,type=response.headers['content-type']??'';response.destroy();resolve({status,type});});
+  request.setTimeout(8000,()=>request.destroy(new Error('timeout')));request.on('error',reject);request.end();
+ });
+}
 const maxBytes=10*1024*1024;
 function imageSignature(bytes){
  if(bytes.length>=3&&bytes.subarray(0,3).equals(Buffer.from([0xff,0xd8,0xff])))return 'image/jpeg';
@@ -52,8 +58,8 @@ async function lookup(host,dns){
 }
 
 export async function inspectGhostMedia(plan,allowedHosts,{dns=resolve4,request,mode='head'}={}) {
- if(!['head','signature'].includes(mode))throw new Error('Invalid media check mode.');
- request??=mode==='signature'?getSignature:head;
+ if(!['head','signature','route','route-get'].includes(mode))throw new Error('Invalid media check mode.');
+ request??=mode==='signature'?getSignature:mode==='route-get'?getStatus:head;
  if(!Array.isArray(plan?.images)||!Array.isArray(allowedHosts)||!allowedHosts.length||plan.images.length>500)throw new Error('Invalid media inventory or allowlist.');
  const hosts=new Set(allowedHosts.map(value=>String(value).toLowerCase()));
  if([...hosts].some(value=>!/^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(value)))throw new Error('Invalid hostname allowlist.');
@@ -63,7 +69,7 @@ export async function inspectGhostMedia(plan,allowedHosts,{dns=resolve4,request,
    const url=new URL(plan.images[index]?.url);
    if(url.protocol==='https:'&&!url.username&&!url.password&&!url.hash&&(!url.port||url.port==='443')&&hosts.has(url.hostname.toLowerCase())){
     const addresses=await lookup(url.hostname,dns);const address=addresses.find(publicIPv4);
-    if(address){const response=await request(url,address);status=response.status;category=status>=200&&status<300?(mode==='signature'?(response.category??'network_error'):(/^image\//i.test(response.type)?'image':'unexpected_type')):status>=300&&status<400?'redirect':status===401||status===403?'denied':status===405?'method_unsupported':'http_error';if(mode==='signature'&&category==='signature_match')results[index]={index,category,status,bytes:response.bytes,sha256:response.sha256};}
+    if(address){const response=await request(url,address);status=response.status;category=status>=200&&status<300?(mode==='signature'?(response.category??'network_error'):mode.startsWith('route')?'reachable':(/^image\//i.test(response.type)?'image':'unexpected_type')):status>=300&&status<400?'redirect':status===401||status===403?'denied':status===405?'method_unsupported':'http_error';if(mode==='signature'&&category==='signature_match')results[index]={index,category,status,bytes:response.bytes,sha256:response.sha256};}
    }
   }catch{category='network_error';}
   results[index]??={index,category,status};

@@ -930,3 +930,5 @@ CMS-04 candidate link inventory and route-manifest comparison are implemented. A
 CMS-04 read-only media HEAD review returned 30 successful image content-type headers for 30 supplied-export feature-image references on 2026-12-03. Bytes, rights, size, future availability, staging and public cutover remain unverified.
 
 CMS-04 bounded byte-signature review returned 30 matching image signatures for 30 feature-image references on 2026-12-03. Full decoding, malware scanning, rights, future availability and staging/cutover remain unverified.
+
+CMS-04 current-response link check returned HEAD 200 for 11 of 12 distinct candidates and HEAD/GET 404 for one on 2026-12-03. Historical behavior, destination rendering and cutover remain unverified.

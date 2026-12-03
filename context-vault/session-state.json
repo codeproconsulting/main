@@ -24,17 +24,17 @@
       "id": "CUTOVER",
       "description": "Historical routes and content migration are verified in staging before public provider switch",
       "status": "pending",
-      "evidence": "Private read-only checks on 2026-12-03 returned image content-type headers and matching supported image signatures for all 30 feature-image references within the per-image size limit. No full decode, malware scan, rights, future availability, historical routes, untagged/page decisions, staging or cutover have been verified. Ghost remains active."
+      "evidence": "Private read-only review on 2026-12-03 found 30/30 feature-image signature matches and current HEAD responses of 200 for 11 of 12 candidate links; one returned 404 to both HEAD and GET. Historical behavior, content rendering, full image decode, rights, untagged/page decisions, staging and cutover remain unverified. Ghost remains active."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CMS-04 media and route review; obtain image rights and independently verify full rendering, historical routes, untagged/page decisions and staging before cutover. Query-bearing image references may expire.",
+      "action": "Continue CMS-04 independent preparation. Review the one current 404 candidate and independently verify historical routes, image rights, untagged/page decisions and staging before cutover.",
       "files": [
-        "scripts/ghost-media-check.mjs",
-        "scripts/check-ghost-media.mjs",
-        "tests/ghost-media-check.test.mjs",
+        "scripts/ghost-link-check.mjs",
+        "scripts/check-ghost-links.mjs",
+        "tests/ghost-link-check.test.mjs",
         "docs/GHOST-ROUTE-REVIEW.md"
       ]
     }
@@ -114,7 +114,8 @@
     "CMS-04 dry-run media inventory now includes feature images plus sanitized inline images, but does not establish remote availability, rights, all linked resources or visual equivalence. A separate private dry-run report was created without replacing the prior apply report; no public provider was changed.",
     "CMS-04 candidate link inventory comes from sanitized anchor HTML and is not exhaustive. Query strings and fragments are omitted from saved targets, with their presence flagged; unmatched targets need manual review and may be non-blog pages. Source origins and actual routes remain unverified.",
     "CMS-04 HEAD availability check returned successful image content-type headers for 30 references on 2026-12-03, without following redirects or inspecting bytes. Query-bearing links may expire; rights, file size, content and future availability remain unverified.",
-    "CMS-04 bounded GET signature check found matching declared type signatures for 30/30 referenced images on 2026-12-03, but does not fully decode or malware-scan images, determine rights or guarantee future URL availability. No image bytes were saved or migrated."
+    "CMS-04 bounded GET signature check found matching declared type signatures for 30/30 referenced images on 2026-12-03, but does not fully decode or malware-scan images, determine rights or guarantee future URL availability. No image bytes were saved or migrated.",
+    "CMS-04 current link review on 2026-12-03 returned HEAD 200 for 11 of 12 distinct candidate targets and HEAD/GET 404 for one. No redirects were followed, page bodies inspected or historical behavior established; the private indexed report identifies the candidate for review."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -281,24 +282,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:28:41.320Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z2c2yN/typecheck.log"
+      "checkedAt": "2026-12-03T05:33:02.519Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ge0CwD/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:28:58.299Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z2c2yN/test.log"
+      "checkedAt": "2026-12-03T05:33:18.922Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ge0CwD/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:29:04.339Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z2c2yN/build.log"
+      "checkedAt": "2026-12-03T05:33:30.243Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ge0CwD/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T05:29:04.340Z",
-  "verifiedSourceFingerprint": "6a22d4d527376e375f307f5a46b15a14c7083ed08707d02d89dbf316b1b303c7"
+  "updatedAt": "2026-12-03T05:33:30.244Z",
+  "verifiedSourceFingerprint": "811ed661da13eb30b1ab7b0ff09d6c7762cc4d437200bb8b806e471a5e2a7818"
 }
