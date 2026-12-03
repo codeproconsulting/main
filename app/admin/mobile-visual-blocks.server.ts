@@ -63,3 +63,18 @@ export function replaceVisualBlocks(body:string,changes:Change[]){
  }
  const result=parts.map(part=>part.raw).join('');if(result.length>500000)throw new Response('Article content is too large.',{status:400});return result;
 }
+
+export type VisualStructureOperation={type:'insert';after:number;kind:'paragraph'|'heading'|'subheading'|'quote';text:string}|{type:'delete';index:number}|{type:'move';index:number;direction:'up'|'down'};
+export function changeVisualStructure(body:string,operation:VisualStructureOperation){
+ const parts=visualArticleParts(body);
+ if(!operation||typeof operation!=='object'||Array.isArray(operation)||typeof operation.type!=='string')throw new Response('Invalid block operation.',{status:400});
+ if(operation.type==='insert'){
+  if(Object.keys(operation).length!==4||!Number.isSafeInteger(operation.after)||operation.after < -1||operation.after>=parts.length||!['paragraph','heading','subheading','quote'].includes(operation.kind)||typeof operation.text!=='string'||operation.text.length>10000)throw new Response('Invalid new block.',{status:400});
+  const tag={paragraph:'p',heading:'h2',subheading:'h3',quote:'blockquote'}[operation.kind];parts.splice(operation.after+1,0,{raw:`<${tag}>${escape(operation.text)}</${tag}>`,block:{index:-1,kind:operation.kind,text:operation.text}});
+ }else if(operation.type==='delete'||operation.type==='move'){
+  if(Object.keys(operation).length!==(operation.type==='delete'?2:3)||!Number.isSafeInteger(operation.index)||!parts[operation.index]||parts[operation.index].block.kind==='protected')throw new Response('This block cannot be changed.',{status:400});
+  if(operation.type==='delete')parts.splice(operation.index,1);
+  else{if(!['up','down'].includes(operation.direction))throw new Response('Invalid block direction.',{status:400});const step=operation.direction==='up'?-1:1;let target=operation.index+step;while(target>=0&&target<parts.length&&parts[target].block.kind==='protected')target+=step;if(target<0||target>=parts.length)throw new Response('The block cannot move further.',{status:400});[parts[operation.index],parts[target]]=[parts[target],parts[operation.index]];}
+ }else throw new Response('Invalid block operation.',{status:400});
+ const result=parts.map(part=>part.raw).join('');if(result.length>500000||parts.length>500)throw new Response('Article content exceeds the supported size.',{status:400});return result;
+}

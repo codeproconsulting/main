@@ -782,3 +782,5 @@ The staged visual editor can also change individual text runs within canonical b
 The staged visual editor can add bold, italic and HTTPS links to selected non-overlapping ranges in supported text runs. The server validates UTF-16 range boundaries and URL safety before escaping and inserting only the chosen markup; unsupported fragments remain unchanged.
 
 The staged visual editor exposes removal and HTTPS-target changes only for simple inline wrappers enclosing one text node. The server derives wrapper offsets, validates the intended operation and preserves unrelated bytes; complex and ambiguous wrappers are not exposed for these operations.
+
+The staged visual editor supports one versioned structural operation at a time: insert a plain text block, delete an editable block or swap two editable blocks while leaving protected source fragments in their existing slots. Structural writes use the same snapshot, audit and uncertain-write locks as other visual edits.

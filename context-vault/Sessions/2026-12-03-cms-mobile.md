@@ -39,3 +39,5 @@ Extended staged visual editor to edit individual text segments inside canonical 
 Extended visual blocks with selected bold, italic and HTTPS-link formatting. Server validates non-overlap, Unicode boundaries, safe URLs and nested-link restrictions, while retaining unrelated source bytes. Focused server/API suite passed 34 tests. Existing format removal, link-target editing, native selection/lifecycle and target/device acceptance remain pending.
 
 Extended visual editing with server-derived single-text wrapper removal and safe HTTPS link-target changes. Focused server/API suite passed 36 tests, including ambiguous wrappers and unsafe links. An initial transport-test edit used the wrong checkout path; corrected it and mobile tests passed. Complex blocks and lifecycle/target/device acceptance remain pending.
+
+Staged native visual structure operations for inserting plain paragraphs/headings/quotes, deleting editable blocks and swapping nearest editable blocks while protected fragments remain in place. Synthetic tests cover protection, stale versions and uncertain-write lock retention. Complex blocks and lifecycle/target/device acceptance remain pending.

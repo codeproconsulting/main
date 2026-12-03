@@ -175,3 +175,17 @@ test('visual formatting rejects unsafe target and non-simple wrapper edits',asyn
  await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:3,text:'link',linkUrl:'javascript:alert(1)'}]}],async()=>actor),reject(400));
  await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:3,text:'link',linkUrl:'https://new.example/',removeFormat:true}]}],async()=>actor),reject(400));assert.equal(posts.get('article-one').body,body);
 });
+
+test('visual structure inserts, swaps and deletes text blocks while preserving protected fragments',async()=>{
+ const actor=user('editor'),body='<p>First</p>\n<figure><img src="https://example.invalid/a.png"></figure><h2>Second</h2>';reset({...basePost(),body});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'insert',after:1,kind:'quote',text:'New <quote>'});assert.equal(posts.get('article-one').body,'<p>First</p>\n<blockquote>New &lt;quote&gt;</blockquote><figure><img src="https://example.invalid/a.png"></figure><h2>Second</h2>');
+ await content.updateMobileVisualBlocks(actor,'article-one',2,[],async()=>actor,{type:'move',index:0,direction:'down'});assert.equal(posts.get('article-one').body,'<blockquote>New &lt;quote&gt;</blockquote>\n<p>First</p><figure><img src="https://example.invalid/a.png"></figure><h2>Second</h2>');
+ await content.updateMobileVisualBlocks(actor,'article-one',3,[],async()=>actor,{type:'delete',index:0});assert.equal(posts.get('article-one').body,'\n<p>First</p><figure><img src="https://example.invalid/a.png"></figure><h2>Second</h2>');assert.equal(revisions.size,3);
+});
+test('visual structure rejects protected deletions, invalid operations and stale writes',async()=>{
+ const actor=user('editor'),body='<p>Text</p><figure><img src="https://example.invalid/a.png"></figure>';reset({...basePost(),body});
+ for(const operation of [{type:'delete',index:1},{type:'move',index:1,direction:'up'},{type:'insert',after:0,kind:'script',text:'bad'},{type:'insert',after:20,kind:'paragraph',text:'x'},{type:'move',index:0,direction:'up'}])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),reject(400));await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',2,[],async()=>actor,{type:'delete',index:0}),reject(409));assert.equal(posts.get('article-one').body,body);
+});
+test('uncertain visual block structural writes retain locks and prevent replay',async()=>{
+ const actor=user('editor');process.env.NODE_ENV='production';try{reset();failWrite='after';const operation={type:'insert',after:0,kind:'paragraph',text:'Synthetic'};await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),reject(503));assert.equal(posts.get('article-one').version,2);assert.equal(locks.size,2);await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),reject(409));}finally{process.env.NODE_ENV='test';}
+});
