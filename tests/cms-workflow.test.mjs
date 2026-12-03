@@ -266,3 +266,14 @@ test('visual list insertion enforces nested depth and item count limits',async()
  const actor=user('editor'),deep='<ul><li>'.repeat(5)+'Leaf'+'</li></ul>'.repeat(5);reset({...basePost(),body:deep});await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'list-item',index:0,path:[0,0,0,0,0],position:'child',ordered:false,text:'Too deep'}),reject(400));assert.equal(posts.get('article-one').body,deep);
  const full='<ul>'+Array.from({length:100},(_,i)=>`<li>Item ${i}</li>`).join('')+'</ul>';reset({...basePost(),body:full});await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'list-item',index:0,path:[99],position:'after',ordered:false,text:'Extra'}),reject(400));assert.equal(posts.get('article-one').body,full);
 });
+
+test('nested list items can be swapped and deleted without rewriting other content',async()=>{
+ const actor=user('editor'),body='<ul><li>First<ul><li><strong>Child one</strong></li><li>Child two</li></ul></li><li>Second</li></ul><p>After</p>';reset({...basePost(),body});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'list-item-change',index:0,path:[0,1],action:'up'});assert.equal(posts.get('article-one').body,'<ul><li>First<ul><li>Child two</li><li><strong>Child one</strong></li></ul></li><li>Second</li></ul><p>After</p>');
+ await content.updateMobileVisualBlocks(actor,'article-one',2,[],async()=>actor,{type:'list-item-change',index:0,path:[0,0],action:'delete'});assert.equal(posts.get('article-one').body,'<ul><li>First<ul><li><strong>Child one</strong></li></ul></li><li>Second</li></ul><p>After</p>');assert.equal(revisions.size,2);
+});
+test('nested list item operations reject last-item deletion, bounds and protected markup',async()=>{
+ const actor=user('editor'),body='<ul><li>First<ul><li>Only child</li></ul></li><li>Second</li></ul><ul><li><span>Protected</span></li></ul>';reset({...basePost(),body});
+ for(const op of [{type:'list-item-change',index:0,path:[0,0],action:'delete'},{type:'list-item-change',index:0,path:[0],action:'up'},{type:'list-item-change',index:0,path:[5],action:'down'},{type:'list-item-change',index:1,path:[0],action:'delete'}])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,op),error=>[400,409].includes(error.status));assert.equal(posts.get('article-one').body,body);
+ process.env.NODE_ENV='production';try{reset({...basePost(),body});failWrite='after';await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'list-item-change',index:0,path:[0],action:'down'}),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,2);}finally{process.env.NODE_ENV='test';}
+});

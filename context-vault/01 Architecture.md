@@ -798,3 +798,5 @@ The staged visual editor can project and update supported inline text runs insid
 The staged visual editor projects supported nested-list text runs with item paths up to five levels and preserves surrounding nested structure byte for byte. Deeper or unsupported markup remains protected; matching mobile/server versions are required.
 
 Staged visual list structure editing inserts a sibling or child at a validated item path while retaining existing source bytes and enforcing depth/item limits. Nested item deletion and reordering remain separate work.
+
+Staged visual nested-list operations can delete or swap supported sibling items using validated source positions. Nested children remain with their parent; the last item cannot be deleted through this control. Writes preserve unrelated source and use existing version/audit/lock recovery.

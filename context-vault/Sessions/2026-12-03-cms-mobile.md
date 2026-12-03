@@ -55,3 +55,5 @@ Extended visual editing to supported inline runs inside canonical formatted list
 Staged visual text editing inside supported nested lists with item paths, five-level/100-item limits and byte-preserved surrounding markup. Focused server/API suite passed 51 tests, including depth protection and uncertain saves. Nested structural authoring and lifecycle/target/device acceptance remain pending.
 
 Staged visual insertion of sibling/child items into supported nested lists, preserving source bytes and enforcing path/depth/item limits. Synthetic server/API checks and mobile typecheck/lint/tests passed. Nested deletion/reordering and lifecycle/target/device acceptance remain pending.
+
+Staged native nested-list item deletion and sibling swapping with explicit descendant warning, last-item protection, exact source preservation and version/audit/uncertain-lock recovery. Focused server/API suite passed 56 tests. Device/lifecycle and target acceptance remain pending.
