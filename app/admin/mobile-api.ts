@@ -1,6 +1,6 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {mobileArticle,mobileArticles} from "./mobile-content.server";
-import {updateMobileMetadata,type MobileMetadataInput} from "./content.server";
+import {updateMobileMetadata,updateMobilePublication,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
@@ -468,6 +468,15 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-publication'){
+      if(process.env.CRM_MOBILE_ARTICLE_PUBLICATION_ENABLED!=='true')return reply({error:'Article publication is not enabled.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,2048,'Article publication')).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null),keys=['version','status','publishedAt'];
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==keys.length||keys.some(key=>!Object.hasOwn(body,key)))return reply({error:'Invalid publication fields.'},400);
+      return reply(await updateMobilePublication(staff,id,body as MobilePublicationInput,refresh));
+    }
     if(params.resource==='article-metadata'){
       if(process.env.CRM_MOBILE_ARTICLE_METADATA_ENABLED!=='true')return reply({error:'Article editing is not enabled.'},404);
       if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);

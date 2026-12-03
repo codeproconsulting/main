@@ -36,6 +36,30 @@ async function snapshot(staff: Staff, post: Post) {
   }
 }
 export type MobileMetadataInput={version:number;title:string;excerpt:string;metaTitle:string;metaDescription:string;author:string};
+export type MobilePublicationInput={version:number;status:string;publishedAt:string};
+export async function updateMobilePublication(staff:Staff,id:string,input:MobilePublicationInput,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(input.version)||input.version<1||typeof input.status!=='string'||!['draft','review','scheduled','published','archived'].includes(input.status)||typeof input.publishedAt!=='string'||input.publishedAt.length>40)throw new Response('Invalid publication settings.',{status:400});
+ return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+  const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
+  if(post.version!==input.version)throw new Response('This article changed. Reload before saving.',{status:409});
+  allow(canPublish(actor));
+  if(['published','scheduled'].includes(input.status)&&!hasArticleContent(safeArticle(post.body)))throw new Response('Add article content before publishing or scheduling.',{status:400});
+  let publishedAt=post.publishedAt||'';
+  if(input.status==='scheduled'){publishedAt=dateField(input.publishedAt);if(!publishedAt||Date.parse(publishedAt)<=Date.now())throw new Response('Choose a future publishing date with a timezone.',{status:400});}
+  else if(input.status==='published'&&(!publishedAt||post.status==='scheduled'))publishedAt=new Date().toISOString();
+  if(post.status===input.status&&post.publishedAt===publishedAt)return {version:post.version,unchanged:true};
+  try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
+  let intent:{$id:string}|undefined;
+  try{
+   intent=await audit(actor,id,'post','Post publication change requested',{fromStatus:post.status,status:input.status,fromVersion:post.version,version:post.version+1,state:'pending'});
+   await updateDocument('posts',id,{status:input.status,publishedAt,version:post.version+1});
+   await updateDocument('activities',intent.$id,{event:'Post publication changed',details:JSON.stringify({fromStatus:post.status,status:input.status,version:post.version+1,state:'completed'})});
+   return {version:post.version+1,unchanged:false};
+  }catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article publication could not be confirmed. Contact an administrator before retrying.');}
+ }));
+}
 export async function updateMobileMetadata(staff:Staff,id:string,input:MobileMetadataInput,refresh:()=>Promise<Staff>){
  allow(staff.active&&canEditContent(staff));
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(input.version)||input.version<1)throw new Response('Invalid article version.',{status:400});

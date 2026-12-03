@@ -63,3 +63,18 @@ test('uncertain mobile metadata writes retain article and staff locks until reco
  const actor=user('editor');process.env.NODE_ENV='production';try{for(const failure of ['before','after','audit']){reset();if(failure==='audit')failAudit=true;else failWrite=failure==='after'?'after':true;await assert.rejects(()=>content.updateMobileMetadata(actor,'article-one',metadataInput(),async()=>actor),e=>e.status===503);assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,failure==='after'?2:1);assert.equal(posts.get('article-one').body,basePost().body);await assert.rejects(()=>content.updateMobileMetadata(actor,'article-one',metadataInput(),async()=>actor),reject(409));if(failure==='after'){locks.clear();await assert.rejects(()=>content.updateMobileMetadata(actor,'article-one',metadataInput(),async()=>actor),reject(409));assert.equal(revisions.size,1);}}}
  finally{process.env.NODE_ENV='test';}
 });
+
+test('mobile publication changes preserve article content and apply publishing rules',async()=>{
+ const actor=user('publisher'),original={...basePost(),body:'<figure><p>Rich content</p></figure>',metadata:'{"preserve":true}'};reset(original);
+ const input={version:1,status:'scheduled',publishedAt:'2099-01-01T09:00:00+05:00'};
+ assert.deepEqual(await content.updateMobilePublication(actor,'article-one',input,async()=>actor),{version:2,unchanged:false});
+ const saved=posts.get('article-one');assert.equal(saved.publishedAt,'2099-01-01T04:00:00.000Z');for(const key of ['body','metadata','title','slug','image','section'])assert.equal(saved[key],original[key]);assert.equal(revisions.size,1);assert.ok([...activities.values()].some(row=>row.event==='Post publication changed'));
+ await assert.rejects(()=>content.updateMobilePublication(actor,'article-one',input,async()=>actor),reject(409));
+ await content.updateMobilePublication(actor,'article-one',{version:2,status:'published',publishedAt:''},async()=>actor);assert.ok(Date.parse(posts.get('article-one').publishedAt)<=Date.now());
+});
+test('mobile publication rejects unauthorized, empty, invalid and ambiguous changes',async()=>{
+ const publisher=user('publisher'),editor=user('editor'),input={version:1,status:'published',publishedAt:''};reset();await assert.rejects(()=>content.updateMobilePublication(editor,'article-one',input,async()=>editor),reject(403));await assert.rejects(()=>content.updateMobilePublication(publisher,'article-one',input,async()=>({...publisher,active:false})),reject(403));
+ reset({...basePost(),body:'<script>unsafe()</script>'});await assert.rejects(()=>content.updateMobilePublication(publisher,'article-one',input,async()=>publisher),reject(400));
+ reset();await assert.rejects(()=>content.updateMobilePublication(publisher,'article-one',{...input,status:'scheduled',publishedAt:'2099-01-01T09:00'},async()=>publisher),reject(400));
+ process.env.NODE_ENV='production';try{reset();failWrite='after';await assert.rejects(()=>content.updateMobilePublication(publisher,'article-one',input,async()=>publisher),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').status,'published');await assert.rejects(()=>content.updateMobilePublication(publisher,'article-one',input,async()=>publisher),reject(409));}finally{process.env.NODE_ENV='test';}
+});

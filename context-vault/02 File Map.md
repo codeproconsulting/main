@@ -800,3 +800,5 @@ CMS-MOB-01 native reading uses app/admin/mobile-article-blocks.server.ts and app
 
 CMS-MOB-01 staged metadata-write work currently touches app/admin/content.server.ts and app/admin/mobile-api.ts; native editing UI and acceptance remain unfinished.
 CMS-MOB-01 in-progress mobile files include `src/ArticleMetadataEditor.tsx`, `src/ArticleLibrary.tsx`, `src/NativeWorkspace.tsx`, `src/mobile-api.ts`, and `tests/articles-api.test.mjs` in the separate mobile checkout. Server changes are in `app/admin/content.server.ts`, `app/admin/mobile-api.ts`, and their focused tests.
+
+CMS-MOB-01 publication controls are in `src/ArticlePublicationEditor.tsx` and `src/ArticleLibrary.tsx` in the separate mobile checkout; the staged publication service and API live in `app/admin/content.server.ts` and `app/admin/mobile-api.ts`.

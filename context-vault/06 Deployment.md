@@ -776,3 +776,5 @@ CMS-MOB-01 body reading requires matching server/native versions and the declare
 CMS-MOB-01 uncommitted metadata-write changes have not been verified, provisioned or deployed; do not treat them as a release.
 
 CMS-MOB-01 native metadata editing is staged and default off. See the native article metadata editing section in `deploy/CRM-DEPLOYMENT.md` for coordinated release and retained-lock recovery. No target rollout is recorded.
+
+Native publication is default off and staged only. See `deploy/CRM-DEPLOYMENT.md` for matching releases, target verification and ambiguous-write recovery. Appwrite status changes do not imply Ghost migration or deployment.

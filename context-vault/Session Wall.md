@@ -34,11 +34,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | ACCESS | Content-only and CMS staff can use mobile content without CRM data exposure | passed | Synthetic mobile API tests verify editor content-only workspace returns no CRM leads/tasks, CMS roles can read metadata and counselor/manager roles are denied. Reads refresh active staff role and do not return article body or private metadata. Explicit body reads require the same current content role and return sanitized native blocks, never raw private metadata. |
 | LIBRARY | Staff can find and preview articles in a native library | pending | Native paginated article metadata library and article overview implemented; full article body rendering is not implemented. Synthetic role/access/transport tests, mobile typecheck/lint and 60 tests pass; mobile 353909f local only. Visual/device, target and release pending. Native reading now renders sanitized headings, text, formatting, HTTPS links and opt-in images, with explicit truncation and version mismatch handling. Synthetic parser/access/transport and static render checks plus native typecheck/lint/61 tests pass. Native 5a60877 local only; device, target and release pending. |
-| AUTHOR | Authorized staff can safely create and edit content with version and publication controls | pending | Native metadata-only editing is implemented in uncommitted source with version checks, current-role revalidation, revision and audit records, dirty-draft protection and uncertain-write lock retention. Focused server tests pass; native typecheck/lint and transport test passed. Full body editing, creation, media, revision history, publication, device and target acceptance remain pending. CRM session verifier passed typecheck, tests and build. Mobile source checkpoint 2dd342b is local only; editor lifecycle acceptance is still pending. |
+| AUTHOR | Authorized staff can safely create and edit content with version and publication controls | pending | Native metadata-only editing is implemented in uncommitted source with version checks, current-role revalidation, revision and audit records, dirty-draft protection and uncertain-write lock retention. Focused server tests pass; native typecheck/lint and transport test passed. Full body editing, creation, media, revision history, publication, device and target acceptance remain pending. CRM session verifier passed typecheck, tests and build. Mobile source checkpoint 2dd342b is local only; editor lifecycle acceptance is still pending. Native publication controls and a default-off versioned server endpoint are staged; focused synthetic tests cover role, schedule, preservation, conflicts and uncertain writes. Device and full workflow acceptance remain pending. CRM session verifier passed typecheck, tests and build; mobile typecheck/lint and 61 tests passed. Publication source is local mobile checkpoint a9b8b3b. |
 
 ## Exact next actions
 
-1. Finish CMS-MOB-01 native authoring: implement safe rich body editing, creation, media/revision and publication workflows; preserve current version and authorization boundaries. Confirm metadata editor lifecycle and recovery; device and release acceptance remain deferred.
+1. Continue CMS-MOB-01 with safe native rich body authoring, creation, media and revisions. Verify metadata/publication editor lifecycle and target scheduling independently; keep device and release acceptance deferred.
    Files: `app/admin/content.server.ts`, `app/admin/mobile-api.ts`, `tests/cms-workflow.test.mjs`, `../Proconsulting-App/src/ArticleMetadataEditor.tsx`
 
 ## Known risks and unfinished work
@@ -125,9 +125,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T09:15:50.814Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-K0RS4H/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T09:16:07.435Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-K0RS4H/test.log`
-- **passed**: `npm run build` (2026-12-03T09:16:13.206Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-K0RS4H/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T09:19:47.987Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HZhdBw/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T09:20:04.656Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HZhdBw/test.log`
+- **passed**: `npm run build` (2026-12-03T09:20:10.506Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HZhdBw/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

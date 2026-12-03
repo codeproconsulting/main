@@ -914,6 +914,14 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await (await send("article?id=synthetic-article",auth)).json()).metadataEditAvailable,true);
     assert.equal((await send("article-metadata?id=synthetic-article",metadataRequest({...metadataPayload,status:"published"}))).status,400);
     assert.equal((await send("article-metadata?id=missing",metadataRequest(metadataPayload))).status,404);
+    const publicationPayload={version:1,status:"published",publishedAt:""};
+    assert.equal((await send("article-publication?id=synthetic-article",metadataRequest(publicationPayload))).status,404);
+    process.env.CRM_MOBILE_ARTICLE_PUBLICATION_ENABLED="true";
+    assert.equal((await (await send("article?id=synthetic-article",auth)).json()).publicationAvailable,false);
+    assert.equal((await send("article-publication?id=synthetic-article",metadataRequest(publicationPayload))).status,403);
+    role="publisher";assert.equal((await (await send("article?id=synthetic-article",auth)).json()).publicationAvailable,true);
+    assert.equal((await send("article-publication?id=synthetic-article",metadataRequest({...publicationPayload,body:"unsafe"}))).status,400);
+    assert.equal((await send("article-publication?id=missing",metadataRequest(publicationPayload))).status,404);role="editor";
     const articleBody=await send("article?id=synthetic-article&body=1",auth);assert.equal(articleBody.status,200);const readable=await articleBody.json();assert.equal(readable.bodyVersion,1);assert.equal(readable.body.blocks[0].runs[0].text,"Synthetic body");assert.doesNotMatch(JSON.stringify(readable),/private metadata/);
     role="counselor";assert.equal((await send("article-metadata?id=synthetic-article",metadataRequest(metadataPayload))).status,403);assert.equal((await send("article?id=synthetic-article&body=1",auth)).status,403);assert.equal((await send("articles",auth)).status,403);assert.equal((await send("article?id=synthetic-article",auth)).status,403);role="publisher";assert.equal((await send("articles",auth)).status,200);
 
