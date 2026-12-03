@@ -701,3 +701,5 @@ Mobile article filters use server-side equality queries so page counts and resul
 Article title discovery uses the existing Appwrite full-text query pattern with explicit capability detection and a 3–100 character bound. It is not substring or body search; target full-text semantics require acceptance.
 
 Formatted table row changes are limited to supported parsed tables and preserve untouched bytes; unsupported or merged tables stay protected. Last-row deletion is refused.
+
+New formatted-table rows require nonempty plain text in each cell so every inserted cell remains editable as a visual text run. Tabs and line breaks are refused; unsupported markup remains protected.

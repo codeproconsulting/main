@@ -826,3 +826,5 @@ CMS-MOB-01 article filters use `app/admin/mobile-content.server.ts`, `app/admin/
 Native title search uses the existing mobile article API/library and adds `posts.title_search` in `scripts/appwrite-schema.mjs`; the index has not been provisioned by this work.
 
 Formatted-table row operations use `app/admin/mobile-visual-blocks.server.ts`, `tests/cms-workflow.test.mjs` and the mobile visual editor and interaction test.
+
+Formatted-table row insertion extends `app/admin/mobile-visual-blocks.server.ts` and the native visual editor; preservation and interaction tests cover the operation.

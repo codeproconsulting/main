@@ -802,3 +802,5 @@ Native visual image insertion is staged. Validate public origin, media query/vis
 `CRM_MOBILE_ARTICLE_SEARCH_ENABLED` remains off until the additive posts title full-text index is provisioned and target query/role/pagination checks pass. See `deploy/CRM-DEPLOYMENT.md`. No schema or release action was performed.
 
 Formatted-table row operations require matched server and native releases and target synthetic access, preservation and recovery checks. The visual editor remains default off; no deployment has occurred.
+
+Formatted-table row insertion requires matched native/server source and target preservation, authorization and recovery acceptance. No deployment has occurred.

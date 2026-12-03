@@ -299,3 +299,14 @@ test('formatted table row actions reject stale versions, bounds and protected ta
  for(const operation of [{type:'table-row-change',index:0,row:0,action:'up'},{type:'table-row-change',index:0,row:3,action:'delete'},{type:'table-row-change',index:1,row:0,action:'delete'}])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),error=>[400,409].includes(error.status));
  await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',2,[],async()=>actor,{type:'table-row-change',index:0,row:0,action:'down'}),reject(409));assert.equal(posts.get('article-one').body,body);
 });
+
+test('formatted table row insertion preserves markup and validates limits',async()=>{
+ const actor=user('editor'),body='<table><thead><tr><th>Course</th><th>Cost</th></tr></thead><tbody><tr><td><strong>One</strong></td><td>100</td></tr></tbody></table><p>After</p>';reset({...basePost(),body});
+ for(const operation of [{type:'table-row-insert',index:0,after:0,cells:['x']},{type:'table-row-insert',index:0,after:0,cells:['x','']},{type:'table-row-insert',index:0,after:0,cells:['x','bad\ncell']},{type:'table-row-insert',index:0,after:3,cells:['x','y']}])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),error=>[400,409].includes(error.status));
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'table-row-insert',index:0,after:0,cells:['<New>','200 & more']});assert.equal(posts.get('article-one').body,'<table><thead><tr><th>Course</th><th>Cost</th></tr></thead><tbody><tr><td><strong>One</strong></td><td>100</td></tr><tr><td>&lt;New&gt;</td><td>200 &amp; more</td></tr></tbody></table><p>After</p>');assert.equal(JSON.parse([...revisions.values()][0].payload).body,body);
+});
+
+test('formatted table insertion refuses protected tables and the 30-row limit',async()=>{
+ const actor=user('editor'),rows='<tr><td><strong>Item</strong></td></tr>'.repeat(30),body=`<table><thead><tr><th>H</th></tr></thead><tbody>${rows}</tbody></table><table><tr><td colspan="2">Protected</td></tr></table>`;reset({...basePost(),body});
+ for(const index of [0,1])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'table-row-insert',index,after:0,cells:['New']}),reject(400));assert.equal(posts.get('article-one').body,body);
+});

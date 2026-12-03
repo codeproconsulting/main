@@ -994,3 +994,5 @@ CMS-MOB-01 status and website-section filters are implemented in source behind a
 Native article title search is staged behind a separate default-off flag. Synthetic API and interaction checks passed. Full-text index provisioning, target semantics, combined-query/index behavior and device acceptance remain pending. This supersedes the earlier statement that title search was absent.
 
 Formatted-table row movement and deletion are staged; synthetic source-preservation, bounds, stale-version and native interaction checks passed. Adding rows to formatted tables and target/device acceptance remain pending.
+
+Formatted-table row insertion is now staged, superseding the earlier insertion gap. Synthetic preservation, limits and native confirmation checks passed; target and device acceptance remain pending.
