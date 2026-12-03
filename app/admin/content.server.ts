@@ -5,6 +5,7 @@ import { AppwriteError, createDocument, getDocument, listDocuments, query, updat
 import { canEditContent, canPublish, type Post, type Staff } from "./domain";
 import { allow, audit, definitiveWriteRejection, field, dateField, serialized, staffAccessLock, UnconfirmedMutation } from "./crm.server";
 import {imageTypes,mediaFor} from "./media.server";
+import {replaceVisualBlocks} from "./mobile-visual-blocks.server";
 export const protectedPublication = (post: Post) => ["published", "scheduled"].includes(post.status);
 export async function postsFor(staff: Staff) {
   allow(canEditContent(staff));
@@ -39,6 +40,21 @@ async function snapshot(staff: Staff, post: Post) {
 export type MobileMetadataInput={version:number;title:string;excerpt:string;metaTitle:string;metaDescription:string;author:string};
 export type MobilePublicationInput={version:number;status:string;publishedAt:string};
 export type MobileBodyInput={version:number;body:string;acceptSanitization:boolean};
+export async function updateMobileVisualBlocks(staff:Staff,id:string,version:number,changes:{index:number;text:string}[],refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(version)||version<1||!Array.isArray(changes)||changes.length<1||changes.length>100||changes.some(change=>!change||typeof change!=='object'||Object.keys(change).length!==2||!Object.hasOwn(change,'index')||!Object.hasOwn(change,'text')))throw new Response('Invalid article blocks.',{status:400});
+ return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+  const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
+  if(post.version!==version)throw new Response('This article changed. Reload before saving.',{status:409});allow(!protectedPublication(post)||canPublish(actor));
+  if(typeof post.body!=='string'||post.body.length>500000)throw new Response('Article content needs review on the web.',{status:409});
+  const body=replaceVisualBlocks(post.body,changes);if(body===post.body)return {version:post.version,unchanged:true};if(protectedPublication(post)&&!hasArticleContent(safeArticle(body)))throw new Response('A published or scheduled article needs content.',{status:400});
+  try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
+  let intent:{$id:string}|undefined;
+  try{intent=await audit(actor,id,'post','Post blocks change requested',{fromVersion:version,version:version+1,state:'pending'});await updateDocument('posts',id,{body,version:version+1});await updateDocument('activities',intent.$id,{event:'Post blocks changed',details:JSON.stringify({version:version+1,state:'completed'})});return {version:version+1,unchanged:false};}
+  catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article blocks could not be confirmed. Contact an administrator before retrying.');}
+ }));
+}
 export async function updateMobileBody(staff:Staff,id:string,input:MobileBodyInput,refresh:()=>Promise<Staff>){
  allow(staff.active&&canEditContent(staff));
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(input.version)||input.version<1||typeof input.body!=='string'||input.body.length>500000||typeof input.acceptSanitization!=='boolean')throw new Response('Invalid article content.',{status:400});

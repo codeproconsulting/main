@@ -682,3 +682,5 @@ CMS-MOB-01 private native media upload is staged with scoped temporary files and
 CMS-MOB-01 staged native media library includes private preview and publisher visibility changes. Full rich editing, target verification and device lifecycle acceptance remain open.
 
 CMS-MOB-01 now stages native HTML source editing with sanitized preview and safe versioned saves. A visual block editor and lifecycle/target/device acceptance remain open.
+
+CMS-MOB-01 stages direct visual editing of simple text blocks while retaining complex imported markup unchanged. Rich block manipulation and target/device/lifecycle acceptance remain open.

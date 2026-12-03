@@ -792,3 +792,5 @@ Native private media upload is staged and default off. Verify target storage per
 Native media library and visibility are staged and default off. Verify target query/index, private storage access, device preview cleanup and recovery per `deploy/CRM-DEPLOYMENT.md`. No rollout or Ghost cutover is recorded.
 
 Native HTML source editing is staged and default off. Verify imported content, sanitization, permissions and recovery per `deploy/CRM-DEPLOYMENT.md`; no deployment or Ghost cutover is recorded.
+
+Native visual text block editing is staged and default off. Test mixed imported content, source fragmentation and retained-lock recovery per `deploy/CRM-DEPLOYMENT.md`; no deployment or Ghost cutover is recorded.
