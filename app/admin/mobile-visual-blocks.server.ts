@@ -25,7 +25,20 @@ export function visualArticleParts(body:string){
  }
  if(position<body.length)add(body.slice(position),'protected','');if(parts.length>500)throw new Response('This article has too many blocks for mobile editing.',{status:409});return parts;
 }
-type Change={index:number;text?:string;runs?:{index:number;text:string}[]};
+export type VisualMark={start:number;end:number;kind:'bold'|'italic'|'link';url?:string};
+type Change={index:number;text?:string;marks?:VisualMark[];runs?:{index:number;text:string;marks?:VisualMark[]}[]};
+function markedText(text:string,marks:VisualMark[]|undefined,alreadyLinked:boolean){
+ if(marks===undefined)return escape(text);if(!Array.isArray(marks)||marks.length>20||marks.some(mark=>!mark||typeof mark!=='object'||!Number.isSafeInteger(mark.start)||!Number.isSafeInteger(mark.end)))throw new Response('Invalid text formatting.',{status:400});
+ const ordered=[...marks].sort((a,b)=>a.start-b.start);let position=0,html='';
+ const split=(index:number)=>index>0&&index<text.length&&/[\uD800-\uDBFF]/.test(text[index-1])&&/[\uDC00-\uDFFF]/.test(text[index]);
+ for(const mark of ordered){if(!mark||typeof mark!=='object'||!Number.isSafeInteger(mark.start)||!Number.isSafeInteger(mark.end)||mark.start<position||mark.end<=mark.start||mark.end>text.length||split(mark.start)||split(mark.end)||!['bold','italic','link'].includes(mark.kind))throw new Response('Invalid text formatting.',{status:400});
+  const keys=Object.keys(mark);if(mark.kind==='link'?keys.length!==4||!Object.hasOwn(mark,'url'):keys.length!==3)throw new Response('Invalid text formatting.',{status:400});
+  let open=mark.kind==='bold'?'<strong>':'<em>',close=mark.kind==='bold'?'</strong>':'</em>';
+  if(mark.kind==='link'){let url:URL;try{if(alreadyLinked||typeof mark.url!=='string'||mark.url.length>2000)throw Error();url=new URL(mark.url);if(url.protocol!=='https:'||url.username||url.password)throw Error();}catch{throw new Response('Use a valid HTTPS link.',{status:400});}open=`<a href="${escape(url.href).replace(/"/g,'&quot;')}" rel="noopener noreferrer">`;close='</a>';}
+  html+=escape(text.slice(position,mark.start))+open+escape(text.slice(mark.start,mark.end))+close;position=mark.end;
+ }
+ return html+escape(text.slice(position));
+}
 export function replaceVisualBlocks(body:string,changes:Change[]){
  const parts=visualArticleParts(body),seen=new Set<number>();
  for(const change of changes){
@@ -33,10 +46,10 @@ export function replaceVisualBlocks(body:string,changes:Change[]){
   if(part.block.kind==='formatted'){
    if(Object.keys(change).length!==2||!Array.isArray(change.runs)||!change.runs.length||change.runs.length>100||!part.offsets)throw new Response('Invalid formatted article block.',{status:400});
    const ids=new Set<number>(),replacements:{start:number;end:number;text:string}[]=[];
-   for(const run of change.runs){if(!run||typeof run!=='object'||Object.keys(run).length!==2||!Number.isSafeInteger(run.index)||typeof run.text!=='string'||run.text.length>10000||ids.has(run.index)||!part.offsets[run.index])throw new Response('Invalid formatted text.',{status:400});ids.add(run.index);const original=part.offsets[run.index];replacements.push({start:original.start,end:original.end,text:escape(run.text)});}
+   for(const run of change.runs){if(!run||typeof run!=='object'||(Object.keys(run).length!==2&&!(Object.keys(run).length===3&&Object.hasOwn(run,'marks')))||!Number.isSafeInteger(run.index)||typeof run.text!=='string'||run.text.length>10000||ids.has(run.index)||!part.offsets[run.index])throw new Response('Invalid formatted text.',{status:400});ids.add(run.index);const original=part.offsets[run.index];replacements.push({start:original.start,end:original.end,text:markedText(run.text,run.marks,original.link)});}
    for(const replacement of replacements.sort((a,b)=>b.start-a.start))part.raw=part.raw.slice(0,replacement.start)+replacement.text+part.raw.slice(replacement.end);
   }else{
-   if(Object.keys(change).length!==2||typeof change.text!=='string'||change.text.length>10000)throw new Response('Invalid article text.',{status:400});const tag={paragraph:'p',heading:'h2',subheading:'h3',quote:'blockquote'}[part.block.kind as 'paragraph'|'heading'|'subheading'|'quote'];part.raw=`<${tag}>${escape(change.text)}</${tag}>`;
+   if((Object.keys(change).length!==2&&!(Object.keys(change).length===3&&Object.hasOwn(change,'marks')))||typeof change.text!=='string'||change.text.length>10000)throw new Response('Invalid article text.',{status:400});const tag={paragraph:'p',heading:'h2',subheading:'h3',quote:'blockquote'}[part.block.kind as 'paragraph'|'heading'|'subheading'|'quote'];part.raw=`<${tag}>${markedText(change.text,change.marks,false)}</${tag}>`;
   }
  }
  const result=parts.map(part=>part.raw).join('');if(result.length>500000)throw new Response('Article content is too large.',{status:400});return result;

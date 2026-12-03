@@ -151,3 +151,15 @@ test('visual formatted runs reject malformed and duplicate run changes without a
  const actor=user('editor'),body='<p>Before <strong>bold</strong> after</p>';reset({...basePost(),body});
  for(const runs of [[{index:1,text:'a'},{index:1,text:'b'}],[{index:8,text:'a'}],[{index:1,text:'a',bold:false}],[]])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs}],async()=>actor),reject(400));assert.equal(posts.get('article-one').body,body);assert.equal(revisions.size,0);
 });
+
+test('visual formatting adds safe marks to selected text while preserving adjacent markup',async()=>{
+ const actor=user('editor'),body='<p>Hello brave world</p><p>Keep <em>this</em> intact</p>';reset({...basePost(),body});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,text:'Hello brave world',marks:[{start:6,end:11,kind:'bold'},{start:12,end:17,kind:'link',url:'https://example.invalid/course?a=1&b=2'}]},{index:1,runs:[{index:1,text:'this',marks:[{start:0,end:4,kind:'bold'}]}]}],async()=>actor);
+ assert.equal(posts.get('article-one').body,'<p>Hello <strong>brave</strong> <a href="https://example.invalid/course?a=1&amp;b=2" rel="noopener noreferrer">world</a></p><p>Keep <em><strong>this</strong></em> intact</p>');
+});
+test('visual formatting rejects unsafe links, overlapping or invalid ranges and surrogate splits',async()=>{
+ const actor=user('editor'),body='<p>Hi 😀 there</p><p><a href="https://example.invalid/" rel="noopener noreferrer">linked</a></p>';reset({...basePost(),body});
+ const bad=[[{start:0,end:2,kind:'link',url:'javascript:alert(1)'}],[{start:0,end:3,kind:'bold'},{start:2,end:4,kind:'italic'}],[{start:3,end:4,kind:'bold'}],[null]];
+ for(const marks of bad)await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,text:'Hi 😀 there',marks}],async()=>actor),reject(400));
+ await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:1,runs:[{index:0,text:'linked',marks:[{start:0,end:6,kind:'link',url:'https://example.invalid/'}]}]}],async()=>actor),reject(400));assert.equal(posts.get('article-one').body,body);
+});

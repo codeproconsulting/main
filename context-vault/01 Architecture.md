@@ -778,3 +778,5 @@ CMS-MOB-01 staged native HTML source editing reads only sanitized article body, 
 CMS-MOB-01 staged visual text editing parses the current article into indexed source fragments, permits changes only to canonical plain paragraphs/headings/quotes and preserves all other fragments byte for byte. The server re-derives fragments under current role/version locks, escapes replacement text and snapshots/audits before writing; complex blocks remain read-only in this view.
 
 The staged visual editor can also change individual text runs within canonical bold, italic and link tags. Server-derived source offsets preserve the existing tags, link targets and unrelated fragments; only selected text is escaped and replaced. Unsupported or noncanonical structures remain protected.
+
+The staged visual editor can add bold, italic and HTTPS links to selected non-overlapping ranges in supported text runs. The server validates UTF-16 range boundaries and URL safety before escaping and inserting only the chosen markup; unsupported fragments remain unchanged.
