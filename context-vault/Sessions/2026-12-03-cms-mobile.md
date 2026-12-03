@@ -43,3 +43,5 @@ Extended visual editing with server-derived single-text wrapper removal and safe
 Staged native visual structure operations for inserting plain paragraphs/headings/quotes, deleting editable blocks and swapping nearest editable blocks while protected fragments remain in place. Synthetic tests cover protection, stale versions and uncertain-write lock retention. Complex blocks and lifecycle/target/device acceptance remain pending.
 
 Staged visual insertion of public media with opt-in native previews, escaped figure metadata and article/media/staff locking. Focused server/API suite passed 41 tests; image block edits/removal and target/device acceptance remain pending.
+
+Extended staged visual images with recognition of exact simple first-party figures, description editing, public-image replacement, deletion and swapping. Noncanonical/external figures remain protected; replacements recheck current media visibility under locks. Focused server/API suite passed 43 tests. Other complex blocks and lifecycle/target/device acceptance remain pending.

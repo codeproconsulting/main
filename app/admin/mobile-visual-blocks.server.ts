@@ -4,12 +4,13 @@ import {mobileArticleBlocks} from './mobile-article-blocks.server';
 
 type Run={index:number;text:string;bold:boolean;italic:boolean;link:boolean;removable?:'bold'|'italic'|'link';href?:string};
 type OffsetRun=Run&{start:number;end:number;wrapper?:{openStart:number;openEnd:number;closeStart:number;closeEnd:number}};
-export type VisualBlock={index:number;kind:'paragraph'|'heading'|'subheading'|'quote'|'formatted'|'protected';text:string;runs?:Run[]};
+export type VisualBlock={index:number;kind:'paragraph'|'heading'|'subheading'|'quote'|'formatted'|'image'|'protected';text:string;runs?:Run[];image?:{src:string;alt:string;caption:string}};
 const tags={p:'paragraph',h2:'heading',h3:'subheading',blockquote:'quote'} as const;
 const escape=(text:string)=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const imageMarkup=(image:{src:string;alt:string;caption:string})=>{const attr=(value:string)=>escape(value).replace(/"/g,'&quot;');return `<figure><img src="${attr(image.src)}" alt="${attr(image.alt)}">${image.caption?`<figcaption>${escape(image.caption)}</figcaption>`:''}</figure>`;};
 export function visualArticleParts(body:string){
  const doc=parseDocument(body,{withStartIndices:true,withEndIndices:true}),parts:{raw:string;block:VisualBlock;offsets?:OffsetRun[]}[]= [];let position=0;
- function add(raw:string,kind:VisualBlock['kind'],text:string,offsets?:OffsetRun[]){if(!raw)return;parts.push({raw,block:{index:parts.length,kind,text,...(offsets?{runs:offsets.map(({start,end,wrapper,...run})=>run)}:{})},...(offsets?{offsets}:{})});}
+ function add(raw:string,kind:VisualBlock['kind'],text:string,offsets?:OffsetRun[],image?:VisualBlock['image']){if(!raw)return;parts.push({raw,block:{index:parts.length,kind,text,...(offsets?{runs:offsets.map(({start,end,wrapper,...run})=>run)}:{}),...(image?{image}:{})},...(offsets?{offsets}:{})});}
  for(const node of doc.children){
   const start=node.startIndex,end=node.endIndex;if(start==null||end==null||start<position||end<start||end>=body.length)throw new Response('This article requires the source editor.',{status:409});
   if(start>position)add(body.slice(position,start),'protected','');const raw=body.slice(start,end+1);let editable=false;
@@ -23,6 +24,13 @@ export function visualArticleParts(body:string){
    walk(node.children);
    if(valid&&node.children.length<=1&&(!node.children.length||node.children[0].type==='text')){const text=offsets[0]?.text||'';if(raw===`<${node.name}>${escape(text)}</${node.name}>`){add(raw,tags[node.name as keyof typeof tags],text);editable=true;}}
    else if(valid&&offsets.length){add(raw,'formatted',offsets.map(run=>run.text).join(''),offsets);editable=true;}
+  }
+  if(!editable&&node.type==='tag'&&node.name==='figure'&&Object.keys(node.attribs).length===0&&(node.children.length===1||node.children.length===2)){
+   const photo=node.children[0],captionNode=node.children[1];if(photo.type==='tag'&&photo.name==='img'&&Object.keys(photo.attribs).length===2&&typeof photo.attribs.src==='string'&&typeof photo.attribs.alt==='string'&&(!captionNode||captionNode.type==='tag'&&captionNode.name==='figcaption'&&Object.keys(captionNode.attribs).length===0&&captionNode.children.length===1&&captionNode.children[0].type==='text')){
+    const caption=captionNode&&captionNode.type==='tag'&&captionNode.children[0].type==='text'?captionNode.children[0].data:'',image={src:photo.attribs.src,alt:photo.attribs.alt,caption};let valid=false;
+    try{const url=new URL(image.src),origin=new URL(process.env.VITE_APP_URL||'https://proconsulting.uk');valid=origin.protocol==='https:'&&!origin.username&&!origin.password&&origin.pathname==='/'&&!origin.search&&!origin.hash&&url.origin===origin.origin&&/^\/media\/[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(url.pathname)&&!url.search&&!url.hash&&!!image.alt.trim()&&image.alt.length<=300&&caption.length<=1000;}catch{}
+    if(valid&&imageMarkup(image)===raw){add(raw,'image',image.alt,undefined,image);editable=true;}
+   }
   }
   if(!editable){const preview=mobileArticleBlocks(safeArticle(raw));const text=preview.blocks.flatMap(block=>block.runs?.map(run=>run.text)||[]).join(' ').slice(0,180);add(raw,'protected',text);}
   position=end+1;if(parts.length>500)throw new Response('This article has too many blocks for mobile editing.',{status:409});
@@ -46,7 +54,7 @@ function markedText(text:string,marks:VisualMark[]|undefined,alreadyLinked:boole
 export function replaceVisualBlocks(body:string,changes:Change[]){
  const parts=visualArticleParts(body),seen=new Set<number>();
  for(const change of changes){
-  if(!Number.isSafeInteger(change.index)||seen.has(change.index)||!parts[change.index]||parts[change.index].block.kind==='protected')throw new Response('Invalid or protected article block.',{status:400});seen.add(change.index);const part=parts[change.index];
+  if(!Number.isSafeInteger(change.index)||seen.has(change.index)||!parts[change.index]||(parts[change.index].block.kind==='protected'||parts[change.index].block.kind==='image'))throw new Response('Invalid or protected article block.',{status:400});seen.add(change.index);const part=parts[change.index];
   if(part.block.kind==='formatted'){
    if(Object.keys(change).length!==2||!Array.isArray(change.runs)||!change.runs.length||change.runs.length>100||!part.offsets)throw new Response('Invalid formatted article block.',{status:400});
    const ids=new Set<number>(),replacements:{start:number;end:number;text:string}[]=[];
@@ -64,14 +72,18 @@ export function replaceVisualBlocks(body:string,changes:Change[]){
  const result=parts.map(part=>part.raw).join('');if(result.length>500000)throw new Response('Article content is too large.',{status:400});return result;
 }
 
-export type VisualStructureOperation={type:'image';after:number;mediaId:string}|{type:'insert';after:number;kind:'paragraph'|'heading'|'subheading'|'quote';text:string}|{type:'delete';index:number}|{type:'move';index:number;direction:'up'|'down'};
+export type VisualStructureOperation={type:'image-edit';index:number;alt:string;caption:string}|{type:'image-replace';index:number;mediaId:string}|{type:'image';after:number;mediaId:string}|{type:'insert';after:number;kind:'paragraph'|'heading'|'subheading'|'quote';text:string}|{type:'delete';index:number}|{type:'move';index:number;direction:'up'|'down'};
 export function changeVisualStructure(body:string,operation:VisualStructureOperation,image?:{src:string;alt:string;caption:string}){
  const parts=visualArticleParts(body);
  if(!operation||typeof operation!=='object'||Array.isArray(operation)||typeof operation.type!=='string')throw new Response('Invalid block operation.',{status:400});
  if(operation.type==='image'){
   if(Object.keys(operation).length!==3||!Number.isSafeInteger(operation.after)||operation.after < -1||operation.after>=parts.length||typeof operation.mediaId!=='string'||!image)throw new Response('Invalid image block.',{status:400});
-  const attr=(value:string)=>escape(value).replace(/"/g,'&quot;');const raw=`<figure><img src="${attr(image.src)}" alt="${attr(image.alt)}">${image.caption?`<figcaption>${escape(image.caption)}</figcaption>`:''}</figure>`;
+  const raw=imageMarkup(image);
   parts.splice(operation.after+1,0,{raw,block:{index:-1,kind:'protected',text:image.alt}});
+ }else if(operation.type==='image-edit'||operation.type==='image-replace'){
+  if(!Number.isSafeInteger(operation.index)||!parts[operation.index]||parts[operation.index].block.kind!=='image'||!parts[operation.index].block.image)throw new Response('This image block cannot be changed.',{status:400});
+  let next:{src:string;alt:string;caption:string};if(operation.type==='image-edit'){if(Object.keys(operation).length!==4||typeof operation.alt!=='string'||!operation.alt.trim()||operation.alt.length>300||typeof operation.caption!=='string'||operation.caption.length>1000)throw new Response('Invalid image description.',{status:400});next={...parts[operation.index].block.image!,alt:operation.alt.trim(),caption:operation.caption.trim()};}else{if(Object.keys(operation).length!==3||typeof operation.mediaId!=='string'||!image)throw new Response('Invalid replacement image.',{status:400});next=image;}
+  parts[operation.index].raw=imageMarkup(next);
  }else if(operation.type==='insert'){
   if(Object.keys(operation).length!==4||!Number.isSafeInteger(operation.after)||operation.after < -1||operation.after>=parts.length||!['paragraph','heading','subheading','quote'].includes(operation.kind)||typeof operation.text!=='string'||operation.text.length>10000)throw new Response('Invalid new block.',{status:400});
   const tag={paragraph:'p',heading:'h2',subheading:'h3',quote:'blockquote'}[operation.kind];parts.splice(operation.after+1,0,{raw:`<${tag}>${escape(operation.text)}</${tag}>`,block:{index:-1,kind:operation.kind,text:operation.text}});

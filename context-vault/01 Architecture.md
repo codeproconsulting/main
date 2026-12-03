@@ -786,3 +786,5 @@ The staged visual editor exposes removal and HTTPS-target changes only for simpl
 The staged visual editor supports one versioned structural operation at a time: insert a plain text block, delete an editable block or swap two editable blocks while leaving protected source fragments in their existing slots. Structural writes use the same snapshot, audit and uncertain-write locks as other visual edits.
 
 Staged visual image insertion selects only published media, locks article/media/staff access, revalidates current visibility, and inserts an escaped figure with alt text and caption. Other fragments remain byte-preserved; inserted figures are protected in the visual editor.
+
+The staged visual editor recognizes exact simple first-party media figures and permits image description edits, replacement, deletion and swapping. All other figures stay protected. Replacement locks and rechecks the new public image; edits retain other source fragments.

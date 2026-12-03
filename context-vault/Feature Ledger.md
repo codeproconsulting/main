@@ -694,3 +694,5 @@ CMS-MOB-01 staged visual editor can remove simple formatting and update simple H
 CMS-MOB-01 visual editing stages insert/delete/swap operations for editable text blocks, preserving protected slots. Complex block authoring and target/device acceptance remain open.
 
 CMS-MOB-01 staged visual editor can insert published media as an image block. Image block editing/removal, other complex blocks and target/device acceptance remain open.
+
+CMS-MOB-01 staged visual editing now manages exact simple first-party image figures; imported or noncanonical figures remain protected. Other complex blocks and target/device acceptance remain open.
