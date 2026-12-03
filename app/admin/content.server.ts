@@ -37,12 +37,34 @@ async function snapshot(staff: Staff, post: Post) {
 }
 export type MobileMetadataInput={version:number;title:string;excerpt:string;metaTitle:string;metaDescription:string;author:string};
 export type MobilePublicationInput={version:number;status:string;publishedAt:string};
+export type MobileCreateInput={submissionId:string;title:string;slug:string;section:string;text:string};
+function mobileTextMarkup(heading:string,text:string){
+ const escape=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+ return (heading.trim()?`<h2>${escape(heading.trim())}</h2>`:'')+text.trim().split(/\r?\n\s*\r?\n/).map(paragraph=>`<p>${escape(paragraph.trim()).replace(/\r?\n/g,'<br>')}</p>`).join('');
+}
+export async function createMobilePost(staff:Staff,input:MobileCreateInput,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));
+ if(typeof input.submissionId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(input.submissionId)||typeof input.title!=='string'||!input.title.trim()||input.title.length>300||typeof input.slug!=='string'||input.slug.length>200||!/^([a-z0-9]+-)*[a-z0-9]+$/.test(input.slug)||typeof input.section!=='string'||!['education','immigration','general'].includes(input.section)||typeof input.text!=='string'||input.text.length>10000)throw new Response('Check the article title, URL and content.',{status:400});
+ const id=createHash('sha256').update(`mobile-post:${staff.$id}:${input.submissionId}`).digest('hex').slice(0,32);
+ return serialized('post:new',()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+  const existing=await listDocuments<Post>('posts',[query('equal','slug',[input.slug]),query('equal','section',[input.section]),query('limit',undefined,[2])]);
+  if(existing.documents.length)throw new Response('That URL is already in use.',{status:422});
+  const payload={title:input.title.trim(),slug:input.slug,section:input.section,status:'draft',body:input.text.trim()?mobileTextMarkup('',input.text):'',excerpt:'',image:'',publishedAt:'',metaTitle:'',metaDescription:'',author:actor.name,legacyId:'',metadata:'{}',version:1};
+  let intent:{$id:string}|undefined;
+  try{
+   intent=await audit(actor,id,'post','Post creation requested',{status:'draft',version:1,state:'pending'});
+   await createDocument('posts',payload,id);
+   await updateDocument('activities',intent.$id,{event:'Post created',details:JSON.stringify({status:'draft',version:1,state:'completed'})});
+   return {id};
+  }catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article creation could not be confirmed. Contact an administrator before retrying.');}
+ }));
+}
 export type MobileAppendInput={version:number;heading:string;text:string};
 export async function appendMobileContent(staff:Staff,id:string,input:MobileAppendInput,refresh:()=>Promise<Staff>){
  allow(staff.active&&canEditContent(staff));
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(input.version)||input.version<1||typeof input.heading!=='string'||input.heading.length>300||typeof input.text!=='string'||input.text.length>10000||!input.text.trim())throw new Response('Enter text to add to the article.',{status:400});
- const escape=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
- const added=(input.heading.trim()?`<h2>${escape(input.heading.trim())}</h2>`:'')+input.text.trim().split(/\r?\n\s*\r?\n/).map(paragraph=>`<p>${escape(paragraph.trim()).replace(/\r?\n/g,'<br>')}</p>`).join('');
+ const added=mobileTextMarkup(input.heading,input.text);
  return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
   const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
   const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});

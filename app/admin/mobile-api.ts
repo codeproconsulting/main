@@ -1,6 +1,6 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {mobileArticle,mobileArticles} from "./mobile-content.server";
-import {appendMobileContent,updateMobileMetadata,updateMobilePublication,type MobileAppendInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
+import {appendMobileContent,createMobilePost,updateMobileMetadata,updateMobilePublication,type MobileAppendInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
@@ -92,7 +92,7 @@ async function mobileRequest(request: Request, operation: () => Promise<Response
     if (status === 404 && error instanceof Response) return reply({ error: "Record not found." }, 404);
     if ([401, 404].includes(status)) return reply({ error: "Please sign in again." }, 401);
     if (status === 403) return reply({ error: "Your account does not have access." }, 403);
-    if (error instanceof Response && [400, 409, 413].includes(status)) return reply({ error: await error.text() }, status);
+    if (error instanceof Response && [400, 409, 413, 422].includes(status)) return reply({ error: await error.text() }, status);
     if (status === 429) return reply({ error: "Too many attempts. Try again shortly." }, 429);
     return reply({ error: "CRM service unavailable. Try again shortly." }, 503);
   }
@@ -210,6 +210,11 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-create'){
+      if(process.env.CRM_MOBILE_ARTICLE_CREATE_ENABLED!=='true')return reply({error:'Article creation is not enabled.'},404);
+      const staff=await mobileStaff(request);if(!canEditContent(staff))return reply({error:'Content access required.'},403);
+      return reply({submissionId:randomUUID()});
+    }
 
     if(params.resource==="note-history"){
       const staff=await mobileStaff(request),id=recordId(request),noteId=new URL(request.url).searchParams.get("note")||"";
@@ -469,6 +474,15 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-create'){
+      if(process.env.CRM_MOBILE_ARTICLE_CREATE_ENABLED!=='true')return reply({error:'Article creation is not enabled.'},404);
+      if(request.method!=='POST')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),raw=await(await boundedBody(request,65536,'Article creation')).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null),keys=['submissionId','title','slug','section','text'];
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==keys.length||keys.some(key=>!Object.hasOwn(body,key)))return reply({error:'Invalid article fields.'},400);
+      return reply(await createMobilePost(staff,body as MobileCreateInput,refresh));
+    }
     if(params.resource==='article-append'){
       if(process.env.CRM_MOBILE_ARTICLE_APPEND_ENABLED!=='true')return reply({error:'Article content editing is not enabled.'},404);
       if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);

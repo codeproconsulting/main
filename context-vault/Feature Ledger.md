@@ -670,3 +670,5 @@ CMS-MOB-01 metadata-only native editor and scoped server write are staged with a
 CMS-MOB-01 staged native publication supports publisher-only draft/review/schedule/publish/archive transitions with version checks and uncertain-write recovery; lifecycle, target and device acceptance remain pending. Rich-body authoring, creation, media and revision workflows remain open.
 
 CMS-MOB-01 staged native authoring can append plain-text headings and paragraphs without replacing existing rich content. This is not complete rich editing or article creation; editor lifecycle, target and device acceptance remain pending.
+
+CMS-MOB-01 native draft creation is staged with fixed section/slug, optional plain text and guarded uncertain-write recovery. Full rich editing, media, revision controls and lifecycle/target/device acceptance remain open.

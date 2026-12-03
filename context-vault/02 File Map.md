@@ -804,3 +804,5 @@ CMS-MOB-01 in-progress mobile files include `src/ArticleMetadataEditor.tsx`, `sr
 CMS-MOB-01 publication controls are in `src/ArticlePublicationEditor.tsx` and `src/ArticleLibrary.tsx` in the separate mobile checkout; the staged publication service and API live in `app/admin/content.server.ts` and `app/admin/mobile-api.ts`.
 
 CMS-MOB-01 staged text additions use `src/ArticleAppendEditor.tsx`, `src/ArticleLibrary.tsx` and `src/mobile-api.ts` in the mobile checkout, plus the shared content service and mobile API in this repository.
+
+CMS-MOB-01 native draft creation is in `src/ArticleCreate.tsx` and `src/ArticleLibrary.tsx` in the mobile checkout and the shared content service and mobile API in this repository.

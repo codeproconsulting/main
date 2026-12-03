@@ -928,6 +928,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await (await send("article?id=synthetic-article",auth)).json()).appendAvailable,true);
     assert.equal((await send("article-append?id=synthetic-article",metadataRequest({...appendPayload,body:"unsafe"}))).status,400);
     assert.equal((await send("article-append?id=missing",metadataRequest(appendPayload))).status,404);
+    const createPayload={submissionId:"123e4567-e89b-42d3-a456-426614174000",title:"Synthetic draft",slug:"synthetic-draft",section:"education",text:"Synthetic text"};
+    const createRequest=body=>({...auth,method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    assert.equal((await send("article-create",auth)).status,404);process.env.CRM_MOBILE_ARTICLE_CREATE_ENABLED="true";
+    assert.equal((await send("article-create",auth)).status,200);assert.equal((await (await send("articles",auth)).json()).createAvailable,true);
+    assert.equal((await send("article-create",createRequest({...createPayload,status:"published"}))).status,400);
     const articleBody=await send("article?id=synthetic-article&body=1",auth);assert.equal(articleBody.status,200);const readable=await articleBody.json();assert.equal(readable.bodyVersion,1);assert.equal(readable.body.blocks[0].runs[0].text,"Synthetic body");assert.doesNotMatch(JSON.stringify(readable),/private metadata/);
     role="counselor";assert.equal((await send("article-metadata?id=synthetic-article",metadataRequest(metadataPayload))).status,403);assert.equal((await send("article?id=synthetic-article&body=1",auth)).status,403);assert.equal((await send("articles",auth)).status,403);assert.equal((await send("article?id=synthetic-article",auth)).status,403);role="publisher";assert.equal((await send("articles",auth)).status,200);
 

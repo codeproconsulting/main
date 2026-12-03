@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const originalFetch=globalThis.fetch,originalEnv={...process.env};let vite,content,posts,revisions,activities,locks,failWrite=false,failAudit=false,writes;
+const originalFetch=globalThis.fetch,originalEnv={...process.env};let vite,content,posts,revisions,activities,locks,failWrite=false,failAudit=false,failCreate=false,writes;
 const user=role=>({$id:role+'-test',name:'Synthetic '+role,role,active:true});
 const basePost=()=>({$id:'article-one',$createdAt:'2026-01-01T00:00:00.000Z',title:'Original title',slug:'original-title',section:'education',status:'draft',body:'<p>Original body</p>',excerpt:'Original excerpt',image:'',publishedAt:'',metaTitle:'Original SEO',metaDescription:'Description',author:'Original author',legacyId:'legacy-one',metadata:'{"tags":["education"]}',version:1});
 const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
 function form(changes={}){const result=new FormData();for(const[k,v]of Object.entries({...basePost(),...changes}))if(!k.startsWith('$'))result.set(k,String(v));return result;}
-function reset(post=basePost()){posts=new Map([[post.$id,structuredClone(post)]]);revisions=new Map();activities=new Map();locks=new Map();failWrite=false;failAudit=false;writes=0;}
+function reset(post=basePost()){posts=new Map([[post.$id,structuredClone(post)]]);revisions=new Map();activities=new Map();locks=new Map();failWrite=false;failAudit=false;failCreate=false;writes=0;}
 const reject=status=>e=>e instanceof Response&&e.status===status;
 before(async()=>{
  Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic',APPWRITE_DATABASE_ID:'synthetic'});
  vite=await createServer({configFile:false,root,resolve:{alias:{'~':`${root}app`}},server:{middlewareMode:true,hmr:false,ws:false},logLevel:'error'});content=await vite.ssrLoadModule('/app/admin/content.server.ts');
  globalThis.fetch=async(input,options={})=>{const url=new URL(input),match=url.pathname.match(/\/collections\/(posts|revisions|activities|locks)\/documents(?:\/([^/]+))?$/);if(!match)throw new Error('Unexpected test request');const[,collection,id]=match,method=options.method||'GET',payload=options.body?JSON.parse(options.body):null;const store=collection==='posts'?posts:collection==='revisions'?revisions:collection==='locks'?locks:activities;
   if(method==='GET'){if(id)return store.has(id)?reply(store.get(id)):reply({},404);let docs=[...store.values()];for(const q of url.searchParams.getAll('queries[]').map(JSON.parse))if(q.method==='equal')docs=docs.filter(d=>q.values.includes(d[q.attribute]));return reply({documents:docs,total:docs.length});}
-  if(method==='POST'){if(collection==='activities'&&failAudit)return reply({},503);const key=payload.documentId;if(store.has(key))return reply({},409);const record={...payload.data,$id:key,$createdAt:'2026-01-01T00:00:00.000Z'};store.set(key,record);return reply(record);}
+  if(method==='POST'){if(collection==='activities'&&failAudit)return reply({},503);const key=payload.documentId;if(store.has(key))return reply({},409);const record={...payload.data,$id:key,$createdAt:'2026-01-01T00:00:00.000Z'};store.set(key,record);if(collection==='posts'&&failCreate){failCreate=false;return reply({},503);}return reply(record);}
   if(method==='PATCH'){if(collection==='posts'&&failWrite===true){failWrite=false;return reply({},503);}writes++;const record={...store.get(id),...payload.data};store.set(id,record);if(collection==='posts'&&failWrite==='after'){failWrite=false;return reply({},503);}return reply(record);}
   if(method==='DELETE'&&collection==='locks'){store.delete(id);return new Response(null,{status:204});}
   throw new Error('Unexpected method');
@@ -89,4 +89,14 @@ test('native additions enforce role, version, length and ambiguous write recover
  reset();await assert.rejects(()=>content.appendMobileContent(editor,'article-one',{...input,version:2},async()=>editor),reject(409));await assert.rejects(()=>content.appendMobileContent(editor,'article-one',{...input,text:' '},async()=>editor),reject(400));await assert.rejects(()=>content.appendMobileContent(editor,'article-one',input,async()=>({...editor,active:false})),reject(403));
  reset({...basePost(),body:'a'.repeat(500000)});await assert.rejects(()=>content.appendMobileContent(editor,'article-one',input,async()=>editor),reject(400));
  process.env.NODE_ENV='production';try{reset();failWrite='after';await assert.rejects(()=>content.appendMobileContent(editor,'article-one',input,async()=>editor),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,2);await assert.rejects(()=>content.appendMobileContent(editor,'article-one',input,async()=>editor),reject(409));}finally{process.env.NODE_ENV='test';}
+});
+
+test('mobile article creation stores escaped draft and rejects duplicate URLs',async()=>{
+ const editor=user('editor'),input={submissionId:'123e4567-e89b-42d3-a456-426614174000',title:' Synthetic draft ',slug:'synthetic-draft',section:'education',text:'First & second\n\n<script>unsafe</script>'};reset();
+ const {id}=await content.createMobilePost(editor,input,async()=>editor),post=posts.get(id);assert.equal(post.title,'Synthetic draft');assert.equal(post.status,'draft');assert.equal(post.body,'<p>First &amp; second</p><p>&lt;script&gt;unsafe&lt;/script&gt;</p>');assert.equal(post.author,editor.name);assert.ok([...activities.values()].some(row=>row.event==='Post created'));
+ await assert.rejects(()=>content.createMobilePost(editor,input,async()=>editor),reject(422));assert.equal(posts.size,2);
+});
+test('mobile creation validates input and retains locks after an ambiguous create',async()=>{
+ const editor=user('editor'),input={submissionId:'123e4567-e89b-42d3-a456-426614174000',title:'Draft',slug:'valid-draft',section:'general',text:''};reset();await assert.rejects(()=>content.createMobilePost(editor,{...input,slug:'Bad URL'},async()=>editor),reject(400));await assert.rejects(()=>content.createMobilePost(editor,input,async()=>({...editor,active:false})),reject(403));
+ process.env.NODE_ENV='production';try{reset();failAudit=true;await assert.rejects(()=>content.createMobilePost(editor,input,async()=>editor),reject(503));assert.equal(locks.size,2);await assert.rejects(()=>content.createMobilePost(editor,input,async()=>editor),reject(409));reset();failCreate=true;await assert.rejects(()=>content.createMobilePost(editor,input,async()=>editor),reject(503));assert.equal(locks.size,2);assert.equal(posts.size,2);await assert.rejects(()=>content.createMobilePost(editor,input,async()=>editor),reject(409));}finally{process.env.NODE_ENV='test';}
 });

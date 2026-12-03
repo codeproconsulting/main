@@ -11,7 +11,7 @@ export async function mobileArticles(staff:Staff,refresh:()=>Promise<Staff>,page
  const {documents,total}=await listDocuments<Pick<Post,'$id'|'title'|'slug'|'section'|'status'|'excerpt'|'author'|'version'>>('posts',[query('select',undefined,['$id','title','slug','section','status','excerpt','author','version']),query('orderDesc','$updatedAt'),query('orderAsc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size])]);
  if(documents.length>size)throw new Response('Article list could not be paged safely.',{status:503});
  await recheck(staff,refresh);
- return {page,total,hasMore:page<10000&&page*size<total,articles:documents.map(({ $id,title,slug,section,status,excerpt,author,version })=>({id:$id,title,slug,section,status,excerpt,author,version}))};
+ return {page,total,hasMore:page<10000&&page*size<total,createAvailable:process.env.CRM_MOBILE_ARTICLE_CREATE_ENABLED==='true',articles:documents.map(({ $id,title,slug,section,status,excerpt,author,version })=>({id:$id,title,slug,section,status,excerpt,author,version}))};
 }
 export async function mobileArticle(staff:Staff,refresh:()=>Promise<Staff>,id:string,includeBody=false){
  requireContent(staff);if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id))throw new Response('Invalid article ID.',{status:400});

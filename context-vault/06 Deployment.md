@@ -780,3 +780,5 @@ CMS-MOB-01 native metadata editing is staged and default off. See the native art
 Native publication is default off and staged only. See `deploy/CRM-DEPLOYMENT.md` for matching releases, target verification and ambiguous-write recovery. Appwrite status changes do not imply Ghost migration or deployment.
 
 Native article text additions are staged and default off. Target validation and uncertain-write reconciliation are described in `deploy/CRM-DEPLOYMENT.md`; no deployment or Ghost cutover is recorded.
+
+Native article draft creation is staged and default off. Verify the unique posts section/slug index and the reconciliation procedure in `deploy/CRM-DEPLOYMENT.md` before release. No deployment or Ghost migration is recorded.

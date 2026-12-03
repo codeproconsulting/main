@@ -762,3 +762,5 @@ CMS-MOB-01 staged metadata writes use a default-off server capability, current s
 CMS-MOB-01 staged publication uses a separate default-off capability and a publisher-only server write. It revalidates current access and version, snapshots the existing article, records an audit intent, and changes only status, scheduled/published time and version. Uncertain outcomes retain the article and staff-access locks. Ghost remains the public provider until migration acceptance.
 
 CMS-MOB-01 append-only native text authoring is staged behind a separate default-off capability. The server escapes plain text, appends structured heading/paragraph markup to the original body, revalidates access and version, snapshots and audits the write, and retains locks on ambiguous results. It does not replace existing rich content.
+
+CMS-MOB-01 staged native draft creation issues a server-generated submission identity, serializes against shared article creation and staff-access locks, checks section/slug uniqueness and writes a draft with an audit intent. Plain text is escaped; ambiguous writes retain locks. The posts unique section/slug index remains a target prerequisite.
