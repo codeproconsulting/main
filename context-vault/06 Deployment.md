@@ -750,3 +750,5 @@ CRM-23 unassigned drill-down requires target acceptance of the empty-or-null own
 CRM-24 requires target status-plus-ID cursor/index and load verification and matched web/native release. Open task records are counted even if the linked enquiry is unavailable. No deployment or OTA was performed.
 
 CRM-24 task-owner drill-down needs target acceptance of combined status, owner, due-date ordering and empty-or-null OR query/index behavior. No deployment or OTA occurred.
+
+CRM-24 filtered lists require target owner/status/cursor query/index and load acceptance. The bounded 10,000-task scan runs per selected owner and request. No deployment or OTA occurred.

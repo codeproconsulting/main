@@ -732,3 +732,5 @@ CRM-23 unassigned drill-down queries empty or null owner values with the same ac
 CRM-24 reports globally scoped open task records in bounded ID-ordered pages, grouped by current task owner and classified by elapsed deadline. The report includes orphaned task records and does not infer historical assignments or team task scope.
 
 CRM-24 task-owner drill-down uses a live paged current-open task query, validates owner/status and rechecks global management. It lists all open deadlines for the selected owner; individual deadline bucket filtering is not implemented.
+
+CRM-24 filtered owner task lists reuse the report deadline classification and scan up to 10,000 owner tasks in ID order per request. They use fresh server time rather than an aggregate snapshot; truncated scans are disclosed.

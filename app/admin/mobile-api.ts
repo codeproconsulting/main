@@ -332,7 +332,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "task-deadline-entries") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);
-      return reply(await taskDeadlineEntries(await refresh(),refresh,url.searchParams.get('owner')||'',url.searchParams.get('page')));
+      return reply(await taskDeadlineEntries(await refresh(),refresh,url.searchParams.get('owner')||'',url.searchParams.get('page'),url.searchParams.get('filter')||'all'));
     }
     if (params.resource === "task-deadline-report") {
       const refresh=()=>mobileStaff(request);

@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Task deadlines are counted consistently and scoped to authorized management | passed | Synthetic tests cover overdue, next-24-hours, later and invalid dates, inactive/unassigned owners, role and changed-access denial, and 10,001-record truncation. Scope is global management only, based on stored task owner and open status. Task-owner drill-down enforces current global management, open status and exact owner or empty/null owner, validates returned records and rechecks actor; synthetic role, unassigned and paging tests pass. |
-| CLIENTS | Global managers can inspect due and overdue follow-ups on web and native | pending | Web/native source and private mobile endpoint implemented. Synthetic API role/no-store tests and mobile typecheck/lint/59 tests pass; mobile 1400ea8 local only. Target, visual/device and coordinated release remain pending. Web/native task-owner lists and navigation are implemented. Mobile 2a11ca9 local only; native typecheck/lint/59 tests and synthetic mobile API tests pass. Target combined sort/query and device remain pending. |
+| SERVICE | Task deadlines are counted consistently and scoped to authorized management | passed | Synthetic tests cover overdue, next-24-hours, later and invalid dates, inactive/unassigned owners, role and changed-access denial, and 10,001-record truncation. Scope is global management only, based on stored task owner and open status. Task-owner drill-down enforces current global management, open status and exact owner or empty/null owner, validates returned records and rechecks actor; synthetic role, unassigned and paging tests pass. Filtered owner lists share summary classification, enforce current management and disclose a 10,000-owner-task scan cap; synthetic date offset, invalid, access and truncation tests pass. |
+| CLIENTS | Global managers can inspect due and overdue follow-ups on web and native | pending | Web/native source and private mobile endpoint implemented. Synthetic API role/no-store tests and mobile typecheck/lint/59 tests pass; mobile 1400ea8 local only. Target, visual/device and coordinated release remain pending. Web/native task-owner lists and navigation are implemented. Mobile 2a11ca9 local only; native typecheck/lint/59 tests and synthetic mobile API tests pass. Target combined sort/query and device remain pending. Web/native deadline filters implemented with native older-server mismatch detection. Mobile dad5ce2 local only; native typecheck/lint/59 tests pass. Target query, device and release remain pending. |
 
 ## Exact next actions
 
-1. Continue CRM-24 or the next approved independent feature; target combined task owner/status/sort query and device/visual/release acceptance remain deferred.
+1. Continue the next approved independent feature; target filtered task query/load, visual/device and coordinated release acceptance remain deferred.
    Files: `app/admin/reports.server.ts`, `app/admin/task-deadline-report.tsx`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`
 
 ## Known risks and unfinished work
@@ -110,12 +110,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-23 unassigned means owner is empty or null; malformed whitespace owner is shown as an unavailable assignee instead. The empty-or-null OR query requires target Appwrite/index verification before release.
 - CRM-24 counts stored open task records by current task owner, including records whose lead may be unavailable; it is not historical attribution. At most 10,000 ID-ordered tasks and 20 named owners are shown. Team-restricted managers are denied. Target status/cursor/index and load, visual/device and release remain pending.
 - CRM-24 drill-down lists current open tasks by owner in due-date order; it is live rather than a snapshot, does not filter individual deadline buckets, and orphaned tasks may not open. Target owner/status/sort and unassigned OR query/index acceptance is pending.
+- CRM-24 filtered owner lists scan up to 10,000 open tasks for the owner on each load, ordered by ID, and classify using fresh server time; counts may differ from the earlier global summary or change between pages. A truncated scan is disclosed. Target query/index/load and native device remain unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T05:04:05.637Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BaeVZu/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T05:04:22.977Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BaeVZu/test.log`
-- **passed**: `npm run build` (2026-12-03T05:04:28.946Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BaeVZu/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T05:07:40.859Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fhzJY4/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T05:07:57.080Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fhzJY4/test.log`
+- **passed**: `npm run build` (2026-12-03T05:08:02.808Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fhzJY4/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
