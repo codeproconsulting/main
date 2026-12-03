@@ -286,3 +286,16 @@ test('visual formatted tables protect merged cells and reject invalid or uncerta
  const actor=user('editor'),body='<table><thead><tr><th>Header</th></tr></thead><tbody><tr><td><em>Editable</em></td></tr></tbody></table><table><tr><td colspan="2">Protected</td></tr></table>';reset({...basePost(),body});await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:1,runs:[{index:0,text:'bad'}]}],async()=>actor),reject(400));await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',2,[{index:0,runs:[{index:1,text:'bad'}]}],async()=>actor),reject(409));
  process.env.NODE_ENV='production';try{reset({...basePost(),body});failWrite='after';await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:1,text:'Changed'}]}],async()=>actor),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,2);}finally{process.env.NODE_ENV='test';}
 });
+
+test('formatted table rows move and delete without rewriting other markup',async()=>{
+ const actor=user('editor'),body='<table><thead><tr><th>Course</th></tr></thead><tbody><tr><td><strong>One</strong></td></tr><tr><td>Two</td></tr></tbody></table><p>After</p>';reset({...basePost(),body});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,{type:'table-row-change',index:0,row:1,action:'up'});assert.equal(posts.get('article-one').body,'<table><thead><tr><th>Course</th></tr></thead><tbody><tr><td>Two</td></tr><tr><td><strong>One</strong></td></tr></tbody></table><p>After</p>');
+ await content.updateMobileVisualBlocks(actor,'article-one',2,[],async()=>actor,{type:'table-row-change',index:0,row:0,action:'delete'});assert.equal(posts.get('article-one').body,'<table><thead><tr><th>Course</th></tr></thead><tbody><tr><td><strong>One</strong></td></tr></tbody></table><p>After</p>');
+ await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',3,[],async()=>actor,{type:'table-row-change',index:0,row:0,action:'delete'}),reject(400));assert.equal(revisions.size,2);
+});
+
+test('formatted table row actions reject stale versions, bounds and protected tables',async()=>{
+ const actor=user('editor'),body='<table><thead><tr><th>H</th></tr></thead><tbody><tr><td><em>One</em></td></tr><tr><td>Two</td></tr></tbody></table><table><tr><td colspan="2">Protected</td></tr></table>';reset({...basePost(),body});
+ for(const operation of [{type:'table-row-change',index:0,row:0,action:'up'},{type:'table-row-change',index:0,row:3,action:'delete'},{type:'table-row-change',index:1,row:0,action:'delete'}])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[],async()=>actor,operation),error=>[400,409].includes(error.status));
+ await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',2,[],async()=>actor,{type:'table-row-change',index:0,row:0,action:'down'}),reject(409));assert.equal(posts.get('article-one').body,body);
+});

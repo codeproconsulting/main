@@ -824,3 +824,5 @@ CMS-MOB-01 native plain-table editing uses `src/ArticleTableForm.tsx` and `src/A
 CMS-MOB-01 article filters use `app/admin/mobile-content.server.ts`, `app/admin/mobile-api.ts` and the separate mobile checkout’s `src/ArticleLibrary.tsx` and `src/mobile-api.ts`; synthetic coverage is in `tests/mobile-content.test.mjs`, `tests/mobile-api.test.mjs` and mobile `tests/article-library-filter.test.mjs`.
 
 Native title search uses the existing mobile article API/library and adds `posts.title_search` in `scripts/appwrite-schema.mjs`; the index has not been provisioned by this work.
+
+Formatted-table row operations use `app/admin/mobile-visual-blocks.server.ts`, `tests/cms-workflow.test.mjs` and the mobile visual editor and interaction test.
