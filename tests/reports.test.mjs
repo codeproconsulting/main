@@ -192,5 +192,12 @@ test('team CSV independently scopes every page, audits release, and neutralizes 
 });
 test('connection counts distinguish recorded, unknown and invalid evidence within team scope',async()=>{
  process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';const actor={...staff,managerScope:'team',teamId:'team-alpha'};leads=[makeLead(0,{teamId:'team-alpha',firstConnectedAt:'2030-01-02T10:00:00.000Z',firstConnectedEvent:'event'}),makeLead(1,{teamId:'team-alpha'}),makeLead(2,{teamId:'team-alpha',firstConnectedAt:'invalid'}),makeLead(3,{teamId:'team-beta',firstConnectedAt:'2030-01-02T10:00:00.000Z',firstConnectedEvent:'foreign'})];
- try{const result=await reports.operationalReport(actor,async()=>actor);assert.deepEqual(result.connection,{recorded:1,unknown:1,invalid:1});assert.equal(result.total,3);assert.ok(requests[0].select.includes('firstConnectedAt'));assert.ok(requests[0].select.includes('firstConnectedEvent'));}finally{delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;}
+ try{const result=await reports.operationalReport(actor,async()=>actor);assert.deepEqual(result.connection,{recorded:1,unknown:1,invalid:1,timed:1,invalidTiming:0,averageHours:34});assert.equal(result.total,3);assert.ok(requests[0].select.includes('firstConnectedAt'));assert.ok(requests[0].select.includes('firstConnectedEvent'));}finally{delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;}
+});
+
+
+test('connection timing uses only valid nonnegative elapsed durations in scope',async()=>{
+ process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';const actor={...staff,managerScope:'team',teamId:'team-alpha'};
+ leads=[makeLead(0,{teamId:'team-alpha',firstConnectedAt:'2030-01-01T02:00:00.000Z',firstConnectedEvent:'a'}),makeLead(1,{teamId:'team-alpha',firstConnectedAt:'2030-01-01T06:00:00.000Z',firstConnectedEvent:'b'}),makeLead(2,{teamId:'team-alpha',firstConnectedAt:'2029-12-31T23:00:00.000Z',firstConnectedEvent:'c'}),makeLead(3,{teamId:'team-alpha',$createdAt:'invalid',firstConnectedAt:'2030-01-01T01:00:00.000Z',firstConnectedEvent:'d'}),makeLead(4,{teamId:'team-alpha'}),makeLead(5,{teamId:'team-beta',firstConnectedAt:'2030-01-10T00:00:00.000Z',firstConnectedEvent:'e'})];
+ try{const result=await reports.operationalReport(actor,async()=>actor);assert.deepEqual(result.connection,{recorded:4,unknown:1,invalid:0,timed:2,invalidTiming:2,averageHours:4});assert.ok(requests[0].select.includes('$createdAt'));leads=leads.slice(2,5);assert.equal((await reports.operationalReport(actor,async()=>actor)).connection.averageHours,null);}finally{delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;}
 });

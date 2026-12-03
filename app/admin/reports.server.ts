@@ -72,21 +72,30 @@ export async function operationalReport(staff: Staff, refreshStaff?: () => Promi
   let unassigned = 0;
   let converted = 0;
   const connectionAvailable=process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true";
-  const connection={recorded:0,unknown:0,invalid:0};
+  const connection={recorded:0,unknown:0,invalid:0,timed:0,invalidTiming:0,averageHours:null as number|null};
+  let elapsedMilliseconds=0;
 
   function add(counts: Map<string, number>, value: string | undefined) {
     const label = value?.trim() || "Unknown";
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
 
-  const { count, truncated } = await scanLeads(["$id", ...reportFields, ...(connectionAvailable?["firstConnectedAt","firstConnectedEvent"] as const:[])], lead => {
+  const { count, truncated } = await scanLeads(["$id", ...reportFields, ...(connectionAvailable?["$createdAt","firstConnectedAt","firstConnectedEvent"] as const:[])], lead => {
     add(stages, lead.stage);
     add(sources, lead.source);
     add(countries, lead.country);
     if (!lead.owner?.trim()) unassigned++;
     if (lead.stage === "Converted") converted++;
-    if(connectionAvailable){const state=firstConnectedState(lead);connection[state==="connected"?"recorded":state]++;}
+    if(connectionAvailable){
+      const state=firstConnectedState(lead);connection[state==="connected"?"recorded":state]++;
+      if(state==="connected"){
+        const elapsed=Date.parse(lead.firstConnectedAt!)-Date.parse(lead.$createdAt);
+        if(Number.isFinite(elapsed)&&elapsed>=0){elapsedMilliseconds+=elapsed;connection.timed++;}
+        else connection.invalidTiming++;
+      }
+    }
   }, teamScoped ? staff.teamId : undefined);
+  if(connection.timed)connection.averageHours=elapsedMilliseconds/connection.timed/3_600_000;
   if (teamScoped) requireSameTeam(staff, await refreshStaff!());
   return { teamScoped, total: count, truncated, unassigned, converted, connection:connectionAvailable?connection:null, stages: groups(stages), sources: groups(sources), countries: groups(countries) };
 }
