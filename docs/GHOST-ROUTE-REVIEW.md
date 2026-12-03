@@ -40,4 +40,12 @@ The output contains counts and generic validation errors, not route URLs or evid
 
 The current import dry-run inventory records both `feature` and sanitized `inline` image references in its private `images` list. Review each reference's availability, reuse rights and intended destination separately. The list is not a complete media migration: it does not validate remote files, download assets, establish rights, enumerate every possible linked resource, or establish visual equivalence. Preserve earlier apply reports when creating a fresh dry run; the import script normally writes `migration-reports/ghost-import.json` in its working directory.
 
+For a limited availability check, an operator may explicitly allowlist each reviewed HTTPS image hostname and run the read-only HEAD checker, using private paths and a new output filename:
+
+```sh
+node scripts/check-ghost-media.mjs /private/path/import-plan.json /private/path/new-media-check.json media.example.invalid
+```
+
+The hostname above is synthetic; choose actual hosts only after reviewing the private plan. The checker limits concurrency and time, pins a resolved public IPv4 address, sends no CRM credentials, does not follow redirects, and emits counts and per-reference indexes rather than URLs. A successful image content-type header does not inspect bytes, prove rights, validate file size, guarantee future availability, or establish that redirects and browser rendering work. Some services reject HEAD requests. Signed or query-bearing references may expire; protect the plan and never paste its URLs or tokens into logs or documentation. The checker does not migrate or download media.
+
 Fresh dry-run plans also include candidate links from sanitized article HTML that resolve to the configured Ghost origin, or root-relative links when that origin is unavailable. The private `links` list strips query strings and fragments from targets and records only their presence; those details need separate careful review. Anchor-only links are excluded. The route validator summarizes candidate targets that match the supplied manifest and those still needing review, without printing URLs. An unmatched target may be a valid non-blog page; a match does not prove a redirect or destination works. Links in unsupported HTML, relative paths, scripts, metadata, or other hosts are not comprehensively inventoried. Review them separately before cutover.

@@ -926,3 +926,5 @@ CMS-04 offline route manifest consistency validator and review guide are impleme
 CMS-04 importer now inventories feature images. A separate private dry run of the supplied export recorded 30 feature images, zero inline images and zero unresolved references; existing apply report preserved. Availability, rights and visual review are not verified.
 
 CMS-04 candidate link inventory and route-manifest comparison are implemented. A separate private dry run found 65 references and 12 distinct same-origin targets; no reviewed decisions were supplied to that comparison. Actual link validity and migration remain unverified.
+
+CMS-04 read-only media HEAD review returned 30 successful image content-type headers for 30 supplied-export feature-image references on 2026-12-03. Bytes, rights, size, future availability, staging and public cutover remain unverified.

@@ -760,3 +760,5 @@ CMS-04 validator is offline and performs no deployment or provider switch. Real 
 CMS-04 media inventory is a dry-run artifact, not an asset migration or permission check. The previous apply report was not overwritten; public Ghost remains active.
 
 CMS-04 candidate link counts are offline review evidence only. They do not verify actual routes, all content links, destination behavior or public cutover. The original apply report remains preserved; Ghost remains active.
+
+CMS-04 media HEAD check is not a download, migration, rights check or deployment. Query-bearing references may expire; verify bytes and rights separately before cutover. Ghost remains active.
