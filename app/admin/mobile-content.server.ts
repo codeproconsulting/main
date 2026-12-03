@@ -1,6 +1,6 @@
 import {AppwriteError,getDocument,listDocuments,query} from '~/lib/appwrite.server';
 import {allow,queuePage} from './crm.server';
-import {featureImageAlt,postFor,safeArticle} from './content.server';
+import {featureImageAlt,postFor,protectedPublication,safeArticle} from './content.server';
 import {canEditContent,canPublish,type Post,type Staff} from './domain';
 import {mobileArticleBlocks} from './mobile-article-blocks.server';
 import {imageTypes,mediaFor} from './media.server';
@@ -8,6 +8,13 @@ import {downloadFile,mediaBucket} from './storage.server';
 
 function requireContent(staff:Staff){allow(staff.active&&canEditContent(staff));}
 async function recheck(staff:Staff,refresh:()=>Promise<Staff>){const current=await refresh();requireContent(current);allow(current.$id===staff.$id);return current;}
+export async function mobileBodySource(staff:Staff,refresh:()=>Promise<Staff>,id:string){
+ requireContent(staff);if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id))throw new Response('Invalid article ID.',{status:400});
+ const post=await getDocument<Post>('posts',id),current=await recheck(staff,refresh);allow(!protectedPublication(post)||canPublish(current));
+ if(typeof post.body!=='string'||post.body.length>500000)throw new Response('Article content needs review on the web.',{status:409});
+ const body=safeArticle(post.body);if(body.length>500000)throw new Response('Article content needs review on the web.',{status:409});
+ return {version:post.version,body,sourceNeedsReview:post.body!==body};
+}
 export async function mobileMediaLibrary(staff:Staff,refresh:()=>Promise<Staff>,pageValue:string|null){
  requireContent(staff);const page=queuePage(pageValue),size=25;
  const rows=await listDocuments<{$id:string;name:string;alt:string;caption:string;mime:string;published:boolean}>('media',[query('select',undefined,['$id','name','alt','caption','mime','published']),query('orderDesc','$createdAt'),query('orderDesc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size])]);
@@ -49,5 +56,5 @@ export async function mobileArticle(staff:Staff,refresh:()=>Promise<Staff>,id:st
  requireContent(staff);if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id))throw new Response('Invalid article ID.',{status:400});
  const post=await postFor(staff,id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});const current=await recheck(staff,refresh);
  const canChange=!['published','scheduled'].includes(post.status)||canPublish(current);
- return {id:post.$id,title:post.title,slug:post.slug,section:post.section,status:post.status,excerpt:post.excerpt,author:post.author,version:post.version,metaTitle:post.metaTitle,metaDescription:post.metaDescription,publishedAt:post.publishedAt,metadataEditAvailable:process.env.CRM_MOBILE_ARTICLE_METADATA_ENABLED==='true'&&canChange,appendAvailable:process.env.CRM_MOBILE_ARTICLE_APPEND_ENABLED==='true'&&canChange,coverAvailable:process.env.CRM_MOBILE_ARTICLE_COVER_ENABLED==='true'&&canChange,publicationAvailable:process.env.CRM_MOBILE_ARTICLE_PUBLICATION_ENABLED==='true'&&canPublish(current),revisionAvailable:process.env.CRM_MOBILE_ARTICLE_REVISIONS_ENABLED==='true',revisionRestoreAvailable:process.env.CRM_MOBILE_ARTICLE_REVISIONS_ENABLED==='true'&&canChange,...(includeBody?{bodyVersion:1,body:mobileArticleBlocks(post.body,{src:post.image||'',alt:featureImageAlt(post)})}:{})};
+ return {id:post.$id,title:post.title,slug:post.slug,section:post.section,status:post.status,excerpt:post.excerpt,author:post.author,version:post.version,metaTitle:post.metaTitle,metaDescription:post.metaDescription,publishedAt:post.publishedAt,metadataEditAvailable:process.env.CRM_MOBILE_ARTICLE_METADATA_ENABLED==='true'&&canChange,bodyEditAvailable:process.env.CRM_MOBILE_ARTICLE_BODY_ENABLED==='true'&&canChange,appendAvailable:process.env.CRM_MOBILE_ARTICLE_APPEND_ENABLED==='true'&&canChange,coverAvailable:process.env.CRM_MOBILE_ARTICLE_COVER_ENABLED==='true'&&canChange,publicationAvailable:process.env.CRM_MOBILE_ARTICLE_PUBLICATION_ENABLED==='true'&&canPublish(current),revisionAvailable:process.env.CRM_MOBILE_ARTICLE_REVISIONS_ENABLED==='true',revisionRestoreAvailable:process.env.CRM_MOBILE_ARTICLE_REVISIONS_ENABLED==='true'&&canChange,...(includeBody?{bodyVersion:1,body:mobileArticleBlocks(post.body,{src:post.image||'',alt:featureImageAlt(post)})}:{})};
 }

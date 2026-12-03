@@ -1,7 +1,8 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
-import {mobileArticle,mobileArticles,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions} from "./mobile-content.server";
+import {mobileArticle,mobileArticles,mobileBodySource,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions} from "./mobile-content.server";
+import {mobileArticleBlocks} from "./mobile-article-blocks.server";
 import {mediaForm,setMobileMediaVisibility,uploadMobileMedia} from "./media.server";
-import {appendMobileContent,createMobilePost,restoreMobilePost,setMobileCover,updateMobileMetadata,updateMobilePublication,type MobileAppendInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
+import {appendMobileContent,createMobilePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
@@ -211,6 +212,10 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-body-source'){
+      if(process.env.CRM_MOBILE_ARTICLE_BODY_ENABLED!=='true')return reply({error:'Article editing is not enabled.'},404);
+      const refresh=()=>mobileStaff(request);return reply(await mobileBodySource(await refresh(),refresh,recordId(request,'article')));
+    }
     if(params.resource==='article-media-library'||params.resource==='article-media-preview'){
       if(process.env.CRM_MOBILE_ARTICLE_MEDIA_LIBRARY_ENABLED!=='true')return reply({error:'Image library is not enabled.'},404);
       const refresh=()=>mobileStaff(request),staff=await refresh();
@@ -494,6 +499,17 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-body'||params.resource==='article-body-preview'){
+      if(process.env.CRM_MOBILE_ARTICLE_BODY_ENABLED!=='true')return reply({error:'Article editing is not enabled.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,2*1024*1024,'Article content')).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null),keys=params.resource==='article-body'?['version','body','acceptSanitization']:['version','body'];
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==keys.length||keys.some(key=>!Object.hasOwn(body,key))||!Number.isSafeInteger(body.version)||body.version<1||typeof body.body!=='string'||body.body.length>500000)return reply({error:'Invalid article content.'},400);
+      if(params.resource==='article-body')return reply(await updateMobileBody(staff,id,body as MobileBodyInput,refresh));
+      const current=await mobileBodySource(staff,refresh,id);if(current.version!==body.version)return reply({error:'This article changed. Reload before previewing.'},409);
+      const sanitized=safeArticle(body.body);return reply({bodyVersion:1,body:mobileArticleBlocks(sanitized),sanitizedChanged:sanitized!==body.body,sourceNeedsReview:current.sourceNeedsReview});
+    }
     if(params.resource==='article-media-visibility'){
       if(process.env.CRM_MOBILE_ARTICLE_MEDIA_LIBRARY_ENABLED!=='true')return reply({error:'Image library is not enabled.'},404);
       if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);

@@ -38,6 +38,25 @@ async function snapshot(staff: Staff, post: Post) {
 }
 export type MobileMetadataInput={version:number;title:string;excerpt:string;metaTitle:string;metaDescription:string;author:string};
 export type MobilePublicationInput={version:number;status:string;publishedAt:string};
+export type MobileBodyInput={version:number;body:string;acceptSanitization:boolean};
+export async function updateMobileBody(staff:Staff,id:string,input:MobileBodyInput,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(input.version)||input.version<1||typeof input.body!=='string'||input.body.length>500000||typeof input.acceptSanitization!=='boolean')throw new Response('Invalid article content.',{status:400});
+ const body=safeArticle(input.body);if(body.length>500000)throw new Response('Article content is too large.',{status:400});
+ return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+  const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
+  if(post.version!==input.version)throw new Response('This article changed. Reload before saving.',{status:409});allow(!protectedPublication(post)||canPublish(actor));
+  if(typeof post.body!=='string')throw new Response('Article content needs review.',{status:409});
+  const original=safeArticle(post.body);if(body===original)return {version:post.version,unchanged:true};
+  if((post.body!==original||input.body!==body)&&!input.acceptSanitization)throw new Response('Review and accept content sanitization before saving.',{status:422});
+  if(protectedPublication(post)&&!hasArticleContent(body))throw new Response('A published or scheduled article needs content.',{status:400});
+  try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
+  let intent:{$id:string}|undefined;
+  try{intent=await audit(actor,id,'post','Post body change requested',{fromVersion:post.version,version:post.version+1,state:'pending'});await updateDocument('posts',id,{body,version:post.version+1});await updateDocument('activities',intent.$id,{event:'Post body changed',details:JSON.stringify({version:post.version+1,state:'completed'})});return {version:post.version+1,unchanged:false};}
+  catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article body could not be confirmed. Contact an administrator before retrying.');}
+ }));
+}
 export async function setMobileCover(staff:Staff,id:string,mediaId:string,version:number,refresh:()=>Promise<Staff>){
  allow(staff.active&&canEditContent(staff));
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(mediaId)||!Number.isSafeInteger(version)||version<1)throw new Response('Invalid cover request.',{status:400});

@@ -120,3 +120,15 @@ test('mobile cover rejects private images, lost access, stale articles and uncer
  reset({...basePost(),status:'published'});media.set('image-one',item);await assert.rejects(()=>content.setMobileCover(actor,'article-one','image-one',1,async()=>actor),reject(403));
  process.env.NODE_ENV='production';try{reset();media.set('image-one',item);failWrite='after';await assert.rejects(()=>content.setMobileCover(actor,'article-one','image-one',1,async()=>actor),reject(503));assert.equal(locks.size,3);assert.equal(posts.get('article-one').version,2);await assert.rejects(()=>content.setMobileCover(actor,'article-one','image-one',1,async()=>actor),reject(409));}finally{process.env.NODE_ENV='test';}
 });
+
+test('native body edits preserve other article fields and require explicit sanitization acceptance',async()=>{
+ const actor=user('editor'),original={...basePost(),body:'<p>Original</p><script>unsafe()</script>',metadata:'{"private":"kept"}'};reset(original);
+ assert.deepEqual(await content.updateMobileBody(actor,'article-one',{version:1,body:'<p>Original</p>',acceptSanitization:false},async()=>actor),{version:1,unchanged:true});assert.equal(posts.get('article-one').body,original.body);
+ await assert.rejects(()=>content.updateMobileBody(actor,'article-one',{version:1,body:'<p>Updated</p><script>bad()</script>',acceptSanitization:false},async()=>actor),reject(422));
+ const result=await content.updateMobileBody(actor,'article-one',{version:1,body:'<p>Updated <strong>text</strong></p><script>bad()</script>',acceptSanitization:true},async()=>actor);assert.equal(result.version,2);const saved=posts.get('article-one');assert.equal(saved.body,'<p>Updated <strong>text</strong></p>');for(const key of ['metadata','title','slug','section','status','image','publishedAt'])assert.equal(saved[key],original[key]);assert.equal(JSON.parse([...revisions.values()][0].payload).body,original.body);
+});
+test('native body editing enforces version, current access, published content and uncertain-write locks',async()=>{
+ const editor=user('editor'),publisher=user('publisher'),input={version:1,body:'<p>New</p>',acceptSanitization:true};reset({...basePost(),status:'published'});await assert.rejects(()=>content.updateMobileBody(editor,'article-one',input,async()=>editor),reject(403));await assert.rejects(()=>content.updateMobileBody(publisher,'article-one',{...input,body:''},async()=>publisher),reject(400));
+ reset();await assert.rejects(()=>content.updateMobileBody(editor,'article-one',{...input,version:2},async()=>editor),reject(409));await assert.rejects(()=>content.updateMobileBody(editor,'article-one',input,async()=>({...editor,active:false})),reject(403));
+ process.env.NODE_ENV='production';try{reset();failWrite='after';await assert.rejects(()=>content.updateMobileBody(editor,'article-one',input,async()=>editor),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,2);await assert.rejects(()=>content.updateMobileBody(editor,'article-one',input,async()=>editor),reject(409));}finally{process.env.NODE_ENV='test';}
+});

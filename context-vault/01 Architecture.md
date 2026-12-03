@@ -772,3 +772,5 @@ CMS-MOB-01 staged native cover selection projects only public media metadata and
 CMS-MOB-01 staged native image uploads use a server-issued submission identity, private media storage, signature/size validation, current staff recheck, audit intent and media/staff locks. An ambiguous upload retains those locks; the mobile app isolates and removes its temporary copy. Making an image public remains a separate publisher operation.
 
 CMS-MOB-01 staged media library exposes a limited authorized metadata projection and private bounded image previews through an isolated device cache. Visibility changes require a current publisher, compare the previous visibility, audit the mutation and retain media/staff locks on uncertainty. Making media private can invalidate article image links.
+
+CMS-MOB-01 staged native HTML source editing reads only sanitized article body, detects stored markup that would change, previews sanitized blocks and requires explicit acceptance for changed sanitization. A versioned body-only write snapshots and audits the original and retains article/staff locks on uncertainty. This is source editing, not visual block editing.
