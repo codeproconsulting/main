@@ -1,6 +1,6 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
-import {mobileArticle,mobileArticles,mobilePublicMedia,mobileRevision,mobileRevisions} from "./mobile-content.server";
-import {mediaForm,uploadMobileMedia} from "./media.server";
+import {mobileArticle,mobileArticles,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions} from "./mobile-content.server";
+import {mediaForm,setMobileMediaVisibility,uploadMobileMedia} from "./media.server";
 import {appendMobileContent,createMobilePost,restoreMobilePost,setMobileCover,updateMobileMetadata,updateMobilePublication,type MobileAppendInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
@@ -211,6 +211,11 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-media-library'||params.resource==='article-media-preview'){
+      if(process.env.CRM_MOBILE_ARTICLE_MEDIA_LIBRARY_ENABLED!=='true')return reply({error:'Image library is not enabled.'},404);
+      const refresh=()=>mobileStaff(request),staff=await refresh();
+      return params.resource==='article-media-preview'?await mobileMediaPreview(staff,refresh,recordId(request,'image')):reply(await mobileMediaLibrary(staff,refresh,new URL(request.url).searchParams.get('page')));
+    }
     if(params.resource==='article-media-upload'){
       if(process.env.CRM_MOBILE_ARTICLE_MEDIA_UPLOAD_ENABLED!=='true')return reply({error:'Image upload is not enabled.'},404);
       const staff=await mobileStaff(request);if(!canEditContent(staff))return reply({error:'Content access required.'},403);
@@ -489,6 +494,15 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-media-visibility'){
+      if(process.env.CRM_MOBILE_ARTICLE_MEDIA_LIBRARY_ENABLED!=='true')return reply({error:'Image library is not enabled.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'image'),raw=await(await boundedBody(request,2048,'Image visibility')).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||typeof body.published!=='boolean'||typeof body.expected!=='boolean')return reply({error:'Invalid image visibility fields.'},400);
+      return reply(await setMobileMediaVisibility(staff,id,body.published,body.expected,refresh));
+    }
     if(params.resource==='article-media-upload'){
       if(process.env.CRM_MOBILE_ARTICLE_MEDIA_UPLOAD_ENABLED!=='true')return reply({error:'Image upload is not enabled.'},404);
       if(request.method!=='POST')return reply({error:'Method not allowed.'},405);

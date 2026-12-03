@@ -788,3 +788,5 @@ Native revision history and restore are staged and default off. Verify target re
 Native cover selection is staged and default off. Verify the public origin and target media query/index support, then follow the lock-reconciliation procedure in `deploy/CRM-DEPLOYMENT.md`. No release or Ghost cutover is recorded.
 
 Native private media upload is staged and default off. Verify target storage permissions, request limits, upload recovery and device temporary-file lifecycle per `deploy/CRM-DEPLOYMENT.md`. No deployment or Ghost cutover is recorded.
+
+Native media library and visibility are staged and default off. Verify target query/index, private storage access, device preview cleanup and recovery per `deploy/CRM-DEPLOYMENT.md`. No rollout or Ghost cutover is recorded.

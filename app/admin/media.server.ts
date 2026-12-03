@@ -69,6 +69,19 @@ export async function setMediaVisibility(staff:Staff,id:string,published:string,
   return updated;
  });
 }
+export async function setMobileMediaVisibility(staff:Staff,id:string,published:boolean,expected:boolean,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canPublish(staff));if(typeof published!=='boolean'||typeof expected!=='boolean')throw new Response('Invalid image visibility.',{status:400});
+ return serialized(`media:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canPublish(actor));
+  const media=await mediaFor(id);if(media.published!==expected)throw new Response('This image changed. Reload before saving.',{status:409});
+  if(!imageTypes.includes(media.mime)||!media.alt.trim())throw new Response('This image needs valid metadata.',{status:400});
+  if(published===expected)return {published,unchanged:true};
+  if(published){const stored=await storageRequest(`/storage/buckets/${encodeURIComponent(mediaBucket())}/files/${encodeURIComponent(media.fileId)}`);await stored.body?.cancel();}
+  let intent:{$id:string}|undefined;
+  try{intent=await audit(actor,id,'media','Image visibility requested',{state:'pending',before:expected,after:published});await updateDocument('media',id,{published});await updateDocument('activities',intent.$id,{event:published?'Image published':'Image made private',details:JSON.stringify({state:'completed',before:expected,after:published})});return {published,unchanged:false};}
+  catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Image visibility could not be confirmed. Contact an administrator before retrying.');}
+ }));
+}
 export async function publicMedia(id:string){
  const media=await mediaFor(id);
  if(!media.published||!imageTypes.includes(media.mime))throw new Response("Image not found",{status:404});

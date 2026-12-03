@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url)),originalFetch=globalThis.fetch,originalEnv={...process.env};
-let vite,media,storage,records,files,activities,locks,failMetadata,loseMetadataAck,failCleanup,failAudit;
+let vite,media,storage,records,files,activities,locks,failMetadata,loseMetadataAck,failCleanup,failAudit,loseVisibilityAck;
 const user=role=>({$id:`synthetic-${role}`,name:'Synthetic test',role,active:true});
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGN8AAAAASUVORK5CYII=','base64');
 const image=()=>new File([png],'synthetic.png',{type:'image/png'});
 const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
 const reject=status=>error=>error instanceof Response&&error.status===status;
-function reset(){records=new Map();files=new Map();activities=new Map();locks=new Map();failMetadata=loseMetadataAck=failCleanup=failAudit=false;}
+function reset(){records=new Map();files=new Map();activities=new Map();locks=new Map();failMetadata=loseMetadataAck=failCleanup=failAudit=loseVisibilityAck=false;}
 before(async()=>{
  Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1/',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic',APPWRITE_DATABASE_ID:'synthetic'});
  vite=await createServer({configFile:false,root,resolve:{alias:{'~':`${root}app`}},server:{middlewareMode:true,hmr:false,ws:false},logLevel:'error'});
@@ -20,7 +20,7 @@ before(async()=>{
   if(doc){const[,collection,id]=doc,store=collection==='media'?records:collection==='locks'?locks:activities,payload=options.body?JSON.parse(options.body):null;
    if(method==='GET')return store.has(id)?reply(store.get(id)):reply({},404);
    if(method==='DELETE'&&collection==='locks'){store.delete(id);return new Response(null,{status:204});}if(method==='POST'){if(collection==='locks'&&store.has(payload.documentId))return reply({},409);if(collection==='media'&&failMetadata)return reply({},503);if(collection==='activities'&&failAudit)return reply({},503);assert.deepEqual(payload.permissions,[]);const record={...payload.data,$id:payload.documentId};store.set(record.$id,record);if(collection==='media'&&loseMetadataAck)throw new Error('Lost acknowledgement');return reply(record);}
-   if(method==='PATCH'){const record={...store.get(id),...payload.data};store.set(id,record);return reply(record);}
+   if(method==='PATCH'){const record={...store.get(id),...payload.data};store.set(id,record);if(collection==='media'&&loseVisibilityAck)throw Error('Lost visibility acknowledgement');return reply(record);}
   }
   const file=url.pathname.match(/\/storage\/buckets\/crm-media\/files(?:\/([^/]+))?(?:\/(view|download))?$/);
   if(file){const[,id,view]=file;if(method==='POST'){const form=options.body,blob=form.get('file'),key=form.get('fileId');assert.equal(form.getAll('permissions[]').length,0);files.set(key,await blob.arrayBuffer());return reply({$id:key});}if(method==='DELETE'){if(failCleanup)return reply({},503);files.delete(id);return new Response(null,{status:204});}if(method==='GET'){if(!files.has(id))return reply({},404);return view?new Response(files.get(id)):reply({$id:id});}}
@@ -76,4 +76,11 @@ test('native media upload is private, scoped and rejects duplicate submissions',
 test('native upload rejects invalid files and retains locks when metadata acknowledgement is lost',async()=>{
  const actor=user('editor'),token='123e4567-e89b-42d3-a456-426614174000';reset();await assert.rejects(()=>media.uploadMobileMedia(actor,new File(['bad'],'bad.png',{type:'image/png'}),'alt','',token,async()=>actor),reject(400));assert.equal(activities.size,0);await assert.rejects(()=>media.uploadMobileMedia(actor,image(),'alt','',token,async()=>({...actor,active:false})),reject(403));
  process.env.NODE_ENV='production';try{reset();loseMetadataAck=true;await assert.rejects(()=>media.uploadMobileMedia(actor,image(),'alt','',token,async()=>actor),reject(503));assert.equal(locks.size,2);assert.equal(files.size,1);assert.equal(records.size,1);await assert.rejects(()=>media.uploadMobileMedia(actor,image(),'alt','',token,async()=>actor),reject(409));}finally{process.env.NODE_ENV='test';}
+});
+
+test('native media visibility rechecks publisher access and expected state',async()=>{
+ reset();const publisher=user('publisher'),editor=user('editor'),saved=await media.uploadMedia(editor,image(),'Synthetic alt','');await assert.rejects(()=>media.setMobileMediaVisibility(editor,saved.$id,true,false,async()=>editor),reject(403));await assert.rejects(()=>media.setMobileMediaVisibility(publisher,saved.$id,true,false,async()=>({...publisher,active:false})),reject(403));assert.deepEqual(await media.setMobileMediaVisibility(publisher,saved.$id,true,false,async()=>publisher),{published:true,unchanged:false});await assert.rejects(()=>media.setMobileMediaVisibility(publisher,saved.$id,false,false,async()=>publisher),reject(409));
+});
+test('native media visibility retains locks when the write response is lost',async()=>{
+ const publisher=user('publisher');process.env.NODE_ENV='production';try{reset();const saved=await media.uploadMedia(user('editor'),image(),'Synthetic alt','');loseVisibilityAck=true;await assert.rejects(()=>media.setMobileMediaVisibility(publisher,saved.$id,true,false,async()=>publisher),reject(503));assert.equal(records.get(saved.$id).published,true);assert.equal(locks.size,2);await assert.rejects(()=>media.setMobileMediaVisibility(publisher,saved.$id,true,false,async()=>publisher),reject(409));}finally{process.env.NODE_ENV='test';}
 });

@@ -3,9 +3,21 @@ import {allow,queuePage} from './crm.server';
 import {featureImageAlt,postFor,safeArticle} from './content.server';
 import {canEditContent,canPublish,type Post,type Staff} from './domain';
 import {mobileArticleBlocks} from './mobile-article-blocks.server';
+import {imageTypes,mediaFor} from './media.server';
+import {downloadFile,mediaBucket} from './storage.server';
 
 function requireContent(staff:Staff){allow(staff.active&&canEditContent(staff));}
 async function recheck(staff:Staff,refresh:()=>Promise<Staff>){const current=await refresh();requireContent(current);allow(current.$id===staff.$id);return current;}
+export async function mobileMediaLibrary(staff:Staff,refresh:()=>Promise<Staff>,pageValue:string|null){
+ requireContent(staff);const page=queuePage(pageValue),size=25;
+ const rows=await listDocuments<{$id:string;name:string;alt:string;caption:string;mime:string;published:boolean}>('media',[query('select',undefined,['$id','name','alt','caption','mime','published']),query('orderDesc','$createdAt'),query('orderDesc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size])]);
+ if(rows.documents.length>size)throw new Response('Image library could not be paged safely.',{status:503});const current=await recheck(staff,refresh);
+ return {page,total:rows.total,hasMore:page<10000&&page*size<rows.total,canPublish:canPublish(current),images:rows.documents.filter(row=>/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(row.$id)&&imageTypes.includes(row.mime)&&typeof row.published==='boolean').map(row=>({id:row.$id,name:row.name,alt:row.alt,caption:row.caption,mime:row.mime,published:row.published}))};
+}
+export async function mobileMediaPreview(staff:Staff,refresh:()=>Promise<Staff>,id:string){
+ requireContent(staff);const media=await mediaFor(id);if(!imageTypes.includes(media.mime))throw new Response('Unsupported image.',{status:400});
+ const response=await downloadFile(mediaBucket(),media.fileId,media.name);try{await recheck(staff,refresh);}catch(error){await response.body?.cancel();throw error;}response.headers.set('X-Robots-Tag','noindex, nofollow');return response;
+}
 export async function mobilePublicMedia(staff:Staff,refresh:()=>Promise<Staff>,pageValue:string|null){
  requireContent(staff);const page=queuePage(pageValue),size=25;
  let origin:string;try{const url=new URL(process.env.VITE_APP_URL||'https://proconsulting.uk');if(url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error();origin=url.origin;}catch{throw new Response('Public website address needs review.',{status:503});}
@@ -31,7 +43,7 @@ export async function mobileArticles(staff:Staff,refresh:()=>Promise<Staff>,page
  const {documents,total}=await listDocuments<Pick<Post,'$id'|'title'|'slug'|'section'|'status'|'excerpt'|'author'|'version'>>('posts',[query('select',undefined,['$id','title','slug','section','status','excerpt','author','version']),query('orderDesc','$updatedAt'),query('orderAsc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size])]);
  if(documents.length>size)throw new Response('Article list could not be paged safely.',{status:503});
  await recheck(staff,refresh);
- return {page,total,hasMore:page<10000&&page*size<total,createAvailable:process.env.CRM_MOBILE_ARTICLE_CREATE_ENABLED==='true',mediaUploadAvailable:process.env.CRM_MOBILE_ARTICLE_MEDIA_UPLOAD_ENABLED==='true',articles:documents.map(({ $id,title,slug,section,status,excerpt,author,version })=>({id:$id,title,slug,section,status,excerpt,author,version}))};
+ return {page,total,hasMore:page<10000&&page*size<total,createAvailable:process.env.CRM_MOBILE_ARTICLE_CREATE_ENABLED==='true',mediaUploadAvailable:process.env.CRM_MOBILE_ARTICLE_MEDIA_UPLOAD_ENABLED==='true',mediaLibraryAvailable:process.env.CRM_MOBILE_ARTICLE_MEDIA_LIBRARY_ENABLED==='true',articles:documents.map(({ $id,title,slug,section,status,excerpt,author,version })=>({id:$id,title,slug,section,status,excerpt,author,version}))};
 }
 export async function mobileArticle(staff:Staff,refresh:()=>Promise<Staff>,id:string,includeBody=false){
  requireContent(staff);if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id))throw new Response('Invalid article ID.',{status:400});

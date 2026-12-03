@@ -812,3 +812,5 @@ CMS-MOB-01 native revision history is in `src/ArticleHistory.tsx` and `src/Artic
 CMS-MOB-01 cover selection uses `src/ArticleCover.tsx`, `src/ArticleLibrary.tsx` and `src/mobile-api.ts` in the mobile checkout, with shared content/media services and mobile APIs in this repository.
 
 CMS-MOB-01 private image upload uses `src/ArticleMediaUpload.tsx` and `src/document-files.ts` in the mobile checkout and `app/admin/media.server.ts`, `app/admin/storage.server.ts` and `app/admin/mobile-api.ts` in this repository.
+
+CMS-MOB-01 private media library uses `src/ArticleMediaLibrary.tsx` and `src/document-preview.ts` in the mobile checkout; reads and visibility mutations are in `app/admin/mobile-content.server.ts`, `app/admin/media.server.ts` and `app/admin/mobile-api.ts`.
