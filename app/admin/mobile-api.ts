@@ -1,5 +1,6 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {recordContactAttempt} from "./contact-attempt.server";
+import {operationalReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
 import {firstResponseSettings,saveFirstResponsePolicy} from "./first-response-settings.server";
 import {boundedUploadForm} from "./storage.server";
@@ -328,6 +329,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(process.env.CRM_TASK_DELEGATION_ENABLED!=="true")return reply(editableFollowUp(task,staff));
       const context=await taskContactContext(staff,id);if(context.version!==task.version)throw new Response("Task changed. Reload before opening its contact.",{status:409});
       return reply({...editableFollowUp(task,staff),taskContact:context.contact});
+    }
+    if (params.resource === "connection-report") {
+      const refresh=()=>mobileStaff(request);
+      const report=await operationalReport(await refresh(),refresh);
+      return reply({connection:report.connection,total:report.total,truncated:report.truncated});
     }
     if (params.resource === "consultation-report") {
       const result = await consultationReport(await mobileStaff(request), new URL(request.url).searchParams);

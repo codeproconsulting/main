@@ -827,7 +827,18 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     leads[0].owner = "staff";
     assert.equal((await send("consultation-report")).status,401);
     assert.equal((await send("consultation-report",auth)).status,403);
+    assert.equal((await send("connection-report")).status,401);
+    assert.equal((await send("connection-report",auth)).status,403);
     role = "owner";
+    process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED="true";
+    Object.assign(leads[0],{$createdAt:"2030-01-01T00:00:00.000Z",firstConnectedAt:"2030-01-01T02:00:00.000Z",firstConnectedEvent:"synthetic-event",teamId:"synthetic-team"});
+    const connectionResponse=await send("connection-report",auth);
+    assert.equal(connectionResponse.status,200);assert.match(connectionResponse.headers.get("Cache-Control"),/private, no-store/);
+    const connection=await connectionResponse.json();assert.equal(connection.connection.recorded,1);assert.equal(connection.connection.averageHours,2);assert.equal(connection.connection.timed,1);assert.deepEqual(Object.keys(connection).sort(),["connection","total","truncated"]);
+    role="manager";managerScope="team";
+    assert.equal((await send("connection-report",auth)).status,403);
+    managerScope="";role="owner";delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;
+    assert.equal((await (await send("connection-report",auth)).json()).connection,null);
     consultations.push({...consultations[0],$id:"italy",leadId:"foreign",counselor:"other",counselorName:"Former counselor",destination:"Italy",destinationKey:"italy",heldOn:"2026-02-01"});
     const filtered = await send("consultation-report?destination=%20ITALY%20&counselor=other&from=2026-02-01&through=2026-02-01",auth);
     assert.equal(filtered.status,200);

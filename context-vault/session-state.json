@@ -24,13 +24,13 @@
       "id": "CLIENTS",
       "description": "Counselors can record and review attempts from web and native lead workspaces",
       "status": "pending",
-      "evidence": "When projection is enabled, stage-based discovery excludes explicit or malformed connection markers and scoped reports count recorded, unknown and invalid evidence separately. Synthetic counselor/team/query/report tests, native checks and full verifier pass. Target Appwrite query/index, rendered/device and release remain pending. The manager report also calculates mean elapsed hours to logging a recorded connection, with a valid-date sample and exclusion count; synthetic team-scope and invalid-date cases pass."
+      "evidence": "When projection is enabled, stage-based discovery excludes explicit or malformed connection markers and scoped reports count recorded, unknown and invalid evidence separately. Synthetic counselor/team/query/report tests, native checks and full verifier pass. Target Appwrite query/index, rendered/device and release remain pending. The manager report also calculates mean elapsed hours to logging a recorded connection, with a valid-date sample and exclusion count; synthetic team-scope and invalid-date cases pass. Native global managers now have an online-only connection report using a private aggregate API; mobile intentionally rejects team-restricted managers, who use the web report. Mobile typecheck/lint and 59 tests pass; mobile commit 0f6d554 is local only."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next relevant CRM-21 client or reporting implementation; target Appwrite, visual and device acceptance remain deferred. Do not repeat passing checks without a relevant change or unresolved risk.",
+      "action": "Continue the next relevant CRM-21 implementation or move to the next approved source feature once independent CRM-21 work is exhausted. Keep target, rendered/device and coordinated release gates pending.",
       "files": [
         "app/admin/contact-attempt.server.ts",
         "app/admin/crm.server.ts",
@@ -266,24 +266,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:11:48.887Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VCh8eX/typecheck.log"
+      "checkedAt": "2026-12-03T02:15:18.356Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:12:04.733Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VCh8eX/test.log"
+      "checkedAt": "2026-12-03T02:15:34.442Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T02:12:10.622Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VCh8eX/build.log"
+      "checkedAt": "2026-12-03T02:15:40.388Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T02:12:10.623Z",
-  "verifiedSourceFingerprint": "1df9ebd317b809b03d57e0ed90dc6634200201ba1f9d6333c1756218f540e5e4"
+  "updatedAt": "2026-12-03T02:15:40.389Z",
+  "verifiedSourceFingerprint": "4843ad92821a8941ad066b855f903aecd75a1b8d166c6125ecf85e8777be40fe"
 }

@@ -32,11 +32,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | SERVICE | Contact attempts are scoped, validated, audited and retry safe | passed | Explicit Connected outcomes now write a default-off first-recorded-connection projection under lead/staff locks; synthetic tests cover unanswered outcomes, idempotent retries, uncertain event/projection writes, malformed evidence and controlled recovery. Optional schema is unapplied; target checks remain pending. Synthetic concurrent connection/reassignment tests cover both operation orders and prevent stale access or lost evidence. |
-| CLIENTS | Counselors can record and review attempts from web and native lead workspaces | pending | When projection is enabled, stage-based discovery excludes explicit or malformed connection markers and scoped reports count recorded, unknown and invalid evidence separately. Synthetic counselor/team/query/report tests, native checks and full verifier pass. Target Appwrite query/index, rendered/device and release remain pending. The manager report also calculates mean elapsed hours to logging a recorded connection, with a valid-date sample and exclusion count; synthetic team-scope and invalid-date cases pass. |
+| CLIENTS | Counselors can record and review attempts from web and native lead workspaces | pending | When projection is enabled, stage-based discovery excludes explicit or malformed connection markers and scoped reports count recorded, unknown and invalid evidence separately. Synthetic counselor/team/query/report tests, native checks and full verifier pass. Target Appwrite query/index, rendered/device and release remain pending. The manager report also calculates mean elapsed hours to logging a recorded connection, with a valid-date sample and exclusion count; synthetic team-scope and invalid-date cases pass. Native global managers now have an online-only connection report using a private aggregate API; mobile intentionally rejects team-restricted managers, who use the web report. Mobile typecheck/lint and 59 tests pass; mobile commit 0f6d554 is local only. |
 
 ## Exact next actions
 
-1. Continue the next relevant CRM-21 client or reporting implementation; target Appwrite, visual and device acceptance remain deferred. Do not repeat passing checks without a relevant change or unresolved risk.
+1. Continue the next relevant CRM-21 implementation or move to the next approved source feature once independent CRM-21 work is exhausted. Keep target, rendered/device and coordinated release gates pending.
    Files: `app/admin/contact-attempt.server.ts`, `app/admin/crm.server.ts`, `app/admin/reports.server.ts`, `tests/manual-leads.test.mjs`
 
 ## Known risks and unfinished work
@@ -104,9 +104,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T02:11:48.887Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VCh8eX/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T02:12:04.733Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VCh8eX/test.log`
-- **passed**: `npm run build` (2026-12-03T02:12:10.622Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VCh8eX/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T02:15:18.356Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T02:15:34.442Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/test.log`
+- **passed**: `npm run build` (2026-12-03T02:15:40.388Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Nhafy8/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
