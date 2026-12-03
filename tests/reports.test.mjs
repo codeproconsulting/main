@@ -33,15 +33,15 @@ before(async()=>{
   if(url.pathname.endsWith('/collections/leads/documents')){
    const queries=url.searchParams.getAll('queries[]').map(JSON.parse);
    const filters=Object.fromEntries(queries.map(item=>[item.method,item.values??item.attribute]));
-   assert.equal(filters.orderAsc,'$id');
+   assert.ok(filters.orderAsc==='$id'||filters.orderDesc==='$createdAt');
    assert.ok(filters.limit[0]<=100);
    requests.push(filters);
-   const matching=filters.equal&&!ignoreTeamFilter?leads.filter(row=>row.teamId===filters.equal[0]):leads;
-   const start=filters.cursorAfter&&!repeatPage?matching.findIndex(lead=>lead.$id===filters.cursorAfter[0])+1:0;
+   const matching=leads.filter(row=>queries.filter(item=>item.method==='equal'&&!(ignoreTeamFilter&&item.attribute==='teamId')).every(item=>item.values.includes(row[item.attribute])));
+   const start=filters.cursorAfter&&!repeatPage?matching.findIndex(lead=>lead.$id===filters.cursorAfter[0])+1:filters.offset?.[0]??0;
    const documents=matching.slice(start,start+filters.limit[0]).map(lead=>
     Object.fromEntries(filters.select.map(key=>[key,lead[key]])));
    // Deliberately inaccurate provider total, including for the cap cases.
-   return Response.json({documents,total:0});
+   return Response.json({documents,total:filters.orderDesc?matching.length:0});
   }
   if(url.pathname.endsWith('/collections/activities/documents')&&options.method==='POST'){
    if(failAudit)return Response.json({}, {status:503});
@@ -248,4 +248,11 @@ test('workload report counts current open assignments only within team scope',as
 
 test('workload retains missing staff and sums assignees beyond the first 20',async()=>{
  leads=Array.from({length:21},(_,i)=>makeLead(i,{owner:'missing-'+i,stage:'New'}));const result=await reports.workloadReport(staff,refresh);assert.equal(result.active,21);assert.equal(result.rows.length,20);assert.equal(result.remainder,1);assert.equal(result.rows[0].name,'Unavailable staff');assert.equal(result.rows[0].active,false);
+});
+
+
+test('workload enquiry drilldown filters owner, open stages and team on every page',async()=>{
+ const actor={...staff,managerScope:'team',teamId:'team-alpha'};leads=[...Array.from({length:26},(_,i)=>makeLead(i,{teamId:'team-alpha',owner:'assigned',stage:'New'})),makeLead(26,{teamId:'team-alpha',owner:'assigned',stage:'Converted'}),makeLead(27,{teamId:'team-alpha',owner:'other',stage:'New'}),makeLead(28,{teamId:'team-beta',owner:'assigned',stage:'New'})];
+ const first=await reports.workloadEnquiries(actor,async()=>actor,'assigned','1');assert.equal(first.total,26);assert.equal(first.records.length,25);assert.equal(first.hasMore,true);assert.deepEqual(Object.keys(first.records[0]).sort(),['country','id','name','service','stage']);const second=await reports.workloadEnquiries(actor,async()=>actor,'assigned','2');assert.equal(second.records.length,1);assert.equal(second.hasMore,false);
+ await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>actor,'../bad','1'),isStatus(400));await assert.rejects(()=>reports.workloadEnquiries({...staff,role:'counselor'},refresh,'assigned','1'),isStatus(403));await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>({...actor,teamId:'team-beta'}),'assigned','1'),isStatus(403));ignoreTeamFilter=true;await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>actor,'assigned','2'),isStatus(503));
 });

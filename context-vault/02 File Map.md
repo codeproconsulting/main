@@ -773,3 +773,5 @@ CRM-22 uses app/admin/reports.server.ts and reports.tsx for intake cohorts, app/
 CRM-22 CSV export uses app/admin/intake-export.ts, app/admin/reports.server.ts and the intake.csv route; tests/reports.test.mjs covers scope and release behavior.
 
 CRM-23 uses app/admin/reports.server.ts, app/admin/workload-report.tsx and app/admin/mobile-api.ts. Native source uses src/WorkloadReport.tsx and src/app/workload-report.tsx.
+
+CRM-23 drill-down uses app/admin/workload-enquiries.tsx, workloadEnquiries in app/admin/reports.server.ts and the mobile API; native list/navigation lives in src/WorkloadReport.tsx.

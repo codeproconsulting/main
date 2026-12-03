@@ -724,3 +724,5 @@ CRM-22 web cohort CSV uses the shared scoped scan, revalidates staff scope, audi
 CRM-22 native CSV sharing calls the existing audited aggregate export through a private no-store mobile API, then hands CSV text to the operating system share sheet on explicit action. It does not create a file attachment.
 
 CRM-23 current workload is derived from a bounded, scoped lead scan. It counts current owner assignments in recognized nonclosed/nonconverted stages, separately counts unassigned and unknown stages, and looks up at most 20 assignee names. Historical assignments and task workload are not inferred.
+
+CRM-23 assignee drill-down uses a scoped live paginated owner plus active-stage query, verifies each returned row and revalidates manager access; it is not a snapshot of the earlier aggregate scan.

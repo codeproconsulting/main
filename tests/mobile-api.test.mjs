@@ -828,6 +828,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     leads[0].owner = "staff";
     assert.equal((await send("consultation-report")).status,401);
     assert.equal((await send("consultation-report",auth)).status,403);
+    assert.equal((await send("workload-enquiries?owner=staff")).status,401);
+    assert.equal((await send("workload-enquiries?owner=staff",auth)).status,403);
     assert.equal((await send("workload-report")).status,401);
     assert.equal((await send("workload-report",auth)).status,403);
     assert.equal((await send("intake-export")).status,401);
@@ -841,6 +843,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     Object.assign(leads[0],{$createdAt:"2030-01-01T00:00:00.000Z",firstConnectedAt:"2030-01-01T02:00:00.000Z",firstConnectedEvent:"synthetic-event",teamId:"synthetic-team"});
     assert.equal((await send("intake-report?months=13",auth)).status,400);
     const shorterIntake=await (await send("intake-report?months=3",auth)).json();assert.equal(shorterIntake.intake.months.length,3);
+    const workloadListResponse=await send("workload-enquiries?owner=staff&page=1",auth);assert.equal(workloadListResponse.status,200);assert.match(workloadListResponse.headers.get("Cache-Control"),/private, no-store/);const workloadList=await workloadListResponse.json();assert.ok(workloadList.records.some(row=>row.id==="owned"));assert.equal((await send("workload-enquiries?owner=..",auth)).status,400);
     const workloadResponse=await send("workload-report",auth);assert.equal(workloadResponse.status,200);assert.match(workloadResponse.headers.get("Cache-Control"),/private, no-store/);const workload=await workloadResponse.json();assert.ok(workload.rows.some(row=>row.id==="staff"));assert.doesNotMatch(JSON.stringify(workload),/fixture@example.invalid/);
     const csvResponse=await send("intake-export?months=3",auth);assert.equal(csvResponse.status,200);assert.match(csvResponse.headers.get("Cache-Control"),/private, no-store/);const csv=await csvResponse.json();assert.match(csv.csv,/UTC creation month/);assert.doesNotMatch(csv.csv,/fixture@example.invalid/);assert.equal((await send("intake-export?months=13",auth)).status,400);
     const intakeResponse=await send("intake-report",auth);assert.equal(intakeResponse.status,200);assert.match(intakeResponse.headers.get("Cache-Control"),/private, no-store/);const intake=await intakeResponse.json();assert.equal(intake.intake.months.length,12);assert.deepEqual(Object.keys(intake).sort(),["intake","total","truncated"]);
@@ -852,6 +855,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("intake-report",auth)).status,403);
     assert.equal((await send("intake-export",auth)).status,403);
     assert.equal((await send("workload-report",auth)).status,403);
+    assert.equal((await send("workload-enquiries?owner=staff",auth)).status,403);
     managerScope="";role="owner";delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;
     assert.equal((await (await send("connection-report",auth)).json()).connection,null);
     consultations.push({...consultations[0],$id:"italy",leadId:"foreign",counselor:"other",counselorName:"Former counselor",destination:"Italy",destinationKey:"italy",heldOn:"2026-02-01"});

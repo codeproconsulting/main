@@ -908,3 +908,5 @@ CRM-22 aggregate intake CSV is implemented on web with scope, audit, formula-saf
 CRM-22 native CSV text sharing is implemented locally (c1f46f8), with scoped endpoint checks and native typecheck/lint/59 tests. Actual share-sheet/device, native file attachment, target and coordinated release remain pending.
 
 CRM-23 workload reporting is implemented in web and native source (mobile 45a665c local only), with synthetic scope/role/stage/missing-staff tests and mobile typecheck/lint/59 tests. Target, visual/device and coordinated release remain pending.
+
+CRM-23 assignee drill-down is implemented on web and native source (mobile 31469bd local only). Synthetic role/team/paging and mobile API tests pass; target multi-stage query, visual/device and release remain pending. Unassigned drill-down is not implemented.

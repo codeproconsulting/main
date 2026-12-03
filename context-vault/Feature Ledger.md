@@ -624,3 +624,5 @@ CRM-22 continuation: native management can request the audited scoped aggregate 
 CRM-22 remains staged with target, visual/device and release acceptance pending. CRM-23 starts the approved current counselor workload report. [[Sessions/2026-12-03-23]]
 
 CRM-23 in progress: web/native current enquiry workload shows recognized open-stage counts by current assignee, unassigned and unknown-stage totals; top 20 names and an other-assignee remainder. Synthetic scoped/role and stage tests and native typecheck/lint/59 tests pass; mobile 45a665c local only. Target, visual/device and release pending.
+
+CRM-23 continuation: web/native paginated assignee drill-down opens current assigned enquiries using shared active-stage and scoped query checks. Synthetic pagination, role/team/access and native transport tests plus mobile typecheck/lint/59 tests pass; mobile 31469bd local only. Target query/index, unassigned drill-down, visual/device and release remain pending.

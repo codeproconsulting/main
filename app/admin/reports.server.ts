@@ -1,5 +1,5 @@
 import { AppwriteError, getDocument, listDocuments, query } from "~/lib/appwrite.server";
-import { allow, audit } from "./crm.server";
+import { allow, audit, queuePage } from "./crm.server";
 import {firstConnectedState} from "./reminder-policy";
 import { requireActiveTeam } from "./team-scope.server";
 import { canManage, closureStages, isRestrictedManager, stages as leadStages, type Lead, type Staff } from "./domain";
@@ -66,6 +66,7 @@ function requireSameTeam(staff: Staff, current: Staff) {
   allow(current.active && current.$id === staff.$id && isRestrictedManager(current) &&
     current.managerScope === "team" && current.teamId === staff.teamId);
 }
+const workloadStages=leadStages.filter(stage=>stage!=="Converted"&&!closureStages.some(closed=>closed===stage));
 
 export async function workloadReport(staff:Staff,refreshStaff:()=>Promise<Staff>) {
   const teamScoped=isRestrictedManager(staff);
@@ -74,10 +75,10 @@ export async function workloadReport(staff:Staff,refreshStaff:()=>Promise<Staff>
   let active=0,unassigned=0,invalidStage=0;
   const {count,truncated}=await scanLeads(['$id','owner','stage'],lead=>{
     if(!leadStages.some(stage=>stage===lead.stage)){invalidStage++;return;}
-    if(lead.stage==='Converted'||closureStages.some(stage=>stage===lead.stage))return;
+    if(!workloadStages.some(stage=>stage===lead.stage))return;
     active++;
-    const owner=lead.owner?.trim();
-    if(!owner)unassigned++;else counts.set(owner,(counts.get(owner)??0)+1);
+    const owner=lead.owner;
+    if(!owner?.trim())unassigned++;else counts.set(owner,(counts.get(owner)??0)+1);
   },teamScoped?staff.teamId:undefined);
   const sorted=[...counts].sort(([left,a],[right,b])=>b-a||left.localeCompare(right));
   const rows=await Promise.all(sorted.slice(0,20).map(async([id,total])=>{
@@ -91,6 +92,23 @@ export async function workloadReport(staff:Staff,refreshStaff:()=>Promise<Staff>
   const current=await refreshStaff();
   if(teamScoped)requireSameTeam(staff,current);else{requireReportAccess(current);allow(current.$id===staff.$id);}
   return {teamScoped,total:count,truncated,active,unassigned,invalidStage,rows,remainder:sorted.slice(20).reduce((sum,[,n])=>sum+n,0)};
+}
+
+export async function workloadEnquiries(staff:Staff,refreshStaff:()=>Promise<Staff>,owner:string,pageValue:string|null) {
+  const teamScoped=isRestrictedManager(staff);
+  if(teamScoped){allow(staff.active);await requireActiveTeam(staff);}else requireReportAccess(staff);
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(owner))throw new Response('Choose a valid assignee.',{status:400});
+  const page=queuePage(pageValue),size=25;
+  const {documents,total}=await listDocuments<Pick<Lead,'$id'|'name'|'stage'|'owner'|'teamId'|'country'|'service'>>('leads',[
+    query('select',undefined,['$id','name','stage','owner','teamId','country','service']),
+    query('equal','owner',[owner]),query('equal','stage',[...workloadStages]),
+    ...(teamScoped?[query('equal','teamId',[staff.teamId])]:[]),
+    query('orderDesc','$createdAt'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size]),
+  ]);
+  if(documents.length>size||documents.some(row=>row.owner!==owner||!workloadStages.some(stage=>stage===row.stage)||(teamScoped&&row.teamId!==staff.teamId)))throw new Response('Workload data could not be scoped safely.',{status:503});
+  const current=await refreshStaff();
+  if(teamScoped)requireSameTeam(staff,current);else{requireReportAccess(current);allow(current.$id===staff.$id);}
+  return {page,total,hasMore:page<10000&&page*size<total,records:documents.map(({ $id,name,stage,country,service })=>({id:$id,name,stage,country,service}))};
 }
 
 export async function operationalReport(staff: Staff, refreshStaff?: () => Promise<Staff>, period=12) {

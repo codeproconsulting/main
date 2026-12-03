@@ -1,0 +1,8 @@
+import {Link,useLoaderData} from "react-router";
+import type {LoaderFunctionArgs} from "react-router";
+import {requireStaff} from "./auth.server";
+import {workloadEnquiries} from "./reports.server";
+import {PageHeading} from "./ui";
+
+export async function loader({request}:LoaderFunctionArgs){const refresh=()=>requireStaff(request,true),url=new URL(request.url),owner=url.searchParams.get('owner')||'';return {...await workloadEnquiries(await refresh(),refresh,owner,url.searchParams.get('page')),owner};}
+export default function WorkloadEnquiries(){const report=useLoaderData<typeof loader>(),url=(page:number)=>`?owner=${encodeURIComponent(report.owner)}&page=${page}`;return <><PageHeading eyebrow="CURRENT ASSIGNMENTS" title="Assigned open enquiries" description="The live list can change as enquiries are updated or reassigned."><Link className="crm-button secondary" to="/admin/reports/workload">Back to workload</Link></PageHeading><section className="crm-panel crm-padded"><p>{report.total.toLocaleString('en-GB')} enquiries · page {report.page}</p>{!report.records.length&&<p>No matching enquiries on this page.</p>}{report.records.map(row=><Link key={row.id} className="crm-list-row" to={`/admin/leads/${encodeURIComponent(row.id)}`}><strong className="flex-1">{row.name}</strong><span>{row.stage} · {row.country||row.service||'Enquiry'}</span></Link>)}<nav className="flex gap-2" aria-label="Workload pages">{report.page>1&&<Link className="crm-button secondary" to={url(report.page-1)}>Previous</Link>}{report.hasMore&&<Link className="crm-button secondary" to={url(report.page+1)}>Next</Link>}</nav></section></>;}
