@@ -59,3 +59,5 @@ Staged visual insertion of sibling/child items into supported nested lists, pres
 Staged native nested-list item deletion and sibling swapping with explicit descendant warning, last-item protection, exact source preservation and version/audit/uncertain-lock recovery. Focused server/API suite passed 56 tests. Device/lifecycle and target acceptance remain pending.
 
 Staged visual editing of supported formatted table-cell text runs with cell positions and preservation of existing markup; unsupported or merged tables stay protected. Focused server/API suite passed 58 tests. Device/lifecycle and target acceptance remain pending.
+
+Native visual editor now records collapsed selections rather than retaining a stale range and displays the selection length. Mobile typecheck, lint and 63 existing tests passed; no interactive selection/toolbar or device check was performed. Mobile commit `afb0ddd` is local only. Platform blur behavior remains an acceptance risk.

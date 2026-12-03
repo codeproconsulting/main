@@ -34,7 +34,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | ACCESS | Content-only and CMS staff can use mobile content without CRM data exposure | passed | Synthetic mobile API tests verify editor content-only workspace returns no CRM leads/tasks, CMS roles can read metadata and counselor/manager roles are denied. Reads refresh active staff role and do not return article body or private metadata. Explicit body reads require the same current content role and return sanitized native blocks, never raw private metadata. |
 | LIBRARY | Staff can find and preview articles in a native library | pending | Native paginated article metadata and bounded sanitized reading are implemented; synthetic parser, role, transport and render checks passed. Native visual/device and target acceptance remain pending; mobile source is local only. |
-| AUTHOR | Authorized staff can safely create and edit content with version and publication controls | pending | Staged, default-off native workflows cover draft creation, metadata, sanitized HTML source, supported visual blocks including formatted and nested list text, simple/ formatted tables, first-party image insertion and editing, private media upload/visibility, revisions and publication. Focused server/API suite passed 58 tests; CRM session verifier passed typecheck/tests/build; mobile typecheck/lint and 63 tests passed. Mobile checkpoint f10f75c is local only. Unsupported structures remain protected; approved embed policy, connected editor lifecycle, target and device acceptance remain open. No deployment or OTA publication. |
+| AUTHOR | Authorized staff can safely create and edit content with version and publication controls | pending | Staged, default-off native workflows cover draft creation, metadata, sanitized HTML source, supported visual blocks including formatted and nested list text, simple/ formatted tables, first-party image insertion and editing, private media upload/visibility, revisions and publication. Focused server/API suite passed 58 tests; CRM session verifier passed typecheck/tests/build; mobile typecheck/lint and 63 tests passed. Mobile checkpoint f10f75c is local only. Unsupported structures remain protected; approved embed policy, connected editor lifecycle, target and device acceptance remain open. No deployment or OTA publication. Mobile afb0ddd records collapsed selections and displays selection length; typecheck, lint and 63 existing tests passed. Interactive selection/toolbar behavior remains untested. |
 
 ## Exact next actions
 
@@ -122,12 +122,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CMS-04 private link issue report binds to the exact inventory and identifies the current 404 in two source posts; no exact planned destination path matched. The digest protects against accidental stale inventories, not tampering, and no redirect was inferred.
 - CMS-MOB-01 article overview is metadata-only: native full body, creation, editing, media and publication remain unimplemented. Content-only workspace returns no CRM data; device/visual, target and coordinated releases remain pending. Ghost remains the public provider.
 - CMS-MOB-01 native article reading is online only and simplifies rich layout; unsupported embeds or non-HTTPS media are not rendered, images load only on user action, and output is bounded to 1,000 blocks/200,000 characters/5,000 text runs with truncation warning. Native creation/editing/publication, device and release remain pending.
+- Native visual formatting clears a collapsed selection. Android/iOS selection events and toolbar focus need interactive acceptance; formatting may require reselecting if the platform collapses selection on blur.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T18:34:37.551Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-g350Yi/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T18:34:55.625Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-g350Yi/test.log`
-- **passed**: `npm run build` (2026-12-03T18:35:01.664Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-g350Yi/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T18:38:15.435Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CzT6dZ/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T18:38:33.416Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CzT6dZ/test.log`
+- **passed**: `npm run build` (2026-12-03T18:38:39.293Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CzT6dZ/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
