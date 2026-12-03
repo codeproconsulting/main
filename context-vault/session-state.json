@@ -31,13 +31,13 @@
       "id": "AUTHOR",
       "description": "Authorized staff can safely create and edit content with version and publication controls",
       "status": "pending",
-      "evidence": "Native metadata-only editing is implemented in uncommitted source with version checks, current-role revalidation, revision and audit records, dirty-draft protection and uncertain-write lock retention. Focused server tests pass; native typecheck/lint and transport test passed. Full body editing, creation, media, revision history, publication, device and target acceptance remain pending. CRM session verifier passed typecheck, tests and build. Mobile source checkpoint 2dd342b is local only; editor lifecycle acceptance is still pending. Native publication controls and a default-off versioned server endpoint are staged; focused synthetic tests cover role, schedule, preservation, conflicts and uncertain writes. Device and full workflow acceptance remain pending. CRM session verifier passed typecheck, tests and build; mobile typecheck/lint and 61 tests passed. Publication source is local mobile checkpoint a9b8b3b. Native append-only heading and paragraphs are staged behind a separate default-off gate; server tests verify rich-body preservation, escaping, authorization, conflicts and ambiguous writes. This is not full rich editing or article creation. CRM session verifier passed typecheck, tests and build. Mobile typecheck/lint and 61 tests passed; append source checkpoint 5f8d869 is local only. Native draft creation is staged with server-generated submission identity, escaped text, URL uniqueness checks and retained locks for uncertain creation; focused synthetic tests cover validation and access. Full rich editing and lifecycle/target/device acceptance remain pending. Lost-create acknowledgement retains locks and prevents a blind retry in synthetic tests. CRM session verifier passed typecheck, tests and build; mobile typecheck/lint and 61 tests passed. Mobile checkpoint bf6b6da is local only."
+      "evidence": "Native metadata-only editing is implemented in uncommitted source with version checks, current-role revalidation, revision and audit records, dirty-draft protection and uncertain-write lock retention. Focused server tests pass; native typecheck/lint and transport test passed. Full body editing, creation, media, revision history, publication, device and target acceptance remain pending. CRM session verifier passed typecheck, tests and build. Mobile source checkpoint 2dd342b is local only; editor lifecycle acceptance is still pending. Native publication controls and a default-off versioned server endpoint are staged; focused synthetic tests cover role, schedule, preservation, conflicts and uncertain writes. Device and full workflow acceptance remain pending. CRM session verifier passed typecheck, tests and build; mobile typecheck/lint and 61 tests passed. Publication source is local mobile checkpoint a9b8b3b. Native append-only heading and paragraphs are staged behind a separate default-off gate; server tests verify rich-body preservation, escaping, authorization, conflicts and ambiguous writes. This is not full rich editing or article creation. CRM session verifier passed typecheck, tests and build. Mobile typecheck/lint and 61 tests passed; append source checkpoint 5f8d869 is local only. Native draft creation is staged with server-generated submission identity, escaped text, URL uniqueness checks and retained locks for uncertain creation; focused synthetic tests cover validation and access. Full rich editing and lifecycle/target/device acceptance remain pending. Lost-create acknowledgement retains locks and prevents a blind retry in synthetic tests. CRM session verifier passed typecheck, tests and build; mobile typecheck/lint and 61 tests passed. Mobile checkpoint bf6b6da is local only. Native revision list, sanitized preview and versioned restore are staged behind a default-off capability. Focused synthetic checks cover current role, foreign revisions, malformed snapshots, URL/publication preservation and uncertain writes; lifecycle and target/device acceptance remain open. CRM session verifier passed typecheck, tests and build; mobile typecheck/lint and 61 tests passed. Mobile revision checkpoint 45591e3 is local only."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CMS-MOB-01 with full native rich body editing, media and revision workflows. Verify creation, metadata, publication and append editor lifecycle and target behavior; keep device and release acceptance deferred.",
+      "action": "Continue CMS-MOB-01 with full native rich body editing and media workflows. Verify revision, creation, metadata, publication and append editor lifecycle and target behavior; keep device and release acceptance deferred.",
       "files": [
         "app/admin/content.server.ts",
         "app/admin/mobile-api.ts",
@@ -292,24 +292,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T09:27:39.980Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vIRVlj/typecheck.log"
+      "checkedAt": "2026-12-03T09:31:59.109Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ad42HT/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T09:27:56.508Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vIRVlj/test.log"
+      "checkedAt": "2026-12-03T09:45:17.507Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ad42HT/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T09:28:02.079Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vIRVlj/build.log"
+      "checkedAt": "2026-12-03T09:45:23.540Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ad42HT/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T09:28:11.501Z",
-  "verifiedSourceFingerprint": "8abd46a156f17bc5e49d294b176634c8a8c0f17af78f009036eb23da291e5049"
+  "updatedAt": "2026-12-03T09:50:02.201Z",
+  "verifiedSourceFingerprint": "e494dc5cc48492c579dc155409ed93b039b95e38af384efc009976d58a8df119"
 }

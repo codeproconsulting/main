@@ -950,3 +950,5 @@ CMS-MOB-01 native publication controls and server transition service are staged 
 CMS-MOB-01 append-only native text authoring is staged behind `CRM_MOBILE_ARTICLE_APPEND_ENABLED` (default off). Focused synthetic tests cover rich content preservation, HTML escaping, permission, version, size and ambiguous write recovery. Full rich editing and article creation remain unfinished; lifecycle, target, device and release acceptance remain open.
 
 CMS-MOB-01 native draft creation is staged behind `CRM_MOBILE_ARTICLE_CREATE_ENABLED` (default off). It supports title, fixed section/slug and optional plain text; synthetic tests cover validation, duplicate URL, role and uncertain writes. Full rich editing, native lifecycle and target/device/release acceptance remain pending.
+
+CMS-MOB-01 native revision listing, sanitized preview and versioned restore are staged behind `CRM_MOBILE_ARTICLE_REVISIONS_ENABLED` (default off). Synthetic tests cover foreign/malformed revisions, role/version checks, content and URL/state preservation, and ambiguous writes. Full rich editing, native lifecycle and target/device/release acceptance remain pending.

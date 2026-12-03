@@ -764,3 +764,5 @@ CMS-MOB-01 staged publication uses a separate default-off capability and a publi
 CMS-MOB-01 append-only native text authoring is staged behind a separate default-off capability. The server escapes plain text, appends structured heading/paragraph markup to the original body, revalidates access and version, snapshots and audits the write, and retains locks on ambiguous results. It does not replace existing rich content.
 
 CMS-MOB-01 staged native draft creation issues a server-generated submission identity, serializes against shared article creation and staff-access locks, checks section/slug uniqueness and writes a draft with an audit intent. Plain text is escaped; ambiguous writes retain locks. The posts unique section/slug index remains a target prerequisite.
+
+CMS-MOB-01 staged revision history lists a limited projection, previews sanitized content blocks and restores content through a versioned, audited write. Restores keep current URL and publication state, snapshot current content and retain locks for uncertain writes. Raw revision metadata is not returned to the mobile client.

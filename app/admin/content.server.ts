@@ -37,6 +37,33 @@ async function snapshot(staff: Staff, post: Post) {
 }
 export type MobileMetadataInput={version:number;title:string;excerpt:string;metaTitle:string;metaDescription:string;author:string};
 export type MobilePublicationInput={version:number;status:string;publishedAt:string};
+export async function restoreMobilePost(staff:Staff,id:string,revisionId:string,version:number,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(revisionId)||!Number.isSafeInteger(version)||version<1)throw new Response('Invalid revision request.',{status:400});
+ return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+  const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
+  if(post.version!==version)throw new Response('This article changed. Reload before restoring.',{status:409});
+  allow(!protectedPublication(post)||canPublish(actor));
+  const revision=await getDocument<{postId:string;payload:string}>('revisions',revisionId).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Revision not found.',{status:404});throw error;});
+  allow(revision.postId===id);
+  let old:Post;try{old=JSON.parse(revision.payload);}catch{throw new Response('Revision needs review before restoring.',{status:409});}
+  const limits={title:300,body:500000,excerpt:2000,image:2000,metaTitle:300,metaDescription:1000,author:200} as const;
+  if(!old||typeof old!=='object'||Object.entries(limits).some(([key,max])=>typeof old[key as keyof typeof limits]!=='string'||old[key as keyof typeof limits].length>max)||!old.title.trim()||(old.image&&!/^https:\/\//i.test(old.image)))throw new Response('Revision needs review before restoring.',{status:409});
+  const body=safeArticle(old.body);if(protectedPublication(post)&&!hasArticleContent(body))throw new Response('A published or scheduled article needs content.',{status:400});
+  const currentMetadata=imageMetadata(post.metadata),oldMetadata=imageMetadata(old.metadata);if(!currentMetadata||!oldMetadata)throw new Response('Image metadata needs review before restoring.',{status:409});
+  const metadata=JSON.stringify({...currentMetadata,feature_image_alt:featureImageAlt(old)});if(metadata.length>65536)throw new Response('Article metadata exceeds the supported size.',{status:400});
+  const changes={title:old.title,body,excerpt:old.excerpt,image:old.image,metaTitle:old.metaTitle,metaDescription:old.metaDescription,author:old.author,metadata};
+  try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
+  let intent:{$id:string}|undefined;
+  try{
+   intent=await audit(actor,id,'post','Post restore requested',{revisionId,fromVersion:post.version,version:post.version+1,state:'pending'});
+   await updateDocument('posts',id,{...changes,version:post.version+1});
+   await updateDocument('activities',intent.$id,{event:'Post revision restored',details:JSON.stringify({revisionId,version:post.version+1,state:'completed'})});
+   return {version:post.version+1};
+  }catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article restore could not be confirmed. Contact an administrator before retrying.');}
+ }));
+}
 export type MobileCreateInput={submissionId:string;title:string;slug:string;section:string;text:string};
 function mobileTextMarkup(heading:string,text:string){
  const escape=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');

@@ -806,3 +806,5 @@ CMS-MOB-01 publication controls are in `src/ArticlePublicationEditor.tsx` and `s
 CMS-MOB-01 staged text additions use `src/ArticleAppendEditor.tsx`, `src/ArticleLibrary.tsx` and `src/mobile-api.ts` in the mobile checkout, plus the shared content service and mobile API in this repository.
 
 CMS-MOB-01 native draft creation is in `src/ArticleCreate.tsx` and `src/ArticleLibrary.tsx` in the mobile checkout and the shared content service and mobile API in this repository.
+
+CMS-MOB-01 native revision history is in `src/ArticleHistory.tsx` and `src/ArticleLibrary.tsx` in the mobile checkout; revision reads and restoration are implemented in `app/admin/mobile-content.server.ts`, `app/admin/content.server.ts` and `app/admin/mobile-api.ts`.
