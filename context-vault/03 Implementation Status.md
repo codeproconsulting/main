@@ -920,3 +920,5 @@ CRM-24 task-owner drill-down is implemented on web/native source (mobile 2a11ca9
 CRM-24 overdue, next-24-hour, later and invalid-date owner filters are implemented on web/native (mobile dad5ce2 local only). Synthetic timezone, cap, access and older-server compatibility tests pass; target load/device/release remain pending.
 
 CRM-25 lead-record update-age view is implemented on web/native source (mobile 548a200 local only). Synthetic threshold/team/role/paging tests and mobile typecheck/lint/59 tests pass. Target query/index, device and release remain pending.
+
+CMS-04 offline route manifest consistency validator and review guide are implemented and pass five synthetic tests. Actual route evidence, untagged/post-page decisions, media, staging and cutover remain open; Ghost public delivery remains active.

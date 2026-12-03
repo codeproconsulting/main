@@ -736,3 +736,5 @@ CRM-24 task-owner drill-down uses a live paged current-open task query, validate
 CRM-24 filtered owner task lists reuse the report deadline classification and scan up to 10,000 owner tasks in ID order per request. They use fresh server time rather than an aggregate snapshot; truncated scans are disclosed.
 
 CRM-25 identifies open enquiries by built-in lead document update time and current scope. It is explicitly not a last-activity or last-contact measure; linked records may change independently.
+
+CMS-04 adds a purely offline, read-only validator for a human-reviewed Ghost route and visibility manifest against an import plan. It neither verifies historical traffic nor changes routes, content or providers.

@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-03-25]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-03-cms04]].
 
 ## Resume here
 
-**Session:** 2026-12-03-25
+**Session:** 2026-12-03-cms04
 
-**Active feature:** CRM-25
+**Active feature:** CMS-04
 
 **State:** in_progress
 
-**Objective:** Identify open enquiry records not updated recently on web and native.
+**Objective:** Prepare verified historical Ghost route and visibility decisions for safe migration.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped inactivity-by-record-update enquiry view
-- Web and online native management views
+- Offline migration route manifest validation and coverage
+- Document explicit route evidence and migration gates
 
 ## Out of scope
 
-- Claims about actual last contact or activity
-- Deployment and device acceptance
+- Guessing historical URLs
+- Public blog provider switch or deployment
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVICE | Record-update age filtering is scoped and validates returned records | passed | Synthetic tests cover record-update threshold, active stage, team scope, paging, invalid thresholds and changed actor. The built-in lead update timestamp is not evidence of last contact. |
-| CLIENTS | Managers can inspect and open aged enquiry records on web and native | pending | Web/native source and private mobile API implemented; role/no-store checks, native typecheck/lint and 59 tests pass. Mobile 548a200 local only. Target update-time/stage/team query and visual/device/release remain pending. |
+| MANIFEST | Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence | passed | Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth. |
+| CUTOVER | Historical routes and content migration are verified in staging before public provider switch | pending | Actual historical URLs, evidence, untagged post and exported page decisions, media review, staging validation and provider switch remain unverified and unperformed. Ghost remains the public provider. |
 
 ## Exact next actions
 
-1. Continue the next approved independent feature; target update-time query/index and visual/device/release acceptance remain deferred.
-   Files: `app/admin/reports.server.ts`, `app/admin/aged-enquiries.tsx`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`
+1. Continue CMS-04 independent migration preparation; obtain and independently review real historical route evidence and editorial decisions before creating a private manifest or activating redirects.
+   Files: `scripts/ghost-route-manifest.mjs`, `scripts/validate-ghost-routes.mjs`, `docs/GHOST-ROUTE-REVIEW.md`, `tests/ghost-route-manifest.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -111,12 +111,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-24 drill-down lists current open tasks by owner in due-date order; it is live rather than a snapshot, does not filter individual deadline buckets, and orphaned tasks may not open. Target owner/status/sort and unassigned OR query/index acceptance is pending.
 - CRM-24 filtered owner lists scan up to 10,000 open tasks for the owner on each load, ordered by ID, and classify using fresh server time; counts may differ from the earlier global summary or change between pages. A truncated scan is disclosed. Target query/index/load and native device remain unverified.
 - CRM-25 measures the lead document update timestamp, not last contact or activity: linked notes, calls and tasks may change independently. Lists are live and can change between pages. Target update-time/stage/team query/index, mobile device and coordinated release remain pending.
+- CMS-04 offline route validator checks consistency only; it does not verify production traffic, aliases, encoded-path equivalence or actual redirect behavior. Untagged content, exported page, media and staging acceptance remain unresolved. Public Ghost remains active.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-03T05:11:27.578Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-boGhsa/typecheck.log`
-- **passed**: `npm run test` (2026-12-03T05:11:43.797Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-boGhsa/test.log`
-- **passed**: `npm run build` (2026-12-03T05:11:49.687Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-boGhsa/build.log`
+- **passed**: `npm run typecheck` (2026-12-03T05:15:35.991Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/typecheck.log`
+- **passed**: `npm run test` (2026-12-03T05:15:52.721Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/test.log`
+- **passed**: `npm run build` (2026-12-03T05:15:58.856Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

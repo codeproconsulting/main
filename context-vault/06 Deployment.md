@@ -754,3 +754,5 @@ CRM-24 task-owner drill-down needs target acceptance of combined status, owner, 
 CRM-24 filtered lists require target owner/status/cursor query/index and load acceptance. The bounded 10,000-task scan runs per selected owner and request. No deployment or OTA occurred.
 
 CRM-25 requires target acceptance of the built-in lead update-time, active-stage, team and sort query/index combination and matched releases. It does not prove absence of contact. No deployment or OTA occurred.
+
+CMS-04 validator is offline and performs no deployment or provider switch. Real routes, media, editorial decisions, staging acceptance and rollback rehearsal remain required before any cutover.

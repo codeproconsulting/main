@@ -1,41 +1,41 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-03-25",
+  "sessionId": "2026-12-03-cms04",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-25",
-  "objective": "Identify open enquiry records not updated recently on web and native.",
+  "activeFeature": "CMS-04",
+  "objective": "Prepare verified historical Ghost route and visibility decisions for safe migration.",
   "scope": [
-    "Scoped inactivity-by-record-update enquiry view",
-    "Web and online native management views"
+    "Offline migration route manifest validation and coverage",
+    "Document explicit route evidence and migration gates"
   ],
   "outOfScope": [
-    "Claims about actual last contact or activity",
-    "Deployment and device acceptance"
+    "Guessing historical URLs",
+    "Public blog provider switch or deployment"
   ],
   "acceptance": [
     {
-      "id": "SERVICE",
-      "description": "Record-update age filtering is scoped and validates returned records",
+      "id": "MANIFEST",
+      "description": "Migration route decisions can be checked for coverage, ambiguity, unsafe redirects and explicit evidence",
       "status": "passed",
-      "evidence": "Synthetic tests cover record-update threshold, active stage, team scope, paging, invalid thresholds and changed actor. The built-in lead update timestamp is not evidence of last contact."
+      "evidence": "Offline synthetic tests cover plan coverage, explicit evidence/visibility decisions, unsafe and ambiguous URLs, duplicate sources, conflicting destinations, chains/loops and generic non-secret CLI output. This checks supplied data only, not historical truth."
     },
     {
-      "id": "CLIENTS",
-      "description": "Managers can inspect and open aged enquiry records on web and native",
+      "id": "CUTOVER",
+      "description": "Historical routes and content migration are verified in staging before public provider switch",
       "status": "pending",
-      "evidence": "Web/native source and private mobile API implemented; role/no-store checks, native typecheck/lint and 59 tests pass. Mobile 548a200 local only. Target update-time/stage/team query and visual/device/release remain pending."
+      "evidence": "Actual historical URLs, evidence, untagged post and exported page decisions, media review, staging validation and provider switch remain unverified and unperformed. Ghost remains the public provider."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next approved independent feature; target update-time query/index and visual/device/release acceptance remain deferred.",
+      "action": "Continue CMS-04 independent migration preparation; obtain and independently review real historical route evidence and editorial decisions before creating a private manifest or activating redirects.",
       "files": [
-        "app/admin/reports.server.ts",
-        "app/admin/aged-enquiries.tsx",
-        "app/admin/mobile-api.ts",
-        "tests/reports.test.mjs"
+        "scripts/ghost-route-manifest.mjs",
+        "scripts/validate-ghost-routes.mjs",
+        "docs/GHOST-ROUTE-REVIEW.md",
+        "tests/ghost-route-manifest.test.mjs"
       ]
     }
   ],
@@ -109,7 +109,8 @@
     "CRM-24 counts stored open task records by current task owner, including records whose lead may be unavailable; it is not historical attribution. At most 10,000 ID-ordered tasks and 20 named owners are shown. Team-restricted managers are denied. Target status/cursor/index and load, visual/device and release remain pending.",
     "CRM-24 drill-down lists current open tasks by owner in due-date order; it is live rather than a snapshot, does not filter individual deadline buckets, and orphaned tasks may not open. Target owner/status/sort and unassigned OR query/index acceptance is pending.",
     "CRM-24 filtered owner lists scan up to 10,000 open tasks for the owner on each load, ordered by ID, and classify using fresh server time; counts may differ from the earlier global summary or change between pages. A truncated scan is disclosed. Target query/index/load and native device remain unverified.",
-    "CRM-25 measures the lead document update timestamp, not last contact or activity: linked notes, calls and tasks may change independently. Lists are live and can change between pages. Target update-time/stage/team query/index, mobile device and coordinated release remain pending."
+    "CRM-25 measures the lead document update timestamp, not last contact or activity: linked notes, calls and tasks may change independently. Lists are live and can change between pages. Target update-time/stage/team query/index, mobile device and coordinated release remain pending.",
+    "CMS-04 offline route validator checks consistency only; it does not verify production traffic, aliases, encoded-path equivalence or actual redirect behavior. Untagged content, exported page, media and staging acceptance remain unresolved. Public Ghost remains active."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -276,24 +277,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:11:27.578Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-boGhsa/typecheck.log"
+      "checkedAt": "2026-12-03T05:15:35.991Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:11:43.797Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-boGhsa/test.log"
+      "checkedAt": "2026-12-03T05:15:52.721Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-03T05:11:49.687Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-boGhsa/build.log"
+      "checkedAt": "2026-12-03T05:15:58.856Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WAVjmq/build.log"
     }
   ],
-  "updatedAt": "2026-12-03T05:11:49.688Z",
-  "verifiedSourceFingerprint": "589fde62c0faf8d20410383aff77d9b4ebec54390e02647d81e8da8700b17d49"
+  "updatedAt": "2026-12-03T05:15:58.857Z",
+  "verifiedSourceFingerprint": "1651072392747d4447d046208ecc4af38051d4042ea2d15eb82269883ed63ca3"
 }

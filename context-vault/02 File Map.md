@@ -781,3 +781,5 @@ CRM-24 uses taskDeadlineReport in app/admin/reports.server.ts, app/admin/task-de
 CRM-24 owner drill-down uses taskDeadlineEntries in app/admin/reports.server.ts, app/admin/task-deadline-entries.tsx and app/admin/mobile-api.ts; the native task list is in src/TaskDeadlineReport.tsx.
 
 CRM-25 uses agedEnquiries in app/admin/reports.server.ts, app/admin/aged-enquiries.tsx and app/admin/mobile-api.ts; native source lives in src/AgedEnquiries.tsx and src/app/aged-enquiries.tsx.
+
+CMS-04 route review uses scripts/ghost-route-manifest.mjs, scripts/validate-ghost-routes.mjs, tests/ghost-route-manifest.test.mjs and docs/GHOST-ROUTE-REVIEW.md. Review manifests and generated import plans remain private and ignored.

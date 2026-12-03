@@ -1,0 +1,39 @@
+# Ghost route review before migration
+
+Ghost remains the public provider. The validator described here is an offline consistency check; it does not verify that a URL was historically served, create redirects, import content, change DNS, deploy, or approve cutover.
+
+Use the ignored local `migration-reports/ghost-import.json` produced by a reviewed import dry run as the plan. Keep the original export and the route review file private; store the review file outside the repository or inside the ignored `migration-reports/` directory. Never put credentials, Ghost settings, access-log entries containing visitor data, or customer information in the manifest, repository, or evidence references. Record a short non-sensitive reference to a separately retained review instead.
+
+Create a separate private JSON file with a `routes` array. Each entry references the exact `id` from the plan's `posts` or `pages` list. Every post and page needs at least one decision, including an explicit decision for untagged content and the exported page. Multiple historic routes can point to the same destination for one item. Example values below are synthetic and are not proposed production routes:
+
+```json
+{
+  "routes": [
+    {
+      "contentId": "synthetic-post",
+      "action": "redirect",
+      "from": "https://example.invalid/old-article",
+      "to": "https://example.invalid/education/blog/article",
+      "evidenceType": "live-route",
+      "evidenceRef": "Synthetic review record"
+    },
+    {
+      "contentId": "synthetic-page",
+      "action": "exclude",
+      "reason": "Synthetic editorial decision",
+      "evidenceType": "operator-confirmation",
+      "evidenceRef": "Synthetic review record"
+    }
+  ]
+}
+```
+
+Use `keep` when source and destination are identical, `redirect` when they differ, or `exclude` for an explicit visibility decision; exclusions need a reason and no URLs. Evidence types are `live-route`, `access-logs`, and `operator-confirmation`. Sources and destinations must be canonical HTTPS URLs without credentials, query strings or fragments. The validator rejects ambiguous encoded path characters, duplicate sources, conflicting destinations, shared destinations across items, and redirect chains or loops. It does not establish whether case variants, host aliases, proxy rewrites, encoded paths, or external redirects have equivalent behavior; review these separately against the actual production configuration.
+
+Run from the repository root, substituting the path to the private review file:
+
+```sh
+node scripts/validate-ghost-routes.mjs migration-reports/ghost-import.json /private/path/reviewed-routes.json
+```
+
+The output contains counts and generic validation errors, not route URLs or evidence references. A successful result means only that the supplied decisions are internally consistent and cover the plan. Verify the evidence independently, check actual historical traffic and routes, review media and rights, decide untagged visibility and the exported page, reconcile publication states, test the Appwrite-backed public pages and redirects in staging, and rehearse rollback before any separate cutover decision. Do not deactivate Ghost while any of those gates remain open.
