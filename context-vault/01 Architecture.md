@@ -776,3 +776,5 @@ CMS-MOB-01 staged media library exposes a limited authorized metadata projection
 CMS-MOB-01 staged native HTML source editing reads only sanitized article body, detects stored markup that would change, previews sanitized blocks and requires explicit acceptance for changed sanitization. A versioned body-only write snapshots and audits the original and retains article/staff locks on uncertainty. This is source editing, not visual block editing.
 
 CMS-MOB-01 staged visual text editing parses the current article into indexed source fragments, permits changes only to canonical plain paragraphs/headings/quotes and preserves all other fragments byte for byte. The server re-derives fragments under current role/version locks, escapes replacement text and snapshots/audits before writing; complex blocks remain read-only in this view.
+
+The staged visual editor can also change individual text runs within canonical bold, italic and link tags. Server-derived source offsets preserve the existing tags, link targets and unrelated fragments; only selected text is escaped and replaced. Unsupported or noncanonical structures remain protected.

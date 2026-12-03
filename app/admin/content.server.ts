@@ -40,9 +40,9 @@ async function snapshot(staff: Staff, post: Post) {
 export type MobileMetadataInput={version:number;title:string;excerpt:string;metaTitle:string;metaDescription:string;author:string};
 export type MobilePublicationInput={version:number;status:string;publishedAt:string};
 export type MobileBodyInput={version:number;body:string;acceptSanitization:boolean};
-export async function updateMobileVisualBlocks(staff:Staff,id:string,version:number,changes:{index:number;text:string}[],refresh:()=>Promise<Staff>){
+export async function updateMobileVisualBlocks(staff:Staff,id:string,version:number,changes:{index:number;text?:string;runs?:{index:number;text:string}[]}[],refresh:()=>Promise<Staff>){
  allow(staff.active&&canEditContent(staff));
- if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(version)||version<1||!Array.isArray(changes)||changes.length<1||changes.length>100||changes.some(change=>!change||typeof change!=='object'||Object.keys(change).length!==2||!Object.hasOwn(change,'index')||!Object.hasOwn(change,'text')))throw new Response('Invalid article blocks.',{status:400});
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(version)||version<1||!Array.isArray(changes)||changes.length<1||changes.length>100||changes.some(change=>!change||typeof change!=='object'||Object.keys(change).length!==2||!Object.hasOwn(change,'index')||!(Object.hasOwn(change,'text')||Object.hasOwn(change,'runs'))))throw new Response('Invalid article blocks.',{status:400});
  return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
   const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
   const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});

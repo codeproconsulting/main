@@ -141,3 +141,13 @@ test('visual block edits reject protected markup, duplicate indices, stale and u
  const actor=user('editor'),body='<p>Editable</p><p><strong>Protected</strong></p>';reset({...basePost(),body});for(const changes of [[{index:1,text:'bad'}],[{index:0,text:'a'},{index:0,text:'b'}],[{index:0,text:'a',extra:true}]])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,changes,async()=>actor),reject(400));await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',2,[{index:0,text:'x'}],async()=>actor),reject(409));await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,text:'x'}],async()=>({...actor,active:false})),reject(403));
  process.env.NODE_ENV='production';try{reset({...basePost(),body});failWrite='after';await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,text:'x'}],async()=>actor),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,2);}finally{process.env.NODE_ENV='test';}
 });
+
+test('visual formatted runs preserve inline marks, links and unrelated imported markup',async()=>{
+ const actor=user('editor'),body='<p>Before <strong>bold</strong> and <em>italic</em> <a href="https://example.invalid" rel="noopener noreferrer">link</a>.</p><figure><img src="https://example.invalid/a.png"></figure>';reset({...basePost(),body});
+ await content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs:[{index:1,text:'new <bold>'},{index:5,text:'new link'}]}],async()=>actor);
+ assert.equal(posts.get('article-one').body,'<p>Before <strong>new &lt;bold&gt;</strong> and <em>italic</em> <a href="https://example.invalid" rel="noopener noreferrer">new link</a>.</p><figure><img src="https://example.invalid/a.png"></figure>');assert.equal(JSON.parse([...revisions.values()][0].payload).body,body);
+});
+test('visual formatted runs reject malformed and duplicate run changes without altering content',async()=>{
+ const actor=user('editor'),body='<p>Before <strong>bold</strong> after</p>';reset({...basePost(),body});
+ for(const runs of [[{index:1,text:'a'},{index:1,text:'b'}],[{index:8,text:'a'}],[{index:1,text:'a',bold:false}],[]])await assert.rejects(()=>content.updateMobileVisualBlocks(actor,'article-one',1,[{index:0,runs}],async()=>actor),reject(400));assert.equal(posts.get('article-one').body,body);assert.equal(revisions.size,0);
+});

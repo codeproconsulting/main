@@ -684,3 +684,5 @@ CMS-MOB-01 staged native media library includes private preview and publisher vi
 CMS-MOB-01 now stages native HTML source editing with sanitized preview and safe versioned saves. A visual block editor and lifecycle/target/device acceptance remain open.
 
 CMS-MOB-01 stages direct visual editing of simple text blocks while retaining complex imported markup unchanged. Rich block manipulation and target/device/lifecycle acceptance remain open.
+
+CMS-MOB-01 visual text editing now stages edits inside supported bold/italic/link runs while preserving markup. Rich formatting controls and complex blocks remain open.
