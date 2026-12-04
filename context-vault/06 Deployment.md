@@ -816,3 +816,5 @@ Author filtering requires target verification of its source-only index, matching
 `CRM_ARTICLE_DUPLICATE_ENABLED` remains off pending synthetic target access, collision and uncertain-write recovery checks plus web/native acceptance. Retained lock recovery is described in `deploy/CRM-DEPLOYMENT.md`; no deployment occurred.
 
 Duplicated tag/caption copying remains part of the default-off duplication release gate. Verify imported metadata shapes and target recovery before activation; no deployment occurred.
+
+`CRM_ARTICLE_TAGS_ENABLED` remains off pending synthetic target role, concurrency, imported-shape and uncertain-write recovery checks plus web/native acceptance. No deployment occurred.

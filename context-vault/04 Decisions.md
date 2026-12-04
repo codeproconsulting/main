@@ -715,3 +715,5 @@ Web and native article discovery use bounded live Appwrite queries and explicit 
 A duplicated article is always a new draft. Only image alternative text is copied from additional metadata; legacy identity, publication state and other metadata including tags are not copied. Content that the sanitizer would change is refused for manual review.
 
 Duplication copies bounded validated tags and feature image caption/alternative text; unrelated metadata, legacy identity and publication state remain excluded. Unknown tag fields are rejected rather than silently discarded.
+
+Tag changes modify only the selected array entry, preserve other metadata and use version checks. Invalid imported tag structures are refused for review. New tags use a public visibility value.

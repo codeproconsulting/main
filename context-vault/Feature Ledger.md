@@ -710,3 +710,5 @@ CMS-MOB-01 stages nested list sibling/child insertion; nested item deletion/reor
 CMS-MOB-01 stages nested list insertion, item deletion and sibling swapping. Unsupported list markup and target/device acceptance remain open.
 
 CMS-MOB-01 stages text edits inside supported formatted table cells; merged or unsupported tables and target/device acceptance remain open.
+
+CMS-MOB-01 stages web/native article tag add/remove with existing metadata preservation, version/access checks and fail-closed uncertain-write recovery. Target/browser/device and release acceptance remain open.

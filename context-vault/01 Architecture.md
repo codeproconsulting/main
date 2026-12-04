@@ -822,3 +822,5 @@ The web blog inventory stages metadata-only paginated discovery with title searc
 Article duplication stages a shared web/native service with source-version and current-role checks, distinct draft identity and an audited create under post/new/staff locks. Unsanitized source is rejected rather than silently changed.
 
 Draft duplication now preserves validated Ghost-style tags and image captions in addition to image alternative text; unsupported tag shapes cause a review error.
+
+Article tags use a shared versioned, role-rechecked mutation with revision and audit records under post/staff locks. Existing tag entries and unrelated metadata are preserved.

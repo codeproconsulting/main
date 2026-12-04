@@ -840,3 +840,5 @@ Web article discovery uses `app/admin/blogs.tsx`, `app/admin/content.server.ts` 
 Article duplication uses `app/admin/content.server.ts`, `app/admin/blog-edit.tsx`, `app/admin/mobile-api.ts`, and mobile `src/ArticleDuplicate.tsx` with synthetic CMS/API/native interaction tests.
 
 Duplication metadata validation and preservation are in `app/admin/content.server.ts`; web/native descriptions and CMS workflow tests reflect the allowlist.
+
+Article tag management spans `app/admin/content.server.ts`, `app/admin/blog-edit.tsx`, mobile content/API handlers and mobile `src/ArticleTags.tsx`; synthetic workflow and interaction tests cover it.

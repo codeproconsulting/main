@@ -1008,3 +1008,5 @@ Web blog discovery is staged behind a default-off flag; synthetic access, valida
 Web and native article duplication are staged behind a default-off flag. Synthetic permission, version, collision, preservation and uncertain-write checks passed. Target, interactive browser/device and coordinated release remain pending.
 
 Draft duplication now stages validated tag and image-caption copying, superseding the earlier omission. Target, browser/device and release acceptance remain pending.
+
+Web/native article tag add/remove is staged behind a default-off flag. New tags are public; imported entries remain unchanged unless removed. Synthetic checks passed; target, browser/device and release acceptance remain pending.
