@@ -735,3 +735,5 @@ Copied legacy social image values remain as stored; the public Appwrite projecti
 Canonical overrides require HTTPS without credentials or fragments; external HTTPS destinations are allowed and require editorial review. Invalid imported values fall back. Ghost canonical behavior remains unchanged.
 
 Canonical revision restore requires separate acknowledgement so older clients cannot unknowingly alter SEO. Missing values are restored as absent; malformed metadata is rejected and public projection filters invalid legacy URLs.
+
+CMS-MOB-01: Unsaved article warning uses a router blocker and browser-controlled unload prompt; it does not save editor data to browser storage.

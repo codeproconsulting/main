@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { useState } from "react";
-import { Form,Link,data,redirect,useActionData,useLoaderData,useSearchParams } from "react-router";
+import { useEffect,useRef,useState } from "react";
+import { Form,Link,data,redirect,useActionData,useBlocker,useLoaderData,useSearchParams } from "react-router";
 import type { ActionFunctionArgs,LoaderFunctionArgs } from "react-router";
 import { ArticleMediaPicker } from "./article-media-picker";
 import { RichEditor } from "./rich-editor";
@@ -19,6 +19,14 @@ export default function BlogEditor() {
 function EditorForm({name,publisher,post,imageAlt:initialAlt,duplicateAvailable,duplicateSubmissionId,tags,tagAvailable,tagError,featured,featuredError,featuredAvailable,imageDetails,imageDetailsError,imageDetailsAvailable,social,socialError,socialAvailable,canonical,canonicalError,canonicalAvailable}:Awaited<ReturnType<typeof loader>>) {
   const result=useActionData<typeof action>(), [query]=useSearchParams();
   const [dirty,setDirty]=useState(false);
+  const submitting=useRef(false);
+  const blocker=useBlocker(()=>dirty&&!submitting.current);
+  useEffect(()=>{
+    if(!dirty)return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue="";};
+    window.addEventListener("beforeunload",warn);
+    return ()=>window.removeEventListener("beforeunload",warn);
+  },[dirty]);
   const [title,setTitle]=useState(post?.title??""), [slug,setSlug]=useState(post?.slug??"");
   const [customSlug,setCustomSlug]=useState(Boolean(post));
   const [section,setSection]=useState(post?.section??"education"), [status,setStatus]=useState(post?.status??"draft");
@@ -33,8 +41,9 @@ function EditorForm({name,publisher,post,imageAlt:initialAlt,duplicateAvailable,
     <PageHeading eyebrow="BLOG STUDIO" title={post?"Edit article":"New article"} description={post?`Version ${post.version} · ${post.status}`:"Draft an article for the ProConsulting blog."}/>
     <ActionError error={result?.error}/>
     {dirty?<p className="crm-muted" role="status">Unsaved changes</p>:query.has("saved")?<p className="crm-success" role="status">Article saved.</p>:null}
+    {blocker.state==="blocked"&&<section className="crm-alert" role="alert"><p>You have unsaved changes. Leave this article and discard them?</p><button type="button" onClick={()=>blocker.reset()}>Keep editing</button> <button type="button" onClick={()=>blocker.proceed()}>Discard and leave</button></section>}
     {readOnly&&<p className="crm-alert">A publisher must edit this live or scheduled article.</p>}
-    <Form method="post" className="crm-editor-grid" onSubmit={e=>{if(readOnly)e.preventDefault();}}>
+    <Form method="post" className="crm-editor-grid" onSubmit={e=>{if(readOnly){e.preventDefault();return;}submitting.current=true;queueMicrotask(()=>{submitting.current=false;});}}>
       <input type="hidden" name="version" value={post?.version??0}/>
       <section className="crm-panel crm-padded crm-form crm-writing">
         <label>Article title<input name="title" required maxLength={300} value={title} readOnly={readOnly} onChange={e=>{

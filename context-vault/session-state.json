@@ -31,18 +31,17 @@
       "id": "AUTHOR",
       "description": "Authorized staff can safely create and edit content with version and publication controls",
       "status": "pending",
-      "evidence": "Staged, default-off native workflows cover draft creation, metadata, sanitized HTML source, supported visual blocks including formatted and nested list text, simple/ formatted tables, first-party image insertion and editing, private media upload/visibility, revisions and publication. Focused server/API suite passed 58 tests; CRM session verifier passed typecheck/tests/build; mobile typecheck/lint and 63 tests passed. Mobile checkpoint f10f75c is local only. Unsupported structures remain protected; approved embed policy, connected editor lifecycle, target and device acceptance remain open. No deployment or OTA publication. Mobile afb0ddd records collapsed selections and displays selection length; typecheck, lint and 63 existing tests passed. Interactive selection/toolbar behavior remains untested. Mobile c8682b7 adds component interaction checks for selection, reviewed save, access loss/restoration and stale deletion confirmation; 67 mobile tests, typecheck and lint passed. The first lint run failed due to a render-time ref update; corrected and reran. Mobile 6b0eeb3 invalidates stale confirmations after reconnect for HTML, append, publication, cover, history and media visibility; six synthetic interactive scenarios passed. Mobile typecheck, lint and 73 tests passed. Formatted-table row move/delete and accessible row controls staged; 59 focused CMS tests, 75 mobile tests and mobile typecheck/lint passed. Mobile 940d4e9 local only. Formatted-table row insertion preserves existing markup and validates cells/limits; 61 focused CMS tests and 76 mobile tests plus typecheck/lint passed. Mobile f6eb5c6 local only. Empty canonical formatted-table cells now project editable runs and row insertion accepts blanks; 62 focused CMS tests, 76 mobile tests and typecheck/lint passed. Mobile 39d24e9 local only. Empty inline bold, italic and link wrappers now remain editable in supported blocks, lists and tables, with simple wrapper removal/link changes; 64 focused CMS tests and CRM typecheck/tests/build passed. Web/native draft duplication is staged default-off with version, permission, sanitizer and uncertain-write protections; 67 focused CMS/API checks and 77 mobile tests passed. Mobile 3d6ff92 local only. Duplication now retains bounded validated tags and image captions; synthetic CMS/API suite passed 67 tests and mobile 77 tests plus typecheck/lint passed. Mobile d18ebd3 local only. Web/native tag add/remove staged default-off with metadata preservation, version/access and audit checks; 70 focused CMS/API tests and 79 mobile tests passed. Mobile b13e977 local only. Web/native featured editorial setting staged default-off; 73 focused CMS/API tests and 80 mobile tests passed. Public placement and historical featured reconciliation are not implemented. Mobile 71d8926 local only. Appwrite-backed public featured labels now staged separately default-off in both blog listings; 39 synthetic blog/workspace tests and CRM typecheck/tests/build passed. Ghost behavior and chronology unchanged. Web/native feature-image descriptions and separately gated Appwrite captions staged; both restore paths and cover-caption replacement covered. Focused suite 92 tests, mobile 81 tests and CRM verifier passed. Mobile 4591b52 local only. Revision restore now stages opt-in tags/featured preview and explicit acknowledgement with unrelated metadata preservation; 79 focused CMS/API/content tests and 82 mobile tests passed. Mobile f01e808 local only. Web/native social metadata and Appwrite-only social tags staged default-off; 98 focused CMS/API/blog tests, 83 mobile tests and verifier passed. Social revision restore remains open. Mobile 772cf18 local only. Social revision restore now stages preview and separate acknowledgement; 83 focused CMS/API/content tests, 84 mobile tests and verifier passed. Mobile 7fb43e0 local only. Draft duplication now preserves bounded social fields; combined editorial/social revision acknowledgements pass synthetic tests. Focused suite 83 tests, mobile 84 tests and CRM verifier passed. Mobile fca33a0 local only. Web/native canonical editing and separately gated Appwrite output staged; 105 focused CMS/API/blog tests, 85 mobile tests and CRM verifier passed. Canonical revision restore remains open. Mobile 05bab51 local only. Canonical revision restore now stages preview and separate acknowledgement; combined modes pass synthetic tests. Focused CMS/API/content suite 89 tests, mobile 86 tests and verifier passed. Mobile 230d697 local only."
+      "evidence": "Staged, default-off native workflows cover draft creation, metadata, sanitized HTML source, supported visual blocks including formatted and nested list text, simple/ formatted tables, first-party image insertion and editing, private media upload/visibility, revisions and publication. Focused server/API suite passed 58 tests; CRM session verifier passed typecheck/tests/build; mobile typecheck/lint and 63 tests passed. Mobile checkpoint f10f75c is local only. Unsupported structures remain protected; approved embed policy, connected editor lifecycle, target and device acceptance remain open. No deployment or OTA publication. Mobile afb0ddd records collapsed selections and displays selection length; typecheck, lint and 63 existing tests passed. Interactive selection/toolbar behavior remains untested. Mobile c8682b7 adds component interaction checks for selection, reviewed save, access loss/restoration and stale deletion confirmation; 67 mobile tests, typecheck and lint passed. The first lint run failed due to a render-time ref update; corrected and reran. Mobile 6b0eeb3 invalidates stale confirmations after reconnect for HTML, append, publication, cover, history and media visibility; six synthetic interactive scenarios passed. Mobile typecheck, lint and 73 tests passed. Formatted-table row move/delete and accessible row controls staged; 59 focused CMS tests, 75 mobile tests and mobile typecheck/lint passed. Mobile 940d4e9 local only. Formatted-table row insertion preserves existing markup and validates cells/limits; 61 focused CMS tests and 76 mobile tests plus typecheck/lint passed. Mobile f6eb5c6 local only. Empty canonical formatted-table cells now project editable runs and row insertion accepts blanks; 62 focused CMS tests, 76 mobile tests and typecheck/lint passed. Mobile 39d24e9 local only. Empty inline bold, italic and link wrappers now remain editable in supported blocks, lists and tables, with simple wrapper removal/link changes; 64 focused CMS tests and CRM typecheck/tests/build passed. Web/native draft duplication is staged default-off with version, permission, sanitizer and uncertain-write protections; 67 focused CMS/API checks and 77 mobile tests passed. Mobile 3d6ff92 local only. Duplication now retains bounded validated tags and image captions; synthetic CMS/API suite passed 67 tests and mobile 77 tests plus typecheck/lint passed. Mobile d18ebd3 local only. Web/native tag add/remove staged default-off with metadata preservation, version/access and audit checks; 70 focused CMS/API tests and 79 mobile tests passed. Mobile b13e977 local only. Web/native featured editorial setting staged default-off; 73 focused CMS/API tests and 80 mobile tests passed. Public placement and historical featured reconciliation are not implemented. Mobile 71d8926 local only. Appwrite-backed public featured labels now staged separately default-off in both blog listings; 39 synthetic blog/workspace tests and CRM typecheck/tests/build passed. Ghost behavior and chronology unchanged. Web/native feature-image descriptions and separately gated Appwrite captions staged; both restore paths and cover-caption replacement covered. Focused suite 92 tests, mobile 81 tests and CRM verifier passed. Mobile 4591b52 local only. Revision restore now stages opt-in tags/featured preview and explicit acknowledgement with unrelated metadata preservation; 79 focused CMS/API/content tests and 82 mobile tests passed. Mobile f01e808 local only. Web/native social metadata and Appwrite-only social tags staged default-off; 98 focused CMS/API/blog tests, 83 mobile tests and verifier passed. Social revision restore remains open. Mobile 772cf18 local only. Social revision restore now stages preview and separate acknowledgement; 83 focused CMS/API/content tests, 84 mobile tests and verifier passed. Mobile 7fb43e0 local only. Draft duplication now preserves bounded social fields; combined editorial/social revision acknowledgements pass synthetic tests. Focused suite 83 tests, mobile 84 tests and CRM verifier passed. Mobile fca33a0 local only. Web/native canonical editing and separately gated Appwrite output staged; 105 focused CMS/API/blog tests, 85 mobile tests and CRM verifier passed. Canonical revision restore remains open. Mobile 05bab51 local only. Canonical revision restore now stages preview and separate acknowledgement; combined modes pass synthetic tests. Focused CMS/API/content suite 89 tests, mobile 86 tests and verifier passed. Mobile 230d697 local only. Web editor now warns before leaving unsaved main-form changes; two synthetic navigation/unload checks passed. Browser acceptance and in-flight edits remain open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue CMS-MOB-01 with remaining approved authoring and lifecycle gaps, preserving imported content and deferring target/device/release acceptance.",
+      "action": "Complete web editor save lifecycle protection, including edits made while a save is in flight; then continue approved CMS-MOB-01 authoring gaps. Defer target, browser/device and release acceptance.",
       "files": [
-        "app/admin/content.server.ts",
-        "app/admin/history.tsx",
-        "../Proconsulting-App/src/ArticleHistory.tsx",
-        "tests/cms-workflow.test.mjs"
+        "app/admin/blog-edit.tsx",
+        "app/admin/rich-editor.tsx",
+        "tests/blog-editor-guard.test.mjs"
       ]
     }
   ],
@@ -142,7 +141,8 @@
     "Social metadata editing and Appwrite public tags are default-off. Revision restore keeps current social fields unless the separately gated and acknowledged social restore mode is enabled; target imported metadata, HTTPS URLs, browser/device and release acceptance remain pending. Ghost output unchanged.",
     "Social revision restore is default-off and requires matched client acknowledgement; combined editorial/social modes pass synthetic checks; target/browser/device behavior remains unverified.",
     "Canonical editing and Appwrite output remain default-off. External HTTPS destinations require editorial SEO review; imported invalid overrides fall back. Revision restore retains current canonical unless the separately gated and acknowledged canonical mode is enabled. Target/browser/device and release acceptance remain pending.",
-    "Canonical revision restore is default-off and requires matched client acknowledgement. Historical invalid URLs may remain stored but are not emitted publicly; target SEO/browser/device and release acceptance remain pending."
+    "Canonical revision restore is default-off and requires matched client acknowledgement. Historical invalid URLs may remain stored but are not emitted publicly; target SEO/browser/device and release acceptance remain pending.",
+    "Web unsaved-edit protection is staged and synthetic checks pass; real browser behavior and edits made during an in-flight save need acceptance. Browser unload prompts are browser-controlled and are not autosave."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -309,24 +309,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-04T05:53:28.971Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C7UEfC/typecheck.log"
+      "checkedAt": "2026-12-04T18:21:01.154Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-huD07v/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-04T05:53:47.640Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C7UEfC/test.log"
+      "checkedAt": "2026-12-04T18:21:20.669Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-huD07v/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-04T05:53:53.393Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C7UEfC/build.log"
+      "checkedAt": "2026-12-04T18:21:26.818Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-huD07v/build.log"
     }
   ],
-  "updatedAt": "2026-12-04T05:54:12.371Z",
-  "verifiedSourceFingerprint": "7f69e52eafd997cc4265ceff21f7d72ee70b8d2cea35f32575660b5a6b529bc8"
+  "updatedAt": "2026-12-04T18:21:26.982Z",
+  "verifiedSourceFingerprint": "ebc779b590322ea7a30774ed8bce14632d44d5b47a1a047f1300038ba3c8933f"
 }

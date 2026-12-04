@@ -730,3 +730,5 @@ CMS-MOB-01 stages social-field duplication and synthetic combined editorial/soci
 CMS-MOB-01 stages web/native canonical editing and separately gated Appwrite canonical output. Canonical revision restore and target/browser/device acceptance remain open.
 
 CMS-MOB-01 stages separately gated canonical revision restore with preview and acknowledgement. Target/browser/device and release acceptance remain open.
+
+CMS-MOB-01 continuation: web unsaved main-form edits prompt before navigation or browser unload; synthetic router/unload checks pass. Browser and save-in-flight acceptance remain open.

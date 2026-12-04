@@ -1028,3 +1028,5 @@ Draft duplication now stages copying social fields; combined editorial/social re
 Web/native canonical editing and Appwrite-only public canonical overrides are staged behind separate default-off flags. Revision restore currently keeps the current canonical value. Target SEO, browser/device and release acceptance remain pending.
 
 Canonical revision restore is staged behind a separate default-off flag, superseding the prior gap. Synthetic acknowledgement, preservation and combined-mode checks passed; target/browser/device and release acceptance remain pending.
+
+CMS-MOB-01: Web article editing stages a confirmation for in-app navigation with unsaved main-form changes and a browser unload warning; submission bypass is temporary. Browser acceptance, in-flight edit handling and autosave remain open.
