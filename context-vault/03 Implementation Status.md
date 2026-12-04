@@ -1020,3 +1020,5 @@ Web/native image alt and caption editing, caption-aware cover selection and revi
 Restoring tags and featured state from article revisions is staged behind a default-off flag. Synthetic preview, acknowledgement, version and preservation checks passed; target/browser/device and release acceptance remain pending.
 
 Open Graph and Twitter fields are staged for web/native editing and separately gated Appwrite article delivery. Revision restore currently keeps current social metadata; target/browser/device and release acceptance remain pending.
+
+Social metadata revision restore is staged behind a separate default-off flag, superseding the prior restore gap. Synthetic acknowledgement, preservation and preview checks passed; combined target modes and browser/device acceptance remain pending.

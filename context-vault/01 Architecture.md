@@ -834,3 +834,5 @@ Feature image descriptions use a versioned web/native mutation preserving unrela
 Revision restore can explicitly restore tags and featured state from validated snapshots while preserving unrelated current metadata. Web/mobile previews disclose the values, and the server requires a matching restore-mode acknowledgement.
 
 Web/native social metadata uses a bounded, versioned, role-rechecked mutation preserving unrelated metadata. Appwrite-only public social tags are separately gated and whitelist HTTPS image URLs.
+
+A separately gated revision mode previews and restores bounded social-sharing fields with an explicit client acknowledgement, preserving unrelated current metadata.

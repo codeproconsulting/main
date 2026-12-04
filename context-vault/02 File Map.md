@@ -852,3 +852,5 @@ Image descriptions span `app/admin/content.server.ts`, `app/admin/blog-edit.tsx`
 Revision editorial metadata restore spans `app/admin/content.server.ts`, `app/admin/history.tsx`, mobile revision handlers and `src/ArticleHistory.tsx`; synthetic workflow and interaction checks cover it.
 
 Social sharing spans `app/admin/content.server.ts`, web/mobile article handlers, `app/lib/public-content.server.ts`, article routes and mobile `src/ArticleSocial.tsx`; synthetic CMS/API/blog/native tests cover it.
+
+Social revision restore extends `app/admin/content.server.ts`, `app/admin/history.tsx`, mobile revision handlers and mobile `src/ArticleHistory.tsx`, with synthetic workflow and interaction tests.

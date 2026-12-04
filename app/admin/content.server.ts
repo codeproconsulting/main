@@ -69,8 +69,8 @@ export async function updateArticleTags(staff:Staff,id:string,version:number,ope
  }));
 }
 function restoreEditorialMetadata(current:Record<string,unknown>,old:Post){
- if(process.env.CRM_ARTICLE_REVISION_METADATA_ENABLED!=='true')return current;
- const previous=imageMetadata(old.metadata);if(!previous)throw new Response('Revision metadata needs review before restoring.',{status:409});articleTags(old);articleFeatured(old);const result={...current};for(const key of ['tags','featured']){if(Object.hasOwn(previous,key))result[key]=previous[key];else delete result[key];}return result;
+ const editorial=process.env.CRM_ARTICLE_REVISION_METADATA_ENABLED==='true',social=process.env.CRM_ARTICLE_REVISION_SOCIAL_ENABLED==='true';if(!editorial&&!social)return current;
+ const previous=imageMetadata(old.metadata);if(!previous)throw new Response('Revision metadata needs review before restoring.',{status:409});if(editorial){articleTags(old);articleFeatured(old);}if(social)articleSocial(old);const result={...current},keys=[...(editorial?['tags','featured']:[]),...(social?Object.keys(socialFields):[])];for(const key of keys){if(Object.hasOwn(previous,key))result[key]=previous[key];else delete result[key];}return result;
 }
 async function snapshot(staff: Staff, post: Post) {
   const id = createHash("sha256").update(`revision:${post.$id}:${post.version}`).digest("hex").slice(0, 32);
@@ -144,8 +144,8 @@ export async function setMobileCover(staff:Staff,id:string,mediaId:string,versio
   catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article cover could not be confirmed. Contact an administrator before retrying.');}
  })));
 }
-export async function restoreMobilePost(staff:Staff,id:string,revisionId:string,version:number,refresh:()=>Promise<Staff>,restoreEditorial=false){
- allow(staff.active&&canEditContent(staff));if((process.env.CRM_ARTICLE_REVISION_METADATA_ENABLED==='true')!==restoreEditorial)throw new Response('Revision options changed. Reload before restoring.',{status:409});
+export async function restoreMobilePost(staff:Staff,id:string,revisionId:string,version:number,refresh:()=>Promise<Staff>,restoreEditorial=false,restoreSocial=false){
+ allow(staff.active&&canEditContent(staff));if((process.env.CRM_ARTICLE_REVISION_SOCIAL_ENABLED==='true')!==restoreSocial||(process.env.CRM_ARTICLE_REVISION_METADATA_ENABLED==='true')!==restoreEditorial)throw new Response('Revision options changed. Reload before restoring.',{status:409});
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(revisionId)||!Number.isSafeInteger(version)||version<1)throw new Response('Invalid revision request.',{status:400});
  return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
   const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
@@ -321,8 +321,8 @@ export async function savePost(staff: Staff, id: string, form: FormData, revisio
     return post;
   });
 }
-export async function restorePost(staff: Staff, id: string, revisionId: string, version: string, restoreEditorial=false) {
-  if((process.env.CRM_ARTICLE_REVISION_METADATA_ENABLED==='true')!==restoreEditorial)throw new Response("Revision options changed. Reload before restoring.",{status:409});
+export async function restorePost(staff: Staff, id: string, revisionId: string, version: string, restoreEditorial=false, restoreSocial=false) {
+  if((process.env.CRM_ARTICLE_REVISION_SOCIAL_ENABLED==='true')!==restoreSocial||(process.env.CRM_ARTICLE_REVISION_METADATA_ENABLED==='true')!==restoreEditorial)throw new Response("Revision options changed. Reload before restoring.",{status:409});
   const post = await postFor(staff, id);
   const revision = await getDocument<{ postId: string; payload: string }>("revisions", revisionId);
   allow(revision.postId === post.$id);

@@ -722,3 +722,5 @@ CMS-MOB-01 stages web/native image description editing and Appwrite-only public 
 CMS-MOB-01 stages opt-in revision restoration of tags and featured state with preview and acknowledgement. Target/browser/device and release acceptance remain open.
 
 CMS-MOB-01 stages web/native social metadata editing and Appwrite-only social tag delivery; revision restoration of social fields and target/browser/device acceptance remain open.
+
+CMS-MOB-01 stages separately gated social metadata revision restore with previews and explicit acknowledgement. Combined target modes, browser/device and release acceptance remain open.

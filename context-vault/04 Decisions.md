@@ -727,3 +727,5 @@ Feature image captions are rendered as escaped plain text only for Appwrite-back
 Revision editorial restore is opt-in and explicitly acknowledged. Missing tags/featured values are restored as absent; malformed revision metadata is rejected and unrelated current metadata remains intact.
 
 Social image URLs must use HTTPS without credentials. Public projection applies bounded allowlisted fields only. Ghost output remains unchanged, and revision restore does not yet replace social metadata.
+
+Social revision restore requires a separate acknowledgement so older clients cannot unknowingly change social fields. Missing fields are restored as absent; malformed revision metadata is rejected.
