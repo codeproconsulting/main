@@ -830,3 +830,5 @@ Featured article state is stored as an explicit optional metadata boolean throug
 Appwrite-backed public listings can project an explicitly true featured marker and render a label when a separate default-off display flag is enabled. Published/time filtering and chronological ordering are unchanged; Ghost output is unchanged.
 
 Feature image descriptions use a versioned web/native mutation preserving unrelated metadata; cover selection replaces its caption and revision restores recover it. A separate default-off Appwrite public display gate renders bounded caption text.
+
+Revision restore can explicitly restore tags and featured state from validated snapshots while preserving unrelated current metadata. Web/mobile previews disclose the values, and the server requires a matching restore-mode acknowledgement.

@@ -573,8 +573,8 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(!isJson(request))return reply({error:'Expected JSON.'},415);
       const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,2048,'Article restore')).text();
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
-      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||typeof body.revisionId!=='string'||!Number.isSafeInteger(body.version))return reply({error:'Invalid revision fields.'},400);
-      return reply(await restoreMobilePost(staff,id,body.revisionId,body.version,refresh));
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(key=>!['revisionId','version','restoreEditorial'].includes(key))||typeof body.revisionId!=='string'||!Number.isSafeInteger(body.version)||body.restoreEditorial!==undefined&&typeof body.restoreEditorial!=='boolean')return reply({error:'Invalid revision fields.'},400);
+      return reply(await restoreMobilePost(staff,id,body.revisionId,body.version,refresh,body.restoreEditorial===true));
     }
     if(params.resource==='article-image-details'){
       if(process.env.CRM_ARTICLE_IMAGE_DETAILS_ENABLED!=='true')return reply({error:'Image description is not enabled.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,8192,'Image description')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==3||!Number.isSafeInteger(body.version)||typeof body.alt!=='string'||typeof body.caption!=='string')return reply({error:'Invalid image description.'},400);return reply(await updateArticleImageDetails(staff,id,body.version,body.alt,body.caption,refresh));

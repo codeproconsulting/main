@@ -723,3 +723,5 @@ Missing featured metadata is presented as unset, not inferred from old imports. 
 Featured status adds a label within the existing chronological page rather than changing pagination or ordering. Ghost delivery and routes remain unchanged.
 
 Feature image captions are rendered as escaped plain text only for Appwrite-backed article pages when explicitly enabled. Ghost output and fallback markup remain unchanged. Existing unrelated metadata is preserved.
+
+Revision editorial restore is opt-in and explicitly acknowledged. Missing tags/featured values are restored as absent; malformed revision metadata is rejected and unrelated current metadata remains intact.

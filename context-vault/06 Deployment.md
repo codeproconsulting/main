@@ -824,3 +824,5 @@ Duplicated tag/caption copying remains part of the default-off duplication relea
 `BLOG_FEATURED_DISPLAY_ENABLED` defaults off and only affects Appwrite-backed public listings. Validate role, published-only visibility, metadata, rendering and migration acceptance before coordinated activation; Ghost stays active until cutover gates pass.
 
 `CRM_ARTICLE_IMAGE_DETAILS_ENABLED` and `BLOG_IMAGE_CAPTION_DISPLAY_ENABLED` default off. Target preservation, restore, access and public rendering checks are required; no deployment or Ghost cutover occurred.
+
+`CRM_ARTICLE_REVISION_METADATA_ENABLED` defaults off until matched web/native compatibility, target access, acknowledgement and recovery checks pass. No deployment or Ghost cutover occurred.

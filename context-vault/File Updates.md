@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 4, 2026, 10:27 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 4, 2026, 10:32 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,10 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `app/education/routes/blog.$slug.tsx`
-- `app/immigration/routes/blog.$slug.tsx`
+- `app/admin/content.server.ts`
+- `app/admin/history.tsx`
+- `app/admin/mobile-api.ts`
+- `app/admin/mobile-content.server.ts`
+- `deploy/CRM-DEPLOYMENT.md`
+- `tests/cms-workflow.test.mjs`
+- `tests/mobile-content.test.mjs`

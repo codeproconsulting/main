@@ -718,3 +718,5 @@ CMS-MOB-01 stages explicit featured article settings on web/native with version/
 CMS-MOB-01 stages default-off featured labels in Appwrite-backed public education and immigration listings. Chronological ordering and Ghost behavior remain unchanged; placement across pages and target/browser acceptance remain open.
 
 CMS-MOB-01 stages web/native image description editing and Appwrite-only public caption display, including caption-aware cover selection and revision restore. Target/browser/device and release remain open.
+
+CMS-MOB-01 stages opt-in revision restoration of tags and featured state with preview and acknowledgement. Target/browser/device and release acceptance remain open.

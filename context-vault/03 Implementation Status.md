@@ -1016,3 +1016,5 @@ Web/native featured setting is staged default-off with role/version/audit protec
 Featured labels are staged for Appwrite-backed education and immigration listings behind a separate default-off display flag, superseding the earlier absence of public consumption. They do not reorder or surface older posts; target/browser and cutover acceptance remain pending.
 
 Web/native image alt and caption editing, caption-aware cover selection and revision restore, and Appwrite-only public caption display are staged behind default-off flags. Synthetic tests passed; target/browser/device and release acceptance remain pending.
+
+Restoring tags and featured state from article revisions is staged behind a default-off flag. Synthetic preview, acknowledgement, version and preservation checks passed; target/browser/device and release acceptance remain pending.
