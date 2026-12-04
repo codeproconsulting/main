@@ -69,7 +69,7 @@ function EditorForm({recoveryAvailable,name,publisher,post,imageAlt:initialAlt,d
     {result?.uncertain&&<p className="crm-alert" role="status">The save may have completed. Copy any unsaved text, then check the latest article before retrying; do not submit it again from this screen.</p>}
     {saving&&<p className="crm-muted" role="status">Saving article… Editing will resume if the save fails.</p>}
     {editorBusy&&<p className="crm-muted" role="status">Preparing article preview…</p>}
-    {recoveryAvailable&&post&&<ArticleRecovery id={post.$id} disabled={unsaved||readOnly} onApply={applyRecovery} onBusyChange={setRecoveryBusy} onApplied={autosave.resume}/>}
+    {recoveryAvailable&&post&&<ArticleRecovery id={post.$id} disabled={unsaved||readOnly} onApply={applyRecovery} onBusyChange={setRecoveryBusy} onApplied={autosave.resume} onDiscarded={autosave.discarded} onDiscardFailure={autosave.stop}/>}
     {recoveryAvailable&&post&&autosave.message&&<p role="status" className="crm-muted">{autosave.message}</p>}
     <Form ref={editorForm} method="post" className="crm-editor-grid" onSubmit={e=>{if(readOnly){e.preventDefault();return;}submitting.current=true;queueMicrotask(()=>{submitting.current=false;});}}>
       <input type="hidden" name="version" value={post?.version??0}/>

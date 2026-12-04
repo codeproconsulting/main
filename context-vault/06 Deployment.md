@@ -844,3 +844,5 @@ CMS-MOB-01: Recovery API is source-only and remains disabled until collection pr
 CMS-MOB-01: Recovery review remains default-off; collection provisioning, autosave completion and end-to-end acceptance precede rollout.
 
 CMS-MOB-01: Web autosave remains default-off pending additive recovery collection, retention, recovery lifecycle and target/browser acceptance. No provisioning or release was performed.
+
+CMS-MOB-01: Recovery discard and autosave remain source-only/default-off pending schema, retention, browser/device and target acceptance.

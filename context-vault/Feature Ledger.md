@@ -748,3 +748,5 @@ CMS-MOB-01 continuation: staged authenticated, no-store recovery endpoint with b
 CMS-MOB-01 continuation: staged explicit web recovery review and sanitized loading with stale/current-work guards. Nine focused UI/guard checks and full verifier pass; autosave remains open.
 
 CMS-MOB-01 continuation: staged default-off debounced private web autosave for existing articles, with draft review, revision tracking and fail-closed errors. Eleven focused synthetic checks and full verifier pass. Stale-draft discard, retention, native and browser/target acceptance remain open.
+
+CMS-MOB-01 continuation: staged version-checked web recovery discard with monotonic marker and halted autosave after uncertainty. Twelve focused synthetic checks and full verifier pass. Retention and native recovery remain open.

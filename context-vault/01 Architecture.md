@@ -850,3 +850,5 @@ CMS-MOB-01: The staged private recovery endpoint uses authenticated, no-store re
 CMS-MOB-01: The staged web editor can review private recovery content as text and explicitly load sanitized content without changing publication status.
 
 CMS-MOB-01: Staged web autosave writes private actor-bound recovery snapshots independently of publication; existing unreviewed drafts block automatic replacement.
+
+CMS-MOB-01: Recovery discard clears the active payload but retains a monotonic revision marker to reject stale concurrent writers.
