@@ -741,3 +741,5 @@ CMS-MOB-01: Unsaved article warning uses a router blocker and browser-controlled
 CMS-MOB-01: Freeze article edits during POST saves to prevent changes after the submitted snapshot being lost on redirect.
 
 CMS-MOB-01: Only one separate article metadata form may hold a draft at a time; uncertain writes retain the draft but disable retry until reconciliation.
+
+CMS-MOB-01: Article save and competing metadata operations wait for rich preview sanitization to settle to avoid saving a stale editor snapshot.

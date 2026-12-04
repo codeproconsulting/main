@@ -4,8 +4,8 @@ import { ArticleMediaPicker } from "./article-media-picker";
 type Mode = "visual" | "html" | "preview";
 type Insert = "Link" | "Image" | "Table";
 
-export function RichEditor({initial,readOnly=false,title,author,excerpt,image,imageAlt,onEdit}:{
-  initial:string; readOnly?:boolean; title:string; author:string; excerpt:string; image:string; imageAlt:string; onEdit:()=>void;
+export function RichEditor({initial,readOnly=false,title,author,excerpt,image,imageAlt,onEdit,onBusyChange}:{
+  initial:string; readOnly?:boolean; title:string; author:string; excerpt:string; image:string; imageAlt:string; onEdit:()=>void; onBusyChange:(busy:boolean)=>void;
 }) {
   const [mode,setMode] = useState<Mode>("visual");
   const [value,setValue] = useState(initial);
@@ -23,7 +23,7 @@ export function RichEditor({initial,readOnly=false,title,author,excerpt,image,im
     if (next === mode || busy) return;
     setError(""); setInsert(undefined); selection.current = null;
     if (next === "html") {setMode(next); return;}
-    setBusy(true);
+    setBusy(true); onBusyChange(true);
     try {
       const body = new FormData(); body.set("body",value);
       const response = await fetch("/admin/blog-preview",{method:"POST",body});
@@ -34,7 +34,7 @@ export function RichEditor({initial,readOnly=false,title,author,excerpt,image,im
       if (next === "visual") setValue(html);
       setMode(next);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Preview unavailable."); }
-    finally { setBusy(false); }
+    finally { setBusy(false); onBusyChange(false); }
   }
 
   function rememberSelection() {

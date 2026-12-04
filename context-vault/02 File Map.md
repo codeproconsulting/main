@@ -862,3 +862,5 @@ Canonical settings span `app/admin/content.server.ts`, web/mobile handlers, publ
 Canonical revision restore extends `app/admin/content.server.ts`, `app/admin/history.tsx`, mobile revision handlers and mobile `src/ArticleHistory.tsx`, with synthetic workflow and interaction tests.
 
 Web editor navigation protection: `app/admin/blog-edit.tsx`; synthetic router/unload checks: `tests/blog-editor-guard.test.mjs`.
+
+Web rich-preview lifecycle checks: `tests/rich-editor-preview-lifecycle.test.mjs`.
