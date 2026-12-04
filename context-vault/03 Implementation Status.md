@@ -1004,3 +1004,5 @@ Supported empty inline wrappers can now be edited after text is cleared; simple 
 Native exact-author filtering is staged behind the existing default-off article filter capability. Synthetic access, combined-query and interaction checks passed; target index/collation, device and release acceptance remain pending.
 
 Web blog discovery is staged behind a default-off flag; synthetic access, validation, pagination and static render checks passed. Target index/query, browser and deployment acceptance remain pending. The legacy recent-100 view remains the default.
+
+Web and native article duplication are staged behind a default-off flag. Synthetic permission, version, collision, preservation and uncertain-write checks passed. Target, interactive browser/device and coordinated release remain pending.

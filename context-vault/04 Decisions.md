@@ -711,3 +711,5 @@ Empty supported inline wrappers are retained and projected as editable runs; mor
 The author filter compares the trimmed input to the stored author field; it does not normalize historical names or resolve author profiles. Case matching follows target Appwrite/database behavior.
 
 Web and native article discovery use bounded live Appwrite queries and explicit release gates; paginated results are not a snapshot. The web legacy inventory stays available while the feature flag is off.
+
+A duplicated article is always a new draft. Only image alternative text is copied from additional metadata; legacy identity, publication state and other metadata including tags are not copied. Content that the sanitizer would change is refused for manual review.

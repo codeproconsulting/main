@@ -3,7 +3,7 @@ import {mobileArticle,mobileArticles,mobileBodySource,mobileMediaLibrary,mobileM
 import {mobileArticleBlocks} from "./mobile-article-blocks.server";
 import type {VisualStructureOperation} from "./mobile-visual-blocks.server";
 import {mediaForm,setMobileMediaVisibility,uploadMobileMedia} from "./media.server";
-import {appendMobileContent,createMobilePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
+import {appendMobileContent,createMobilePost,duplicatePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
@@ -239,6 +239,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(process.env.CRM_MOBILE_ARTICLE_REVISIONS_ENABLED!=='true')return reply({error:'Article history is not enabled.'},404);
       const refresh=()=>mobileStaff(request),staff=await refresh(),url=new URL(request.url),id=recordId(request,'article');
       return reply(params.resource==='article-revisions'?await mobileRevisions(staff,refresh,id,url.searchParams.get('page')):await mobileRevision(staff,refresh,id,url.searchParams.get('revision')||''));
+    }
+    if(params.resource==='article-duplicate'){
+      if(process.env.CRM_ARTICLE_DUPLICATE_ENABLED!=='true')return reply({error:'Article duplication is not enabled.'},404);
+      const staff=await mobileStaff(request);if(!canEditContent(staff))return reply({error:'Content access required.'},403);return reply({submissionId:randomUUID()});
     }
     if(params.resource==='article-create'){
       if(process.env.CRM_MOBILE_ARTICLE_CREATE_ENABLED!=='true')return reply({error:'Article creation is not enabled.'},404);
@@ -568,6 +572,11 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||typeof body.revisionId!=='string'||!Number.isSafeInteger(body.version))return reply({error:'Invalid revision fields.'},400);
       return reply(await restoreMobilePost(staff,id,body.revisionId,body.version,refresh));
+    }
+    if(params.resource==='article-duplicate'){
+      if(process.env.CRM_ARTICLE_DUPLICATE_ENABLED!=='true')return reply({error:'Article duplication is not enabled.'},404);if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,4096,'Article duplication')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null),keys=['submissionId','version','title','slug'];
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==keys.length||keys.some(key=>!Object.hasOwn(body,key)))return reply({error:'Invalid duplication fields.'},400);return reply(await duplicatePost(staff,id,body,refresh));
     }
     if(params.resource==='article-create'){
       if(process.env.CRM_MOBILE_ARTICLE_CREATE_ENABLED!=='true')return reply({error:'Article creation is not enabled.'},404);

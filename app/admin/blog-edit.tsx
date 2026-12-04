@@ -1,21 +1,22 @@
+import { randomUUID } from "node:crypto";
 import { useState } from "react";
 import { Form,Link,data,redirect,useActionData,useLoaderData,useSearchParams } from "react-router";
 import type { ActionFunctionArgs,LoaderFunctionArgs } from "react-router";
 import { ArticleMediaPicker } from "./article-media-picker";
 import { RichEditor } from "./rich-editor";
 import { requireStaff,sameOrigin } from "./auth.server";
-import { featureImageAlt,postFor,savePost } from "./content.server";
+import { duplicatePost,featureImageAlt,postFor,savePost } from "./content.server";
 import { canEditContent,canPublish } from "./domain";
-import { allow } from "./crm.server";
+import { allow,field,UnconfirmedMutation } from "./crm.server";
 import { ActionError,Back,PageHeading,Submit } from "./ui";
-export async function loader({request,params}:LoaderFunctionArgs){const staff=await requireStaff(request);allow(canEditContent(staff));const post=params.id?await postFor(staff,params.id):null;return {name:staff.name,publisher:canPublish(staff),post:post?{...post,metadata:undefined}:null,imageAlt:featureImageAlt(post)};}
-export async function action({request,params}:ActionFunctionArgs){const staff=await requireStaff(request);sameOrigin(request);try{const p=await savePost(staff,params.id??"new",await request.formData());return redirect(`/admin/blogs/${p.$id}/edit?saved=1`);}catch(e){if(e instanceof Response){if([400,409].includes(e.status))return data({error:await e.text()},{status:e.status});throw e;}return data({error:"The article could not be saved. Check its latest state before retrying."},{status:503});}}
+export async function loader({request,params}:LoaderFunctionArgs){const staff=await requireStaff(request);allow(canEditContent(staff));const post=params.id?await postFor(staff,params.id):null;return {name:staff.name,publisher:canPublish(staff),post:post?{...post,metadata:undefined}:null,imageAlt:featureImageAlt(post),duplicateAvailable:!!post&&process.env.CRM_ARTICLE_DUPLICATE_ENABLED==="true"&&(!["published","scheduled"].includes(post.status)||canPublish(staff)),duplicateSubmissionId:randomUUID()};}
+export async function action({request,params}:ActionFunctionArgs){const staff=await requireStaff(request);sameOrigin(request);try{const form=await request.formData();if(form.get("intent")==="duplicate"){if(process.env.CRM_ARTICLE_DUPLICATE_ENABLED!=="true"||!params.id)throw new Response("Article duplication is unavailable.",{status:404});const copy=await duplicatePost(staff,params.id,{submissionId:field(form,"submissionId",36),version:Number(field(form,"version",20)),title:field(form,"duplicateTitle",300),slug:field(form,"duplicateSlug",200)},()=>requireStaff(request));return redirect(`/admin/blogs/${copy.id}/edit?saved=1`);}const p=await savePost(staff,params.id??"new",form);return redirect(`/admin/blogs/${p.$id}/edit?saved=1`);}catch(e){if(e instanceof UnconfirmedMutation)return data({error:await e.text(),uncertain:true},{status:503});if(e instanceof Response){if([400,409,422].includes(e.status))return data({error:await e.text(),uncertain:false},{status:e.status});throw e;}return data({error:"The article could not be saved. Check its latest state before retrying.",uncertain:true},{status:503});}}
 export default function BlogEditor() {
   const article = useLoaderData<typeof loader>();
   return <EditorForm key={`${article.post?.$id??"new"}:${article.post?.version??0}`} {...article}/>;
 }
 
-function EditorForm({name,publisher,post,imageAlt:initialAlt}:Awaited<ReturnType<typeof loader>>) {
+function EditorForm({name,publisher,post,imageAlt:initialAlt,duplicateAvailable,duplicateSubmissionId}:Awaited<ReturnType<typeof loader>>) {
   const result=useActionData<typeof action>(), [query]=useSearchParams();
   const [dirty,setDirty]=useState(false);
   const [title,setTitle]=useState(post?.title??""), [slug,setSlug]=useState(post?.slug??"");
@@ -73,5 +74,6 @@ function EditorForm({name,publisher,post,imageAlt:initialAlt}:Awaited<ReturnType
         </fieldset>
       </aside>
     </Form>
+    {duplicateAvailable&&post&&!result?.uncertain&&<section className="crm-panel crm-padded"><h2>Duplicate article</h2><p>Creates a separate draft using the saved article. Review the new URL and content; only the image alternative text is copied from extra metadata.</p>{dirty&&<p className="crm-alert">Save or discard your changes before duplicating.</p>}<Form method="post" className="crm-form" onSubmit={event=>{if(dirty)event.preventDefault();}}><fieldset disabled={dirty} className="crm-form"><input type="hidden" name="intent" value="duplicate"/><input type="hidden" name="submissionId" value={duplicateSubmissionId}/><input type="hidden" name="version" value={post.version}/><label>New article title<input name="duplicateTitle" required maxLength={300} defaultValue={`${post.title} copy`}/></label><label>New URL slug<input name="duplicateSlug" required maxLength={200} pattern="([a-z0-9]+-)*[a-z0-9]+" placeholder="new-article-slug"/></label><Submit>Create draft copy</Submit></fieldset></Form></section>}
   </>;
 }

@@ -818,3 +818,5 @@ Supported empty inline bold, italic and link wrappers project zero-length text r
 Native article discovery now stages exact stored-author filtering alongside title, status and section queries, with server role rechecks and paginated metadata-only results.
 
 The web blog inventory stages metadata-only paginated discovery with title search and status, section and author filters. The loader rechecks current staff access after the query and returns private no-store responses.
+
+Article duplication stages a shared web/native service with source-version and current-role checks, distinct draft identity and an audited create under post/new/staff locks. Unsanitized source is rejected rather than silently changed.

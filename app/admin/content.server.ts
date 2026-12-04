@@ -154,6 +154,23 @@ export async function createMobilePost(staff:Staff,input:MobileCreateInput,refre
   }catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article creation could not be confirmed. Contact an administrator before retrying.');}
  }));
 }
+export type DuplicatePostInput={submissionId:string;version:number;title:string;slug:string};
+export async function duplicatePost(staff:Staff,id:string,input:DuplicatePostInput,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));
+ if(id==='new'||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||typeof input.submissionId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(input.submissionId)||!Number.isSafeInteger(input.version)||input.version<1||typeof input.title!=='string'||!input.title.trim()||input.title.length>300||typeof input.slug!=='string'||input.slug.length>200||!/^([a-z0-9]+-)*[a-z0-9]+$/.test(input.slug))throw new Response('Check the title and new URL slug.',{status:400});
+ const target=createHash('sha256').update(`duplicate-post:${staff.$id}:${input.submissionId}`).digest('hex').slice(0,32);
+ return serialized('post:new',()=>serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));const source=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
+  if(source.version!==input.version)throw new Response('The article changed. Reload before duplicating.',{status:409});allow(!protectedPublication(source)||canPublish(actor));
+  if(typeof source.body!=='string'||source.body.length>500000||safeArticle(source.body)!==source.body)throw new Response('This article needs source review before it can be duplicated.',{status:409});
+  if(!['education','immigration','general'].includes(source.section))throw new Response('Article section needs review.',{status:409});
+  const meta=imageMetadata(source.metadata);if(!meta||meta.feature_image_alt!==undefined&&(typeof meta.feature_image_alt!=='string'||meta.feature_image_alt.length>300)||[['excerpt',2000],['image',2000],['metaTitle',300],['metaDescription',1000],['author',200]].some(([key,max])=>typeof source[key as keyof Post]!=='string'||(source[key as keyof Post] as string).length>(max as number)))throw new Response('Article metadata needs review before duplication.',{status:409});
+  const existing=await listDocuments<Post>('posts',[query('equal','slug',[input.slug]),query('equal','section',[source.section]),query('limit',undefined,[2])]);if(existing.documents.length)throw new Response('That URL is already in use.',{status:422});
+  const metadata=JSON.stringify({feature_image_alt:featureImageAlt(source)}),payload={title:input.title.trim(),slug:input.slug,section:source.section,status:'draft',body:source.body,excerpt:source.excerpt||'',image:source.image||'',publishedAt:'',metaTitle:source.metaTitle||'',metaDescription:source.metaDescription||'',author:source.author||actor.name,legacyId:'',metadata,version:1};let intent:{$id:string}|undefined;
+  try{intent=await audit(actor,target,'post','Post duplication requested',{sourceId:id,sourceVersion:source.version,state:'pending'});await createDocument('posts',payload,target);await updateDocument('activities',intent.$id,{event:'Post duplicated',details:JSON.stringify({sourceId:id,sourceVersion:source.version,state:'completed'})});return {id:target};}
+  catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Article duplication could not be confirmed. Contact an administrator before retrying.');}
+ })));
+}
 export type MobileAppendInput={version:number;heading:string;text:string};
 export async function appendMobileContent(staff:Staff,id:string,input:MobileAppendInput,refresh:()=>Promise<Staff>){
  allow(staff.active&&canEditContent(staff));

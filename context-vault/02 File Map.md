@@ -836,3 +836,5 @@ Empty inline wrapper projection and preservation checks live in `app/admin/mobil
 Native article author filtering extends the mobile article API/library, `app/admin/mobile-content.server.ts`, and the source schema index declaration in `scripts/appwrite-schema.mjs`.
 
 Web article discovery uses `app/admin/blogs.tsx`, `app/admin/content.server.ts` and synthetic query/render checks in `tests/web-content-discovery.test.mjs` and `tests/web-content-discovery-render.test.mjs`.
+
+Article duplication uses `app/admin/content.server.ts`, `app/admin/blog-edit.tsx`, `app/admin/mobile-api.ts`, and mobile `src/ArticleDuplicate.tsx` with synthetic CMS/API/native interaction tests.
