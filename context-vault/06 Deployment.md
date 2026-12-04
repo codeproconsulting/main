@@ -842,3 +842,5 @@ CMS-MOB-01: `CRM_ARTICLE_RECOVERY_ENABLED` remains default-off. The `article_rec
 CMS-MOB-01: Recovery API is source-only and remains disabled until collection provisioning and end-to-end release acceptance; no production changes were made.
 
 CMS-MOB-01: Recovery review remains default-off; collection provisioning, autosave completion and end-to-end acceptance precede rollout.
+
+CMS-MOB-01: Web autosave remains default-off pending additive recovery collection, retention, recovery lifecycle and target/browser acceptance. No provisioning or release was performed.

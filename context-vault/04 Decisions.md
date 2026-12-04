@@ -751,3 +751,5 @@ CMS-MOB-01: Recovery drafts are actor-bound and private, preserve raw authoring 
 CMS-MOB-01: Recovery API responses are private/no-store; writes require same-origin JSON with a bounded body and existing version checks.
 
 CMS-MOB-01: Recovery content is displayed as escaped text and sanitized through the existing preview endpoint before explicit editor loading; publication settings are retained.
+
+CMS-MOB-01: Recovery autosave uses private versioned snapshots, never publication writes, and stops after any unconfirmed response. Existing recovery drafts are not overwritten without review.

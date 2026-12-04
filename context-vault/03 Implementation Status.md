@@ -1044,3 +1044,5 @@ CMS-MOB-01: Private, version-bound article recovery storage and additive schema 
 CMS-MOB-01: Private recovery API is staged with authenticated access and bounded same-origin writes. Editor integration, autosave, retention and target acceptance remain open.
 
 CMS-MOB-01: Web recovery review and explicit sanitized loading are staged; stale drafts and existing unsaved work cannot be automatically replaced. Autosave, retention and browser acceptance remain open.
+
+CMS-MOB-01: Default-off web recovery autosave is staged for existing articles after a three-second debounce. Existing drafts require review; stale-draft discard, new-article recovery, native integration and browser acceptance remain open.

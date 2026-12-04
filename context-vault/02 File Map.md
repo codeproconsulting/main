@@ -870,3 +870,5 @@ Private article recovery source: `app/admin/article-recovery.server.ts`; additiv
 Recovery endpoint: `app/admin/blog-recovery.ts`, routed in `app/routes.ts`; synthetic request checks: `tests/blog-recovery-route.test.mjs`.
 
 Web recovery review: `app/admin/article-recovery.tsx`; synthetic UI checks: `tests/article-recovery-ui.test.mjs`.
+
+Web autosave hook: `app/admin/article-autosave.ts`; synthetic lifecycle checks: `tests/article-autosave.test.mjs`.

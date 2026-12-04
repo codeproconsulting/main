@@ -4,6 +4,7 @@ import { Form,Link,data,redirect,useActionData,useBlocker,useLoaderData,useNavig
 import type { ActionFunctionArgs,LoaderFunctionArgs } from "react-router";
 import { ArticleMediaPicker } from "./article-media-picker";
 import { ArticleRecovery,type RecoveryContent } from "./article-recovery";
+import { useArticleAutosave } from "./article-autosave";
 import { RichEditor } from "./rich-editor";
 import { requireStaff,sameOrigin } from "./auth.server";
 import { articleCanonical,articleFeatured,articleImageDetails,articleSocial,articleTags,duplicatePost,featureImageAlt,postFor,savePost,updateArticleCanonical,updateArticleFeatured,updateArticleImageDetails,updateArticleSocial,updateArticleTags } from "./content.server";
@@ -26,6 +27,8 @@ function EditorForm({recoveryAvailable,name,publisher,post,imageAlt:initialAlt,d
   const [editorBusy,setEditorBusy]=useState(false);
   const [recoveryBusy,setRecoveryBusy]=useState(false);
   const [recoveredBody,setRecoveredBody]=useState<string>();
+  const [editSequence,setEditSequence]=useState(0);
+  const editorForm=useRef<HTMLFormElement>(null);
   const unsaved=dirty||Boolean(auxDraft);
   const submitting=useRef(false);
   const blocker=useBlocker(()=>unsaved&&!submitting.current);
@@ -47,11 +50,12 @@ function EditorForm({recoveryAvailable,name,publisher,post,imageAlt:initialAlt,d
     if(dirty||saving||editorBusy||recoveryBusy||result?.uncertain||(auxDraft&&auxDraft!==name)){event.preventDefault();return;}
     submitting.current=true;queueMicrotask(()=>{submitting.current=false;});
   };
-  const markEdited=()=>setDirty(true);
+  const markEdited=()=>{setDirty(true);setEditSequence(value=>value+1);};
+  const autosave=useArticleAutosave(recoveryAvailable&&post?post.$id:undefined,post?.version??0,editSequence,readOnly,editorForm);
   async function applyRecovery(content:RecoveryContent){
     const form=new FormData();form.set("body",content.body);
     const response=await fetch("/admin/blog-preview",{method:"POST",body:form});if(!response.ok)throw Error("Preview unavailable");const {html}=await response.json();if(typeof html!=="string")throw Error("Preview unavailable");
-    setTitle(content.title);setExcerpt(content.excerpt);setAuthor(content.author);setImage(content.image);setImageAlt(content.imageAlt);setMetaTitle(content.metaTitle);setMetaDescription(content.metaDescription);setRecoveredBody(html);setDirty(true);
+    setTitle(content.title);setExcerpt(content.excerpt);setAuthor(content.author);setImage(content.image);setImageAlt(content.imageAlt);setMetaTitle(content.metaTitle);setMetaDescription(content.metaDescription);setRecoveredBody(html);markEdited();
   }
   const snippetTitle=metaTitle.trim()||title.trim(), snippetDescription=metaDescription.trim()||excerpt.trim();
   return <>
@@ -65,8 +69,9 @@ function EditorForm({recoveryAvailable,name,publisher,post,imageAlt:initialAlt,d
     {result?.uncertain&&<p className="crm-alert" role="status">The save may have completed. Copy any unsaved text, then check the latest article before retrying; do not submit it again from this screen.</p>}
     {saving&&<p className="crm-muted" role="status">Saving article… Editing will resume if the save fails.</p>}
     {editorBusy&&<p className="crm-muted" role="status">Preparing article preview…</p>}
-    {recoveryAvailable&&post&&<ArticleRecovery id={post.$id} disabled={unsaved||readOnly} onApply={applyRecovery} onBusyChange={setRecoveryBusy}/>}
-    <Form method="post" className="crm-editor-grid" onSubmit={e=>{if(readOnly){e.preventDefault();return;}submitting.current=true;queueMicrotask(()=>{submitting.current=false;});}}>
+    {recoveryAvailable&&post&&<ArticleRecovery id={post.$id} disabled={unsaved||readOnly} onApply={applyRecovery} onBusyChange={setRecoveryBusy} onApplied={autosave.resume}/>}
+    {recoveryAvailable&&post&&autosave.message&&<p role="status" className="crm-muted">{autosave.message}</p>}
+    <Form ref={editorForm} method="post" className="crm-editor-grid" onSubmit={e=>{if(readOnly){e.preventDefault();return;}submitting.current=true;queueMicrotask(()=>{submitting.current=false;});}}>
       <input type="hidden" name="version" value={post?.version??0}/>
       <section className="crm-panel crm-padded crm-form crm-writing">
         <label>Article title<input name="title" required maxLength={300} value={title} readOnly={readOnly} onChange={e=>{
