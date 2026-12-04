@@ -714,3 +714,5 @@ CMS-MOB-01 stages text edits inside supported formatted table cells; merged or u
 CMS-MOB-01 stages web/native article tag add/remove with existing metadata preservation, version/access checks and fail-closed uncertain-write recovery. Target/browser/device and release acceptance remain open.
 
 CMS-MOB-01 stages explicit featured article settings on web/native with version/access/audit checks. Public placement and historical featured reconciliation remain unfinished; target/browser/device and release acceptance are pending.
+
+CMS-MOB-01 stages default-off featured labels in Appwrite-backed public education and immigration listings. Chronological ordering and Ghost behavior remain unchanged; placement across pages and target/browser acceptance remain open.

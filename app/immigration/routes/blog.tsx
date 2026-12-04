@@ -78,6 +78,7 @@ export default function Blog() {
                         />
                       </div>
                       <div className="p-5 md:p-6">
+                        {post.featured===true&&<span className="inline-block mb-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0B1B3A] text-white">Featured</span>}
                         <div className="flex items-center gap-2 text-sm text-slate-500 mb-2">
                           <Calendar className="w-4 h-4" />
                           {post.published_at

@@ -120,13 +120,13 @@ test('reassigned lead tasks are hidden from the former counselor even if task me
  assert.deepEqual(await crm.tasksFor(staff),[]);
 });
 test('public Appwrite content queries exclude drafts and future content and whitelist returned fields',async()=>{
- const previous=process.env.BLOG_PROVIDER;process.env.BLOG_PROVIDER='appwrite';
+ const previous=process.env.BLOG_PROVIDER,oldFeatured=process.env.BLOG_FEATURED_DISPLAY_ENABLED;process.env.BLOG_PROVIDER='appwrite';delete process.env.BLOG_FEATURED_DISPLAY_ENABLED;
  try{const publicContent=await server.ssrLoadModule('/app/lib/public-content.server.ts');let captured;
- globalThis.fetch=async(url)=>{captured=new URL(url);return reply({documents:[{$id:'article-one',title:'Synthetic article',slug:'synthetic-article',section:'education',status:'published',body:'<p>Safe</p><script>bad()</script>',excerpt:'Summary',image:'',publishedAt:'2026-01-01T00:00:00.000Z',author:'Author',metaTitle:'Title',metaDescription:'Description',metadata:JSON.stringify({feature_image_alt:'Alt',private_notes:'must not escape'}),legacyId:'legacy',version:1}],total:1});};
+ globalThis.fetch=async(url)=>{captured=new URL(url);return reply({documents:[{$id:'article-one',title:'Synthetic article',slug:'synthetic-article',section:'education',status:'published',body:'<p>Safe</p><script>bad()</script>',excerpt:'Summary',image:'',publishedAt:'2026-01-01T00:00:00.000Z',author:'Author',metaTitle:'Title',metaDescription:'Description',metadata:JSON.stringify({feature_image_alt:'Alt',featured:true,private_notes:'must not escape'}),legacyId:'legacy',version:1}],total:1});};
  const result=await publicContent.readPublicContent('education','synthetic-article',1,12),queries=captured.searchParams.getAll('queries[]').map(JSON.parse);
  assert.ok(queries.some(q=>q.attribute==='status'&&q.values[0]==='published'));assert.ok(queries.some(q=>q.attribute==='publishedAt'&&q.method==='lessThanEqual'));assert.ok(queries.some(q=>q.attribute==='section'&&q.values[0]==='education'));
- assert.equal(result.docs[0].featureImageAlt,'Alt');assert.equal(result.docs[0].html,'<p>Safe</p>');assert.equal('metadata' in result.docs[0],false);assert.equal('private_notes' in result.docs[0],false);
- }finally{if(previous===undefined)delete process.env.BLOG_PROVIDER;else process.env.BLOG_PROVIDER=previous;}
+ assert.equal(result.docs[0].featureImageAlt,'Alt');assert.equal(result.docs[0].html,'<p>Safe</p>');assert.equal('metadata' in result.docs[0],false);assert.equal('private_notes' in result.docs[0],false);assert.equal(result.docs[0].featured,undefined);process.env.BLOG_FEATURED_DISPLAY_ENABLED='true';assert.equal((await publicContent.readPublicContent('education','synthetic-article',1,12)).docs[0].featured,true);
+ }finally{if(previous===undefined)delete process.env.BLOG_PROVIDER;else process.env.BLOG_PROVIDER=previous;if(oldFeatured===undefined)delete process.env.BLOG_FEATURED_DISPLAY_ENABLED;else process.env.BLOG_FEATURED_DISPLAY_ENABLED=oldFeatured;}
 });
 test('private file uploads reject spoofed MIME content',async()=>{
  const storage=await server.ssrLoadModule('/app/admin/storage.server.ts');

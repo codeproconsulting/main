@@ -127,6 +127,7 @@ export default function Blog() {
                             </div>
                             <div className="p-5 md:p-6">
                               <div className="flex flex-wrap gap-2 mb-3">
+                                {post.featured===true&&<span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0B1B3A] text-white">Featured</span>}
                                 <span
                                   className="text-xs font-bold uppercase tracking-wide px-3 py-1.5 rounded-lg text-white"
                                   style={{ backgroundColor: BRAND.pink }}

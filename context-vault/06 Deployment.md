@@ -820,3 +820,5 @@ Duplicated tag/caption copying remains part of the default-off duplication relea
 `CRM_ARTICLE_TAGS_ENABLED` remains off pending synthetic target role, concurrency, imported-shape and uncertain-write recovery checks plus web/native acceptance. No deployment occurred.
 
 `CRM_ARTICLE_FEATURED_ENABLED` remains off pending target role/concurrency/recovery and web/native checks. Public delivery integration is unfinished; no deployment occurred.
+
+`BLOG_FEATURED_DISPLAY_ENABLED` defaults off and only affects Appwrite-backed public listings. Validate role, published-only visibility, metadata, rendering and migration acceptance before coordinated activation; Ghost stays active until cutover gates pass.

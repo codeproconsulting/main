@@ -1,11 +1,11 @@
 import { listDocuments, query } from "./appwrite.server";
 import { safeArticle } from "./article-html";
 import type { Post } from "~/admin/domain";
-export type PublicPost = {id:string;title:string;slug:string;section:string;excerpt:string;html:string;body:string;featureImage:string;featureImageAlt:string;publishedAt:string;updatedAt:string;author:string;metaTitle:string;metaDescription:string};
+export type PublicPost = {id:string;title:string;slug:string;section:string;excerpt:string;html:string;body:string;featureImage:string;featureImageAlt:string;publishedAt:string;updatedAt:string;author:string;metaTitle:string;metaDescription:string;featured?:boolean};
 function fromRecord(post:Post & {$updatedAt?:string}):PublicPost {
- let metadata:Record<string,string>={};try{metadata=JSON.parse(post.metadata??"{}");}catch{}
+ let metadata:Record<string,string>={};try{const parsed=JSON.parse(post.metadata??"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))metadata=parsed;}catch{}
  const html=safeArticle(post.body);
- return {id:post.$id,title:post.title,slug:post.slug,section:post.section,excerpt:post.excerpt,html,body:html,featureImage:post.image,featureImageAlt:metadata.feature_image_alt||post.title,publishedAt:post.publishedAt,updatedAt:metadata.updated_at||post.$updatedAt||post.publishedAt,author:post.author,metaTitle:post.metaTitle,metaDescription:post.metaDescription};
+ return {...(process.env.BLOG_FEATURED_DISPLAY_ENABLED==='true'&&(metadata as Record<string,unknown>).featured===true?{featured:true}:{}),id:post.$id,title:post.title,slug:post.slug,section:post.section,excerpt:post.excerpt,html,body:html,featureImage:post.image,featureImageAlt:metadata.feature_image_alt||post.title,publishedAt:post.publishedAt,updatedAt:metadata.updated_at||post.$updatedAt||post.publishedAt,author:post.author,metaTitle:post.metaTitle,metaDescription:post.metaDescription};
 }
 export async function readPublicContent(section:string,slug:string,page:number,limit:number){
  if(process.env.BLOG_PROVIDER==="appwrite") {

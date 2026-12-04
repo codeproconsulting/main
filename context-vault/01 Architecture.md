@@ -826,3 +826,5 @@ Draft duplication now preserves validated Ghost-style tags and image captions in
 Article tags use a shared versioned, role-rechecked mutation with revision and audit records under post/staff locks. Existing tag entries and unrelated metadata are preserved.
 
 Featured article state is stored as an explicit optional metadata boolean through versioned web/native mutations. Missing historical values remain unknown; public delivery does not yet consume the setting.
+
+Appwrite-backed public listings can project an explicitly true featured marker and render a label when a separate default-off display flag is enabled. Published/time filtering and chronological ordering are unchanged; Ghost output is unchanged.

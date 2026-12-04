@@ -719,3 +719,5 @@ Duplication copies bounded validated tags and feature image caption/alternative 
 Tag changes modify only the selected array entry, preserve other metadata and use version checks. Invalid imported tag structures are refused for review. New tags use a public visibility value.
 
 Missing featured metadata is presented as unset, not inferred from old imports. The staged editorial flag does not change the active Ghost site or public placement.
+
+Featured status adds a label within the existing chronological page rather than changing pagination or ordering. Ghost delivery and routes remain unchanged.

@@ -844,3 +844,5 @@ Duplication metadata validation and preservation are in `app/admin/content.serve
 Article tag management spans `app/admin/content.server.ts`, `app/admin/blog-edit.tsx`, mobile content/API handlers and mobile `src/ArticleTags.tsx`; synthetic workflow and interaction tests cover it.
 
 Featured setting uses `app/admin/content.server.ts`, `app/admin/blog-edit.tsx`, mobile content/API handlers and mobile `src/ArticleFeatured.tsx`, with synthetic CMS/API/native interaction tests.
+
+Featured public labels span `app/lib/public-content.server.ts`, `app/lib/content-client.ts`, education/immigration blog listing routes and `tests/blog-render.test.mjs`.
