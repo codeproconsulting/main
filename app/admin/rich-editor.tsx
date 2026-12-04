@@ -109,7 +109,7 @@ export function RichEditor({initial,readOnly=false,title,author,excerpt,image,im
           <button key={name} type="button" disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>command(cmd,arg)}>{name}</button>)}
         {(["Link","Image","Table"] as const).map(kind=><button key={kind} type="button" disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>openInsert(kind)}>Insert {kind.toLowerCase()}</button>)}
       </div>}
-      {insert && <fieldset className="crm-form crm-insert-panel" onKeyDown={event=>{
+      {insert && <fieldset disabled={readOnly} className="crm-form crm-insert-panel" onKeyDown={event=>{
         if(event.key==="Enter" && event.target instanceof HTMLInputElement){event.preventDefault();insertBlock();}
       }}>
         <legend>Insert {insert.toLowerCase()}</legend>

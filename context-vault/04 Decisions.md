@@ -737,3 +737,5 @@ Canonical overrides require HTTPS without credentials or fragments; external HTT
 Canonical revision restore requires separate acknowledgement so older clients cannot unknowingly alter SEO. Missing values are restored as absent; malformed metadata is rejected and public projection filters invalid legacy URLs.
 
 CMS-MOB-01: Unsaved article warning uses a router blocker and browser-controlled unload prompt; it does not save editor data to browser storage.
+
+CMS-MOB-01: Freeze article edits during POST saves to prevent changes after the submitted snapshot being lost on redirect.

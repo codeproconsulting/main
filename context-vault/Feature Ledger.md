@@ -732,3 +732,5 @@ CMS-MOB-01 stages web/native canonical editing and separately gated Appwrite can
 CMS-MOB-01 stages separately gated canonical revision restore with preview and acknowledgement. Target/browser/device and release acceptance remain open.
 
 CMS-MOB-01 continuation: web unsaved main-form edits prompt before navigation or browser unload; synthetic router/unload checks pass. Browser and save-in-flight acceptance remain open.
+
+CMS-MOB-01 continuation: web main editor freezes while saving and resumes after errors; synthetic guard coverage includes save state. Separate metadata drafts and browser acceptance remain open.

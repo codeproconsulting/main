@@ -1030,3 +1030,5 @@ Web/native canonical editing and Appwrite-only public canonical overrides are st
 Canonical revision restore is staged behind a separate default-off flag, superseding the prior gap. Synthetic acknowledgement, preservation and combined-mode checks passed; target/browser/device and release acceptance remain pending.
 
 CMS-MOB-01: Web article editing stages a confirmation for in-app navigation with unsaved main-form changes and a browser unload warning; submission bypass is temporary. Browser acceptance, in-flight edit handling and autosave remain open.
+
+CMS-MOB-01: Web article main editing is temporarily read-only during a POST, with synthetic failure recovery checks. Separate metadata form drafts and real-browser behavior remain open.
