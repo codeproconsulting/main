@@ -39,7 +39,7 @@ function EditorForm({name,publisher,post,imageAlt:initialAlt,duplicateAvailable,
   const [image,setImage]=useState(post?.image??""), [imageAlt,setImageAlt]=useState(initialAlt);
   const [metaTitle,setMetaTitle]=useState(post?.metaTitle??""), [metaDescription,setMetaDescription]=useState(post?.metaDescription??"");
   const publisherRequired=Boolean(post && ["published","scheduled"].includes(post.status) && !publisher);
-  const readOnly=publisherRequired||saving||editorBusy||Boolean(auxDraft);
+  const readOnly=publisherRequired||saving||editorBusy||Boolean(auxDraft)||Boolean(result?.uncertain);
   const submitAux=(name:string,event:React.FormEvent<HTMLFormElement>)=>{
     if(dirty||saving||editorBusy||result?.uncertain||(auxDraft&&auxDraft!==name)){event.preventDefault();return;}
     submitting.current=true;queueMicrotask(()=>{submitting.current=false;});
@@ -54,6 +54,7 @@ function EditorForm({name,publisher,post,imageAlt:initialAlt,duplicateAvailable,
     {blocker.state==="blocked"&&<section className="crm-alert" role="alert"><p>You have unsaved changes. Leave this article and discard them?</p><button type="button" onClick={()=>blocker.reset()}>Keep editing</button> <button type="button" onClick={()=>blocker.proceed()}>Discard and leave</button></section>}
     {auxDraft&&<p className="crm-alert">Save or discard the open metadata form before editing another section.</p>}
     {publisherRequired&&<p className="crm-alert">A publisher must edit this live or scheduled article.</p>}
+    {result?.uncertain&&<p className="crm-alert" role="status">The save may have completed. Copy any unsaved text, then check the latest article before retrying; do not submit it again from this screen.</p>}
     {saving&&<p className="crm-muted" role="status">Saving article… Editing will resume if the save fails.</p>}
     {editorBusy&&<p className="crm-muted" role="status">Preparing article preview…</p>}
     <Form method="post" className="crm-editor-grid" onSubmit={e=>{if(readOnly){e.preventDefault();return;}submitting.current=true;queueMicrotask(()=>{submitting.current=false;});}}>

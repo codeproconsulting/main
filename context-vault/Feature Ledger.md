@@ -738,3 +738,5 @@ CMS-MOB-01 continuation: web main editor freezes while saving and resumes after 
 CMS-MOB-01 continuation: web metadata drafts gain navigation guard, explicit discard and cross-form exclusion; uncertain writes retain entered values. Five synthetic guard tests pass; browser acceptance remains open.
 
 CMS-MOB-01 continuation: web editor blocks saves while preview sanitization is in flight, including failure recovery; seven synthetic checks and full verifier pass. Browser acceptance and autosave remain open.
+
+CMS-MOB-01 continuation: web editor locks uncertain main saves while retaining readable text. Eight synthetic guard/lifecycle checks and full verifier pass. Private autosave and browser acceptance remain open.
