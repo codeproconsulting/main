@@ -717,3 +717,5 @@ A duplicated article is always a new draft. Only image alternative text is copie
 Duplication copies bounded validated tags and feature image caption/alternative text; unrelated metadata, legacy identity and publication state remain excluded. Unknown tag fields are rejected rather than silently discarded.
 
 Tag changes modify only the selected array entry, preserve other metadata and use version checks. Invalid imported tag structures are refused for review. New tags use a public visibility value.
+
+Missing featured metadata is presented as unset, not inferred from old imports. The staged editorial flag does not change the active Ghost site or public placement.

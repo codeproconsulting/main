@@ -818,3 +818,5 @@ Author filtering requires target verification of its source-only index, matching
 Duplicated tag/caption copying remains part of the default-off duplication release gate. Verify imported metadata shapes and target recovery before activation; no deployment occurred.
 
 `CRM_ARTICLE_TAGS_ENABLED` remains off pending synthetic target role, concurrency, imported-shape and uncertain-write recovery checks plus web/native acceptance. No deployment occurred.
+
+`CRM_ARTICLE_FEATURED_ENABLED` remains off pending target role/concurrency/recovery and web/native checks. Public delivery integration is unfinished; no deployment occurred.

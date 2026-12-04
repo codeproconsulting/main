@@ -842,3 +842,5 @@ Article duplication uses `app/admin/content.server.ts`, `app/admin/blog-edit.tsx
 Duplication metadata validation and preservation are in `app/admin/content.server.ts`; web/native descriptions and CMS workflow tests reflect the allowlist.
 
 Article tag management spans `app/admin/content.server.ts`, `app/admin/blog-edit.tsx`, mobile content/API handlers and mobile `src/ArticleTags.tsx`; synthetic workflow and interaction tests cover it.
+
+Featured setting uses `app/admin/content.server.ts`, `app/admin/blog-edit.tsx`, mobile content/API handlers and mobile `src/ArticleFeatured.tsx`, with synthetic CMS/API/native interaction tests.

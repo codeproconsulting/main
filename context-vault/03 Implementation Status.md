@@ -1010,3 +1010,5 @@ Web and native article duplication are staged behind a default-off flag. Synthet
 Draft duplication now stages validated tag and image-caption copying, superseding the earlier omission. Target, browser/device and release acceptance remain pending.
 
 Web/native article tag add/remove is staged behind a default-off flag. New tags are public; imported entries remain unchanged unless removed. Synthetic checks passed; target, browser/device and release acceptance remain pending.
+
+Web/native featured setting is staged default-off with role/version/audit protections. It does not yet affect public blog placement; imported historical featured values were not reliably retained. Target/browser/device and release acceptance remain pending.

@@ -1,9 +1,9 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
-import {mobileArticle,mobileArticles,mobileArticleTags,mobileBodySource,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions,mobileVisualBlocks} from "./mobile-content.server";
+import {mobileArticle,mobileArticles,mobileArticleFeatured,mobileArticleTags,mobileBodySource,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions,mobileVisualBlocks} from "./mobile-content.server";
 import {mobileArticleBlocks} from "./mobile-article-blocks.server";
 import type {VisualStructureOperation} from "./mobile-visual-blocks.server";
 import {mediaForm,setMobileMediaVisibility,uploadMobileMedia} from "./media.server";
-import {appendMobileContent,createMobilePost,duplicatePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,updateArticleTags,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
+import {appendMobileContent,createMobilePost,duplicatePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,updateArticleFeatured,updateArticleTags,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
@@ -217,6 +217,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true')return reply({error:'Visual editing is not enabled.'},404);
       const refresh=()=>mobileStaff(request);return reply(await mobileVisualBlocks(await refresh(),refresh,recordId(request,'article')));
     }
+    if(params.resource==='article-featured'){if(process.env.CRM_ARTICLE_FEATURED_ENABLED!=='true')return reply({error:'Featured setting is not enabled.'},404);const refresh=()=>mobileStaff(request);return reply(await mobileArticleFeatured(await refresh(),refresh,recordId(request,'article')));}
     if(params.resource==='article-tags'){if(process.env.CRM_ARTICLE_TAGS_ENABLED!=='true')return reply({error:'Article tags are not enabled.'},404);const refresh=()=>mobileStaff(request);return reply(await mobileArticleTags(await refresh(),refresh,recordId(request,'article')));}
     if(params.resource==='article-body-source'){
       if(process.env.CRM_MOBILE_ARTICLE_BODY_ENABLED!=='true')return reply({error:'Article editing is not enabled.'},404);
@@ -573,6 +574,9 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||typeof body.revisionId!=='string'||!Number.isSafeInteger(body.version))return reply({error:'Invalid revision fields.'},400);
       return reply(await restoreMobilePost(staff,id,body.revisionId,body.version,refresh));
+    }
+    if(params.resource==='article-featured'){
+      if(process.env.CRM_ARTICLE_FEATURED_ENABLED!=='true')return reply({error:'Featured setting is not enabled.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,1024,'Featured setting')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||!Number.isSafeInteger(body.version)||typeof body.featured!=='boolean')return reply({error:'Invalid featured setting.'},400);return reply(await updateArticleFeatured(staff,id,body.version,body.featured,refresh));
     }
     if(params.resource==='article-tags'){
       if(process.env.CRM_ARTICLE_TAGS_ENABLED!=='true')return reply({error:'Article tags are not enabled.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,4096,'Article tags')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||!Number.isSafeInteger(body.version)||!body.operation||typeof body.operation!=='object')return reply({error:'Invalid tag fields.'},400);return reply(await updateArticleTags(staff,id,body.version,body.operation,refresh));
