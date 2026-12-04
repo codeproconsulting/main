@@ -50,6 +50,7 @@ export default [
     route("blogs", "admin/blogs.tsx"),
     route("blogs/new", "admin/blog-edit.tsx", { id: "admin-blog-new" }),
     route("blogs/:id/history", "admin/history.tsx"),
+    route("blogs/:id/recovery", "admin/blog-recovery.ts"),
     route("blogs/:id/edit", "admin/blog-edit.tsx"),
     route("media", "admin/media.tsx"),
     route("media/:id/download", "admin/media-download.ts"),

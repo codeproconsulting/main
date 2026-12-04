@@ -866,3 +866,5 @@ Web editor navigation protection: `app/admin/blog-edit.tsx`; synthetic router/un
 Web rich-preview lifecycle checks: `tests/rich-editor-preview-lifecycle.test.mjs`.
 
 Private article recovery source: `app/admin/article-recovery.server.ts`; additive schema: `scripts/appwrite-schema.mjs`; synthetic checks: `tests/article-recovery.test.mjs`.
+
+Recovery endpoint: `app/admin/blog-recovery.ts`, routed in `app/routes.ts`; synthetic request checks: `tests/blog-recovery-route.test.mjs`.

@@ -742,3 +742,5 @@ CMS-MOB-01 continuation: web editor blocks saves while preview sanitization is i
 CMS-MOB-01 continuation: web editor locks uncertain main saves while retaining readable text. Eight synthetic guard/lifecycle checks and full verifier pass. Private autosave and browser acceptance remain open.
 
 CMS-MOB-01 continuation: staged private per-actor/article recovery storage with version and authorization checks; three synthetic tests and full verifier pass. API, autosave/recovery interface, retention and release remain open.
+
+CMS-MOB-01 continuation: staged authenticated, no-store recovery endpoint with bounded same-origin writes; four focused synthetic checks and full verifier pass. Editor, autosave and retention remain open.

@@ -1040,3 +1040,5 @@ CMS-MOB-01: Web editor locks writes while rich preview sanitization is pending a
 CMS-MOB-01: Web article editor retains visible content but disables resubmission after uncertain save; browser acceptance remains pending. Private autosave is not implemented.
 
 CMS-MOB-01: Private, version-bound article recovery storage and additive schema are staged; autosave UI/API, deletion/retention, target and browser acceptance are not implemented.
+
+CMS-MOB-01: Private recovery API is staged with authenticated access and bounded same-origin writes. Editor integration, autosave, retention and target acceptance remain open.
