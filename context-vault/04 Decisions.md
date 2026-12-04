@@ -721,3 +721,5 @@ Tag changes modify only the selected array entry, preserve other metadata and us
 Missing featured metadata is presented as unset, not inferred from old imports. The staged editorial flag does not change the active Ghost site or public placement.
 
 Featured status adds a label within the existing chronological page rather than changing pagination or ordering. Ghost delivery and routes remain unchanged.
+
+Feature image captions are rendered as escaped plain text only for Appwrite-backed article pages when explicitly enabled. Ghost output and fallback markup remain unchanged. Existing unrelated metadata is preserved.

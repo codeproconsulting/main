@@ -32,6 +32,13 @@ export function featureImageAlt(post:Post | null) {
   const alt = imageMetadata(post?.metadata)?.feature_image_alt;
   return typeof alt === "string" ? alt : "";
 }
+export function articleImageDetails(post:Post){const meta=imageMetadata(post.metadata);if(!meta||meta.feature_image_alt!=null&&typeof meta.feature_image_alt!=='string'||meta.feature_image_caption!=null&&typeof meta.feature_image_caption!=='string')throw new Response('Article image metadata needs review.',{status:409});return {alt:typeof meta.feature_image_alt==='string'?meta.feature_image_alt:'',caption:typeof meta.feature_image_caption==='string'?meta.feature_image_caption:''};}
+export async function updateArticleImageDetails(staff:Staff,id:string,version:number,alt:string,caption:string,refresh:()=>Promise<Staff>){
+ allow(staff.active&&canEditContent(staff));if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(version)||version<1||typeof alt!=='string'||alt.length>300||typeof caption!=='string'||caption.length>1000)throw new Response('Invalid image description.',{status:400});
+ return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});if(post.version!==version)throw new Response('The article changed. Reload before editing.',{status:409});allow(!protectedPublication(post)||canPublish(actor));if(!post.image)throw new Response('Choose a feature image first.',{status:400});const current=articleImageDetails(post),next={alt:alt.trim(),caption:caption.trim()};if(current.alt===next.alt&&current.caption===next.caption)return {version:post.version,unchanged:true};const metadata=JSON.stringify({...imageMetadata(post.metadata)!,feature_image_alt:next.alt,feature_image_caption:next.caption});if(metadata.length>65536)throw new Response('Article metadata exceeds the supported size.',{status:400});
+ try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}let intent:{$id:string}|undefined;try{intent=await audit(actor,id,'post','Image description change requested',{fromVersion:post.version,version:post.version+1,state:'pending'});await updateDocument('posts',id,{metadata,version:post.version+1});await updateDocument('activities',intent.$id,{event:'Image description changed',details:JSON.stringify({version:post.version+1,state:'completed'})});return {version:post.version+1,unchanged:false};}catch(error){if(!intent&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Image description could not be confirmed. Contact an administrator before retrying.');}
+ }));
+}
 export function articleFeatured(post:Post):boolean|null{const meta=imageMetadata(post.metadata);if(!meta||meta.featured!==undefined&&typeof meta.featured!=='boolean')throw new Response('Article featured setting needs review.',{status:409});return typeof meta.featured==='boolean'?meta.featured:null;}
 export async function updateArticleFeatured(staff:Staff,id:string,version:number,featured:boolean,refresh:()=>Promise<Staff>){
  allow(staff.active&&canEditContent(staff));if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(version)||version<1||typeof featured!=='boolean')throw new Response('Invalid featured setting.',{status:400});
@@ -76,7 +83,7 @@ export async function updateMobileVisualBlocks(staff:Staff,id:string,version:num
   if(typeof post.body!=='string'||post.body.length>500000)throw new Response('Article content needs review on the web.',{status:409});
   let image:{src:string;alt:string;caption:string}|undefined;
   if(operation?.type==='image'||operation?.type==='image-replace'){
-   const media=await mediaFor(operation.mediaId);if(!media.published||!imageTypes.includes(media.mime)||typeof media.alt!=='string'||!media.alt.trim()||media.alt.length>300||typeof media.caption!=='string'||media.caption.length>1000)throw new Response('This image is no longer available for public use.',{status:409});
+   const media=await mediaFor(operation.mediaId);if(!media.published||!imageTypes.includes(media.mime)||typeof media.alt!=='string'||!media.alt.trim()||media.alt.length>300||media.caption!=null&&(typeof media.caption!=='string'||media.caption.length>1000))throw new Response('This image is no longer available for public use.',{status:409});
    let origin:string;try{const url=new URL(process.env.VITE_APP_URL||'https://proconsulting.uk');if(url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error();origin=url.origin;}catch{throw new Response('Public website address needs review.',{status:503});}image={src:`${origin}/media/${operation.mediaId}`,alt:media.alt,caption:media.caption};
   }
   const body=operation?changeVisualStructure(post.body,operation,image):replaceVisualBlocks(post.body,changes);if(body===post.body)return {version:post.version,unchanged:true};if(protectedPublication(post)&&!hasArticleContent(safeArticle(body)))throw new Response('A published or scheduled article needs content.',{status:400});
@@ -113,10 +120,10 @@ export async function setMobileCover(staff:Staff,id:string,mediaId:string,versio
   const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
   const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
   if(post.version!==version)throw new Response('This article changed. Reload before saving.',{status:409});allow(!protectedPublication(post)||canPublish(actor));
-  const media=await mediaFor(mediaId);if(!media.published||!imageTypes.includes(media.mime)||!media.alt.trim()||media.alt.length>300)throw new Response('This image is no longer available for public use.',{status:409});
+  const media=await mediaFor(mediaId);if(!media.published||!imageTypes.includes(media.mime)||!media.alt.trim()||media.alt.length>300||media.caption!=null&&(typeof media.caption!=='string'||media.caption.length>1000))throw new Response('This image is no longer available for public use.',{status:409});
   const existing=imageMetadata(post.metadata);if(!existing)throw new Response('Article image metadata needs review.',{status:409});
-  const metadata=JSON.stringify({...existing,feature_image_alt:media.alt});if(metadata.length>65536)throw new Response('Article metadata exceeds the supported size.',{status:400});
-  const image=`${origin}/media/${mediaId}`;if(post.image===image&&featureImageAlt(post)===media.alt)return {version:post.version,unchanged:true};
+  const caption=media.caption||'';const metadata=JSON.stringify({...existing,feature_image_alt:media.alt,...(caption||Object.hasOwn(existing,'feature_image_caption')?{feature_image_caption:caption}:{})});if(metadata.length>65536)throw new Response('Article metadata exceeds the supported size.',{status:400});
+  const image=`${origin}/media/${mediaId}`;if(post.image===image&&articleImageDetails(post).alt===media.alt&&articleImageDetails(post).caption===caption)return {version:post.version,unchanged:true};
   try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
   let intent:{$id:string}|undefined;
   try{intent=await audit(actor,id,'post','Post cover change requested',{mediaId,fromVersion:post.version,version:post.version+1,state:'pending'});await updateDocument('posts',id,{image,metadata,version:post.version+1});await updateDocument('activities',intent.$id,{event:'Post cover changed',details:JSON.stringify({mediaId,version:post.version+1,state:'completed'})});return {version:post.version+1,unchanged:false};}
@@ -138,7 +145,7 @@ export async function restoreMobilePost(staff:Staff,id:string,revisionId:string,
   if(!old||typeof old!=='object'||Object.entries(limits).some(([key,max])=>typeof old[key as keyof typeof limits]!=='string'||old[key as keyof typeof limits].length>max)||!old.title.trim()||(old.image&&!/^https:\/\//i.test(old.image)))throw new Response('Revision needs review before restoring.',{status:409});
   const body=safeArticle(old.body);if(protectedPublication(post)&&!hasArticleContent(body))throw new Response('A published or scheduled article needs content.',{status:400});
   const currentMetadata=imageMetadata(post.metadata),oldMetadata=imageMetadata(old.metadata);if(!currentMetadata||!oldMetadata)throw new Response('Image metadata needs review before restoring.',{status:409});
-  const metadata=JSON.stringify({...currentMetadata,feature_image_alt:featureImageAlt(old)});if(metadata.length>65536)throw new Response('Article metadata exceeds the supported size.',{status:400});
+  const oldImage=articleImageDetails(old),restoredMetadata:Record<string,unknown>={...currentMetadata,feature_image_alt:oldImage.alt};if(Object.hasOwn(oldMetadata,'feature_image_caption'))restoredMetadata.feature_image_caption=oldImage.caption;else delete restoredMetadata.feature_image_caption;const metadata=JSON.stringify(restoredMetadata);if(metadata.length>65536)throw new Response('Article metadata exceeds the supported size.',{status:400});
   const changes={title:old.title,body,excerpt:old.excerpt,image:old.image,metaTitle:old.metaTitle,metaDescription:old.metaDescription,author:old.author,metadata};
   try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
   let intent:{$id:string}|undefined;
@@ -289,6 +296,7 @@ export async function savePost(staff: Staff, id: string, form: FormData) {
       if (updated.length > 65536) throw new Response("Article metadata exceeds the supported size.",{status:400});
       imageChange = {metadata:updated};
     }
+    if(form.has("imageCaption")){const caption=field(form,"imageCaption",1000),metadata=imageMetadata(imageChange.metadata??existing?.metadata);if(!metadata)throw new Response("Existing image metadata needs review before changing caption.",{status:409});const updated=JSON.stringify({...metadata,feature_image_caption:caption});if(updated.length>65536)throw new Response("Article metadata exceeds the supported size.",{status:400});imageChange={metadata:updated};}
     const payload = { ...imageChange, title, slug, section, status, body, excerpt: field(form, "excerpt", 2000), image, publishedAt, metaTitle: field(form, "metaTitle", 300), metaDescription: field(form, "metaDescription", 1000), author: field(form, "author", 200) || staff.name, legacyId: existing?.legacyId ?? "", version: (existing?.version ?? 0) + 1 };
     if (existing) await snapshot(staff, existing);
     const targetId = existing?.$id ?? randomUUID();
@@ -307,6 +315,7 @@ export async function restorePost(staff: Staff, id: string, revisionId: string, 
   for (const key of ["title", "body", "excerpt", "image", "metaTitle", "metaDescription", "author"] as const) restore.set(key, old[key] ?? "");
   for (const key of ["slug", "section", "status", "publishedAt"] as const) restore.set(key, post[key]);
   restore.set("imageAlt",featureImageAlt(old));
+  const previousMetadata=imageMetadata(old.metadata),currentMetadata=imageMetadata(post.metadata);if(!previousMetadata||!currentMetadata)throw new Response("Image metadata needs review before restoring.",{status:409});if(Object.hasOwn(previousMetadata,"feature_image_caption")||Object.hasOwn(currentMetadata,"feature_image_caption"))restore.set("imageCaption",articleImageDetails(old).caption);
   restore.set("version", version);
   return savePost(staff, id, restore);
 }

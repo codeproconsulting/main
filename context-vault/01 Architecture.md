@@ -828,3 +828,5 @@ Article tags use a shared versioned, role-rechecked mutation with revision and a
 Featured article state is stored as an explicit optional metadata boolean through versioned web/native mutations. Missing historical values remain unknown; public delivery does not yet consume the setting.
 
 Appwrite-backed public listings can project an explicitly true featured marker and render a label when a separate default-off display flag is enabled. Published/time filtering and chronological ordering are unchanged; Ghost output is unchanged.
+
+Feature image descriptions use a versioned web/native mutation preserving unrelated metadata; cover selection replaces its caption and revision restores recover it. A separate default-off Appwrite public display gate renders bounded caption text.

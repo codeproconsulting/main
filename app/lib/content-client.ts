@@ -1,4 +1,4 @@
-export type PublicPost = {id:string;title:string;slug:string;section:string;excerpt:string;html:string;body:string;featureImage:string;featureImageAlt:string;publishedAt:string;updatedAt:string;author:string;metaTitle:string;metaDescription:string;featured?:boolean};
+export type PublicPost = {id:string;title:string;slug:string;section:string;excerpt:string;html:string;body:string;featureImage:string;featureImageAlt:string;publishedAt:string;updatedAt:string;author:string;metaTitle:string;metaDescription:string;featured?:boolean;featureImageCaption?:string};
 export type ContentPage={docs:PublicPost[];totalDocs:number;totalPages:number;page:number;hasNextPage:boolean;hasPrevPage:boolean};
 export async function contentPage(section="",page=1,limit=100,slug=""):Promise<ContentPage>{
  const params=new URLSearchParams({section,page:String(page),limit:String(limit),...(slug?{slug}:{})});

@@ -1014,3 +1014,5 @@ Web/native article tag add/remove is staged behind a default-off flag. New tags 
 Web/native featured setting is staged default-off with role/version/audit protections. It does not yet affect public blog placement; imported historical featured values were not reliably retained. Target/browser/device and release acceptance remain pending.
 
 Featured labels are staged for Appwrite-backed education and immigration listings behind a separate default-off display flag, superseding the earlier absence of public consumption. They do not reorder or surface older posts; target/browser and cutover acceptance remain pending.
+
+Web/native image alt and caption editing, caption-aware cover selection and revision restore, and Appwrite-only public caption display are staged behind default-off flags. Synthetic tests passed; target/browser/device and release acceptance remain pending.

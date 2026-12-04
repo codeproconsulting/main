@@ -216,13 +216,7 @@ export default function BlogPost() {
               {/* Main content – image and article aligned to same column */}
               <div className="flex-1 min-w-0 max-w-3xl order-1 lg:order-2">
                 {/* Hero image – aligned with content width, consistent aspect */}
-                <div className="rounded-2xl overflow-hidden aspect-[16/10] sm:aspect-[2/1] max-h-[380px] sm:max-h-[420px] bg-slate-200 mb-8">
-                  <img
-                    src={coverUrl}
-                    alt={coverAlt}
-                    className="w-full h-full object-cover object-center"
-                  />
-                </div>
+                {post.featureImageCaption?<figure className="mb-8"><div className="rounded-2xl overflow-hidden aspect-[16/10] sm:aspect-[2/1] max-h-[380px] sm:max-h-[420px] bg-slate-200"><img src={coverUrl} alt={coverAlt} className="w-full h-full object-cover object-center"/></div><figcaption className="mt-2 text-sm text-slate-600">{post.featureImageCaption}</figcaption></figure>:<div className="rounded-2xl overflow-hidden aspect-[16/10] sm:aspect-[2/1] max-h-[380px] sm:max-h-[420px] bg-slate-200 mb-8"><img src={coverUrl} alt={coverAlt} className="w-full h-full object-cover object-center"/></div>}
 
                 {/* Category – centered */}
                 <div className="flex justify-center mb-4">

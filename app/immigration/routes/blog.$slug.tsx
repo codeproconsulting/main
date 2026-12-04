@@ -69,11 +69,7 @@ export default function BlogPost() {
           </section>
 
           <div className="max-w-4xl mx-auto px-6 py-10 md:py-12">
-            <img
-              src={coverUrl}
-              alt={coverAlt}
-              className="w-full rounded-2xl shadow-lg object-cover max-h-[450px] mb-10"
-            />
+            {post.feature_image_caption?<figure className="mb-10"><img src={coverUrl} alt={coverAlt} className="w-full rounded-2xl shadow-lg object-cover max-h-[450px]"/><figcaption className="mt-2 text-sm text-slate-600">{post.feature_image_caption}</figcaption></figure>:<img src={coverUrl} alt={coverAlt} className="w-full rounded-2xl shadow-lg object-cover max-h-[450px] mb-10"/>}
           </div>
 
           <div className="max-w-3xl mx-auto px-6 pb-16 md:pb-20">
