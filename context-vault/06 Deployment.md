@@ -834,3 +834,5 @@ Duplicated tag/caption copying remains part of the default-off duplication relea
 Duplication and combined revision modes remain default-off pending target and client acceptance. No deployment or Ghost cutover occurred.
 
 `CRM_ARTICLE_CANONICAL_ENABLED` and `BLOG_CANONICAL_OVERRIDE_ENABLED` default off pending target SEO, access, URL and recovery checks. No deployment or Ghost cutover occurred.
+
+`CRM_ARTICLE_REVISION_CANONICAL_ENABLED` defaults off until coordinated web/native, combined-mode, target SEO/access and recovery checks pass. No deployment or Ghost cutover occurred.

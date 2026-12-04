@@ -728,3 +728,5 @@ CMS-MOB-01 stages separately gated social metadata revision restore with preview
 CMS-MOB-01 stages social-field duplication and synthetic combined editorial/social revision checks. Target/browser/device and release acceptance remain open.
 
 CMS-MOB-01 stages web/native canonical editing and separately gated Appwrite canonical output. Canonical revision restore and target/browser/device acceptance remain open.
+
+CMS-MOB-01 stages separately gated canonical revision restore with preview and acknowledgement. Target/browser/device and release acceptance remain open.

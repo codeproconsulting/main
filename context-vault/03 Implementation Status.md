@@ -1026,3 +1026,5 @@ Social metadata revision restore is staged behind a separate default-off flag, s
 Draft duplication now stages copying social fields; combined editorial/social revision acknowledgements were verified synthetically. Target/browser/device and release acceptance remain pending.
 
 Web/native canonical editing and Appwrite-only public canonical overrides are staged behind separate default-off flags. Revision restore currently keeps the current canonical value. Target SEO, browser/device and release acceptance remain pending.
+
+Canonical revision restore is staged behind a separate default-off flag, superseding the prior gap. Synthetic acknowledgement, preservation and combined-mode checks passed; target/browser/device and release acceptance remain pending.

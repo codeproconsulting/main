@@ -840,3 +840,5 @@ A separately gated revision mode previews and restores bounded social-sharing fi
 Article duplication now copies bounded, type-validated social sharing fields alongside tags and image descriptions, excluding unrelated source metadata and identity.
 
 Canonical overrides use versioned web/native mutations with role checks and a separately gated HTTPS-only Appwrite public projection. Invalid imported values fall back to existing canonical URLs; Ghost output is unchanged.
+
+A separately gated revision mode previews and restores canonical metadata with explicit client acknowledgement, preserving unrelated current fields.
