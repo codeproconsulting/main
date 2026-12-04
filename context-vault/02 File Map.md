@@ -872,3 +872,5 @@ Recovery endpoint: `app/admin/blog-recovery.ts`, routed in `app/routes.ts`; synt
 Web recovery review: `app/admin/article-recovery.tsx`; synthetic UI checks: `tests/article-recovery-ui.test.mjs`.
 
 Web autosave hook: `app/admin/article-autosave.ts`; synthetic lifecycle checks: `tests/article-autosave.test.mjs`.
+
+Native recovery review: `../Proconsulting-App/src/ArticleRecovery.tsx`; transport and capability: `app/admin/mobile-api.ts`, `app/admin/mobile-content.server.ts`.

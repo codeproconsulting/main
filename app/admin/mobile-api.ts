@@ -1,3 +1,4 @@
+import {readArticleRecovery,discardArticleRecovery} from "./article-recovery.server";
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {mobileArticle,mobileArticles,mobileArticleCanonical,mobileArticleFeatured,mobileArticleImageDetails,mobileArticleSocial,mobileArticleTags,mobileBodySource,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions,mobileVisualBlocks} from "./mobile-content.server";
 import {mobileArticleBlocks} from "./mobile-article-blocks.server";
@@ -216,6 +217,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource==='article-visual-blocks'){
       if(process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true')return reply({error:'Visual editing is not enabled.'},404);
       const refresh=()=>mobileStaff(request);return reply(await mobileVisualBlocks(await refresh(),refresh,recordId(request,'article')));
+    }
+    if(params.resource==='article-recovery'){
+      if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true')return reply({error:'Article recovery is not enabled.'},404);
+      const refresh=()=>mobileStaff(request),draft=await readArticleRecovery(await refresh(),recordId(request,'article'),refresh);return reply({draft:draft?.content===null?null:draft,revision:draft?.revision??0});
     }
     if(params.resource==='article-canonical'){if(process.env.CRM_ARTICLE_CANONICAL_ENABLED!=='true')return reply({error:'Canonical setting is not enabled.'},404);const refresh=()=>mobileStaff(request);return reply(await mobileArticleCanonical(await refresh(),refresh,recordId(request,'article')));}
     if(params.resource==='article-social'){if(process.env.CRM_ARTICLE_SOCIAL_ENABLED!=='true')return reply({error:'Social metadata is not enabled.'},404);const refresh=()=>mobileStaff(request);return reply(await mobileArticleSocial(await refresh(),refresh,recordId(request,'article')));}
@@ -577,6 +582,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(key=>!['revisionId','version','restoreEditorial','restoreSocial','restoreCanonical'].includes(key))||typeof body.revisionId!=='string'||!Number.isSafeInteger(body.version)||body.restoreEditorial!==undefined&&typeof body.restoreEditorial!=='boolean'||body.restoreSocial!==undefined&&typeof body.restoreSocial!=='boolean'||body.restoreCanonical!==undefined&&typeof body.restoreCanonical!=='boolean')return reply({error:'Invalid revision fields.'},400);
       return reply(await restoreMobilePost(staff,id,body.revisionId,body.version,refresh,body.restoreEditorial===true,body.restoreSocial===true,body.restoreCanonical===true));
+    }
+    if(params.resource==='article-recovery'){
+      if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true')return reply({error:'Article recovery is not enabled.'},404);
+      if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,1024,'Recovery discard')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='intent,revision'||body.intent!=='discard'||!Number.isSafeInteger(body.revision))return reply({error:'Invalid recovery discard.'},400);
+      return reply(await discardArticleRecovery(staff,id,body.revision,refresh));
     }
     if(params.resource==='article-canonical'){
       if(process.env.CRM_ARTICLE_CANONICAL_ENABLED!=='true')return reply({error:'Canonical setting is not enabled.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,4096,'Canonical setting')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||!Number.isSafeInteger(body.version)||typeof body.canonical!=='string')return reply({error:'Invalid canonical setting.'},400);return reply(await updateArticleCanonical(staff,id,body.version,body.canonical,refresh));

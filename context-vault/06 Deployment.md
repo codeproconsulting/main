@@ -846,3 +846,5 @@ CMS-MOB-01: Recovery review remains default-off; collection provisioning, autosa
 CMS-MOB-01: Web autosave remains default-off pending additive recovery collection, retention, recovery lifecycle and target/browser acceptance. No provisioning or release was performed.
 
 CMS-MOB-01: Recovery discard and autosave remain source-only/default-off pending schema, retention, browser/device and target acceptance.
+
+CMS-MOB-01: `CRM_MOBILE_ARTICLE_RECOVERY_ENABLED` and `CRM_ARTICLE_RECOVERY_ENABLED` remain default-off; no schema provisioning, OTA publication or deployment occurred.

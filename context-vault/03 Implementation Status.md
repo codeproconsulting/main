@@ -1048,3 +1048,5 @@ CMS-MOB-01: Web recovery review and explicit sanitized loading are staged; stale
 CMS-MOB-01: Default-off web recovery autosave is staged for existing articles after a three-second debounce. Existing drafts require review; stale-draft discard, new-article recovery, native integration and browser acceptance remain open.
 
 CMS-MOB-01: Default-off web recovery can explicitly discard a reviewed draft with version checks. This is not backup erasure; retention and native recovery remain open.
+
+CMS-MOB-01: Native recovery review and explicit discard are staged; native restore/autosave, retention and device/target acceptance remain open. Native commit `57d9a61` is local only.

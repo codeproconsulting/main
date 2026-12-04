@@ -750,3 +750,5 @@ CMS-MOB-01 continuation: staged explicit web recovery review and sanitized loadi
 CMS-MOB-01 continuation: staged default-off debounced private web autosave for existing articles, with draft review, revision tracking and fail-closed errors. Eleven focused synthetic checks and full verifier pass. Stale-draft discard, retention, native and browser/target acceptance remain open.
 
 CMS-MOB-01 continuation: staged version-checked web recovery discard with monotonic marker and halted autosave after uncertainty. Twelve focused synthetic checks and full verifier pass. Retention and native recovery remain open.
+
+CMS-MOB-01 continuation: native recovery review and versioned discard staged; API role checks, native typecheck/lint/88 tests and full CRM verifier pass. Native `57d9a61` local only; restore/autosave, retention and device/target acceptance remain open.
