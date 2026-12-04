@@ -749,3 +749,5 @@ CMS-MOB-01: Autosave must not blindly call the publication-mutating save operati
 CMS-MOB-01: Recovery drafts are actor-bound and private, preserve raw authoring content without changing publication, and reject stale article or recovery versions. Uncertain writes retain locks for operator reconciliation.
 
 CMS-MOB-01: Recovery API responses are private/no-store; writes require same-origin JSON with a bounded body and existing version checks.
+
+CMS-MOB-01: Recovery content is displayed as escaped text and sanitized through the existing preview endpoint before explicit editor loading; publication settings are retained.

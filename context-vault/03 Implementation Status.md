@@ -1042,3 +1042,5 @@ CMS-MOB-01: Web article editor retains visible content but disables resubmission
 CMS-MOB-01: Private, version-bound article recovery storage and additive schema are staged; autosave UI/API, deletion/retention, target and browser acceptance are not implemented.
 
 CMS-MOB-01: Private recovery API is staged with authenticated access and bounded same-origin writes. Editor integration, autosave, retention and target acceptance remain open.
+
+CMS-MOB-01: Web recovery review and explicit sanitized loading are staged; stale drafts and existing unsaved work cannot be automatically replaced. Autosave, retention and browser acceptance remain open.

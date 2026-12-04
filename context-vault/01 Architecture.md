@@ -846,3 +846,5 @@ A separately gated revision mode previews and restores canonical metadata with e
 CMS-MOB-01: A default-off, private per-actor/post recovery storage service is staged independently of published posts. It has no route or client yet.
 
 CMS-MOB-01: The staged private recovery endpoint uses authenticated, no-store reads and same-origin bounded writes; it remains default-off and unused by the editor.
+
+CMS-MOB-01: The staged web editor can review private recovery content as text and explicitly load sanitized content without changing publication status.

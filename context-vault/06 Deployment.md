@@ -840,3 +840,5 @@ Duplication and combined revision modes remain default-off pending target and cl
 CMS-MOB-01: `CRM_ARTICLE_RECOVERY_ENABLED` remains default-off. The `article_recovery` collection is source-only; no target provisioning, client integration or release acceptance has occurred.
 
 CMS-MOB-01: Recovery API is source-only and remains disabled until collection provisioning and end-to-end release acceptance; no production changes were made.
+
+CMS-MOB-01: Recovery review remains default-off; collection provisioning, autosave completion and end-to-end acceptance precede rollout.
