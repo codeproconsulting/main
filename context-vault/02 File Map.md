@@ -856,3 +856,5 @@ Social sharing spans `app/admin/content.server.ts`, web/mobile article handlers,
 Social revision restore extends `app/admin/content.server.ts`, `app/admin/history.tsx`, mobile revision handlers and mobile `src/ArticleHistory.tsx`, with synthetic workflow and interaction tests.
 
 Social-field duplication and combined revision-mode checks are in `app/admin/content.server.ts` and `tests/cms-workflow.test.mjs`; both duplicate interfaces describe the copied fields.
+
+Canonical settings span `app/admin/content.server.ts`, web/mobile handlers, public article metadata and mobile `src/ArticleCanonical.tsx`; synthetic workflow, API, blog and interaction tests cover them.

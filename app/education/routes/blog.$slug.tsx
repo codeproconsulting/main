@@ -64,6 +64,7 @@ export function meta(args?: Route.MetaArgs) {
     { title },
     { name: "description", content: description },
     ...pageMeta({ title, description, pathname }).map(tag=>tag.property==='og:title'?{...tag,content:post.social?.og_title||tag.content}:tag.property==='og:description'?{...tag,content:post.social?.og_description||tag.content}:tag.name==='twitter:title'?{...tag,content:post.social?.twitter_title||tag.content}:tag.name==='twitter:description'?{...tag,content:post.social?.twitter_description||tag.content}:tag),
+    ...(post.canonicalUrl?[{tagName:"link" as const,rel:"canonical",href:post.canonicalUrl}]:[]),
     { property: "og:type", content: "article" },
     { property: "og:image", content: post.social?.og_image||ogImage },
     ...(post.social?.twitter_image?[{name:"twitter:image",content:post.social.twitter_image}]:[]),
@@ -78,7 +79,7 @@ export function meta(args?: Route.MetaArgs) {
 }
 
 export function links(args?: any) {
-  if (!args?.data?.post) return [];
+  if (!args?.data?.post || args.data.post.canonicalUrl) return [];
   const pathname = args?.location?.pathname ?? (args?.params ? `/education/blog/${args.params.slug}` : "");
   return pathname ? canonicalLink(pathname) : [];
 }

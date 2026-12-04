@@ -27,7 +27,7 @@ export function meta({ data }: { data?: { post: GhostPost } }) {
     ...(post.social?.twitter_description?[{name:"twitter:description",content:post.social.twitter_description}]:[]),
     ...(post.social?.twitter_image?[{name:"twitter:image",content:post.social.twitter_image}]:[]),
     { property: "og:image", content: post.social?.og_image || getCoverImageUrl(post) },
-    { tagName: "link", rel: "canonical", href: `https://proconsulting.uk/immigration/blog/${post.slug}` },
+    { tagName: "link", rel: "canonical", href: post.canonical_url || `https://proconsulting.uk/immigration/blog/${post.slug}` },
   ];
 }
 

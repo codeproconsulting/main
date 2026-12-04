@@ -731,3 +731,5 @@ Social image URLs must use HTTPS without credentials. Public projection applies 
 Social revision restore requires a separate acknowledgement so older clients cannot unknowingly change social fields. Missing fields are restored as absent; malformed revision metadata is rejected.
 
 Copied legacy social image values remain as stored; the public Appwrite projection filters unsafe URLs. Other unrelated source metadata remains excluded.
+
+Canonical overrides require HTTPS without credentials or fragments; external HTTPS destinations are allowed and require editorial review. Invalid imported values fall back. Ghost canonical behavior remains unchanged.

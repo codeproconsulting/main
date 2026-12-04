@@ -1024,3 +1024,5 @@ Open Graph and Twitter fields are staged for web/native editing and separately g
 Social metadata revision restore is staged behind a separate default-off flag, superseding the prior restore gap. Synthetic acknowledgement, preservation and preview checks passed; combined target modes and browser/device acceptance remain pending.
 
 Draft duplication now stages copying social fields; combined editorial/social revision acknowledgements were verified synthetically. Target/browser/device and release acceptance remain pending.
+
+Web/native canonical editing and Appwrite-only public canonical overrides are staged behind separate default-off flags. Revision restore currently keeps the current canonical value. Target SEO, browser/device and release acceptance remain pending.
