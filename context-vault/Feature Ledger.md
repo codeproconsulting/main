@@ -740,3 +740,5 @@ CMS-MOB-01 continuation: web metadata drafts gain navigation guard, explicit dis
 CMS-MOB-01 continuation: web editor blocks saves while preview sanitization is in flight, including failure recovery; seven synthetic checks and full verifier pass. Browser acceptance and autosave remain open.
 
 CMS-MOB-01 continuation: web editor locks uncertain main saves while retaining readable text. Eight synthetic guard/lifecycle checks and full verifier pass. Private autosave and browser acceptance remain open.
+
+CMS-MOB-01 continuation: staged private per-actor/article recovery storage with version and authorization checks; three synthetic tests and full verifier pass. API, autosave/recovery interface, retention and release remain open.

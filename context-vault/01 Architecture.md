@@ -842,3 +842,5 @@ Article duplication now copies bounded, type-validated social sharing fields alo
 Canonical overrides use versioned web/native mutations with role checks and a separately gated HTTPS-only Appwrite public projection. Invalid imported values fall back to existing canonical URLs; Ghost output is unchanged.
 
 A separately gated revision mode previews and restores canonical metadata with explicit client acknowledgement, preserving unrelated current fields.
+
+CMS-MOB-01: A default-off, private per-actor/post recovery storage service is staged independently of published posts. It has no route or client yet.

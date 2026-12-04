@@ -1,0 +1,32 @@
+import {createHash} from 'node:crypto';
+import {AppwriteError,createDocument,getDocument,updateDocument} from '~/lib/appwrite.server';
+import {canEditContent,canPublish,type Post,type Staff} from './domain';
+import {allow,definitiveWriteRejection,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
+import {protectedPublication} from './content.server';
+
+const fields={title:300,body:500000,excerpt:2000,image:2000,imageAlt:300,metaTitle:300,metaDescription:1000,author:200} as const;
+type Recovery={postId:string;actor:string;postVersion:number;revision:number;payload:string};
+const validId=(value:string)=>/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(value);
+function draftId(actor:string,postId:string){return createHash('sha256').update(`article-recovery:${actor}:${postId}`).digest('hex').slice(0,32);}
+function enabled(){if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true')throw new Response('Article recovery is unavailable.',{status:404});}
+function validate(input:unknown){
+ if(!input||typeof input!=='object'||Array.isArray(input))throw new Response('Invalid recovery draft.',{status:400});
+ const obj=input as Record<string,unknown>,keys=Object.keys(fields);if(Object.keys(obj).length!==keys.length||keys.some(key=>typeof obj[key]!=='string'||(obj[key] as string).length>fields[key as keyof typeof fields]))throw new Response('Invalid recovery draft.',{status:400});
+ const payload=JSON.stringify(obj);if(payload.length>600000)throw new Response('Recovery draft is too large.',{status:400});return payload;
+}
+async function current(staff:Staff,id:string,refresh:()=>Promise<Staff>){
+ const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+ const post=await getDocument<Post>('posts',id);allow(!protectedPublication(post)||canPublish(actor));return {actor,post};
+}
+async function read(actor:string,id:string){
+ try{const draft=await getDocument<Recovery>('article_recovery',draftId(actor,id));if(draft.actor!==actor||draft.postId!==id||!Number.isSafeInteger(draft.revision)||draft.revision<1||!Number.isSafeInteger(draft.postVersion)||draft.postVersion<1)throw new Response('Recovery draft needs review.',{status:409});return draft;}
+ catch(error){if(error instanceof AppwriteError&&error.status===404)return null;throw error;}
+}
+export async function readArticleRecovery(staff:Staff,id:string,refresh:()=>Promise<Staff>){
+ enabled();if(!validId(id)||!validId(staff.$id))throw new Response('Invalid article.',{status:400});
+ return serialized(staffAccessLock,async()=>{const {actor,post}=await current(staff,id,refresh);const draft=await read(actor.$id,id);if(!draft)return null;let parsed:unknown;try{parsed=JSON.parse(draft.payload);}catch{throw new Response('Recovery draft needs review.',{status:409});}validate(parsed);return {revision:draft.revision,postVersion:draft.postVersion,stale:draft.postVersion!==post.version,content:parsed};});
+}
+export async function saveArticleRecovery(staff:Staff,id:string,postVersion:number,revision:number,input:unknown,refresh:()=>Promise<Staff>){
+ enabled();if(!validId(id)||!validId(staff.$id)||!Number.isSafeInteger(postVersion)||postVersion<1||!Number.isSafeInteger(revision)||revision<0)throw new Response('Invalid recovery version.',{status:400});const payload=validate(input);
+ return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{const {actor,post}=await current(staff,id,refresh);if(post.version!==postVersion)throw new Response('The article changed. Review before saving recovery.',{status:409});const previous=await read(actor.$id,id);if((previous?.revision??0)!==revision)throw new Response('The recovery draft changed in another session.',{status:409});const data={postId:id,actor:actor.$id,postVersion,revision:revision+1,payload};try{if(previous)await updateDocument('article_recovery',draftId(actor.$id,id),data);else await createDocument('article_recovery',data,draftId(actor.$id,id));}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Recovery save could not be confirmed. Review it before retrying.');}return {revision:data.revision};}));
+}

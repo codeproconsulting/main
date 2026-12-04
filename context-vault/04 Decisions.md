@@ -745,3 +745,5 @@ CMS-MOB-01: Only one separate article metadata form may hold a draft at a time; 
 CMS-MOB-01: Article save and competing metadata operations wait for rich preview sanitization to settle to avoid saving a stale editor snapshot.
 
 CMS-MOB-01: Autosave must not blindly call the publication-mutating save operation; private recovery requires version and authorization checks and explicit reconciliation.
+
+CMS-MOB-01: Recovery drafts are actor-bound and private, preserve raw authoring content without changing publication, and reject stale article or recovery versions. Uncertain writes retain locks for operator reconciliation.

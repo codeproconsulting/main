@@ -864,3 +864,5 @@ Canonical revision restore extends `app/admin/content.server.ts`, `app/admin/his
 Web editor navigation protection: `app/admin/blog-edit.tsx`; synthetic router/unload checks: `tests/blog-editor-guard.test.mjs`.
 
 Web rich-preview lifecycle checks: `tests/rich-editor-preview-lifecycle.test.mjs`.
+
+Private article recovery source: `app/admin/article-recovery.server.ts`; additive schema: `scripts/appwrite-schema.mjs`; synthetic checks: `tests/article-recovery.test.mjs`.

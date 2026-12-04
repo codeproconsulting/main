@@ -1,12 +1,16 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 4, 2026, 11:29 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 4, 2026, 11:31 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
 Review these changes and update human-authored architecture/status notes where needed. For cumulative history, read the dated notes in Changes/.
 
+## Added
+
+- `app/admin/article-recovery.server.ts`
+- `tests/article-recovery.test.mjs`
+
 ## Modified
 
-- `app/admin/blog-edit.tsx`
-- `tests/blog-editor-guard.test.mjs`
+- `scripts/appwrite-schema.mjs`

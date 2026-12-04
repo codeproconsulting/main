@@ -836,3 +836,5 @@ Duplication and combined revision modes remain default-off pending target and cl
 `CRM_ARTICLE_CANONICAL_ENABLED` and `BLOG_CANONICAL_OVERRIDE_ENABLED` default off pending target SEO, access, URL and recovery checks. No deployment or Ghost cutover occurred.
 
 `CRM_ARTICLE_REVISION_CANONICAL_ENABLED` defaults off until coordinated web/native, combined-mode, target SEO/access and recovery checks pass. No deployment or Ghost cutover occurred.
+
+CMS-MOB-01: `CRM_ARTICLE_RECOVERY_ENABLED` remains default-off. The `article_recovery` collection is source-only; no target provisioning, client integration or release acceptance has occurred.
