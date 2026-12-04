@@ -838,3 +838,5 @@ Native article author filtering extends the mobile article API/library, `app/adm
 Web article discovery uses `app/admin/blogs.tsx`, `app/admin/content.server.ts` and synthetic query/render checks in `tests/web-content-discovery.test.mjs` and `tests/web-content-discovery-render.test.mjs`.
 
 Article duplication uses `app/admin/content.server.ts`, `app/admin/blog-edit.tsx`, `app/admin/mobile-api.ts`, and mobile `src/ArticleDuplicate.tsx` with synthetic CMS/API/native interaction tests.
+
+Duplication metadata validation and preservation are in `app/admin/content.server.ts`; web/native descriptions and CMS workflow tests reflect the allowlist.

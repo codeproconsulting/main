@@ -1006,3 +1006,5 @@ Native exact-author filtering is staged behind the existing default-off article 
 Web blog discovery is staged behind a default-off flag; synthetic access, validation, pagination and static render checks passed. Target index/query, browser and deployment acceptance remain pending. The legacy recent-100 view remains the default.
 
 Web and native article duplication are staged behind a default-off flag. Synthetic permission, version, collision, preservation and uncertain-write checks passed. Target, interactive browser/device and coordinated release remain pending.
+
+Draft duplication now stages validated tag and image-caption copying, superseding the earlier omission. Target, browser/device and release acceptance remain pending.

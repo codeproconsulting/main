@@ -85,3 +85,5 @@ CMS-MOB-01 staged web article discovery with paginated title, status, section an
 CMS-MOB-01 staged web/native article duplication into a separate draft with version, current-role, collision and sanitizer checks and fail-closed uncertain-write recovery. Only image alt is copied from extra metadata. Focused CMS/API suite passed 67 tests; mobile typecheck/lint and 77 tests passed; CRM session verifier passed typecheck/tests/build. Mobile commit `3d6ff92` is local. Target recovery, browser/device and deployment acceptance remain pending.
 
 Duplication integration note: the first scripted API edit stopped on an ambiguous match before writing; the corrected edit succeeded. The subsequent focused and general checks passed.
+
+CMS-MOB-01 duplication now copies validated tags and image captions as well as alt text, superseding the earlier metadata restriction. Unknown tag fields and invalid metadata are rejected; unrelated legacy metadata remains excluded. Focused CMS/API suite passed 67 tests; mobile typecheck/lint and 77 tests passed; CRM session verifier passed typecheck/tests/build. Mobile commit `d18ebd3` is local; target and device acceptance remain pending.
