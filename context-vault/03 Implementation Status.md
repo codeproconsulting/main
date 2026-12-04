@@ -1018,3 +1018,5 @@ Featured labels are staged for Appwrite-backed education and immigration listing
 Web/native image alt and caption editing, caption-aware cover selection and revision restore, and Appwrite-only public caption display are staged behind default-off flags. Synthetic tests passed; target/browser/device and release acceptance remain pending.
 
 Restoring tags and featured state from article revisions is staged behind a default-off flag. Synthetic preview, acknowledgement, version and preservation checks passed; target/browser/device and release acceptance remain pending.
+
+Open Graph and Twitter fields are staged for web/native editing and separately gated Appwrite article delivery. Revision restore currently keeps current social metadata; target/browser/device and release acceptance remain pending.

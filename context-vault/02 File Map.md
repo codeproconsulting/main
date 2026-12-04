@@ -850,3 +850,5 @@ Featured public labels span `app/lib/public-content.server.ts`, `app/lib/content
 Image descriptions span `app/admin/content.server.ts`, `app/admin/blog-edit.tsx`, mobile handlers, public content and blog routes, plus mobile `src/ArticleImageDetails.tsx` and synthetic tests.
 
 Revision editorial metadata restore spans `app/admin/content.server.ts`, `app/admin/history.tsx`, mobile revision handlers and `src/ArticleHistory.tsx`; synthetic workflow and interaction checks cover it.
+
+Social sharing spans `app/admin/content.server.ts`, web/mobile article handlers, `app/lib/public-content.server.ts`, article routes and mobile `src/ArticleSocial.tsx`; synthetic CMS/API/blog/native tests cover it.

@@ -1,9 +1,9 @@
 import {contactChannels,contactOutcomes} from "./contact-attempt";
-import {mobileArticle,mobileArticles,mobileArticleFeatured,mobileArticleImageDetails,mobileArticleTags,mobileBodySource,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions,mobileVisualBlocks} from "./mobile-content.server";
+import {mobileArticle,mobileArticles,mobileArticleFeatured,mobileArticleImageDetails,mobileArticleSocial,mobileArticleTags,mobileBodySource,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions,mobileVisualBlocks} from "./mobile-content.server";
 import {mobileArticleBlocks} from "./mobile-article-blocks.server";
 import type {VisualStructureOperation} from "./mobile-visual-blocks.server";
 import {mediaForm,setMobileMediaVisibility,uploadMobileMedia} from "./media.server";
-import {appendMobileContent,createMobilePost,duplicatePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,updateArticleFeatured,updateArticleImageDetails,updateArticleTags,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
+import {appendMobileContent,createMobilePost,duplicatePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,updateArticleFeatured,updateArticleImageDetails,updateArticleSocial,updateArticleTags,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
@@ -217,6 +217,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true')return reply({error:'Visual editing is not enabled.'},404);
       const refresh=()=>mobileStaff(request);return reply(await mobileVisualBlocks(await refresh(),refresh,recordId(request,'article')));
     }
+    if(params.resource==='article-social'){if(process.env.CRM_ARTICLE_SOCIAL_ENABLED!=='true')return reply({error:'Social metadata is not enabled.'},404);const refresh=()=>mobileStaff(request);return reply(await mobileArticleSocial(await refresh(),refresh,recordId(request,'article')));}
     if(params.resource==='article-image-details'){if(process.env.CRM_ARTICLE_IMAGE_DETAILS_ENABLED!=='true')return reply({error:'Image description is not enabled.'},404);const refresh=()=>mobileStaff(request);return reply(await mobileArticleImageDetails(await refresh(),refresh,recordId(request,'article')));}
     if(params.resource==='article-featured'){if(process.env.CRM_ARTICLE_FEATURED_ENABLED!=='true')return reply({error:'Featured setting is not enabled.'},404);const refresh=()=>mobileStaff(request);return reply(await mobileArticleFeatured(await refresh(),refresh,recordId(request,'article')));}
     if(params.resource==='article-tags'){if(process.env.CRM_ARTICLE_TAGS_ENABLED!=='true')return reply({error:'Article tags are not enabled.'},404);const refresh=()=>mobileStaff(request);return reply(await mobileArticleTags(await refresh(),refresh,recordId(request,'article')));}
@@ -575,6 +576,9 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(key=>!['revisionId','version','restoreEditorial'].includes(key))||typeof body.revisionId!=='string'||!Number.isSafeInteger(body.version)||body.restoreEditorial!==undefined&&typeof body.restoreEditorial!=='boolean')return reply({error:'Invalid revision fields.'},400);
       return reply(await restoreMobilePost(staff,id,body.revisionId,body.version,refresh,body.restoreEditorial===true));
+    }
+    if(params.resource==='article-social'){
+      if(process.env.CRM_ARTICLE_SOCIAL_ENABLED!=='true')return reply({error:'Social metadata is not enabled.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,16384,'Social metadata')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||!Number.isSafeInteger(body.version)||!body.values||typeof body.values!=='object')return reply({error:'Invalid social metadata.'},400);return reply(await updateArticleSocial(staff,id,body.version,body.values,refresh));
     }
     if(params.resource==='article-image-details'){
       if(process.env.CRM_ARTICLE_IMAGE_DETAILS_ENABLED!=='true')return reply({error:'Image description is not enabled.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,8192,'Image description')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==3||!Number.isSafeInteger(body.version)||typeof body.alt!=='string'||typeof body.caption!=='string')return reply({error:'Invalid image description.'},400);return reply(await updateArticleImageDetails(staff,id,body.version,body.alt,body.caption,refresh));

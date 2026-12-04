@@ -725,3 +725,5 @@ Featured status adds a label within the existing chronological page rather than 
 Feature image captions are rendered as escaped plain text only for Appwrite-backed article pages when explicitly enabled. Ghost output and fallback markup remain unchanged. Existing unrelated metadata is preserved.
 
 Revision editorial restore is opt-in and explicitly acknowledged. Missing tags/featured values are restored as absent; malformed revision metadata is rejected and unrelated current metadata remains intact.
+
+Social image URLs must use HTTPS without credentials. Public projection applies bounded allowlisted fields only. Ghost output remains unchanged, and revision restore does not yet replace social metadata.

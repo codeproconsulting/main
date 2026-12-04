@@ -832,3 +832,5 @@ Appwrite-backed public listings can project an explicitly true featured marker a
 Feature image descriptions use a versioned web/native mutation preserving unrelated metadata; cover selection replaces its caption and revision restores recover it. A separate default-off Appwrite public display gate renders bounded caption text.
 
 Revision restore can explicitly restore tags and featured state from validated snapshots while preserving unrelated current metadata. Web/mobile previews disclose the values, and the server requires a matching restore-mode acknowledgement.
+
+Web/native social metadata uses a bounded, versioned, role-rechecked mutation preserving unrelated metadata. Appwrite-only public social tags are separately gated and whitelist HTTPS image URLs.

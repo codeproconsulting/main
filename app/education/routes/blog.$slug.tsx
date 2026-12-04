@@ -63,9 +63,10 @@ export function meta(args?: Route.MetaArgs) {
   const metaTags = [
     { title },
     { name: "description", content: description },
-    ...pageMeta({ title, description, pathname }),
+    ...pageMeta({ title, description, pathname }).map(tag=>tag.property==='og:title'?{...tag,content:post.social?.og_title||tag.content}:tag.property==='og:description'?{...tag,content:post.social?.og_description||tag.content}:tag.name==='twitter:title'?{...tag,content:post.social?.twitter_title||tag.content}:tag.name==='twitter:description'?{...tag,content:post.social?.twitter_description||tag.content}:tag),
     { property: "og:type", content: "article" },
-    { property: "og:image", content: ogImage },
+    { property: "og:image", content: post.social?.og_image||ogImage },
+    ...(post.social?.twitter_image?[{name:"twitter:image",content:post.social.twitter_image}]:[]),
   ];
   if (post.publishedAt) {
     metaTags.push({

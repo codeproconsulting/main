@@ -21,8 +21,12 @@ export function meta({ data }: { data?: { post: GhostPost } }) {
     { title: `${post.meta_title || post.title} | ProConsulting Immigration` },
     { name: "description", content: post.meta_description || post.excerpt },
     { property: "og:type", content: "article" },
-    { property: "og:title", content: post.meta_title || post.title },
-    { property: "og:image", content: getCoverImageUrl(post) },
+    { property: "og:title", content: post.social?.og_title || post.meta_title || post.title },
+    ...(post.social?.og_description?[{property:"og:description",content:post.social.og_description}]:[]),
+    ...(post.social?.twitter_title?[{name:"twitter:title",content:post.social.twitter_title}]:[]),
+    ...(post.social?.twitter_description?[{name:"twitter:description",content:post.social.twitter_description}]:[]),
+    ...(post.social?.twitter_image?[{name:"twitter:image",content:post.social.twitter_image}]:[]),
+    { property: "og:image", content: post.social?.og_image || getCoverImageUrl(post) },
     { tagName: "link", rel: "canonical", href: `https://proconsulting.uk/immigration/blog/${post.slug}` },
   ];
 }

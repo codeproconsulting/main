@@ -826,3 +826,5 @@ Duplicated tag/caption copying remains part of the default-off duplication relea
 `CRM_ARTICLE_IMAGE_DETAILS_ENABLED` and `BLOG_IMAGE_CAPTION_DISPLAY_ENABLED` default off. Target preservation, restore, access and public rendering checks are required; no deployment or Ghost cutover occurred.
 
 `CRM_ARTICLE_REVISION_METADATA_ENABLED` defaults off until matched web/native compatibility, target access, acknowledgement and recovery checks pass. No deployment or Ghost cutover occurred.
+
+`CRM_ARTICLE_SOCIAL_ENABLED` and `BLOG_SOCIAL_DISPLAY_ENABLED` default off pending target access, imported metadata, URL, rendering and recovery checks. No deployment or Ghost cutover occurred.
