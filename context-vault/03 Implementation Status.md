@@ -1032,3 +1032,5 @@ Canonical revision restore is staged behind a separate default-off flag, superse
 CMS-MOB-01: Web article editing stages a confirmation for in-app navigation with unsaved main-form changes and a browser unload warning; submission bypass is temporary. Browser acceptance, in-flight edit handling and autosave remain open.
 
 CMS-MOB-01: Web article main editing is temporarily read-only during a POST, with synthetic failure recovery checks. Separate metadata form drafts and real-browser behavior remain open.
+
+CMS-MOB-01: Separate canonical, social, image-description, tag and duplicate forms stage unsaved-draft navigation protection, reset, competing-form exclusion and uncertain-save preservation. Browser acceptance remains pending.
