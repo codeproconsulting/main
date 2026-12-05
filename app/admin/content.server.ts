@@ -20,7 +20,8 @@ export async function postsFor(staff: Staff, params = new URLSearchParams()) {
 export async function postFor(staff: Staff, id: string) {
   allow(canEditContent(staff));
   const post = await getDocument<Post>("posts", id);
-  return { ...post, body: safeArticle(post.body) };
+  const body=safeArticle(post.body);
+  return { ...post, body, sourceNeedsReview:body!==post.body };
 }
 function imageMetadata(raw?:string):Record<string,unknown> | null {
   try {
@@ -288,13 +289,15 @@ export async function updateMobileMetadata(staff:Staff,id:string,input:MobileMet
 export async function savePost(staff: Staff, id: string, form: FormData, revisionMetadata?:Post) {
   allow(canEditContent(staff));
   return serialized(`post:${id}`, async () => {
-    const existing = id === "new" ? null : await postFor(staff, id);
+    const rawExisting = id === "new" ? null : await getDocument<Post>("posts",id);
+    const existing = rawExisting ? {...rawExisting,body:safeArticle(rawExisting.body)} : null;
     if (existing && existing.version !== Number(field(form, "version"))) throw new Response("This post has changed. Refresh before saving.", { status: 409 });
     const title = field(form, "title", 300), slug = field(form, "slug", 200), section = field(form, "section", 30), status = field(form, "status", 30);
     if (!title || !slug || !/^([a-z0-9]+-)*[a-z0-9]+$/.test(slug)) throw new Response("Enter a title and a lowercase URL slug with hyphens.", { status: 400 });
     if (!["education", "immigration", "general"].includes(section) || !["draft", "review", "scheduled", "published", "archived"].includes(status)) throw new Response("Invalid content settings", { status: 400 });
     allow(canPublish(staff) || !["published", "scheduled"].includes(status));
     allow(!existing || !protectedPublication(existing) || canPublish(staff));
+    if(rawExisting&&existing&&rawExisting.body!==existing.body&&!revisionMetadata&&field(form,"acceptSourceSanitization",5)!=="true")throw new Response("Review and confirm source sanitization before saving this article.",{status:409});
     if (existing && (existing.slug !== slug || existing.section !== section)) throw new Response("URL changes require a redirect migration. Keep the existing section and slug for now.", { status: 400 });
     const duplicates = await listDocuments<Post>("posts", [query("equal", "slug", [slug]), query("equal", "section", [section]), query("limit", undefined, [2])]);
     if (duplicates.documents.some(p => p.$id !== existing?.$id)) throw new Response("That URL is already in use.", { status: 409 });
@@ -319,7 +322,7 @@ export async function savePost(staff: Staff, id: string, form: FormData, revisio
     if(form.has("imageCaption")){const caption=field(form,"imageCaption",1000),metadata=imageMetadata(imageChange.metadata??existing?.metadata);if(!metadata)throw new Response("Existing image metadata needs review before changing caption.",{status:409});const updated=JSON.stringify({...metadata,feature_image_caption:caption});if(updated.length>65536)throw new Response("Article metadata exceeds the supported size.",{status:400});imageChange={metadata:updated};}
     if(revisionMetadata){const metadata=imageMetadata(imageChange.metadata??existing?.metadata);if(!metadata)throw new Response("Article metadata needs review before restoring.",{status:409});const updated=JSON.stringify(restoreEditorialMetadata(metadata,revisionMetadata));if(updated.length>65536)throw new Response("Article metadata exceeds the supported size.",{status:400});imageChange={metadata:updated};}
     const payload = { ...imageChange, title, slug, section, status, body, excerpt: field(form, "excerpt", 2000), image, publishedAt, metaTitle: field(form, "metaTitle", 300), metaDescription: field(form, "metaDescription", 1000), author: field(form, "author", 200) || staff.name, legacyId: existing?.legacyId ?? "", version: (existing?.version ?? 0) + 1 };
-    if (existing) await snapshot(staff, existing);
+    if (rawExisting) await snapshot(staff, rawExisting);
     const targetId = existing?.$id ?? randomUUID();
     const intent = await audit(staff, targetId, "post", "Post save requested", { title, status, fromVersion: existing?.version ?? 0, version: payload.version, state: "pending" });
     const post = existing ? await updateDocument<Post>("posts", id, payload) : await createDocument("posts", payload, targetId);

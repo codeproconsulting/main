@@ -79,6 +79,7 @@ function EditorForm({recoveryAvailable,name,publisher,post,imageAlt:initialAlt,d
           if(!customSlug)setSlug(next.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,200).replace(/^-|-$/g,""));
         }}/></label>
         <label>Excerpt<textarea name="excerpt" rows={3} maxLength={2000} value={excerpt} readOnly={readOnly} onChange={e=>{setExcerpt(e.target.value);markEdited();}}/></label>
+        {post?.sourceNeedsReview&&<div className="crm-alert"><p>The stored source contains markup that the editor cannot safely keep. Review the article before saving; the original stored source will be retained in its revision.</p><label><input type="checkbox" name="acceptSourceSanitization" value="true" required disabled={readOnly}/> I reviewed the source and accept the sanitized version.</label></div>}
         <RichEditor key={recoveredBody===undefined?"original":"recovered"} initial={recoveredBody??post?.body??""} {...{readOnly,title,author,excerpt,image,imageAlt}} onEdit={markEdited} onBusyChange={setEditorBusy}/>
       </section>
       <aside className="crm-blog-settings">

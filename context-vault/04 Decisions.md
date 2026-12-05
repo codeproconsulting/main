@@ -767,3 +767,5 @@ CMS-MOB-01: Recovery drafts are retained until explicitly discarded; automatic e
 CMS-MOB-01: Bulk archival requires publisher permission, uses per-article revision/audit controls and stops after uncertain outcomes or access loss. Completed items are not rolled back.
 
 CMS-MOB-01: Mobile bulk archive requires both general and mobile feature flags; connectivity changes invalidate pending confirmations.
+
+CMS-MOB-01: When stored article markup changes under sanitization, normal web save requires explicit review and snapshots the original stored source.

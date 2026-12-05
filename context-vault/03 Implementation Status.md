@@ -1060,3 +1060,5 @@ CMS-MOB-01: Synthetic concurrent web/native recovery writes and discard races pa
 CMS-MOB-01: Default-off web bulk archive supports up to 20 versioned items with explicit confirmation and partial results. Mobile, browser and target acceptance remain open.
 
 CMS-MOB-01: Native bulk archive is staged with current-page selection, confirmation and partial outcomes. Target, browser and physical-device acceptance remain open; native `9bd9381` local only.
+
+CMS-MOB-01: Web editor requires acknowledgement before saving sanitized stored source and keeps the original stored source in the revision. Browser and release acceptance remain pending.

@@ -762,3 +762,5 @@ CMS-MOB-01 continuation: synthetic cross-client recovery races and last-saved ti
 CMS-MOB-01 continuation: staged default-off web bulk archive with versioned selection, publisher authorization, partial results and uncertain-write halt. Focused CMS/web checks and full verifier pass; mobile/browser/target acceptance remain open.
 
 CMS-MOB-01 continuation: native bulk archive stages current-page selection, versioned confirmation and partial/uncertain outcomes. Focused API/CMS checks, mobile typecheck/lint/95 tests and full CRM verifier pass. Native `9bd9381` local only; target/browser/device acceptance remain open.
+
+CMS-MOB-01 continuation: web source sanitization requires explicit acknowledgement and retains the original stored source in revisions. Focused CMS/editor tests and full verifier pass. Browser and release acceptance remain pending.
