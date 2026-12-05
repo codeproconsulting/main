@@ -880,3 +880,5 @@ CRM-TAGS-FILTER-01: staged paged management discrepancy discovery and explicit o
 CRM-TAGS-FILTER-01: staged explicit audited clean-scan activation and default-off read guard with synthetic tests. Coordinated deployment, lock behavior, activation UI, scoped query and clients remain.
 
 CRM-TAGS-FILTER-01: staged default-off scoped indexed web/native filtering, management activation and 120-membership synthetic scope/pagination checks. Native 17760c8 local only. Dedicated web/API, target query, concurrency/load, browser/device and release remain open.
+
+CRM-TAGS-FILTER-01: connected synthetic web loader/form and mobile API checks pass; empty-index filter validation and revoked-staff denial added. Target Appwrite, concurrency/load and real browser/device remain open.

@@ -27,6 +27,8 @@ export async function taggedLeadsFor(staff:Staff,filters:Filters){
    const next=result.documents.at(-1)!.$id;if(next===cursor)throw new Response('Tag index needs review.',{status:503});cursor=next;
    if(result.documents.length<100)break;
   }
+  // Validate the same filter and role rules even when the tag has no memberships.
+  if(!seen.size)await leadsFor(actor,filters.search,filters.stage,1,filters.priority,filters.owner,filters.service,filters.destination,filters.source,filters.receivedFrom,filters.receivedThrough,filters.team,['tag-validation-probe']);
   matches.sort((a,b)=>b.$createdAt.localeCompare(a.$createdAt)||a.$id.localeCompare(b.$id));
   return {documents:matches.slice((page-1)*25,page*25),total:matches.length};
  });
