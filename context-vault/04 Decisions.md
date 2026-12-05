@@ -761,3 +761,5 @@ CMS-MOB-01: Mobile recovery requires both general and separate mobile feature fl
 CMS-MOB-01: Native recovery loads HTML only and rechecks the recovery revision at editor entry; normal preview and explicit save remain required.
 
 CMS-MOB-01: Native recovery autosaves body only and preserves existing web recovery fields; unreviewed drafts or mismatched versions block writes and uncertain outcomes halt retries.
+
+CMS-MOB-01: Recovery drafts are retained until explicitly discarded; automatic expiry is deferred pending a retention decision. The saved timestamp supports manual review.
