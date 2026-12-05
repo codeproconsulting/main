@@ -769,3 +769,5 @@ CMS-MOB-01: Bulk archival requires publisher permission, uses per-article revisi
 CMS-MOB-01: Mobile bulk archive requires both general and mobile feature flags; connectivity changes invalidate pending confirmations.
 
 CMS-MOB-01: When stored article markup changes under sanitization, normal web save requires explicit review and snapshots the original stored source.
+
+CRM-CUSTOM-01: Custom answers are separate from original submissions; field visibility is all scoped CRM staff or global management. Audit records field identifiers and versions, not answer values.

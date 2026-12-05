@@ -764,3 +764,7 @@ CMS-MOB-01 continuation: staged default-off web bulk archive with versioned sele
 CMS-MOB-01 continuation: native bulk archive stages current-page selection, versioned confirmation and partial/uncertain outcomes. Focused API/CMS checks, mobile typecheck/lint/95 tests and full CRM verifier pass. Native `9bd9381` local only; target/browser/device acceptance remain open.
 
 CMS-MOB-01 continuation: web source sanitization requires explicit acknowledgement and retains the original stored source in revisions. Focused CMS/editor tests and full verifier pass. Browser and release acceptance remain pending.
+
+CMS-MOB-01 remains staged with target/browser/device and release acceptance pending. CRM-CUSTOM-01 begins the approved configurable lead-fields workflow across web and native.
+
+CRM-CUSTOM-01 in progress: default-off management-defined text/number/single-choice fields and scoped web/native enquiry values are staged. Four service tests, web render, mobile API and native interaction checks plus CRM verifier and mobile typecheck/lint/96 tests pass. Native `d417589` local only. Definition editing, required-stage enforcement and target/browser/device acceptance remain open.

@@ -1,3 +1,4 @@
+import {customFieldsFor,setCustomFieldValue} from "./custom-fields.server";
 import {bulkArchiveArticles} from "./article-bulk-archive.server";
 import {readArticleRecovery,discardArticleRecovery,saveArticleRecoveryBody} from "./article-recovery.server";
 import {contactChannels,contactOutcomes} from "./contact-attempt";
@@ -128,7 +129,7 @@ function editableLead(lead: Lead,staff?:Staff) {
   const { $id: id, name, stage, priority, version } = lead;
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
     enquiry:enquiryFields(lead.details),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
-  return {...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)?{appointmentReminderOffsetsAvailable:true}:{}),...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),contactLogAvailable:process.env.CRM_CONTACT_LOG_ENABLED==="true"&&!lead.duplicateOf,contactSubmissionId:randomUUID(),contactChannels,contactOutcomes,recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+  return {...(process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED==="true"&&!lead.duplicateOf?{customFieldsAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)?{appointmentReminderOffsetsAvailable:true}:{}),...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),contactLogAvailable:process.env.CRM_CONTACT_LOG_ENABLED==="true"&&!lead.duplicateOf,contactSubmissionId:randomUUID(),contactChannels,contactOutcomes,recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
 function taskDisplay(task:Task){
@@ -269,6 +270,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource==="expense-receipt-upload")return reply({error:"Method not allowed."},405);
     if(params.resource==="expense-receipt-download"){
       const response=await downloadExpenseReceipt(await mobileStaff(request),recordId(request));response.headers.set("X-Robots-Tag","noindex, nofollow");return response;
+    }
+    if(params.resource === "lead-custom-fields"){
+      if(process.env.CRM_CUSTOM_FIELDS_ENABLED!=="true"||process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED!=="true")return reply({error:"Custom fields are unavailable."},404);const staff=await mobileStaff(request);return reply(await customFieldsFor(staff,recordId(request,"lead")));
     }
     if(params.resource === "contact-master"){
       const staff=await mobileStaff(request),id=recordId(request);
@@ -727,6 +731,9 @@ export function action({ request, params }: ActionFunctionArgs) {
       const form=await boundedUploadForm(request,receiptLimit+65536,"Receipt"),file=form.get("receipt"),submissionId=form.get("submissionId");
       if(!(file instanceof File)||typeof submissionId!=="string")return reply({error:"Choose a receipt and current submission."},400);
       await attachExpenseReceipt(staff,id,file,submissionId);return reply({saved:true});
+    }
+    if(params.resource === "lead-custom-fields"){
+      if(process.env.CRM_CUSTOM_FIELDS_ENABLED!=="true"||process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED!=="true")return reply({error:"Custom fields are unavailable."},404);if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),id=recordId(request,"lead"),raw=await(await boundedBody(request,8192,"Custom field")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="definitionVersion,fieldId,leadVersion,value,version")return reply({error:"Invalid custom field."},400);return reply(await setCustomFieldValue(staff,id,body));
     }
     if(params.resource === "contact-master"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);

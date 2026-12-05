@@ -68,6 +68,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       return Response.json({ $id: accountId }, { status: revoked ? 401 : 200 });
     }
     if(url.pathname.includes("/article_recovery/documents/"))return Response.json({}, {status:404});
+    if(url.pathname.endsWith("/custom_field_definitions/documents"))return Response.json({documents:[],total:0});
+    if(url.pathname.includes("/lead_custom_values/documents/"))return Response.json({}, {status:404});
     if(url.pathname.endsWith("/posts/documents/synthetic-article"))return Response.json({$id:"synthetic-article",title:"Synthetic article",slug:"synthetic-article",section:"education",status:"draft",excerpt:"Synthetic excerpt",author:"Synthetic author",version:1,metaTitle:"Synthetic SEO",metaDescription:"Synthetic description",publishedAt:"",body:"<p>Synthetic body</p>",metadata:JSON.stringify({private:"private metadata",tags:[{name:"Synthetic",slug:"synthetic",visibility:"public"}]})});
     if(url.pathname.endsWith("/posts/documents/missing"))return Response.json({}, {status:404});
     if(url.pathname.endsWith("/posts/documents")){const queries=url.searchParams.getAll("queries[]").map(JSON.parse),select=queries.find(q=>q.method==="select");assert.ok(select&&!select.values.includes("body")&&!select.values.includes("metadata"));return Response.json({documents:[{$id:"synthetic-article",title:"Synthetic article",slug:"synthetic-article",section:"education",status:"draft",excerpt:"Synthetic excerpt",author:"Synthetic author",version:1}],total:1});}
@@ -566,6 +568,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     managerScope="team"; leads[0].teamId="synthetic-team";
     assert.equal((await timeline()).status,403); assert.deepEqual(await webTimeline(),[]);
     role="counselor"; managerScope=""; delete leads[0].teamId; activities.clear();
+    assert.equal((await send("lead-custom-fields?id=owned",auth)).status,404);process.env.CRM_CUSTOM_FIELDS_ENABLED="true";process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED="true";assert.equal((await (await send("lead?id=owned",auth)).json()).customFieldsAvailable,true);const custom=await send("lead-custom-fields?id=owned",auth);assert.equal(custom.status,200);assert.deepEqual((await custom.json()).fields,[]);assert.equal((await send("lead-custom-fields?id=foreign",auth)).status,403);assert.equal((await send("lead-custom-fields?id=owned",{...auth,method:"PATCH",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({extra:true})})).status,400);delete process.env.CRM_CUSTOM_FIELDS_ENABLED;delete process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED;
     const { noteSubmissionId } = await (await send("lead?id=owned", auth)).json();
     const note = (text, id = "owned") => send("lead-note?id=" + id, {
       method: "POST", headers: { ...auth.headers, "Content-Type": "application/json" },

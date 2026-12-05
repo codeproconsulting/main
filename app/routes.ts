@@ -39,6 +39,7 @@ export default [
     route("claim-queue", "admin/claim-queue.tsx"),
     route("leads/:id/duplicate-review", "admin/duplicate-review.tsx"),
     route("leads/:id/notes/:noteId", "admin/note-history.tsx"),
+    route("leads/:id/custom-fields", "admin/lead-custom-fields.tsx"),
     route("leads/:id/contact", "admin/contact-profile.tsx"),
     route("leads/:id/consultations", "admin/consultations.tsx"),
     route("leads/:id/documents", "admin/documents.tsx"),
@@ -76,6 +77,7 @@ export default [
     route("finance/:id/receipt", "admin/expense-receipt.tsx"),
     route("finance", "admin/finance.tsx"),
     route("settings", "admin/settings.tsx"),
+    route("settings/custom-fields", "admin/custom-field-settings.tsx"),
     route("settings/email-delivery", "admin/email-delivery.tsx"),
   ]),
 

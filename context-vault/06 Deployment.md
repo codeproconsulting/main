@@ -854,3 +854,5 @@ CMS-MOB-01: Native body recovery remains separately gated and source-only; no ta
 CMS-MOB-01: `CRM_ARTICLE_BULK_ARCHIVE_ENABLED` stays default-off pending mobile, browser and target acceptance. No production changes were made.
 
 CMS-MOB-01: `CRM_MOBILE_ARTICLE_BULK_ARCHIVE_ENABLED` and `CRM_ARTICLE_BULK_ARCHIVE_ENABLED` remain default-off pending target/browser/device acceptance. No deployment or OTA publication occurred.
+
+CRM-CUSTOM-01: `CRM_CUSTOM_FIELDS_ENABLED` and `CRM_MOBILE_CUSTOM_FIELDS_ENABLED` remain default-off; `custom_field_definitions` and `lead_custom_values` schema are source-only. No provisioning or deployment occurred.

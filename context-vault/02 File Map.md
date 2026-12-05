@@ -880,3 +880,5 @@ Native body autosave: `../Proconsulting-App/src/useArticleRecoveryAutosave.ts`; 
 Bulk archive source: `app/admin/article-bulk-archive.server.ts`, `app/admin/blogs.tsx`; checks: `tests/article-bulk-archive.test.mjs`, `tests/article-bulk-archive-web.test.mjs`.
 
 Native bulk archive: `../Proconsulting-App/src/ArticleBulkArchive.tsx`; transport: `app/admin/mobile-api.ts` and `app/admin/mobile-content.server.ts`.
+
+Custom enquiry fields: `app/admin/custom-fields.server.ts`, `app/admin/custom-field-settings.tsx`, `app/admin/lead-custom-fields.tsx`, `app/admin/mobile-api.ts`, and `../Proconsulting-App/src/LeadCustomFields.tsx`.

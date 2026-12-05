@@ -1062,3 +1062,5 @@ CMS-MOB-01: Default-off web bulk archive supports up to 20 versioned items with 
 CMS-MOB-01: Native bulk archive is staged with current-page selection, confirmation and partial outcomes. Target, browser and physical-device acceptance remain open; native `9bd9381` local only.
 
 CMS-MOB-01: Web editor requires acknowledgement before saving sanitized stored source and keeps the original stored source in the revision. Browser and release acceptance remain pending.
+
+CRM-CUSTOM-01: Default-off typed custom field creation, archival and scoped web/native value entry are staged. Definition editing, required-stage enforcement and target/browser/device acceptance remain open.

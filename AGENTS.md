@@ -12,6 +12,8 @@ This repository is an independent ProConsulting project. Use only its own source
 
 At the start of work, read `context-vault/Session Wall.md`, `context-vault/session-state.json`, and `context-vault/Feature Ledger.md`. A request to "continue" resumes the active feature's next unfinished action. Keep one named feature in focus per session. Do not broaden into unrelated modules; record discovered work in the ledger. Existing staged code is not proof of completion.
 
+The user's priority is to finish missing end-to-end features before meticulous polish. Deliver substantial connected web, API, and mobile workflows in each work period where practical; do not repeatedly stop after tiny refinements or retest unchanged behavior. Address safety, data loss, authorization, and failures that block the workflow, and run the necessary feature and repository checks once at an appropriate checkpoint. Record nonblocking refinements for later. Once a feature's implementable work is done, continue to the next approved feature without waiting for another "continue"; track deferred external acceptance honestly.
+
 Before handoff, update the structured session state with acceptance evidence, failed checks, exact next actions/files, dependencies, and verified external state. Run `npm run session:verify` when code changed, assess feature-specific tests separately, then regenerate with `npm run session:status`. Mark a feature complete only after all its acceptance criteria pass; keep deployment separate. Preserve unfinished changes. Never store credentials or client data in checkpoints.
 
 ## Git checkpoints and upstream integration

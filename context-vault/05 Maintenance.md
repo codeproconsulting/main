@@ -35,3 +35,5 @@ On a user request to continue, inspect repository drift and execute the wall's n
 ## Delivery scope
 
 A session should deliver a connected user workflow and its acceptance checks. A checkpoint records progress and supports continuation through related fixes. Small component or navigation changes can be completed together within the active workflow.
+
+Prioritize implementing the remaining approved end-to-end features over meticulous refinement. Work in substantial connected batches, including web and mobile where applicable; record nonblocking polish for later. Avoid repeating checks on unchanged work. Fix blockers affecting safety, access, data integrity, or the current workflow and run the required checks at the checkpoint. Do not wait for another user prompt to select the next approved feature when independent work can continue.

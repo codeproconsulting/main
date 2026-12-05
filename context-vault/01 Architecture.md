@@ -860,3 +860,5 @@ CMS-MOB-01: Native body recovery autosave shares the private versioned store and
 CMS-MOB-01: Staged web bulk archival delegates each selected version to the existing publication service; batches report individual outcomes and are not transactional.
 
 CMS-MOB-01: Native bulk archival uses the same per-article publication service through a separately gated mobile endpoint.
+
+CRM-CUSTOM-01: Staged custom definitions and per-enquiry values live in separate private collections; web and native use shared scoped authorization and version checks.
