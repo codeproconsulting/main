@@ -319,31 +319,31 @@
     "leadCollaboration": "Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified.",
     "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.",
     "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.",
-    "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/127 tests passed. Native dbd141c local only, with Android-back unsaved draft protection. Full Router lifecycle, target schema, physical-device acceptance, deployment and OTA remain pending."
+    "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/128 tests passed. Native cfc3492 local only, including Android-back unsaved draft protection for follow-ups and saved enquiry notes. Full Router lifecycle, target schema, physical-device acceptance, deployment and OTA remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T17:54:09.332Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Kz8Tta/typecheck.log"
+      "checkedAt": "2026-12-05T17:56:13.197Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d1za11/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T17:54:35.813Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Kz8Tta/test.log"
+      "checkedAt": "2026-12-05T17:56:40.429Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d1za11/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T17:54:42.319Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Kz8Tta/build.log"
+      "checkedAt": "2026-12-05T17:56:46.938Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d1za11/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T17:54:57.501Z",
+  "updatedAt": "2026-12-05T17:56:58.746Z",
   "verifiedSourceFingerprint": "ee4907c0462c05b23f6b681fda7378dd7ba40c4935a6df75762a0aab27975ad2"
 }

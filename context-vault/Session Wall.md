@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T17:54:09.332Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Kz8Tta/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T17:54:35.813Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Kz8Tta/test.log`
-- **passed**: `npm run build` (2026-12-05T17:54:42.319Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Kz8Tta/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T17:56:13.197Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d1za11/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T17:56:40.429Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d1za11/test.log`
+- **passed**: `npm run build` (2026-12-05T17:56:46.938Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d1za11/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -323,6 +323,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **leadCollaboration**: Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified.
 - **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
-- **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/127 tests passed. Native dbd141c local only, with Android-back unsaved draft protection. Full Router lifecycle, target schema, physical-device acceptance, deployment and OTA remain pending.
+- **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/128 tests passed. Native cfc3492 local only, including Android-back unsaved draft protection for follow-ups and saved enquiry notes. Full Router lifecycle, target schema, physical-device acceptance, deployment and OTA remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

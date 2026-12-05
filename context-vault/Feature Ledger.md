@@ -848,3 +848,5 @@ CRM-FILTER-03 locally accepted with target/browser/device acceptance deferred. M
 MOB-OFFLINE-01 in progress: source implements encrypted account-bound queued completion/cancellation for eligible saved personal tasks, explicit review/sync, server version and ownership rechecks, deterministic markers and uncertain-write locks. Synthetic service/storage/component tests pass; connected lifecycle, target and physical-device acceptance remain open. Also fixed missing native workspace capability flags for team filtering and bulk follow-ups.
 
 MOB-OFFLINE-01: fixed unsaved saved-follow-up draft loss on Android back; native `dbd141c` local only. Synthetic guard and form checks pass. Actual Router/device and target acceptance remain pending. Investigate the analogous saved-enquiry note back path separately.
+
+MOB-40 related fix: saved enquiry notes now guard Android Back against unsaved draft loss. Native `cfc3492` local only; synthetic guard/component test and native suite pass. Router and device acceptance remain pending.

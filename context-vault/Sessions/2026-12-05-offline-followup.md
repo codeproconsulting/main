@@ -7,3 +7,5 @@ The server and native source now include account-bound saved forms, encrypted qu
 Native `71f6fd6` adds a synthetic app-background test: the pending update is hidden, a prior discard confirmation is invalidated, and the update reappears on return. Full Router lifecycle remains a separate check.
 
 Native `dbd141c` fixes an unsaved-draft loss on Android back by registering the saved follow-up form with the shared back guard and using one confirmation. Synthetic component plus actual guard regression, typecheck, lint and 127 native tests passed. Full Router lifecycle and physical device remain pending. The saved-note form uses a similar back registration pattern and requires separate investigation.
+
+The related saved enquiry note had the same unguarded Android Back path; native `cfc3492` fixes it and adds an actual guard/component synthetic regression. Native typecheck, lint and 128 tests, and CRM typecheck/tests/build pass. Full Router and device acceptance remain separate.
