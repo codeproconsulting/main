@@ -1,0 +1,9 @@
+import {Form,data,useActionData,useLoaderData,useNavigation} from 'react-router';
+import type {ActionFunctionArgs,LoaderFunctionArgs} from 'react-router';
+import {requireStaff,sameOrigin} from './auth.server';
+import {advanceTagIndexBackfill,tagIndexBackfillStatus} from './lead-tags.server';
+import {Back,PageHeading} from './ui';
+
+export async function loader({request}:LoaderFunctionArgs){const staff=await requireStaff(request,true);return data(await tagIndexBackfillStatus(staff),{headers:{'Cache-Control':'private, no-store'}});}
+export async function action({request}:ActionFunctionArgs){const staff=await requireStaff(request,true);sameOrigin(request);try{await advanceTagIndexBackfill(staff);return {success:true,error:'',stop:false};}catch(error){if(error instanceof Response&&[400,409,503].includes(error.status))return data({success:false,error:await error.text(),stop:error.status===503},{status:error.status});throw error;}}
+export default function LeadTagBackfill(){const status=useLoaderData<typeof loader>(),result=useActionData<typeof action>(),navigation=useNavigation();return <><Back to="/admin/leads">Enquiries</Back><PageHeading eyebrow="ENQUIRY SETTINGS" title="Prepare tag search" description="Build the index in small batches before tag filtering is enabled."/><section className="crm-panel crm-padded"><p>{status.processed} tag sets processed. {status.status==='scan_complete'?'The scan has finished; verification and activation are still required.':'Continue until the scan is finished.'}</p>{result?.error&&<p role="alert">{result.error}</p>}{result?.stop&&<p>Ask an administrator to reconcile the backfill lock and progress before retrying.</p>}<Form method="post"><button className="crm-button" disabled={navigation.state!=='idle'||status.status==='scan_complete'||Boolean(result?.stop)}>Process next batch</button></Form></section></>;}

@@ -864,3 +864,5 @@ CRM-TAGS-FILTER-01: default-off tag-edit membership synchronization and manageme
 CRM-TAGS-FILTER-01: 25-row cursor backfill pages staged and synthetic-tested across 27 enquiries, with management access and malformed-source checks. No persistent progress/readiness, operator route, scoped query or clients.
 
 CRM-TAGS-FILTER-01 stages management-only persistent progress with serialized page advancement and fail-closed uncertain writes. Tests cover resume and authorization; readiness, concurrency-safe activation, query and clients remain.
+
+CRM-TAGS-FILTER-01: management-only backfill status and batch page staged, with synthetic status authorization and error checks. Browser, readiness, filter and native remain open.

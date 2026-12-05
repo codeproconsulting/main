@@ -58,3 +58,13 @@ export async function advanceTagIndexBackfill(staff:Staff){
   return next;
  });
 }
+
+export async function tagIndexBackfillStatus(staff:Staff){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ const current=await actor(staff);allow(canManage(current));
+ try{
+  const progress=await getDocument<{status:string;cursor:string;processed:number}>('lead_tag_index_progress','backfill');
+  if(!['running','scan_complete'].includes(progress.status)||typeof progress.cursor!=='string'||progress.cursor&&!idPattern.test(progress.cursor)||!Number.isSafeInteger(progress.processed)||progress.processed<0)throw new Response('Tag backfill progress needs review.',{status:409});
+  return {status:progress.status,processed:progress.processed};
+ }catch(error){if(error instanceof AppwriteError&&error.status===404)return {status:'not_started',processed:0};throw error;}
+}

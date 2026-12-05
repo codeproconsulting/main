@@ -811,3 +811,5 @@ Tag index writes use `CRM_LEAD_TAG_INDEX_WRITE_ENABLED` and remain default-off. 
 Backfill repeats a page after errors and returns its cursor only after every row succeeds. A cursor alone does not prove a complete, synchronized index.
 
 An uncertain progress write retains the backfill lock for administrator reconciliation. Scan completion never implies readiness; no filter read path is enabled.
+
+The tag backfill page reports only processed count and scan status; scan completion is explicitly separate from index readiness.

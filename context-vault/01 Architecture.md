@@ -900,3 +900,5 @@ Tag edits can optionally maintain staged membership records under the existing l
 Tag-index backfill can process 25 source tag sets per cursor page under per-enquiry locks. The function does not persist progress or establish readiness; no read path uses it.
 
 Tag-index backfill can persist a cursor and processed count in a private source-only progress collection under a serialized backfill lock. `scan_complete` does not grant read readiness.
+
+A default-off management-only web page can advance the tag backfill and display scan progress; a completed scan does not enable search.

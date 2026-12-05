@@ -896,3 +896,5 @@ Do not enable `CRM_LEAD_TAG_INDEX_WRITE_ENABLED` until the source-only membershi
 Do not run or enable staged tag-index backfill on a target until schema, cross-process write synchronization, retained-lock recovery and readiness controls are verified.
 
 The `lead_tag_index_progress` and membership schemas remain unapplied. A lost progress acknowledgement needs targeted lock reconciliation; do not interpret `scan_complete` as permission to enable filtering.
+
+The staged tag backfill page is gated by existing tags plus `CRM_LEAD_TAG_INDEX_WRITE_ENABLED`; do not enable on a target before schema and recovery prerequisites are met.

@@ -1110,3 +1110,5 @@ CRM-TAGS-FILTER-01 stages tag-write integration and one-enquiry reconciliation. 
 CRM-TAGS-FILTER-01 stages cursor-based index backfill pages. Persistent progress, global readiness, race-free rollout, query and web/native controls remain open.
 
 CRM-TAGS-FILTER-01 stages persistent backfill progress; readiness validation, concurrency-safe activation, scoped query and clients remain unfinished.
+
+CRM-TAGS-FILTER-01 stages a management web page for backfill batches and status. Browser acceptance, readiness verification, search and native controls remain open.

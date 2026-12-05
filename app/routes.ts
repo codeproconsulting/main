@@ -41,6 +41,7 @@ export default [
     route("leads/:id/notes/:noteId", "admin/note-history.tsx"),
     route("lead-bulk-followups", "admin/lead-bulk-followups.tsx"),
     route("lead-bulk-tags", "admin/lead-bulk-tags.tsx"),
+    route("lead-tag-backfill", "admin/lead-tag-backfill.tsx"),
     route("leads/:id/qualification", "admin/lead-qualification-page.tsx"),
     route("leads/:id/handoff-staff", "admin/handoff-staff.ts"),
     route("leads/:id/handoff", "admin/lead-handoff.tsx"),

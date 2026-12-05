@@ -922,3 +922,5 @@ MOB-OFFLINE-01: `app/admin/offline-follow-up.server.ts` handles scoped idempoten
 `backfillLeadTagIndexPage` in `app/admin/lead-tags.server.ts` stages resumable cursor-page reconciliation; no operator route or persistent progress exists.
 
 `advanceTagIndexBackfill` in `app/admin/lead-tags.server.ts` stages durable management-only scan progress; verification and activation remain absent.
+
+`app/admin/lead-tag-backfill.tsx` provides the staged management backfill page at `/admin/lead-tag-backfill`.
