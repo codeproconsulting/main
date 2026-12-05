@@ -818,3 +818,7 @@ CRM-FILTER-02 locally accepted with target/browser/device acceptance deferred. C
 CRM-COLLAB-01 in progress: a default-off web/native handoff note and single in-app mention are staged, with current recipient scope checked at write and notice read. Synthetic service, API, web and native interaction tests pass. Assignment integration, multi-recipient mentions and target/browser/device acceptance remain open.
 
 CRM-COLLAB-01 staged checkpoint: CRM verifier and native typecheck/lint/111 tests passed; native `d5b44bf` local only. Multiple recipients and transfer integration remain in scope.
+
+CRM-COLLAB-01 continuation: up to 10 eligible recipients, deterministic per-recipient notices, partial-delivery failure checks and a separate post-assignment handoff path are staged on web/native. The staff picker is limited to the first 100 active staff; target/browser/device acceptance remains pending.
+
+CRM-COLLAB-01 staged: multi-recipient and post-assignment path pass CRM verifier and native typecheck/lint/111 tests; native `7426077` local only. Staff-directory pagination and release acceptance remain open.

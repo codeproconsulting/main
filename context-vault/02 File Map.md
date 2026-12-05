@@ -900,3 +900,5 @@ CRM-FILTER-01: `app/admin/crm.server.ts` owns the filtered query; `app/admin/lea
 CRM-FILTER-02: `app/admin/crm.server.ts`, `leads.tsx` and `mobile-api.ts` implement source/date filtering and validation; native `src/NativeWorkspace.tsx`, `lead-triage.ts` and `mobile-api.ts` carry the controls and server confirmation.
 
 CRM-COLLAB-01: `app/admin/lead-collaboration.server.ts` handles scoped handoff notes and deterministic notice creation; `lead-handoff.tsx`, `notifications.server.ts`, `mobile-api.ts`, native `src/LeadHandoff.tsx` and `src/Reminders.tsx` connect web and mobile.
+
+CRM-COLLAB-01 continuation: web `lead.tsx` links a completed assignment to the separate handoff form; native `LeadAssignment.tsx` guides staff to reload and open it. Multi-recipient validation and retry behavior are covered by `tests/lead-collaboration.test.mjs`.

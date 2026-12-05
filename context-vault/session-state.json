@@ -18,32 +18,31 @@
       "id": "COLLAB-SERVICE",
       "description": "Staff can record handoff notes and mention authorized recipients without exposing enquiries.",
       "status": "pending",
-      "evidence": "Single-recipient scoped handoff note and in-app mention source implemented; synthetic scope/revocation/retry tests pass. Multiple recipients and assignment integration remain open."
+      "evidence": "Up to 10 current-scope recipients and deterministic per-recipient notices pass synthetic tests. Staff discovery is still limited to the first 100 active staff."
     },
     {
       "id": "COLLAB-CLIENTS",
       "description": "Web and native workspaces support the collaboration workflow.",
       "status": "pending",
-      "evidence": "Web/native single-recipient workflow, inbox navigation, synthetic API/render/interaction checks pass; transfer integration and browser/device acceptance remain open."
+      "evidence": "Web supports post-assignment navigation to the separately saved note; native guides reload first. Web/native multi-recipient source and synthetic client checks pass; paginated staff discovery and browser/device checks remain open."
     },
     {
       "id": "COLLAB-SAFETY",
       "description": "Scope, revocation, duplicates and uncertain writes are verified.",
       "status": "pending",
-      "evidence": "Synthetic tests cover stale lead, recipient access changes, duplicate records and lost notification acknowledgement. Multi-recipient and assignment partial-failure cases remain open."
+      "evidence": "Synthetic tests cover scope, revoked recipient, stale lead, invalid selections, retry, partial notice delivery and failed assignment. Target and expanded-directory acceptance remain open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Extend handoff/mentions to support multiple eligible recipients and integrate explicit notes into ownership transfer with deterministic recovery and permission rechecks; add feature-specific partial-failure and client tests.",
+      "action": "Remove the first-100 active-staff discovery limitation with bounded, scoped pagination and connect selection/pagination on web and native; verify current access and batch selection across pages without losing drafts.",
       "files": [
         "app/admin/lead-collaboration.server.ts",
-        "app/admin/crm.server.ts",
-        "app/admin/lead.tsx",
+        "app/admin/lead-handoff.tsx",
         "app/admin/mobile-api.ts",
         "../Proconsulting-App/src/LeadHandoff.tsx",
-        "../Proconsulting-App/src/LeadAssignment.tsx"
+        "tests/lead-collaboration.test.mjs"
       ]
     }
   ],
@@ -317,31 +316,31 @@
     "immigrationProfile": "Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.",
     "serviceDestinationFilters": "Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA.",
     "sourceDateFilters": "Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA.",
-    "leadCollaboration": "Single-recipient source staged; both flags default-off. No target, browser, device, deployment or OTA acceptance."
+    "leadCollaboration": "Multi-recipient source staged; both flags default-off. First-100 staff lookup remains; no target/browser/device/deployment/OTA acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:10:20.576Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mJHFNl/typecheck.log"
+      "checkedAt": "2026-12-05T14:16:17.927Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GJDwpc/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:10:49.174Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mJHFNl/test.log"
+      "checkedAt": "2026-12-05T14:16:44.067Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GJDwpc/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:10:55.826Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mJHFNl/build.log"
+      "checkedAt": "2026-12-05T14:16:50.432Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GJDwpc/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T14:11:24.597Z",
-  "verifiedSourceFingerprint": "2bf81366336664335d46a4bd5d52ba1cf3f7aa4ea178488afd778e0b6572cad9"
+  "updatedAt": "2026-12-05T14:17:14.901Z",
+  "verifiedSourceFingerprint": "789a6bf239fca9e417dfe33b28b12914bb64e2f17b93425f4d4d86213bd89aa4"
 }

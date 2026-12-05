@@ -884,3 +884,5 @@ CRM-FILTER-01: Service and destination filters extend the scoped server-side enq
 CRM-FILTER-02: Source and received-date filters compose with scoped enquiry queries and existing web/native paging. Date input is an inclusive UTC calendar range translated to a half-open timestamp query; native verifies the server capability before applying filters.
 
 CRM-COLLAB-01: A versioned enquiry handoff note creates an activity and deterministic generic in-app notice. Recipient eligibility is checked against current lead access on write and again when reading the notice; no email is sent. This is separate from ownership transfer.
+
+CRM-COLLAB-01 continuation: a handoff activity can mention up to 10 currently authorized recipients, with one deterministic in-app notice each. Web assignment can open the handoff form after a successful save; the note is a separate write.

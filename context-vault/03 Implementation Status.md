@@ -1086,3 +1086,5 @@ CRM-FILTER-01: Service and destination filters are staged on web/native behind a
 CRM-FILTER-02: Source and UTC received-date filters are staged on web/native behind a default-off flag. Source uses stored-value equality and database collation; dates are inclusive UTC days, distinct from the CRM display timezone. Saved views still save stage and priority only. Target indexes, browser and physical-device acceptance remain pending.
 
 CRM-COLLAB-01 in progress: default-off web/native handoff note to one eligible staff member and a scoped in-app mention are staged. Recipient discovery scans the first 100 active staff. Automatic handoff as part of assignment, multi-recipient mentions, and target/browser/device acceptance remain open.
+
+CRM-COLLAB-01: Web/native handoff notes now mention up to 10 eligible recipients, with current-scope checks and per-recipient in-app notices. Web can open the note after saving assignment; mobile guides a reload first. Assignment and note are separate, non-atomic writes. The first-100 staff-directory limit and target/browser/device acceptance remain open.

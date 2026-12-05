@@ -878,3 +878,5 @@ CRM-FILTER-01: `CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED` is default-off. Se
 CRM-FILTER-02: `CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED` remains default-off. A source index is declared in source; target index creation, source length limits and composed system timestamp queries require verification before enablement. No deployment or OTA occurred.
 
 CRM-COLLAB-01: `CRM_LEAD_COLLABORATION_ENABLED` and `CRM_MOBILE_LEAD_COLLABORATION_ENABLED` are default-off. Existing activities and notifications collections are reused; target acceptance, deployment and OTA remain deferred.
+
+CRM-COLLAB-01 multi-recipient source remains behind the existing default-off web/mobile collaboration flags. Target, browser and device acceptance and deployment remain deferred.
