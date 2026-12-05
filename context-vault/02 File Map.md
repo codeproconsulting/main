@@ -894,3 +894,5 @@ CRM-TAGS-01 continuation: native `src/BulkLeadTags.tsx` provides management bulk
 CRM-QUAL-01: `app/admin/lead-qualification.ts` validates the controlled choices, `lead-qualification.server.ts` applies scoped versioned writes and audit, and `lead-qualification-page.tsx` plus mobile `src/LeadQualification.tsx` provide the interfaces.
 
 CRM-IMM-01: `app/admin/immigration-profile.ts` validates the fields, `immigration-profile.server.ts` applies scoped versioned audited writes, and `lead-immigration-profile.tsx` plus native `src/LeadImmigrationProfile.tsx` provide controls.
+
+CRM-FILTER-01: `app/admin/crm.server.ts` owns the filtered query; `app/admin/leads.tsx` and `app/admin/mobile-api.ts` provide web and API paths. Native `src/lead-triage.ts` and `src/NativeWorkspace.tsx` handle filters and saved-page display.

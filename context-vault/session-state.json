@@ -1,42 +1,42 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-05-immigration-profile",
+  "sessionId": "2026-12-05-enquiry-filters",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-IMM-01",
-  "objective": "Implement scoped structured immigration enquiry profiles across web and native.",
+  "activeFeature": "CRM-FILTER-01",
+  "objective": "Implement scoped enquiry list filtering by service and destination on web and native.",
   "scope": [
-    "Structured immigration enquiry profile",
-    "Scoped web and native editing",
-    "Safe versioning and audit"
+    "Service and destination list filters",
+    "Scoped web and native navigation and pagination",
+    "Query compatibility and safety"
   ],
   "outOfScope": [
     "Production deployment and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "IMM-SERVICE",
-      "description": "Authorized staff can read and update structured immigration details with audit and concurrency safety.",
+      "id": "FILTER-SERVICE",
+      "description": "Service and destination filters compose with existing enquiry scope, search and pagination.",
       "status": "passed",
-      "evidence": "Scoped profile service and audit pass synthetic read/write, validation and role checks. Target schema and production acceptance remain deferred."
+      "evidence": "Synthetic service queries compose with scope, exact reference search, stage, priority and pagination. Target index and query compatibility remain deferred."
     },
     {
-      "id": "IMM-CLIENTS",
-      "description": "Web and native enquiry workspaces support the structured profile.",
+      "id": "FILTER-CLIENTS",
+      "description": "Web and native users can apply and clear filters without losing existing list behavior.",
       "status": "passed",
-      "evidence": "Web and native profiles and connected mobile API pass synthetic render and interaction tests. Browser and physical-device acceptance remain deferred."
+      "evidence": "Web controls preserve filters through bulk and paging; native controls, compatibility checks and local saved-page filtering pass synthetic tests. Browser and device acceptance remain deferred."
     },
     {
-      "id": "IMM-SAFETY",
-      "description": "Scope, version conflicts, archived records and uncertain outcomes are verified.",
+      "id": "FILTER-SAFETY",
+      "description": "Filter validation, scoped queries and pagination behavior are verified.",
       "status": "passed",
-      "evidence": "Synthetic tests cover foreign access, revoked staff, read-only duplicates, stale and concurrent updates and uncertain acknowledgments; target acceptance remains deferred."
+      "evidence": "Synthetic tests cover disabled flag, invalid values, counselor/team scope and pagination. Target query collation and index compatibility remain unverified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Select and implement the next approved independent workflow from the ledger and plan. Preserve deferred target, browser and device acceptance for immigration profiles.",
+      "action": "Select and implement the next approved independent workflow from the ledger and plan. Keep service/destination target query, browser and device acceptance deferred.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -310,31 +310,32 @@
     "referenceSearch": "Web and native source staged; native c82bca4 local only. Synthetic scope/API and web HTTP checks pass; no target query, deployment, OTA or device acceptance.",
     "structuredContact": "Projection-enabled pre-contact filtering and scoped recorded/unknown/invalid report source staged. Native 45c5976 local only; synthetic tests and general checks pass. No target schema, deployment, OTA or device action.",
     "leadQualification": "Source locally verified; optional collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.",
-    "immigrationProfile": "Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance."
+    "immigrationProfile": "Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.",
+    "serviceDestinationFilters": "Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T09:02:14.678Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/typecheck.log"
+      "checkedAt": "2026-12-05T13:53:11.804Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QvM3Mc/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T09:02:38.613Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/test.log"
+      "checkedAt": "2026-12-05T13:53:37.399Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QvM3Mc/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T09:02:44.785Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/build.log"
+      "checkedAt": "2026-12-05T13:53:43.869Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QvM3Mc/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T09:03:09.832Z",
-  "verifiedSourceFingerprint": "b5660f807a879078f37b5351d2e240e0cfb2cb911034388096069f4577586e86"
+  "updatedAt": "2026-12-05T13:53:51.179Z",
+  "verifiedSourceFingerprint": "2bd5f9db85c5a6d9ad54955766fab45c10913864965abf0a30713c7ce02fe94e"
 }

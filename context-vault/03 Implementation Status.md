@@ -1080,3 +1080,5 @@ CRM-TAGS-01: individual and bulk tagging are connected on web and native in sour
 CRM-QUAL-01: Default-off structured qualification result, lost reason and context are staged on web/native. They do not change or enforce enquiry stage and are not automatically copied to retained duplicates. Target/browser/device acceptance remains open.
 
 CRM-IMM-01: Default-off scoped immigration enquiry profiles are implemented in web/native source. Case officer and important dates are free-text references; they do not assign staff or schedule reminders. Data is not automatically merged with case records or duplicates. Target/browser/device acceptance is pending.
+
+CRM-FILTER-01: Service and destination filters are staged on web/native behind a default-off flag. Queries use exact-value matching; target database collation is unverified; saved views still save stage and priority only. Appwrite index/query combinations, browser and physical-device acceptance are pending.

@@ -800,3 +800,9 @@ CRM-QUAL-01 locally accepted with target/browser/device acceptance deferred. CRM
 CRM-IMM-01 in progress: default-off scoped immigration enquiry profile is connected on web/native. Synthetic service, API, web-render and native interaction checks pass; case-officer and dates are reference text only. Target/browser/device acceptance is pending.
 
 CRM-IMM-01 source locally accepted: CRM verifier and native typecheck/lint/109 tests passed; native `3440d4d` local only. Target/browser/device and deployment acceptance remain deferred.
+
+CRM-IMM-01 locally accepted with target/browser/device acceptance deferred. CRM-FILTER-01 begins approved enquiry service and destination list filtering.
+
+CRM-FILTER-01 in progress: exact service and destination list filters are connected on web/native, including saved-page filtering and server capability checks. Synthetic scope, API, pagination, web-render and native tests pass. Target query/index and browser/device acceptance are pending.
+
+CRM-FILTER-01 source locally accepted: CRM verifier and native typecheck/lint/110 tests passed; native `2cd665c` local only. Target query/index, browser and device acceptance remain deferred.

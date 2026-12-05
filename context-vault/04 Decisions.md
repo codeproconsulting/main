@@ -787,3 +787,5 @@ CRM-TAGS-01: Revalidate the authenticated session for each batch item; stop and 
 CRM-QUAL-01: Qualification and lost reasons remain explicit staff-maintained data, independent of lifecycle stage and original intake. Historical stages are not backfilled or inferred; archived duplicate records are read-only.
 
 CRM-IMM-01: Keep staff-entered immigration profiles independent of original intake and application cases. A case-officer name is a reference rather than an authorization or assignment, and date notes do not create reminders.
+
+CRM-FILTER-01: Preserve legacy free-text service/destination values and use explicit exact matching without silent backfill or normalization. Keep page-local offline filtering distinct from the server-wide filtered query.

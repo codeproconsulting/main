@@ -3,25 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-immigration-profile]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-filters]].
 
 ## Resume here
 
-**Session:** 2026-12-05-immigration-profile
+**Session:** 2026-12-05-enquiry-filters
 
-**Active feature:** CRM-IMM-01
+**Active feature:** CRM-FILTER-01
 
 **State:** in_progress
 
-**Objective:** Implement scoped structured immigration enquiry profiles across web and native.
+**Objective:** Implement scoped enquiry list filtering by service and destination on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Structured immigration enquiry profile
-- Scoped web and native editing
-- Safe versioning and audit
+- Service and destination list filters
+- Scoped web and native navigation and pagination
+- Query compatibility and safety
 
 ## Out of scope
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| IMM-SERVICE | Authorized staff can read and update structured immigration details with audit and concurrency safety. | passed | Scoped profile service and audit pass synthetic read/write, validation and role checks. Target schema and production acceptance remain deferred. |
-| IMM-CLIENTS | Web and native enquiry workspaces support the structured profile. | passed | Web and native profiles and connected mobile API pass synthetic render and interaction tests. Browser and physical-device acceptance remain deferred. |
-| IMM-SAFETY | Scope, version conflicts, archived records and uncertain outcomes are verified. | passed | Synthetic tests cover foreign access, revoked staff, read-only duplicates, stale and concurrent updates and uncertain acknowledgments; target acceptance remains deferred. |
+| FILTER-SERVICE | Service and destination filters compose with existing enquiry scope, search and pagination. | passed | Synthetic service queries compose with scope, exact reference search, stage, priority and pagination. Target index and query compatibility remain deferred. |
+| FILTER-CLIENTS | Web and native users can apply and clear filters without losing existing list behavior. | passed | Web controls preserve filters through bulk and paging; native controls, compatibility checks and local saved-page filtering pass synthetic tests. Browser and device acceptance remain deferred. |
+| FILTER-SAFETY | Filter validation, scoped queries and pagination behavior are verified. | passed | Synthetic tests cover disabled flag, invalid values, counselor/team scope and pagination. Target query collation and index compatibility remain unverified. |
 
 ## Exact next actions
 
-1. Select and implement the next approved independent workflow from the ledger and plan. Preserve deferred target, browser and device acceptance for immigration profiles.
+1. Select and implement the next approved independent workflow from the ledger and plan. Keep service/destination target query, browser and device acceptance deferred.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T09:02:14.678Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T09:02:38.613Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/test.log`
-- **passed**: `npm run build` (2026-12-05T09:02:44.785Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T13:53:11.804Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QvM3Mc/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T13:53:37.399Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QvM3Mc/test.log`
+- **passed**: `npm run build` (2026-12-05T13:53:43.869Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QvM3Mc/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -318,5 +318,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **structuredContact**: Projection-enabled pre-contact filtering and scoped recorded/unknown/invalid report source staged. Native 45c5976 local only; synthetic tests and general checks pass. No target schema, deployment, OTA or device action.
 - **leadQualification**: Source locally verified; optional collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.
 - **immigrationProfile**: Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.
+- **serviceDestinationFilters**: Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

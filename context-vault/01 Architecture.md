@@ -878,3 +878,5 @@ CRM-TAGS-01 continuation: the native manager bulk interface uses a dedicated man
 CRM-QUAL-01: A private versioned enquiry qualification record stores a structured result, lost-reason category and optional context independently of stage and original intake. Web/native use the same scoped service; archived duplicates remain read-only.
 
 CRM-IMM-01: A private versioned immigration profile stores staff-entered destination, visa category, relevant background, case-officer reference, dates and review notes separately from intake and applications. Web/native share scoped service operations; archived duplicate profiles are read-only.
+
+CRM-FILTER-01: Service and destination filters extend the scoped server-side enquiry query and compose with existing search, owner, stage, priority and paging. Native checks server capability and applies the same exact comparisons to the locally saved page when offline.
