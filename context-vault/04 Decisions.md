@@ -777,3 +777,5 @@ CRM-CUSTOM-01: Required transition fields must be visible to all scoped staff. E
 CRM-CUSTOM-01: Never reject incoming enquiries for custom fields unavailable at intake. Require missing current/target-stage values before ordinary transitions or duplicate archival; allow duplicate restoration even if requirements changed.
 
 CRM-COMM-02: Permission defaults to unknown; staff-recorded contact permission is separate from marketing consent and does not automatically enforce outbound delivery. Original enquiry values remain unchanged.
+
+CRM-EDU-01: Education profiles preserve original intake and explicitly represent unknown scholarship/refusal answers. Archived duplicates retain readable profile history but require restoration before editing.

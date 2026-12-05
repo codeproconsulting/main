@@ -1070,3 +1070,5 @@ CRM-CUSTOM-01: Definition editing and required-stage checks for ordinary stage t
 CRM-CUSTOM-01: New-stage missing indicators, stage-exit checks and duplicate archive checks are staged. Duplicate restoration bypasses current rules so recovery remains possible; unmet values are displayed afterward. Target/browser/device acceptance remains open.
 
 CRM-COMM-02: Default-off scoped web/native communication preferences and restriction warnings are staged. The record does not automatically block messages or establish marketing consent; target/browser/device acceptance remains open.
+
+CRM-EDU-01: Default-off web/native education profile captures qualifications and study plans. Archived duplicate profiles remain readable but read-only; automatic intake copying and duplicate reconciliation are not implemented. Target/browser/device acceptance remains open.

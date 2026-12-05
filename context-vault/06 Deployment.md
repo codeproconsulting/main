@@ -862,3 +862,5 @@ CRM-CUSTOM-01: Definition schema now includes `requiredStages`; additive setup a
 CRM-CUSTOM-01: Both feature flags remain default-off; additive schema and coordinated target/browser/device acceptance precede rollout. No deployment or OTA occurred.
 
 CRM-COMM-02: `CRM_COMMUNICATION_PREFERENCES_ENABLED` and `CRM_MOBILE_COMMUNICATION_PREFERENCES_ENABLED` remain default-off; `lead_communication` schema is source-only. No provider, schema or production changes occurred.
+
+CRM-EDU-01: `CRM_EDUCATION_PROFILE_ENABLED` and `CRM_MOBILE_EDUCATION_PROFILE_ENABLED` remain default-off; `education_profiles` schema is source-only. No provisioning, deployment or OTA occurred.

@@ -776,3 +776,7 @@ CRM-CUSTOM-01 continuation: staged New-stage missing indicators and completion b
 CRM-CUSTOM-01 remains staged pending target/browser/device acceptance. CRM-COMM-02 begins the approved enquiry communication-preferences and contact-restrictions workflow.
 
 CRM-COMM-02 in progress: default-off scoped web/native communication preferences, permission records and restriction warnings are staged. Synthetic role/validation/API/UI checks, CRM verifier and mobile typecheck/lint/97 tests pass. Native `1552f4d` local only. Marketing consent and outbound enforcement are not implied; target/browser/device acceptance remains open.
+
+CRM-COMM-02 remains staged pending target/browser/device acceptance. CRM-EDU-01 begins the approved structured education applicant profile across web and native.
+
+CRM-EDU-01 in progress: staged scoped web/native education profiles for qualifications, tests and study plans, preserving original intake and read-only duplicate history. Focused service/API/UI checks, CRM verifier and mobile typecheck/lint/99 tests pass. Native `1e3f0e6` local only; target/browser/device and duplicate reconciliation remain open.

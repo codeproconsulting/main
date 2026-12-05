@@ -884,3 +884,5 @@ Native bulk archive: `../Proconsulting-App/src/ArticleBulkArchive.tsx`; transpor
 Custom enquiry fields: `app/admin/custom-fields.server.ts`, `app/admin/custom-field-settings.tsx`, `app/admin/lead-custom-fields.tsx`, `app/admin/mobile-api.ts`, and `../Proconsulting-App/src/LeadCustomFields.tsx`.
 
 Communication preferences: `app/admin/communication-preferences.server.ts`, `app/admin/lead-communication.tsx`, `app/admin/mobile-api.ts`, and `../Proconsulting-App/src/LeadCommunication.tsx`.
+
+Education profile: `app/admin/education-profile.ts`, `app/admin/education-profile.server.ts`, `app/admin/lead-education-profile.tsx`, `app/admin/mobile-api.ts`, and `../Proconsulting-App/src/LeadEducationProfile.tsx`.

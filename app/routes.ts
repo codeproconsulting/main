@@ -39,6 +39,7 @@ export default [
     route("claim-queue", "admin/claim-queue.tsx"),
     route("leads/:id/duplicate-review", "admin/duplicate-review.tsx"),
     route("leads/:id/notes/:noteId", "admin/note-history.tsx"),
+    route("leads/:id/education-profile", "admin/lead-education-profile.tsx"),
     route("leads/:id/communication", "admin/lead-communication.tsx"),
     route("leads/:id/custom-fields", "admin/lead-custom-fields.tsx"),
     route("leads/:id/contact", "admin/contact-profile.tsx"),

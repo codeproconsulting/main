@@ -3,6 +3,7 @@ export const schema = {
  first_response_progress: {fields:{leadId:36,leadVersion:'integer',recipient:36,policyHash:64,startAt:40,through:40,elapsedMs:16,reached:'boolean'},indexes:{}},
  custom_field_definitions: {fields:{label:100,kind:16,options:4000,requiredStages:1000,visibility:16,active:'boolean',version:'integer'},indexes:{}},
  lead_custom_values: {fields:{leadId:36,values:65536,version:'integer'},indexes:{}},
+ education_profiles: {fields:{leadId:36,qualification:200,subject:200,score:100,scale:100,completionYear:4,studyGaps:1000,englishTest:200,englishScore:100,targetCountries:500,targetDegree:200,intake:200,budget:200,scholarship:12,refusals:12,notes:4000,version:'integer'},indexes:{}},
  lead_communication: {fields:{leadId:36,preferredName:100,whatsapp:80,channel:20,language:100,timezone:64,permission:20,doNotContact:'boolean',restrictionNote:1000,version:'integer'},indexes:{}},
  contact_profiles: {fields:{name:200,email:254,phone:80,version:'integer',updatedBy:36},indexes:{}},
  expense_budgets: {fields:{month:7,amountMinor:16,version:"integer",updatedBy:36},indexes:{}},

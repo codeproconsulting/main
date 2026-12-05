@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-contact-preferences]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-education-profile]].
 
 ## Resume here
 
-**Session:** 2026-12-05-contact-preferences
+**Session:** 2026-12-05-education-profile
 
-**Active feature:** CRM-COMM-02
+**Active feature:** CRM-EDU-01
 
 **State:** in_progress
 
-**Objective:** Implement scoped enquiry communication preferences and contact restrictions on web and native mobile.
+**Objective:** Build scoped education applicant profiles on web and native mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Preferred contact details and language
+- Education qualification and study plans
 - Scoped web and native editing
-- Audit, version checks and safe failure handling
+- Version checks, audit and safe failure handling
 
 ## Out of scope
 
-- Automated marketing consent enforcement
-- Provider activation, production deployment and device acceptance
+- Automated admissions decisions
+- Production deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PROFILE | Staff can view and update communication preferences within enquiry scope | pending | Scoped separate communication records support preferred name, WhatsApp, channel, language, timezone, contact-permission record and explicit restrictions. Original enquiry remains unchanged; status is unknown by default. Synthetic role, validation and version tests pass. Target acceptance remains pending. |
-| CLIENTS | Web and native staff can safely manage the profile | pending | Default-off web and native editing plus enquiry-level restriction warnings are staged. Web render, mobile API and native interaction checks pass; mobile typecheck/lint/97 tests pass. Native 1552f4d local only; browser/device acceptance remains pending. |
-| SAFETY | Role scope, conflicts and uncertain writes are verified | pending | Synthetic tests cover scoped access, revoked staff, invalid restriction/timezone, stale versions and unconfirmed writes; CRM verifier passes. This record does not establish marketing consent or automatically block outbound messages; provider integration and target acceptance remain open. |
+| PROFILE | Authorized staff can manage structured education details without changing original intake | pending | Scoped private education profiles capture qualifications, scores, study gaps, English tests, destinations, intake, budget, scholarship and refusal status without changing original intake. Unknown values are explicit. Synthetic service checks pass; target acceptance remains open. |
+| CLIENTS | Web and native staff can edit the profile safely | pending | Default-off web/native education profile editing is staged; archived duplicates are readable but cannot be edited until restored. Web render, mobile API and native interaction checks pass; mobile typecheck/lint/99 tests pass. Native 1e3f0e6 local only; browser/device acceptance remains open. |
+| SAFETY | Scope, validation, conflicts and uncertain writes are verified | pending | Synthetic checks cover scoped access, revoked staff, invalid year, stale versions, original-intake preservation, archived duplicate read-only behavior and uncertain writes; CRM verifier passes. Target/browser/device acceptance remains open. |
 
 ## Exact next actions
 
-1. Continue approved CRM and native feature implementation from the ledger; track communication preference target/browser/device acceptance and any future outbound enforcement separately.
+1. Continue the next approved CRM/mobile source workflow from the ledger; retain education profile target/browser/device acceptance and any duplicate reconciliation work as separate gates.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -147,12 +147,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Web source sanitization acknowledgement and raw revision preservation are implemented locally; actual browser acceptance and release remain pending.
 - CRM-CUSTOM-01 is default-off and source-only. New-stage requirements never block intake; duplicate restoration intentionally bypasses requirements as a recovery action and signals missing values. Additive schema, browser/device and target acceptance remain pending; uncertain writes may retain locks.
 - CRM-COMM-02 is default-off and source-only. Its staff-recorded permission and restriction fields do not establish marketing consent or automatically block outbound communication; no provider activation occurred. Additive schema and target/browser/device acceptance remain pending.
+- CRM-EDU-01 is default-off and source-only. Education profile data is not automatically copied from intake or merged between duplicate enquiries; archived duplicate profiles remain read-only. Additive schema, target/browser/device acceptance and production rollout remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T08:21:56.863Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TW5dBc/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T08:22:18.522Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TW5dBc/test.log`
-- **passed**: `npm run build` (2026-12-05T08:22:24.600Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TW5dBc/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T08:30:55.409Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9hxY7z/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T08:31:17.586Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9hxY7z/test.log`
+- **passed**: `npm run build` (2026-12-05T08:31:23.564Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9hxY7z/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

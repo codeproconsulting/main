@@ -868,3 +868,5 @@ CRM-CUSTOM-01: Ordinary lead stage changes validate required custom values under
 CRM-CUSTOM-01: Stage checks include ordinary transitions and duplicate archival. Initial intake remains durable; required New fields are enforced before leaving, while duplicate restoration remains a recovery exception.
 
 CRM-COMM-02: Separate private per-enquiry communication preferences are available to scoped web/native staff; the original intake remains unchanged.
+
+CRM-EDU-01: Private per-enquiry education profiles are separately stored and accessed through scoped web/native services; original intake and duplicate enquiry history remain separate.
