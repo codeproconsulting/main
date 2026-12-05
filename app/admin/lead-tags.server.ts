@@ -150,13 +150,13 @@ export async function tagIndexVerificationStatus(staff:Staff){
 
 export async function restartTagIndexVerification(staff:Staff){
  enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
- return serialized('tag-index:verify',async()=>{
+ return serialized('tag-index:verify',()=>serialized(staffAccessLock,async()=>{
   const current=await actor(staff);allow(canManage(current));const state=await tagIndexVerificationStatus(staff);
   if(state.phase!=='complete')throw new Response('Finish verification before restarting.',{status:409});
-  try{await audit(current,'tag-index','settings','Tag verification restart requested',{processed:state.processed,missing:state.missing,stale:state.stale,orphaned:state.orphaned});await updateDocument('lead_tag_index_verification','verification',{phase:'source',cursor:'',processed:0,missing:0,stale:0,orphaned:0});}
+  try{await audit(current,'tag-index','settings','Tag verification restart requested',{processed:state.processed,missing:state.missing,stale:state.stale,orphaned:state.orphaned});await updateDocument('lead_tag_index_verification','verification',{phase:'source',cursor:'',processed:0,missing:0,stale:0,orphaned:0,ready:false});}
   catch{throw new UnconfirmedMutation('Tag verification restart needs administrator reconciliation.');}
   return {phase:'source'};
- });
+ }));
 }
 
 // Report references only to authorized management; a finding is a point-in-time observation.
@@ -183,5 +183,19 @@ export async function retireOrphanTagMembership(staff:Staff,id:string){
   if(exists&&(await stored(latest.leadId)).tags.some(tag=>tagMembershipId(latest.leadId,tag)===id))throw new Response('This membership is still needed.',{status:409});
   try{await audit(current,latest.leadId,'lead','Orphan tag membership retirement requested',{membershipId:id});await updateDocument('lead_tag_memberships',id,{active:false});}catch{throw new UnconfirmedMutation('Tag membership retirement needs administrator reconciliation.');}
   return {retired:true};
+ }));
+}
+
+// Read paths must also hold staffAccessLock and require this flag; rollout must update every writer.
+export async function activateTagIndex(staff:Staff,confirmed:boolean){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ if(confirmed!==true)throw new Response('Confirm deployment prerequisites.',{status:400});
+ return serialized('tag-index:verify',()=>serialized(staffAccessLock,async()=>{
+  const current=await actor(staff);allow(canManage(current));
+  const backfill=await tagIndexBackfillStatus(staff),verification=await tagIndexVerificationStatus(staff);
+  if(backfill.status!=='scan_complete'||verification.phase!=='complete'||verification.missing||verification.stale||verification.orphaned)throw new Response('Complete a clean backfill and verification first.',{status:409});
+  try{await audit(current,'tag-index','settings','Tag index activation requested',{processed:verification.processed});await updateDocument('lead_tag_index_verification','verification',{ready:true});}
+  catch{throw new UnconfirmedMutation('Tag index activation needs administrator reconciliation.');}
+  return {ready:true};
  }));
 }

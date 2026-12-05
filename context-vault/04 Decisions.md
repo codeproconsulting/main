@@ -823,3 +823,5 @@ Completed tag verification can be restarted by management with an audit event; a
 Management reconciliation of a known enquiry uses the authoritative tag set and existing locked audit path. Verification must be restarted after a repair.
 
 Orphan membership retirement is explicit, audited and rechecks current source under lead/staff locks. Verification must be repeated afterward; uncertain writes retain locks.
+
+Tag index activation and verification restart serialize with staff access and verification locks. Future indexed reads must hold staffAccessLock through the read; all deployed tag writers must maintain the index. A marker cannot prove mixed-version or misconfigured workers are safe.

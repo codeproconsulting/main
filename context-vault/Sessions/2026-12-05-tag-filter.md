@@ -25,3 +25,5 @@ The management page now exposes verification progress and aggregate discrepancy 
 Added management page controls to check and reconcile a known enquiry reference using the existing audited locked service; verification must be restarted after repair. CRM verifier passes. The page is not browser-tested and aggregate counts do not identify affected references; orphan repair and readiness remain open.
 
 Added management-only paged discrepancy references and explicit orphan retirement with authorization, audit and current-source checks under locks. Synthetic tests cover findings and rejection of still-needed memberships; CRM verifier passes. Browser/target, readiness and filter clients remain open.
+
+Added management-only audited activation requiring explicit confirmation, completed clean backfill and verification, plus a default-off read guard. Restart clears readiness under staff access lock. Synthetic checks cover disabled, unverified, discrepancy, activation and restart states; CRM verifier passes. No callers or UI exist. Process-wide writer consistency and retained-lock behavior remain release prerequisites.

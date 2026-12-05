@@ -908,3 +908,5 @@ The staged tag verification page reports aggregate counts only and does not acti
 Known-enquiry tag-index repair is staged behind the existing default-off index flag; target schema and browser acceptance remain unverified.
 
 Tag-index discovery and orphan retirement are source-only behind the existing default-off index-write flag. No target schema or browser verification has been performed.
+
+Do not enable tag-index reads solely because the ready marker exists. Coordinated deployment and configuration of every tag writer, target schema, reconciliation and retained-lock checks remain mandatory; no activation UI or indexed read exists yet.

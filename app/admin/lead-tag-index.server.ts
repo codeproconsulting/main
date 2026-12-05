@@ -18,3 +18,13 @@ export async function updateTagMemberships(leadId:string,before:string[],after:s
   } catch {throw new UnconfirmedMutation('Tag membership needs administrator reconciliation.');}
  }
 }
+
+// The caller must hold staffAccessLock for the entire indexed read.
+export async function requireReadyTagIndex(){
+ if(process.env.CRM_LEAD_TAG_FILTER_ENABLED!=='true'||process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag filtering is unavailable.',{status:404});
+ try{
+  const backfill=await getDocument<{status:string}>('lead_tag_index_progress','backfill');
+  const verification=await getDocument<{phase:string;missing:number;stale:number;orphaned:number;ready?:boolean}>('lead_tag_index_verification','verification');
+  if(backfill.status!=='scan_complete'||verification.phase!=='complete'||verification.ready!==true||verification.missing!==0||verification.stale!==0||verification.orphaned!==0)throw new Response('Tag index is not ready.',{status:503});
+ }catch(error){if(error instanceof Response)throw error;throw new Response('Tag index is not ready.',{status:503});}
+}

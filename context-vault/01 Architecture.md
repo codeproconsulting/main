@@ -912,3 +912,5 @@ The staged management tag-index page can advance two-way verification, display a
 The staged management index page can check and reconcile a known enquiry reference using existing locked services. Orphan membership repair remains separate.
 
 The staged management page can page through discrepancy references and retire an orphan membership after fresh management, membership and authoritative-source checks under existing locks.
+
+A staged audited activation primitive requires management, explicit confirmation, completed clean scans and index-write configuration. A separate default-off read guard requires the ready marker. Neither is wired to a filter; coordinated writers and lock-protected reads remain essential.

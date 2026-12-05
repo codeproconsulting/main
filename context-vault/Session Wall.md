@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Default-off source stages synchronization, durable backfill, two-way verification and management discrepancy discovery/repair. Synthetic service checks cover authorization and rechecking before orphan retirement; CRM verifier passes. Cross-process readiness and browser/target acceptance remain open. |
+| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Source stages audited management activation requiring explicit confirmation, completed clean scans and index-write flag; a default-off read guard and restart invalidation are synthetic-tested. Cross-process deployment coordination, retained-lock behavior, activation UI and target/browser acceptance remain open. |
 | TAG-FILTER-SCOPE | Filtering and pagination enforce current staff scope and combine correctly with other filters. | pending | Not implemented. |
 | TAG-FILTER-CLIENTS | Web and native users can filter, clear and page tagged enquiries. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Implement a readiness gate safe across concurrent edits and all deployed processes, including handling retained locks and repeated verification. Then implement scoped paginated queries and web/native filters. Browser-test management discovery and repair.
+1. Implement scoped paginated indexed queries holding staffAccessLock and requiring the staged readiness guard, plus web/native controls and an explicit management activation UI. Verify cross-process coordination and retained-lock behavior before release.
    Files: `app/admin/lead-tag-backfill.tsx`, `app/admin/lead-tag-index.server.ts`, `app/admin/lead-tag-membership.ts`, `app/admin/lead-tags.server.ts`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
@@ -151,9 +151,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T18:22:37.322Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BjAKlp/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T18:23:04.265Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BjAKlp/test.log`
-- **passed**: `npm run build` (2026-12-05T18:23:15.578Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BjAKlp/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T18:25:46.936Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y5XRB3/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T18:26:13.104Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y5XRB3/test.log`
+- **passed**: `npm run build` (2026-12-05T18:26:19.266Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y5XRB3/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -325,6 +325,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
 - **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.
-- **tagFiltering**: Source-only index, backfill, two-way verification and management discovery/repair staged. Readiness gate, scoped query, clients, target schema, browser acceptance and deployment remain absent.
+- **tagFiltering**: Source-only index, backfill, verification, repair, activation primitive and read guard staged. No activation UI or filter callers; coordinated deployment, target schema, browser/device and release remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

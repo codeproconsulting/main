@@ -876,3 +876,5 @@ CRM-TAGS-FILTER-01: management verification status, advancement and audited rest
 CRM-TAGS-FILTER-01: staged management check and repair for known enquiry references. Synthetic service coverage and CRM verifier pass; browser, orphan repair, readiness, filtering and clients remain.
 
 CRM-TAGS-FILTER-01: staged paged management discrepancy discovery and explicit orphan retirement with current-source/role rechecks. Synthetic service tests and CRM verifier pass; readiness, filters, browser and target remain.
+
+CRM-TAGS-FILTER-01: staged explicit audited clean-scan activation and default-off read guard with synthetic tests. Coordinated deployment, lock behavior, activation UI, scoped query and clients remain.
