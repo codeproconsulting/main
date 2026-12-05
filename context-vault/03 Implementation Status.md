@@ -1100,3 +1100,5 @@ CRM-BULK-TASK-01: Preview shows counselor names when available in the first 100 
 CRM-FILTER-03: Default-off team filtering is staged for global management on web/native. The picker lists up to 100 teams including inactive teams for historical enquiries; saved views still contain stage/priority only. Target query, browser and device acceptance remain pending.
 
 MOB-OFFLINE-01 in progress: native can queue complete/cancel updates for eligible saved personal follow-ups and review/sync them while online. Recurring/delegated follow-ups and rescheduling remain online-only. Synthetic service, storage, conflict and component checks pass; full connected lifecycle, target and device acceptance remain pending.
+
+CRM-TAGS-FILTER-01: membership identifier and diff primitives are staged; indexed storage, safe backfill, scope, web/native filtering and target acceptance remain unimplemented.

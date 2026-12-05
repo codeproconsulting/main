@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Existing lead_tag_sets stores JSON tag arrays; no queryable membership index exists. Design safe partial-write and backfill handling. |
+| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Deterministic case-insensitive membership IDs and membership-diff validation implemented and synthetic-tested. Persistence, safe backfill, write consistency and querying remain unimplemented. |
 | TAG-FILTER-SCOPE | Filtering and pagination enforce current staff scope and combine correctly with other filters. | pending | Not implemented. |
 | TAG-FILTER-CLIENTS | Web and native users can filter, clear and page tagged enquiries. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Design and implement a queryable, scoped membership strategy with safe migration and tag-change consistency; connect server filtering, web and native controls, and cover failures, scope and pagination. Do not use a current-page-only filter as though it covers all enquiries.
-   Files: `app/admin/lead-tags.server.ts`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`
+1. Implement membership storage, recovery-safe tag writes and backfill using the existing deterministic membership helper; then add scoped paginated server filtering and web/native controls. Do not expose an incomplete index.
+   Files: `app/admin/lead-tag-membership.ts`, `app/admin/lead-tags.server.ts`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
@@ -151,9 +151,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T17:58:23.138Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pI8xnr/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T17:58:47.478Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pI8xnr/test.log`
-- **passed**: `npm run build` (2026-12-05T17:58:53.340Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pI8xnr/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T18:01:42.291Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T18:02:08.811Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/test.log`
+- **passed**: `npm run build` (2026-12-05T18:02:15.040Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

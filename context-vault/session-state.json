@@ -18,7 +18,7 @@
       "id": "TAG-FILTER-INDEX",
       "description": "Tag membership is queryable and remains correct when tags change.",
       "status": "pending",
-      "evidence": "Existing lead_tag_sets stores JSON tag arrays; no queryable membership index exists. Design safe partial-write and backfill handling."
+      "evidence": "Deterministic case-insensitive membership IDs and membership-diff validation implemented and synthetic-tested. Persistence, safe backfill, write consistency and querying remain unimplemented."
     },
     {
       "id": "TAG-FILTER-SCOPE",
@@ -36,8 +36,9 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Design and implement a queryable, scoped membership strategy with safe migration and tag-change consistency; connect server filtering, web and native controls, and cover failures, scope and pagination. Do not use a current-page-only filter as though it covers all enquiries.",
+      "action": "Implement membership storage, recovery-safe tag writes and backfill using the existing deterministic membership helper; then add scoped paginated server filtering and web/native controls. Do not expose an incomplete index.",
       "files": [
+        "app/admin/lead-tag-membership.ts",
         "app/admin/lead-tags.server.ts",
         "app/admin/crm.server.ts",
         "app/admin/mobile-api.ts",
@@ -328,24 +329,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T17:58:23.138Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pI8xnr/typecheck.log"
+      "checkedAt": "2026-12-05T18:01:42.291Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T17:58:47.478Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pI8xnr/test.log"
+      "checkedAt": "2026-12-05T18:02:08.811Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T17:58:53.340Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pI8xnr/build.log"
+      "checkedAt": "2026-12-05T18:02:15.040Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T18:00:21.265Z",
-  "verifiedSourceFingerprint": "ee4907c0462c05b23f6b681fda7378dd7ba40c4935a6df75762a0aab27975ad2"
+  "updatedAt": "2026-12-05T18:02:29.871Z",
+  "verifiedSourceFingerprint": "b726b264a22127d19a9ed0cd87dd9ef4b5fe7956ac85e0096207edd8fc6eaec1"
 }

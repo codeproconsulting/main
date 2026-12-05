@@ -3,3 +3,5 @@
 Approved remaining work from [[Feature Ledger]]: implement complete scoped, paginated filtering by tag in web and native. Current `lead_tag_sets` stores an entire tag list as JSON, so filtering only loaded rows would be incomplete. A queryable membership model needs a safe consistency and backfill strategy before exposing it. No source, schema, deployment or customer data changed.
 
 MOB-OFFLINE-01 remains staged, not complete; see [[2026-12-05-offline-followup]]. Real Router, target schema and physical-device acceptance remain open.
+
+Source now includes deterministic case-insensitive membership IDs and a validated add/remove diff helper. A focused synthetic test covers stable IDs, change sets and invalid inputs; CRM typecheck, tests and build pass. Helper is not wired into tag writes or queries; schema, backfill, synchronization and both interfaces remain.

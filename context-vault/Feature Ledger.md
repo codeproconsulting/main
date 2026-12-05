@@ -854,3 +854,5 @@ MOB-40 related fix: saved enquiry notes now guard Android Back against unsaved d
 MOB-OFFLINE-01: connected saved form, navigation guard and WorkspaceRoute synthetic interaction passes, with Expo removal hook simulated. Native `aa287ac` local only; actual Router/device and target acceptance remain pending.
 
 MOB-OFFLINE-01 remains staged with real Router, target and device acceptance open. Continued independent source work under CRM-TAGS-FILTER-01: full scoped web/native tag filtering, requiring a queryable membership model and safe backfill; not implemented. [[Sessions/2026-12-05-tag-filter]]
+
+CRM-TAGS-FILTER-01: staged deterministic case-insensitive membership IDs and validated diffs, with synthetic test and CRM verifier pass. Storage synchronization, backfill, scoped query and web/native controls remain.
