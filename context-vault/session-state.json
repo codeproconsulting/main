@@ -1,48 +1,48 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-05-offline-followup",
+  "sessionId": "2026-12-05-tag-filter",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-OFFLINE-01",
-  "objective": "Implement safe durable offline follow-up status updates in the native app.",
+  "activeFeature": "CRM-TAGS-FILTER-01",
+  "objective": "Implement scoped, paginated enquiry tag filtering across web and native.",
   "scope": [
-    "Durable encrypted offline follow-up status queue",
-    "Explicit review and conflict handling",
-    "Shared scoped server update and safe retries"
+    "Complete exact tag filtering over authorized enquiries",
+    "Maintain filter correctness across tag changes and pagination",
+    "Web and native list integration"
   ],
   "outOfScope": [
-    "Production deployment and physical-device acceptance"
+    "Production provisioning, deployment, physical-device acceptance and OTA"
   ],
   "acceptance": [
     {
-      "id": "OFFLINE-TASK-STORAGE",
-      "description": "Authorized users can safely prepare and retain eligible follow-up status changes offline.",
+      "id": "TAG-FILTER-INDEX",
+      "description": "Tag membership is queryable and remains correct when tags change.",
       "status": "pending",
-      "evidence": "Implemented in source: account-bound encrypted saved forms and queue; synthetic cache, storage and component checks pass. Physical-device and Router lifecycle acceptance remain pending."
+      "evidence": "Existing lead_tag_sets stores JSON tag arrays; no queryable membership index exists. Design safe partial-write and backfill handling."
     },
     {
-      "id": "OFFLINE-TASK-SYNC",
-      "description": "Queued updates sync with current scope, idempotency and version conflict handling.",
+      "id": "TAG-FILTER-SCOPE",
+      "description": "Filtering and pagination enforce current staff scope and combine correctly with other filters.",
       "status": "pending",
-      "evidence": "Implemented in source: explicit sync, current authorization/version checks, idempotent marker and uncertain-write handling; synthetic server and connected queue/sync checks pass. Target schema and deployment acceptance remain pending."
+      "evidence": "Not implemented."
     },
     {
-      "id": "OFFLINE-TASK-CLIENT",
-      "description": "Native users can review, retry and discard queued changes without losing uncertain outcomes.",
+      "id": "TAG-FILTER-CLIENTS",
+      "description": "Web and native users can filter, clear and page tagged enquiries.",
       "status": "pending",
-      "evidence": "Implemented in source: review, retry and discard, with uncertain outcomes retained. Connected form, real navigation guard and WorkspaceRoute component tests cover route removal, cancellation, confirmation and stale-prompt invalidation with the Expo removal hook simulated; physical-device and real Router acceptance remain pending."
+      "evidence": "Not implemented."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Finish actual Router navigation and session-transition acceptance for offline follow-up drafts; the connected form/guard/WorkspaceRoute synthetic hook test is complete. Keep target schema, physical-device acceptance, deployment and OTA deferred; do not repeat completed checks.",
+      "action": "Design and implement a queryable, scoped membership strategy with safe migration and tag-change consistency; connect server filtering, web and native controls, and cover failures, scope and pagination. Do not use a current-page-only filter as though it covers all enquiries.",
       "files": [
-        "../Proconsulting-App/src/PendingFollowUps.tsx",
-        "../Proconsulting-App/src/SavedFollowUpForm.tsx",
-        "../Proconsulting-App/src/NativeWorkspace.tsx",
-        "../Proconsulting-App/tests/offline-followup-connected.test.mjs",
-        "app/admin/offline-follow-up.server.ts"
+        "app/admin/lead-tags.server.ts",
+        "app/admin/crm.server.ts",
+        "app/admin/mobile-api.ts",
+        "scripts/appwrite-schema.mjs",
+        "../Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     }
   ],
@@ -151,7 +151,8 @@
     "Web source sanitization acknowledgement and raw revision preservation are implemented locally; actual browser acceptance and release remain pending.",
     "CRM-CUSTOM-01 is default-off and source-only. New-stage requirements never block intake; duplicate restoration intentionally bypasses requirements as a recovery action and signals missing values. Additive schema, browser/device and target acceptance remain pending; uncertain writes may retain locks.",
     "CRM-COMM-02 is default-off and source-only. Its staff-recorded permission and restriction fields do not establish marketing consent or automatically block outbound communication; no provider activation occurred. Additive schema and target/browser/device acceptance remain pending.",
-    "CRM-EDU-01 is default-off and source-only. Education profile data is not automatically copied from intake or merged between duplicate enquiries; archived duplicate profiles remain read-only. Additive schema, target/browser/device acceptance and production rollout remain pending."
+    "CRM-EDU-01 is default-off and source-only. Education profile data is not automatically copied from intake or merged between duplicate enquiries; archived duplicate profiles remain read-only. Additive schema, target/browser/device acceptance and production rollout remain pending.",
+    "MOB-OFFLINE-01 remains staged: real Router and physical-device acceptance, target schema and release remain pending. Resume those gates when authorized; no completion claimed."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -319,7 +320,8 @@
     "leadCollaboration": "Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified.",
     "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.",
     "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.",
-    "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending."
+    "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.",
+    "tagFiltering": "Not implemented. Current tag sets are stored as JSON in lead_tag_sets and have no queryable membership index; target schema and backfill are not provisioned."
   },
   "checks": [
     {
@@ -344,6 +346,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pI8xnr/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T17:59:07.582Z",
+  "updatedAt": "2026-12-05T18:00:21.265Z",
   "verifiedSourceFingerprint": "ee4907c0462c05b23f6b681fda7378dd7ba40c4935a6df75762a0aab27975ad2"
 }

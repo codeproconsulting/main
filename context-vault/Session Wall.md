@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-offline-followup]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-tag-filter]].
 
 ## Resume here
 
-**Session:** 2026-12-05-offline-followup
+**Session:** 2026-12-05-tag-filter
 
-**Active feature:** MOB-OFFLINE-01
+**Active feature:** CRM-TAGS-FILTER-01
 
 **State:** in_progress
 
-**Objective:** Implement safe durable offline follow-up status updates in the native app.
+**Objective:** Implement scoped, paginated enquiry tag filtering across web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Durable encrypted offline follow-up status queue
-- Explicit review and conflict handling
-- Shared scoped server update and safe retries
+- Complete exact tag filtering over authorized enquiries
+- Maintain filter correctness across tag changes and pagination
+- Web and native list integration
 
 ## Out of scope
 
-- Production deployment and physical-device acceptance
+- Production provisioning, deployment, physical-device acceptance and OTA
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| OFFLINE-TASK-STORAGE | Authorized users can safely prepare and retain eligible follow-up status changes offline. | pending | Implemented in source: account-bound encrypted saved forms and queue; synthetic cache, storage and component checks pass. Physical-device and Router lifecycle acceptance remain pending. |
-| OFFLINE-TASK-SYNC | Queued updates sync with current scope, idempotency and version conflict handling. | pending | Implemented in source: explicit sync, current authorization/version checks, idempotent marker and uncertain-write handling; synthetic server and connected queue/sync checks pass. Target schema and deployment acceptance remain pending. |
-| OFFLINE-TASK-CLIENT | Native users can review, retry and discard queued changes without losing uncertain outcomes. | pending | Implemented in source: review, retry and discard, with uncertain outcomes retained. Connected form, real navigation guard and WorkspaceRoute component tests cover route removal, cancellation, confirmation and stale-prompt invalidation with the Expo removal hook simulated; physical-device and real Router acceptance remain pending. |
+| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Existing lead_tag_sets stores JSON tag arrays; no queryable membership index exists. Design safe partial-write and backfill handling. |
+| TAG-FILTER-SCOPE | Filtering and pagination enforce current staff scope and combine correctly with other filters. | pending | Not implemented. |
+| TAG-FILTER-CLIENTS | Web and native users can filter, clear and page tagged enquiries. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Finish actual Router navigation and session-transition acceptance for offline follow-up drafts; the connected form/guard/WorkspaceRoute synthetic hook test is complete. Keep target schema, physical-device acceptance, deployment and OTA deferred; do not repeat completed checks.
-   Files: `../Proconsulting-App/src/PendingFollowUps.tsx`, `../Proconsulting-App/src/SavedFollowUpForm.tsx`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/tests/offline-followup-connected.test.mjs`, `app/admin/offline-follow-up.server.ts`
+1. Design and implement a queryable, scoped membership strategy with safe migration and tag-change consistency; connect server filtering, web and native controls, and cover failures, scope and pagination. Do not use a current-page-only filter as though it covers all enquiries.
+   Files: `app/admin/lead-tags.server.ts`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
@@ -147,6 +147,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-CUSTOM-01 is default-off and source-only. New-stage requirements never block intake; duplicate restoration intentionally bypasses requirements as a recovery action and signals missing values. Additive schema, browser/device and target acceptance remain pending; uncertain writes may retain locks.
 - CRM-COMM-02 is default-off and source-only. Its staff-recorded permission and restriction fields do not establish marketing consent or automatically block outbound communication; no provider activation occurred. Additive schema and target/browser/device acceptance remain pending.
 - CRM-EDU-01 is default-off and source-only. Education profile data is not automatically copied from intake or merged between duplicate enquiries; archived duplicate profiles remain read-only. Additive schema, target/browser/device acceptance and production rollout remain pending.
+- MOB-OFFLINE-01 remains staged: real Router and physical-device acceptance, target schema and release remain pending. Resume those gates when authorized; no completion claimed.
 
 ## Verification
 
@@ -324,5 +325,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
 - **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.
+- **tagFiltering**: Not implemented. Current tag sets are stored as JSON in lead_tag_sets and have no queryable membership index; target schema and backfill are not provisioned.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

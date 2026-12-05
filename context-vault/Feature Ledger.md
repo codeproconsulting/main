@@ -852,3 +852,5 @@ MOB-OFFLINE-01: fixed unsaved saved-follow-up draft loss on Android back; native
 MOB-40 related fix: saved enquiry notes now guard Android Back against unsaved draft loss. Native `cfc3492` local only; synthetic guard/component test and native suite pass. Router and device acceptance remain pending.
 
 MOB-OFFLINE-01: connected saved form, navigation guard and WorkspaceRoute synthetic interaction passes, with Expo removal hook simulated. Native `aa287ac` local only; actual Router/device and target acceptance remain pending.
+
+MOB-OFFLINE-01 remains staged with real Router, target and device acceptance open. Continued independent source work under CRM-TAGS-FILTER-01: full scoped web/native tag filtering, requiring a queryable membership model and safe backfill; not implemented. [[Sessions/2026-12-05-tag-filter]]
