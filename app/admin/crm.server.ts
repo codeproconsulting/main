@@ -836,7 +836,7 @@ export async function updateLead(
       const changes = { ...(clearQueue ? { intakeRouting: "" } : {}), stage, owner, priority, nextFollowUp: mode === "full" ? dateField(field(form, "nextFollowUp")) : lead.nextFollowUp, version: lead.version + 1, ...routing };
       const transferring = owner !== lead.owner;
       const closing=stage!==lead.stage&&closedLeadStages.includes(stage);
-      const save = async () => {
+      const commit = async () => {
         if (owner) {
           const assignee = await getDocument<Staff>("staff", owner).catch(error => {
             if (mode === "bulk" && error instanceof AppwriteError && error.status === 404) {
@@ -890,6 +890,7 @@ export async function updateLead(
           throw error;
         }
       };
+      const save = () => stage!==lead.stage&&process.env.CRM_CUSTOM_FIELDS_ENABLED==='true' ? serialized('custom-fields:definitions',async()=>{const {requireCustomFieldsForStage}=await import('./custom-fields.server');await requireCustomFieldsForStage(id,stage);return commit();}) : commit();
       if (route) return serialized(appointmentCalendarLock, save);
       if (!transferring && mode !== "bulk") return save();
       return serialized(staffAccessLock, async () => {

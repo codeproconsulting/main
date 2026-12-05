@@ -19,30 +19,29 @@
       "id": "DEFINITIONS",
       "description": "Authorized management can define and archive supported fields",
       "status": "pending",
-      "evidence": "Default-off web management can create text, number and single-choice definitions with all-staff or global-manager visibility and archive/restore. Synthetic service and render checks pass. Editing existing definitions, required-stage rules and target/browser acceptance remain open."
+      "evidence": "Default-off web management supports create, edit, archive and restore for text, number and single-choice definitions with role visibility and stage requirements; synthetic service and web render checks pass. Target/browser acceptance remains open."
     },
     {
       "id": "VALUES",
       "description": "Authorized staff can safely view and update permitted lead values on web and native",
       "status": "pending",
-      "evidence": "Default-off web and native scoped enquiry values use shared version checks, role filtering and audit without answer content. Synthetic service/API, web render and native interaction checks pass; target/device acceptance remains open. Native d417589 is local only."
+      "evidence": "Scoped web/native enquiry values share version checks and role filtering; both show required stages. Synthetic service/API, web render and native checks pass; target/device acceptance remains open. Native d698966 local only."
     },
     {
       "id": "LIFECYCLE",
       "description": "Version conflicts, visibility and safe failure handling are verified",
       "status": "pending",
-      "evidence": "Synthetic authorization, stale version, archive, invalid input, hidden-value preservation and uncertain native write checks pass; CRM typecheck/tests/build and mobile typecheck/lint/96 tests pass. Required-stage enforcement, target, browser/device and release acceptance remain open."
+      "evidence": "Shared ordinary web/mobile/bulk stage transitions validate active required values under enquiry and definition locks; option removal preserves old answers but blocks the required transition. Six focused service checks, web render, CRM verifier and mobile typecheck/lint/96 tests pass. Initial New stage and duplicate decision archive/restore paths are not enforced; target/browser/device acceptance remains open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete custom-field lifecycle in a substantial connected batch: definition editing with safe option changes, required-stage rules, shared stage-transition enforcement and web/native controls; verify scoped roles and conflicts.",
+      "action": "Complete required-field lifecycle across duplicate archive/restore and new-enquiry entry without losing intake; cover conflicts, permissions and cross-client behavior, then continue to the next approved feature.",
       "files": [
-        "app/admin/custom-fields.server.ts",
         "app/admin/crm.server.ts",
-        "app/admin/custom-field-settings.tsx",
-        "../Proconsulting-App/src/LeadCustomFields.tsx",
+        "app/admin/custom-fields.server.ts",
+        "app/admin/manual-leads.server.ts",
         "tests/custom-fields.test.mjs"
       ]
     }
@@ -150,7 +149,7 @@
     "Recovery draft retention remains indefinite until explicitly discarded; no automatic expiry is configured. Backups can retain discarded content.",
     "Bulk article archive is staged default-off and is not transactional. An unconfirmed item stops the batch and may retain post/staff locks requiring reconciliation. Browser, target and physical-device acceptance remain pending.",
     "Web source sanitization acknowledgement and raw revision preservation are implemented locally; actual browser acceptance and release remain pending.",
-    "CRM-CUSTOM-01 is staged default-off: definition editing and required-stage enforcement are not implemented; setup needs two additive collections. Unconfirmed writes retain lead/staff/definition locks for targeted reconciliation. Mobile source d417589 is local only."
+    "CRM-CUSTOM-01 is default-off and source-only. Required-stage rules currently cover ordinary updates, not initial New stage or duplicate archive/restore; additional schema and target/browser/device acceptance remain pending. Unconfirmed writes may retain lead/staff/definition locks."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -317,24 +316,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:04:34.229Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7dgfLj/typecheck.log"
+      "checkedAt": "2026-12-05T08:09:46.450Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUWGrb/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:04:55.242Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7dgfLj/test.log"
+      "checkedAt": "2026-12-05T08:10:07.450Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUWGrb/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:05:01.281Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7dgfLj/build.log"
+      "checkedAt": "2026-12-05T08:10:13.465Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUWGrb/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T08:05:45.016Z",
-  "verifiedSourceFingerprint": "38b41f380f2132b4e62a953fe3dbc14522e50cdfd0d900ce0647d52ba9b36054"
+  "updatedAt": "2026-12-05T08:10:49.389Z",
+  "verifiedSourceFingerprint": "037edff0d207c3c6baf38a13069372f28e05fa2de1da2fb950c49e156d9753cc"
 }

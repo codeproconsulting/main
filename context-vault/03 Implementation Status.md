@@ -1064,3 +1064,5 @@ CMS-MOB-01: Native bulk archive is staged with current-page selection, confirmat
 CMS-MOB-01: Web editor requires acknowledgement before saving sanitized stored source and keeps the original stored source in the revision. Browser and release acceptance remain pending.
 
 CRM-CUSTOM-01: Default-off typed custom field creation, archival and scoped web/native value entry are staged. Definition editing, required-stage enforcement and target/browser/device acceptance remain open.
+
+CRM-CUSTOM-01: Definition editing and required-stage checks for ordinary stage transitions are staged. Initial New-stage and duplicate archive/restore enforcement remain open; target/browser/device acceptance is pending.
