@@ -1,0 +1,5 @@
+export const qualificationResults=['unknown','pending','qualified','not-qualified'] as const;
+export const lostReasons=['none','cost','eligibility','timing','no-response','other-provider','changed-plans','other'] as const;
+export type Qualification={result:string;lostReason:string;details:string};
+export function emptyQualification():Qualification{return {result:'unknown',lostReason:'none',details:''};}
+export function validateQualification(value:unknown):Qualification{if(!value||typeof value!=='object'||Array.isArray(value))throw new Response('Invalid qualification.',{status:400});const data=value as Record<string,unknown>;if(Object.keys(data).sort().join(',')!=='details,lostReason,result'||typeof data.result!=='string'||!qualificationResults.some(item=>item===data.result)||typeof data.lostReason!=='string'||!lostReasons.some(item=>item===data.lostReason)||typeof data.details!=='string'||data.details.length>2000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(data.details))throw new Response('Invalid qualification.',{status:400});return {result:data.result,lostReason:data.lostReason,details:data.details.trim()};}

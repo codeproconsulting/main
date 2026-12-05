@@ -783,3 +783,5 @@ CRM-EDU-01: Education profiles preserve original intake and explicitly represent
 CRM-TAGS-01: Keep tags separate from the original enquiry and require version checks, actor scope and a change reason. Manager bulk operations report individual outcomes and stop after an uncertain write. Do not automatically move tags between duplicate records.
 
 CRM-TAGS-01: Revalidate the authenticated session for each batch item; stop and report remaining items when access is denied or a write is uncertain. Batch previews identify the selected records before submission.
+
+CRM-QUAL-01: Qualification and lost reasons remain explicit staff-maintained data, independent of lifecycle stage and original intake. Historical stages are not backfilled or inferred; archived duplicate records are read-only.

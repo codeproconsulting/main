@@ -788,3 +788,9 @@ CRM-TAGS-01 in progress: individual web/native tagging and management web bulk s
 CRM-TAGS-01 checkpoint: CRM general verifier passed; native typecheck, lint and 99 existing tests passed. Native `814f2ad` is local only. Dedicated native interaction and API tests remain pending.
 
 CRM-TAGS-01 continuation: native manager bulk selection, named preview and per-record results are staged, and the misplaced mobile individual write handler from the prior checkpoint was corrected. Synthetic service, mobile API, web render and native interaction checks pass; target/browser/device acceptance remains open. Tag filtering and duplicate reconciliation remain future work.
+
+CRM-TAGS-01 locally accepted with target/browser/device acceptance deferred. CRM-QUAL-01 begins the approved structured qualification result and lost-reason workflow.
+
+CRM-QUAL-01 in progress: default-off scoped structured qualification results, lost-reason categories and contextual notes are connected across web and native. Synthetic service, API, web-render and native interaction tests pass. Stage transitions remain independent; target/browser/device acceptance remains open.
+
+CRM-QUAL-01 source locally accepted: CRM verifier and native typecheck/lint/107 tests passed; native `47c776a` local only. Target/browser/device and deployment acceptance remain deferred.

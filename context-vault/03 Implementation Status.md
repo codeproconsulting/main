@@ -1076,3 +1076,5 @@ CRM-EDU-01: Default-off web/native education profile captures qualifications and
 CRM-TAGS-01 in progress: individual scoped web/native tags and web manager bulk tags are implemented in source. Native bulk, UI/API lifecycle acceptance, and target/browser/device acceptance remain open. Archived duplicates are read-only; tag filtering and duplicate reconciliation are not implemented.
 
 CRM-TAGS-01: individual and bulk tagging are connected on web and native in source. Synthetic service, API and rendered native/web tests cover scope, version conflicts, revocation and uncertain outcomes. Browser, target schema and device acceptance remain pending; tag-based filtering and duplicate reconciliation remain unimplemented.
+
+CRM-QUAL-01: Default-off structured qualification result, lost reason and context are staged on web/native. They do not change or enforce enquiry stage and are not automatically copied to retained duplicates. Target/browser/device acceptance remains open.

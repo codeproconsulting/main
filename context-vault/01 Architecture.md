@@ -874,3 +874,5 @@ CRM-EDU-01: Private per-enquiry education profiles are separately stored and acc
 CRM-TAGS-01: Enquiry tag sets use a separate versioned private record keyed by enquiry. Scoped web/native individual controls and a manager web bulk action share the server service. Archived duplicate tags remain readable and read-only; no automatic merge is provided. Source is incomplete pending native bulk and acceptance.
 
 CRM-TAGS-01 continuation: the native manager bulk interface uses a dedicated management-only paginated selection endpoint and shared versioned mutation. Each batch item refreshes the authenticated session. Both client previews include selected names; uncertain outcomes halt further submissions until review.
+
+CRM-QUAL-01: A private versioned enquiry qualification record stores a structured result, lost-reason category and optional context independently of stage and original intake. Web/native use the same scoped service; archived duplicates remain read-only.

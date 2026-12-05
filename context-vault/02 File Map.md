@@ -890,3 +890,5 @@ Education profile: `app/admin/education-profile.ts`, `app/admin/education-profil
 CRM-TAGS-01: `app/admin/lead-tags.server.ts` owns scoped tag operations; `lead-tags.tsx` and `lead-bulk-tags.tsx` provide web controls. `app/admin/mobile-api.ts` and native `src/LeadTags.tsx` provide individual native tagging. `tests/lead-tags.test.mjs` exercises synthetic service behavior.
 
 CRM-TAGS-01 continuation: native `src/BulkLeadTags.tsx` provides management bulk selection, preview and results; native interaction tests exercise confirmation, connectivity and uncertainty. CRM mobile API tests cover scoped reads, individual writes and management bulk submissions.
+
+CRM-QUAL-01: `app/admin/lead-qualification.ts` validates the controlled choices, `lead-qualification.server.ts` applies scoped versioned writes and audit, and `lead-qualification-page.tsx` plus mobile `src/LeadQualification.tsx` provide the interfaces.

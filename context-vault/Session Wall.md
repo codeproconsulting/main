@@ -3,25 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-tags]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-qualification]].
 
 ## Resume here
 
-**Session:** 2026-12-05-enquiry-tags
+**Session:** 2026-12-05-enquiry-qualification
 
-**Active feature:** CRM-TAGS-01
+**Active feature:** CRM-QUAL-01
 
 **State:** in_progress
 
-**Objective:** Implement scoped enquiry tagging on web and native, including safe management bulk actions.
+**Objective:** Implement scoped, structured enquiry qualification outcomes and lost reasons across web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped enquiry tags
-- Web and native tag controls
-- Management bulk tagging and version safety
+- Structured qualification outcome and lost reason
+- Scoped web and native editing
+- Safe versioning and audit
 
 ## Out of scope
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TAGS | Authorized staff can manage enquiry tags with scope and audit | passed | Scoped web/native reads and writes and audit reasons pass synthetic service and API checks; target acceptance deferred. |
-| CLIENTS | Web and native support tag management and bulk workflows | passed | Web and native individual and manager bulk source implemented; synthetic web render and native interaction checks pass; browser/device deferred. |
-| SAFETY | Concurrent edits, permissions and uncertain writes are verified | passed | Synthetic tests pass stale/concurrent versions, scope, revoked session, archived read-only and uncertain batch outcomes; target acceptance deferred. |
+| QUAL-SERVICE | Authorized staff can read and update structured qualification outcomes and lost reasons with audit and concurrency safety. | passed | Scoped service, controlled choices and audit pass synthetic access and version tests. Target schema and production acceptance remain deferred. |
+| QUAL-CLIENTS | Web and native enquiry workspaces support the structured workflow. | passed | Web and native controls and connected mobile API pass synthetic render and interaction tests. Browser and device acceptance remain deferred. |
+| QUAL-SAFETY | Scope, version conflicts, archived records and uncertain outcomes are verified. | passed | Synthetic tests cover foreign access, revocation, archived duplicate, concurrent/stale writes and uncertain acknowledgments; target acceptance remains deferred. |
 
 ## Exact next actions
 
-1. Select and implement the next approved independent feature from the feature ledger and implementation plan; keep tag target/browser/device acceptance and tag filtering recorded separately.
+1. Select and implement the next approved independent workflow from the ledger and implementation plan. Preserve deferred target, browser and device acceptance for qualification.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T08:51:32.272Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-43i9GI/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T08:51:55.076Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-43i9GI/test.log`
-- **passed**: `npm run build` (2026-12-05T08:52:01.205Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-43i9GI/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T08:56:54.218Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d6Ahl4/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T08:57:17.631Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d6Ahl4/test.log`
+- **passed**: `npm run build` (2026-12-05T08:57:23.773Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d6Ahl4/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -316,5 +316,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **firstContactDiscovery**: Synthetic signed-in web filter/save HTML passed; native capability guard 2d2fcc4 local only. Visual/device and target multi-stage query/release remain pending.
 - **referenceSearch**: Web and native source staged; native c82bca4 local only. Synthetic scope/API and web HTTP checks pass; no target query, deployment, OTA or device acceptance.
 - **structuredContact**: Projection-enabled pre-contact filtering and scoped recorded/unknown/invalid report source staged. Native 45c5976 local only; synthetic tests and general checks pass. No target schema, deployment, OTA or device action.
+- **leadQualification**: Source locally verified; optional collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
