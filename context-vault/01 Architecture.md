@@ -866,3 +866,5 @@ CRM-CUSTOM-01: Staged custom definitions and per-enquiry values live in separate
 CRM-CUSTOM-01: Ordinary lead stage changes validate required custom values under the shared definition lock. Initial intake and duplicate decision paths are not yet covered.
 
 CRM-CUSTOM-01: Stage checks include ordinary transitions and duplicate archival. Initial intake remains durable; required New fields are enforced before leaving, while duplicate restoration remains a recovery exception.
+
+CRM-COMM-02: Separate private per-enquiry communication preferences are available to scoped web/native staff; the original intake remains unchanged.

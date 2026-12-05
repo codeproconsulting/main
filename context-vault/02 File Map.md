@@ -882,3 +882,5 @@ Bulk archive source: `app/admin/article-bulk-archive.server.ts`, `app/admin/blog
 Native bulk archive: `../Proconsulting-App/src/ArticleBulkArchive.tsx`; transport: `app/admin/mobile-api.ts` and `app/admin/mobile-content.server.ts`.
 
 Custom enquiry fields: `app/admin/custom-fields.server.ts`, `app/admin/custom-field-settings.tsx`, `app/admin/lead-custom-fields.tsx`, `app/admin/mobile-api.ts`, and `../Proconsulting-App/src/LeadCustomFields.tsx`.
+
+Communication preferences: `app/admin/communication-preferences.server.ts`, `app/admin/lead-communication.tsx`, `app/admin/mobile-api.ts`, and `../Proconsulting-App/src/LeadCommunication.tsx`.

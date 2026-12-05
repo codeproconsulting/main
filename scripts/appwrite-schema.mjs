@@ -3,6 +3,7 @@ export const schema = {
  first_response_progress: {fields:{leadId:36,leadVersion:'integer',recipient:36,policyHash:64,startAt:40,through:40,elapsedMs:16,reached:'boolean'},indexes:{}},
  custom_field_definitions: {fields:{label:100,kind:16,options:4000,requiredStages:1000,visibility:16,active:'boolean',version:'integer'},indexes:{}},
  lead_custom_values: {fields:{leadId:36,values:65536,version:'integer'},indexes:{}},
+ lead_communication: {fields:{leadId:36,preferredName:100,whatsapp:80,channel:20,language:100,timezone:64,permission:20,doNotContact:'boolean',restrictionNote:1000,version:'integer'},indexes:{}},
  contact_profiles: {fields:{name:200,email:254,phone:80,version:'integer',updatedBy:36},indexes:{}},
  expense_budgets: {fields:{month:7,amountMinor:16,version:"integer",updatedBy:36},indexes:{}},
  expenses: {fields:{description:500,category:40,spentOn:10,amountMinor:16,currency:3,recordedBy:36,voidedAt:40,voidedBy:36,voidReason:500,payee:200,paymentMethod:30,reference:100,receiptFileId:36,receiptName:200,receiptMime:100,receiptChecksum:64,receiptScannedAt:40},indexes:{spent:['spentOn']}},

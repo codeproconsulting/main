@@ -772,3 +772,7 @@ CRM-CUSTOM-01 in progress: default-off management-defined text/number/single-cho
 CRM-CUSTOM-01 continuation: staged definition editing and required custom values for ordinary web/native/bulk stage transitions. Six focused service checks, web render, CRM verifier and mobile typecheck/lint/96 tests pass; native `d698966` local only. Initial intake, duplicate archive/restore and target/device acceptance remain open.
 
 CRM-CUSTOM-01 continuation: staged New-stage missing indicators and completion before exit, plus duplicate archive enforcement; duplicate restoration remains a recovery exception. Focused service/intake/API checks, CRM verifier and mobile typecheck/lint/96 tests pass; native `4ebea66` local only. Target/browser/device acceptance remains open.
+
+CRM-CUSTOM-01 remains staged pending target/browser/device acceptance. CRM-COMM-02 begins the approved enquiry communication-preferences and contact-restrictions workflow.
+
+CRM-COMM-02 in progress: default-off scoped web/native communication preferences, permission records and restriction warnings are staged. Synthetic role/validation/API/UI checks, CRM verifier and mobile typecheck/lint/97 tests pass. Native `1552f4d` local only. Marketing consent and outbound enforcement are not implied; target/browser/device acceptance remains open.

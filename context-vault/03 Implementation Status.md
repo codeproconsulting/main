@@ -1068,3 +1068,5 @@ CRM-CUSTOM-01: Default-off typed custom field creation, archival and scoped web/
 CRM-CUSTOM-01: Definition editing and required-stage checks for ordinary stage transitions are staged. Initial New-stage and duplicate archive/restore enforcement remain open; target/browser/device acceptance is pending.
 
 CRM-CUSTOM-01: New-stage missing indicators, stage-exit checks and duplicate archive checks are staged. Duplicate restoration bypasses current rules so recovery remains possible; unmet values are displayed afterward. Target/browser/device acceptance remains open.
+
+CRM-COMM-02: Default-off scoped web/native communication preferences and restriction warnings are staged. The record does not automatically block messages or establish marketing consent; target/browser/device acceptance remains open.

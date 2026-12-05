@@ -775,3 +775,5 @@ CRM-CUSTOM-01: Custom answers are separate from original submissions; field visi
 CRM-CUSTOM-01: Required transition fields must be visible to all scoped staff. Editing choices preserves old values, which must be corrected before a required transition. Initial intake is not blocked.
 
 CRM-CUSTOM-01: Never reject incoming enquiries for custom fields unavailable at intake. Require missing current/target-stage values before ordinary transitions or duplicate archival; allow duplicate restoration even if requirements changed.
+
+CRM-COMM-02: Permission defaults to unknown; staff-recorded contact permission is separate from marketing consent and does not automatically enforce outbound delivery. Original enquiry values remain unchanged.

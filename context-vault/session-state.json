@@ -1,43 +1,43 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-05-custom-fields",
+  "sessionId": "2026-12-05-contact-preferences",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-CUSTOM-01",
-  "objective": "Implement configurable lead custom fields across web and native CRM with scoped access and safe updates.",
+  "activeFeature": "CRM-COMM-02",
+  "objective": "Implement scoped enquiry communication preferences and contact restrictions on web and native mobile.",
   "scope": [
-    "Management-defined typed lead fields",
-    "Scoped web and native lead values",
-    "Versioning, audit and access controls"
+    "Preferred contact details and language",
+    "Scoped web and native editing",
+    "Audit, version checks and safe failure handling"
   ],
   "outOfScope": [
-    "Production schema provisioning and deployment",
-    "Physical-device and OTA acceptance"
+    "Automated marketing consent enforcement",
+    "Provider activation, production deployment and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "DEFINITIONS",
-      "description": "Authorized management can define and archive supported fields",
+      "id": "PROFILE",
+      "description": "Staff can view and update communication preferences within enquiry scope",
       "status": "pending",
-      "evidence": "Text, number and choice definitions support management creation, editing, visibility, stage requirements and archive/restore. Eight focused service checks and web render checks pass. Target/browser acceptance remains open."
+      "evidence": "Scoped separate communication records support preferred name, WhatsApp, channel, language, timezone, contact-permission record and explicit restrictions. Original enquiry remains unchanged; status is unknown by default. Synthetic role, validation and version tests pass. Target acceptance remains pending."
     },
     {
-      "id": "VALUES",
-      "description": "Authorized staff can safely view and update permitted lead values on web and native",
+      "id": "CLIENTS",
+      "description": "Web and native staff can safely manage the profile",
       "status": "pending",
-      "evidence": "Web/native scoped enquiry fields include current-stage missing indicators and preserve hidden values. Focused service/API, web render and mobile typecheck/lint/96 tests pass. Native 4ebea66 local only; target/device acceptance remains open."
+      "evidence": "Default-off web and native editing plus enquiry-level restriction warnings are staged. Web render, mobile API and native interaction checks pass; mobile typecheck/lint/97 tests pass. Native 1552f4d local only; browser/device acceptance remains pending."
     },
     {
-      "id": "LIFECYCLE",
-      "description": "Version conflicts, visibility and safe failure handling are verified",
+      "id": "SAFETY",
+      "description": "Role scope, conflicts and uncertain writes are verified",
       "status": "pending",
-      "evidence": "Stage requirements cover ordinary transitions and duplicate archival; initial New intake remains durable with a missing indicator, and leaving New requires completion. Duplicate restoration deliberately remains possible if rules changed, with missing-state indication afterward. Focused 97 service/intake/API checks, CRM verifier and mobile checks pass; target/browser/device acceptance remains open."
+      "evidence": "Synthetic tests cover scoped access, revoked staff, invalid restriction/timezone, stale versions and unconfirmed writes; CRM verifier passes. This record does not establish marketing consent or automatically block outbound messages; provider integration and target acceptance remain open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Keep custom fields staged pending target/browser/device acceptance; continue to the next substantial approved CRM/mobile source workflow from the ledger without waiting for release gates.",
+      "action": "Continue approved CRM and native feature implementation from the ledger; track communication preference target/browser/device acceptance and any future outbound enforcement separately.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -147,7 +147,8 @@
     "Recovery draft retention remains indefinite until explicitly discarded; no automatic expiry is configured. Backups can retain discarded content.",
     "Bulk article archive is staged default-off and is not transactional. An unconfirmed item stops the batch and may retain post/staff locks requiring reconciliation. Browser, target and physical-device acceptance remain pending.",
     "Web source sanitization acknowledgement and raw revision preservation are implemented locally; actual browser acceptance and release remain pending.",
-    "CRM-CUSTOM-01 is default-off and source-only. New-stage requirements never block intake; duplicate restoration intentionally bypasses requirements as a recovery action and signals missing values. Additive schema, browser/device and target acceptance remain pending; uncertain writes may retain locks."
+    "CRM-CUSTOM-01 is default-off and source-only. New-stage requirements never block intake; duplicate restoration intentionally bypasses requirements as a recovery action and signals missing values. Additive schema, browser/device and target acceptance remain pending; uncertain writes may retain locks.",
+    "CRM-COMM-02 is default-off and source-only. Its staff-recorded permission and restriction fields do not establish marketing consent or automatically block outbound communication; no provider activation occurred. Additive schema and target/browser/device acceptance remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -314,24 +315,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:14:41.780Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EdCUe7/typecheck.log"
+      "checkedAt": "2026-12-05T08:21:56.863Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TW5dBc/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:15:02.846Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EdCUe7/test.log"
+      "checkedAt": "2026-12-05T08:22:18.522Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TW5dBc/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:15:08.836Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EdCUe7/build.log"
+      "checkedAt": "2026-12-05T08:22:24.600Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TW5dBc/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T08:15:43.008Z",
-  "verifiedSourceFingerprint": "9c210e080db7e3bebe0a82a5844a30e7165ae98325b8cdd548df2c5b698749e4"
+  "updatedAt": "2026-12-05T08:22:55.919Z",
+  "verifiedSourceFingerprint": "67656e148e141d845265c06ada740dcf4721c0c9a5bec0173a7d49d0988189a3"
 }
