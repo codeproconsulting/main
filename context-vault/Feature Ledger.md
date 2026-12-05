@@ -858,3 +858,5 @@ MOB-OFFLINE-01 remains staged with real Router, target and device acceptance ope
 CRM-TAGS-FILTER-01: staged deterministic case-insensitive membership IDs and validated diffs, with synthetic test and CRM verifier pass. Storage synchronization, backfill, scoped query and web/native controls remain.
 
 CRM-TAGS-FILTER-01: source-only membership schema and idempotent active/inactive writes staged and synthetic-tested, including lost acknowledgment. No tag write integration, backfill, readiness gate, scoped query or clients yet.
+
+CRM-TAGS-FILTER-01: default-off tag-edit membership synchronization and management-only one-enquiry reconciliation staged. Synthetic tests cover repair and uncertain writes; complete backfill, read gate, filter and clients remain.

@@ -805,3 +805,5 @@ CRM-FILTER-03: Team filtering is a global-management query narrowing option, not
 MOB-OFFLINE-01: Offline follow-up updates are explicit, account-bound and versioned; sync requires current server identity and ownership. A deterministic activity and `offlineChangeId` task marker distinguish a committed update from another actor’s change. Recurring and delegated work is not queued; uncertain writes require reconciliation.
 
 CRM-TAGS-FILTER-01 stages deterministic membership records with active tombstones. An uncertain index write requires retaining the enquiry lock and targeted reconciliation; do not enable reads until synchronization and backfill gates exist.
+
+Tag index writes use `CRM_LEAD_TAG_INDEX_WRITE_ENABLED` and remain default-off. An uncertain index update following a saved tag set retains locks for targeted administrator reconciliation.

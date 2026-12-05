@@ -916,3 +916,5 @@ MOB-OFFLINE-01: `app/admin/offline-follow-up.server.ts` handles scoped idempoten
 `app/admin/lead-tag-membership.ts` defines deterministic tag membership IDs and diffs for the planned enquiry tag filter; persistence and querying are not yet connected.
 
 `app/admin/lead-tag-index.server.ts` stages idempotent membership writes; the collection schema is source-only and no caller exposes filtering.
+
+`app/admin/lead-tags.server.ts` stages default-off index updates and management-only single-lead reconciliation; no batch runner or filter endpoint exists.

@@ -1104,3 +1104,5 @@ MOB-OFFLINE-01 in progress: native can queue complete/cancel updates for eligibl
 CRM-TAGS-FILTER-01: membership identifier and diff primitives are staged; indexed storage, safe backfill, scope, web/native filtering and target acceptance remain unimplemented.
 
 CRM-TAGS-FILTER-01 stages source-only membership schema and idempotent writes; tag-change integration, resumable backfill, readiness gate, query and clients remain unimplemented.
+
+CRM-TAGS-FILTER-01 stages tag-write integration and one-enquiry reconciliation. Complete backfill, readiness, scoped query, web/native controls and target acceptance remain open.

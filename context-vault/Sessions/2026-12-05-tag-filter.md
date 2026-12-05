@@ -7,3 +7,5 @@ MOB-OFFLINE-01 remains staged, not complete; see [[2026-12-05-offline-followup]]
 Source now includes deterministic case-insensitive membership IDs and a validated add/remove diff helper. A focused synthetic test covers stable IDs, change sets and invalid inputs; CRM typecheck, tests and build pass. Helper is not wired into tag writes or queries; schema, backfill, synchronization and both interfaces remain.
 
 Added source-only `lead_tag_memberships` schema and isolated idempotent active/inactive membership writes. Synthetic test covers retries, deletion/reactivation and lost acknowledgment. The helper must run under the enquiry lock and treats errors as unconfirmed; it is not yet called by tag writes or backfill. CRM typecheck/tests/build pass. No target schema applied.
+
+Tag changes now optionally synchronize membership under existing locks; a management-only single-enquiry reconciliation routine repairs the index from stored tags. Synthetic tests include authorization, stale membership and uncertain indexing; CRM verifier passed. Batch backfill, readiness gate, queries and clients remain unimplemented.

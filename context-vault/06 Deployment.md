@@ -890,3 +890,5 @@ CRM-FILTER-03: `CRM_LEAD_TEAM_FILTER_ENABLED` and `CRM_MOBILE_LEAD_TEAM_FILTER_E
 MOB-OFFLINE-01: `CRM_OFFLINE_FOLLOW_UP_ENABLED` remains default-off. The optional tasks `offlineChangeId` attribute is declared in source only; schema provisioning, target acceptance, deployment and OTA remain deferred. Do not enable the flag before additive schema and reconciliation procedures are verified.
 
 The staged `lead_tag_memberships` schema has not been applied to Appwrite. Do not enable or advertise tag filtering before a validated backfill, consistency gate and target checks exist.
+
+Do not enable `CRM_LEAD_TAG_INDEX_WRITE_ENABLED` until the source-only membership schema is applied and an operator recovery process is available; filtering is still unavailable.
