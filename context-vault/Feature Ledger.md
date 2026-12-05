@@ -830,3 +830,9 @@ CRM-COLLAB-01 paged-directory source staged: CRM verifier and native typecheck/l
 CRM-COLLAB-01 continuation: web interaction checks now cover multi-page selection, draft retention, network retry, stale lead and access loss. Synthetic service and native coverage already pass; target/browser/device acceptance remains open.
 
 CRM-COLLAB-01 source locally accepted with synthetic web/native paging, scope, retry and assignment-path checks; target cursor, actual browser/device and release remain deferred.
+
+CRM-COLLAB-01 locally accepted with target/browser/device acceptance deferred. CRM-BULK-TASK-01 begins approved previewed bulk follow-up creation.
+
+CRM-BULK-TASK-01 in progress: previewed web/native manager bulk follow-up creation is staged with version checks, deterministic per-item IDs and partial outcomes. Synthetic service, API and web/native interaction tests pass. Target/browser/device acceptance remains pending.
+
+CRM-BULK-TASK-01 source locally accepted: CRM verifier and native typecheck/lint/115 tests passed; native `4490f47` local only. Target/browser/device and deployment acceptance remain deferred.

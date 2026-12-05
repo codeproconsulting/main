@@ -882,3 +882,5 @@ CRM-COLLAB-01: `CRM_LEAD_COLLABORATION_ENABLED` and `CRM_MOBILE_LEAD_COLLABORATI
 CRM-COLLAB-01 multi-recipient source remains behind the existing default-off web/mobile collaboration flags. Target, browser and device acceptance and deployment remain deferred.
 
 CRM-COLLAB-01 paged staff discovery reuses existing active staff data and requires target verification of active-plus-ID cursor queries. Collaboration flags remain default-off; no deployment or OTA occurred.
+
+CRM-BULK-TASK-01: `CRM_BULK_FOLLOW_UPS_ENABLED` and `CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED` remain default-off. Existing tasks and activities storage is reused. Target/browser/device acceptance, worker activation and deployment remain deferred.

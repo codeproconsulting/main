@@ -1,3 +1,4 @@
+import {bulkCreateFollowUps} from "./bulk-follow-ups.server";
 import {collaborationOptions,addHandoffNote} from "./lead-collaboration.server";
 import {immigrationProfileFor,saveImmigrationProfile} from "./immigration-profile.server";
 import {qualificationFor,saveQualification} from "./lead-qualification.server";
@@ -277,6 +278,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource==="expense-receipt-download"){
       const response=await downloadExpenseReceipt(await mobileStaff(request),recordId(request));response.headers.set("X-Robots-Tag","noindex, nofollow");return response;
     }
+    if(params.resource === "bulk-follow-ups"){
+      if(process.env.CRM_BULK_FOLLOW_UPS_ENABLED!=="true"||process.env.CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED!=="true")return reply({error:"Bulk follow-ups are unavailable."},404);const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);const page=queuePage(new URL(request.url).searchParams.get("page")),[result,team]=await Promise.all([leadsFor(staff,"","",page,"",""),listStaff()]);return reply({batchId:randomUUID(),page,hasMore:page<10000&&page*25<result.total,leads:result.documents.map(item=>({id:item.$id,name:item.name,stage:item.stage,leadVersion:item.version,assigned:Boolean(item.owner),ownerName:team.find(person=>person.$id===item.owner)?.name||(item.owner?"Assigned counselor":"Unassigned")}))});
+    }
     if(params.resource === "lead-tags-bulk"){
       if(process.env.CRM_LEAD_TAGS_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_TAGS_ENABLED!=="true")return reply({error:"Tags are unavailable."},404);const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);const page=queuePage(new URL(request.url).searchParams.get("page")),result=await leadsFor(staff,"","",page,"","");return reply({page,hasMore:page<10000&&page*25<result.total,leads:result.documents.map(item=>({id:item.$id,name:item.name,stage:item.stage,leadVersion:item.version}))});
     }
@@ -552,6 +556,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "bulk-follow-ups"){
+      if(process.env.CRM_BULK_FOLLOW_UPS_ENABLED!=="true"||process.env.CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED!=="true")return reply({error:"Bulk follow-ups are unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,8192,"Bulk follow-ups")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="batchId,dueAt,entries,title")return reply({error:"Invalid bulk follow-ups."},400);return reply(await bulkCreateFollowUps(staff,body,()=>mobileStaff(request)));
+    }
     if(params.resource === "lead-handoff"){
       if(process.env.CRM_LEAD_COLLABORATION_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_COLLABORATION_ENABLED!=="true")return reply({error:"Handoff is unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),id=recordId(request,"lead"),raw=await(await boundedBody(request,32768,"Handoff note")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||! ["leadVersion,note,recipient,submissionId","leadVersion,note,recipients,submissionId"].includes(Object.keys(body).sort().join(',')))return reply({error:"Invalid handoff."},400);return reply(await addHandoffNote(staff,id,body));
     }

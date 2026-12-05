@@ -888,3 +888,5 @@ CRM-COLLAB-01: A versioned enquiry handoff note creates an activity and determin
 CRM-COLLAB-01 continuation: a handoff activity can mention up to 10 currently authorized recipients, with one deterministic in-app notice each. Web assignment can open the handoff form after a successful save; the note is a separate write.
 
 CRM-COLLAB-01 continuation: recipient discovery now pages active staff by stable ID in batches of 100 and filters each page for current enquiry scope. Clients preserve selected recipients and drafts across pages; access is rechecked when writing and reading notices.
+
+CRM-BULK-TASK-01: Management bulk follow-up creation uses the existing retry-safe follow-up service, with a batch-derived per-enquiry submission ID, atomic current lead version and manager checks, and per-item outcomes. Processing stops on authorization loss or an unconfirmed result.

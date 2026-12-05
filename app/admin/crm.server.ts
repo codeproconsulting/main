@@ -963,12 +963,14 @@ function taskClassification(taskType:unknown,taskPriority:unknown){
  if(process.env.CRM_TASK_DETAILS_ENABLED!=="true")throw new Response("Task classification is not enabled.",{status:503});
  return {taskType,taskPriority};
 }
-export async function createTask(staff: Staff, id: string, form: FormData) {
+export async function createTask(staff: Staff, id: string, form: FormData, options?:{expectedLeadVersion:number;managerOnly:boolean}) {
   return serialized(`lead:${id}`, () => serialized(staffAccessLock, async () => {
     const actor = await getDocument<Staff>("staff", staff.$id);
     allow(actor.active && canUseCRM(actor) && !actor.revocationPending);
+    if(options?.managerOnly)allow(canManage(actor));
     if (isRestrictedManager(actor)) await requireActiveTeam(actor);
     const lead = await writableEnquiry(actor, id);
+    if(options&&(lead.version!==options.expectedLeadVersion||closedLeadStages.includes(lead.stage)))throw new Response("Enquiry changed or is closed. Reload.",{status:409});
     const title = field(form, "title", 300), dueAt = dateField(field(form, "dueAt", 40));
     const classification=form.has("taskType")||form.has("taskPriority")?taskClassification(field(form,"taskType",40),field(form,"taskPriority",20)):undefined;
     const reminderSetting=form.has("reminderOffsets")?taskReminderSetting(field(form,"reminderOffsets",16)):undefined;
@@ -1015,9 +1017,9 @@ export async function createTask(staff: Staff, id: string, form: FormData) {
       }
     }
     if (task.leadId !== id) throw new UnconfirmedMutation("Follow-up creation needs administrator reconciliation.");
-    await updateDocument("activities", event.$id, {
+    try { await updateDocument("activities", event.$id, {
       event: "Follow-up created", details: JSON.stringify({ state: "completed", taskId, title, dueAt,...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: original.owner }),
-    });
+    }); } catch(error) { if(options)throw new UnconfirmedMutation("Bulk follow-up audit needs reconciliation before retrying.");throw error; }
     return task;
   }));
 }

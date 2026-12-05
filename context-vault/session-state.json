@@ -1,42 +1,42 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-05-enquiry-collaboration",
+  "sessionId": "2026-12-05-bulk-follow-ups",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-COLLAB-01",
-  "objective": "Implement scoped enquiry handoff notes and staff mentions across web and native.",
+  "activeFeature": "CRM-BULK-TASK-01",
+  "objective": "Implement safe management bulk follow-up creation across web and native.",
   "scope": [
-    "Handoff notes",
-    "Staff mentions with current-scope delivery",
+    "Previewed bulk follow-up creation",
+    "Per-enquiry scope and assignment checks",
     "Web and native workflows and safe retry"
   ],
   "outOfScope": [
-    "Production deployment and device acceptance"
+    "Production deployment and physical-device acceptance"
   ],
   "acceptance": [
     {
-      "id": "COLLAB-SERVICE",
-      "description": "Staff can record handoff notes and mention authorized recipients without exposing enquiries.",
+      "id": "BULK-TASK-SERVICE",
+      "description": "Authorized management can create follow-ups for selected enquiries with per-item outcomes and retry safety.",
       "status": "passed",
-      "evidence": "Scoped multi-recipient note service, deterministic notices and paged staff discovery pass synthetic >100-staff tests. Target cursor-query acceptance is deferred."
+      "evidence": "Manager-only, versioned per-enquiry follow-up creation uses deterministic batch IDs and reports partial outcomes in synthetic service/API tests. Target acceptance remains deferred."
     },
     {
-      "id": "COLLAB-CLIENTS",
-      "description": "Web and native workspaces support the collaboration workflow.",
+      "id": "BULK-TASK-CLIENTS",
+      "description": "Web and native provide selection, explicit preview and per-item results.",
       "status": "passed",
-      "evidence": "Web interaction tests cover selection and draft retention across successful, empty, failed and stale pages; native interaction tests cover paging and stale state. Actual browser and device acceptance remain deferred."
+      "evidence": "Web and native selection, explicit preview, counselor context and per-item results are implemented and covered by synthetic interaction tests. Actual browser/device acceptance remains deferred."
     },
     {
-      "id": "COLLAB-SAFETY",
-      "description": "Scope, revocation, duplicates and uncertain writes are verified.",
+      "id": "BULK-TASK-SAFETY",
+      "description": "Permissions, stale records, partial failures and retries are verified.",
       "status": "passed",
-      "evidence": "Synthetic tests cover scope, revocation, duplicate records, stale lead, duplicate-safe retries and partial delivery. Target acceptance remains deferred."
+      "evidence": "Synthetic tests cover unassigned/closed/stale enquiries, role revocation, retry, lost acknowledgments and retained locks when final audit cannot be confirmed. Target checks remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Select and implement the next approved independent source workflow from the feature ledger and plan; retain target cursor-query, browser and device release checks for collaboration.",
+      "action": "Select and implement the next approved independent source workflow from the feature ledger and plan. Keep bulk follow-up target/browser/device release checks deferred.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -313,31 +313,32 @@
     "immigrationProfile": "Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.",
     "serviceDestinationFilters": "Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA.",
     "sourceDateFilters": "Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA.",
-    "leadCollaboration": "Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified."
+    "leadCollaboration": "Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified.",
+    "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:49:22.010Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rLjFVq/typecheck.log"
+      "checkedAt": "2026-12-05T15:01:26.934Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:49:48.379Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rLjFVq/test.log"
+      "checkedAt": "2026-12-05T15:01:52.626Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:49:54.782Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rLjFVq/build.log"
+      "checkedAt": "2026-12-05T15:01:58.840Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T14:50:21.785Z",
-  "verifiedSourceFingerprint": "05fe0172bf00db8629710e4270340b533d270619798ffd2bcfb326b03d295f51"
+  "updatedAt": "2026-12-05T15:02:28.377Z",
+  "verifiedSourceFingerprint": "b1025338c51e512be1fc82a018e588dbe429517277f06d3dacf61dc682d186b1"
 }

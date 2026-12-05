@@ -906,3 +906,5 @@ CRM-COLLAB-01 continuation: web `lead.tsx` links a completed assignment to the s
 CRM-COLLAB-01 continuation: `app/admin/handoff-staff.ts` exposes a private, no-store paged directory for the web form; the existing mobile API exposes the same cursor-based directory.
 
 CRM-COLLAB-01: `tests/lead-handoff-interaction.test.mjs` exercises web paging with React test renderer, a development-only test dependency.
+
+CRM-BULK-TASK-01: `app/admin/bulk-follow-ups.server.ts` orchestrates batches; `lead-bulk-followups.tsx`, `mobile-api.ts` and native `src/BulkFollowUps.tsx` provide selection, preview and results. The existing `createTask` service enforces current lead version and management scope for this path.

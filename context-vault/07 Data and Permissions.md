@@ -497,3 +497,5 @@ A valid CRM-role session with staffId is required to open its queue; origin/acco
 ## MOB-39 connected native workflow
 
 Queued text is hidden on background and expiry and isolated by staff ID/origin. Account changes cannot read/send the previous queue. Live identity is checked before dispatch, and the server still checks every lead write. Access-held text stays hidden after manual retry authorization until delivery/discard. Workspace clearing and sign-out preserve encrypted pending work.
+
+CRM-BULK-TASK-01: Bulk follow-up creation requires a current global management account. Each enquiry is rechecked under its lead lock with expected version, current assigned active counselor and non-closed status; task and audit records reuse existing private collections. Unexpected final audit outcomes retain locks for reconciliation. Target permissions and behavior remain unverified.

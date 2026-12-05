@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-collaboration]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-bulk-follow-ups]].
 
 ## Resume here
 
-**Session:** 2026-12-05-enquiry-collaboration
+**Session:** 2026-12-05-bulk-follow-ups
 
-**Active feature:** CRM-COLLAB-01
+**Active feature:** CRM-BULK-TASK-01
 
 **State:** in_progress
 
-**Objective:** Implement scoped enquiry handoff notes and staff mentions across web and native.
+**Objective:** Implement safe management bulk follow-up creation across web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Handoff notes
-- Staff mentions with current-scope delivery
+- Previewed bulk follow-up creation
+- Per-enquiry scope and assignment checks
 - Web and native workflows and safe retry
 
 ## Out of scope
 
-- Production deployment and device acceptance
+- Production deployment and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| COLLAB-SERVICE | Staff can record handoff notes and mention authorized recipients without exposing enquiries. | passed | Scoped multi-recipient note service, deterministic notices and paged staff discovery pass synthetic >100-staff tests. Target cursor-query acceptance is deferred. |
-| COLLAB-CLIENTS | Web and native workspaces support the collaboration workflow. | passed | Web interaction tests cover selection and draft retention across successful, empty, failed and stale pages; native interaction tests cover paging and stale state. Actual browser and device acceptance remain deferred. |
-| COLLAB-SAFETY | Scope, revocation, duplicates and uncertain writes are verified. | passed | Synthetic tests cover scope, revocation, duplicate records, stale lead, duplicate-safe retries and partial delivery. Target acceptance remains deferred. |
+| BULK-TASK-SERVICE | Authorized management can create follow-ups for selected enquiries with per-item outcomes and retry safety. | passed | Manager-only, versioned per-enquiry follow-up creation uses deterministic batch IDs and reports partial outcomes in synthetic service/API tests. Target acceptance remains deferred. |
+| BULK-TASK-CLIENTS | Web and native provide selection, explicit preview and per-item results. | passed | Web and native selection, explicit preview, counselor context and per-item results are implemented and covered by synthetic interaction tests. Actual browser/device acceptance remains deferred. |
+| BULK-TASK-SAFETY | Permissions, stale records, partial failures and retries are verified. | passed | Synthetic tests cover unassigned/closed/stale enquiries, role revocation, retry, lost acknowledgments and retained locks when final audit cannot be confirmed. Target checks remain deferred. |
 
 ## Exact next actions
 
-1. Select and implement the next approved independent source workflow from the feature ledger and plan; retain target cursor-query, browser and device release checks for collaboration.
+1. Select and implement the next approved independent source workflow from the feature ledger and plan. Keep bulk follow-up target/browser/device release checks deferred.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -150,11 +150,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T14:49:22.010Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rLjFVq/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T14:49:48.379Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rLjFVq/test.log`
-- **passed**: `npm run build` (2026-12-05T14:49:54.782Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rLjFVq/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T15:01:26.934Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T15:01:52.626Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/test.log`
+- **passed**: `npm run build` (2026-12-05T15:01:58.840Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -321,5 +321,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **serviceDestinationFilters**: Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA.
 - **sourceDateFilters**: Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA.
 - **leadCollaboration**: Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified.
+- **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

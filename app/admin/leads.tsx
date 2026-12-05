@@ -33,7 +33,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough), canManage(staff) ? listStaff() : Promise.resolve([staff]), leadViews(staff),
   ]);
   const create = !isRestrictedManager(staff) && url.searchParams.get("new") === "1";
-  return { sourceDateAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",sourceFilter,receivedFrom,receivedThrough,extraFiltersAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",serviceFilter,destinationFilter,tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
+  return { bulkFollowUpsAvailable:process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true",sourceDateAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",sourceFilter,receivedFrom,receivedThrough,extraFiltersAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",serviceFilter,destinationFilter,tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -113,7 +113,7 @@ export default function Leads() {
   const assignees = initial.team.filter(member => member.active && canUseCRM(member));
   const saved = initial.views?.some(view => view.stage === stage && view.priority === priority);
   return <>
-    {initial.manager&&initial.tagsAvailable&&<p><Link to="/admin/lead-bulk-tags">Bulk tags</Link></p>}{initial.claimAvailable&&<p><Link to="/admin/claim-queue">Available enquiries</Link></p>}<p><Link to="/admin/pipeline">View pipeline</Link></p><PageHeading eyebrow="LEAD MANAGEMENT" title="Leads & enquiries" description="Find enquiries and manage their next steps.">
+    {initial.manager&&initial.bulkFollowUpsAvailable&&<p><Link to="/admin/lead-bulk-followups">Create bulk follow-ups</Link></p>}{initial.manager&&initial.tagsAvailable&&<p><Link to="/admin/lead-bulk-tags">Bulk tags</Link></p>}{initial.claimAvailable&&<p><Link to="/admin/claim-queue">Available enquiries</Link></p>}<p><Link to="/admin/pipeline">View pipeline</Link></p><PageHeading eyebrow="LEAD MANAGEMENT" title="Leads & enquiries" description="Find enquiries and manage their next steps.">
       {!initial.create && !initial.teamOnly && <Link className="crm-button" to="?new=1">Add enquiry</Link>}
     </PageHeading>
     <ActionError error={result?.kind === "error" ? result.error : undefined} />

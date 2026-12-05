@@ -1092,3 +1092,7 @@ CRM-COLLAB-01: Web/native handoff notes now mention up to 10 eligible recipients
 CRM-COLLAB-01: The first-100 discovery limit is removed in source via paged staff lookup. Web and native preserve selections across pages; native synthetic interaction checks verify stale-enquiry handling. Target pagination/index compatibility and browser/device acceptance remain pending.
 
 CRM-COLLAB-01: Web picker interaction tests now cover cross-page selections, controlled note preservation, empty pages, recoverable network errors and stale/access-loss blocking. Target cursor queries and actual browser/device acceptance remain pending.
+
+CRM-BULK-TASK-01: Default-off web/native bulk follow-up creation supports up to 10 enquiries on the loaded page. It uses each enquiry’s current assigned counselor, rejects unassigned/closed/stale enquiries, and provides preview and partial results. Target/browser/device and release acceptance remain pending.
+
+CRM-BULK-TASK-01: Preview shows counselor names when available in the first 100 active staff, otherwise a generic assigned-counselor label. Batch fields currently cover title and due date; advanced settings use individual follow-ups.
