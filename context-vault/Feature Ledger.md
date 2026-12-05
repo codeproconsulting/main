@@ -822,3 +822,7 @@ CRM-COLLAB-01 staged checkpoint: CRM verifier and native typecheck/lint/111 test
 CRM-COLLAB-01 continuation: up to 10 eligible recipients, deterministic per-recipient notices, partial-delivery failure checks and a separate post-assignment handoff path are staged on web/native. The staff picker is limited to the first 100 active staff; target/browser/device acceptance remains pending.
 
 CRM-COLLAB-01 staged: multi-recipient and post-assignment path pass CRM verifier and native typecheck/lint/111 tests; native `7426077` local only. Staff-directory pagination and release acceptance remain open.
+
+CRM-COLLAB-01 continuation: paged staff discovery removes the first-100 limit in source, preserves multi-page selections and drafts, and keeps current-scope checks. Synthetic >100-staff and native paging/stale-enquiry tests pass. Target query and browser/device acceptance remain pending.
+
+CRM-COLLAB-01 paged-directory source staged: CRM verifier and native typecheck/lint/113 tests passed; native `16b92ef` local only. Web cross-page interaction and target/browser/device acceptance remain open.

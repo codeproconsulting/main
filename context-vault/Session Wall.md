@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| COLLAB-SERVICE | Staff can record handoff notes and mention authorized recipients without exposing enquiries. | pending | Up to 10 current-scope recipients and deterministic per-recipient notices pass synthetic tests. Staff discovery is still limited to the first 100 active staff. |
-| COLLAB-CLIENTS | Web and native workspaces support the collaboration workflow. | pending | Web supports post-assignment navigation to the separately saved note; native guides reload first. Web/native multi-recipient source and synthetic client checks pass; paginated staff discovery and browser/device checks remain open. |
-| COLLAB-SAFETY | Scope, revocation, duplicates and uncertain writes are verified. | pending | Synthetic tests cover scope, revoked recipient, stale lead, invalid selections, retry, partial notice delivery and failed assignment. Target and expanded-directory acceptance remain open. |
+| COLLAB-SERVICE | Staff can record handoff notes and mention authorized recipients without exposing enquiries. | pending | Multi-recipient writes and paged directory source are implemented; synthetic tests reach eligible staff beyond 100 and verify current scope. Target cursor query remains unverified. |
+| COLLAB-CLIENTS | Web and native workspaces support the collaboration workflow. | pending | Web and native load more staff without replacing the selection in source; native interaction tests preserve the draft and selected IDs. Web cross-page interaction and browser/device acceptance remain unverified. |
+| COLLAB-SAFETY | Scope, revocation, duplicates and uncertain writes are verified. | pending | Synthetic tests cover invalid selections, stale enquiry, revoked recipient, deterministic retries, partial delivery and empty eligible pages; target checks remain pending. |
 
 ## Exact next actions
 
-1. Remove the first-100 active-staff discovery limitation with bounded, scoped pagination and connect selection/pagination on web and native; verify current access and batch selection across pages without losing drafts.
-   Files: `app/admin/lead-collaboration.server.ts`, `app/admin/lead-handoff.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/LeadHandoff.tsx`, `tests/lead-collaboration.test.mjs`
+1. Verify the web handoff picker preserves selected recipients and text across page success, empty pages, errors and stale enquiry changes; add interaction coverage. Then select the next approved independent source workflow while keeping target/browser/device release acceptance deferred.
+   Files: `app/admin/lead-handoff.tsx`, `app/admin/handoff-staff.ts`, `tests/lead-handoff-web.test.mjs`, `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T14:16:17.927Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GJDwpc/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T14:16:44.067Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GJDwpc/test.log`
-- **passed**: `npm run build` (2026-12-05T14:16:50.432Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GJDwpc/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T14:26:15.115Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wyPMMa/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T14:26:40.281Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wyPMMa/test.log`
+- **passed**: `npm run build` (2026-12-05T14:26:46.471Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wyPMMa/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -320,6 +320,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **immigrationProfile**: Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.
 - **serviceDestinationFilters**: Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA.
 - **sourceDateFilters**: Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA.
-- **leadCollaboration**: Multi-recipient source staged; both flags default-off. First-100 staff lookup remains; no target/browser/device/deployment/OTA acceptance.
+- **leadCollaboration**: Paged multi-recipient source staged; both flags default-off. Target active-staff cursor query, web interaction, browser and device acceptance remain unverified; no deployment or OTA.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

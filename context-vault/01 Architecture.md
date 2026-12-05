@@ -886,3 +886,5 @@ CRM-FILTER-02: Source and received-date filters compose with scoped enquiry quer
 CRM-COLLAB-01: A versioned enquiry handoff note creates an activity and deterministic generic in-app notice. Recipient eligibility is checked against current lead access on write and again when reading the notice; no email is sent. This is separate from ownership transfer.
 
 CRM-COLLAB-01 continuation: a handoff activity can mention up to 10 currently authorized recipients, with one deterministic in-app notice each. Web assignment can open the handoff form after a successful save; the note is a separate write.
+
+CRM-COLLAB-01 continuation: recipient discovery now pages active staff by stable ID in batches of 100 and filters each page for current enquiry scope. Clients preserve selected recipients and drafts across pages; access is rechecked when writing and reading notices.

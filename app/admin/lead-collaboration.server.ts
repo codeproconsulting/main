@@ -1,11 +1,17 @@
 import {createHash} from 'node:crypto';
-import {AppwriteError,createDocument,getDocument} from '~/lib/appwrite.server';
+import {AppwriteError,createDocument,getDocument,listDocuments,query} from '~/lib/appwrite.server';
 import {canAccessLead,canUseCRM,isRestrictedManager,type Activity,type Staff} from './domain';
-import {allow,definitiveWriteRejection,leadFor,listStaff,serialized,staffAccessLock,UnconfirmedMutation,writableEnquiry} from './crm.server';
+import {allow,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation,writableEnquiry} from './crm.server';
 const validId=(id:string)=>/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(id);
 function enabled(){if(process.env.CRM_LEAD_COLLABORATION_ENABLED!=='true')throw new Response('Enquiry collaboration is unavailable.',{status:404});}
 async function current(staff:Staff){const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.$id===staff.$id&&actor.active&&canUseCRM(actor)&&!isRestrictedManager(actor)&&!actor.revocationPending);return actor;}
-export async function collaborationOptions(staff:Staff,id:string){enabled();if(!validId(id))throw new Response('Invalid enquiry.',{status:400});const actor=await current(staff),lead=await leadFor(actor,id);if(lead.duplicateOf)throw new Response('Archived duplicates are read-only.',{status:409});const candidates=(await listStaff()).filter(person=>person.$id!==actor.$id&&!isRestrictedManager(person)&&canAccessLead(person,lead));const people=(await Promise.all(candidates.map(person=>getDocument<Staff>('staff',person.$id)))).filter(person=>!person.revocationPending&&!isRestrictedManager(person)&&canAccessLead(person,lead)).map(person=>({id:person.$id,name:person.name}));const fresh=await current(staff),latest=await leadFor(fresh,id);if(latest.version!==lead.version)throw new Response('Enquiry changed. Reload.',{status:409});return {leadVersion:lead.version,people,limited:true};}
+export async function collaborationOptions(staff:Staff,id:string,after=''){
+ enabled();if(!validId(id)||after&&!validId(after))throw new Response('Invalid enquiry or staff page.',{status:400});const actor=await current(staff),lead=await leadFor(actor,id);if(lead.duplicateOf)throw new Response('Archived duplicates are read-only.',{status:409});
+ const page=await listDocuments<Staff>('staff',[query('select',undefined,['$id','name','role','active','teamId','managerScope']),query('equal','active',[true]),query('orderAsc','$id'),query('limit',undefined,[100]),...(after?[query('cursorAfter',undefined,[after])]:[])]);
+ const candidates=page.documents.filter(person=>person.$id!==actor.$id&&!isRestrictedManager(person)&&canAccessLead(person,lead));const people=(await Promise.all(candidates.map(person=>getDocument<Staff>('staff',person.$id)))).filter(person=>!person.revocationPending&&!isRestrictedManager(person)&&canAccessLead(person,lead)).map(person=>({id:person.$id,name:person.name}));
+ const fresh=await current(staff),latest=await leadFor(fresh,id);if(latest.version!==lead.version)throw new Response('Enquiry changed. Reload.',{status:409});return {leadVersion:lead.version,people,limited:page.documents.length===100,next:page.documents.length===100?page.documents.at(-1)!.$id:''};
+}
+
 export async function addHandoffNote(staff:Staff,id:string,input:{submissionId:string;leadVersion:number;recipient?:string;recipients?:string[];note:string}){
  enabled();const recipients=input?.recipients??(input?.recipient?[input.recipient]:[]);
  if(!validId(id)||!input||!Array.isArray(recipients)||recipients.length<1||recipients.length>10||recipients.some(value=>typeof value!=='string'||!validId(value))||new Set(recipients).size!==recipients.length||input.recipient!==undefined&&input.recipients!==undefined||typeof input.submissionId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.submissionId)||!Number.isSafeInteger(input.leadVersion)||input.leadVersion<1||typeof input.note!=='string'||!input.note.trim()||input.note.length>5000)throw new Response('Choose up to 10 recipients and enter a note.',{status:400});

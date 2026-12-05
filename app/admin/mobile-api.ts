@@ -287,7 +287,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(process.env.CRM_LEAD_QUALIFICATION_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_QUALIFICATION_ENABLED!=="true")return reply({error:"Qualification is unavailable."},404);const staff=await mobileStaff(request);return reply(await qualificationFor(staff,recordId(request,"lead")));
     }
     if(params.resource === "lead-handoff"){
-      if(process.env.CRM_LEAD_COLLABORATION_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_COLLABORATION_ENABLED!=="true")return reply({error:"Handoff is unavailable."},404);const staff=await mobileStaff(request);return reply({...await collaborationOptions(staff,recordId(request,"lead")),submissionId:randomUUID()});
+      if(process.env.CRM_LEAD_COLLABORATION_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_COLLABORATION_ENABLED!=="true")return reply({error:"Handoff is unavailable."},404);const staff=await mobileStaff(request);return reply({...await collaborationOptions(staff,recordId(request,"lead"),new URL(request.url).searchParams.get("after")||""),submissionId:randomUUID()});
     }
     if(params.resource === "lead-immigration-profile"){
       if(process.env.CRM_IMMIGRATION_PROFILE_ENABLED!=="true"||process.env.CRM_MOBILE_IMMIGRATION_PROFILE_ENABLED!=="true")return reply({error:"Immigration profiles are unavailable."},404);const staff=await mobileStaff(request);return reply(await immigrationProfileFor(staff,recordId(request,"lead")));

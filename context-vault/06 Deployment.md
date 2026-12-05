@@ -880,3 +880,5 @@ CRM-FILTER-02: `CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED` remains default-off. A sou
 CRM-COLLAB-01: `CRM_LEAD_COLLABORATION_ENABLED` and `CRM_MOBILE_LEAD_COLLABORATION_ENABLED` are default-off. Existing activities and notifications collections are reused; target acceptance, deployment and OTA remain deferred.
 
 CRM-COLLAB-01 multi-recipient source remains behind the existing default-off web/mobile collaboration flags. Target, browser and device acceptance and deployment remain deferred.
+
+CRM-COLLAB-01 paged staff discovery reuses existing active staff data and requires target verification of active-plus-ID cursor queries. Collaboration flags remain default-off; no deployment or OTA occurred.

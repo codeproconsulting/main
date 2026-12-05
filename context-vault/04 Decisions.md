@@ -795,3 +795,5 @@ CRM-FILTER-02: Explicit UTC calendar dates avoid silently applying the device ti
 CRM-COLLAB-01: Handoff notes are explicit enquiry activities and do not transfer ownership. In-app notifications contain no note text and disappear when the recipient loses current scope; deterministic IDs support duplicate-safe retry and uncertain writes fail closed.
 
 CRM-COLLAB-01: Validate all selected recipients before recording a multi-recipient note, use stable notice IDs and stop on unconfirmed delivery. Save handoff notes separately after assignment rather than silently treating a partial two-operation result as atomic.
+
+CRM-COLLAB-01: Page the raw active-staff directory using its last raw ID even if no candidate on a page is eligible; filter by current enquiry scope and revalidate every selected recipient on write.

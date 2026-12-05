@@ -1088,3 +1088,5 @@ CRM-FILTER-02: Source and UTC received-date filters are staged on web/native beh
 CRM-COLLAB-01 in progress: default-off web/native handoff note to one eligible staff member and a scoped in-app mention are staged. Recipient discovery scans the first 100 active staff. Automatic handoff as part of assignment, multi-recipient mentions, and target/browser/device acceptance remain open.
 
 CRM-COLLAB-01: Web/native handoff notes now mention up to 10 eligible recipients, with current-scope checks and per-recipient in-app notices. Web can open the note after saving assignment; mobile guides a reload first. Assignment and note are separate, non-atomic writes. The first-100 staff-directory limit and target/browser/device acceptance remain open.
+
+CRM-COLLAB-01: The first-100 discovery limit is removed in source via paged staff lookup. Web and native preserve selections across pages; native synthetic interaction checks verify stale-enquiry handling. Target pagination/index compatibility and browser/device acceptance remain pending.
