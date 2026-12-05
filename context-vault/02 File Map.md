@@ -938,3 +938,5 @@ MOB-OFFLINE-01: `app/admin/offline-follow-up.server.ts` handles scoped idempoten
 `activateTagIndex` in `app/admin/lead-tags.server.ts` and `requireReadyTagIndex` in `app/admin/lead-tag-index.server.ts` stage activation and read preconditions.
 
 `app/admin/tagged-leads.server.ts` stages scoped indexed tag queries. `app/admin/leads.tsx` and `app/admin/mobile-api.ts` integrate the filter; native `src/NativeWorkspace.tsx`, `src/mobile-api.ts`, and `src/lead-triage.ts` provide controls.
+
+`app/admin/lead-tag-index.server.ts` stages index epoch writes/reads; `app/admin/tagged-leads.server.ts` stages segmented locked scans and final enquiry revalidation.

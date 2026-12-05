@@ -1,5 +1,5 @@
 import {tagMembershipId,tagMembershipIdFromKey} from './lead-tag-membership';
-import {updateTagMemberships} from './lead-tag-index.server';
+import {updateTagMemberships,bumpTagIndexEpoch} from './lead-tag-index.server';
 import {AppwriteError,createDocument,getDocument,updateDocument,listDocuments,query} from '~/lib/appwrite.server';
 import {canManage,canUseCRM,type Staff} from './domain';
 import {allow,audit,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation,writableEnquiry} from './crm.server';
@@ -181,7 +181,7 @@ export async function retireOrphanTagMembership(staff:Staff,id:string){
   try{if(latest.leadId!==initial.leadId||latest.active!==true||tagMembershipIdFromKey(latest.leadId,latest.tag)!==id)throw Error();}catch{throw new Response('Tag membership changed. Review it again.',{status:409});}
   let exists=true;try{await leadFor(current,latest.leadId);}catch(error){if(error instanceof Response&&error.status===404)exists=false;else throw error;}
   if(exists&&(await stored(latest.leadId)).tags.some(tag=>tagMembershipId(latest.leadId,tag)===id))throw new Response('This membership is still needed.',{status:409});
-  try{await audit(current,latest.leadId,'lead','Orphan tag membership retirement requested',{membershipId:id});await updateDocument('lead_tag_memberships',id,{active:false});}catch{throw new UnconfirmedMutation('Tag membership retirement needs administrator reconciliation.');}
+  try{await audit(current,latest.leadId,'lead','Orphan tag membership retirement requested',{membershipId:id});await updateDocument('lead_tag_memberships',id,{active:false});await bumpTagIndexEpoch();}catch{throw new UnconfirmedMutation('Tag membership retirement needs administrator reconciliation.');}
   return {retired:true};
  }));
 }
@@ -194,7 +194,7 @@ export async function activateTagIndex(staff:Staff,confirmed:boolean){
   const current=await actor(staff);allow(canManage(current));
   const backfill=await tagIndexBackfillStatus(staff),verification=await tagIndexVerificationStatus(staff);
   if(backfill.status!=='scan_complete'||verification.phase!=='complete'||verification.missing||verification.stale||verification.orphaned)throw new Response('Complete a clean backfill and verification first.',{status:409});
-  try{await audit(current,'tag-index','settings','Tag index activation requested',{processed:verification.processed});await updateDocument('lead_tag_index_verification','verification',{ready:true});}
+  try{await bumpTagIndexEpoch();await audit(current,'tag-index','settings','Tag index activation requested',{processed:verification.processed});await updateDocument('lead_tag_index_verification','verification',{ready:true});}
   catch{throw new UnconfirmedMutation('Tag index activation needs administrator reconciliation.');}
   return {ready:true};
  }));

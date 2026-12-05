@@ -829,3 +829,5 @@ Tag index activation and verification restart serialize with staff access and ve
 Tag query batches 100 active memberships, applies existing staff scope and enquiry predicates to each batch, merges and paginates. It materializes all matching results and holds staffAccessLock; high-cardinality performance must be addressed or accepted before release.
 
 Even if no tag memberships exist, tag filtering runs the standard enquiry filter validation and role checks; an empty result cannot bypass team-filter authorization.
+
+Index-changing writes advance an epoch under staffAccessLock; an uncertain epoch write retains the lock. Indexed reads recheck epoch and staff scope between batches and fail on change; final returned enquiries are revalidated. Out-of-band writes and mixed-version processes remain outside this guarantee.

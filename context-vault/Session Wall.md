@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Default-off source includes management activation UI, indexed writes, backfill, two-way verification and repair. Synthetic service tests pass; target schema, lock recovery, coordinated writer deployment and browser acceptance remain open. |
-| TAG-FILTER-SCOPE | Filtering and pagination enforce current staff scope and combine correctly with other filters. | pending | Synthetic 120-membership query covers counselor/restricted-team scope, service/destination, Unicode and pagination. Empty tag results now still validate role and filters; revoked staff denied. Actual Appwrite query, concurrency and load remain unverified. |
+| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Default-off source stages index maintenance, backfill, two-way verification, repair and explicit activation. Membership mutations now advance a source-only index epoch; synthetic uncertain-ack tests pass. Retained-lock, coordinated writers, target schema and browser acceptance remain open. |
+| TAG-FILTER-SCOPE | Filtering and pagination enforce current staff scope and combine correctly with other filters. | pending | Tag query releases staffAccessLock between 100-membership batches, checks the index epoch and current staff scope each batch, then rechecks returned lead scope/version. Synthetic tests cover index changes and reassignment during reads; target concurrency and load remain unverified. |
 | TAG-FILTER-CLIENTS | Web and native users can filter, clear and page tagged enquiries. | pending | Web loader/form action and mobile API pass synthetic ready/unready index and counselor-scope checks; native capability client checks pass. Actual browser/device and target acceptance remain pending. |
 
 ## Exact next actions
 
-1. Measure and address full-index scan and staff lock duration; verify retained-lock and concurrent writer/read behavior with meaningful synthetic checks. Target Appwrite query/index and real browser/device acceptance remain external; do not deploy or provision.
+1. Verify production-mode retained locks, staff revocation/scope changes and epoch races with realistic synthetic concurrency; measure high-cardinality query performance and address remaining scaling limits. Target Appwrite query/index, browser/device and coordinated release remain deferred.
    Files: `app/admin/tagged-leads.server.ts`, `app/admin/leads.tsx`, `app/admin/mobile-api.ts`, `app/admin/lead-tag-backfill.tsx`, `tests/tagged-leads.test.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/tests/lead-views-api.test.mjs`
 
 ## Known risks and unfinished work
@@ -152,9 +152,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T18:36:20.755Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GXgiOj/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T18:36:46.495Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GXgiOj/test.log`
-- **passed**: `npm run build` (2026-12-05T18:36:52.428Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GXgiOj/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T18:39:55.074Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y1vopv/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T18:40:22.324Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y1vopv/test.log`
+- **passed**: `npm run build` (2026-12-05T18:40:29.089Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y1vopv/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -326,6 +326,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
 - **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.
-- **tagFiltering**: Default-off web/native tag filter source staged; synthetic connected web/mobile API and scope tests pass, including empty results and unready gate. Native 17760c8 local only. Target query/schema, coordinated writers, performance, browser/device and release remain unverified.
+- **tagFiltering**: Default-off web/native filtering stages segmented staff locks, index epoch consistency and final lead rechecks. Synthetic races and CRM verifier pass; native 17760c8 local. New epoch schema unapplied; production lock, target query/load, coordinated writers, browser/device and release remain unverified.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

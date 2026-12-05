@@ -912,3 +912,5 @@ Tag-index discovery and orphan retirement are source-only behind the existing de
 Do not enable tag-index reads solely because the ready marker exists. Coordinated deployment and configuration of every tag writer, target schema, reconciliation and retained-lock checks remain mandatory; no activation UI or indexed read exists yet.
 
 Tag filtering requires source-only membership/progress/verification schemas, complete backfill and clean verification, audited management readiness, coordinated index-write release on every process, and default-off `CRM_LEAD_TAG_FILTER_ENABLED` plus `CRM_MOBILE_LEAD_TAG_FILTER_ENABLED` for mobile. Do not enable before target query, load and lock recovery acceptance.
+
+The source-only `lead_tag_index_epoch` collection must be provisioned with other tag schemas before coordinated activation. All tag-index writers must run the epoch-aware release; do not enable reads until target and retained-lock checks pass.

@@ -85,6 +85,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       if(options.method==="PATCH"){const {data}=JSON.parse(options.body);qualifications.set(id,{...qualifications.get(id),...data});return Response.json(qualifications.get(id));}
       return qualifications.has(id)?Response.json(qualifications.get(id)):Response.json({}, {status:404});
     }
+    if(url.pathname.endsWith("/lead_tag_index_epoch/documents/epoch"))return Response.json({version:1});
     if(url.pathname.endsWith("/lead_tag_index_progress/documents/backfill"))return Response.json({status:"scan_complete"});
     if(url.pathname.endsWith("/lead_tag_index_verification/documents/verification"))return Response.json({phase:"complete",ready:tagReady,missing:0,stale:0,orphaned:0});
     if(url.pathname.endsWith("/lead_tag_memberships/documents")){const tag="synthetic";const docs=["owned","foreign"].map(leadId=>({$id:createHash("sha256").update(JSON.stringify([leadId,tag])).digest("hex").slice(0,36),leadId,tag,active:true}));return Response.json({documents:docs,total:docs.length});}

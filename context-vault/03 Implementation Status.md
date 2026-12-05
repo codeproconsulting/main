@@ -1128,3 +1128,5 @@ CRM-TAGS-FILTER-01 stages activation and read guard primitives. UI, scoped queri
 CRM-TAGS-FILTER-01 stages default-off scoped web/native tag filtering and management activation. Synthetic scope/pagination and native client capability tests pass; browser, target query, concurrency, load and device acceptance remain open.
 
 CRM-TAGS-FILTER-01 synthetic connected web loader/action and mobile API checks pass, including an unready index and counselor scope. Target query, load and browser/device acceptance remain open.
+
+CRM-TAGS-FILTER-01 now stages segmented staff locks, epoch consistency and final scope/version rechecks. Target query/load, production lock behavior, browser/device and coordinated release remain open.

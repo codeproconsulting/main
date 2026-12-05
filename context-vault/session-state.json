@@ -18,13 +18,13 @@
       "id": "TAG-FILTER-INDEX",
       "description": "Tag membership is queryable and remains correct when tags change.",
       "status": "pending",
-      "evidence": "Default-off source includes management activation UI, indexed writes, backfill, two-way verification and repair. Synthetic service tests pass; target schema, lock recovery, coordinated writer deployment and browser acceptance remain open."
+      "evidence": "Default-off source stages index maintenance, backfill, two-way verification, repair and explicit activation. Membership mutations now advance a source-only index epoch; synthetic uncertain-ack tests pass. Retained-lock, coordinated writers, target schema and browser acceptance remain open."
     },
     {
       "id": "TAG-FILTER-SCOPE",
       "description": "Filtering and pagination enforce current staff scope and combine correctly with other filters.",
       "status": "pending",
-      "evidence": "Synthetic 120-membership query covers counselor/restricted-team scope, service/destination, Unicode and pagination. Empty tag results now still validate role and filters; revoked staff denied. Actual Appwrite query, concurrency and load remain unverified."
+      "evidence": "Tag query releases staffAccessLock between 100-membership batches, checks the index epoch and current staff scope each batch, then rechecks returned lead scope/version. Synthetic tests cover index changes and reassignment during reads; target concurrency and load remain unverified."
     },
     {
       "id": "TAG-FILTER-CLIENTS",
@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Measure and address full-index scan and staff lock duration; verify retained-lock and concurrent writer/read behavior with meaningful synthetic checks. Target Appwrite query/index and real browser/device acceptance remain external; do not deploy or provision.",
+      "action": "Verify production-mode retained locks, staff revocation/scope changes and epoch races with realistic synthetic concurrency; measure high-cardinality query performance and address remaining scaling limits. Target Appwrite query/index, browser/device and coordinated release remain deferred.",
       "files": [
         "app/admin/tagged-leads.server.ts",
         "app/admin/leads.tsx",
@@ -324,31 +324,31 @@
     "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.",
     "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.",
     "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.",
-    "tagFiltering": "Default-off web/native tag filter source staged; synthetic connected web/mobile API and scope tests pass, including empty results and unready gate. Native 17760c8 local only. Target query/schema, coordinated writers, performance, browser/device and release remain unverified."
+    "tagFiltering": "Default-off web/native filtering stages segmented staff locks, index epoch consistency and final lead rechecks. Synthetic races and CRM verifier pass; native 17760c8 local. New epoch schema unapplied; production lock, target query/load, coordinated writers, browser/device and release remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:36:20.755Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GXgiOj/typecheck.log"
+      "checkedAt": "2026-12-05T18:39:55.074Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y1vopv/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:36:46.495Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GXgiOj/test.log"
+      "checkedAt": "2026-12-05T18:40:22.324Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y1vopv/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:36:52.428Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GXgiOj/build.log"
+      "checkedAt": "2026-12-05T18:40:29.089Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y1vopv/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T18:37:09.101Z",
-  "verifiedSourceFingerprint": "0527fe251a2fb538f794910139ea2026aafd2a0e2895ed6bfca9583bf50a2bc3"
+  "updatedAt": "2026-12-05T18:40:57.860Z",
+  "verifiedSourceFingerprint": "2ea756ab93add43133339338dd76796ec70543655ed3716f0fe6d73de57087d7"
 }

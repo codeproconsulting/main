@@ -916,3 +916,5 @@ The staged management page can page through discrepancy references and retire an
 A staged audited activation primitive requires management, explicit confirmation, completed clean scans and index-write configuration. A separate default-off read guard requires the ready marker. Neither is wired to a filter; coordinated writers and lock-protected reads remain essential.
 
 Default-off exact tag filtering scans active membership pages, queries each batch through existing scoped enquiry filters, merges results and paginates while holding staffAccessLock. Native and web source expose controls. High-cardinality scans and lock duration need target/load acceptance.
+
+Tag-filter reads now hold staffAccessLock per membership batch rather than for the complete scan. A monotonically advanced index epoch detects intervening tag changes; staff scope is rechecked each batch and selected enquiry scope/version is rechecked before return. Results are still materialized across all matching memberships.

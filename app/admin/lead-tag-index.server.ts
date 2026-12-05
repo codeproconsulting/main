@@ -17,6 +17,18 @@ export async function updateTagMemberships(leadId:string,before:string[],after:s
    else if(existing.active!==active) await updateDocument('lead_tag_memberships',id,{active});
   } catch {throw new UnconfirmedMutation('Tag membership needs administrator reconciliation.');}
  }
+ if(changes.add.length||changes.remove.length)await bumpTagIndexEpoch();
+}
+
+// Callers hold staffAccessLock; a failed write must retain it.
+export async function bumpTagIndexEpoch(){
+ try{let current:{version:number}|undefined;try{current=await getDocument<{version:number}>('lead_tag_index_epoch','epoch');}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}
+  if(current&&(!Number.isSafeInteger(current.version)||current.version<1||current.version>=Number.MAX_SAFE_INTEGER))throw Error('Invalid epoch.');
+  if(current)await updateDocument('lead_tag_index_epoch','epoch',{version:current.version+1});else await createDocument('lead_tag_index_epoch',{version:1},'epoch');
+ }catch{throw new UnconfirmedMutation('Tag index version needs administrator reconciliation.');}
+}
+export async function readTagIndexEpoch(){
+ try{const value=await getDocument<{version:number}>('lead_tag_index_epoch','epoch');if(!Number.isSafeInteger(value.version)||value.version<1)throw Error();return value.version;}catch{throw new Response('Tag index needs review.',{status:503});}
 }
 
 // The caller must hold staffAccessLock for the entire indexed read.

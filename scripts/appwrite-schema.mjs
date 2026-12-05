@@ -4,6 +4,7 @@ export const schema = {
  custom_field_definitions: {fields:{label:100,kind:16,options:4000,requiredStages:1000,visibility:16,active:'boolean',version:'integer'},indexes:{}},
  lead_custom_values: {fields:{leadId:36,values:65536,version:'integer'},indexes:{}},
  lead_qualifications: {fields:{leadId:36,result:20,lostReason:20,details:2000,version:'integer'},indexes:{}},
+ lead_tag_index_epoch: {fields:{version:'integer'},indexes:{}},
  lead_tag_index_verification: {fields:{phase:24,cursor:36,processed:'integer',missing:'integer',stale:'integer',orphaned:'integer',ready:'boolean'},indexes:{}},
  lead_tag_index_progress: {fields:{status:32,cursor:36,processed:'integer'},indexes:{}},
  lead_tag_memberships: {fields:{leadId:36,tag:120,active:'boolean'},indexes:{tag_active:['tag','active'],lead:['leadId']}},

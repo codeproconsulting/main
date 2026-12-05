@@ -505,3 +505,5 @@ CRM-FILTER-03: Only current global management can request arbitrary enquiry team
 MOB-OFFLINE-01: Offline sync is limited to a current active owner of both the personal follow-up and its enquiry, with no delegation, recurrence, duplicate archive or closed enquiry. Encrypted pending updates remain bound to the same staff account; access-reviewed outcomes stay hidden until current access is checked.
 
 Tag-filter queries re-read the current staff record, enforce existing counselor/team scope through enquiry queries and hold staffAccessLock. Management activation requires explicit confirmation; mixed-version processes are not automatically detected.
+
+Tag reads recheck current staff role/team for every batch and current scope/version for each returned enquiry; an index epoch change aborts the result. Counts remain a live scan, not a transactional snapshot.
