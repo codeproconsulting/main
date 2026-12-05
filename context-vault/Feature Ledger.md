@@ -850,3 +850,5 @@ MOB-OFFLINE-01 in progress: source implements encrypted account-bound queued com
 MOB-OFFLINE-01: fixed unsaved saved-follow-up draft loss on Android back; native `dbd141c` local only. Synthetic guard and form checks pass. Actual Router/device and target acceptance remain pending. Investigate the analogous saved-enquiry note back path separately.
 
 MOB-40 related fix: saved enquiry notes now guard Android Back against unsaved draft loss. Native `cfc3492` local only; synthetic guard/component test and native suite pass. Router and device acceptance remain pending.
+
+MOB-OFFLINE-01: connected saved form, navigation guard and WorkspaceRoute synthetic interaction passes, with Expo removal hook simulated. Native `aa287ac` local only; actual Router/device and target acceptance remain pending.

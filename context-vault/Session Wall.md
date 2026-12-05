@@ -33,11 +33,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | OFFLINE-TASK-STORAGE | Authorized users can safely prepare and retain eligible follow-up status changes offline. | pending | Implemented in source: account-bound encrypted saved forms and queue; synthetic cache, storage and component checks pass. Physical-device and Router lifecycle acceptance remain pending. |
 | OFFLINE-TASK-SYNC | Queued updates sync with current scope, idempotency and version conflict handling. | pending | Implemented in source: explicit sync, current authorization/version checks, idempotent marker and uncertain-write handling; synthetic server and connected queue/sync checks pass. Target schema and deployment acceptance remain pending. |
-| OFFLINE-TASK-CLIENT | Native users can review, retry and discard queued changes without losing uncertain outcomes. | pending | Implemented in source: review, retry and discard, with uncertain outcomes retained. Synthetic component and navigation guard tests cover background privacy, discard confirmation and unsaved draft Android-back handling; full Router/device acceptance remains pending. |
+| OFFLINE-TASK-CLIENT | Native users can review, retry and discard queued changes without losing uncertain outcomes. | pending | Implemented in source: review, retry and discard, with uncertain outcomes retained. Connected form, real navigation guard and WorkspaceRoute component tests cover route removal, cancellation, confirmation and stale-prompt invalidation with the Expo removal hook simulated; physical-device and real Router acceptance remain pending. |
 
 ## Exact next actions
 
-1. Verify the offline follow-up form through the actual Router navigation lifecycle, including unsaved draft and session transitions; fix blockers, then continue the approved source backlog. Target schema, physical-device acceptance, deployment and OTA remain deferred.
+1. Finish actual Router navigation and session-transition acceptance for offline follow-up drafts; the connected form/guard/WorkspaceRoute synthetic hook test is complete. Keep target schema, physical-device acceptance, deployment and OTA deferred; do not repeat completed checks.
    Files: `../Proconsulting-App/src/PendingFollowUps.tsx`, `../Proconsulting-App/src/SavedFollowUpForm.tsx`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/tests/offline-followup-connected.test.mjs`, `app/admin/offline-follow-up.server.ts`
 
 ## Known risks and unfinished work
@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T17:56:13.197Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d1za11/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T17:56:40.429Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d1za11/test.log`
-- **passed**: `npm run build` (2026-12-05T17:56:46.938Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d1za11/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T17:58:23.138Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pI8xnr/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T17:58:47.478Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pI8xnr/test.log`
+- **passed**: `npm run build` (2026-12-05T17:58:53.340Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pI8xnr/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -323,6 +323,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **leadCollaboration**: Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified.
 - **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
-- **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/128 tests passed. Native cfc3492 local only, including Android-back unsaved draft protection for follow-ups and saved enquiry notes. Full Router lifecycle, target schema, physical-device acceptance, deployment and OTA remain pending.
+- **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
