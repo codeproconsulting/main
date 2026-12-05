@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Source stages optional tag-edit index writes and management-only single-enquiry reconciliation under lead/staff locks; synthetic tests cover add/remove, uncertain indexing and stale membership repair. Full resumable backfill, global readiness gate and target verification remain unimplemented. |
+| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Optional tag-edit index synchronization and management-only one-enquiry reconciliation are staged. A resumable 25-item backfill page, synthetic-tested with 27 rows, replays safely and returns a cursor only after success. Persistent progress/readiness, race-free activation and target verification remain open. |
 | TAG-FILTER-SCOPE | Filtering and pagination enforce current staff scope and combine correctly with other filters. | pending | Not implemented. |
 | TAG-FILTER-CLIENTS | Web and native users can filter, clear and page tagged enquiries. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Build a safe resumable complete backfill and global readiness gate using reconcileLeadTagIndex; handle retained locks and concurrent edits. Then connect scoped paginated queries and web/native controls. Keep reads disabled until index completeness is proven.
+1. Implement persistent backfill progress and a global readiness gate that prevents partial-index reads, including concurrent changes and retained-lock recovery. Then connect scoped paginated query and web/native controls; index remains default-off.
    Files: `app/admin/lead-tag-index.server.ts`, `app/admin/lead-tag-membership.ts`, `app/admin/lead-tags.server.ts`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
@@ -151,9 +151,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T18:05:51.079Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9MV66F/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T18:06:17.060Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9MV66F/test.log`
-- **passed**: `npm run build` (2026-12-05T18:06:23.148Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9MV66F/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T18:07:34.870Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VBrH18/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T18:08:01.109Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VBrH18/test.log`
+- **passed**: `npm run build` (2026-12-05T18:08:07.091Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VBrH18/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -325,6 +325,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
 - **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.
-- **tagFiltering**: Optional default-off index writes and one-enquiry management reconciliation staged; source schema not applied. No full backfill, readiness gate, filter query, clients or deployment.
+- **tagFiltering**: Default-off index writes, per-enquiry reconciliation and cursor-based 25-row backfill pages staged. No persistent progress/readiness gate, filter query, clients, target schema or deployment.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

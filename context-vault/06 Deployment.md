@@ -892,3 +892,5 @@ MOB-OFFLINE-01: `CRM_OFFLINE_FOLLOW_UP_ENABLED` remains default-off. The optiona
 The staged `lead_tag_memberships` schema has not been applied to Appwrite. Do not enable or advertise tag filtering before a validated backfill, consistency gate and target checks exist.
 
 Do not enable `CRM_LEAD_TAG_INDEX_WRITE_ENABLED` until the source-only membership schema is applied and an operator recovery process is available; filtering is still unavailable.
+
+Do not run or enable staged tag-index backfill on a target until schema, cross-process write synchronization, retained-lock recovery and readiness controls are verified.

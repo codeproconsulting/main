@@ -918,3 +918,5 @@ MOB-OFFLINE-01: `app/admin/offline-follow-up.server.ts` handles scoped idempoten
 `app/admin/lead-tag-index.server.ts` stages idempotent membership writes; the collection schema is source-only and no caller exposes filtering.
 
 `app/admin/lead-tags.server.ts` stages default-off index updates and management-only single-lead reconciliation; no batch runner or filter endpoint exists.
+
+`backfillLeadTagIndexPage` in `app/admin/lead-tags.server.ts` stages resumable cursor-page reconciliation; no operator route or persistent progress exists.

@@ -9,3 +9,5 @@ Source now includes deterministic case-insensitive membership IDs and a validate
 Added source-only `lead_tag_memberships` schema and isolated idempotent active/inactive membership writes. Synthetic test covers retries, deletion/reactivation and lost acknowledgment. The helper must run under the enquiry lock and treats errors as unconfirmed; it is not yet called by tag writes or backfill. CRM typecheck/tests/build pass. No target schema applied.
 
 Tag changes now optionally synchronize membership under existing locks; a management-only single-enquiry reconciliation routine repairs the index from stored tags. Synthetic tests include authorization, stale membership and uncertain indexing; CRM verifier passed. Batch backfill, readiness gate, queries and clients remain unimplemented.
+
+Added management-only cursor-page backfill for 25 tag sets; retries repeat a page and return the next cursor only on full success. Synthetic 27-row, authorization, retry and malformed-source checks pass; CRM verifier passed. Progress persistence, readiness, concurrent rollout proof and operator interface remain unimplemented.

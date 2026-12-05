@@ -896,3 +896,5 @@ CRM-FILTER-03: Global managers can add a team ID to scoped enquiry-list queries;
 MOB-OFFLINE-01: Eligible personal nonrecurring, nondelegated follow-up forms can be cached with account-bound versions and tokens. Native stores up to five queued complete/cancel updates in a separate encrypted two-bank queue. Explicit sync checks current identity and scoped server access; deterministic audit IDs and a task marker allow duplicate-safe acknowledgment. Uncertain writes retain locks for reconciliation.
 
 Tag edits can optionally maintain staged membership records under the existing lead/staff locks; management can reconcile one lead in source. Reads remain disconnected until complete backfill and readiness gates exist.
+
+Tag-index backfill can process 25 source tag sets per cursor page under per-enquiry locks. The function does not persist progress or establish readiness; no read path uses it.

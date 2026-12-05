@@ -1106,3 +1106,5 @@ CRM-TAGS-FILTER-01: membership identifier and diff primitives are staged; indexe
 CRM-TAGS-FILTER-01 stages source-only membership schema and idempotent writes; tag-change integration, resumable backfill, readiness gate, query and clients remain unimplemented.
 
 CRM-TAGS-FILTER-01 stages tag-write integration and one-enquiry reconciliation. Complete backfill, readiness, scoped query, web/native controls and target acceptance remain open.
+
+CRM-TAGS-FILTER-01 stages cursor-based index backfill pages. Persistent progress, global readiness, race-free rollout, query and web/native controls remain open.

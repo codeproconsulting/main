@@ -807,3 +807,5 @@ MOB-OFFLINE-01: Offline follow-up updates are explicit, account-bound and versio
 CRM-TAGS-FILTER-01 stages deterministic membership records with active tombstones. An uncertain index write requires retaining the enquiry lock and targeted reconciliation; do not enable reads until synchronization and backfill gates exist.
 
 Tag index writes use `CRM_LEAD_TAG_INDEX_WRITE_ENABLED` and remain default-off. An uncertain index update following a saved tag set retains locks for targeted administrator reconciliation.
+
+Backfill repeats a page after errors and returns its cursor only after every row succeeds. A cursor alone does not prove a complete, synchronized index.

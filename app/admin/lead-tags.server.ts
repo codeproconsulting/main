@@ -26,3 +26,16 @@ export async function reconcileLeadTagIndex(staff:Staff,id:string){
   return {version:record.version};
  }));
 }
+
+// Caller persists the returned cursor only after a successful page; a retry safely repeats that page.
+export async function backfillLeadTagIndexPage(staff:Staff,cursor=''){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ if(typeof cursor!=='string'||cursor&&!idPattern.test(cursor))throw new Response('Invalid backfill cursor.',{status:400});
+ const current=await actor(staff);allow(canManage(current));
+ const page=await listDocuments<TagRecord>('lead_tag_sets',[query('orderAsc','$id'),query('limit',undefined,[26]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
+ if(page.documents.length>26||page.documents.some(row=>!idPattern.test(row.$id)||row.leadId!==row.$id))throw new Response('Tag source needs administrator review.',{status:409});
+ const rows=page.documents.slice(0,25);
+ for(const row of rows)await reconcileLeadTagIndex(staff,row.$id);
+ const fresh=await actor(staff);allow(canManage(fresh));
+ return {processed:rows.length,nextCursor:page.documents.length>25?rows.at(-1)!.$id:null};
+}

@@ -860,3 +860,5 @@ CRM-TAGS-FILTER-01: staged deterministic case-insensitive membership IDs and val
 CRM-TAGS-FILTER-01: source-only membership schema and idempotent active/inactive writes staged and synthetic-tested, including lost acknowledgment. No tag write integration, backfill, readiness gate, scoped query or clients yet.
 
 CRM-TAGS-FILTER-01: default-off tag-edit membership synchronization and management-only one-enquiry reconciliation staged. Synthetic tests cover repair and uncertain writes; complete backfill, read gate, filter and clients remain.
+
+CRM-TAGS-FILTER-01: 25-row cursor backfill pages staged and synthetic-tested across 27 enquiries, with management access and malformed-source checks. No persistent progress/readiness, operator route, scoped query or clients.

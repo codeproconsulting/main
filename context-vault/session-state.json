@@ -18,7 +18,7 @@
       "id": "TAG-FILTER-INDEX",
       "description": "Tag membership is queryable and remains correct when tags change.",
       "status": "pending",
-      "evidence": "Source stages optional tag-edit index writes and management-only single-enquiry reconciliation under lead/staff locks; synthetic tests cover add/remove, uncertain indexing and stale membership repair. Full resumable backfill, global readiness gate and target verification remain unimplemented."
+      "evidence": "Optional tag-edit index synchronization and management-only one-enquiry reconciliation are staged. A resumable 25-item backfill page, synthetic-tested with 27 rows, replays safely and returns a cursor only after success. Persistent progress/readiness, race-free activation and target verification remain open."
     },
     {
       "id": "TAG-FILTER-SCOPE",
@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Build a safe resumable complete backfill and global readiness gate using reconcileLeadTagIndex; handle retained locks and concurrent edits. Then connect scoped paginated queries and web/native controls. Keep reads disabled until index completeness is proven.",
+      "action": "Implement persistent backfill progress and a global readiness gate that prevents partial-index reads, including concurrent changes and retained-lock recovery. Then connect scoped paginated query and web/native controls; index remains default-off.",
       "files": [
         "app/admin/lead-tag-index.server.ts",
         "app/admin/lead-tag-membership.ts",
@@ -323,31 +323,31 @@
     "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.",
     "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.",
     "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.",
-    "tagFiltering": "Optional default-off index writes and one-enquiry management reconciliation staged; source schema not applied. No full backfill, readiness gate, filter query, clients or deployment."
+    "tagFiltering": "Default-off index writes, per-enquiry reconciliation and cursor-based 25-row backfill pages staged. No persistent progress/readiness gate, filter query, clients, target schema or deployment."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:05:51.079Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9MV66F/typecheck.log"
+      "checkedAt": "2026-12-05T18:07:34.870Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VBrH18/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:06:17.060Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9MV66F/test.log"
+      "checkedAt": "2026-12-05T18:08:01.109Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VBrH18/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:06:23.148Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9MV66F/build.log"
+      "checkedAt": "2026-12-05T18:08:07.091Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VBrH18/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T18:06:40.380Z",
-  "verifiedSourceFingerprint": "1e0af1327e3ca91b6d55b8fb5128d55e045089b3a0216f59f607186e6f8bce0f"
+  "updatedAt": "2026-12-05T18:08:25.609Z",
+  "verifiedSourceFingerprint": "55263252593b5c992803158d5f39d6eb134f2db1624733837ce5704ee9596c89"
 }
