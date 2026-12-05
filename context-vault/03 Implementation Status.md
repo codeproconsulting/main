@@ -1074,3 +1074,5 @@ CRM-COMM-02: Default-off scoped web/native communication preferences and restric
 CRM-EDU-01: Default-off web/native education profile captures qualifications and study plans. Archived duplicate profiles remain readable but read-only; automatic intake copying and duplicate reconciliation are not implemented. Target/browser/device acceptance remains open.
 
 CRM-TAGS-01 in progress: individual scoped web/native tags and web manager bulk tags are implemented in source. Native bulk, UI/API lifecycle acceptance, and target/browser/device acceptance remain open. Archived duplicates are read-only; tag filtering and duplicate reconciliation are not implemented.
+
+CRM-TAGS-01: individual and bulk tagging are connected on web and native in source. Synthetic service, API and rendered native/web tests cover scope, version conflicts, revocation and uncertain outcomes. Browser, target schema and device acceptance remain pending; tag-based filtering and duplicate reconciliation remain unimplemented.

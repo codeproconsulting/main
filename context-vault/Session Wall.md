@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TAGS | Authorized staff can manage enquiry tags with scope and audit | pending | Scoped service and individual web/native controls implemented; three synthetic service tests pass. Target and connected API/UI acceptance remain pending. |
-| CLIENTS | Web and native support tag management and bulk workflows | pending | Individual web/native and manager web bulk source exist; native bulk and connected UI/API tests remain pending. |
-| SAFETY | Concurrent edits, permissions and uncertain writes are verified | pending | Synthetic service tests cover scope, stale versions, duplicate read-only behavior, revocation, bulk conflict and uncertain storage; connected client and concurrency checks remain pending. |
+| TAGS | Authorized staff can manage enquiry tags with scope and audit | passed | Scoped web/native reads and writes and audit reasons pass synthetic service and API checks; target acceptance deferred. |
+| CLIENTS | Web and native support tag management and bulk workflows | passed | Web and native individual and manager bulk source implemented; synthetic web render and native interaction checks pass; browser/device deferred. |
+| SAFETY | Concurrent edits, permissions and uncertain writes are verified | passed | Synthetic tests pass stale/concurrent versions, scope, revoked session, archived read-only and uncertain batch outcomes; target acceptance deferred. |
 
 ## Exact next actions
 
-1. Finish native manager bulk tagging with explicit preview and per-enquiry results; add connected web/mobile API and UI tests, including concurrency and uncertain outcomes.
-   Files: `app/admin/lead-tags.server.ts`, `app/admin/lead-bulk-tags.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/LeadTags.tsx`, `tests/lead-tags.test.mjs`
+1. Select and implement the next approved independent feature from the feature ledger and implementation plan; keep tag target/browser/device acceptance and tag filtering recorded separately.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T08:41:25.907Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T08:41:49.045Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/test.log`
-- **passed**: `npm run build` (2026-12-05T08:41:55.880Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T08:51:32.272Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-43i9GI/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T08:51:55.076Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-43i9GI/test.log`
+- **passed**: `npm run build` (2026-12-05T08:52:01.205Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-43i9GI/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

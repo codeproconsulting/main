@@ -866,3 +866,5 @@ CRM-COMM-02: `CRM_COMMUNICATION_PREFERENCES_ENABLED` and `CRM_MOBILE_COMMUNICATI
 CRM-EDU-01: `CRM_EDUCATION_PROFILE_ENABLED` and `CRM_MOBILE_EDUCATION_PROFILE_ENABLED` remain default-off; `education_profiles` schema is source-only. No provisioning, deployment or OTA occurred.
 
 CRM-TAGS-01: `CRM_LEAD_TAGS_ENABLED` and `CRM_MOBILE_LEAD_TAGS_ENABLED` are default-off. The `lead_tag_sets` collection is defined in source only; provisioning, target verification, deployment and OTA publication have not occurred.
+
+CRM-TAGS-01 remains default-off pending collection provisioning and target/browser/device checks. Native changes are local only; no target infrastructure, deployment or OTA publication occurred.

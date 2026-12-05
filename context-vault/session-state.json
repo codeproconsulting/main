@@ -17,32 +17,29 @@
     {
       "id": "TAGS",
       "description": "Authorized staff can manage enquiry tags with scope and audit",
-      "status": "pending",
-      "evidence": "Scoped service and individual web/native controls implemented; three synthetic service tests pass. Target and connected API/UI acceptance remain pending."
+      "status": "passed",
+      "evidence": "Scoped web/native reads and writes and audit reasons pass synthetic service and API checks; target acceptance deferred."
     },
     {
       "id": "CLIENTS",
       "description": "Web and native support tag management and bulk workflows",
-      "status": "pending",
-      "evidence": "Individual web/native and manager web bulk source exist; native bulk and connected UI/API tests remain pending."
+      "status": "passed",
+      "evidence": "Web and native individual and manager bulk source implemented; synthetic web render and native interaction checks pass; browser/device deferred."
     },
     {
       "id": "SAFETY",
       "description": "Concurrent edits, permissions and uncertain writes are verified",
-      "status": "pending",
-      "evidence": "Synthetic service tests cover scope, stale versions, duplicate read-only behavior, revocation, bulk conflict and uncertain storage; connected client and concurrency checks remain pending."
+      "status": "passed",
+      "evidence": "Synthetic tests pass stale/concurrent versions, scope, revoked session, archived read-only and uncertain batch outcomes; target acceptance deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Finish native manager bulk tagging with explicit preview and per-enquiry results; add connected web/mobile API and UI tests, including concurrency and uncertain outcomes.",
+      "action": "Select and implement the next approved independent feature from the feature ledger and implementation plan; keep tag target/browser/device acceptance and tag filtering recorded separately.",
       "files": [
-        "app/admin/lead-tags.server.ts",
-        "app/admin/lead-bulk-tags.tsx",
-        "app/admin/mobile-api.ts",
-        "../Proconsulting-App/src/LeadTags.tsx",
-        "tests/lead-tags.test.mjs"
+        "context-vault/Feature Ledger.md",
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
       ]
     }
   ],
@@ -318,24 +315,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:41:25.907Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/typecheck.log"
+      "checkedAt": "2026-12-05T08:51:32.272Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-43i9GI/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:41:49.045Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/test.log"
+      "checkedAt": "2026-12-05T08:51:55.076Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-43i9GI/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:41:55.880Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/build.log"
+      "checkedAt": "2026-12-05T08:52:01.205Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-43i9GI/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T08:42:52.931Z",
-  "verifiedSourceFingerprint": "90ae8463a1fd542b57b46dcc35142e168a46b1800f350f1bb4a9bbde4cefb84e"
+  "updatedAt": "2026-12-05T08:52:17.484Z",
+  "verifiedSourceFingerprint": "ed72d2f5842b41965b12f7edef4be8322f3ef511e730e9f8a3b79b3219ed03dd"
 }

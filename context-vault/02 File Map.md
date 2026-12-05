@@ -888,3 +888,5 @@ Communication preferences: `app/admin/communication-preferences.server.ts`, `app
 Education profile: `app/admin/education-profile.ts`, `app/admin/education-profile.server.ts`, `app/admin/lead-education-profile.tsx`, `app/admin/mobile-api.ts`, and `../Proconsulting-App/src/LeadEducationProfile.tsx`.
 
 CRM-TAGS-01: `app/admin/lead-tags.server.ts` owns scoped tag operations; `lead-tags.tsx` and `lead-bulk-tags.tsx` provide web controls. `app/admin/mobile-api.ts` and native `src/LeadTags.tsx` provide individual native tagging. `tests/lead-tags.test.mjs` exercises synthetic service behavior.
+
+CRM-TAGS-01 continuation: native `src/BulkLeadTags.tsx` provides management bulk selection, preview and results; native interaction tests exercise confirmation, connectivity and uncertainty. CRM mobile API tests cover scoped reads, individual writes and management bulk submissions.

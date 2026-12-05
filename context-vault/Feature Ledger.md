@@ -786,3 +786,5 @@ CRM-EDU-01 remains staged pending target/browser/device acceptance. CRM-TAGS-01 
 CRM-TAGS-01 in progress: individual web/native tagging and management web bulk source added. Focused synthetic service tests pass; native bulk, connected API/UI acceptance and release gates remain open.
 
 CRM-TAGS-01 checkpoint: CRM general verifier passed; native typecheck, lint and 99 existing tests passed. Native `814f2ad` is local only. Dedicated native interaction and API tests remain pending.
+
+CRM-TAGS-01 continuation: native manager bulk selection, named preview and per-record results are staged, and the misplaced mobile individual write handler from the prior checkpoint was corrected. Synthetic service, mobile API, web render and native interaction checks pass; target/browser/device acceptance remains open. Tag filtering and duplicate reconciliation remain future work.

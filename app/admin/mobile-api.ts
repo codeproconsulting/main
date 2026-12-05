@@ -1,4 +1,4 @@
-import {leadTagsFor,changeLeadTag} from "./lead-tags.server";
+import {leadTagsFor,changeLeadTag,bulkChangeLeadTags} from "./lead-tags.server";
 import {educationProfileFor,saveEducationProfile} from "./education-profile.server";
 import {communicationFor,saveCommunication} from "./communication-preferences.server";
 import {customFieldsFor,setCustomFieldValue} from "./custom-fields.server";
@@ -274,11 +274,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource==="expense-receipt-download"){
       const response=await downloadExpenseReceipt(await mobileStaff(request),recordId(request));response.headers.set("X-Robots-Tag","noindex, nofollow");return response;
     }
-    if(params.resource === "lead-tags"){
-      if(process.env.CRM_LEAD_TAGS_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_TAGS_ENABLED!=="true")return reply({error:"Tags are unavailable."},404);const staff=await mobileStaff(request);return reply(await leadTagsFor(staff,recordId(request,"lead")));
+    if(params.resource === "lead-tags-bulk"){
+      if(process.env.CRM_LEAD_TAGS_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_TAGS_ENABLED!=="true")return reply({error:"Tags are unavailable."},404);const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);const page=queuePage(new URL(request.url).searchParams.get("page")),result=await leadsFor(staff,"","",page,"","");return reply({page,hasMore:page<10000&&page*25<result.total,leads:result.documents.map(item=>({id:item.$id,name:item.name,stage:item.stage,leadVersion:item.version}))});
     }
     if(params.resource === "lead-tags"){
-      if(process.env.CRM_LEAD_TAGS_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_TAGS_ENABLED!=="true")return reply({error:"Tags are unavailable."},404);if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),id=recordId(request,"lead"),raw=await(await boundedBody(request,8192,"Tag change")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="leadVersion,operation,reason,tag,version"||!Number.isSafeInteger(body.version))return reply({error:"Invalid tag change."},400);return reply(await changeLeadTag(staff,id,body));
+      if(process.env.CRM_LEAD_TAGS_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_TAGS_ENABLED!=="true")return reply({error:"Tags are unavailable."},404);const staff=await mobileStaff(request);return reply(await leadTagsFor(staff,recordId(request,"lead")));
     }
     if(params.resource === "lead-education-profile"){
       if(process.env.CRM_EDUCATION_PROFILE_ENABLED!=="true"||process.env.CRM_MOBILE_EDUCATION_PROFILE_ENABLED!=="true")return reply({error:"Education profiles are unavailable."},404);const staff=await mobileStaff(request);return reply(await educationProfileFor(staff,recordId(request,"lead")));
@@ -528,7 +528,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       new URL(request.url).searchParams.get("applications")==="1" ? personalApplications(staff) : undefined,
     ]);
     return reply({
-      escalationSettingsAvailable:canManage(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true",updatedAt, agenda, deadlines, applications,
+      tagBulkAvailable:canManage(staff)&&process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true",escalationSettingsAvailable:canManage(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true",updatedAt, agenda, deadlines, applications,
       ...(new URL(request.url).searchParams.get("offlineNotes")==="1"?{offlineNotes:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,forms:leads.documents.map(lead=>({leadId:lead.$id,submissionId:randomUUID()}))}}:{}),
       ...mobileLeads(leads),
       leadsHaveMore: leads.total > 25,
@@ -540,6 +540,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "lead-tags-bulk"){
+      if(process.env.CRM_LEAD_TAGS_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_TAGS_ENABLED!=="true")return reply({error:"Tags are unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,8192,"Bulk tags")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="entries,operation,reason,tag")return reply({error:"Invalid bulk tag change."},400);return reply(await bulkChangeLeadTags(staff,body.entries,body.operation,body.tag,body.reason,()=>mobileStaff(request)));
+    }
+    if(params.resource === "lead-tags"){
+      if(process.env.CRM_LEAD_TAGS_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_TAGS_ENABLED!=="true")return reply({error:"Tags are unavailable."},404);if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),id=recordId(request,"lead"),raw=await(await boundedBody(request,8192,"Tag change")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="leadVersion,operation,reason,tag,version"||!Number.isSafeInteger(body.version))return reply({error:"Invalid tag change."},400);return reply(await changeLeadTag(staff,id,body));
+    }
     if(params.resource==='article-bulk-archive'){
       if(process.env.CRM_ARTICLE_BULK_ARCHIVE_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_BULK_ARCHIVE_ENABLED!=='true')return reply({error:'Bulk archive is not enabled.'},404);
       if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
