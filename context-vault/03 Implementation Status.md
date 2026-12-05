@@ -1118,3 +1118,5 @@ CRM-TAGS-FILTER-01 stages source-side missing/stale membership verification. Orp
 CRM-TAGS-FILTER-01 stages reverse membership verification and persistent two-pass counts. Verification UI/restart, concurrency-safe readiness, filter and clients remain open.
 
 CRM-TAGS-FILTER-01 stages management verification controls and audited restart. Actionable discrepancy repair, concurrency-safe readiness, filter and clients remain open.
+
+CRM-TAGS-FILTER-01 stages management check/reconcile of a known enquiry. Discrepancy discovery, orphan repair, readiness and filtering remain open.

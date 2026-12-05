@@ -819,3 +819,5 @@ Tag verification is read-only and reports counts; a source-page scan alone canno
 Verification progress is stored separately from backfill and cannot enable reads. Orphan counts include active memberships with missing source enquiries or tags; uncertain progress writes retain the verification lock.
 
 Completed tag verification can be restarted by management with an audit event; a failed or uncertain restart retains the verification lock for targeted reconciliation.
+
+Management reconciliation of a known enquiry uses the authoritative tag set and existing locked audit path. Verification must be restarted after a repair.

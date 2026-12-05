@@ -904,3 +904,5 @@ Tag-index source verification is not an activation gate. Do not enable filtering
 The source-only `lead_tag_index_verification` collection remains unapplied. Do not treat completed verification as readiness without validating concurrency, cross-process configuration and target queries.
 
 The staged tag verification page reports aggregate counts only and does not activate filtering. Source-only schema, browser and target checks remain pending.
+
+Known-enquiry tag-index repair is staged behind the existing default-off index flag; target schema and browser acceptance remain unverified.

@@ -21,3 +21,5 @@ Staged read-only verification of active membership IDs against each authoritativ
 Staged reverse active-membership scan and separately persisted two-pass verification counts. Synthetic checks cover missing sources, role restrictions and two-phase progress; CRM verifier passes. Verification evidence is not readiness; reset/reconciliation, UI, concurrent deployment guarantees and target checks remain.
 
 The management page now exposes verification progress and aggregate discrepancy counts, and allows an audited restart after completion. Synthetic status, authorization and restart tests plus CRM verifier pass. Browser acceptance, actionable repair, readiness and clients remain open.
+
+Added management page controls to check and reconcile a known enquiry reference using the existing audited locked service; verification must be restarted after repair. CRM verifier passes. The page is not browser-tested and aggregate counts do not identify affected references; orphan repair and readiness remain open.

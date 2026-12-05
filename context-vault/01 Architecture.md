@@ -908,3 +908,5 @@ Staged tag-index verification compares active memberships against each authorita
 Tag-index verification stages two resumable passes: authoritative tag sets detect missing/stale membership, and active membership records detect orphaned entries. Per-enquiry checks use existing locks; completion is not a cross-process readiness guarantee.
 
 The staged management tag-index page can advance two-way verification, display aggregate discrepancy counts and restart a completed verification. These controls do not enable search.
+
+The staged management index page can check and reconcile a known enquiry reference using existing locked services. Orphan membership repair remains separate.
