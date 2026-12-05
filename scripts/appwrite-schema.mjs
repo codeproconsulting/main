@@ -4,6 +4,7 @@ export const schema = {
  custom_field_definitions: {fields:{label:100,kind:16,options:4000,requiredStages:1000,visibility:16,active:'boolean',version:'integer'},indexes:{}},
  lead_custom_values: {fields:{leadId:36,values:65536,version:'integer'},indexes:{}},
  lead_qualifications: {fields:{leadId:36,result:20,lostReason:20,details:2000,version:'integer'},indexes:{}},
+ lead_tag_index_progress: {fields:{status:32,cursor:36,processed:'integer'},indexes:{}},
  lead_tag_memberships: {fields:{leadId:36,tag:120,active:'boolean'},indexes:{tag_active:['tag','active'],lead:['leadId']}},
  lead_tag_sets: {fields:{leadId:36,tags:3000,version:'integer'},indexes:{}},
  immigration_profiles: {fields:{leadId:36,destination:150,visaCategory:200,profile:3000,caseOfficer:200,importantDates:2000,reviewNotes:4000,version:'integer'},indexes:{}},

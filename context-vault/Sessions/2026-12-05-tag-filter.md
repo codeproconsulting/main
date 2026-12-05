@@ -11,3 +11,5 @@ Added source-only `lead_tag_memberships` schema and isolated idempotent active/i
 Tag changes now optionally synchronize membership under existing locks; a management-only single-enquiry reconciliation routine repairs the index from stored tags. Synthetic tests include authorization, stale membership and uncertain indexing; CRM verifier passed. Batch backfill, readiness gate, queries and clients remain unimplemented.
 
 Added management-only cursor-page backfill for 25 tag sets; retries repeat a page and return the next cursor only on full success. Synthetic 27-row, authorization, retry and malformed-source checks pass; CRM verifier passed. Progress persistence, readiness, concurrent rollout proof and operator interface remain unimplemented.
+
+Staged private progress schema and serialized management-only page advancement. Synthetic tests cover 27-row resume, unauthorized access and lost progress acknowledgement. Scan completion is not readiness; completeness verification, cross-process activation, operator UI, target checks and clients remain. CRM verifier passed.

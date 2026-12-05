@@ -862,3 +862,5 @@ CRM-TAGS-FILTER-01: source-only membership schema and idempotent active/inactive
 CRM-TAGS-FILTER-01: default-off tag-edit membership synchronization and management-only one-enquiry reconciliation staged. Synthetic tests cover repair and uncertain writes; complete backfill, read gate, filter and clients remain.
 
 CRM-TAGS-FILTER-01: 25-row cursor backfill pages staged and synthetic-tested across 27 enquiries, with management access and malformed-source checks. No persistent progress/readiness, operator route, scoped query or clients.
+
+CRM-TAGS-FILTER-01 stages management-only persistent progress with serialized page advancement and fail-closed uncertain writes. Tests cover resume and authorization; readiness, concurrency-safe activation, query and clients remain.

@@ -898,3 +898,5 @@ MOB-OFFLINE-01: Eligible personal nonrecurring, nondelegated follow-up forms can
 Tag edits can optionally maintain staged membership records under the existing lead/staff locks; management can reconcile one lead in source. Reads remain disconnected until complete backfill and readiness gates exist.
 
 Tag-index backfill can process 25 source tag sets per cursor page under per-enquiry locks. The function does not persist progress or establish readiness; no read path uses it.
+
+Tag-index backfill can persist a cursor and processed count in a private source-only progress collection under a serialized backfill lock. `scan_complete` does not grant read readiness.

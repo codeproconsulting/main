@@ -894,3 +894,5 @@ The staged `lead_tag_memberships` schema has not been applied to Appwrite. Do no
 Do not enable `CRM_LEAD_TAG_INDEX_WRITE_ENABLED` until the source-only membership schema is applied and an operator recovery process is available; filtering is still unavailable.
 
 Do not run or enable staged tag-index backfill on a target until schema, cross-process write synchronization, retained-lock recovery and readiness controls are verified.
+
+The `lead_tag_index_progress` and membership schemas remain unapplied. A lost progress acknowledgement needs targeted lock reconciliation; do not interpret `scan_complete` as permission to enable filtering.

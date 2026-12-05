@@ -809,3 +809,5 @@ CRM-TAGS-FILTER-01 stages deterministic membership records with active tombstone
 Tag index writes use `CRM_LEAD_TAG_INDEX_WRITE_ENABLED` and remain default-off. An uncertain index update following a saved tag set retains locks for targeted administrator reconciliation.
 
 Backfill repeats a page after errors and returns its cursor only after every row succeeds. A cursor alone does not prove a complete, synchronized index.
+
+An uncertain progress write retains the backfill lock for administrator reconciliation. Scan completion never implies readiness; no filter read path is enabled.

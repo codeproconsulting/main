@@ -39,3 +39,22 @@ export async function backfillLeadTagIndexPage(staff:Staff,cursor=''){
  const fresh=await actor(staff);allow(canManage(fresh));
  return {processed:rows.length,nextCursor:page.documents.length>25?rows.at(-1)!.$id:null};
 }
+
+// Scan completion is not an index-readiness claim; verification and activation are separate.
+export async function advanceTagIndexBackfill(staff:Staff){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ return serialized('tag-index:backfill',async()=>{
+  const current=await actor(staff);allow(canManage(current));
+  type Progress={status:'running'|'scan_complete';cursor:string;processed:number};
+  let state:Progress|undefined;
+  try{state=await getDocument<Progress>('lead_tag_index_progress','backfill');}
+  catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}
+  if(state&&(!['running','scan_complete'].includes(state.status)||typeof state.cursor!=='string'||state.cursor&&!idPattern.test(state.cursor)||!Number.isSafeInteger(state.processed)||state.processed<0))throw new Response('Tag backfill progress needs review.',{status:409});
+  if(state?.status==='scan_complete')return state;
+  const page=await backfillLeadTagIndexPage(staff,state?.cursor||'');
+  const next:Progress={status:page.nextCursor?'running':'scan_complete',cursor:page.nextCursor||'',processed:(state?.processed||0)+page.processed};
+  try{if(state)await updateDocument('lead_tag_index_progress','backfill',next);else await createDocument('lead_tag_index_progress',next,'backfill');}
+  catch{throw new UnconfirmedMutation('Tag backfill progress needs administrator reconciliation.');}
+  return next;
+ });
+}
