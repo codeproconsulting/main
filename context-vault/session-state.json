@@ -30,13 +30,13 @@
       "id": "OFFLINE-TASK-CLIENT",
       "description": "Native users can review, retry and discard queued changes without losing uncertain outcomes.",
       "status": "pending",
-      "evidence": "Implemented in source: review, explicit retry and discard with uncertain outcomes retained; synthetic component/sync checks pass. Actual Router lifecycle and device acceptance remain pending."
+      "evidence": "Implemented in source: review, retry and discard, with uncertain outcomes retained. Synthetic component and navigation guard tests cover background privacy, discard confirmation and unsaved draft Android-back handling; full Router/device acceptance remains pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify outstanding native Router lifecycle for the implemented offline follow-up workflow and fix any blocking issue; keep target schema, deployment and physical-device acceptance pending. Then continue to the next approved feature without repeating completed work.",
+      "action": "Verify the offline follow-up form through the actual Router navigation lifecycle, including unsaved draft and session transitions; fix blockers, then continue the approved source backlog. Target schema, physical-device acceptance, deployment and OTA remain deferred.",
       "files": [
         "../Proconsulting-App/src/PendingFollowUps.tsx",
         "../Proconsulting-App/src/SavedFollowUpForm.tsx",
@@ -319,31 +319,31 @@
     "leadCollaboration": "Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified.",
     "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.",
     "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.",
-    "offlineFollowUp": "Source implemented and synthetic checks pass; CRM typecheck/tests/build and native typecheck/lint/125 tests passed. Native b97badc committed locally with no remote; CRM checkpoint staged for commit. Target schema, Router lifecycle, physical-device acceptance, deployment and OTA remain pending."
+    "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/127 tests passed. Native dbd141c local only, with Android-back unsaved draft protection. Full Router lifecycle, target schema, physical-device acceptance, deployment and OTA remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T17:47:24.738Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jr1Ni2/typecheck.log"
+      "checkedAt": "2026-12-05T17:54:09.332Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Kz8Tta/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T17:47:49.214Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jr1Ni2/test.log"
+      "checkedAt": "2026-12-05T17:54:35.813Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Kz8Tta/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T17:47:55.122Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jr1Ni2/build.log"
+      "checkedAt": "2026-12-05T17:54:42.319Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Kz8Tta/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T17:51:08.039Z",
+  "updatedAt": "2026-12-05T17:54:57.501Z",
   "verifiedSourceFingerprint": "ee4907c0462c05b23f6b681fda7378dd7ba40c4935a6df75762a0aab27975ad2"
 }

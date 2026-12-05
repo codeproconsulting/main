@@ -846,3 +846,5 @@ CRM-FILTER-03 source locally accepted: CRM verifier and native typecheck/lint/11
 CRM-FILTER-03 locally accepted with target/browser/device acceptance deferred. MOB-OFFLINE-01 begins durable offline follow-up status updates requested by the user.
 
 MOB-OFFLINE-01 in progress: source implements encrypted account-bound queued completion/cancellation for eligible saved personal tasks, explicit review/sync, server version and ownership rechecks, deterministic markers and uncertain-write locks. Synthetic service/storage/component tests pass; connected lifecycle, target and physical-device acceptance remain open. Also fixed missing native workspace capability flags for team filtering and bulk follow-ups.
+
+MOB-OFFLINE-01: fixed unsaved saved-follow-up draft loss on Android back; native `dbd141c` local only. Synthetic guard and form checks pass. Actual Router/device and target acceptance remain pending. Investigate the analogous saved-enquiry note back path separately.
