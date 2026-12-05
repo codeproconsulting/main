@@ -779,3 +779,5 @@ CRM-CUSTOM-01: Never reject incoming enquiries for custom fields unavailable at 
 CRM-COMM-02: Permission defaults to unknown; staff-recorded contact permission is separate from marketing consent and does not automatically enforce outbound delivery. Original enquiry values remain unchanged.
 
 CRM-EDU-01: Education profiles preserve original intake and explicitly represent unknown scholarship/refusal answers. Archived duplicates retain readable profile history but require restoration before editing.
+
+CRM-TAGS-01: Keep tags separate from the original enquiry and require version checks, actor scope and a change reason. Manager bulk operations report individual outcomes and stop after an uncertain write. Do not automatically move tags between duplicate records.

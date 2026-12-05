@@ -13,7 +13,7 @@ This is the working memory for the public website, the CRM at **crm.proconsultin
 
 Open [[Session Wall]] first when continuing work. It tracks one feature, acceptance evidence, failures, and exact next actions. [[Feature Ledger]] tracks the complete scope across sessions.
 
-The user wants missing end-to-end features implemented first, in substantial connected batches across web and mobile. Avoid repeated tiny refinements and redundant tests; defer nonblocking polish until the core feature work is complete. Safety and required verification still apply. Continue to the next approved feature without waiting for another prompt, and keep external acceptance and deployment status explicit.
+The user wants missing end-to-end features implemented first, in substantial connected batches across web and mobile. Avoid repeated tiny refinements and redundant tests; defer nonblocking polish until the core feature work is complete. Safety and required verification still apply. Continue to the next approved feature without waiting for another prompt, and keep external acceptance and deployment status explicit. This preference survives context summaries and restarts; see [[05 Maintenance#User priority for future sessions]].
 
 ## Start here
 

@@ -780,3 +780,9 @@ CRM-COMM-02 in progress: default-off scoped web/native communication preferences
 CRM-COMM-02 remains staged pending target/browser/device acceptance. CRM-EDU-01 begins the approved structured education applicant profile across web and native.
 
 CRM-EDU-01 in progress: staged scoped web/native education profiles for qualifications, tests and study plans, preserving original intake and read-only duplicate history. Focused service/API/UI checks, CRM verifier and mobile typecheck/lint/99 tests pass. Native `1e3f0e6` local only; target/browser/device and duplicate reconciliation remain open.
+
+CRM-EDU-01 remains staged pending target/browser/device acceptance. CRM-TAGS-01 begins the approved scoped enquiry tagging and bulk-tag workflow.
+
+CRM-TAGS-01 in progress: individual web/native tagging and management web bulk source added. Focused synthetic service tests pass; native bulk, connected API/UI acceptance and release gates remain open.
+
+CRM-TAGS-01 checkpoint: CRM general verifier passed; native typecheck, lint and 99 existing tests passed. Native `814f2ad` is local only. Dedicated native interaction and API tests remain pending.

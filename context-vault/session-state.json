@@ -1,46 +1,48 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-05-education-profile",
+  "sessionId": "2026-12-05-enquiry-tags",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-EDU-01",
-  "objective": "Build scoped education applicant profiles on web and native mobile.",
+  "activeFeature": "CRM-TAGS-01",
+  "objective": "Implement scoped enquiry tagging on web and native, including safe management bulk actions.",
   "scope": [
-    "Education qualification and study plans",
-    "Scoped web and native editing",
-    "Version checks, audit and safe failure handling"
+    "Scoped enquiry tags",
+    "Web and native tag controls",
+    "Management bulk tagging and version safety"
   ],
   "outOfScope": [
-    "Automated admissions decisions",
     "Production deployment and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "PROFILE",
-      "description": "Authorized staff can manage structured education details without changing original intake",
+      "id": "TAGS",
+      "description": "Authorized staff can manage enquiry tags with scope and audit",
       "status": "pending",
-      "evidence": "Scoped private education profiles capture qualifications, scores, study gaps, English tests, destinations, intake, budget, scholarship and refusal status without changing original intake. Unknown values are explicit. Synthetic service checks pass; target acceptance remains open."
+      "evidence": "Scoped service and individual web/native controls implemented; three synthetic service tests pass. Target and connected API/UI acceptance remain pending."
     },
     {
       "id": "CLIENTS",
-      "description": "Web and native staff can edit the profile safely",
+      "description": "Web and native support tag management and bulk workflows",
       "status": "pending",
-      "evidence": "Default-off web/native education profile editing is staged; archived duplicates are readable but cannot be edited until restored. Web render, mobile API and native interaction checks pass; mobile typecheck/lint/99 tests pass. Native 1e3f0e6 local only; browser/device acceptance remains open."
+      "evidence": "Individual web/native and manager web bulk source exist; native bulk and connected UI/API tests remain pending."
     },
     {
       "id": "SAFETY",
-      "description": "Scope, validation, conflicts and uncertain writes are verified",
+      "description": "Concurrent edits, permissions and uncertain writes are verified",
       "status": "pending",
-      "evidence": "Synthetic checks cover scoped access, revoked staff, invalid year, stale versions, original-intake preservation, archived duplicate read-only behavior and uncertain writes; CRM verifier passes. Target/browser/device acceptance remains open."
+      "evidence": "Synthetic service tests cover scope, stale versions, duplicate read-only behavior, revocation, bulk conflict and uncertain storage; connected client and concurrency checks remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next approved CRM/mobile source workflow from the ledger; retain education profile target/browser/device acceptance and any duplicate reconciliation work as separate gates.",
+      "action": "Finish native manager bulk tagging with explicit preview and per-enquiry results; add connected web/mobile API and UI tests, including concurrency and uncertain outcomes.",
       "files": [
-        "context-vault/Feature Ledger.md",
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
+        "app/admin/lead-tags.server.ts",
+        "app/admin/lead-bulk-tags.tsx",
+        "app/admin/mobile-api.ts",
+        "../Proconsulting-App/src/LeadTags.tsx",
+        "tests/lead-tags.test.mjs"
       ]
     }
   ],
@@ -316,24 +318,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:30:55.409Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9hxY7z/typecheck.log"
+      "checkedAt": "2026-12-05T08:41:25.907Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:31:17.586Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9hxY7z/test.log"
+      "checkedAt": "2026-12-05T08:41:49.045Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:31:23.564Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9hxY7z/build.log"
+      "checkedAt": "2026-12-05T08:41:55.880Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T08:31:53.529Z",
-  "verifiedSourceFingerprint": "13bdb0b078f29d5a704f7bb3701fcb2c0d18f6de99f93cc7b056240cc2a13638"
+  "updatedAt": "2026-12-05T08:42:52.931Z",
+  "verifiedSourceFingerprint": "90ae8463a1fd542b57b46dcc35142e168a46b1800f350f1bb4a9bbde4cefb84e"
 }

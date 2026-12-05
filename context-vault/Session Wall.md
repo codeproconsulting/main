@@ -3,43 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-education-profile]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-tags]].
 
 ## Resume here
 
-**Session:** 2026-12-05-education-profile
+**Session:** 2026-12-05-enquiry-tags
 
-**Active feature:** CRM-EDU-01
+**Active feature:** CRM-TAGS-01
 
 **State:** in_progress
 
-**Objective:** Build scoped education applicant profiles on web and native mobile.
+**Objective:** Implement scoped enquiry tagging on web and native, including safe management bulk actions.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Education qualification and study plans
-- Scoped web and native editing
-- Version checks, audit and safe failure handling
+- Scoped enquiry tags
+- Web and native tag controls
+- Management bulk tagging and version safety
 
 ## Out of scope
 
-- Automated admissions decisions
 - Production deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PROFILE | Authorized staff can manage structured education details without changing original intake | pending | Scoped private education profiles capture qualifications, scores, study gaps, English tests, destinations, intake, budget, scholarship and refusal status without changing original intake. Unknown values are explicit. Synthetic service checks pass; target acceptance remains open. |
-| CLIENTS | Web and native staff can edit the profile safely | pending | Default-off web/native education profile editing is staged; archived duplicates are readable but cannot be edited until restored. Web render, mobile API and native interaction checks pass; mobile typecheck/lint/99 tests pass. Native 1e3f0e6 local only; browser/device acceptance remains open. |
-| SAFETY | Scope, validation, conflicts and uncertain writes are verified | pending | Synthetic checks cover scoped access, revoked staff, invalid year, stale versions, original-intake preservation, archived duplicate read-only behavior and uncertain writes; CRM verifier passes. Target/browser/device acceptance remains open. |
+| TAGS | Authorized staff can manage enquiry tags with scope and audit | pending | Scoped service and individual web/native controls implemented; three synthetic service tests pass. Target and connected API/UI acceptance remain pending. |
+| CLIENTS | Web and native support tag management and bulk workflows | pending | Individual web/native and manager web bulk source exist; native bulk and connected UI/API tests remain pending. |
+| SAFETY | Concurrent edits, permissions and uncertain writes are verified | pending | Synthetic service tests cover scope, stale versions, duplicate read-only behavior, revocation, bulk conflict and uncertain storage; connected client and concurrency checks remain pending. |
 
 ## Exact next actions
 
-1. Continue the next approved CRM/mobile source workflow from the ledger; retain education profile target/browser/device acceptance and any duplicate reconciliation work as separate gates.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Finish native manager bulk tagging with explicit preview and per-enquiry results; add connected web/mobile API and UI tests, including concurrency and uncertain outcomes.
+   Files: `app/admin/lead-tags.server.ts`, `app/admin/lead-bulk-tags.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/LeadTags.tsx`, `tests/lead-tags.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -151,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T08:30:55.409Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9hxY7z/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T08:31:17.586Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9hxY7z/test.log`
-- **passed**: `npm run build` (2026-12-05T08:31:23.564Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9hxY7z/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T08:41:25.907Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T08:41:49.045Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/test.log`
+- **passed**: `npm run build` (2026-12-05T08:41:55.880Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WkhxcX/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

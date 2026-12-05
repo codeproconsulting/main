@@ -870,3 +870,5 @@ CRM-CUSTOM-01: Stage checks include ordinary transitions and duplicate archival.
 CRM-COMM-02: Separate private per-enquiry communication preferences are available to scoped web/native staff; the original intake remains unchanged.
 
 CRM-EDU-01: Private per-enquiry education profiles are separately stored and accessed through scoped web/native services; original intake and duplicate enquiry history remain separate.
+
+CRM-TAGS-01: Enquiry tag sets use a separate versioned private record keyed by enquiry. Scoped web/native individual controls and a manager web bulk action share the server service. Archived duplicate tags remain readable and read-only; no automatic merge is provided. Source is incomplete pending native bulk and acceptance.
