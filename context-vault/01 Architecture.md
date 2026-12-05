@@ -914,3 +914,5 @@ The staged management index page can check and reconcile a known enquiry referen
 The staged management page can page through discrepancy references and retire an orphan membership after fresh management, membership and authoritative-source checks under existing locks.
 
 A staged audited activation primitive requires management, explicit confirmation, completed clean scans and index-write configuration. A separate default-off read guard requires the ready marker. Neither is wired to a filter; coordinated writers and lock-protected reads remain essential.
+
+Default-off exact tag filtering scans active membership pages, queries each batch through existing scoped enquiry filters, merges results and paginates while holding staffAccessLock. Native and web source expose controls. High-cardinality scans and lock duration need target/load acceptance.

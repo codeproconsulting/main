@@ -936,3 +936,5 @@ MOB-OFFLINE-01: `app/admin/offline-follow-up.server.ts` handles scoped idempoten
 `findTagSourceIssues` and `retireOrphanTagMembership` in `app/admin/lead-tags.server.ts` support staged management discovery and repair; the backfill page exposes them.
 
 `activateTagIndex` in `app/admin/lead-tags.server.ts` and `requireReadyTagIndex` in `app/admin/lead-tag-index.server.ts` stage activation and read preconditions.
+
+`app/admin/tagged-leads.server.ts` stages scoped indexed tag queries. `app/admin/leads.tsx` and `app/admin/mobile-api.ts` integrate the filter; native `src/NativeWorkspace.tsx`, `src/mobile-api.ts`, and `src/lead-triage.ts` provide controls.

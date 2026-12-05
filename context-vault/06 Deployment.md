@@ -910,3 +910,5 @@ Known-enquiry tag-index repair is staged behind the existing default-off index f
 Tag-index discovery and orphan retirement are source-only behind the existing default-off index-write flag. No target schema or browser verification has been performed.
 
 Do not enable tag-index reads solely because the ready marker exists. Coordinated deployment and configuration of every tag writer, target schema, reconciliation and retained-lock checks remain mandatory; no activation UI or indexed read exists yet.
+
+Tag filtering requires source-only membership/progress/verification schemas, complete backfill and clean verification, audited management readiness, coordinated index-write release on every process, and default-off `CRM_LEAD_TAG_FILTER_ENABLED` plus `CRM_MOBILE_LEAD_TAG_FILTER_ENABLED` for mobile. Do not enable before target query, load and lock recovery acceptance.

@@ -35,7 +35,7 @@ function leadScopeFilter(staff: Staff) {
     : query("equal", "owner", [staff.$id]);
 }
 
-export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, priority = "", ownerFilter = "", serviceFilter = "", destinationFilter = "", sourceFilter = "", receivedFrom = "", receivedThrough = "", teamFilter = "") {
+export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, priority = "", ownerFilter = "", serviceFilter = "", destinationFilter = "", sourceFilter = "", receivedFrom = "", receivedThrough = "", teamFilter = "", leadIds?:string[]) {
   allow(staff.active && canUseCRM(staff));
   if(typeof serviceFilter!=="string"||typeof destinationFilter!=="string"||serviceFilter.length>100||destinationFilter.length>150||/[\u0000-\u001f\u007f]/.test(serviceFilter+destinationFilter))throw new Response("Invalid enquiry filters.",{status:400});
   const service=serviceFilter.trim(),destination=destinationFilter.trim();
@@ -47,7 +47,8 @@ export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, 
   if(receivedFrom&&receivedThrough&&receivedFrom>receivedThrough)throw new Response("Invalid received date range.",{status:400});
   if(typeof teamFilter!=="string"||teamFilter&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(teamFilter))throw new Response("Invalid team filter.",{status:400});
   if(teamFilter){if(process.env.CRM_LEAD_TEAM_FILTER_ENABLED!=="true")throw new Response("Team filtering is unavailable.",{status:400});allow(canManage(staff));}
-  const queries = [query("select", undefined, [...leadListFields]), query("orderDesc", "$createdAt"), query("limit", undefined, [25]), query("offset", undefined, [(page - 1) * 25])];
+  const queries = [query("select", undefined, [...leadListFields]), query("orderDesc", "$createdAt"), query("limit", undefined, [leadIds ? 100 : 25]), query("offset", undefined, [leadIds ? 0 : (page - 1) * 25])];
+  if(leadIds){if(!leadIds.length||leadIds.length>100||leadIds.some(id=>!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(id)))throw new Response("Invalid enquiry references.",{status:400});queries.push(query("equal","$id",leadIds));}
   if (!canManage(staff)) queries.push(leadScopeFilter(staff));
   else if (ownerFilter) queries.push(query("equal", "owner", [ownerFilter === "-" ? "" : ownerFilter]));
   if (stage === noFirstContactStage) {

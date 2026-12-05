@@ -18,34 +18,33 @@
       "id": "TAG-FILTER-INDEX",
       "description": "Tag membership is queryable and remains correct when tags change.",
       "status": "pending",
-      "evidence": "Source stages audited management activation requiring explicit confirmation, completed clean scans and index-write flag; a default-off read guard and restart invalidation are synthetic-tested. Cross-process deployment coordination, retained-lock behavior, activation UI and target/browser acceptance remain open."
+      "evidence": "Default-off source includes management activation UI, indexed writes, backfill, two-way verification and repair. Synthetic service tests pass; target schema, lock recovery, coordinated writer deployment and browser acceptance remain open."
     },
     {
       "id": "TAG-FILTER-SCOPE",
       "description": "Filtering and pagination enforce current staff scope and combine correctly with other filters.",
       "status": "pending",
-      "evidence": "Not implemented."
+      "evidence": "Indexed tag query stages scoped, combined filtering and complete pagination across membership batches. Synthetic 120-membership test covers counselor and restricted-team scope, service/destination, two pages and Unicode. Real Appwrite query behavior, concurrency and load remain unverified."
     },
     {
       "id": "TAG-FILTER-CLIENTS",
       "description": "Web and native users can filter, clear and page tagged enquiries.",
       "status": "pending",
-      "evidence": "Not implemented."
+      "evidence": "Web and native source include exact tag controls, pagination and mobile capability checks. Native typecheck/lint/130 tests and CRM verifier pass. Dedicated web/API/browser and device acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement scoped paginated indexed queries holding staffAccessLock and requiring the staged readiness guard, plus web/native controls and an explicit management activation UI. Verify cross-process coordination and retained-lock behavior before release.",
+      "action": "Add connected web and mobile API interaction coverage for tag filtering, activation and pagination; verify denied/revoked access, Appwrite query/index compatibility and concurrency before local acceptance. Measure and address full-index scan and staff lock duration; then continue approved features. Keep schema, deployment and device/OTA deferred.",
       "files": [
-        "app/admin/lead-tag-backfill.tsx",
-        "app/admin/lead-tag-index.server.ts",
-        "app/admin/lead-tag-membership.ts",
-        "app/admin/lead-tags.server.ts",
-        "app/admin/crm.server.ts",
+        "app/admin/tagged-leads.server.ts",
+        "app/admin/leads.tsx",
         "app/admin/mobile-api.ts",
-        "scripts/appwrite-schema.mjs",
-        "../Proconsulting-App/src/NativeWorkspace.tsx"
+        "app/admin/lead-tag-backfill.tsx",
+        "tests/tagged-leads.test.mjs",
+        "../Proconsulting-App/src/NativeWorkspace.tsx",
+        "../Proconsulting-App/tests/lead-views-api.test.mjs"
       ]
     }
   ],
@@ -155,7 +154,8 @@
     "CRM-CUSTOM-01 is default-off and source-only. New-stage requirements never block intake; duplicate restoration intentionally bypasses requirements as a recovery action and signals missing values. Additive schema, browser/device and target acceptance remain pending; uncertain writes may retain locks.",
     "CRM-COMM-02 is default-off and source-only. Its staff-recorded permission and restriction fields do not establish marketing consent or automatically block outbound communication; no provider activation occurred. Additive schema and target/browser/device acceptance remain pending.",
     "CRM-EDU-01 is default-off and source-only. Education profile data is not automatically copied from intake or merged between duplicate enquiries; archived duplicate profiles remain read-only. Additive schema, target/browser/device acceptance and production rollout remain pending.",
-    "MOB-OFFLINE-01 remains staged: real Router and physical-device acceptance, target schema and release remain pending. Resume those gates when authorized; no completion claimed."
+    "MOB-OFFLINE-01 remains staged: real Router and physical-device acceptance, target schema and release remain pending. Resume those gates when authorized; no completion claimed.",
+    "Tag filtering scans all active memberships for a tag, materializes matches and holds staffAccessLock throughout; high-cardinality tags may delay staff mutations or time out. Query/index compatibility, load and lock recovery require target acceptance before enabling."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -324,31 +324,31 @@
     "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.",
     "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.",
     "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.",
-    "tagFiltering": "Source-only index, backfill, verification, repair, activation primitive and read guard staged. No activation UI or filter callers; coordinated deployment, target schema, browser/device and release remain pending."
+    "tagFiltering": "Default-off web/native tag filter source, indexed scope/pagination query and management activation UI staged. CRM verifier and native typecheck/lint/130 tests pass; native 17760c8 local only. Target schema, coordinated writer rollout, performance, browser/device, deployment and OTA remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:25:46.936Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y5XRB3/typecheck.log"
+      "checkedAt": "2026-12-05T18:33:47.242Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iwR8LN/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:26:13.104Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y5XRB3/test.log"
+      "checkedAt": "2026-12-05T18:34:14.846Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iwR8LN/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:26:19.266Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y5XRB3/build.log"
+      "checkedAt": "2026-12-05T18:34:20.987Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iwR8LN/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T18:26:37.349Z",
-  "verifiedSourceFingerprint": "4473db58dd216ea6772eb6803350223124dc39b1fe65903a382eaab7e9592919"
+  "updatedAt": "2026-12-05T18:34:35.808Z",
+  "verifiedSourceFingerprint": "81e9ccca72d2bc8d85019833d0011ba8a1a7f9112fd81699a8ea7f4b32a331f5"
 }

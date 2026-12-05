@@ -1,11 +1,15 @@
 import {createHash} from 'node:crypto';
 
 // Deterministic IDs let a stopped backfill retry without creating duplicate memberships.
-export function tagMembershipId(leadId:string,tag:string) {
+export function tagMembershipIdFromKey(leadId:string,key:string) {
   if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(leadId)) throw new Error('Invalid enquiry ID.');
-  if(typeof tag!=='string'||!tag.trim()||tag.length>40||/[\u0000-\u001f\u007f]/.test(tag)||tag.trim().replace(/\s+/g,' ')!==tag) throw new Error('Invalid tag.');
-  const key=tag.toLowerCase();
+  if(typeof key!=='string'||!key||key.length>120||/[\u0000-\u001f\u007f]/.test(key)||key.trim().replace(/\s+/g,' ')!==key||key.toLowerCase()!==key) throw new Error('Invalid tag key.');
   return createHash('sha256').update(JSON.stringify([leadId,key])).digest('hex').slice(0,36);
+}
+export function tagMembershipId(leadId:string,tag:string) {
+  if(typeof tag!=='string'||!tag.trim()||tag.length>120||/[\u0000-\u001f\u007f]/.test(tag)||tag.trim().replace(/\s+/g,' ')!==tag) throw new Error('Invalid tag.');
+  if(tag.length>40&&tag.toLowerCase()!==tag)throw new Error('Invalid tag.');
+  return tagMembershipIdFromKey(leadId,tag.toLowerCase());
 }
 
 export function tagMembershipChanges(leadId:string,before:string[],after:string[]) {

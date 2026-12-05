@@ -1124,3 +1124,5 @@ CRM-TAGS-FILTER-01 stages management check/reconcile of a known enquiry. Discrep
 CRM-TAGS-FILTER-01 stages management discovery of tag-index discrepancies and targeted orphan retirement. Readiness, scoped filtering and clients remain unfinished; browser/target acceptance pending.
 
 CRM-TAGS-FILTER-01 stages activation and read guard primitives. UI, scoped queries, cross-process rollout verification and clients remain incomplete.
+
+CRM-TAGS-FILTER-01 stages default-off scoped web/native tag filtering and management activation. Synthetic scope/pagination and native client capability tests pass; browser, target query, concurrency, load and device acceptance remain open.

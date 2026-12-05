@@ -825,3 +825,5 @@ Management reconciliation of a known enquiry uses the authoritative tag set and 
 Orphan membership retirement is explicit, audited and rechecks current source under lead/staff locks. Verification must be repeated afterward; uncertain writes retain locks.
 
 Tag index activation and verification restart serialize with staff access and verification locks. Future indexed reads must hold staffAccessLock through the read; all deployed tag writers must maintain the index. A marker cannot prove mixed-version or misconfigured workers are safe.
+
+Tag query batches 100 active memberships, applies existing staff scope and enquiry predicates to each batch, merges and paginates. It materializes all matching results and holds staffAccessLock; high-cardinality performance must be addressed or accepted before release.

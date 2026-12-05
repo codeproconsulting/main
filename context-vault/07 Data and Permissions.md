@@ -503,3 +503,5 @@ CRM-BULK-TASK-01: Bulk follow-up creation requires a current global management a
 CRM-FILTER-03: Only current global management can request arbitrary enquiry team filters or read the team-filter directory. Existing restricted-manager and counselor lead scope remains enforced; the filter does not create access grants.
 
 MOB-OFFLINE-01: Offline sync is limited to a current active owner of both the personal follow-up and its enquiry, with no delegation, recurrence, duplicate archive or closed enquiry. Encrypted pending updates remain bound to the same staff account; access-reviewed outcomes stay hidden until current access is checked.
+
+Tag-filter queries re-read the current staff record, enforce existing counselor/team scope through enquiry queries and hold staffAccessLock. Management activation requires explicit confirmation; mixed-version processes are not automatically detected.

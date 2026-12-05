@@ -1,4 +1,4 @@
-import {tagMembershipId} from './lead-tag-membership';
+import {tagMembershipId,tagMembershipIdFromKey} from './lead-tag-membership';
 import {updateTagMemberships} from './lead-tag-index.server';
 import {AppwriteError,createDocument,getDocument,updateDocument,listDocuments,query} from '~/lib/appwrite.server';
 import {canManage,canUseCRM,type Staff} from './domain';
@@ -20,7 +20,7 @@ export async function reconcileLeadTagIndex(staff:Staff,id:string){
  return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
   const current=await actor(staff);allow(canManage(current));await leadFor(current,id);const record=await stored(id);
   const found=await listDocuments<{leadId:string;tag:string;active:boolean}>('lead_tag_memberships',[query('equal','leadId',[id]),query('equal','active',[true]),query('limit',undefined,[100])]);
-  if(found.total>100||found.documents.length!==found.total||found.documents.some(row=>{try{return row.leadId!==id||row.active!==true||row.$id!==tagMembershipId(id,row.tag);}catch{return true;}}))throw new Response('Tag index needs administrator review.',{status:409});
+  if(found.total>100||found.documents.length!==found.total||found.documents.some(row=>{try{return row.leadId!==id||row.active!==true||row.$id!==tagMembershipIdFromKey(id,row.tag);}catch{return true;}}))throw new Response('Tag index needs administrator review.',{status:409});
   const before=found.documents.map(row=>row.tag);
   try{await audit(current,id,'lead','Enquiry tag index reconciliation requested',{version:record.version});await updateTagMemberships(id,before,record.tags);}catch{throw new UnconfirmedMutation('Tag index reconciliation needs administrator review.');}
   return {version:record.version};
@@ -79,7 +79,7 @@ export async function verifyLeadTagIndex(staff:Staff,id:string){
   if(found.total>100||found.documents.length!==found.total)throw new Response('Tag index needs administrator review.',{status:409});
   const expected=new Set(record.tags.map(tag=>tagMembershipId(id,tag)));
   const actual=new Set<string>();
-  for(const row of found.documents){let key:string;try{key=tagMembershipId(id,row.tag);}catch{throw new Response('Tag index needs administrator review.',{status:409});}if(row.leadId!==id||row.active!==true||row.$id!==key||actual.has(key))throw new Response('Tag index needs administrator review.',{status:409});actual.add(key);}
+  for(const row of found.documents){let key:string;try{key=tagMembershipIdFromKey(id,row.tag);}catch{throw new Response('Tag index needs administrator review.',{status:409});}if(row.leadId!==id||row.active!==true||row.$id!==key||actual.has(key))throw new Response('Tag index needs administrator review.',{status:409});actual.add(key);}
   return {version:record.version,missing:[...expected].filter(key=>!actual.has(key)).length,stale:[...actual].filter(key=>!expected.has(key)).length};
  }));
 }
@@ -111,7 +111,7 @@ export async function verifyTagMembershipPage(staff:Staff,cursor='',includeFindi
    const fresh=await actor(staff);allow(canManage(fresh));let latest:Membership;
    try{latest=await getDocument<Membership>('lead_tag_memberships',row.$id);}catch(error){if(error instanceof AppwriteError&&error.status===404)return;throw error;}
    if(latest.active===false)return;
-   try{if(latest.active!==true||latest.leadId!==row.leadId||tagMembershipId(latest.leadId,latest.tag)!==row.$id)throw Error();}catch{throw new Response('Tag index needs administrator review.',{status:409});}
+   try{if(latest.active!==true||latest.leadId!==row.leadId||tagMembershipIdFromKey(latest.leadId,latest.tag)!==row.$id)throw Error();}catch{throw new Response('Tag index needs administrator review.',{status:409});}
    try{await leadFor(fresh,latest.leadId);}catch(error){if(error instanceof Response&&error.status===404){orphaned++;findings.push(row.$id);return;}throw error;}
    const source=await stored(latest.leadId);if(!source.tags.some(tag=>tagMembershipId(latest.leadId,tag)===row.$id)){orphaned++;findings.push(row.$id);}
   }));
@@ -178,7 +178,7 @@ export async function retireOrphanTagMembership(staff:Staff,id:string){
  if(!idPattern.test(initial.leadId))throw new Response('Tag index needs administrator review.',{status:409});
  return serialized(`lead:${initial.leadId}`,()=>serialized(staffAccessLock,async()=>{
   const current=await actor(staff);allow(canManage(current));const latest=await getDocument<Membership>('lead_tag_memberships',id);
-  try{if(latest.leadId!==initial.leadId||latest.active!==true||tagMembershipId(latest.leadId,latest.tag)!==id)throw Error();}catch{throw new Response('Tag membership changed. Review it again.',{status:409});}
+  try{if(latest.leadId!==initial.leadId||latest.active!==true||tagMembershipIdFromKey(latest.leadId,latest.tag)!==id)throw Error();}catch{throw new Response('Tag membership changed. Review it again.',{status:409});}
   let exists=true;try{await leadFor(current,latest.leadId);}catch(error){if(error instanceof Response&&error.status===404)exists=false;else throw error;}
   if(exists&&(await stored(latest.leadId)).tags.some(tag=>tagMembershipId(latest.leadId,tag)===id))throw new Response('This membership is still needed.',{status:409});
   try{await audit(current,latest.leadId,'lead','Orphan tag membership retirement requested',{membershipId:id});await updateDocument('lead_tag_memberships',id,{active:false});}catch{throw new UnconfirmedMutation('Tag membership retirement needs administrator reconciliation.');}

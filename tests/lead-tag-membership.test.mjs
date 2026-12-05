@@ -8,6 +8,7 @@ test('membership identifiers and changes are stable, exact and case insensitive'
  try {
   const {tagMembershipId,tagMembershipChanges}=await vite.ssrLoadModule('/app/admin/lead-tag-membership.ts');
   assert.equal(tagMembershipId('lead-one','Germany'),tagMembershipId('lead-one','germany'));
+  const unicode='İ'.repeat(40);assert.equal(tagMembershipId('lead-one',unicode),tagMembershipId('lead-one',unicode.toLowerCase()));
   assert.notEqual(tagMembershipId('lead-one','Germany'),tagMembershipId('lead-two','Germany'));
   const result=tagMembershipChanges('lead-one',['Germany','Italy'],['germany','France']);
   assert.deepEqual(result.add.map(row=>row.tag),['france']);assert.deepEqual(result.remove.map(row=>row.tag),['italy']);

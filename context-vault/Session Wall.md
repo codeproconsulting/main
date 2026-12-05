@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Source stages audited management activation requiring explicit confirmation, completed clean scans and index-write flag; a default-off read guard and restart invalidation are synthetic-tested. Cross-process deployment coordination, retained-lock behavior, activation UI and target/browser acceptance remain open. |
-| TAG-FILTER-SCOPE | Filtering and pagination enforce current staff scope and combine correctly with other filters. | pending | Not implemented. |
-| TAG-FILTER-CLIENTS | Web and native users can filter, clear and page tagged enquiries. | pending | Not implemented. |
+| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Default-off source includes management activation UI, indexed writes, backfill, two-way verification and repair. Synthetic service tests pass; target schema, lock recovery, coordinated writer deployment and browser acceptance remain open. |
+| TAG-FILTER-SCOPE | Filtering and pagination enforce current staff scope and combine correctly with other filters. | pending | Indexed tag query stages scoped, combined filtering and complete pagination across membership batches. Synthetic 120-membership test covers counselor and restricted-team scope, service/destination, two pages and Unicode. Real Appwrite query behavior, concurrency and load remain unverified. |
+| TAG-FILTER-CLIENTS | Web and native users can filter, clear and page tagged enquiries. | pending | Web and native source include exact tag controls, pagination and mobile capability checks. Native typecheck/lint/130 tests and CRM verifier pass. Dedicated web/API/browser and device acceptance remain pending. |
 
 ## Exact next actions
 
-1. Implement scoped paginated indexed queries holding staffAccessLock and requiring the staged readiness guard, plus web/native controls and an explicit management activation UI. Verify cross-process coordination and retained-lock behavior before release.
-   Files: `app/admin/lead-tag-backfill.tsx`, `app/admin/lead-tag-index.server.ts`, `app/admin/lead-tag-membership.ts`, `app/admin/lead-tags.server.ts`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`
+1. Add connected web and mobile API interaction coverage for tag filtering, activation and pagination; verify denied/revoked access, Appwrite query/index compatibility and concurrency before local acceptance. Measure and address full-index scan and staff lock duration; then continue approved features. Keep schema, deployment and device/OTA deferred.
+   Files: `app/admin/tagged-leads.server.ts`, `app/admin/leads.tsx`, `app/admin/mobile-api.ts`, `app/admin/lead-tag-backfill.tsx`, `tests/tagged-leads.test.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/tests/lead-views-api.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -148,12 +148,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-COMM-02 is default-off and source-only. Its staff-recorded permission and restriction fields do not establish marketing consent or automatically block outbound communication; no provider activation occurred. Additive schema and target/browser/device acceptance remain pending.
 - CRM-EDU-01 is default-off and source-only. Education profile data is not automatically copied from intake or merged between duplicate enquiries; archived duplicate profiles remain read-only. Additive schema, target/browser/device acceptance and production rollout remain pending.
 - MOB-OFFLINE-01 remains staged: real Router and physical-device acceptance, target schema and release remain pending. Resume those gates when authorized; no completion claimed.
+- Tag filtering scans all active memberships for a tag, materializes matches and holds staffAccessLock throughout; high-cardinality tags may delay staff mutations or time out. Query/index compatibility, load and lock recovery require target acceptance before enabling.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T18:25:46.936Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y5XRB3/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T18:26:13.104Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y5XRB3/test.log`
-- **passed**: `npm run build` (2026-12-05T18:26:19.266Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y5XRB3/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T18:33:47.242Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iwR8LN/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T18:34:14.846Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iwR8LN/test.log`
+- **passed**: `npm run build` (2026-12-05T18:34:20.987Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iwR8LN/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -325,6 +326,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
 - **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.
-- **tagFiltering**: Source-only index, backfill, verification, repair, activation primitive and read guard staged. No activation UI or filter callers; coordinated deployment, target schema, browser/device and release remain pending.
+- **tagFiltering**: Default-off web/native tag filter source, indexed scope/pagination query and management activation UI staged. CRM verifier and native typecheck/lint/130 tests pass; native 17760c8 local only. Target schema, coordinated writer rollout, performance, browser/device, deployment and OTA remain unverified.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
