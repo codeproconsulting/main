@@ -904,3 +904,5 @@ CRM-COLLAB-01: `app/admin/lead-collaboration.server.ts` handles scoped handoff n
 CRM-COLLAB-01 continuation: web `lead.tsx` links a completed assignment to the separate handoff form; native `LeadAssignment.tsx` guides staff to reload and open it. Multi-recipient validation and retry behavior are covered by `tests/lead-collaboration.test.mjs`.
 
 CRM-COLLAB-01 continuation: `app/admin/handoff-staff.ts` exposes a private, no-store paged directory for the web form; the existing mobile API exposes the same cursor-based directory.
+
+CRM-COLLAB-01: `tests/lead-handoff-interaction.test.mjs` exercises web paging with React test renderer, a development-only test dependency.

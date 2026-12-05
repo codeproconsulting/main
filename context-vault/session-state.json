@@ -17,31 +17,29 @@
     {
       "id": "COLLAB-SERVICE",
       "description": "Staff can record handoff notes and mention authorized recipients without exposing enquiries.",
-      "status": "pending",
-      "evidence": "Multi-recipient writes and paged directory source are implemented; synthetic tests reach eligible staff beyond 100 and verify current scope. Target cursor query remains unverified."
+      "status": "passed",
+      "evidence": "Scoped multi-recipient note service, deterministic notices and paged staff discovery pass synthetic >100-staff tests. Target cursor-query acceptance is deferred."
     },
     {
       "id": "COLLAB-CLIENTS",
       "description": "Web and native workspaces support the collaboration workflow.",
-      "status": "pending",
-      "evidence": "Web and native load more staff without replacing the selection in source; native interaction tests preserve the draft and selected IDs. Web cross-page interaction and browser/device acceptance remain unverified."
+      "status": "passed",
+      "evidence": "Web interaction tests cover selection and draft retention across successful, empty, failed and stale pages; native interaction tests cover paging and stale state. Actual browser and device acceptance remain deferred."
     },
     {
       "id": "COLLAB-SAFETY",
       "description": "Scope, revocation, duplicates and uncertain writes are verified.",
-      "status": "pending",
-      "evidence": "Synthetic tests cover invalid selections, stale enquiry, revoked recipient, deterministic retries, partial delivery and empty eligible pages; target checks remain pending."
+      "status": "passed",
+      "evidence": "Synthetic tests cover scope, revocation, duplicate records, stale lead, duplicate-safe retries and partial delivery. Target acceptance remains deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify the web handoff picker preserves selected recipients and text across page success, empty pages, errors and stale enquiry changes; add interaction coverage. Then select the next approved independent source workflow while keeping target/browser/device release acceptance deferred.",
+      "action": "Select and implement the next approved independent source workflow from the feature ledger and plan; retain target cursor-query, browser and device release checks for collaboration.",
       "files": [
-        "app/admin/lead-handoff.tsx",
-        "app/admin/handoff-staff.ts",
-        "tests/lead-handoff-web.test.mjs",
-        "context-vault/Feature Ledger.md"
+        "context-vault/Feature Ledger.md",
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
       ]
     }
   ],
@@ -315,31 +313,31 @@
     "immigrationProfile": "Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.",
     "serviceDestinationFilters": "Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA.",
     "sourceDateFilters": "Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA.",
-    "leadCollaboration": "Paged multi-recipient source staged; both flags default-off. Target active-staff cursor query, web interaction, browser and device acceptance remain unverified; no deployment or OTA."
+    "leadCollaboration": "Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:26:15.115Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wyPMMa/typecheck.log"
+      "checkedAt": "2026-12-05T14:49:22.010Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rLjFVq/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:26:40.281Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wyPMMa/test.log"
+      "checkedAt": "2026-12-05T14:49:48.379Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rLjFVq/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:26:46.471Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wyPMMa/build.log"
+      "checkedAt": "2026-12-05T14:49:54.782Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-rLjFVq/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T14:46:23.539Z",
-  "verifiedSourceFingerprint": "0617b3f0eb6ceab68d22ae88550a8c5438ff4d6242c50228cf147afc2cdc68a4"
+  "updatedAt": "2026-12-05T14:50:21.785Z",
+  "verifiedSourceFingerprint": "05fe0172bf00db8629710e4270340b533d270619798ffd2bcfb326b03d295f51"
 }

@@ -826,3 +826,7 @@ CRM-COLLAB-01 staged: multi-recipient and post-assignment path pass CRM verifier
 CRM-COLLAB-01 continuation: paged staff discovery removes the first-100 limit in source, preserves multi-page selections and drafts, and keeps current-scope checks. Synthetic >100-staff and native paging/stale-enquiry tests pass. Target query and browser/device acceptance remain pending.
 
 CRM-COLLAB-01 paged-directory source staged: CRM verifier and native typecheck/lint/113 tests passed; native `16b92ef` local only. Web cross-page interaction and target/browser/device acceptance remain open.
+
+CRM-COLLAB-01 continuation: web interaction checks now cover multi-page selection, draft retention, network retry, stale lead and access loss. Synthetic service and native coverage already pass; target/browser/device acceptance remains open.
+
+CRM-COLLAB-01 source locally accepted with synthetic web/native paging, scope, retry and assignment-path checks; target cursor, actual browser/device and release remain deferred.

@@ -1090,3 +1090,5 @@ CRM-COLLAB-01 in progress: default-off web/native handoff note to one eligible s
 CRM-COLLAB-01: Web/native handoff notes now mention up to 10 eligible recipients, with current-scope checks and per-recipient in-app notices. Web can open the note after saving assignment; mobile guides a reload first. Assignment and note are separate, non-atomic writes. The first-100 staff-directory limit and target/browser/device acceptance remain open.
 
 CRM-COLLAB-01: The first-100 discovery limit is removed in source via paged staff lookup. Web and native preserve selections across pages; native synthetic interaction checks verify stale-enquiry handling. Target pagination/index compatibility and browser/device acceptance remain pending.
+
+CRM-COLLAB-01: Web picker interaction tests now cover cross-page selections, controlled note preservation, empty pages, recoverable network errors and stale/access-loss blocking. Target cursor queries and actual browser/device acceptance remain pending.
