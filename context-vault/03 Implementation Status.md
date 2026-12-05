@@ -1116,3 +1116,5 @@ CRM-TAGS-FILTER-01 stages a management web page for backfill batches and status.
 CRM-TAGS-FILTER-01 stages source-side missing/stale membership verification. Orphan membership audit, persisted verification, concurrency-safe readiness, filtering and clients remain open.
 
 CRM-TAGS-FILTER-01 stages reverse membership verification and persistent two-pass counts. Verification UI/restart, concurrency-safe readiness, filter and clients remain open.
+
+CRM-TAGS-FILTER-01 stages management verification controls and audited restart. Actionable discrepancy repair, concurrency-safe readiness, filter and clients remain open.

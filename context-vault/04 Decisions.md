@@ -817,3 +817,5 @@ The tag backfill page reports only processed count and scan status; scan complet
 Tag verification is read-only and reports counts; a source-page scan alone cannot prove absence of orphan memberships or safe cross-process readiness.
 
 Verification progress is stored separately from backfill and cannot enable reads. Orphan counts include active memberships with missing source enquiries or tags; uncertain progress writes retain the verification lock.
+
+Completed tag verification can be restarted by management with an audit event; a failed or uncertain restart retains the verification lock for targeted reconciliation.

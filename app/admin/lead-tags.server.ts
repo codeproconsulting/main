@@ -138,3 +138,23 @@ export async function advanceTagIndexVerification(staff:Staff){
   return next;
  });
 }
+
+export async function tagIndexVerificationStatus(staff:Staff){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ const current=await actor(staff);allow(canManage(current));
+ try{const value=await getDocument<{phase:string;cursor:string;processed:number;missing:number;stale:number;orphaned:number}>('lead_tag_index_verification','verification');
+  if(!['source','membership','complete'].includes(value.phase)||typeof value.cursor!=='string'||value.cursor&&!idPattern.test(value.cursor)||[value.processed,value.missing,value.stale,value.orphaned].some(n=>!Number.isSafeInteger(n)||n<0))throw new Response('Verification progress needs review.',{status:409});
+  return {phase:value.phase,processed:value.processed,missing:value.missing,stale:value.stale,orphaned:value.orphaned};
+ }catch(error){if(error instanceof AppwriteError&&error.status===404)return {phase:'not_started',processed:0,missing:0,stale:0,orphaned:0};throw error;}
+}
+
+export async function restartTagIndexVerification(staff:Staff){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ return serialized('tag-index:verify',async()=>{
+  const current=await actor(staff);allow(canManage(current));const state=await tagIndexVerificationStatus(staff);
+  if(state.phase!=='complete')throw new Response('Finish verification before restarting.',{status:409});
+  try{await audit(current,'tag-index','settings','Tag verification restart requested',{processed:state.processed,missing:state.missing,stale:state.stale,orphaned:state.orphaned});await updateDocument('lead_tag_index_verification','verification',{phase:'source',cursor:'',processed:0,missing:0,stale:0,orphaned:0});}
+  catch{throw new UnconfirmedMutation('Tag verification restart needs administrator reconciliation.');}
+  return {phase:'source'};
+ });
+}

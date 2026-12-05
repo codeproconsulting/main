@@ -906,3 +906,5 @@ A default-off management-only web page can advance the tag backfill and display 
 Staged tag-index verification compares active memberships against each authoritative tag set under lead/staff locks and pages through source records. This does not detect orphan index records or establish readiness.
 
 Tag-index verification stages two resumable passes: authoritative tag sets detect missing/stale membership, and active membership records detect orphaned entries. Per-enquiry checks use existing locks; completion is not a cross-process readiness guarantee.
+
+The staged management tag-index page can advance two-way verification, display aggregate discrepancy counts and restart a completed verification. These controls do not enable search.

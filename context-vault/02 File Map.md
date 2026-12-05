@@ -928,3 +928,5 @@ MOB-OFFLINE-01: `app/admin/offline-follow-up.server.ts` handles scoped idempoten
 `verifyLeadTagIndex` and `verifyLeadTagIndexPage` in `app/admin/lead-tags.server.ts` stage read-only discrepancy checks; no user-facing verification or readiness gate exists.
 
 `verifyTagMembershipPage` and `advanceTagIndexVerification` in `app/admin/lead-tags.server.ts` stage reverse verification and durable two-pass progress.
+
+`app/admin/lead-tag-backfill.tsx` stages management verification progress and restart controls alongside backfill.

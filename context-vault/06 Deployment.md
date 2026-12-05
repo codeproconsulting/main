@@ -902,3 +902,5 @@ The staged tag backfill page is gated by existing tags plus `CRM_LEAD_TAG_INDEX_
 Tag-index source verification is not an activation gate. Do not enable filtering based on scan or per-source verification results alone.
 
 The source-only `lead_tag_index_verification` collection remains unapplied. Do not treat completed verification as readiness without validating concurrency, cross-process configuration and target queries.
+
+The staged tag verification page reports aggregate counts only and does not activate filtering. Source-only schema, browser and target checks remain pending.

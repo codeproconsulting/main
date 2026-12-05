@@ -19,3 +19,5 @@ Added a default-off management-only web page for backfill progress and page adva
 Staged read-only verification of active membership IDs against each authoritative tag set, including 25-item source pages. Synthetic tests cover missing/stale, scope and pagination; CRM verifier passes. Verification does not detect orphan membership records, persist results, or establish readiness.
 
 Staged reverse active-membership scan and separately persisted two-pass verification counts. Synthetic checks cover missing sources, role restrictions and two-phase progress; CRM verifier passes. Verification evidence is not readiness; reset/reconciliation, UI, concurrent deployment guarantees and target checks remain.
+
+The management page now exposes verification progress and aggregate discrepancy counts, and allows an audited restart after completion. Synthetic status, authorization and restart tests plus CRM verifier pass. Browser acceptance, actionable repair, readiness and clients remain open.
