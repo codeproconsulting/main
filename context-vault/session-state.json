@@ -1,45 +1,49 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-05-enquiry-source-date",
+  "sessionId": "2026-12-05-enquiry-collaboration",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-FILTER-02",
-  "objective": "Implement scoped enquiry list filtering by source and received date on web and native.",
+  "activeFeature": "CRM-COLLAB-01",
+  "objective": "Implement scoped enquiry handoff notes and staff mentions across web and native.",
   "scope": [
-    "Source and received-date filters",
-    "Scoped web and native navigation and pagination",
-    "Query compatibility and safety"
+    "Handoff notes",
+    "Staff mentions with current-scope delivery",
+    "Web and native workflows and safe retry"
   ],
   "outOfScope": [
     "Production deployment and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "FILTER-QUERY",
-      "description": "Source and received-date filters compose with existing enquiry scope, search and pagination.",
-      "status": "passed",
-      "evidence": "Synthetic queries combine source and UTC date range with scoped reference search, service, destination, stage and priority. Target query/index acceptance remains deferred."
+      "id": "COLLAB-SERVICE",
+      "description": "Staff can record handoff notes and mention authorized recipients without exposing enquiries.",
+      "status": "pending",
+      "evidence": "Single-recipient scoped handoff note and in-app mention source implemented; synthetic scope/revocation/retry tests pass. Multiple recipients and assignment integration remain open."
     },
     {
-      "id": "FILTER-CLIENTS",
-      "description": "Web and native users can apply and clear filters without losing existing list behavior.",
-      "status": "passed",
-      "evidence": "Web preserves filters through paging and bulk actions; native controls require server capability. Synthetic render and API tests pass; browser and device acceptance remain deferred."
+      "id": "COLLAB-CLIENTS",
+      "description": "Web and native workspaces support the collaboration workflow.",
+      "status": "pending",
+      "evidence": "Web/native single-recipient workflow, inbox navigation, synthetic API/render/interaction checks pass; transfer integration and browser/device acceptance remain open."
     },
     {
-      "id": "FILTER-SAFETY",
-      "description": "Date validation, scoped queries and pagination behavior are verified.",
-      "status": "passed",
-      "evidence": "Synthetic tests cover invalid dates/ranges, inclusive UTC boundaries and counselor scope. Target source index length, collation and query compatibility remain unverified."
+      "id": "COLLAB-SAFETY",
+      "description": "Scope, revocation, duplicates and uncertain writes are verified.",
+      "status": "pending",
+      "evidence": "Synthetic tests cover stale lead, recipient access changes, duplicate records and lost notification acknowledgement. Multi-recipient and assignment partial-failure cases remain open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Select and implement the next approved independent workflow from the ledger and plan. Keep source/date target index, browser and device acceptance deferred.",
+      "action": "Extend handoff/mentions to support multiple eligible recipients and integrate explicit notes into ownership transfer with deterministic recovery and permission rechecks; add feature-specific partial-failure and client tests.",
       "files": [
-        "context-vault/Feature Ledger.md",
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
+        "app/admin/lead-collaboration.server.ts",
+        "app/admin/crm.server.ts",
+        "app/admin/lead.tsx",
+        "app/admin/mobile-api.ts",
+        "../Proconsulting-App/src/LeadHandoff.tsx",
+        "../Proconsulting-App/src/LeadAssignment.tsx"
       ]
     }
   ],
@@ -312,31 +316,32 @@
     "leadQualification": "Source locally verified; optional collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.",
     "immigrationProfile": "Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.",
     "serviceDestinationFilters": "Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA.",
-    "sourceDateFilters": "Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA."
+    "sourceDateFilters": "Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA.",
+    "leadCollaboration": "Single-recipient source staged; both flags default-off. No target, browser, device, deployment or OTA acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:00:11.436Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c55kk8/typecheck.log"
+      "checkedAt": "2026-12-05T14:10:20.576Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mJHFNl/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:00:37.402Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c55kk8/test.log"
+      "checkedAt": "2026-12-05T14:10:49.174Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mJHFNl/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T14:00:44.062Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c55kk8/build.log"
+      "checkedAt": "2026-12-05T14:10:55.826Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mJHFNl/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T14:01:01.190Z",
-  "verifiedSourceFingerprint": "fe73a41da329edf59334fea63e709eeabbb6b67ed5f4eab7ff8058cf5c9c892f"
+  "updatedAt": "2026-12-05T14:11:24.597Z",
+  "verifiedSourceFingerprint": "2bf81366336664335d46a4bd5d52ba1cf3f7aa4ea178488afd778e0b6572cad9"
 }

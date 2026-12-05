@@ -898,3 +898,5 @@ CRM-IMM-01: `app/admin/immigration-profile.ts` validates the fields, `immigratio
 CRM-FILTER-01: `app/admin/crm.server.ts` owns the filtered query; `app/admin/leads.tsx` and `app/admin/mobile-api.ts` provide web and API paths. Native `src/lead-triage.ts` and `src/NativeWorkspace.tsx` handle filters and saved-page display.
 
 CRM-FILTER-02: `app/admin/crm.server.ts`, `leads.tsx` and `mobile-api.ts` implement source/date filtering and validation; native `src/NativeWorkspace.tsx`, `lead-triage.ts` and `mobile-api.ts` carry the controls and server confirmation.
+
+CRM-COLLAB-01: `app/admin/lead-collaboration.server.ts` handles scoped handoff notes and deterministic notice creation; `lead-handoff.tsx`, `notifications.server.ts`, `mobile-api.ts`, native `src/LeadHandoff.tsx` and `src/Reminders.tsx` connect web and mobile.

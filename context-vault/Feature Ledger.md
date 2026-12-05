@@ -812,3 +812,9 @@ CRM-FILTER-01 locally accepted with target/browser/device acceptance deferred. C
 CRM-FILTER-02 in progress: source and received-date filters are connected on web/native, preserving existing filters, bulk state and pagination. Synthetic tests cover UTC boundaries, invalid ranges, scope and capability checks. Target index/query and browser/device acceptance remain open.
 
 CRM-FILTER-02 source locally accepted: CRM verifier and native typecheck/lint/110 tests passed; native `a831b54` local only. Target query/index, browser and device acceptance remain deferred.
+
+CRM-FILTER-02 locally accepted with target/browser/device acceptance deferred. CRM-COLLAB-01 begins approved handoff notes and staff mentions.
+
+CRM-COLLAB-01 in progress: a default-off web/native handoff note and single in-app mention are staged, with current recipient scope checked at write and notice read. Synthetic service, API, web and native interaction tests pass. Assignment integration, multi-recipient mentions and target/browser/device acceptance remain open.
+
+CRM-COLLAB-01 staged checkpoint: CRM verifier and native typecheck/lint/111 tests passed; native `d5b44bf` local only. Multiple recipients and transfer integration remain in scope.

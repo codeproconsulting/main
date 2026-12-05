@@ -3,25 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-source-date]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-collaboration]].
 
 ## Resume here
 
-**Session:** 2026-12-05-enquiry-source-date
+**Session:** 2026-12-05-enquiry-collaboration
 
-**Active feature:** CRM-FILTER-02
+**Active feature:** CRM-COLLAB-01
 
 **State:** in_progress
 
-**Objective:** Implement scoped enquiry list filtering by source and received date on web and native.
+**Objective:** Implement scoped enquiry handoff notes and staff mentions across web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Source and received-date filters
-- Scoped web and native navigation and pagination
-- Query compatibility and safety
+- Handoff notes
+- Staff mentions with current-scope delivery
+- Web and native workflows and safe retry
 
 ## Out of scope
 
@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FILTER-QUERY | Source and received-date filters compose with existing enquiry scope, search and pagination. | passed | Synthetic queries combine source and UTC date range with scoped reference search, service, destination, stage and priority. Target query/index acceptance remains deferred. |
-| FILTER-CLIENTS | Web and native users can apply and clear filters without losing existing list behavior. | passed | Web preserves filters through paging and bulk actions; native controls require server capability. Synthetic render and API tests pass; browser and device acceptance remain deferred. |
-| FILTER-SAFETY | Date validation, scoped queries and pagination behavior are verified. | passed | Synthetic tests cover invalid dates/ranges, inclusive UTC boundaries and counselor scope. Target source index length, collation and query compatibility remain unverified. |
+| COLLAB-SERVICE | Staff can record handoff notes and mention authorized recipients without exposing enquiries. | pending | Single-recipient scoped handoff note and in-app mention source implemented; synthetic scope/revocation/retry tests pass. Multiple recipients and assignment integration remain open. |
+| COLLAB-CLIENTS | Web and native workspaces support the collaboration workflow. | pending | Web/native single-recipient workflow, inbox navigation, synthetic API/render/interaction checks pass; transfer integration and browser/device acceptance remain open. |
+| COLLAB-SAFETY | Scope, revocation, duplicates and uncertain writes are verified. | pending | Synthetic tests cover stale lead, recipient access changes, duplicate records and lost notification acknowledgement. Multi-recipient and assignment partial-failure cases remain open. |
 
 ## Exact next actions
 
-1. Select and implement the next approved independent workflow from the ledger and plan. Keep source/date target index, browser and device acceptance deferred.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Extend handoff/mentions to support multiple eligible recipients and integrate explicit notes into ownership transfer with deterministic recovery and permission rechecks; add feature-specific partial-failure and client tests.
+   Files: `app/admin/lead-collaboration.server.ts`, `app/admin/crm.server.ts`, `app/admin/lead.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/LeadHandoff.tsx`, `../Proconsulting-App/src/LeadAssignment.tsx`
 
 ## Known risks and unfinished work
 
@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T14:00:11.436Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c55kk8/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T14:00:37.402Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c55kk8/test.log`
-- **passed**: `npm run build` (2026-12-05T14:00:44.062Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c55kk8/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T14:10:20.576Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mJHFNl/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T14:10:49.174Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mJHFNl/test.log`
+- **passed**: `npm run build` (2026-12-05T14:10:55.826Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mJHFNl/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -320,5 +320,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **immigrationProfile**: Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.
 - **serviceDestinationFilters**: Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA.
 - **sourceDateFilters**: Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA.
+- **leadCollaboration**: Single-recipient source staged; both flags default-off. No target, browser, device, deployment or OTA acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

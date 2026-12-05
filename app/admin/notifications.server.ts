@@ -2,17 +2,20 @@ import {createHash} from "node:crypto";
 import {parseFirstResponsePolicy,currentUnassignedEscalation} from "./reminder-policy";
 import {AppwriteError,getDocument,listDocuments,query,updateDocument} from "~/lib/appwrite.server";
 import {allow,leadFor,serialized,staffAccessLock} from "./crm.server";
-import {canManage,canUseCRM,type Lead,type Staff,type Task} from "./domain";
+import {canManage,canUseCRM,isRestrictedManager,type Activity,type Lead,type Staff,type Task} from "./domain";
 import type {CaseRecord} from "./operations.server";
 import type {Appointment} from "./calendar.server";
 import {appointmentReminderDueAt,currentAppointmentReminderOffsets,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,currentTaskNotice,overdueTask,taskEscalationHours,delegatedTaskGrant} from "./reminder-policy";
 export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string;escalationHours?:string;reminderOffset?:string;policyHash?:string};
 async function currentNotice(staff:Staff,notice:Notice,now:string){
- if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case","case-review","first-response"].includes(notice.kind)||!notice.sourceId)return null;
+ if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case","case-review","first-response","handoff"].includes(notice.kind)||!notice.sourceId)return null;
  try{
   const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true";
   const taskSource=notice.kind==="task"?await getDocument<Task>("tasks",notice.sourceId):null;
   const lead=taskSource?.delegatedFrom&&delegation?await getDocument<Lead>("leads",notice.entityId):await leadFor(staff,notice.entityId);
+  if(notice.kind==="handoff"){
+   if(process.env.CRM_LEAD_COLLABORATION_ENABLED!=="true")return null;const current=await getDocument<Staff>("staff",staff.$id);if(!current.active||current.revocationPending||!canUseCRM(current)||isRestrictedManager(current))return null;const currentLead=await leadFor(current,notice.entityId);if(currentLead.duplicateOf||currentLead.version!==lead.version)return null;const event=await getDocument<Activity>("activities",notice.sourceId);let details;try{details=JSON.parse(event.details);}catch{return null;}const expected=createHash('sha256').update(`handoff-notice:${event.$id}:${current.$id}`).digest('hex').slice(0,36);if(notice.$id!==expected||event.entityId!==lead.$id||event.entityType!=="lead"||event.event!=="Handoff note added"||details?.recipient!==current.$id||notice.sourceVersion!==1||notice.dueAt!==event.$createdAt)return null;return {...notice,eventAt:event.$createdAt,title:"Enquiry handoff note",body:"A team member mentioned you in an enquiry handoff."};
+  }
   if(notice.kind==="first-response"){
    if(process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED!=="true")return null;
    const current=await getDocument<Staff>('staff',staff.$id),raw=current.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);
@@ -74,7 +77,7 @@ export async function readNotice(staff:Staff,id:string,now=new Date().toISOStrin
   const current=await currentNotice(staff,notice,now);if(!current)throw new Response("This reminder is no longer current. Refresh the inbox.",{status:409});
   await updateDocument("notifications",id,{read:true});
   };
-  return notice.kind==="case-review"||notice.kind==="task-escalation"||notice.kind==="first-response"||(notice.kind==="task"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true")?serialized(staffAccessLock,mark):mark();
+  return notice.kind==="handoff"||notice.kind==="case-review"||notice.kind==="task-escalation"||notice.kind==="first-response"||(notice.kind==="task"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true")?serialized(staffAccessLock,mark):mark();
  });
 }
 export type WorkerHealth={status:string;startedAt:string;finishedAt:string;lastSuccessAt:string;summary:string;errorCount:number};

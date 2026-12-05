@@ -882,3 +882,5 @@ CRM-IMM-01: A private versioned immigration profile stores staff-entered destina
 CRM-FILTER-01: Service and destination filters extend the scoped server-side enquiry query and compose with existing search, owner, stage, priority and paging. Native checks server capability and applies the same exact comparisons to the locally saved page when offline.
 
 CRM-FILTER-02: Source and received-date filters compose with scoped enquiry queries and existing web/native paging. Date input is an inclusive UTC calendar range translated to a half-open timestamp query; native verifies the server capability before applying filters.
+
+CRM-COLLAB-01: A versioned enquiry handoff note creates an activity and deterministic generic in-app notice. Recipient eligibility is checked against current lead access on write and again when reading the notice; no email is sent. This is separate from ownership transfer.

@@ -791,3 +791,5 @@ CRM-IMM-01: Keep staff-entered immigration profiles independent of original inta
 CRM-FILTER-01: Preserve legacy free-text service/destination values and use explicit exact matching without silent backfill or normalization. Keep page-local offline filtering distinct from the server-wide filtered query.
 
 CRM-FILTER-02: Explicit UTC calendar dates avoid silently applying the device timezone; the inclusive through date is translated to the next UTC midnight as an exclusive upper bound. Source uses existing stored values without backfill.
+
+CRM-COLLAB-01: Handoff notes are explicit enquiry activities and do not transfer ownership. In-app notifications contain no note text and disappear when the recipient loses current scope; deterministic IDs support duplicate-safe retry and uncertain writes fail closed.

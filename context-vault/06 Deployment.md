@@ -876,3 +876,5 @@ CRM-IMM-01: `CRM_IMMIGRATION_PROFILE_ENABLED` and `CRM_MOBILE_IMMIGRATION_PROFIL
 CRM-FILTER-01: `CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED` is default-off. Service and country indexes are declared in source only; provision and test Appwrite compound query combinations before enabling. No production deployment or OTA occurred.
 
 CRM-FILTER-02: `CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED` remains default-off. A source index is declared in source; target index creation, source length limits and composed system timestamp queries require verification before enablement. No deployment or OTA occurred.
+
+CRM-COLLAB-01: `CRM_LEAD_COLLABORATION_ENABLED` and `CRM_MOBILE_LEAD_COLLABORATION_ENABLED` are default-off. Existing activities and notifications collections are reused; target acceptance, deployment and OTA remain deferred.
