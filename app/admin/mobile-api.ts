@@ -1,3 +1,4 @@
+import {applyOfflineFollowUp} from "./offline-follow-up.server";
 import {leadTeamFilterOptions} from "./lead-team-filter.server";
 import {bulkCreateFollowUps} from "./bulk-follow-ups.server";
 import {collaborationOptions,addHandoffNote} from "./lead-collaboration.server";
@@ -547,8 +548,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       new URL(request.url).searchParams.get("deadlines")==="1" ? personalDeadlines(staff,updatedAt) : undefined,
       new URL(request.url).searchParams.get("applications")==="1" ? personalApplications(staff) : undefined,
     ]);
+    const offlineTaskForms=process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineFollowUps")==="1"?await Promise.all(tasks.filter(task=>task.owner===staff.$id&&task.status==='Open'&&!task.delegatedFrom&&!task.recurrence&&Number.isSafeInteger(task.version)&&task.version>0).map(async task=>{try{const lead=await leadFor(staff,task.leadId);return lead.owner===staff.$id&&!lead.duplicateOf&&!['Archived','Lost','Not eligible'].includes(lead.stage)?{taskId:task.$id,version:task.version,submissionId:randomUUID()}:null;}catch(error){if(error instanceof Response&&[403,404].includes(error.status))return null;throw error;}})):undefined;
     return reply({
-      sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",tagBulkAvailable:canManage(staff)&&process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true",escalationSettingsAvailable:canManage(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true",updatedAt, agenda, deadlines, applications,
+      teamFilterAvailable:canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED==="true",bulkFollowUpsAvailable:canManage(staff)&&process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true"&&process.env.CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED==="true",sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",tagBulkAvailable:canManage(staff)&&process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true",escalationSettingsAvailable:canManage(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true",updatedAt, agenda, deadlines, applications,
+      ...(offlineTaskForms?{offlineFollowUps:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,forms:offlineTaskForms.filter(form=>form!==null)}}:{}),
       ...(new URL(request.url).searchParams.get("offlineNotes")==="1"?{offlineNotes:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,forms:leads.documents.map(lead=>({leadId:lead.$id,submissionId:randomUUID()}))}}:{}),
       ...mobileLeads(leads),
       leadsHaveMore: leads.total > 25,
@@ -560,6 +563,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource === "offline-follow-up"){
+      if(process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED!=="true")return reply({error:"Offline follow-up updates are unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),id=recordId(request,"follow-up"),raw=await(await boundedBody(request,8192,"Offline follow-up")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="intent,outcome,submissionId,version")return reply({error:"Invalid offline follow-up."},400);return reply(await applyOfflineFollowUp(staff,id,body));
+    }
     if(params.resource === "bulk-follow-ups"){
       if(process.env.CRM_BULK_FOLLOW_UPS_ENABLED!=="true"||process.env.CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED!=="true")return reply({error:"Bulk follow-ups are unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,8192,"Bulk follow-ups")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="batchId,dueAt,entries,title")return reply({error:"Invalid bulk follow-ups."},400);return reply(await bulkCreateFollowUps(staff,body,()=>mobileStaff(request)));
     }

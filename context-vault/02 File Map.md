@@ -910,3 +910,5 @@ CRM-COLLAB-01: `tests/lead-handoff-interaction.test.mjs` exercises web paging wi
 CRM-BULK-TASK-01: `app/admin/bulk-follow-ups.server.ts` orchestrates batches; `lead-bulk-followups.tsx`, `mobile-api.ts` and native `src/BulkFollowUps.tsx` provide selection, preview and results. The existing `createTask` service enforces current lead version and management scope for this path.
 
 CRM-FILTER-03: `app/admin/lead-team-filter.server.ts` provides the manager-only team directory; `crm.server.ts`, `leads.tsx` and `mobile-api.ts` enforce and expose the query. Native `src/LeadTeamFilter.tsx` connects the picker.
+
+MOB-OFFLINE-01: `app/admin/offline-follow-up.server.ts` handles scoped idempotent updates and `mobile-api.ts` supplies eligible forms/API. Native `src/queued-followups.ts`, `saved-follow-up-forms.ts`, `sync-queued-followups.ts`, `SavedFollowUpForm.tsx` and `PendingFollowUps.tsx` implement storage, review and sync.

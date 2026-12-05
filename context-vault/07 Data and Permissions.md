@@ -501,3 +501,5 @@ Queued text is hidden on background and expiry and isolated by staff ID/origin. 
 CRM-BULK-TASK-01: Bulk follow-up creation requires a current global management account. Each enquiry is rechecked under its lead lock with expected version, current assigned active counselor and non-closed status; task and audit records reuse existing private collections. Unexpected final audit outcomes retain locks for reconciliation. Target permissions and behavior remain unverified.
 
 CRM-FILTER-03: Only current global management can request arbitrary enquiry team filters or read the team-filter directory. Existing restricted-manager and counselor lead scope remains enforced; the filter does not create access grants.
+
+MOB-OFFLINE-01: Offline sync is limited to a current active owner of both the personal follow-up and its enquiry, with no delegation, recurrence, duplicate archive or closed enquiry. Encrypted pending updates remain bound to the same staff account; access-reviewed outcomes stay hidden until current access is checked.

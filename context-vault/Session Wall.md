@@ -3,25 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-team-filter]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-offline-followup]].
 
 ## Resume here
 
-**Session:** 2026-12-05-enquiry-team-filter
+**Session:** 2026-12-05-offline-followup
 
-**Active feature:** CRM-FILTER-03
+**Active feature:** MOB-OFFLINE-01
 
 **State:** in_progress
 
-**Objective:** Implement scoped enquiry team filtering on web and native.
+**Objective:** Implement safe durable offline follow-up status updates in the native app.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Management team filter
-- Scoped web and native navigation and pagination
-- Query compatibility and safety
+- Durable encrypted offline follow-up status queue
+- Explicit review and conflict handling
+- Shared scoped server update and safe retries
 
 ## Out of scope
 
@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TEAM-FILTER-QUERY | Team filter composes with current enquiry scope, search and pagination. | passed | Synthetic queries compose team with scoped reference search, owner, service, destination, stage and pagination; target query acceptance remains deferred. |
-| TEAM-FILTER-CLIENTS | Eligible web and native users can apply and clear the filter without losing existing list behavior. | passed | Web and native team selection, clearing and filter preservation are implemented with synthetic render/API/client checks; actual browser/device acceptance remains deferred. |
-| TEAM-FILTER-SAFETY | Team scope, filter validation and pagination are verified. | passed | Synthetic tests deny counselor and restricted-manager arbitrary teams, reject invalid IDs and verify global management queries; target acceptance remains deferred. |
+| OFFLINE-TASK-STORAGE | Authorized users can safely prepare and retain eligible follow-up status changes offline. | pending | Implemented in source: account-bound encrypted saved forms and queue; synthetic cache, storage and component checks pass. Physical-device and Router lifecycle acceptance remain pending. |
+| OFFLINE-TASK-SYNC | Queued updates sync with current scope, idempotency and version conflict handling. | pending | Implemented in source: explicit sync, current authorization/version checks, idempotent marker and uncertain-write handling; synthetic server and connected queue/sync checks pass. Target schema and deployment acceptance remain pending. |
+| OFFLINE-TASK-CLIENT | Native users can review, retry and discard queued changes without losing uncertain outcomes. | pending | Implemented in source: review, explicit retry and discard with uncertain outcomes retained; synthetic component/sync checks pass. Actual Router lifecycle and device acceptance remain pending. |
 
 ## Exact next actions
 
-1. Select and implement the next approved independent source workflow from the feature ledger and plan. Preserve target combined-query and browser/device release checks for team filtering.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Verify outstanding native Router lifecycle for the implemented offline follow-up workflow and fix any blocking issue; keep target schema, deployment and physical-device acceptance pending. Then continue to the next approved feature without repeating completed work.
+   Files: `../Proconsulting-App/src/PendingFollowUps.tsx`, `../Proconsulting-App/src/SavedFollowUpForm.tsx`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/tests/offline-followup-connected.test.mjs`, `app/admin/offline-follow-up.server.ts`
 
 ## Known risks and unfinished work
 
@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T15:07:40.291Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XqacJ8/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T15:08:06.815Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XqacJ8/test.log`
-- **passed**: `npm run build` (2026-12-05T15:08:13.149Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XqacJ8/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T17:47:24.738Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jr1Ni2/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T17:47:49.214Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jr1Ni2/test.log`
+- **passed**: `npm run build` (2026-12-05T17:47:55.122Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jr1Ni2/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -323,5 +323,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **leadCollaboration**: Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified.
 - **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
+- **offlineFollowUp**: Source implemented and synthetic checks pass; CRM typecheck/tests/build and native typecheck/lint/125 tests passed. Native b97badc committed locally with no remote; CRM checkpoint staged for commit. Target schema, Router lifecycle, physical-device acceptance, deployment and OTA remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

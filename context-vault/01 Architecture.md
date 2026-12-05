@@ -892,3 +892,5 @@ CRM-COLLAB-01 continuation: recipient discovery now pages active staff by stable
 CRM-BULK-TASK-01: Management bulk follow-up creation uses the existing retry-safe follow-up service, with a batch-derived per-enquiry submission ID, atomic current lead version and manager checks, and per-item outcomes. Processing stops on authorization loss or an unconfirmed result.
 
 CRM-FILTER-03: Global managers can add a team ID to scoped enquiry-list queries; other roles cannot supply a team filter. Web/native use a bounded team directory and preserve the filter across server paging.
+
+MOB-OFFLINE-01: Eligible personal nonrecurring, nondelegated follow-up forms can be cached with account-bound versions and tokens. Native stores up to five queued complete/cancel updates in a separate encrypted two-bank queue. Explicit sync checks current identity and scoped server access; deterministic audit IDs and a task marker allow duplicate-safe acknowledgment. Uncertain writes retain locks for reconciliation.

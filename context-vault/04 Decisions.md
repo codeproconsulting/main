@@ -801,3 +801,5 @@ CRM-COLLAB-01: Page the raw active-staff directory using its last raw ID even if
 CRM-BULK-TASK-01: A batch does not create follow-ups for unassigned or closed enquiries. Per-enquiry IDs are derived deterministically from the batch and lead; unexpected outcomes stop further processing for operator review.
 
 CRM-FILTER-03: Team filtering is a global-management query narrowing option, not a grant of cross-team access. Restricted team managers and counselors cannot supply arbitrary team IDs.
+
+MOB-OFFLINE-01: Offline follow-up updates are explicit, account-bound and versioned; sync requires current server identity and ownership. A deterministic activity and `offlineChangeId` task marker distinguish a committed update from another actor’s change. Recurring and delegated work is not queued; uncertain writes require reconciliation.
