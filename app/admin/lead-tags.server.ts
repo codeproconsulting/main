@@ -68,3 +68,30 @@ export async function tagIndexBackfillStatus(staff:Staff){
   return {status:progress.status,processed:progress.processed};
  }catch(error){if(error instanceof AppwriteError&&error.status===404)return {status:'not_started',processed:0};throw error;}
 }
+
+// Inspect under the same locks as tag writes; mismatch never changes stored data.
+export async function verifyLeadTagIndex(staff:Staff,id:string){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ if(!idPattern.test(id))throw new Response('Invalid enquiry.',{status:400});
+ return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const current=await actor(staff);allow(canManage(current));await leadFor(current,id);const record=await stored(id);
+  const found=await listDocuments<{leadId:string;tag:string;active:boolean}>('lead_tag_memberships',[query('equal','leadId',[id]),query('equal','active',[true]),query('limit',undefined,[100])]);
+  if(found.total>100||found.documents.length!==found.total)throw new Response('Tag index needs administrator review.',{status:409});
+  const expected=new Set(record.tags.map(tag=>tagMembershipId(id,tag)));
+  const actual=new Set<string>();
+  for(const row of found.documents){let key:string;try{key=tagMembershipId(id,row.tag);}catch{throw new Response('Tag index needs administrator review.',{status:409});}if(row.leadId!==id||row.active!==true||row.$id!==key||actual.has(key))throw new Response('Tag index needs administrator review.',{status:409});actual.add(key);}
+  return {version:record.version,missing:[...expected].filter(key=>!actual.has(key)).length,stale:[...actual].filter(key=>!expected.has(key)).length};
+ }));
+}
+
+export async function verifyLeadTagIndexPage(staff:Staff,cursor=''){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ if(typeof cursor!=='string'||cursor&&!idPattern.test(cursor))throw new Response('Invalid verification cursor.',{status:400});
+ const current=await actor(staff);allow(canManage(current));
+ const page=await listDocuments<TagRecord>('lead_tag_sets',[query('orderAsc','$id'),query('limit',undefined,[26]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
+ if(page.documents.length>26||page.documents.some(row=>!idPattern.test(row.$id)||row.leadId!==row.$id))throw new Response('Tag source needs administrator review.',{status:409});
+ const rows=page.documents.slice(0,25);let missing=0,stale=0;
+ for(const row of rows){const result=await verifyLeadTagIndex(staff,row.$id);missing+=result.missing;stale+=result.stale;}
+ const fresh=await actor(staff);allow(canManage(fresh));
+ return {processed:rows.length,missing,stale,nextCursor:page.documents.length>25?rows.at(-1)!.$id:null};
+}

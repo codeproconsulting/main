@@ -902,3 +902,5 @@ Tag-index backfill can process 25 source tag sets per cursor page under per-enqu
 Tag-index backfill can persist a cursor and processed count in a private source-only progress collection under a serialized backfill lock. `scan_complete` does not grant read readiness.
 
 A default-off management-only web page can advance the tag backfill and display scan progress; a completed scan does not enable search.
+
+Staged tag-index verification compares active memberships against each authoritative tag set under lead/staff locks and pages through source records. This does not detect orphan index records or establish readiness.

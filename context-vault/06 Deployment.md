@@ -898,3 +898,5 @@ Do not run or enable staged tag-index backfill on a target until schema, cross-p
 The `lead_tag_index_progress` and membership schemas remain unapplied. A lost progress acknowledgement needs targeted lock reconciliation; do not interpret `scan_complete` as permission to enable filtering.
 
 The staged tag backfill page is gated by existing tags plus `CRM_LEAD_TAG_INDEX_WRITE_ENABLED`; do not enable on a target before schema and recovery prerequisites are met.
+
+Tag-index source verification is not an activation gate. Do not enable filtering based on scan or per-source verification results alone.

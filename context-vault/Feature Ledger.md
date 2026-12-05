@@ -866,3 +866,5 @@ CRM-TAGS-FILTER-01: 25-row cursor backfill pages staged and synthetic-tested acr
 CRM-TAGS-FILTER-01 stages management-only persistent progress with serialized page advancement and fail-closed uncertain writes. Tests cover resume and authorization; readiness, concurrency-safe activation, query and clients remain.
 
 CRM-TAGS-FILTER-01: management-only backfill status and batch page staged, with synthetic status authorization and error checks. Browser, readiness, filter and native remain open.
+
+CRM-TAGS-FILTER-01: per-enquiry and paged-source missing/stale membership verification staged and synthetic-tested; orphan checks, persistent verification, readiness, queries and clients remain.

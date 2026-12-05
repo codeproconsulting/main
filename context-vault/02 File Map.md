@@ -924,3 +924,5 @@ MOB-OFFLINE-01: `app/admin/offline-follow-up.server.ts` handles scoped idempoten
 `advanceTagIndexBackfill` in `app/admin/lead-tags.server.ts` stages durable management-only scan progress; verification and activation remain absent.
 
 `app/admin/lead-tag-backfill.tsx` provides the staged management backfill page at `/admin/lead-tag-backfill`.
+
+`verifyLeadTagIndex` and `verifyLeadTagIndexPage` in `app/admin/lead-tags.server.ts` stage read-only discrepancy checks; no user-facing verification or readiness gate exists.

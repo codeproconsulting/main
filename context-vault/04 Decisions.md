@@ -813,3 +813,5 @@ Backfill repeats a page after errors and returns its cursor only after every row
 An uncertain progress write retains the backfill lock for administrator reconciliation. Scan completion never implies readiness; no filter read path is enabled.
 
 The tag backfill page reports only processed count and scan status; scan completion is explicitly separate from index readiness.
+
+Tag verification is read-only and reports counts; a source-page scan alone cannot prove absence of orphan memberships or safe cross-process readiness.

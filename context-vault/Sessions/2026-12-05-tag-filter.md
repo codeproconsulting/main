@@ -15,3 +15,5 @@ Added management-only cursor-page backfill for 25 tag sets; retries repeat a pag
 Staged private progress schema and serialized management-only page advancement. Synthetic tests cover 27-row resume, unauthorized access and lost progress acknowledgement. Scan completion is not readiness; completeness verification, cross-process activation, operator UI, target checks and clients remain. CRM verifier passed.
 
 Added a default-off management-only web page for backfill progress and page advancement. Synthetic service checks verify role scope, status and rejection of an invalid ready state; CRM verifier passes. Browser acceptance, completeness gate, search and native controls remain open.
+
+Staged read-only verification of active membership IDs against each authoritative tag set, including 25-item source pages. Synthetic tests cover missing/stale, scope and pagination; CRM verifier passes. Verification does not detect orphan membership records, persist results, or establish readiness.
