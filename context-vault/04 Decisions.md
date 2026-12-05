@@ -821,3 +821,5 @@ Verification progress is stored separately from backfill and cannot enable reads
 Completed tag verification can be restarted by management with an audit event; a failed or uncertain restart retains the verification lock for targeted reconciliation.
 
 Management reconciliation of a known enquiry uses the authoritative tag set and existing locked audit path. Verification must be restarted after a repair.
+
+Orphan membership retirement is explicit, audited and rechecks current source under lead/staff locks. Verification must be repeated afterward; uncertain writes retain locks.

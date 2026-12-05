@@ -932,3 +932,5 @@ MOB-OFFLINE-01: `app/admin/offline-follow-up.server.ts` handles scoped idempoten
 `app/admin/lead-tag-backfill.tsx` stages management verification progress and restart controls alongside backfill.
 
 `app/admin/lead-tag-backfill.tsx` stages check and reconcile controls for a known enquiry reference.
+
+`findTagSourceIssues` and `retireOrphanTagMembership` in `app/admin/lead-tags.server.ts` support staged management discovery and repair; the backfill page exposes them.

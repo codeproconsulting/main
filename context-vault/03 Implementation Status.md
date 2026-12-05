@@ -1120,3 +1120,5 @@ CRM-TAGS-FILTER-01 stages reverse membership verification and persistent two-pas
 CRM-TAGS-FILTER-01 stages management verification controls and audited restart. Actionable discrepancy repair, concurrency-safe readiness, filter and clients remain open.
 
 CRM-TAGS-FILTER-01 stages management check/reconcile of a known enquiry. Discrepancy discovery, orphan repair, readiness and filtering remain open.
+
+CRM-TAGS-FILTER-01 stages management discovery of tag-index discrepancies and targeted orphan retirement. Readiness, scoped filtering and clients remain unfinished; browser/target acceptance pending.

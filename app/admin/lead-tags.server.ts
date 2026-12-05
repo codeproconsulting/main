@@ -97,14 +97,14 @@ export async function verifyLeadTagIndexPage(staff:Staff,cursor=''){
 }
 
 // A source scan cannot discover active memberships whose source record no longer exists.
-export async function verifyTagMembershipPage(staff:Staff,cursor=''){
+export async function verifyTagMembershipPage(staff:Staff,cursor='',includeFindings=false){
  enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
  if(typeof cursor!=='string'||cursor&&!idPattern.test(cursor))throw new Response('Invalid verification cursor.',{status:400});
  const current=await actor(staff);allow(canManage(current));
  type Membership={leadId:string;tag:string;active:boolean};
  const page=await listDocuments<Membership>('lead_tag_memberships',[query('equal','active',[true]),query('orderAsc','$id'),query('limit',undefined,[26]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
  if(page.documents.length>26)throw new Response('Tag index needs administrator review.',{status:409});
- let orphaned=0;const rows=page.documents.slice(0,25);
+ let orphaned=0;const findings:string[]=[];const rows=page.documents.slice(0,25);
  for(const row of rows){
   if(!idPattern.test(row.leadId)||!idPattern.test(row.$id))throw new Response('Tag index needs administrator review.',{status:409});
   await serialized(`lead:${row.leadId}`,()=>serialized(staffAccessLock,async()=>{
@@ -112,12 +112,12 @@ export async function verifyTagMembershipPage(staff:Staff,cursor=''){
    try{latest=await getDocument<Membership>('lead_tag_memberships',row.$id);}catch(error){if(error instanceof AppwriteError&&error.status===404)return;throw error;}
    if(latest.active===false)return;
    try{if(latest.active!==true||latest.leadId!==row.leadId||tagMembershipId(latest.leadId,latest.tag)!==row.$id)throw Error();}catch{throw new Response('Tag index needs administrator review.',{status:409});}
-   try{await leadFor(fresh,latest.leadId);}catch(error){if(error instanceof Response&&error.status===404){orphaned++;return;}throw error;}
-   const source=await stored(latest.leadId);if(!source.tags.some(tag=>tagMembershipId(latest.leadId,tag)===row.$id))orphaned++;
+   try{await leadFor(fresh,latest.leadId);}catch(error){if(error instanceof Response&&error.status===404){orphaned++;findings.push(row.$id);return;}throw error;}
+   const source=await stored(latest.leadId);if(!source.tags.some(tag=>tagMembershipId(latest.leadId,tag)===row.$id)){orphaned++;findings.push(row.$id);}
   }));
  }
  const fresh=await actor(staff);allow(canManage(fresh));
- return {processed:rows.length,orphaned,nextCursor:page.documents.length>25?rows.at(-1)!.$id:null};
+ return {processed:rows.length,orphaned,nextCursor:page.documents.length>25?rows.at(-1)!.$id:null,...(includeFindings?{findings}: {})};
 }
 
 // Verification evidence is resumable but never enables reads by itself.
@@ -157,4 +157,31 @@ export async function restartTagIndexVerification(staff:Staff){
   catch{throw new UnconfirmedMutation('Tag verification restart needs administrator reconciliation.');}
   return {phase:'source'};
  });
+}
+
+// Report references only to authorized management; a finding is a point-in-time observation.
+export async function findTagSourceIssues(staff:Staff,cursor=''){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ if(typeof cursor!=='string'||cursor&&!idPattern.test(cursor))throw new Response('Invalid verification cursor.',{status:400});
+ const current=await actor(staff);allow(canManage(current));
+ const page=await listDocuments<TagRecord>('lead_tag_sets',[query('orderAsc','$id'),query('limit',undefined,[26]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
+ if(page.documents.length>26||page.documents.some(row=>!idPattern.test(row.$id)||row.leadId!==row.$id))throw new Response('Tag source needs administrator review.',{status:409});
+ const rows=page.documents.slice(0,25),findings:{id:string;missing:number;stale:number}[]=[];
+ for(const row of rows){const result=await verifyLeadTagIndex(staff,row.$id);if(result.missing||result.stale)findings.push({id:row.$id,missing:result.missing,stale:result.stale});}
+ const fresh=await actor(staff);allow(canManage(fresh));return {findings,nextCursor:page.documents.length>25?rows.at(-1)!.$id:null};
+}
+
+export async function retireOrphanTagMembership(staff:Staff,id:string){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ if(!idPattern.test(id))throw new Response('Invalid membership reference.',{status:400});
+ type Membership={leadId:string;tag:string;active:boolean};const requester=await actor(staff);allow(canManage(requester));const initial=await getDocument<Membership>('lead_tag_memberships',id);
+ if(!idPattern.test(initial.leadId))throw new Response('Tag index needs administrator review.',{status:409});
+ return serialized(`lead:${initial.leadId}`,()=>serialized(staffAccessLock,async()=>{
+  const current=await actor(staff);allow(canManage(current));const latest=await getDocument<Membership>('lead_tag_memberships',id);
+  try{if(latest.leadId!==initial.leadId||latest.active!==true||tagMembershipId(latest.leadId,latest.tag)!==id)throw Error();}catch{throw new Response('Tag membership changed. Review it again.',{status:409});}
+  let exists=true;try{await leadFor(current,latest.leadId);}catch(error){if(error instanceof Response&&error.status===404)exists=false;else throw error;}
+  if(exists&&(await stored(latest.leadId)).tags.some(tag=>tagMembershipId(latest.leadId,tag)===id))throw new Response('This membership is still needed.',{status:409});
+  try{await audit(current,latest.leadId,'lead','Orphan tag membership retirement requested',{membershipId:id});await updateDocument('lead_tag_memberships',id,{active:false});}catch{throw new UnconfirmedMutation('Tag membership retirement needs administrator reconciliation.');}
+  return {retired:true};
+ }));
 }

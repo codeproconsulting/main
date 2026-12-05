@@ -874,3 +874,5 @@ CRM-TAGS-FILTER-01: reverse orphan-membership scan and resumable two-pass verifi
 CRM-TAGS-FILTER-01: management verification status, advancement and audited restart staged; synthetic authorization tests and CRM verifier pass. Actionable repair, readiness, query and clients remain.
 
 CRM-TAGS-FILTER-01: staged management check and repair for known enquiry references. Synthetic service coverage and CRM verifier pass; browser, orphan repair, readiness, filtering and clients remain.
+
+CRM-TAGS-FILTER-01: staged paged management discrepancy discovery and explicit orphan retirement with current-source/role rechecks. Synthetic service tests and CRM verifier pass; readiness, filters, browser and target remain.

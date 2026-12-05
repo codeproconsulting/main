@@ -906,3 +906,5 @@ The source-only `lead_tag_index_verification` collection remains unapplied. Do n
 The staged tag verification page reports aggregate counts only and does not activate filtering. Source-only schema, browser and target checks remain pending.
 
 Known-enquiry tag-index repair is staged behind the existing default-off index flag; target schema and browser acceptance remain unverified.
+
+Tag-index discovery and orphan retirement are source-only behind the existing default-off index-write flag. No target schema or browser verification has been performed.

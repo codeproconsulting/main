@@ -910,3 +910,5 @@ Tag-index verification stages two resumable passes: authoritative tag sets detec
 The staged management tag-index page can advance two-way verification, display aggregate discrepancy counts and restart a completed verification. These controls do not enable search.
 
 The staged management index page can check and reconcile a known enquiry reference using existing locked services. Orphan membership repair remains separate.
+
+The staged management page can page through discrepancy references and retire an orphan membership after fresh management, membership and authoritative-source checks under existing locks.
