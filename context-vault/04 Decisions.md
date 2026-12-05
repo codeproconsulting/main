@@ -773,3 +773,5 @@ CMS-MOB-01: When stored article markup changes under sanitization, normal web sa
 CRM-CUSTOM-01: Custom answers are separate from original submissions; field visibility is all scoped CRM staff or global management. Audit records field identifiers and versions, not answer values.
 
 CRM-CUSTOM-01: Required transition fields must be visible to all scoped staff. Editing choices preserves old values, which must be corrected before a required transition. Initial intake is not blocked.
+
+CRM-CUSTOM-01: Never reject incoming enquiries for custom fields unavailable at intake. Require missing current/target-stage values before ordinary transitions or duplicate archival; allow duplicate restoration even if requirements changed.

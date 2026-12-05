@@ -770,3 +770,5 @@ CMS-MOB-01 remains staged with target/browser/device and release acceptance pend
 CRM-CUSTOM-01 in progress: default-off management-defined text/number/single-choice fields and scoped web/native enquiry values are staged. Four service tests, web render, mobile API and native interaction checks plus CRM verifier and mobile typecheck/lint/96 tests pass. Native `d417589` local only. Definition editing, required-stage enforcement and target/browser/device acceptance remain open.
 
 CRM-CUSTOM-01 continuation: staged definition editing and required custom values for ordinary web/native/bulk stage transitions. Six focused service checks, web render, CRM verifier and mobile typecheck/lint/96 tests pass; native `d698966` local only. Initial intake, duplicate archive/restore and target/device acceptance remain open.
+
+CRM-CUSTOM-01 continuation: staged New-stage missing indicators and completion before exit, plus duplicate archive enforcement; duplicate restoration remains a recovery exception. Focused service/intake/API checks, CRM verifier and mobile typecheck/lint/96 tests pass; native `4ebea66` local only. Target/browser/device acceptance remains open.

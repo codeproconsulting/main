@@ -781,6 +781,7 @@ export async function resolveDuplicate(staff: Staff, id: string, form: FormData)
       stage = "Archived";
     }
 
+    const commit = async () => {
     const changes = {
       ...(!restore && lead.intakeRouting === "pending" ? { intakeRouting: "" } : {}),
       stage, duplicateOf: targetId, duplicatePriorStage: restore ? "" : lead.stage,
@@ -798,6 +799,10 @@ export async function resolveDuplicate(staff: Staff, id: string, form: FormData)
       if (definitiveWriteRejection(error)) throw error;
       throw new UnconfirmedMutation("The duplicate decision may have saved. Ask an administrator to reconcile it before retrying.");
     }
+    };
+    // Restoring a duplicate is a recovery operation; it must remain possible even if requirements changed.
+    if(!restore&&stage!==lead.stage&&process.env.CRM_CUSTOM_FIELDS_ENABLED==='true')return serialized('custom-fields:definitions',async()=>{const {requireCustomFieldsForStage}=await import('./custom-fields.server');await requireCustomFieldsForStage(id,stage!,lead.stage);return commit();});
+    return commit();
   });
   if (restore) return serialized(`lead:${id}`, save);
   const [first, second] = [id, targetId].sort();
@@ -890,7 +895,7 @@ export async function updateLead(
           throw error;
         }
       };
-      const save = () => stage!==lead.stage&&process.env.CRM_CUSTOM_FIELDS_ENABLED==='true' ? serialized('custom-fields:definitions',async()=>{const {requireCustomFieldsForStage}=await import('./custom-fields.server');await requireCustomFieldsForStage(id,stage);return commit();}) : commit();
+      const save = () => stage!==lead.stage&&process.env.CRM_CUSTOM_FIELDS_ENABLED==='true' ? serialized('custom-fields:definitions',async()=>{const {requireCustomFieldsForStage}=await import('./custom-fields.server');await requireCustomFieldsForStage(id,stage,lead.stage);return commit();}) : commit();
       if (route) return serialized(appointmentCalendarLock, save);
       if (!transferring && mode !== "bulk") return save();
       return serialized(staffAccessLock, async () => {

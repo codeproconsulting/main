@@ -858,3 +858,5 @@ CMS-MOB-01: `CRM_MOBILE_ARTICLE_BULK_ARCHIVE_ENABLED` and `CRM_ARTICLE_BULK_ARCH
 CRM-CUSTOM-01: `CRM_CUSTOM_FIELDS_ENABLED` and `CRM_MOBILE_CUSTOM_FIELDS_ENABLED` remain default-off; `custom_field_definitions` and `lead_custom_values` schema are source-only. No provisioning or deployment occurred.
 
 CRM-CUSTOM-01: Definition schema now includes `requiredStages`; additive setup and rollout remain deferred. Flags remain default-off.
+
+CRM-CUSTOM-01: Both feature flags remain default-off; additive schema and coordinated target/browser/device acceptance precede rollout. No deployment or OTA occurred.

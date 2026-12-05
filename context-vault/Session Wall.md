@@ -32,14 +32,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DEFINITIONS | Authorized management can define and archive supported fields | pending | Default-off web management supports create, edit, archive and restore for text, number and single-choice definitions with role visibility and stage requirements; synthetic service and web render checks pass. Target/browser acceptance remains open. |
-| VALUES | Authorized staff can safely view and update permitted lead values on web and native | pending | Scoped web/native enquiry values share version checks and role filtering; both show required stages. Synthetic service/API, web render and native checks pass; target/device acceptance remains open. Native d698966 local only. |
-| LIFECYCLE | Version conflicts, visibility and safe failure handling are verified | pending | Shared ordinary web/mobile/bulk stage transitions validate active required values under enquiry and definition locks; option removal preserves old answers but blocks the required transition. Six focused service checks, web render, CRM verifier and mobile typecheck/lint/96 tests pass. Initial New stage and duplicate decision archive/restore paths are not enforced; target/browser/device acceptance remains open. |
+| DEFINITIONS | Authorized management can define and archive supported fields | pending | Text, number and choice definitions support management creation, editing, visibility, stage requirements and archive/restore. Eight focused service checks and web render checks pass. Target/browser acceptance remains open. |
+| VALUES | Authorized staff can safely view and update permitted lead values on web and native | pending | Web/native scoped enquiry fields include current-stage missing indicators and preserve hidden values. Focused service/API, web render and mobile typecheck/lint/96 tests pass. Native 4ebea66 local only; target/device acceptance remains open. |
+| LIFECYCLE | Version conflicts, visibility and safe failure handling are verified | pending | Stage requirements cover ordinary transitions and duplicate archival; initial New intake remains durable with a missing indicator, and leaving New requires completion. Duplicate restoration deliberately remains possible if rules changed, with missing-state indication afterward. Focused 97 service/intake/API checks, CRM verifier and mobile checks pass; target/browser/device acceptance remains open. |
 
 ## Exact next actions
 
-1. Complete required-field lifecycle across duplicate archive/restore and new-enquiry entry without losing intake; cover conflicts, permissions and cross-client behavior, then continue to the next approved feature.
-   Files: `app/admin/crm.server.ts`, `app/admin/custom-fields.server.ts`, `app/admin/manual-leads.server.ts`, `tests/custom-fields.test.mjs`
+1. Keep custom fields staged pending target/browser/device acceptance; continue to the next substantial approved CRM/mobile source workflow from the ledger without waiting for release gates.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -145,15 +145,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Recovery draft retention remains indefinite until explicitly discarded; no automatic expiry is configured. Backups can retain discarded content.
 - Bulk article archive is staged default-off and is not transactional. An unconfirmed item stops the batch and may retain post/staff locks requiring reconciliation. Browser, target and physical-device acceptance remain pending.
 - Web source sanitization acknowledgement and raw revision preservation are implemented locally; actual browser acceptance and release remain pending.
-- CRM-CUSTOM-01 is default-off and source-only. Required-stage rules currently cover ordinary updates, not initial New stage or duplicate archive/restore; additional schema and target/browser/device acceptance remain pending. Unconfirmed writes may retain lead/staff/definition locks.
+- CRM-CUSTOM-01 is default-off and source-only. New-stage requirements never block intake; duplicate restoration intentionally bypasses requirements as a recovery action and signals missing values. Additive schema, browser/device and target acceptance remain pending; uncertain writes may retain locks.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T08:09:46.450Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUWGrb/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T08:10:07.450Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUWGrb/test.log`
-- **passed**: `npm run build` (2026-12-05T08:10:13.465Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUWGrb/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T08:14:41.780Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EdCUe7/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T08:15:02.846Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EdCUe7/test.log`
+- **passed**: `npm run build` (2026-12-05T08:15:08.836Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-EdCUe7/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

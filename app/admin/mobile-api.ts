@@ -473,8 +473,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       })) });
     }
     if (params.resource === "lead") {
-      const staff = await mobileStaff(request);
-      return reply(editableLead(await leadFor(staff, recordId(request)),staff));
+      const staff = await mobileStaff(request),lead=await leadFor(staff,recordId(request));
+      let customFieldsStatus:''|'missing'|'unavailable'='';if(process.env.CRM_CUSTOM_FIELDS_ENABLED==='true'&&process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED==='true'&&!lead.duplicateOf)try{if((await customFieldsFor(staff,lead.$id)).missingCurrent)customFieldsStatus='missing';}catch(error){if(error instanceof Response&&[302,401,403,404].includes(error.status))throw error;customFieldsStatus='unavailable';}
+      return reply({...editableLead(lead,staff),...(customFieldsStatus?{customFieldsStatus}:{})});
     }
     if (params.resource === "follow-up-history") {
       const staff=await mobileStaff(request);

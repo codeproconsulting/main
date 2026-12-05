@@ -864,3 +864,5 @@ CMS-MOB-01: Native bulk archival uses the same per-article publication service t
 CRM-CUSTOM-01: Staged custom definitions and per-enquiry values live in separate private collections; web and native use shared scoped authorization and version checks.
 
 CRM-CUSTOM-01: Ordinary lead stage changes validate required custom values under the shared definition lock. Initial intake and duplicate decision paths are not yet covered.
+
+CRM-CUSTOM-01: Stage checks include ordinary transitions and duplicate archival. Initial intake remains durable; required New fields are enforced before leaving, while duplicate restoration remains a recovery exception.
