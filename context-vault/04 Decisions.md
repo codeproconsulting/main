@@ -763,3 +763,5 @@ CMS-MOB-01: Native recovery loads HTML only and rechecks the recovery revision a
 CMS-MOB-01: Native recovery autosaves body only and preserves existing web recovery fields; unreviewed drafts or mismatched versions block writes and uncertain outcomes halt retries.
 
 CMS-MOB-01: Recovery drafts are retained until explicitly discarded; automatic expiry is deferred pending a retention decision. The saved timestamp supports manual review.
+
+CMS-MOB-01: Bulk archival requires publisher permission, uses per-article revision/audit controls and stops after uncertain outcomes or access loss. Completed items are not rolled back.

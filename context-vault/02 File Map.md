@@ -876,3 +876,5 @@ Web autosave hook: `app/admin/article-autosave.ts`; synthetic lifecycle checks: 
 Native recovery review: `../Proconsulting-App/src/ArticleRecovery.tsx`; transport and capability: `app/admin/mobile-api.ts`, `app/admin/mobile-content.server.ts`.
 
 Native body autosave: `../Proconsulting-App/src/useArticleRecoveryAutosave.ts`; shared merge and conflict checks: `app/admin/article-recovery.server.ts`.
+
+Bulk archive source: `app/admin/article-bulk-archive.server.ts`, `app/admin/blogs.tsx`; checks: `tests/article-bulk-archive.test.mjs`, `tests/article-bulk-archive-web.test.mjs`.

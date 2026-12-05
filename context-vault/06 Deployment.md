@@ -850,3 +850,5 @@ CMS-MOB-01: Recovery discard and autosave remain source-only/default-off pending
 CMS-MOB-01: `CRM_MOBILE_ARTICLE_RECOVERY_ENABLED` and `CRM_ARTICLE_RECOVERY_ENABLED` remain default-off; no schema provisioning, OTA publication or deployment occurred.
 
 CMS-MOB-01: Native body recovery remains separately gated and source-only; no target schema, OTA or deployment was applied.
+
+CMS-MOB-01: `CRM_ARTICLE_BULK_ARCHIVE_ENABLED` stays default-off pending mobile, browser and target acceptance. No production changes were made.

@@ -856,3 +856,5 @@ CMS-MOB-01: Recovery discard clears the active payload but retains a monotonic r
 CMS-MOB-01: Native recovery review and discard call the same actor-bound versioned service through separately gated mobile API resources.
 
 CMS-MOB-01: Native body recovery autosave shares the private versioned store and preserves other recovery metadata written on web.
+
+CMS-MOB-01: Staged web bulk archival delegates each selected version to the existing publication service; batches report individual outcomes and are not transactional.

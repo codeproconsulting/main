@@ -758,3 +758,5 @@ CMS-MOB-01 continuation: native reviewed recovery HTML loads into body editor on
 CMS-MOB-01 continuation: staged online native body recovery autosave preserving web recovery metadata, with version and unconfirmed-write guards. Focused service/API tests, mobile typecheck/lint/92 tests and CRM verifier pass. Native `7b5a201` local only; retention and target/device acceptance remain open.
 
 CMS-MOB-01 continuation: synthetic cross-client recovery races and last-saved timestamps added. Eight focused service tests, mobile typecheck/lint/92 tests and CRM verifier pass. Native `6c67d3c` local only; automatic retention and target/device acceptance remain open.
+
+CMS-MOB-01 continuation: staged default-off web bulk archive with versioned selection, publisher authorization, partial results and uncertain-write halt. Focused CMS/web checks and full verifier pass; mobile/browser/target acceptance remain open.
