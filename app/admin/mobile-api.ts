@@ -1,3 +1,4 @@
+import {bulkArchiveArticles} from "./article-bulk-archive.server";
 import {readArticleRecovery,discardArticleRecovery,saveArticleRecoveryBody} from "./article-recovery.server";
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {mobileArticle,mobileArticles,mobileArticleCanonical,mobileArticleFeatured,mobileArticleImageDetails,mobileArticleSocial,mobileArticleTags,mobileBodySource,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions,mobileVisualBlocks} from "./mobile-content.server";
@@ -518,6 +519,13 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='article-bulk-archive'){
+      if(process.env.CRM_ARTICLE_BULK_ARCHIVE_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_BULK_ARCHIVE_ENABLED!=='true')return reply({error:'Bulk archive is not enabled.'},404);
+      if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),raw=await(await boundedBody(request,4096,'Bulk archive')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).join(',')!=='entries'||!Array.isArray(body.entries))return reply({error:'Invalid archive selection.'},400);
+      return reply(await bulkArchiveArticles(staff,body.entries,refresh));
+    }
     if(params.resource==='article-visual-structure'){
       if(process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true')return reply({error:'Visual editing is not enabled.'},404);
       if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);

@@ -1058,3 +1058,5 @@ CMS-MOB-01: Native online body recovery autosave is staged default-off. Other me
 CMS-MOB-01: Synthetic concurrent web/native recovery writes and discard races pass version checks; web/native review shows a validated last-saved time. Automatic retention and target/device acceptance remain open.
 
 CMS-MOB-01: Default-off web bulk archive supports up to 20 versioned items with explicit confirmation and partial results. Mobile, browser and target acceptance remain open.
+
+CMS-MOB-01: Native bulk archive is staged with current-page selection, confirmation and partial outcomes. Target, browser and physical-device acceptance remain open; native `9bd9381` local only.

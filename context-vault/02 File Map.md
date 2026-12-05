@@ -878,3 +878,5 @@ Native recovery review: `../Proconsulting-App/src/ArticleRecovery.tsx`; transpor
 Native body autosave: `../Proconsulting-App/src/useArticleRecoveryAutosave.ts`; shared merge and conflict checks: `app/admin/article-recovery.server.ts`.
 
 Bulk archive source: `app/admin/article-bulk-archive.server.ts`, `app/admin/blogs.tsx`; checks: `tests/article-bulk-archive.test.mjs`, `tests/article-bulk-archive-web.test.mjs`.
+
+Native bulk archive: `../Proconsulting-App/src/ArticleBulkArchive.tsx`; transport: `app/admin/mobile-api.ts` and `app/admin/mobile-content.server.ts`.

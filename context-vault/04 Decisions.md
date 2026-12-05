@@ -765,3 +765,5 @@ CMS-MOB-01: Native recovery autosaves body only and preserves existing web recov
 CMS-MOB-01: Recovery drafts are retained until explicitly discarded; automatic expiry is deferred pending a retention decision. The saved timestamp supports manual review.
 
 CMS-MOB-01: Bulk archival requires publisher permission, uses per-article revision/audit controls and stops after uncertain outcomes or access loss. Completed items are not rolled back.
+
+CMS-MOB-01: Mobile bulk archive requires both general and mobile feature flags; connectivity changes invalidate pending confirmations.

@@ -852,3 +852,5 @@ CMS-MOB-01: `CRM_MOBILE_ARTICLE_RECOVERY_ENABLED` and `CRM_ARTICLE_RECOVERY_ENAB
 CMS-MOB-01: Native body recovery remains separately gated and source-only; no target schema, OTA or deployment was applied.
 
 CMS-MOB-01: `CRM_ARTICLE_BULK_ARCHIVE_ENABLED` stays default-off pending mobile, browser and target acceptance. No production changes were made.
+
+CMS-MOB-01: `CRM_MOBILE_ARTICLE_BULK_ARCHIVE_ENABLED` and `CRM_ARTICLE_BULK_ARCHIVE_ENABLED` remain default-off pending target/browser/device acceptance. No deployment or OTA publication occurred.
