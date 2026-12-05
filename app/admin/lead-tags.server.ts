@@ -95,3 +95,46 @@ export async function verifyLeadTagIndexPage(staff:Staff,cursor=''){
  const fresh=await actor(staff);allow(canManage(fresh));
  return {processed:rows.length,missing,stale,nextCursor:page.documents.length>25?rows.at(-1)!.$id:null};
 }
+
+// A source scan cannot discover active memberships whose source record no longer exists.
+export async function verifyTagMembershipPage(staff:Staff,cursor=''){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ if(typeof cursor!=='string'||cursor&&!idPattern.test(cursor))throw new Response('Invalid verification cursor.',{status:400});
+ const current=await actor(staff);allow(canManage(current));
+ type Membership={leadId:string;tag:string;active:boolean};
+ const page=await listDocuments<Membership>('lead_tag_memberships',[query('equal','active',[true]),query('orderAsc','$id'),query('limit',undefined,[26]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
+ if(page.documents.length>26)throw new Response('Tag index needs administrator review.',{status:409});
+ let orphaned=0;const rows=page.documents.slice(0,25);
+ for(const row of rows){
+  if(!idPattern.test(row.leadId)||!idPattern.test(row.$id))throw new Response('Tag index needs administrator review.',{status:409});
+  await serialized(`lead:${row.leadId}`,()=>serialized(staffAccessLock,async()=>{
+   const fresh=await actor(staff);allow(canManage(fresh));let latest:Membership;
+   try{latest=await getDocument<Membership>('lead_tag_memberships',row.$id);}catch(error){if(error instanceof AppwriteError&&error.status===404)return;throw error;}
+   if(latest.active===false)return;
+   try{if(latest.active!==true||latest.leadId!==row.leadId||tagMembershipId(latest.leadId,latest.tag)!==row.$id)throw Error();}catch{throw new Response('Tag index needs administrator review.',{status:409});}
+   try{await leadFor(fresh,latest.leadId);}catch(error){if(error instanceof Response&&error.status===404){orphaned++;return;}throw error;}
+   const source=await stored(latest.leadId);if(!source.tags.some(tag=>tagMembershipId(latest.leadId,tag)===row.$id))orphaned++;
+  }));
+ }
+ const fresh=await actor(staff);allow(canManage(fresh));
+ return {processed:rows.length,orphaned,nextCursor:page.documents.length>25?rows.at(-1)!.$id:null};
+}
+
+// Verification evidence is resumable but never enables reads by itself.
+export async function advanceTagIndexVerification(staff:Staff){
+ enabled();if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag index is unavailable.',{status:404});
+ return serialized('tag-index:verify',async()=>{
+  const current=await actor(staff);allow(canManage(current));
+  if((await tagIndexBackfillStatus(staff)).status!=='scan_complete')throw new Response('Finish the backfill before verification.',{status:409});
+  type State={phase:'source'|'membership'|'complete';cursor:string;processed:number;missing:number;stale:number;orphaned:number};
+  let state:State|undefined;try{state=await getDocument<State>('lead_tag_index_verification','verification');}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}
+  if(state&&(!['source','membership','complete'].includes(state.phase)||typeof state.cursor!=='string'||state.cursor&&!idPattern.test(state.cursor)||[state.processed,state.missing,state.stale,state.orphaned].some(n=>!Number.isSafeInteger(n)||n<0)))throw new Response('Verification progress needs review.',{status:409});
+  if(state?.phase==='complete')return state;
+  const base:State=state||{phase:'source',cursor:'',processed:0,missing:0,stale:0,orphaned:0};
+  let next:State;
+  if(base.phase==='source'){const page=await verifyLeadTagIndexPage(staff,base.cursor);next={...base,phase:page.nextCursor?'source':'membership',cursor:page.nextCursor||'',processed:base.processed+page.processed,missing:base.missing+page.missing,stale:base.stale+page.stale};}
+  else {const page=await verifyTagMembershipPage(staff,base.cursor);next={...base,phase:page.nextCursor?'membership':'complete',cursor:page.nextCursor||'',processed:base.processed+page.processed,orphaned:base.orphaned+page.orphaned};}
+  try{if(state)await updateDocument('lead_tag_index_verification','verification',next);else await createDocument('lead_tag_index_verification',next,'verification');}catch{throw new UnconfirmedMutation('Tag verification progress needs administrator reconciliation.');}
+  return next;
+ });
+}

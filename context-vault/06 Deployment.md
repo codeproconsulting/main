@@ -900,3 +900,5 @@ The `lead_tag_index_progress` and membership schemas remain unapplied. A lost pr
 The staged tag backfill page is gated by existing tags plus `CRM_LEAD_TAG_INDEX_WRITE_ENABLED`; do not enable on a target before schema and recovery prerequisites are met.
 
 Tag-index source verification is not an activation gate. Do not enable filtering based on scan or per-source verification results alone.
+
+The source-only `lead_tag_index_verification` collection remains unapplied. Do not treat completed verification as readiness without validating concurrency, cross-process configuration and target queries.

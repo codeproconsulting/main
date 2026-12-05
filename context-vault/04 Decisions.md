@@ -815,3 +815,5 @@ An uncertain progress write retains the backfill lock for administrator reconcil
 The tag backfill page reports only processed count and scan status; scan completion is explicitly separate from index readiness.
 
 Tag verification is read-only and reports counts; a source-page scan alone cannot prove absence of orphan memberships or safe cross-process readiness.
+
+Verification progress is stored separately from backfill and cannot enable reads. Orphan counts include active memberships with missing source enquiries or tags; uncertain progress writes retain the verification lock.

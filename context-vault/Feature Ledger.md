@@ -868,3 +868,5 @@ CRM-TAGS-FILTER-01 stages management-only persistent progress with serialized pa
 CRM-TAGS-FILTER-01: management-only backfill status and batch page staged, with synthetic status authorization and error checks. Browser, readiness, filter and native remain open.
 
 CRM-TAGS-FILTER-01: per-enquiry and paged-source missing/stale membership verification staged and synthetic-tested; orphan checks, persistent verification, readiness, queries and clients remain.
+
+CRM-TAGS-FILTER-01: reverse orphan-membership scan and resumable two-pass verification counts staged with synthetic tests. Verification UI/restart, cross-process readiness, query and clients remain.

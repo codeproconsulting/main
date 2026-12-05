@@ -17,3 +17,5 @@ Staged private progress schema and serialized management-only page advancement. 
 Added a default-off management-only web page for backfill progress and page advancement. Synthetic service checks verify role scope, status and rejection of an invalid ready state; CRM verifier passes. Browser acceptance, completeness gate, search and native controls remain open.
 
 Staged read-only verification of active membership IDs against each authoritative tag set, including 25-item source pages. Synthetic tests cover missing/stale, scope and pagination; CRM verifier passes. Verification does not detect orphan membership records, persist results, or establish readiness.
+
+Staged reverse active-membership scan and separately persisted two-pass verification counts. Synthetic checks cover missing sources, role restrictions and two-phase progress; CRM verifier passes. Verification evidence is not readiness; reset/reconciliation, UI, concurrent deployment guarantees and target checks remain.

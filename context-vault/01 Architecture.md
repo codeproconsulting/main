@@ -904,3 +904,5 @@ Tag-index backfill can persist a cursor and processed count in a private source-
 A default-off management-only web page can advance the tag backfill and display scan progress; a completed scan does not enable search.
 
 Staged tag-index verification compares active memberships against each authoritative tag set under lead/staff locks and pages through source records. This does not detect orphan index records or establish readiness.
+
+Tag-index verification stages two resumable passes: authoritative tag sets detect missing/stale membership, and active membership records detect orphaned entries. Per-enquiry checks use existing locks; completion is not a cross-process readiness guarantee.
