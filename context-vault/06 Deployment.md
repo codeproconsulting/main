@@ -888,3 +888,5 @@ CRM-BULK-TASK-01: `CRM_BULK_FOLLOW_UPS_ENABLED` and `CRM_MOBILE_BULK_FOLLOW_UPS_
 CRM-FILTER-03: `CRM_LEAD_TEAM_FILTER_ENABLED` and `CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED` remain default-off. Existing `teamId` lead index and team directory are reused; target combined queries, browser/device and deployment remain unverified.
 
 MOB-OFFLINE-01: `CRM_OFFLINE_FOLLOW_UP_ENABLED` remains default-off. The optional tasks `offlineChangeId` attribute is declared in source only; schema provisioning, target acceptance, deployment and OTA remain deferred. Do not enable the flag before additive schema and reconciliation procedures are verified.
+
+The staged `lead_tag_memberships` schema has not been applied to Appwrite. Do not enable or advertise tag filtering before a validated backfill, consistency gate and target checks exist.

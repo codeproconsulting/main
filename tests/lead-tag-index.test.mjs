@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'vite';import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
+test('membership writes can be retried and fail closed on uncertain storage',async()=>{
+ const original=global.fetch,env={...process.env},rows=new Map();let lose=false;
+ Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic',APPWRITE_DATABASE_ID:'synthetic'});
+ const vite=await createServer({root,configFile:false,resolve:{alias:{'~':root+'app'}},server:{middlewareMode:true,hmr:false,ws:false},logLevel:'error'});
+ global.fetch=async(input,opts={})=>{const match=new URL(input).pathname.match(/lead_tag_memberships\/documents(?:\/([^/]+))?$/);assert.ok(match);const id=match[1],method=opts.method||'GET';if(method==='GET')return rows.has(id)?Response.json(rows.get(id)):Response.json({}, {status:404});const body=JSON.parse(opts.body);if(method==='POST'){rows.set(body.documentId,body.data);if(lose)throw new Error('lost acknowledgement');return Response.json(body.data);}if(method==='PATCH'){rows.set(id,{...rows.get(id),...body.data});return Response.json(rows.get(id));}throw Error('Unexpected request');};
+ try {const {updateTagMemberships}=await vite.ssrLoadModule('/app/admin/lead-tag-index.server.ts');await updateTagMemberships('lead-one',[],['Germany']);await updateTagMemberships('lead-one',[],['germany']);assert.equal(rows.size,1);await updateTagMemberships('lead-one',['Germany'],[]);assert.equal([...rows.values()][0].active,false);await updateTagMemberships('lead-one',[],['Germany']);assert.equal([...rows.values()][0].active,true);lose=true;await assert.rejects(()=>updateTagMemberships('lead-two',[],['Italy']),e=>e instanceof Response&&e.status===503);lose=false;await updateTagMemberships('lead-two',[],['Italy']);assert.equal(rows.size,2);}
+ finally{global.fetch=original;for(const key of Object.keys(process.env))if(!(key in env))delete process.env[key];Object.assign(process.env,env);await vite.close();}
+});

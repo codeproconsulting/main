@@ -914,3 +914,5 @@ CRM-FILTER-03: `app/admin/lead-team-filter.server.ts` provides the manager-only 
 MOB-OFFLINE-01: `app/admin/offline-follow-up.server.ts` handles scoped idempotent updates and `mobile-api.ts` supplies eligible forms/API. Native `src/queued-followups.ts`, `saved-follow-up-forms.ts`, `sync-queued-followups.ts`, `SavedFollowUpForm.tsx` and `PendingFollowUps.tsx` implement storage, review and sync.
 
 `app/admin/lead-tag-membership.ts` defines deterministic tag membership IDs and diffs for the planned enquiry tag filter; persistence and querying are not yet connected.
+
+`app/admin/lead-tag-index.server.ts` stages idempotent membership writes; the collection schema is source-only and no caller exposes filtering.

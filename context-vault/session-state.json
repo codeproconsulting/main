@@ -18,7 +18,7 @@
       "id": "TAG-FILTER-INDEX",
       "description": "Tag membership is queryable and remains correct when tags change.",
       "status": "pending",
-      "evidence": "Deterministic case-insensitive membership IDs and membership-diff validation implemented and synthetic-tested. Persistence, safe backfill, write consistency and querying remain unimplemented."
+      "evidence": "Deterministic identifiers, additive source schema and idempotent active/inactive membership writes are staged and synthetic-tested, including lost acknowledgement. Writes are not connected to tag changes; backfill, synchronization, read-side gating and target schema remain unimplemented."
     },
     {
       "id": "TAG-FILTER-SCOPE",
@@ -36,8 +36,9 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement membership storage, recovery-safe tag writes and backfill using the existing deterministic membership helper; then add scoped paginated server filtering and web/native controls. Do not expose an incomplete index.",
+      "action": "Connect membership writes to tag changes under the existing enquiry lock with fail-closed handling, and implement safe resumable backfill and read-side readiness gating. Then build scoped paginated queries and web/native controls; never expose a partial index.",
       "files": [
+        "app/admin/lead-tag-index.server.ts",
         "app/admin/lead-tag-membership.ts",
         "app/admin/lead-tags.server.ts",
         "app/admin/crm.server.ts",
@@ -322,31 +323,31 @@
     "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.",
     "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.",
     "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.",
-    "tagFiltering": "Not implemented. Current tag sets are stored as JSON in lead_tag_sets and have no queryable membership index; target schema and backfill are not provisioned."
+    "tagFiltering": "Membership helper, source-only schema and idempotent writes staged; no target schema or backfill. Tag updates and reads do not use the index. CRM verifier and focused synthetic test passed."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:01:42.291Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/typecheck.log"
+      "checkedAt": "2026-12-05T18:03:37.079Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-afl7RV/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:02:08.811Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/test.log"
+      "checkedAt": "2026-12-05T18:04:03.350Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-afl7RV/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:02:15.040Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/build.log"
+      "checkedAt": "2026-12-05T18:04:09.480Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-afl7RV/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T18:02:29.871Z",
-  "verifiedSourceFingerprint": "b726b264a22127d19a9ed0cd87dd9ef4b5fe7956ac85e0096207edd8fc6eaec1"
+  "updatedAt": "2026-12-05T18:04:28.108Z",
+  "verifiedSourceFingerprint": "71aabad43b7ae59409eaaf60e0c54453d58ba3f5406b919bd97cc29c2f78acd3"
 }

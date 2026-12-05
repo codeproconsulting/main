@@ -5,3 +5,5 @@ Approved remaining work from [[Feature Ledger]]: implement complete scoped, pagi
 MOB-OFFLINE-01 remains staged, not complete; see [[2026-12-05-offline-followup]]. Real Router, target schema and physical-device acceptance remain open.
 
 Source now includes deterministic case-insensitive membership IDs and a validated add/remove diff helper. A focused synthetic test covers stable IDs, change sets and invalid inputs; CRM typecheck, tests and build pass. Helper is not wired into tag writes or queries; schema, backfill, synchronization and both interfaces remain.
+
+Added source-only `lead_tag_memberships` schema and isolated idempotent active/inactive membership writes. Synthetic test covers retries, deletion/reactivation and lost acknowledgment. The helper must run under the enquiry lock and treats errors as unconfirmed; it is not yet called by tag writes or backfill. CRM typecheck/tests/build pass. No target schema applied.

@@ -1102,3 +1102,5 @@ CRM-FILTER-03: Default-off team filtering is staged for global management on web
 MOB-OFFLINE-01 in progress: native can queue complete/cancel updates for eligible saved personal follow-ups and review/sync them while online. Recurring/delegated follow-ups and rescheduling remain online-only. Synthetic service, storage, conflict and component checks pass; full connected lifecycle, target and device acceptance remain pending.
 
 CRM-TAGS-FILTER-01: membership identifier and diff primitives are staged; indexed storage, safe backfill, scope, web/native filtering and target acceptance remain unimplemented.
+
+CRM-TAGS-FILTER-01 stages source-only membership schema and idempotent writes; tag-change integration, resumable backfill, readiness gate, query and clients remain unimplemented.

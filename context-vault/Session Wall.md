@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Deterministic case-insensitive membership IDs and membership-diff validation implemented and synthetic-tested. Persistence, safe backfill, write consistency and querying remain unimplemented. |
+| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Deterministic identifiers, additive source schema and idempotent active/inactive membership writes are staged and synthetic-tested, including lost acknowledgement. Writes are not connected to tag changes; backfill, synchronization, read-side gating and target schema remain unimplemented. |
 | TAG-FILTER-SCOPE | Filtering and pagination enforce current staff scope and combine correctly with other filters. | pending | Not implemented. |
 | TAG-FILTER-CLIENTS | Web and native users can filter, clear and page tagged enquiries. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Implement membership storage, recovery-safe tag writes and backfill using the existing deterministic membership helper; then add scoped paginated server filtering and web/native controls. Do not expose an incomplete index.
-   Files: `app/admin/lead-tag-membership.ts`, `app/admin/lead-tags.server.ts`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`
+1. Connect membership writes to tag changes under the existing enquiry lock with fail-closed handling, and implement safe resumable backfill and read-side readiness gating. Then build scoped paginated queries and web/native controls; never expose a partial index.
+   Files: `app/admin/lead-tag-index.server.ts`, `app/admin/lead-tag-membership.ts`, `app/admin/lead-tags.server.ts`, `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
@@ -151,9 +151,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T18:01:42.291Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T18:02:08.811Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/test.log`
-- **passed**: `npm run build` (2026-12-05T18:02:15.040Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8qc1MT/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T18:03:37.079Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-afl7RV/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T18:04:03.350Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-afl7RV/test.log`
+- **passed**: `npm run build` (2026-12-05T18:04:09.480Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-afl7RV/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -325,6 +325,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
 - **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.
-- **tagFiltering**: Not implemented. Current tag sets are stored as JSON in lead_tag_sets and have no queryable membership index; target schema and backfill are not provisioned.
+- **tagFiltering**: Membership helper, source-only schema and idempotent writes staged; no target schema or backfill. Tag updates and reads do not use the index. CRM verifier and focused synthetic test passed.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

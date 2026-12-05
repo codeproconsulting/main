@@ -856,3 +856,5 @@ MOB-OFFLINE-01: connected saved form, navigation guard and WorkspaceRoute synthe
 MOB-OFFLINE-01 remains staged with real Router, target and device acceptance open. Continued independent source work under CRM-TAGS-FILTER-01: full scoped web/native tag filtering, requiring a queryable membership model and safe backfill; not implemented. [[Sessions/2026-12-05-tag-filter]]
 
 CRM-TAGS-FILTER-01: staged deterministic case-insensitive membership IDs and validated diffs, with synthetic test and CRM verifier pass. Storage synchronization, backfill, scoped query and web/native controls remain.
+
+CRM-TAGS-FILTER-01: source-only membership schema and idempotent active/inactive writes staged and synthetic-tested, including lost acknowledgment. No tag write integration, backfill, readiness gate, scoped query or clients yet.

@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 5, 2026, 11:01 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 5, 2026, 11:03 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,9 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Added
 
-- `app/admin/lead-tag-membership.ts`
-- `tests/lead-tag-membership.test.mjs`
+- `app/admin/lead-tag-index.server.ts`
+- `tests/lead-tag-index.test.mjs`
+
+## Modified
+
+- `scripts/appwrite-schema.mjs`
