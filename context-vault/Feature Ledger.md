@@ -754,3 +754,5 @@ CMS-MOB-01 continuation: staged version-checked web recovery discard with monoto
 CMS-MOB-01 continuation: native recovery review and versioned discard staged; API role checks, native typecheck/lint/88 tests and full CRM verifier pass. Native `57d9a61` local only; restore/autosave, retention and device/target acceptance remain open.
 
 CMS-MOB-01 continuation: native reviewed recovery HTML loads into body editor only after fresh article/recovery version checks. Native typecheck/lint/89 tests plus 13 focused interactions and CRM verifier pass. Native `38c730b` local only; metadata recovery and autosave remain open.
+
+CMS-MOB-01 continuation: staged online native body recovery autosave preserving web recovery metadata, with version and unconfirmed-write guards. Focused service/API tests, mobile typecheck/lint/92 tests and CRM verifier pass. Native `7b5a201` local only; retention and target/device acceptance remain open.

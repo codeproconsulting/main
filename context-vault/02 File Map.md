@@ -874,3 +874,5 @@ Web recovery review: `app/admin/article-recovery.tsx`; synthetic UI checks: `tes
 Web autosave hook: `app/admin/article-autosave.ts`; synthetic lifecycle checks: `tests/article-autosave.test.mjs`.
 
 Native recovery review: `../Proconsulting-App/src/ArticleRecovery.tsx`; transport and capability: `app/admin/mobile-api.ts`, `app/admin/mobile-content.server.ts`.
+
+Native body autosave: `../Proconsulting-App/src/useArticleRecoveryAutosave.ts`; shared merge and conflict checks: `app/admin/article-recovery.server.ts`.

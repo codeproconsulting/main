@@ -848,3 +848,5 @@ CMS-MOB-01: Web autosave remains default-off pending additive recovery collectio
 CMS-MOB-01: Recovery discard and autosave remain source-only/default-off pending schema, retention, browser/device and target acceptance.
 
 CMS-MOB-01: `CRM_MOBILE_ARTICLE_RECOVERY_ENABLED` and `CRM_ARTICLE_RECOVERY_ENABLED` remain default-off; no schema provisioning, OTA publication or deployment occurred.
+
+CMS-MOB-01: Native body recovery remains separately gated and source-only; no target schema, OTA or deployment was applied.

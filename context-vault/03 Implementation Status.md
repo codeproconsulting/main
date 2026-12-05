@@ -1052,3 +1052,5 @@ CMS-MOB-01: Default-off web recovery can explicitly discard a reviewed draft wit
 CMS-MOB-01: Native recovery review and explicit discard are staged; native restore/autosave, retention and device/target acceptance remain open. Native commit `57d9a61` is local only.
 
 CMS-MOB-01: Native reviewed recovery HTML can load into the body editor after article and recovery revision checks. Other metadata remains manual; native autosave and device/target acceptance remain open.
+
+CMS-MOB-01: Native online body recovery autosave is staged default-off. Other metadata, retention, target and device acceptance remain open; native commit `7b5a201` is local only.

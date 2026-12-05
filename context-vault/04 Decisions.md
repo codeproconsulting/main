@@ -759,3 +759,5 @@ CMS-MOB-01: Recovery discard uses a versioned empty marker instead of deleting t
 CMS-MOB-01: Mobile recovery requires both general and separate mobile feature flags and uses the same per-actor versioned discard; recovery HTML is shown as text.
 
 CMS-MOB-01: Native recovery loads HTML only and rechecks the recovery revision at editor entry; normal preview and explicit save remain required.
+
+CMS-MOB-01: Native recovery autosaves body only and preserves existing web recovery fields; unreviewed drafts or mismatched versions block writes and uncertain outcomes halt retries.

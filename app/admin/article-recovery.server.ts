@@ -35,3 +35,13 @@ export async function discardArticleRecovery(staff:Staff,id:string,revision:numb
  enabled();if(!validId(id)||!validId(staff.$id)||!Number.isSafeInteger(revision)||revision<1)throw new Response('Invalid recovery version.',{status:400});
  return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{const {actor,post}=await current(staff,id,refresh);const previous=await read(actor.$id,id);if(!previous||previous.payload===''||previous.revision!==revision)throw new Response('The recovery draft changed. Review it again.',{status:409});const next=revision+1;if(!Number.isSafeInteger(next))throw new Response('Recovery revision limit reached.',{status:409});try{await updateDocument('article_recovery',draftId(actor.$id,id),{payload:'',postVersion:post.version,revision:next});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Recovery discard could not be confirmed. Contact an administrator before retrying.');}return {revision:next};}));
 }
+
+export async function saveArticleRecoveryBody(staff:Staff,id:string,postVersion:number,revision:number,body:string,refresh:()=>Promise<Staff>){
+ if(typeof body!=='string'||body.length>500000)throw new Response('Invalid recovery content.',{status:400});
+ const previous=await readArticleRecovery(staff,id,refresh);
+ if((previous?.revision??0)!==revision||previous?.stale)throw new Response('The recovery draft changed. Review it again.',{status:409});
+ let content:Record<string,unknown>;
+ if(previous?.content){content={...(previous.content as Record<string,unknown>),body};}
+ else{const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));const post=await getDocument<Post>('posts',id);allow(!protectedPublication(post)||canPublish(actor));if(post.version!==postVersion)throw new Response('The article changed. Reload before saving recovery.',{status:409});const {featureImageAlt}=await import('./content.server');content={title:post.title??'',body,excerpt:post.excerpt??'',image:post.image??'',imageAlt:featureImageAlt(post),metaTitle:post.metaTitle??'',metaDescription:post.metaDescription??'',author:post.author??''};}
+ return saveArticleRecovery(staff,id,postVersion,revision,content,refresh);
+}

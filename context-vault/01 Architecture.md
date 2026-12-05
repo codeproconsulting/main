@@ -854,3 +854,5 @@ CMS-MOB-01: Staged web autosave writes private actor-bound recovery snapshots in
 CMS-MOB-01: Recovery discard clears the active payload but retains a monotonic revision marker to reject stale concurrent writers.
 
 CMS-MOB-01: Native recovery review and discard call the same actor-bound versioned service through separately gated mobile API resources.
+
+CMS-MOB-01: Native body recovery autosave shares the private versioned store and preserves other recovery metadata written on web.

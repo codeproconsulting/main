@@ -1,4 +1,4 @@
-import {readArticleRecovery,discardArticleRecovery} from "./article-recovery.server";
+import {readArticleRecovery,discardArticleRecovery,saveArticleRecoveryBody} from "./article-recovery.server";
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {mobileArticle,mobileArticles,mobileArticleCanonical,mobileArticleFeatured,mobileArticleImageDetails,mobileArticleSocial,mobileArticleTags,mobileBodySource,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions,mobileVisualBlocks} from "./mobile-content.server";
 import {mobileArticleBlocks} from "./mobile-article-blocks.server";
@@ -582,6 +582,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(key=>!['revisionId','version','restoreEditorial','restoreSocial','restoreCanonical'].includes(key))||typeof body.revisionId!=='string'||!Number.isSafeInteger(body.version)||body.restoreEditorial!==undefined&&typeof body.restoreEditorial!=='boolean'||body.restoreSocial!==undefined&&typeof body.restoreSocial!=='boolean'||body.restoreCanonical!==undefined&&typeof body.restoreCanonical!=='boolean')return reply({error:'Invalid revision fields.'},400);
       return reply(await restoreMobilePost(staff,id,body.revisionId,body.version,refresh,body.restoreEditorial===true,body.restoreSocial===true,body.restoreCanonical===true));
+    }
+    if(params.resource==='article-recovery-body'){
+      if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true')return reply({error:'Article recovery is not enabled.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,2*1024*1024,'Recovery content')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='body,postVersion,revision'||!Number.isSafeInteger(body.postVersion)||!Number.isSafeInteger(body.revision)||typeof body.body!=='string')return reply({error:'Invalid recovery content.'},400);
+      return reply(await saveArticleRecoveryBody(staff,id,body.postVersion,body.revision,body.body,refresh));
     }
     if(params.resource==='article-recovery'){
       if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true')return reply({error:'Article recovery is not enabled.'},404);
