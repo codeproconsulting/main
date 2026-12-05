@@ -892,3 +892,5 @@ CRM-TAGS-01: `app/admin/lead-tags.server.ts` owns scoped tag operations; `lead-t
 CRM-TAGS-01 continuation: native `src/BulkLeadTags.tsx` provides management bulk selection, preview and results; native interaction tests exercise confirmation, connectivity and uncertainty. CRM mobile API tests cover scoped reads, individual writes and management bulk submissions.
 
 CRM-QUAL-01: `app/admin/lead-qualification.ts` validates the controlled choices, `lead-qualification.server.ts` applies scoped versioned writes and audit, and `lead-qualification-page.tsx` plus mobile `src/LeadQualification.tsx` provide the interfaces.
+
+CRM-IMM-01: `app/admin/immigration-profile.ts` validates the fields, `immigration-profile.server.ts` applies scoped versioned audited writes, and `lead-immigration-profile.tsx` plus native `src/LeadImmigrationProfile.tsx` provide controls.

@@ -785,3 +785,5 @@ CRM-TAGS-01: Keep tags separate from the original enquiry and require version ch
 CRM-TAGS-01: Revalidate the authenticated session for each batch item; stop and report remaining items when access is denied or a write is uncertain. Batch previews identify the selected records before submission.
 
 CRM-QUAL-01: Qualification and lost reasons remain explicit staff-maintained data, independent of lifecycle stage and original intake. Historical stages are not backfilled or inferred; archived duplicate records are read-only.
+
+CRM-IMM-01: Keep staff-entered immigration profiles independent of original intake and application cases. A case-officer name is a reference rather than an authorization or assignment, and date notes do not create reminders.

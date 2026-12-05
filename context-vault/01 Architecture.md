@@ -876,3 +876,5 @@ CRM-TAGS-01: Enquiry tag sets use a separate versioned private record keyed by e
 CRM-TAGS-01 continuation: the native manager bulk interface uses a dedicated management-only paginated selection endpoint and shared versioned mutation. Each batch item refreshes the authenticated session. Both client previews include selected names; uncertain outcomes halt further submissions until review.
 
 CRM-QUAL-01: A private versioned enquiry qualification record stores a structured result, lost-reason category and optional context independently of stage and original intake. Web/native use the same scoped service; archived duplicates remain read-only.
+
+CRM-IMM-01: A private versioned immigration profile stores staff-entered destination, visa category, relevant background, case-officer reference, dates and review notes separately from intake and applications. Web/native share scoped service operations; archived duplicate profiles are read-only.

@@ -1,12 +1,12 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-05-enquiry-qualification",
+  "sessionId": "2026-12-05-immigration-profile",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-QUAL-01",
-  "objective": "Implement scoped, structured enquiry qualification outcomes and lost reasons across web and native.",
+  "activeFeature": "CRM-IMM-01",
+  "objective": "Implement scoped structured immigration enquiry profiles across web and native.",
   "scope": [
-    "Structured qualification outcome and lost reason",
+    "Structured immigration enquiry profile",
     "Scoped web and native editing",
     "Safe versioning and audit"
   ],
@@ -15,28 +15,28 @@
   ],
   "acceptance": [
     {
-      "id": "QUAL-SERVICE",
-      "description": "Authorized staff can read and update structured qualification outcomes and lost reasons with audit and concurrency safety.",
+      "id": "IMM-SERVICE",
+      "description": "Authorized staff can read and update structured immigration details with audit and concurrency safety.",
       "status": "passed",
-      "evidence": "Scoped service, controlled choices and audit pass synthetic access and version tests. Target schema and production acceptance remain deferred."
+      "evidence": "Scoped profile service and audit pass synthetic read/write, validation and role checks. Target schema and production acceptance remain deferred."
     },
     {
-      "id": "QUAL-CLIENTS",
-      "description": "Web and native enquiry workspaces support the structured workflow.",
+      "id": "IMM-CLIENTS",
+      "description": "Web and native enquiry workspaces support the structured profile.",
       "status": "passed",
-      "evidence": "Web and native controls and connected mobile API pass synthetic render and interaction tests. Browser and device acceptance remain deferred."
+      "evidence": "Web and native profiles and connected mobile API pass synthetic render and interaction tests. Browser and physical-device acceptance remain deferred."
     },
     {
-      "id": "QUAL-SAFETY",
+      "id": "IMM-SAFETY",
       "description": "Scope, version conflicts, archived records and uncertain outcomes are verified.",
       "status": "passed",
-      "evidence": "Synthetic tests cover foreign access, revocation, archived duplicate, concurrent/stale writes and uncertain acknowledgments; target acceptance remains deferred."
+      "evidence": "Synthetic tests cover foreign access, revoked staff, read-only duplicates, stale and concurrent updates and uncertain acknowledgments; target acceptance remains deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Select and implement the next approved independent workflow from the ledger and implementation plan. Preserve deferred target, browser and device acceptance for qualification.",
+      "action": "Select and implement the next approved independent workflow from the ledger and plan. Preserve deferred target, browser and device acceptance for immigration profiles.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -309,31 +309,32 @@
     "firstContactDiscovery": "Synthetic signed-in web filter/save HTML passed; native capability guard 2d2fcc4 local only. Visual/device and target multi-stage query/release remain pending.",
     "referenceSearch": "Web and native source staged; native c82bca4 local only. Synthetic scope/API and web HTTP checks pass; no target query, deployment, OTA or device acceptance.",
     "structuredContact": "Projection-enabled pre-contact filtering and scoped recorded/unknown/invalid report source staged. Native 45c5976 local only; synthetic tests and general checks pass. No target schema, deployment, OTA or device action.",
-    "leadQualification": "Source locally verified; optional collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance."
+    "leadQualification": "Source locally verified; optional collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.",
+    "immigrationProfile": "Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:56:54.218Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d6Ahl4/typecheck.log"
+      "checkedAt": "2026-12-05T09:02:14.678Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:57:17.631Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d6Ahl4/test.log"
+      "checkedAt": "2026-12-05T09:02:38.613Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T08:57:23.773Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d6Ahl4/build.log"
+      "checkedAt": "2026-12-05T09:02:44.785Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T08:58:12.895Z",
-  "verifiedSourceFingerprint": "af4c483d97504becaf716d1d94da69e5c29f7f5ff53401118bb980288208659d"
+  "updatedAt": "2026-12-05T09:03:09.832Z",
+  "verifiedSourceFingerprint": "b5660f807a879078f37b5351d2e240e0cfb2cb911034388096069f4577586e86"
 }

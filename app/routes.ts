@@ -42,6 +42,7 @@ export default [
     route("lead-bulk-tags", "admin/lead-bulk-tags.tsx"),
     route("leads/:id/qualification", "admin/lead-qualification-page.tsx"),
     route("leads/:id/tags", "admin/lead-tags.tsx"),
+    route("leads/:id/immigration-profile", "admin/lead-immigration-profile.tsx"),
     route("leads/:id/education-profile", "admin/lead-education-profile.tsx"),
     route("leads/:id/communication", "admin/lead-communication.tsx"),
     route("leads/:id/custom-fields", "admin/lead-custom-fields.tsx"),

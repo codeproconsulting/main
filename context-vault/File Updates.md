@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 5, 2026, 1:56 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 5, 2026, 2:02 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,11 +8,11 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Added
 
-- `app/admin/lead-qualification-page.tsx`
-- `app/admin/lead-qualification.server.ts`
-- `app/admin/lead-qualification.ts`
-- `tests/lead-qualification-web.test.mjs`
-- `tests/lead-qualification.test.mjs`
+- `app/admin/immigration-profile.server.ts`
+- `app/admin/immigration-profile.ts`
+- `app/admin/lead-immigration-profile.tsx`
+- `tests/immigration-profile-web.test.mjs`
+- `tests/immigration-profile.test.mjs`
 
 ## Modified
 

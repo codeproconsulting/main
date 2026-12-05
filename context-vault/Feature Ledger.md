@@ -794,3 +794,9 @@ CRM-TAGS-01 locally accepted with target/browser/device acceptance deferred. CRM
 CRM-QUAL-01 in progress: default-off scoped structured qualification results, lost-reason categories and contextual notes are connected across web and native. Synthetic service, API, web-render and native interaction tests pass. Stage transitions remain independent; target/browser/device acceptance remains open.
 
 CRM-QUAL-01 source locally accepted: CRM verifier and native typecheck/lint/107 tests passed; native `47c776a` local only. Target/browser/device and deployment acceptance remain deferred.
+
+CRM-QUAL-01 locally accepted with target/browser/device acceptance deferred. CRM-IMM-01 begins the approved structured immigration enquiry profile.
+
+CRM-IMM-01 in progress: default-off scoped immigration enquiry profile is connected on web/native. Synthetic service, API, web-render and native interaction checks pass; case-officer and dates are reference text only. Target/browser/device acceptance is pending.
+
+CRM-IMM-01 source locally accepted: CRM verifier and native typecheck/lint/109 tests passed; native `3440d4d` local only. Target/browser/device and deployment acceptance remain deferred.

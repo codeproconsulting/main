@@ -3,23 +3,23 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-qualification]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-immigration-profile]].
 
 ## Resume here
 
-**Session:** 2026-12-05-enquiry-qualification
+**Session:** 2026-12-05-immigration-profile
 
-**Active feature:** CRM-QUAL-01
+**Active feature:** CRM-IMM-01
 
 **State:** in_progress
 
-**Objective:** Implement scoped, structured enquiry qualification outcomes and lost reasons across web and native.
+**Objective:** Implement scoped structured immigration enquiry profiles across web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Structured qualification outcome and lost reason
+- Structured immigration enquiry profile
 - Scoped web and native editing
 - Safe versioning and audit
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| QUAL-SERVICE | Authorized staff can read and update structured qualification outcomes and lost reasons with audit and concurrency safety. | passed | Scoped service, controlled choices and audit pass synthetic access and version tests. Target schema and production acceptance remain deferred. |
-| QUAL-CLIENTS | Web and native enquiry workspaces support the structured workflow. | passed | Web and native controls and connected mobile API pass synthetic render and interaction tests. Browser and device acceptance remain deferred. |
-| QUAL-SAFETY | Scope, version conflicts, archived records and uncertain outcomes are verified. | passed | Synthetic tests cover foreign access, revocation, archived duplicate, concurrent/stale writes and uncertain acknowledgments; target acceptance remains deferred. |
+| IMM-SERVICE | Authorized staff can read and update structured immigration details with audit and concurrency safety. | passed | Scoped profile service and audit pass synthetic read/write, validation and role checks. Target schema and production acceptance remain deferred. |
+| IMM-CLIENTS | Web and native enquiry workspaces support the structured profile. | passed | Web and native profiles and connected mobile API pass synthetic render and interaction tests. Browser and physical-device acceptance remain deferred. |
+| IMM-SAFETY | Scope, version conflicts, archived records and uncertain outcomes are verified. | passed | Synthetic tests cover foreign access, revoked staff, read-only duplicates, stale and concurrent updates and uncertain acknowledgments; target acceptance remains deferred. |
 
 ## Exact next actions
 
-1. Select and implement the next approved independent workflow from the ledger and implementation plan. Preserve deferred target, browser and device acceptance for qualification.
+1. Select and implement the next approved independent workflow from the ledger and plan. Preserve deferred target, browser and device acceptance for immigration profiles.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T08:56:54.218Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d6Ahl4/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T08:57:17.631Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d6Ahl4/test.log`
-- **passed**: `npm run build` (2026-12-05T08:57:23.773Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d6Ahl4/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T09:02:14.678Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T09:02:38.613Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/test.log`
+- **passed**: `npm run build` (2026-12-05T09:02:44.785Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eoHQaR/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -317,5 +317,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **referenceSearch**: Web and native source staged; native c82bca4 local only. Synthetic scope/API and web HTTP checks pass; no target query, deployment, OTA or device acceptance.
 - **structuredContact**: Projection-enabled pre-contact filtering and scoped recorded/unknown/invalid report source staged. Native 45c5976 local only; synthetic tests and general checks pass. No target schema, deployment, OTA or device action.
 - **leadQualification**: Source locally verified; optional collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.
+- **immigrationProfile**: Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

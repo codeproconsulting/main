@@ -1078,3 +1078,5 @@ CRM-TAGS-01 in progress: individual scoped web/native tags and web manager bulk 
 CRM-TAGS-01: individual and bulk tagging are connected on web and native in source. Synthetic service, API and rendered native/web tests cover scope, version conflicts, revocation and uncertain outcomes. Browser, target schema and device acceptance remain pending; tag-based filtering and duplicate reconciliation remain unimplemented.
 
 CRM-QUAL-01: Default-off structured qualification result, lost reason and context are staged on web/native. They do not change or enforce enquiry stage and are not automatically copied to retained duplicates. Target/browser/device acceptance remains open.
+
+CRM-IMM-01: Default-off scoped immigration enquiry profiles are implemented in web/native source. Case officer and important dates are free-text references; they do not assign staff or schedule reminders. Data is not automatically merged with case records or duplicates. Target/browser/device acceptance is pending.

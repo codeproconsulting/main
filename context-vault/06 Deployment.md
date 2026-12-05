@@ -870,3 +870,5 @@ CRM-TAGS-01: `CRM_LEAD_TAGS_ENABLED` and `CRM_MOBILE_LEAD_TAGS_ENABLED` are defa
 CRM-TAGS-01 remains default-off pending collection provisioning and target/browser/device checks. Native changes are local only; no target infrastructure, deployment or OTA publication occurred.
 
 CRM-QUAL-01: `CRM_LEAD_QUALIFICATION_ENABLED` and `CRM_MOBILE_LEAD_QUALIFICATION_ENABLED` remain default-off; `lead_qualifications` is source-only. Provisioning, target acceptance, deployment and OTA are deferred.
+
+CRM-IMM-01: `CRM_IMMIGRATION_PROFILE_ENABLED` and `CRM_MOBILE_IMMIGRATION_PROFILE_ENABLED` remain default-off; `immigration_profiles` is source-only. Target schema, browser/device acceptance, deployment and OTA are deferred.
