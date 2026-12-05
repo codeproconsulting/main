@@ -884,3 +884,5 @@ CRM-TAGS-FILTER-01: staged default-off scoped indexed web/native filtering, mana
 CRM-TAGS-FILTER-01: connected synthetic web loader/form and mobile API checks pass; empty-index filter validation and revoked-staff denial added. Target Appwrite, concurrency/load and real browser/device remain open.
 
 CRM-TAGS-FILTER-01: staged per-batch staff locking, tag-index epoch and final returned-lead rechecks. Synthetic index-change, reassignment and uncertain-epoch tests pass; production lock, target load/query, browser/device and release remain.
+
+CRM-TAGS-FILTER-01: production-mode synthetic epoch uncertainty retains locks; scope/revocation/reassignment races and 1,000 additional matches pass. Result memory is page-bounded, but full scan, real target load, browser/device and rollout remain.

@@ -31,7 +31,7 @@ export async function readTagIndexEpoch(){
  try{const value=await getDocument<{version:number}>('lead_tag_index_epoch','epoch');if(!Number.isSafeInteger(value.version)||value.version<1)throw Error();return value.version;}catch{throw new Response('Tag index needs review.',{status:503});}
 }
 
-// The caller must hold staffAccessLock for the entire indexed read.
+// The caller must hold staffAccessLock for each indexed batch.
 export async function requireReadyTagIndex(){
  if(process.env.CRM_LEAD_TAG_FILTER_ENABLED!=='true'||process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED!=='true')throw new Response('Tag filtering is unavailable.',{status:404});
  try{

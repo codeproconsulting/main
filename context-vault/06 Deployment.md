@@ -914,3 +914,5 @@ Do not enable tag-index reads solely because the ready marker exists. Coordinate
 Tag filtering requires source-only membership/progress/verification schemas, complete backfill and clean verification, audited management readiness, coordinated index-write release on every process, and default-off `CRM_LEAD_TAG_FILTER_ENABLED` plus `CRM_MOBILE_LEAD_TAG_FILTER_ENABLED` for mobile. Do not enable before target query, load and lock recovery acceptance.
 
 The source-only `lead_tag_index_epoch` collection must be provisioned with other tag schemas before coordinated activation. All tag-index writers must run the epoch-aware release; do not enable reads until target and retained-lock checks pass.
+
+Synthetic lock retention is verified only with an in-memory Appwrite stand-in. Real retained-lock recovery, Appwrite query/index behavior and high-cardinality latency remain required before activation.

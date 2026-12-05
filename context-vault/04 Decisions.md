@@ -831,3 +831,5 @@ Tag query batches 100 active memberships, applies existing staff scope and enqui
 Even if no tag memberships exist, tag filtering runs the standard enquiry filter validation and role checks; an empty result cannot bypass team-filter authorization.
 
 Index-changing writes advance an epoch under staffAccessLock; an uncertain epoch write retains the lock. Indexed reads recheck epoch and staff scope between batches and fail on change; final returned enquiries are revalidated. Out-of-band writes and mixed-version processes remain outside this guarantee.
+
+Tag scan memory for results is bounded by 25 times the requested page plus the current batch; ordered membership IDs replace a full seen-ID set. It still scans all matching memberships to calculate total.
