@@ -908,3 +908,5 @@ CRM-COLLAB-01 continuation: `app/admin/handoff-staff.ts` exposes a private, no-s
 CRM-COLLAB-01: `tests/lead-handoff-interaction.test.mjs` exercises web paging with React test renderer, a development-only test dependency.
 
 CRM-BULK-TASK-01: `app/admin/bulk-follow-ups.server.ts` orchestrates batches; `lead-bulk-followups.tsx`, `mobile-api.ts` and native `src/BulkFollowUps.tsx` provide selection, preview and results. The existing `createTask` service enforces current lead version and management scope for this path.
+
+CRM-FILTER-03: `app/admin/lead-team-filter.server.ts` provides the manager-only team directory; `crm.server.ts`, `leads.tsx` and `mobile-api.ts` enforce and expose the query. Native `src/LeadTeamFilter.tsx` connects the picker.

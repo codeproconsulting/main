@@ -3,25 +3,25 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-bulk-follow-ups]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-team-filter]].
 
 ## Resume here
 
-**Session:** 2026-12-05-bulk-follow-ups
+**Session:** 2026-12-05-enquiry-team-filter
 
-**Active feature:** CRM-BULK-TASK-01
+**Active feature:** CRM-FILTER-03
 
 **State:** in_progress
 
-**Objective:** Implement safe management bulk follow-up creation across web and native.
+**Objective:** Implement scoped enquiry team filtering on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Previewed bulk follow-up creation
-- Per-enquiry scope and assignment checks
-- Web and native workflows and safe retry
+- Management team filter
+- Scoped web and native navigation and pagination
+- Query compatibility and safety
 
 ## Out of scope
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| BULK-TASK-SERVICE | Authorized management can create follow-ups for selected enquiries with per-item outcomes and retry safety. | passed | Manager-only, versioned per-enquiry follow-up creation uses deterministic batch IDs and reports partial outcomes in synthetic service/API tests. Target acceptance remains deferred. |
-| BULK-TASK-CLIENTS | Web and native provide selection, explicit preview and per-item results. | passed | Web and native selection, explicit preview, counselor context and per-item results are implemented and covered by synthetic interaction tests. Actual browser/device acceptance remains deferred. |
-| BULK-TASK-SAFETY | Permissions, stale records, partial failures and retries are verified. | passed | Synthetic tests cover unassigned/closed/stale enquiries, role revocation, retry, lost acknowledgments and retained locks when final audit cannot be confirmed. Target checks remain deferred. |
+| TEAM-FILTER-QUERY | Team filter composes with current enquiry scope, search and pagination. | passed | Synthetic queries compose team with scoped reference search, owner, service, destination, stage and pagination; target query acceptance remains deferred. |
+| TEAM-FILTER-CLIENTS | Eligible web and native users can apply and clear the filter without losing existing list behavior. | passed | Web and native team selection, clearing and filter preservation are implemented with synthetic render/API/client checks; actual browser/device acceptance remains deferred. |
+| TEAM-FILTER-SAFETY | Team scope, filter validation and pagination are verified. | passed | Synthetic tests deny counselor and restricted-manager arbitrary teams, reject invalid IDs and verify global management queries; target acceptance remains deferred. |
 
 ## Exact next actions
 
-1. Select and implement the next approved independent source workflow from the feature ledger and plan. Keep bulk follow-up target/browser/device release checks deferred.
+1. Select and implement the next approved independent source workflow from the feature ledger and plan. Preserve target combined-query and browser/device release checks for team filtering.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T15:01:26.934Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T15:01:52.626Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/test.log`
-- **passed**: `npm run build` (2026-12-05T15:01:58.840Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T15:07:40.291Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XqacJ8/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T15:08:06.815Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XqacJ8/test.log`
+- **passed**: `npm run build` (2026-12-05T15:08:13.149Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XqacJ8/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -322,5 +322,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **sourceDateFilters**: Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA.
 - **leadCollaboration**: Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified.
 - **bulkFollowUps**: Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.
+- **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

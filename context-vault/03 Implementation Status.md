@@ -1096,3 +1096,5 @@ CRM-COLLAB-01: Web picker interaction tests now cover cross-page selections, con
 CRM-BULK-TASK-01: Default-off web/native bulk follow-up creation supports up to 10 enquiries on the loaded page. It uses each enquiry’s current assigned counselor, rejects unassigned/closed/stale enquiries, and provides preview and partial results. Target/browser/device and release acceptance remain pending.
 
 CRM-BULK-TASK-01: Preview shows counselor names when available in the first 100 active staff, otherwise a generic assigned-counselor label. Batch fields currently cover title and due date; advanced settings use individual follow-ups.
+
+CRM-FILTER-03: Default-off team filtering is staged for global management on web/native. The picker lists up to 100 teams including inactive teams for historical enquiries; saved views still contain stage/priority only. Target query, browser and device acceptance remain pending.

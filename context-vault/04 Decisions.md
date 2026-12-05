@@ -799,3 +799,5 @@ CRM-COLLAB-01: Validate all selected recipients before recording a multi-recipie
 CRM-COLLAB-01: Page the raw active-staff directory using its last raw ID even if no candidate on a page is eligible; filter by current enquiry scope and revalidate every selected recipient on write.
 
 CRM-BULK-TASK-01: A batch does not create follow-ups for unassigned or closed enquiries. Per-enquiry IDs are derived deterministically from the batch and lead; unexpected outcomes stop further processing for operator review.
+
+CRM-FILTER-03: Team filtering is a global-management query narrowing option, not a grant of cross-team access. Restricted team managers and counselors cannot supply arbitrary team IDs.

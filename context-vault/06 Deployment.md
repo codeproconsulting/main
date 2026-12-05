@@ -884,3 +884,5 @@ CRM-COLLAB-01 multi-recipient source remains behind the existing default-off web
 CRM-COLLAB-01 paged staff discovery reuses existing active staff data and requires target verification of active-plus-ID cursor queries. Collaboration flags remain default-off; no deployment or OTA occurred.
 
 CRM-BULK-TASK-01: `CRM_BULK_FOLLOW_UPS_ENABLED` and `CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED` remain default-off. Existing tasks and activities storage is reused. Target/browser/device acceptance, worker activation and deployment remain deferred.
+
+CRM-FILTER-03: `CRM_LEAD_TEAM_FILTER_ENABLED` and `CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED` remain default-off. Existing `teamId` lead index and team directory are reused; target combined queries, browser/device and deployment remain unverified.

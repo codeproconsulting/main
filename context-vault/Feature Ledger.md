@@ -836,3 +836,9 @@ CRM-COLLAB-01 locally accepted with target/browser/device acceptance deferred. C
 CRM-BULK-TASK-01 in progress: previewed web/native manager bulk follow-up creation is staged with version checks, deterministic per-item IDs and partial outcomes. Synthetic service, API and web/native interaction tests pass. Target/browser/device acceptance remains pending.
 
 CRM-BULK-TASK-01 source locally accepted: CRM verifier and native typecheck/lint/115 tests passed; native `4490f47` local only. Target/browser/device and deployment acceptance remain deferred.
+
+CRM-BULK-TASK-01 locally accepted with target/browser/device acceptance deferred. CRM-FILTER-03 begins approved team filtering for enquiry lists.
+
+CRM-FILTER-03 in progress: global-management team filtering is connected on web/native, preserving existing filters and paging. Synthetic scope, API, web render and native interaction tests pass. Target query and browser/device acceptance remain pending.
+
+CRM-FILTER-03 source locally accepted: CRM verifier and native typecheck/lint/116 tests passed; native `2998248` local only. Target query, browser and device acceptance remain deferred.

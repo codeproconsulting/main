@@ -1,42 +1,42 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-05-bulk-follow-ups",
+  "sessionId": "2026-12-05-enquiry-team-filter",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-BULK-TASK-01",
-  "objective": "Implement safe management bulk follow-up creation across web and native.",
+  "activeFeature": "CRM-FILTER-03",
+  "objective": "Implement scoped enquiry team filtering on web and native.",
   "scope": [
-    "Previewed bulk follow-up creation",
-    "Per-enquiry scope and assignment checks",
-    "Web and native workflows and safe retry"
+    "Management team filter",
+    "Scoped web and native navigation and pagination",
+    "Query compatibility and safety"
   ],
   "outOfScope": [
     "Production deployment and physical-device acceptance"
   ],
   "acceptance": [
     {
-      "id": "BULK-TASK-SERVICE",
-      "description": "Authorized management can create follow-ups for selected enquiries with per-item outcomes and retry safety.",
+      "id": "TEAM-FILTER-QUERY",
+      "description": "Team filter composes with current enquiry scope, search and pagination.",
       "status": "passed",
-      "evidence": "Manager-only, versioned per-enquiry follow-up creation uses deterministic batch IDs and reports partial outcomes in synthetic service/API tests. Target acceptance remains deferred."
+      "evidence": "Synthetic queries compose team with scoped reference search, owner, service, destination, stage and pagination; target query acceptance remains deferred."
     },
     {
-      "id": "BULK-TASK-CLIENTS",
-      "description": "Web and native provide selection, explicit preview and per-item results.",
+      "id": "TEAM-FILTER-CLIENTS",
+      "description": "Eligible web and native users can apply and clear the filter without losing existing list behavior.",
       "status": "passed",
-      "evidence": "Web and native selection, explicit preview, counselor context and per-item results are implemented and covered by synthetic interaction tests. Actual browser/device acceptance remains deferred."
+      "evidence": "Web and native team selection, clearing and filter preservation are implemented with synthetic render/API/client checks; actual browser/device acceptance remains deferred."
     },
     {
-      "id": "BULK-TASK-SAFETY",
-      "description": "Permissions, stale records, partial failures and retries are verified.",
+      "id": "TEAM-FILTER-SAFETY",
+      "description": "Team scope, filter validation and pagination are verified.",
       "status": "passed",
-      "evidence": "Synthetic tests cover unassigned/closed/stale enquiries, role revocation, retry, lost acknowledgments and retained locks when final audit cannot be confirmed. Target checks remain deferred."
+      "evidence": "Synthetic tests deny counselor and restricted-manager arbitrary teams, reject invalid IDs and verify global management queries; target acceptance remains deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Select and implement the next approved independent source workflow from the feature ledger and plan. Keep bulk follow-up target/browser/device release checks deferred.",
+      "action": "Select and implement the next approved independent source workflow from the feature ledger and plan. Preserve target combined-query and browser/device release checks for team filtering.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -314,31 +314,32 @@
     "serviceDestinationFilters": "Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA.",
     "sourceDateFilters": "Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA.",
     "leadCollaboration": "Locally verified web/native paged multi-recipient handoffs; both flags default-off. Target cursor query, real browser/device and release remain unverified.",
-    "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified."
+    "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.",
+    "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T15:01:26.934Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/typecheck.log"
+      "checkedAt": "2026-12-05T15:07:40.291Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XqacJ8/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T15:01:52.626Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/test.log"
+      "checkedAt": "2026-12-05T15:08:06.815Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XqacJ8/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T15:01:58.840Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pNFbOR/build.log"
+      "checkedAt": "2026-12-05T15:08:13.149Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XqacJ8/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T15:02:28.377Z",
-  "verifiedSourceFingerprint": "b1025338c51e512be1fc82a018e588dbe429517277f06d3dacf61dc682d186b1"
+  "updatedAt": "2026-12-05T15:08:37.987Z",
+  "verifiedSourceFingerprint": "149f5bf92ebb1761857d1bae1caab868b59f194e3c947f5f5f5eb56effb0616f"
 }

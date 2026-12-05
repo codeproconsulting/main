@@ -1,3 +1,4 @@
+import {leadTeamFilterOptions} from "./lead-team-filter.server";
 import {bulkCreateFollowUps} from "./bulk-follow-ups.server";
 import {collaborationOptions,addHandoffNote} from "./lead-collaboration.server";
 import {immigrationProfileFor,saveImmigrationProfile} from "./immigration-profile.server";
@@ -339,6 +340,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(!canManage(current))return reply({error:"Management access required."},403);
       if(!after.contactGroup||before.contactGroup!==after.contactGroup||before.version!==after.version)return reply({error:"Contact links changed. Reopen the contact from its enquiry."},409);
       return reply({...(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED==="true"&&!before.duplicateOf?{duplicateReviewAvailable:true}:{}),...(contactMasterEnabled()&&!before.duplicateOf?{contactMasterAvailable:true}:{}),anchor:{id:result.anchor.$id,name:result.anchor.name},page,total:result.total,hasMore:page<10000&&page*25<result.total,enquiries:result.enquiries.map(row=>({id:row.$id,name:row.name,service:row.service,country:row.country,stage:row.stage,counselor:row.counselor,receivedAt:row.$createdAt}))});
+    }
+    if(params.resource === "lead-teams"){
+      if(process.env.CRM_LEAD_TEAM_FILTER_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED!=="true")return reply({error:"Team filtering is unavailable."},404);return reply(await leadTeamFilterOptions(await mobileStaff(request)));
     }
     if(params.resource === "lead-owners"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -1119,8 +1123,9 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(typeof service!=="string"||typeof destination!=="string"||service.length>100||destination.length>150)return reply({error:"Invalid service or destination filter."},400);
       const source=body.source??"",receivedFrom=body.receivedFrom??"",receivedThrough=body.receivedThrough??"";
       if(typeof source!=="string"||typeof receivedFrom!=="string"||typeof receivedThrough!=="string")return reply({error:"Invalid source or received date."},400);
-      const result = await leadsFor(staff, search, stage, page, priority,owner,service,destination,source,receivedFrom,receivedThrough);
-      return reply({ ...mobileLeads(result), sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",source:source.trim(),receivedFrom,receivedThrough,serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",service:service.trim(),destination:destination.trim(),stage, priority, owner, page, hasMore: page < 10000 && page * 25 < result.total });
+      const team=body.team??"";if(typeof team!=="string")return reply({error:"Invalid team filter."},400);if(team&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED!=="true")return reply({error:"Team filtering is unavailable."},404);
+      const result = await leadsFor(staff, search, stage, page, priority,owner,service,destination,source,receivedFrom,receivedThrough,team);
+      return reply({ ...mobileLeads(result),teamFilterAvailable:canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED==="true",team, sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",source:source.trim(),receivedFrom,receivedThrough,serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",service:service.trim(),destination:destination.trim(),stage, priority, owner, page, hasMore: page < 10000 && page * 25 < result.total });
     }
     if (params.resource === "lead") {
       if (request.method !== "PATCH") return reply({ error: "Method not allowed." }, 405);

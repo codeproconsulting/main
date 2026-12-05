@@ -890,3 +890,5 @@ CRM-COLLAB-01 continuation: a handoff activity can mention up to 10 currently au
 CRM-COLLAB-01 continuation: recipient discovery now pages active staff by stable ID in batches of 100 and filters each page for current enquiry scope. Clients preserve selected recipients and drafts across pages; access is rechecked when writing and reading notices.
 
 CRM-BULK-TASK-01: Management bulk follow-up creation uses the existing retry-safe follow-up service, with a batch-derived per-enquiry submission ID, atomic current lead version and manager checks, and per-item outcomes. Processing stops on authorization loss or an unconfirmed result.
+
+CRM-FILTER-03: Global managers can add a team ID to scoped enquiry-list queries; other roles cannot supply a team filter. Web/native use a bounded team directory and preserve the filter across server paging.

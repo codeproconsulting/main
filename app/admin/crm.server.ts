@@ -35,7 +35,7 @@ function leadScopeFilter(staff: Staff) {
     : query("equal", "owner", [staff.$id]);
 }
 
-export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, priority = "", ownerFilter = "", serviceFilter = "", destinationFilter = "", sourceFilter = "", receivedFrom = "", receivedThrough = "") {
+export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, priority = "", ownerFilter = "", serviceFilter = "", destinationFilter = "", sourceFilter = "", receivedFrom = "", receivedThrough = "", teamFilter = "") {
   allow(staff.active && canUseCRM(staff));
   if(typeof serviceFilter!=="string"||typeof destinationFilter!=="string"||serviceFilter.length>100||destinationFilter.length>150||/[\u0000-\u001f\u007f]/.test(serviceFilter+destinationFilter))throw new Response("Invalid enquiry filters.",{status:400});
   const service=serviceFilter.trim(),destination=destinationFilter.trim();
@@ -45,6 +45,8 @@ export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, 
   if((source||receivedFrom||receivedThrough)&&process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED!=="true")throw new Response("Source and date filters are unavailable.",{status:400});
   for(const value of [receivedFrom,receivedThrough])if(value){const date=new Date(value+"T00:00:00Z");if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<"1900-01-01"||value>"9998-12-31"||!Number.isFinite(+date)||date.toISOString().slice(0,10)!==value)throw new Response("Invalid received date.",{status:400});}
   if(receivedFrom&&receivedThrough&&receivedFrom>receivedThrough)throw new Response("Invalid received date range.",{status:400});
+  if(typeof teamFilter!=="string"||teamFilter&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(teamFilter))throw new Response("Invalid team filter.",{status:400});
+  if(teamFilter){if(process.env.CRM_LEAD_TEAM_FILTER_ENABLED!=="true")throw new Response("Team filtering is unavailable.",{status:400});allow(canManage(staff));}
   const queries = [query("select", undefined, [...leadListFields]), query("orderDesc", "$createdAt"), query("limit", undefined, [25]), query("offset", undefined, [(page - 1) * 25])];
   if (!canManage(staff)) queries.push(leadScopeFilter(staff));
   else if (ownerFilter) queries.push(query("equal", "owner", [ownerFilter === "-" ? "" : ownerFilter]));
@@ -54,6 +56,7 @@ export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, 
   }
   else if (stage && stages.includes(stage as typeof stages[number])) queries.push(query("equal", "stage", [stage]));
   if (priorities.some(value => value === priority)) queries.push(query("equal", "priority", [priority]));
+  if(teamFilter)queries.push(query("equal","teamId",[teamFilter]));
   if(service)queries.push(query("equal","service",[service]));
   if(destination)queries.push(query("equal","country",[destination]));
   if(source)queries.push(query("equal","source",[source]));
