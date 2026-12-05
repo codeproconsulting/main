@@ -27,12 +27,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const ownerFilter = canManage(staff) ? url.searchParams.get("assigned")?.slice(0, 36) ?? "" : "";
   const serviceFilter = url.searchParams.get("service") ?? "";
   const destinationFilter = url.searchParams.get("destination") ?? "";
+  const sourceFilter=url.searchParams.get("source")??"",receivedFrom=url.searchParams.get("from")??"",receivedThrough=url.searchParams.get("through")??"";
   const page = pageNumber(url.searchParams.get("page"));
   const [leads, team, views] = await Promise.all([
-    leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter), canManage(staff) ? listStaff() : Promise.resolve([staff]), leadViews(staff),
+    leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough), canManage(staff) ? listStaff() : Promise.resolve([staff]), leadViews(staff),
   ]);
   const create = !isRestrictedManager(staff) && url.searchParams.get("new") === "1";
-  return { extraFiltersAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",serviceFilter,destinationFilter,tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
+  return { sourceDateAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",sourceFilter,receivedFrom,receivedThrough,extraFiltersAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",serviceFilter,destinationFilter,tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -62,15 +63,16 @@ export async function action({ request }: ActionFunctionArgs) {
       const priority = field(form, "priority", 20);
       const ownerFilter = canManage(staff) ? field(form, "assigned", 36) : "";
       const serviceFilter=field(form,"service",100),destinationFilter=field(form,"destination",150);
+      const sourceFilter=field(form,"source",500),receivedFrom=field(form,"from",10),receivedThrough=field(form,"through",10);
       const page = pageNumber(field(form, "page", 6));
       if (search && search.length < 3) throw new Response("Enter at least three characters to search.", { status: 400 });
       if (intent === "bulk-update") {
         const results = await bulkUpdateLeads(staff, form);
-        const leads = await leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter).catch(() => null);
-        return { kind: "bulk" as const, batchId: randomUUID(), results, leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, page };
+        const leads = await leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough).catch(() => null);
+        return { kind: "bulk" as const, batchId: randomUUID(), results, leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, page };
       }
-      const leads = await leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter);
-      return { kind: "search" as const, leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, page };
+      const leads = await leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough);
+      return { kind: "search" as const, leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, page };
     }
     throw new Response("Unknown lead action.", { status: 400 });
   } catch (error) {
@@ -106,7 +108,7 @@ function NewLeadForm({ submissionId, manager }: { submissionId: string; manager:
 export default function Leads() {
   const initial = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
-  const { leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, page } = result?.kind === "search" ? result : result?.kind === "bulk" && result.leads ? { ...result, leads: result.leads } : initial;
+  const { leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, page } = result?.kind === "search" ? result : result?.kind === "bulk" && result.leads ? { ...result, leads: result.leads } : initial;
 
   const assignees = initial.team.filter(member => member.active && canUseCRM(member));
   const saved = initial.views?.some(view => view.stage === stage && view.priority === priority);
@@ -152,12 +154,12 @@ export default function Leads() {
         <input type="hidden" name="intent" value={saved ? "remove-view" : "save-view"}/>
         <input type="hidden" name="stage" value={stage}/>
         <input type="hidden" name="priority" value={priority}/>
-        {(search || ownerFilter || serviceFilter || destinationFilter) && <p>Saved views include stage and priority only.</p>}
+        {(search || ownerFilter || serviceFilter || destinationFilter || sourceFilter || receivedFrom || receivedThrough) && <p>Saved views include stage and priority only.</p>}
         <div><Submit>{saved ? "Remove current view" : "Save current filters"}</Submit></div>
       </Form>}
     </section>}
     <section className="crm-panel">
-      <Form method="post" className="crm-filters" key={`${search}:${stage}:${priority}:${ownerFilter}:${serviceFilter}:${destinationFilter}`}>
+      <Form method="post" className="crm-filters" key={`${search}:${stage}:${priority}:${ownerFilter}:${serviceFilter}:${destinationFilter}:${sourceFilter}:${receivedFrom}:${receivedThrough}`}>
         <input type="hidden" name="intent" value="search" />
         <div className="crm-search"><Search size={18} aria-hidden="true" />
           <input aria-label="Search by name, email, phone or enquiry reference" name="q" defaultValue={search} placeholder="Name, email, phone or ref:reference" minLength={3} maxLength={254} />
@@ -173,6 +175,7 @@ export default function Leads() {
           {assignees.map(member => <option key={member.$id} value={member.$id}>{member.name}</option>)}
         </select>}
         {initial.extraFiltersAvailable&&<><input aria-label="Filter by exact service" name="service" defaultValue={serviceFilter} maxLength={100} placeholder="Exact service"/><input aria-label="Filter by exact destination" name="destination" defaultValue={destinationFilter} maxLength={150} placeholder="Exact destination"/></>}
+        {initial.sourceDateAvailable&&<><input aria-label="Filter by source" name="source" defaultValue={sourceFilter} maxLength={500} placeholder="Exact source"/><label>Received from (UTC)<input type="date" name="from" defaultValue={receivedFrom}/></label><label>Received through (UTC)<input type="date" name="through" defaultValue={receivedThrough}/></label></>}
         <button className="crm-button secondary">Apply filters</button>
       </Form>
       {initial.extraFiltersAvailable&&<p className="crm-muted crm-padded">Enter the stored service and destination values; matching depends on database collation.</p>}
@@ -183,7 +186,7 @@ export default function Leads() {
         <input type="hidden" name="stage" value={stage}/>
         <input type="hidden" name="priority" value={priority}/>
         <input type="hidden" name="assigned" value={ownerFilter}/>
-        <input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/>
+        <input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/><input type="hidden" name="source" value={sourceFilter}/><input type="hidden" name="from" value={receivedFrom}/><input type="hidden" name="through" value={receivedThrough}/>
         <input type="hidden" name="page" value={page}/>
         <p>Select up to {bulkLeadLimit} enquiries on this page.</p>
         <div className="crm-two-col">
@@ -200,7 +203,7 @@ export default function Leads() {
       <div className="crm-table-wrap"><table className="crm-table">
         <thead><tr>{initial.manager && <th scope="col">Select</th>}<th>Contact</th><th>Service & destination</th><th>Stage</th><th>Priority</th><th>Assigned to</th><th>Next follow-up</th><th /></tr></thead>
         <tbody>{leads.documents.map(lead => <tr key={lead.$id}>
-          {initial.manager && <td><input key={`${search}:${stage}:${priority}:${ownerFilter}:${serviceFilter}:${destinationFilter}:${page}:${result?.kind === "bulk" ? result.batchId : ""}:${lead.version}`} type="checkbox" form="bulk-leads" name="selected" value={`${lead.$id}:${lead.version}`} aria-label={`Select ${lead.name}`}/></td>}
+          {initial.manager && <td><input key={`${search}:${stage}:${priority}:${ownerFilter}:${serviceFilter}:${destinationFilter}:${sourceFilter}:${receivedFrom}:${receivedThrough}:${page}:${result?.kind === "bulk" ? result.batchId : ""}:${lead.version}`} type="checkbox" form="bulk-leads" name="selected" value={`${lead.$id}:${lead.version}`} aria-label={`Select ${lead.name}`}/></td>}
           <td><Link to={`/admin/leads/${lead.$id}`}><strong>{lead.name}</strong><small>{lead.email}</small></Link></td>
           <td>{lead.service}<small>{lead.country || "Destination to confirm"}</small></td>
           <td><Badge tone={lead.stage === "New" ? "pink" : "neutral"}>{lead.stage}</Badge></td>
@@ -219,7 +222,7 @@ export default function Leads() {
           <input type="hidden" name="stage" value={stage} />
           <input type="hidden" name="priority" value={priority} />
           <input type="hidden" name="assigned" value={ownerFilter}/>
-          <input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/>
+          <input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/><input type="hidden" name="source" value={sourceFilter}/><input type="hidden" name="from" value={receivedFrom}/><input type="hidden" name="through" value={receivedThrough}/>
           {page > 1 && <button name="page" value={page - 1}>← Previous</button>}
           {page < 10_000 && page * 25 < leads.total && <button name="page" value={page + 1}>Next →</button>}
         </Form>

@@ -880,3 +880,5 @@ CRM-QUAL-01: A private versioned enquiry qualification record stores a structure
 CRM-IMM-01: A private versioned immigration profile stores staff-entered destination, visa category, relevant background, case-officer reference, dates and review notes separately from intake and applications. Web/native share scoped service operations; archived duplicate profiles are read-only.
 
 CRM-FILTER-01: Service and destination filters extend the scoped server-side enquiry query and compose with existing search, owner, stage, priority and paging. Native checks server capability and applies the same exact comparisons to the locally saved page when offline.
+
+CRM-FILTER-02: Source and received-date filters compose with scoped enquiry queries and existing web/native paging. Date input is an inclusive UTC calendar range translated to a half-open timestamp query; native verifies the server capability before applying filters.

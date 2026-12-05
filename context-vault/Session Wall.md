@@ -3,23 +3,23 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-filters]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-enquiry-source-date]].
 
 ## Resume here
 
-**Session:** 2026-12-05-enquiry-filters
+**Session:** 2026-12-05-enquiry-source-date
 
-**Active feature:** CRM-FILTER-01
+**Active feature:** CRM-FILTER-02
 
 **State:** in_progress
 
-**Objective:** Implement scoped enquiry list filtering by service and destination on web and native.
+**Objective:** Implement scoped enquiry list filtering by source and received date on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Service and destination list filters
+- Source and received-date filters
 - Scoped web and native navigation and pagination
 - Query compatibility and safety
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FILTER-SERVICE | Service and destination filters compose with existing enquiry scope, search and pagination. | passed | Synthetic service queries compose with scope, exact reference search, stage, priority and pagination. Target index and query compatibility remain deferred. |
-| FILTER-CLIENTS | Web and native users can apply and clear filters without losing existing list behavior. | passed | Web controls preserve filters through bulk and paging; native controls, compatibility checks and local saved-page filtering pass synthetic tests. Browser and device acceptance remain deferred. |
-| FILTER-SAFETY | Filter validation, scoped queries and pagination behavior are verified. | passed | Synthetic tests cover disabled flag, invalid values, counselor/team scope and pagination. Target query collation and index compatibility remain unverified. |
+| FILTER-QUERY | Source and received-date filters compose with existing enquiry scope, search and pagination. | passed | Synthetic queries combine source and UTC date range with scoped reference search, service, destination, stage and priority. Target query/index acceptance remains deferred. |
+| FILTER-CLIENTS | Web and native users can apply and clear filters without losing existing list behavior. | passed | Web preserves filters through paging and bulk actions; native controls require server capability. Synthetic render and API tests pass; browser and device acceptance remain deferred. |
+| FILTER-SAFETY | Date validation, scoped queries and pagination behavior are verified. | passed | Synthetic tests cover invalid dates/ranges, inclusive UTC boundaries and counselor scope. Target source index length, collation and query compatibility remain unverified. |
 
 ## Exact next actions
 
-1. Select and implement the next approved independent workflow from the ledger and plan. Keep service/destination target query, browser and device acceptance deferred.
+1. Select and implement the next approved independent workflow from the ledger and plan. Keep source/date target index, browser and device acceptance deferred.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -150,9 +150,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T13:53:11.804Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QvM3Mc/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T13:53:37.399Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QvM3Mc/test.log`
-- **passed**: `npm run build` (2026-12-05T13:53:43.869Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QvM3Mc/build.log`
+- **passed**: `npm run typecheck` (2026-12-05T14:00:11.436Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c55kk8/typecheck.log`
+- **passed**: `npm run test` (2026-12-05T14:00:37.402Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c55kk8/test.log`
+- **passed**: `npm run build` (2026-12-05T14:00:44.062Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c55kk8/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -319,5 +319,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **leadQualification**: Source locally verified; optional collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.
 - **immigrationProfile**: Source locally verified; collection and flags remain unapplied/default-off. No target, browser, device, deployment or OTA acceptance.
 - **serviceDestinationFilters**: Source locally verified; optional indexes unapplied and flag default-off. Target query collation and index compatibility unverified; no deployment or OTA.
+- **sourceDateFilters**: Source locally verified; source index unapplied and flag default-off. Target query/index and source collation unverified; no deployment or OTA.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

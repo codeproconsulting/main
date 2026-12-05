@@ -806,3 +806,9 @@ CRM-IMM-01 locally accepted with target/browser/device acceptance deferred. CRM-
 CRM-FILTER-01 in progress: exact service and destination list filters are connected on web/native, including saved-page filtering and server capability checks. Synthetic scope, API, pagination, web-render and native tests pass. Target query/index and browser/device acceptance are pending.
 
 CRM-FILTER-01 source locally accepted: CRM verifier and native typecheck/lint/110 tests passed; native `2cd665c` local only. Target query/index, browser and device acceptance remain deferred.
+
+CRM-FILTER-01 locally accepted with target/browser/device acceptance deferred. CRM-FILTER-02 begins approved source and received-date list filtering.
+
+CRM-FILTER-02 in progress: source and received-date filters are connected on web/native, preserving existing filters, bulk state and pagination. Synthetic tests cover UTC boundaries, invalid ranges, scope and capability checks. Target index/query and browser/device acceptance remain open.
+
+CRM-FILTER-02 source locally accepted: CRM verifier and native typecheck/lint/110 tests passed; native `a831b54` local only. Target query/index, browser and device acceptance remain deferred.

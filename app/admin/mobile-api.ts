@@ -536,7 +536,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       new URL(request.url).searchParams.get("applications")==="1" ? personalApplications(staff) : undefined,
     ]);
     return reply({
-      serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",tagBulkAvailable:canManage(staff)&&process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true",escalationSettingsAvailable:canManage(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true",updatedAt, agenda, deadlines, applications,
+      sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",tagBulkAvailable:canManage(staff)&&process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true",escalationSettingsAvailable:canManage(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true",updatedAt, agenda, deadlines, applications,
       ...(new URL(request.url).searchParams.get("offlineNotes")==="1"?{offlineNotes:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,forms:leads.documents.map(lead=>({leadId:lead.$id,submissionId:randomUUID()}))}}:{}),
       ...mobileLeads(leads),
       leadsHaveMore: leads.total > 25,
@@ -1103,8 +1103,10 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(owner&&!canManage(staff))return reply({error:"Management access required."},403);
       const service=body.service??"",destination=body.destination??"";
       if(typeof service!=="string"||typeof destination!=="string"||service.length>100||destination.length>150)return reply({error:"Invalid service or destination filter."},400);
-      const result = await leadsFor(staff, search, stage, page, priority,owner,service,destination);
-      return reply({ ...mobileLeads(result), serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",service:service.trim(),destination:destination.trim(),stage, priority, owner, page, hasMore: page < 10000 && page * 25 < result.total });
+      const source=body.source??"",receivedFrom=body.receivedFrom??"",receivedThrough=body.receivedThrough??"";
+      if(typeof source!=="string"||typeof receivedFrom!=="string"||typeof receivedThrough!=="string")return reply({error:"Invalid source or received date."},400);
+      const result = await leadsFor(staff, search, stage, page, priority,owner,service,destination,source,receivedFrom,receivedThrough);
+      return reply({ ...mobileLeads(result), sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",source:source.trim(),receivedFrom,receivedThrough,serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",service:service.trim(),destination:destination.trim(),stage, priority, owner, page, hasMore: page < 10000 && page * 25 < result.total });
     }
     if (params.resource === "lead") {
       if (request.method !== "PATCH") return reply({ error: "Method not allowed." }, 405);

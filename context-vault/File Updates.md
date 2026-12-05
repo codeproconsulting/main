@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 5, 2026, 6:53 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 5, 2026, 7:00 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,4 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `app/admin/leads.tsx`
-- `tests/lead-filters-web.test.mjs`
+- `tests/manual-leads.test.mjs`

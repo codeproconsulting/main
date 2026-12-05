@@ -1082,3 +1082,5 @@ CRM-QUAL-01: Default-off structured qualification result, lost reason and contex
 CRM-IMM-01: Default-off scoped immigration enquiry profiles are implemented in web/native source. Case officer and important dates are free-text references; they do not assign staff or schedule reminders. Data is not automatically merged with case records or duplicates. Target/browser/device acceptance is pending.
 
 CRM-FILTER-01: Service and destination filters are staged on web/native behind a default-off flag. Queries use exact-value matching; target database collation is unverified; saved views still save stage and priority only. Appwrite index/query combinations, browser and physical-device acceptance are pending.
+
+CRM-FILTER-02: Source and UTC received-date filters are staged on web/native behind a default-off flag. Source uses stored-value equality and database collation; dates are inclusive UTC days, distinct from the CRM display timezone. Saved views still save stage and priority only. Target indexes, browser and physical-device acceptance remain pending.
