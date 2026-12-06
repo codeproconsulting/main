@@ -17,3 +17,7 @@ Design and implement manager-maintained, bounded reusable templates with current
 The first full CRM test run failed one existing duplicate-dependency fixture because the new independent collection was included in its generic dependency loop. The fixture was corrected to exclude the template directory; a full verifier rerun is required to confirm the fix.
 
 The full verifier rerun passed typecheck, tests and build after the fixture correction. No production or target acceptance.
+
+## Connected discovery checkpoint
+
+Web management supports versioned create, edit and activation; scoped lead views and the mobile API expose active templates only after current enquiry access and communication restrictions are checked. Web and native show selectable text for manual copying, with no delivery claim. Native `541136a` is local only. CRM verifier passes; native typecheck/lint and 154 prior tests plus a focused new component test pass. Direct app handoff, dedicated web/mobile API acceptance, ambiguous management write tests, target schema, physical-device and deployment remain open. Mobile discovery additionally requires `CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED` and the existing communication-preferences gate.

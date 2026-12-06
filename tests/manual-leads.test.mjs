@@ -98,7 +98,7 @@ beforeEach(()=>{
  profiles=new Map([[manager.$id,manager],[counselor.$id,counselor]]);
  queries=[];
  options={};
- dependencies=Object.fromEntries(["tasks","cases","appointments","documents","consultations","lead_views","crm_teams","message_templates"].map(name=>[name,new Map()]));
+ dependencies=Object.fromEntries(["tasks","cases","appointments","documents","consultations","lead_views","crm_teams","message_templates","lead_communication"].map(name=>[name,new Map()]));
 });
 after(async()=>{
  globalThis.fetch=originalFetch;
@@ -259,7 +259,7 @@ test('duplicate decisions require confirmation and no dependent work, and restor
  assert.ok(clear.checks.every(check=>!check.blocked));
  assert.doesNotMatch(JSON.stringify(clear),/contactGroup|email|phone|owner|synthetic-group/);
  for (const [name,store] of Object.entries(dependencies)) {
-  if(['lead_views','crm_teams','message_templates'].includes(name))continue;
+  if(['lead_views','crm_teams','message_templates','lead_communication'].includes(name))continue;
   store.set('synthetic-dependent',{leadId:first.$id,status:'Open'});
   assert.equal((await preview()).checks.filter(check=>check.blocked).length,1,name);
   await assert.rejects(()=>crm.resolveDuplicate(manager,first.$id,mark),errorStatus(409),name);
@@ -1395,4 +1395,10 @@ test('offline updates require the current personal owner even for global manager
 test('message templates enforce management, versions, revocation and private active discovery',async()=>{
  const service=await vite.ssrLoadModule('/app/admin/message-templates.server.ts');const input={title:'Synthetic template',channel:'email',body:'Hello there',active:true,version:0,reason:'Synthetic'};process.env.CRM_MESSAGE_TEMPLATES_ENABLED='true';
  try{await assert.rejects(()=>service.saveMessageTemplate(counselor,'template-one',input),errorStatus(403));const created=await service.saveMessageTemplate(manager,'template-one',input);assert.equal(created.version,1);assert.equal((await service.messageTemplates(counselor))[0].title,'Synthetic template');await assert.rejects(()=>service.saveMessageTemplate(manager,'template-one',input),errorStatus(409));await service.saveMessageTemplate(manager,'template-one',{...input,active:false,version:1});assert.equal((await service.messageTemplates(counselor)).length,0);await assert.rejects(()=>service.messageTemplates(counselor,true),errorStatus(403));assert.equal((await service.messageTemplates(manager,true)).length,1);profiles.set(manager.$id,{...manager,revocationPending:'pending'});await assert.rejects(()=>service.saveMessageTemplate(manager,'template-one',{...input,version:2}),errorStatus(403));}finally{delete process.env.CRM_MESSAGE_TEMPLATES_ENABLED;}
+});
+
+
+test('lead templates require current enquiry scope and unrestricted communication preferences',async()=>{
+ const service=await vite.ssrLoadModule('/app/admin/message-templates.server.ts');process.env.CRM_MESSAGE_TEMPLATES_ENABLED='true';process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED='true';leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});dependencies.message_templates.set('template',{$id:'template',title:'Synthetic',channel:'email',body:'Hello',active:true,version:1});
+ try{assert.equal((await service.messageTemplatesForLead(counselor,'lead')).templates.length,1);await assert.rejects(()=>service.messageTemplatesForLead({...counselor,$id:'other'},'lead'));const base={leadId:'lead',version:1,preferredName:'',whatsapp:'',channel:'',language:'',timezone:'',permission:'withdrawn',doNotContact:false,restrictionNote:''};dependencies.lead_communication.set('lead',base);await assert.rejects(()=>service.messageTemplatesForLead(counselor,'lead'),errorStatus(403));dependencies.lead_communication.set('lead',{...base,permission:'unknown',doNotContact:true,restrictionNote:'Synthetic'});await assert.rejects(()=>service.messageTemplatesForLead(counselor,'lead'),errorStatus(403));leads.get('lead').duplicateOf='other';await assert.rejects(()=>service.messageTemplatesForLead(counselor,'lead'),errorStatus(409));}finally{delete process.env.CRM_MESSAGE_TEMPLATES_ENABLED;delete process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED;}
 });

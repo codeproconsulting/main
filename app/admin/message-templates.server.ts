@@ -27,3 +27,15 @@ export async function saveMessageTemplate(staff:Staff,id:string,input:{title:str
   return {id,...record};
  }));
 }
+
+// A template is available for an enquiry only while current scope and restrictions can be verified.
+export async function messageTemplatesForLead(staff:Staff,id:string){
+ enabled();if(!idPattern.test(id))throw new Response('Invalid enquiry.',{status:400});
+ const {communicationFor}=await import('./communication-preferences.server');
+ const {leadFor}=await import('./crm.server');
+ const current=await actor(staff),lead=await leadFor(current,id);if(lead.duplicateOf)throw new Response('Archived enquiries cannot be contacted.',{status:409});
+ const preferences=await communicationFor(current,id);if(preferences.value.doNotContact||preferences.value.permission==='withdrawn')throw new Response('Contact is restricted for this enquiry.',{status:403});
+ const templates=await messageTemplates(current);const fresh=await actor(staff),latest=await leadFor(fresh,id),rechecked=await communicationFor(fresh,id);
+ if(latest.version!==lead.version||latest.duplicateOf||rechecked.version!==preferences.version||rechecked.value.doNotContact||rechecked.value.permission==='withdrawn')throw new Response('Contact access or preferences changed. Reload.',{status:409});
+ return {leadVersion:latest.version,preferencesVersion:rechecked.version,templates};
+}

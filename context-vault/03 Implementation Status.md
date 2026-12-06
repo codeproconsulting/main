@@ -1167,4 +1167,4 @@ Team-manager follow-up detail, completion, cancellation and rescheduling are sta
 
 Coordinated case/follow-up movement is staged for manager workflows behind a separate default-off gate, with bounded scans, recurrence journal updates and retained-lock partial recovery. Focused synthetic tests pass; production, target schema/worker and browser/device acceptance are unverified. [[Sessions/2026-12-06-case-followups]]
 
-COMMS-TEMPLATE-01 has a staged service and unprovisioned schema only; routes, mobile API, clients and lead-specific restrictions are not implemented. Focused synthetic role/version tests pass. [[Sessions/2026-12-06-communication-templates]]
+COMMS-TEMPLATE-01 stages web management and lead-scoped web/native text discovery with contact restriction checks. Direct messaging app handoff, dedicated client/API acceptance and the unprovisioned schema remain open. [[Sessions/2026-12-06-communication-templates]]
