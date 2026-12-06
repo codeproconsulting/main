@@ -204,7 +204,7 @@ export const staffAccessLock = "staff:access";
 export async function withCurrentTeamManager<T>(staff: Staff, operation: () => Promise<T>) {
   return serialized(staffAccessLock, async () => {
     const actor = await getDocument<Staff>("staff", staff.$id);
-    allow(actor.active && isRestrictedManager(actor) && actor.teamId === staff.teamId);
+    allow(actor.active && !actor.revocationPending && isRestrictedManager(actor) && actor.teamId === staff.teamId);
     await requireActiveTeam(actor);
     return operation();
   });
@@ -1040,7 +1040,7 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
     return task;
   }));
 }
-export async function changeTask(staff: Staff, id: string, intent: string, expectedVersion: string, outcome: string, dueAt = "",classification?:{taskType:unknown;taskPriority:unknown},reminderOffsets?:unknown) {
+export async function changeTask(staff: Staff, id: string, intent: string, expectedVersion: string, outcome: string, dueAt = "",classification?:{taskType:unknown;taskPriority:unknown},reminderOffsets?:unknown,expectedCase?:{id:string;version:number}) {
   allow(staff.active && canUseCRM(staff));
   const teamManager = isRestrictedManager(staff);
   const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true",staffLocked=teamManager||delegation;
@@ -1060,6 +1060,11 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
       const task = await readTask();
       allow(task.leadId === initial.leadId);
       const lead = teamManager ? await readTeamLead(task.leadId) : await taskLeadFor(staff,task);
+      if(expectedCase){
+        if(process.env.CRM_CASE_FOLLOWUPS_ENABLED!=='true'||!enquiryIdPattern.test(expectedCase.id)||!Number.isSafeInteger(expectedCase.version)||expectedCase.version<1||task.caseId!==expectedCase.id)throw new Response('Application follow-up changed. Reload.',{status:409});
+        const application=await getDocument<{leadId:string;owner:string;version:number}>('cases',expectedCase.id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Application not found.',{status:404});throw error;});
+        if(application.leadId!==task.leadId||application.owner!==lead.owner||application.version!==expectedCase.version)throw new Response('Application changed. Reload.',{status:409});
+      }
       if (teamManager) {
         if (!currentTaskAssignment(task,lead,delegation)) throw new Response("This follow-up’s assignment needs reconciliation before editing.", { status: 409 });
       } else {
@@ -1111,7 +1116,7 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
          details: JSON.stringify({ state: "completed", taskId: id, intent, after: changes }),
        };
        try{await updateDocument("activities",event.$id,completion);}catch(error){
-        if(!["classify","reminders"].includes(intent)&&!task.delegatedFrom)throw error;
+        if(!teamManager&&!expectedCase&&!["classify","reminders"].includes(intent)&&!task.delegatedFrom)throw error;
         const current=await getDocument<Activity>("activities",event.$id).catch(()=>null);
         if(current?.event!==completion.event||current.details!==completion.details)throw new UnconfirmedMutation("Task change saved but its audit needs reconciliation.");
        }

@@ -942,3 +942,6 @@ CAL-WEEK-01 restricted-team web mode uses existing team queue discovery, capped 
 Restricted-team native application tracking additionally requires `CRM_MOBILE_TEAM_CASE_TRACKING_ENABLED`, `CRM_CASE_TRACKING_ENABLED`, `CRM_APPOINTMENT_WEEK_ENABLED`, `CRM_MOBILE_APPOINTMENT_WEEK_ENABLED` and `CRM_MOBILE_TEAM_CALENDAR_ENABLED`; all default off. Verify private schema, team and account-switch races, query limits, lock recovery and real clients before activation. [[Sessions/2026-12-06-case-tracking-details]]
 
 `CRM_CASE_FOLLOWUPS_ENABLED` and `CRM_MOBILE_CASE_FOLLOWUPS_ENABLED` default off. Restricted-team native also requires `CRM_MOBILE_TEAM_CASE_FOLLOWUPS_ENABLED` and the existing team workspace/case-tracking gates. Optional task `caseId` and indexes are source-only and unapplied. Verify schema/index, role races, worker reminders, retry/audit recovery and real clients before enabling. Linked duplicate moves remain blocked; application move scan fails closed after 1,000 tasks. [[Sessions/2026-12-06-case-followups]]
+# Staged team follow-up actions
+
+Source introduces `CRM_MOBILE_TEAM_CASE_TASK_ACTIONS_ENABLED` as an additional default-off gate atop the existing team calendar, case tracking and follow-up gates. Matching native source is locally committed; target and device acceptance and deployment remain pending.

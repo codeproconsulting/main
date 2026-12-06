@@ -964,3 +964,5 @@ Native `src/TeamCalendar.tsx` renders the team-only week/detail path; `NativeWor
 Native `src/TeamCases.tsx` discovers scoped team applications and preserves hidden in-memory drafts during background access rechecks; `CaseTracking.tsx` uses separate team endpoints. [[Sessions/2026-12-06-case-tracking-details]]
 
 `app/admin/case-followups.server.ts` provides scoped case task discovery; `case-followups.tsx` serves the web workflow and native `src/CaseFollowUps.tsx` the mobile workflow. `crm.server.ts` enforces case binding and duplicate move guards; `task-recurrence.server.ts` carries bindings to successors. [[Sessions/2026-12-06-case-followups]]
+
+Team case follow-up detail and lifecycle use `app/admin/case-followups.server.ts`, `app/admin/mobile-api.ts`, and native `../Proconsulting-App/src/TeamCaseTask.tsx`; see [[Sessions/2026-12-06-case-followups]].

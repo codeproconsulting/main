@@ -37,7 +37,7 @@ import { documentsFor,reviewClientDocument,uploadClientDocument,downloadClientDo
 import { noticesFor, readNotice } from "./notifications.server";
 import { bookAppointment } from "./appointment-booking.server";
 import {loadCaseTracking,saveCaseTracking,teamCasesForTracking} from './case-tracking.server';
-import {caseFollowUps} from './case-followups.server';
+import {caseFollowUps,teamCaseFollowUp} from './case-followups.server';
 import {appointmentWeekToday,personalAppointmentWeek,teamAppointmentWeek,teamAppointmentDetail} from './appointment-week.server';
 import {saveAppointmentAttendees} from './appointment-attendees.server';
 import {parseStoredAppointmentAttendees} from './appointment-attendees';
@@ -162,6 +162,7 @@ function isJson(request: Request) {
 }
 function teamCaseTrackingEnabled(){return process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CALENDAR_ENABLED==='true'&&process.env.CRM_CASE_TRACKING_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CASE_TRACKING_ENABLED==='true';}
 function teamCaseFollowUpsEnabled(){return teamCaseTrackingEnabled()&&process.env.CRM_CASE_FOLLOWUPS_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CASE_FOLLOWUPS_ENABLED==='true';}
+function teamCaseTaskActionsEnabled(){return teamCaseFollowUpsEnabled()&&process.env.CRM_MOBILE_TEAM_CASE_TASK_ACTIONS_ENABLED==='true';}
 
 async function mobileStaff(request: Request) {
   const staff = await staffForSession(sessionFrom(request));
@@ -395,6 +396,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         id:notice.$id, title:notice.title, eventAt:notice.eventAt, read:notice.read,
         ...(["task-escalation","first-response"].includes(notice.kind)?{escalation:true}:{}),target:notice.kind==="case-review"?"case":notice.kind==="task-escalation"?"task":["first-response","handoff"].includes(notice.kind)?"lead":notice.kind, targetId:notice.kind==="handoff"?notice.entityId:notice.sourceId,
       }))});
+    }
+    if(params.resource==='team-case-task'){
+      if(!teamCaseTaskActionsEnabled())return reply({error:'Team follow-up actions are unavailable.'},404);
+      const staff=await staffForSession(sessionFrom(request));allow(isRestrictedManager(staff));const task=new URL(request.url).searchParams.get('task')||'';
+      return reply(await teamCaseFollowUp(staff,recordId(request,'application'),task));
     }
     if(params.resource==='case-followups'||params.resource==='team-case-followups'){
       const team=params.resource==='team-case-followups';if(team?!teamCaseFollowUpsEnabled():process.env.CRM_MOBILE_CASE_FOLLOWUPS_ENABLED!=='true')return reply({error:'Application follow-ups are unavailable.'},404);
@@ -1010,6 +1016,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(body.attendees!==undefined){if(process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true'||!Array.isArray(body.attendees))return reply({error:'Invalid attendee details.'},400);form.set('attendees',JSON.stringify(body.attendees));}
       return reply(mobileAppointment(await bookAppointment(staff,leadId,form),staff));
     }
+    if(params.resource==='team-case-task'){
+      if(!teamCaseTaskActionsEnabled())return reply({error:'Team follow-up actions are unavailable.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const staff=await staffForSession(sessionFrom(request));allow(isRestrictedManager(staff));const id=recordId(request,'application'),taskId=new URL(request.url).searchParams.get('task')||'',raw=await(await boundedBody(request,4096,'Application follow-up')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='caseVersion,dueAt,intent,outcome,version'||!Number.isSafeInteger(body.caseVersion)||!Number.isSafeInteger(body.version)||!['complete','cancel','reschedule'].includes(body.intent)||typeof body.outcome!=='string'||typeof body.dueAt!=='string'||body.dueAt.length>40)return reply({error:'Invalid follow-up change.'},400);
+      const current=await teamCaseFollowUp(staff,id,taskId);if(!current.writable||current.version!==body.version||current.caseVersion!==body.caseVersion)throw new Response('Application follow-up changed. Reload.',{status:409});
+      await changeTask(staff,taskId,body.intent,String(body.version),body.outcome,body.dueAt,undefined,undefined,{id,version:body.caseVersion});return reply({saved:true});
+    }
     if(params.resource==='case-followups'||params.resource==='team-case-followups'){
       const team=params.resource==='team-case-followups';if(team?!teamCaseFollowUpsEnabled():process.env.CRM_MOBILE_CASE_FOLLOWUPS_ENABLED!=='true')return reply({error:'Application follow-ups are unavailable.'},404);
       if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
@@ -1243,6 +1256,6 @@ export function action({ request, params }: ActionFunctionArgs) {
       await appwrite("/account/sessions/current", { method: "DELETE", session: secret });
       return reply({ error: "Could not establish a staff session." }, 503);
     }
-    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled()}:{}) });
+    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled()}:{}) });
   });
 }

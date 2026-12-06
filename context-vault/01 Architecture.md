@@ -944,3 +944,5 @@ CASE-DETAILS-01 stages a private per-application tracking record with scoped, ve
 CASE-DETAILS-01 adds team-scoped web access and separately gated application tracking in the isolated native team workspace; general mobile CRM guards remain unchanged. [[Sessions/2026-12-06-case-tracking-details]]
 
 CASE-TASK-01 stages case-linked follow-ups using the existing task/reminder engine, with optional task case binding and current application scope. Linked duplicate moves are blocked pending coordinated recovery. [[Sessions/2026-12-06-case-followups]]
+
+Staged team-manager mobile task-detail and mutation routes use current team, application binding and version checks; the native client provides completion, cancellation and rescheduling with foreground revalidation. Target and device acceptance remain pending; source changes are not evidence of deployment.
