@@ -1,5 +1,6 @@
 // Repeatable setup: creates missing schema and applies explicitly documented safe defaults; never drops records.
 export const schema = {
+ inactivity_review_policy: {fields:{enabled:'boolean',days:'integer',trackingSince:40,version:'integer'},indexes:{}},
  document_checklist_templates: {fields:{name:100,kind:30,country:150,categories:1000,active:'boolean',version:'integer'},indexes:{active:['active']}},
  case_document_checklists: {fields:{caseId:36,templateId:36,templateVersion:'integer',name:100,categories:1000,version:'integer'},indexes:{}},
  partner_directory: {fields:{name:300,country:150,kind:20,requirements:4000,active:'boolean',version:'integer'},indexes:{active:['active'],name_search:{type:'fulltext',attributes:['name']}}},

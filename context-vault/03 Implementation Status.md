@@ -1182,3 +1182,5 @@ CASE-CHECKLIST-01 synthetic scope and client coverage now includes reassignment,
 CASE-DOC-FOLLOWUP-01 stages internal document follow-ups on web/native with current category and checklist checks and deterministic task retry. Synthetic scope, stale, retry, ready-category, uncertainty and client tests pass; target, worker and browser/device acceptance remain pending. [[Sessions/2026-12-06-document-followups]]
 
 CASE-DOC-FOLLOWUP-01 synthetic race checks reject readiness or ownership changes during lookup. Mobile API lost-ack and interrupted-audit retries preserve one task; target lock recovery and release remain pending. [[Sessions/2026-12-06-document-followups]]
+
+CRM-INACTIVITY-01 stages configurable recorded-activity review on web/native and a bounded opt-in worker. Synthetic policy, evidence, deduplication, open-task, race and health checks pass. Target writer coordination/indexes, historical coverage, worker, browser/device and deployment remain unverified. [[Sessions/2026-12-06-inactivity-review]]

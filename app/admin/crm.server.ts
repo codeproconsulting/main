@@ -402,6 +402,10 @@ export async function moveDuplicateTask(staff: Staff, sourceId: string, form: Fo
       throw new Response("The enquiries or follow-up changed. Refresh before moving it.", { status: 409 });
     }
     if(task.caseId)throw new Response('This follow-up is linked to an application. Its application and follow-ups require a coordinated move.',{status:409});
+    if(task.title==='Review enquiry: no recent recorded CRM activity'){
+      let origin:Activity|null;try{origin=await getDocument<Activity>('activities',taskId);}catch(error){if(error instanceof AppwriteError&&error.status===404)origin=null;else throw error;}
+      if(origin?.event==='Inactivity review task created'||origin?.event==='Inactivity review task requested')throw new Response('This inactivity review is tied to the original enquiry activity. Resolve it before moving duplicate work.',{status:409});
+    }
     const blocker = taskMoveBlocker(source, retained, await duplicateArchiveChecks(source));
     if (blocker) throw new Response(blocker, { status: 409 });
     const assignee = await getDocument<Staff>("staff", source.owner);

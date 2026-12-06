@@ -543,3 +543,5 @@ Partner name search keeps active-only staff filtering; management may search ina
 Staged checklist template records hold service, destination, categories and version; application snapshots reference a template version and contain a copy of categories. Current lead access is checked before document status projection; file contents and review notes are not returned by the checklist. [[Sessions/2026-12-06-reusable-checklists]]
 
 Document follow-up intents record case/checklist versions and the category in existing task audit details. Staff must have current lead/application access; no customer contact, private file contents or consent claim is generated. [[Sessions/2026-12-06-document-followups]]
+
+Staged `inactivity_review_policy` contains only enablement, days, coverage start and version. Global management controls it. Generated activity audit stores source event identifier/time, threshold and task identity; task detail exposes only timestamp and threshold after task authorization. [[Sessions/2026-12-06-inactivity-review]]

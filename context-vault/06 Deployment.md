@@ -959,3 +959,5 @@ Partner search adds the source-only `partner_directory` full-text name index. Ve
 `CRM_CASE_CHECKLISTS_ENABLED` and `CRM_MOBILE_CASE_CHECKLISTS_ENABLED` default off. Optional checklist template and snapshot collections are source-only; target authorization, index, recovery, scanner, browser/device and rollout acceptance remain pending. See `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-reusable-checklists]]
 
 `CRM_DOCUMENT_FOLLOWUPS_ENABLED` and `CRM_MOBILE_DOCUMENT_FOLLOWUPS_ENABLED` are default off and require the case-follow-up and checklist gates. No target schema, worker or release acceptance is implied; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-document-followups]]
+
+`CRM_INACTIVITY_REVIEW_ENABLED`, `CRM_MOBILE_INACTIVITY_REVIEW_ENABLED` and `ENABLE_INACTIVITY_REVIEW` default off. The optional policy collection is unprovisioned; the existing intake worker can run the staged adapter only after target query, writer coordination and recovery acceptance. See `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-inactivity-review]]

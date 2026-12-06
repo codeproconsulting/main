@@ -982,3 +982,5 @@ Partner name search spans `app/admin/partners.server.ts`, `app/admin/partners.ts
 `app/admin/case-checklists.server.ts`, `app/admin/checklist-templates.tsx`, `app/admin/application-checklist.tsx`, mobile API, and native `../Proconsulting-App/src/ApplicationChecklistTemplates.tsx` stage reusable application checklists. [[Sessions/2026-12-06-reusable-checklists]]
 
 `app/admin/case-checklists.server.ts`, `app/admin/crm.server.ts`, `app/admin/application-checklist.tsx`, mobile API, and native `../Proconsulting-App/src/DocumentChecklistFollowUp.tsx` stage internal document follow-ups. [[Sessions/2026-12-06-document-followups]]
+
+`app/admin/inactivity-review.server.ts`, `app/admin/inactivity-settings.tsx`, `scripts/intake-routing-worker.mjs`, mobile API and native `../Proconsulting-App/src/InactivitySettings.tsx` stage inactivity review policy, worker and health. [[Sessions/2026-12-06-inactivity-review]]

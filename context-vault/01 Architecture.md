@@ -960,3 +960,5 @@ Partner directory name search uses a staged full-text index and retains active-o
 CASE-CHECKLIST-01 stages private destination/service templates and application-specific category snapshots. Readiness derives from existing enquiry documents and scan/expiry states; existing general checklists remain available. [[Sessions/2026-12-06-reusable-checklists]]
 
 CASE-DOC-FOLLOWUP-01 stages explicit internal case tasks from incomplete checklist categories, reusing deterministic follow-up IDs and the lead/staff lock boundary. No customer communication is triggered. [[Sessions/2026-12-06-document-followups]]
+
+CRM-INACTIVITY-01 stages a separately gated policy and bounded intake-worker adapter that creates internal review tasks from recorded lead activity after an explicit coverage date. Source activity is rechecked under lead/policy/staff locks; uncoordinated writers and external interactions remain a release limitation. [[Sessions/2026-12-06-inactivity-review]]

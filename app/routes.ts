@@ -94,6 +94,7 @@ export default [
     route("finance/:id/receipt", "admin/expense-receipt.tsx"),
     route("finance", "admin/finance.tsx"),
     route("settings", "admin/settings.tsx"),
+    route("settings/inactivity", "admin/inactivity-settings.tsx"),
     route("settings/checklist-templates", "admin/checklist-templates.tsx"),
     route("settings/message-templates", "admin/message-templates.tsx"),
     route("settings/custom-fields", "admin/custom-field-settings.tsx"),

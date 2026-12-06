@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 6, 2026, 10:37 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 6, 2026, 10:54 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,6 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
+- `app/admin/inactivity-review.server.ts`
+- `app/admin/inactivity-settings.tsx`
 - `tests/manual-leads.test.mjs`
-- `tests/mobile-api.test.mjs`

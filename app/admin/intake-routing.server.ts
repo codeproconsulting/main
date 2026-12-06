@@ -40,3 +40,5 @@ export async function routeIntakePage(actorId: string, cursor?: string, signal?:
 }
 
 export {firstContactPage} from "./first-contact.server";
+
+export {inactivityReviewPage} from './inactivity-review.server';
