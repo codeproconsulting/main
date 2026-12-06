@@ -99,7 +99,7 @@ beforeEach(()=>{
  profiles=new Map([[manager.$id,manager],[counselor.$id,counselor]]);
  queries=[];
  options={};
- dependencies=Object.fromEntries(["tasks","cases","appointments","documents","consultations","lead_views","crm_teams","message_templates","lead_communication","partner_directory","document_checklist_templates","case_document_checklists","inactivity_review_policy","worker_health"].map(name=>[name,new Map()]));
+ dependencies=Object.fromEntries(["tasks","cases","appointments","documents","consultations","lead_views","crm_teams","message_templates","lead_communication","partner_directory","document_checklist_templates","case_document_checklists","inactivity_review_policy","worker_health","lead_next_action_exceptions"].map(name=>[name,new Map()]));
 });
 after(async()=>{
  globalThis.fetch=originalFetch;
@@ -260,7 +260,7 @@ test('duplicate decisions require confirmation and no dependent work, and restor
  assert.ok(clear.checks.every(check=>!check.blocked));
  assert.doesNotMatch(JSON.stringify(clear),/contactGroup|email|phone|owner|synthetic-group/);
  for (const [name,store] of Object.entries(dependencies)) {
-  if(['lead_views','crm_teams','message_templates','lead_communication','partner_directory','document_checklist_templates','case_document_checklists','inactivity_review_policy','worker_health'].includes(name))continue;
+  if(['lead_views','crm_teams','message_templates','lead_communication','partner_directory','document_checklist_templates','case_document_checklists','inactivity_review_policy','worker_health','lead_next_action_exceptions'].includes(name))continue;
   store.set('synthetic-dependent',{leadId:first.$id,status:'Open'});
   assert.equal((await preview()).checks.filter(check=>check.blocked).length,1,name);
   await assert.rejects(()=>crm.resolveDuplicate(manager,first.$id,mark),errorStatus(409),name);
@@ -1542,4 +1542,20 @@ test('inactivity review stops if actor, owner or enquiry changes before writing'
 test('inactivity worker reports uncertainty and resumes one intent after synthetic lock recovery',async()=>{
  const service=await vite.ssrLoadModule('/app/admin/inactivity-review.server.ts');Object.assign(process.env,{CRM_INACTIVITY_REVIEW_ENABLED:'true',ENABLE_INACTIVITY_REVIEW:'true',NODE_ENV:'production'});options.strictQueue=true;options.failTaskCreate=503;dependencies.locks=new Map();leads.set('lead',{$id:'lead',$createdAt:'2020-01-01T00:00:00.000Z',owner:counselor.$id,stage:'New',version:1});dependencies.inactivity_review_policy.set('settings',{$id:'settings',enabled:true,days:30,trackingSince:'2019-01-01T00:00:00.000Z',version:1});activities.set('event',{$id:'event',$createdAt:'2020-02-01T00:00:00.000Z',actor:counselor.$id,entityId:'lead',entityType:'lead',event:'Note added',details:'{}'});
  try{const failed=await service.inactivityReviewPage(manager.$id);assert.equal(failed.failed,1);assert.equal(dependencies.locks.size,3);assert.equal(dependencies.tasks.size,0);assert.equal((await service.inactivityHealth(manager)).status,'degraded');assert.ok([...activities.values()].some(row=>row.event==='Inactivity review task requested'));dependencies.locks.clear();options.failTaskCreate=false;const resumed=await service.inactivityReviewPage(manager.$id);assert.equal(resumed.created,1);assert.equal(dependencies.tasks.size,1);assert.equal(dependencies.locks.size,0);assert.equal((await service.inactivityHealth(manager)).status,'healthy');}finally{delete process.env.CRM_INACTIVITY_REVIEW_ENABLED;delete process.env.ENABLE_INACTIVITY_REVIEW;process.env.NODE_ENV='test';}
+});
+
+
+test('next-action guidance respects current scope and manager exception versions',async()=>{
+ const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');process.env.CRM_NEXT_ACTION_ENABLED='true';options.strictQueue=true;
+ try{
+  const lead={$id:'next-lead',owner:counselor.$id,stage:'New',nextFollowUp:'',version:1};leads.set(lead.$id,lead);
+  assert.equal((await service.readNextAction(counselor,lead.$id)).result.status,'missing');
+  await assert.rejects(()=>service.saveNextActionException(counselor,lead.$id,{active:true,reason:'Synthetic',expiresAt:'2099-01-01T00:00:00Z',version:0}),errorStatus(403));
+  await service.saveNextActionException(manager,lead.$id,{active:true,reason:'Synthetic',expiresAt:'2099-01-01T00:00:00Z',version:0});
+  assert.equal((await service.readNextAction(counselor,lead.$id)).result.status,'exception');
+  await assert.rejects(()=>service.saveNextActionException(manager,lead.$id,{active:true,reason:'Synthetic',expiresAt:'2099-01-01T00:00:00Z',version:0}),errorStatus(409));
+  await service.saveNextActionException(manager,lead.$id,{active:false,reason:'',expiresAt:'',version:1});
+  assert.equal((await service.readNextAction(counselor,lead.$id)).result.status,'missing');
+  leads.set(lead.$id,{...lead,owner:'other'});await assert.rejects(()=>service.readNextAction(counselor,lead.$id),errorStatus(403));
+ }finally{delete process.env.CRM_NEXT_ACTION_ENABLED;}
 });

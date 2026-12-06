@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Not implemented. |
+| CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Source-only classifier and manager exception service staged; no client or enforcement integration. |
 | CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | Not implemented. |
 | CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Inspect existing nextFollowUp, task and appointment lifecycles, lead intake, stage/assignment/closure and native editors. Implement an additive default-off next-action/exception workflow with current scope, shared locks, legacy compatibility and draft-safe web/native guidance.
-   Files: `app/admin/crm.server.ts`, `app/admin/operations.server.ts`, `app/admin/manual-leads.server.ts`, `app/lib/intake.server.ts`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`
+1. Connect scoped guidance and manager exception editing to web and native; test access, version conflicts, retry and draft retention. Then audit and enforce every active-lead mutation, last-action removal, closure/reopen and offline path before enabling any policy.
+   Files: `app/admin/next-action.server.ts`, `app/admin/lead.tsx`, `app/admin/mobile-api.ts`, `app/admin/crm.server.ts`, `app/admin/operations.server.ts`, `app/admin/offline-follow-up.server.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
@@ -171,12 +171,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Reusable checklist templates support the existing fixed document categories and match service/destination exactly ignoring case. Optional schema is unprovisioned and default off. Unconfirmed writes retain locks. Actual target, scanner and physical-device acceptance remain pending.
 - Document follow-up source requires checklist and case-follow-up gates plus separate default-off web/mobile flags. Exact retry preserves an existing task if a document later becomes ready; ambiguous intents/tasks retain locks and require reconciliation. No message or consent is generated.
 - Inactive review measures recorded CRM activity only after a manager-chosen coverage date, skips open or pending-recurring tasks, and cannot observe external contact. Worker pages five leads per cycle with an in-memory cursor; restarts and uncoordinated activity writers can delay or stale tasks. Independent duplicate moves of generated inactivity tasks are blocked. Optional policy schema and all gates remain off; target queries, worker health/recovery, real browser/device and release remain unverified.
+- CRM-NEXT-ACTION-01 is source-only: the bounded classifier and exception service are not connected to clients or enforcement. The collection is unprovisioned; target cursor/index and cross-process lock behavior remain unverified.
 
 ## Verification
 
-No checks recorded for this checkpoint.
+- **passed**: `npm run typecheck` (2026-12-06T18:13:22.694Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lIDKtt/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T18:13:53.293Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lIDKtt/test.log`
+- **passed**: `npm run build` (2026-12-06T18:13:59.923Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lIDKtt/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

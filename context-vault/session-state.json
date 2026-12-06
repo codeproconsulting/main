@@ -18,7 +18,7 @@
       "id": "CRM-NEXT-ACTION-POLICY",
       "description": "Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy.",
       "status": "pending",
-      "evidence": "Not implemented."
+      "evidence": "Source-only classifier and manager exception service staged; no client or enforcement integration."
     },
     {
       "id": "CRM-NEXT-ACTION-INTEGRITY",
@@ -36,13 +36,14 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Inspect existing nextFollowUp, task and appointment lifecycles, lead intake, stage/assignment/closure and native editors. Implement an additive default-off next-action/exception workflow with current scope, shared locks, legacy compatibility and draft-safe web/native guidance.",
+      "action": "Connect scoped guidance and manager exception editing to web and native; test access, version conflicts, retry and draft retention. Then audit and enforce every active-lead mutation, last-action removal, closure/reopen and offline path before enabling any policy.",
       "files": [
+        "app/admin/next-action.server.ts",
+        "app/admin/lead.tsx",
+        "app/admin/mobile-api.ts",
         "app/admin/crm.server.ts",
         "app/admin/operations.server.ts",
-        "app/admin/manual-leads.server.ts",
-        "app/lib/intake.server.ts",
-        "app/admin/mobile-api.ts",
+        "app/admin/offline-follow-up.server.ts",
         "../Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     }
@@ -176,7 +177,8 @@
     "Partner directory source and active index remain unprovisioned and default off. Requirements are unverified staff notes. Application selection snapshots text rather than linking historical applications; target cursor/index, operator recovery and physical-device acceptance remain pending.",
     "Reusable checklist templates support the existing fixed document categories and match service/destination exactly ignoring case. Optional schema is unprovisioned and default off. Unconfirmed writes retain locks. Actual target, scanner and physical-device acceptance remain pending.",
     "Document follow-up source requires checklist and case-follow-up gates plus separate default-off web/mobile flags. Exact retry preserves an existing task if a document later becomes ready; ambiguous intents/tasks retain locks and require reconciliation. No message or consent is generated.",
-    "Inactive review measures recorded CRM activity only after a manager-chosen coverage date, skips open or pending-recurring tasks, and cannot observe external contact. Worker pages five leads per cycle with an in-memory cursor; restarts and uncoordinated activity writers can delay or stale tasks. Independent duplicate moves of generated inactivity tasks are blocked. Optional policy schema and all gates remain off; target queries, worker health/recovery, real browser/device and release remain unverified."
+    "Inactive review measures recorded CRM activity only after a manager-chosen coverage date, skips open or pending-recurring tasks, and cannot observe external contact. Worker pages five leads per cycle with an in-memory cursor; restarts and uncoordinated activity writers can delay or stale tasks. Independent duplicate moves of generated inactivity tasks are blocked. Optional policy schema and all gates remain off; target queries, worker health/recovery, real browser/device and release remain unverified.",
+    "CRM-NEXT-ACTION-01 is source-only: the bounded classifier and exception service are not connected to clients or enforcement. The collection is unprovisioned; target cursor/index and cross-process lock behavior remain unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -358,6 +360,29 @@
     "documentFollowUps": "Connected source staged; synthetic status/reassignment races, exact retry, lost task acknowledgement and interrupted-audit checks plus CRM verifier pass. Native 2d6b776 local only; target lock recovery, worker, browser/device and release pending.",
     "inactivityReview": "Connected source staged; isolated built-worker synthetic restart, actor/owner/closure race, degraded health and simulated lock recovery checks plus CRM verifier pass. Native 7178fea local only. Target activity completeness/index/coordination, worker, browser/device and deployment pending; gates off."
   },
-  "checks": [],
-  "updatedAt": "2026-12-06T17:59:55.608Z"
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-06T18:13:22.694Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lIDKtt/typecheck.log"
+    },
+    {
+      "command": "npm run test",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-06T18:13:53.293Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lIDKtt/test.log"
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-06T18:13:59.923Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lIDKtt/build.log"
+    }
+  ],
+  "updatedAt": "2026-12-06T18:14:06.048Z",
+  "verifiedSourceFingerprint": "5f57975e3c9b505d5e8b4624be33c36d51f3ad6fe858de12a090e4b230e877b7"
 }
