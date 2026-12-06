@@ -928,3 +928,7 @@ CASE-TASK-01 stages case-linked follow-up creation/list on web and normal/team n
 CASE-TASK-01 team-native lifecycle actions are staged with synthetic server and native tests; native `1dfc9fa` is local only. Coordinated case/task movement and external acceptance remain open. [[Sessions/2026-12-06-case-followups]]
 
 CASE-TASK-01 coordinated application and linked-task movement is staged behind a separate default-off gate, with recurrence journal updates, bounded scans and partial-write reconciliation instructions. Synthetic focused tests pass; target, worker, client/device and release acceptance remain open. [[Sessions/2026-12-06-case-followups]]
+
+CASE-TASK-01 synthetic forward-reconciliation modeling now covers task, journal, case and audit failure boundaries and recurring recovery. Actual operator, target, browser/device, worker and release acceptance remain deferred. [[Sessions/2026-12-06-case-followups]]
+
+COMMS-TEMPLATE-01 is the next approved source focus: reusable manual communication templates from the implementation plan, with scoped web/native access and explicit user-initiated handoff. Not yet implemented; sending/delivery and provider integration are separate. [[Sessions/2026-12-06-communication-templates]]

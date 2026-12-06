@@ -447,7 +447,7 @@
   "tests/lead-tag-membership.test.mjs": "af36413f55e95ad406052ccae7b934001eb4e0a04131d9b48704f930dce9def5",
   "tests/lead-tags-web.test.mjs": "0781d7a25d344bf1d220da9eebaa826dfceff51d0110ebb71d62cf3a043cab9e",
   "tests/lead-tags.test.mjs": "537d5101ea3eb31b4af436b30294b1594bb5b6562b8cc0f2ddc912097f18a840",
-  "tests/manual-leads.test.mjs": "49e328e7c0a7e1171b9008e7336a16d2852d522f7621335ebb105e7ecf6f73fd",
+  "tests/manual-leads.test.mjs": "c9d6cab3c09550f3ec36171daae7e90d9bd0f5e040b0d9d0873f25d59c48a539",
   "tests/manual/CAL-01-browser.md": "1b90308e2d75b1eccb67789a078e7672866c75e7fe2b1bb4ec86f6cd2152fddc",
   "tests/manual/CASE-01-browser.md": "d92ab6d5babae2160a19fc24261f052f5f4ca81074fcd6c017d3f1262cdf4854",
   "tests/manual/CMS-03-browser.md": "3a93cea7ced8e701357ab466d087a505a76315ba13ef345f28f8a5dd5fb0bc90",

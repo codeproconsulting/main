@@ -1,47 +1,48 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-06-case-followups",
+  "sessionId": "2026-12-06-communication-templates",
   "sessionStatus": "in_progress",
-  "activeFeature": "CASE-TASK-01",
-  "objective": "Connect follow-up tasks directly to applications on web and native.",
+  "activeFeature": "COMMS-TEMPLATE-01",
+  "objective": "Provide reusable manual communication templates for authorized staff on web and native.",
   "scope": [
-    "Scoped case-linked follow-up creation and discovery",
-    "Retry-safe task creation with case and lead binding",
-    "Web and native application workflow"
+    "Manager-maintained reusable message templates",
+    "Scoped template discovery and lead-context use on web and native",
+    "Explicit user-initiated handoff with contact restrictions and no delivery claims"
   ],
   "outOfScope": [
-    "Automatic milestone templates, external delivery, production deployment and device acceptance"
+    "Automated delivery, provider setup, production deployment and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "CASE-TASK-SCOPE",
-      "description": "Linked follow-ups respect current case, lead and staff scope.",
+      "id": "COMMS-TEMPLATE-MANAGE",
+      "description": "Authorized managers can create and maintain versioned templates safely.",
       "status": "pending",
-      "evidence": "Synthetic service, web and mobile API tests cover current case/lead scope, restricted-manager revocation, foreign-team denial and stale application/task versions. Target races/schema remain pending."
+      "evidence": "Not implemented."
     },
     {
-      "id": "CASE-TASK-RETRY",
-      "description": "Creation is retry-safe and preserves task/case linkage across supported operations.",
+      "id": "COMMS-TEMPLATE-SCOPE",
+      "description": "Staff template use respects current lead access and contact restrictions.",
       "status": "pending",
-      "evidence": "Synthetic tests cover retry-safe creation, recurring successor binding, coordinated recurring case/task move, stale retry, pending-recurrence refusal and retained locks after partial write. Operator reconciliation procedure is documented but not executed end to end; target concurrency remains pending."
+      "evidence": "Not implemented."
     },
     {
-      "id": "CASE-TASK-CLIENTS",
-      "description": "Web and native staff can discover and create case-linked follow-ups.",
+      "id": "COMMS-TEMPLATE-CLIENTS",
+      "description": "Web and native staff can use templates with explicit user-initiated handoff and accurate delivery labeling.",
       "status": "pending",
-      "evidence": "Web and normal/team native clients create and list linked follow-ups. Team native detail, completion, cancellation and rescheduling pass synthetic UI/API checks, including background draft revalidation and uncertain writes. Browser/device acceptance remains pending."
+      "evidence": "Not implemented."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Exercise the documented coordinated-move operator reconciliation end to end with synthetic partial writes at task, recurrence-journal, case and final-audit boundaries; verify history, recurrence recovery, safe lock release and retry. Keep rollout gated pending target schema, worker and client acceptance.",
+      "action": "Inspect existing contact attempts, communication preferences, external handoff, schema and mobile patterns; implement a connected, scoped template workflow on web and native, with stale-write, restriction and uncertainty safeguards.",
       "files": [
-        "app/admin/crm.server.ts",
-        "app/admin/task-recurrence.server.ts",
-        "tests/manual-leads.test.mjs",
-        "deploy/CRM-DEPLOYMENT.md"
+        "app/admin/contact-attempt.server.ts",
+        "app/admin/lead.tsx",
+        "app/admin/mobile-api.ts",
+        "scripts/appwrite-schema.mjs",
+        "../Proconsulting-App/src/LeadCommunication.tsx"
       ]
     }
   ],
@@ -343,31 +344,8 @@
     "appointmentAttendees": "Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.",
     "weeklyCalendar": "Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.",
     "caseTrackingDetails": "Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.",
-    "caseFollowUps": "Team task lifecycle and coordinated case/task moves staged; focused synthetic recurrence/partial-write checks and CRM verifier pass; native typecheck/lint/154 tests pass. Native 2117fb9 local only, no remote. Target, worker, device, deployment and OTA acceptance pending; flags off."
+    "caseFollowUps": "Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off."
   },
-  "checks": [
-    {
-      "command": "npm run typecheck",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-06T08:34:16.698Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qDghAI/typecheck.log"
-    },
-    {
-      "command": "npm run test",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-06T08:34:45.897Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qDghAI/test.log"
-    },
-    {
-      "command": "npm run build",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-06T08:34:52.178Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qDghAI/build.log"
-    }
-  ],
-  "updatedAt": "2026-12-06T08:35:32.342Z",
-  "verifiedSourceFingerprint": "e30970fa6954d424b15c397bc21b467e5e112142928b3f282feb6d0ae8033df8"
+  "checks": [],
+  "updatedAt": "2026-12-06T08:37:51.342Z"
 }

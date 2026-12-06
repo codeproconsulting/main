@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-case-followups]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-communication-templates]].
 
 ## Resume here
 
-**Session:** 2026-12-06-case-followups
+**Session:** 2026-12-06-communication-templates
 
-**Active feature:** CASE-TASK-01
+**Active feature:** COMMS-TEMPLATE-01
 
 **State:** in_progress
 
-**Objective:** Connect follow-up tasks directly to applications on web and native.
+**Objective:** Provide reusable manual communication templates for authorized staff on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped case-linked follow-up creation and discovery
-- Retry-safe task creation with case and lead binding
-- Web and native application workflow
+- Manager-maintained reusable message templates
+- Scoped template discovery and lead-context use on web and native
+- Explicit user-initiated handoff with contact restrictions and no delivery claims
 
 ## Out of scope
 
-- Automatic milestone templates, external delivery, production deployment and device acceptance
+- Automated delivery, provider setup, production deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CASE-TASK-SCOPE | Linked follow-ups respect current case, lead and staff scope. | pending | Synthetic service, web and mobile API tests cover current case/lead scope, restricted-manager revocation, foreign-team denial and stale application/task versions. Target races/schema remain pending. |
-| CASE-TASK-RETRY | Creation is retry-safe and preserves task/case linkage across supported operations. | pending | Synthetic tests cover retry-safe creation, recurring successor binding, coordinated recurring case/task move, stale retry, pending-recurrence refusal and retained locks after partial write. Operator reconciliation procedure is documented but not executed end to end; target concurrency remains pending. |
-| CASE-TASK-CLIENTS | Web and native staff can discover and create case-linked follow-ups. | pending | Web and normal/team native clients create and list linked follow-ups. Team native detail, completion, cancellation and rescheduling pass synthetic UI/API checks, including background draft revalidation and uncertain writes. Browser/device acceptance remains pending. |
+| COMMS-TEMPLATE-MANAGE | Authorized managers can create and maintain versioned templates safely. | pending | Not implemented. |
+| COMMS-TEMPLATE-SCOPE | Staff template use respects current lead access and contact restrictions. | pending | Not implemented. |
+| COMMS-TEMPLATE-CLIENTS | Web and native staff can use templates with explicit user-initiated handoff and accurate delivery labeling. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Exercise the documented coordinated-move operator reconciliation end to end with synthetic partial writes at task, recurrence-journal, case and final-audit boundaries; verify history, recurrence recovery, safe lock release and retry. Keep rollout gated pending target schema, worker and client acceptance.
-   Files: `app/admin/crm.server.ts`, `app/admin/task-recurrence.server.ts`, `tests/manual-leads.test.mjs`, `deploy/CRM-DEPLOYMENT.md`
+1. Inspect existing contact attempts, communication preferences, external handoff, schema and mobile patterns; implement a connected, scoped template workflow on web and native, with stale-write, restriction and uncertainty safeguards.
+   Files: `app/admin/contact-attempt.server.ts`, `app/admin/lead.tsx`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/LeadCommunication.tsx`
 
 ## Known risks and unfinished work
 
@@ -168,11 +168,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T08:34:16.698Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qDghAI/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T08:34:45.897Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qDghAI/test.log`
-- **passed**: `npm run build` (2026-12-06T08:34:52.178Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qDghAI/build.log`
+No checks recorded for this checkpoint.
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -348,6 +346,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **appointmentAttendees**: Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.
 - **weeklyCalendar**: Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.
 - **caseTrackingDetails**: Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.
-- **caseFollowUps**: Team task lifecycle and coordinated case/task moves staged; focused synthetic recurrence/partial-write checks and CRM verifier pass; native typecheck/lint/154 tests pass. Native 2117fb9 local only, no remote. Target, worker, device, deployment and OTA acceptance pending; flags off.
+- **caseFollowUps**: Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
