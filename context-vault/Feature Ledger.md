@@ -952,3 +952,5 @@ CASE-PARTNER-01 now stages web/native name search with source-only full-text ind
 CASE-PARTNER-01 source is staged across web/native with synthetic search, pagination, role/reassignment races, management and snapshot checks. Target index, browser/device and release remain deferred. Native `11dfb15` is local only. [[Sessions/2026-12-06-partner-directory]]
 
 CASE-CHECKLIST-01 begins approved reusable application document checklists by destination/service; not implemented. [[Sessions/2026-12-06-reusable-checklists]]
+
+CASE-CHECKLIST-01 stages default-off reusable service/destination templates, web/native application snapshots and current scanned-document status. Synthetic access, version, mismatch, scan/expiry, uncertainty and client checks pass; target, browser/device, scanner and deployment acceptance remain pending. [[Sessions/2026-12-06-reusable-checklists]]

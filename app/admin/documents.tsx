@@ -87,11 +87,11 @@ export default function Documents() {
           <h2>{doc.name}</h2>
           <p>{doc.category} · <Badge>{documentState(doc)}</Badge></p>
           {doc.expiresAt && <p>Expires {expiryDay(doc.expiresAt)} (Pakistan time)</p>}
-          {doc.scannedAt
+          {Number.isFinite(Date.parse(doc.scannedAt||""))
             ? <a href={`/admin/documents/${doc.$id}/download`}>Download private file →</a>
             : !teamScoped && <p>Upload a scanned replacement to make this document available.</p>}
         </div>
-        {doc.scannedAt && <Form method="post" className="crm-form" key={`${doc.$id}:${doc.reviewVersion ?? 0}`}>
+        {Number.isFinite(Date.parse(doc.scannedAt||"")) && <Form method="post" className="crm-form" key={`${doc.$id}:${doc.reviewVersion ?? 0}`}>
           <input name="intent" value="review" type="hidden" />
           <input name="id" value={doc.$id} type="hidden" />
           <input name="reviewVersion" value={doc.reviewVersion ?? 0} type="hidden" />

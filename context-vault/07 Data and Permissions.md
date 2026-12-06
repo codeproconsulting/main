@@ -539,3 +539,5 @@ Template handoff returns the selected destination and message only after current
 Staged private `partner_directory` records hold name, destination, type, requirements, active state and version. Global management maintains records; active entries are available to scoped staff, with lead access rechecked for mobile selection. No applicant data belongs in directory entries. [[Sessions/2026-12-06-partner-directory]]
 
 Partner name search keeps active-only staff filtering; management may search inactive entries in the management view. Directory lookup rechecks staff and mobile lead scope after the query. [[Sessions/2026-12-06-partner-directory]]
+
+Staged checklist template records hold service, destination, categories and version; application snapshots reference a template version and contain a copy of categories. Current lead access is checked before document status projection; file contents and review notes are not returned by the checklist. [[Sessions/2026-12-06-reusable-checklists]]

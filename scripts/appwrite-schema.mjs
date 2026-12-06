@@ -1,5 +1,7 @@
 // Repeatable setup: creates missing schema and applies explicitly documented safe defaults; never drops records.
 export const schema = {
+ document_checklist_templates: {fields:{name:100,kind:30,country:150,categories:1000,active:'boolean',version:'integer'},indexes:{active:['active']}},
+ case_document_checklists: {fields:{caseId:36,templateId:36,templateVersion:'integer',name:100,categories:1000,version:'integer'},indexes:{}},
  partner_directory: {fields:{name:300,country:150,kind:20,requirements:4000,active:'boolean',version:'integer'},indexes:{active:['active'],name_search:{type:'fulltext',attributes:['name']}}},
  message_templates: {fields:{title:100,channel:20,body:4000,active:'boolean',version:'integer'},indexes:{active:['active']}},
  case_tracking_details: {fields:{caseId:36,reference:200,conditions:4000,decision:2000,nextAction:2000,version:'integer'},indexes:{}},

@@ -159,7 +159,7 @@ export async function reviewClientDocument(
     const doc = await documentFor(id);
     if (teamScoped && doc.leadId !== leadId) throw new Response("Document not found", { status: 404 });
     allow(doc.leadId === leadId);
-    if (!doc.scannedAt || (teamScoped && !Number.isFinite(Date.parse(doc.scannedAt)))) {
+    if (!Number.isFinite(Date.parse(doc.scannedAt || ""))) {
       throw new Response("Re-upload this document to scan it before review.", { status: 409 });
     }
     const version = doc.reviewVersion ?? 0;

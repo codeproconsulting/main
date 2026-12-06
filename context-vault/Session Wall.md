@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CASE-CHECKLIST-MANAGE | Managers maintain versioned destination/service checklist templates with audit and safe recovery. | pending | Not implemented. |
-| CASE-CHECKLIST-SCOPE | Applied application checklists respect current lead scope and document scan restrictions. | pending | Not implemented. |
-| CASE-CHECKLIST-CLIENTS | Web and native staff can apply and review reusable application checklists while legacy views remain available. | pending | Not implemented. |
+| CASE-CHECKLIST-MANAGE | Managers maintain versioned destination/service checklist templates with audit and safe recovery. | pending | Versioned manager templates, audit snapshots and web maintenance staged. Synthetic manager/counselor, stale version and uncertain-write tests pass. Dedicated management web route, target and recovery acceptance remain pending. |
+| CASE-CHECKLIST-SCOPE | Applied application checklists respect current lead scope and document scan restrictions. | pending | Applied snapshots and document state projection recheck application/lead access; synthetic mismatched service/destination, stale versions, invalid scans and expiry, template snapshot independence and retained locks pass. Scope race and target acceptance remain pending. |
+| CASE-CHECKLIST-CLIENTS | Web and native staff can apply and review reusable application checklists while legacy views remain available. | pending | Web/mobile API and native template application staged; synthetic web/API and native selection/background/uncertain-write tests pass. Real browser/device and target scanner acceptance remain pending. |
 
 ## Exact next actions
 
-1. Inspect existing document checklist derivation, application ownership, native checklist and private schema. Implement a connected versioned destination/service checklist workflow with explicit application snapshot and current document access checks.
-   Files: `app/admin/documents.server.ts`, `app/admin/documents.tsx`, `app/admin/operations.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/Applications.tsx`
+1. Add synthetic foreign-lead, revoked staff, mid-query reassignment and snapshot-race checks, dedicated web manager route and mobile background/in-flight checks; exercise template and application partial-write recovery. Keep target, scanner and browser/device acceptance deferred.
+   Files: `app/admin/case-checklists.server.ts`, `app/admin/checklist-templates.tsx`, `app/admin/application-checklist.tsx`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs`, `../Proconsulting-App/tests/application-checklist-templates.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -168,12 +168,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Message templates are service-only behind a default-off flag; schema/index unprovisioned. Web/native, current lead restrictions and explicit handoff are not implemented. Unknown write or final audit retains staff and template locks for targeted reconciliation.
 - Manual handoff exposes the selected destination and message to the chosen external app; sending/delivery are not recorded. Phone handoff requires an explicit country code; platform URI behavior is not device-verified.
 - Partner directory source and active index remain unprovisioned and default off. Requirements are unverified staff notes. Application selection snapshots text rather than linking historical applications; target cursor/index, operator recovery and physical-device acceptance remain pending.
+- Reusable checklist templates support the existing fixed document categories and match service/destination exactly ignoring case. Optional schema is unprovisioned and default off. Unconfirmed writes retain locks. Actual target, scanner and physical-device acceptance remain pending.
 
 ## Verification
 
-No checks recorded for this checkpoint.
+- **passed**: `npm run typecheck` (2026-12-06T17:26:26.634Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GFtdyp/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T17:26:55.821Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GFtdyp/test.log`
+- **passed**: `npm run build` (2026-12-06T17:27:02.267Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GFtdyp/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -352,5 +355,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **caseFollowUps**: Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.
 - **messageTemplates**: Connected source staged; synthetic web/mobile authenticated handoff, restrictions, scope race, no-store and retained-lock checks plus CRM verifier pass. Native aa13b88 local only. Actual browser/device, external-app, target schema and deployment acceptance pending; gates off.
 - **partnerDirectory**: Web/native directory, application snapshots and name search staged. CRM verifier and native typecheck/lint/157 tests pass; native 11dfb15 local only. Actual target full-text/cursor queries, browser/device and deployment remain pending; flags off.
+- **reusableChecklists**: Web/native service and private source-only collections staged; synthetic scope, scan, stale, uncertainty and client checks pass. CRM verifier and native typecheck/lint/159 tests pass. Native 73fdfd7 local only; no target schema, scanner, deployment or OTA.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -13,3 +13,11 @@ Not implemented. Inspect `app/admin/documents.server.ts`, `app/admin/documents.t
 - Template revisions, stale application edits, missing/legacy templates, current lead access, document scan state and partial failure are handled explicitly.
 
 Target provisioning, production deployment, real device and scanner acceptance remain separate and deferred.
+
+## Connected source checkpoint
+
+Default-off private templates let managers maintain selected existing document categories by service and destination. Authorized counselors can apply a versioned template to an application on web or native; the application stores a separate checklist snapshot, leaving existing documents and application fields unchanged. Existing general checklists remain available when no snapshot is applied. Synthetic tests cover manager/counselor scope, mismatch and stale versions, snapshot independence, scan states and retained locks after uncertain writes. Web/mobile API and native component flows are staged. Native drafts are hidden and frozen after backgrounding until a current reload. Actual target, browser/device and scanner acceptance remain pending.
+
+The shared document status and review paths now reject malformed scan timestamps, and malformed expiry timestamps cannot count as ready. This closes an inconsistency with the existing private download check; no files were modified.
+
+CRM typecheck, tests and build passed; native typecheck, lint and 159 tests passed. Native `73fdfd7` is local only. Fixed-category matching, target and physical-device acceptance remain open.

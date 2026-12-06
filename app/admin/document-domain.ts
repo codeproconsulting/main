@@ -27,7 +27,8 @@ export function expiryDay(value: string) {
 }
 
 export function documentState(doc: Pick<ClientDocument, "status" | "expiresAt" | "scannedAt">, now = Date.now()) {
-  if (!doc.scannedAt) return "Scan required";
+  if (!Number.isFinite(Date.parse(doc.scannedAt || ""))) return "Scan required";
+  if (doc.expiresAt && !Number.isFinite(Date.parse(doc.expiresAt))) return "Expiry needs review";
   if (doc.expiresAt && Date.parse(doc.expiresAt) <= now) return "Expired";
   return doc.status;
 }

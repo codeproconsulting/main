@@ -873,3 +873,5 @@ External handoff requires a user action and explicit international phone number 
 Partner directory selection snapshots editable institution/destination text on application creation; it never silently rewrites historical applications. Entry requirements are staff-maintained, not independently verified. [[Sessions/2026-12-06-partner-directory]]
 
 Partner name searches require at least three characters, and active-only discovery is preserved independently of search. Full-text query/index acceptance is a release gate. [[Sessions/2026-12-06-partner-directory]]
+
+Application checklists snapshot selected existing document categories. Changes to a reusable template do not change existing applications; application and template changes are versioned and audited. Malformed scan and expiry dates cannot produce a ready status. [[Sessions/2026-12-06-reusable-checklists]]

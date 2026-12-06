@@ -1174,3 +1174,5 @@ Manual email, WhatsApp and SMS app handoff is staged on web/native with scoped c
 CASE-PARTNER-01 stages manager directory maintenance and web/native application prefill behind default-off flags; source-only schema is unprovisioned. Synthetic service, web, mobile API and native component checks pass; target, race, browser/device and release remain open. [[Sessions/2026-12-06-partner-directory]]
 
 Partner directory synthetic acceptance now covers search, pagination, revocation during lookup, mobile reassignment, web management, snapshot persistence and background response cancellation. Target queries, real browser/device and rollout remain pending. [[Sessions/2026-12-06-partner-directory]]
+
+CASE-CHECKLIST-01 stages web/native template management and application snapshots behind default-off flags and source-only collections. Synthetic scope, snapshot, scan/expiry, uncertain-write and client checks pass; target, real browser/device and scanner acceptance remain pending. [[Sessions/2026-12-06-reusable-checklists]]

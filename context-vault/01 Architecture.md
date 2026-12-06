@@ -956,3 +956,5 @@ Template handoff preparation now rechecks enquiry, staff, template and communica
 CASE-PARTNER-01 stages a private manager-maintained directory with scoped web/native discovery. New application selection copies an editable name/destination snapshot and does not couple historical applications to later directory edits. [[Sessions/2026-12-06-partner-directory]]
 
 Partner directory name search uses a staged full-text index and retains active-only filtering for staff; target index/query compatibility remains unverified. [[Sessions/2026-12-06-partner-directory]]
+
+CASE-CHECKLIST-01 stages private destination/service templates and application-specific category snapshots. Readiness derives from existing enquiry documents and scan/expiry states; existing general checklists remain available. [[Sessions/2026-12-06-reusable-checklists]]
