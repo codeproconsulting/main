@@ -835,3 +835,5 @@ Index-changing writes advance an epoch under staffAccessLock; an uncertain epoch
 Tag scan memory for results is bounded by 25 times the requested page plus the current batch; ordered membership IDs replace a full seen-ID set. It still scans all matching memberships to calculate total.
 
 Manual enquiry drafts are a single encrypted per-account device draft, with explicit submission. After an uncertain attempt the original payload and ID stay immutable; only a definite first-attempt 400 or a request known not to have been sent permits editing again.
+
+A manual enquiry form is keyed to its session identity and role; delayed submissions recheck lifecycle and cannot start after background or unmount. If the attempted marker completes while backgrounded, retry mode remains visible on return.

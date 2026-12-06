@@ -33,11 +33,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | DRAFT-STORAGE | Drafts persist securely across process restarts and remain isolated by account. | pending | Source stages encrypted, account/origin-bound two-bank storage for one manual draft. Synthetic tests cover account isolation, corruption and lost manifest acknowledgment. Real device and process-death acceptance remain pending. |
 | DRAFT-RETRY | An uncertain submission retains its original identifier and payload after restart and cannot create a duplicate. | pending | Source persists submission ID and immutable attempted payload before sending; synthetic interaction tests cover lost reply and same-ID retry, plus editable recovery after a definite first-attempt 400. Target and device acceptance remain pending. |
-| DRAFT-CLIENT | Staff can safely recover, edit, submit or discard a draft with clear offline and failure states. | pending | Native source restores and edits a previously opened form offline, saves explicitly or with a 350 ms debounce, and requires online submission. Synthetic component lifecycle checks pass; Router/device and real storage acceptance remain pending. |
+| DRAFT-CLIENT | Staff can safely recover, edit, submit or discard a draft with clear offline and failure states. | pending | Native source restores and edits a previously opened form offline with explicit submission. Synthetic real-navigation-guard and component checks cover hardware back, background/unmount during delayed submission and background during attempted-marker persistence. Actual Router, device and real storage acceptance remain pending. |
 
 ## Exact next actions
 
-1. Verify native manual enquiry draft with actual Router lifecycle, storage failure, account/session changes and crash timing; confirm no duplicate submission on the target when authorized. The first form must be opened online, and the latest edit can be lost before debounced persistence. Keep deployment/device/OTA deferred.
+1. Complete actual Router/session-change and real storage/process-death acceptance when authorized, including the 350 ms autosave window and no-duplicate target check. Continue independent approved source work while deployment, device and OTA remain deferred.
    Files: `../Proconsulting-App/src/ManualLeadCreate.tsx`, `../Proconsulting-App/src/manual-enquiry-draft.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/tests/manual-enquiry-recovery-interaction.test.mjs`, `app/admin/manual-leads.server.ts`
 
 ## Known risks and unfinished work
@@ -154,9 +154,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T02:35:37.525Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T02:36:06.279Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/test.log`
-- **passed**: `npm run build` (2026-12-06T02:36:13.476Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T02:41:43.293Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T02:42:11.353Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/test.log`
+- **passed**: `npm run build` (2026-12-06T02:42:17.903Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -329,6 +329,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
 - **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.
 - **tagFiltering**: Default-off web/native filtering stages per-batch locks, epoch and final scope rechecks. Production-mode synthetic retained-lock and 1,000-match checks pass; CRM verifier passes. Native 17760c8 local only. Target schema/load, coordinated writers, browser/device and release remain unverified.
-- **manualEnquiryDraft**: Native source staged locally through 9e99a08; typecheck/lint/136 tests and CRM verifier pass. First form requires online access; synthetic storage and component checks only. No actual device, target, APK, OTA or deployment acceptance.
+- **manualEnquiryDraft**: Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

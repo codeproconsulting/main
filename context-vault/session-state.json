@@ -30,13 +30,13 @@
       "id": "DRAFT-CLIENT",
       "description": "Staff can safely recover, edit, submit or discard a draft with clear offline and failure states.",
       "status": "pending",
-      "evidence": "Native source restores and edits a previously opened form offline, saves explicitly or with a 350 ms debounce, and requires online submission. Synthetic component lifecycle checks pass; Router/device and real storage acceptance remain pending."
+      "evidence": "Native source restores and edits a previously opened form offline with explicit submission. Synthetic real-navigation-guard and component checks cover hardware back, background/unmount during delayed submission and background during attempted-marker persistence. Actual Router, device and real storage acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify native manual enquiry draft with actual Router lifecycle, storage failure, account/session changes and crash timing; confirm no duplicate submission on the target when authorized. The first form must be opened online, and the latest edit can be lost before debounced persistence. Keep deployment/device/OTA deferred.",
+      "action": "Complete actual Router/session-change and real storage/process-death acceptance when authorized, including the 350 ms autosave window and no-duplicate target check. Continue independent approved source work while deployment, device and OTA remain deferred.",
       "files": [
         "../Proconsulting-App/src/ManualLeadCreate.tsx",
         "../Proconsulting-App/src/manual-enquiry-draft.ts",
@@ -325,31 +325,31 @@
     "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.",
     "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.",
     "tagFiltering": "Default-off web/native filtering stages per-batch locks, epoch and final scope rechecks. Production-mode synthetic retained-lock and 1,000-match checks pass; CRM verifier passes. Native 17760c8 local only. Target schema/load, coordinated writers, browser/device and release remain unverified.",
-    "manualEnquiryDraft": "Native source staged locally through 9e99a08; typecheck/lint/136 tests and CRM verifier pass. First form requires online access; synthetic storage and component checks only. No actual device, target, APK, OTA or deployment acceptance."
+    "manualEnquiryDraft": "Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T02:35:37.525Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/typecheck.log"
+      "checkedAt": "2026-12-06T02:41:43.293Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T02:36:06.279Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/test.log"
+      "checkedAt": "2026-12-06T02:42:11.353Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T02:36:13.476Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/build.log"
+      "checkedAt": "2026-12-06T02:42:17.903Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/build.log"
     }
   ],
-  "updatedAt": "2026-12-06T02:36:46.117Z",
+  "updatedAt": "2026-12-06T02:42:37.447Z",
   "verifiedSourceFingerprint": "a49c9af6bd47f2773d2c64c37858c9c425228f2ae7a63e5c1a0cb1dfc39586d3"
 }

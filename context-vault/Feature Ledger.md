@@ -890,3 +890,5 @@ CRM-TAGS-FILTER-01: production-mode synthetic epoch uncertainty retains locks; s
 CRM-TAGS-FILTER-01 remains staged, default-off and awaiting target/load/browser/device acceptance. MOB-MANUAL-DRAFT-01 starts durable account-bound manual enquiry draft and process-death retry recovery; not yet implemented. [[Sessions/2026-12-05-manual-draft]]
 
 MOB-MANUAL-DRAFT-01: native 9e99a08 stages account-bound encrypted draft recovery, offline editing of a previously opened form and immutable uncertain retry. Native typecheck/lint/136 tests and CRM verifier pass. Real Router/device/process-death, target and release remain open.
+
+MOB-MANUAL-DRAFT-01: native aa85fdd locally stages session-keyed form and background/unmount submission protections; synthetic real-guard and marker-race checks plus native 139 tests and CRM verifier pass. Actual Router/device and target remain pending.
