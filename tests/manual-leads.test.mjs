@@ -98,7 +98,7 @@ beforeEach(()=>{
  profiles=new Map([[manager.$id,manager],[counselor.$id,counselor]]);
  queries=[];
  options={};
- dependencies=Object.fromEntries(["tasks","cases","appointments","documents","consultations","lead_views","crm_teams","message_templates","lead_communication"].map(name=>[name,new Map()]));
+ dependencies=Object.fromEntries(["tasks","cases","appointments","documents","consultations","lead_views","crm_teams","message_templates","lead_communication","partner_directory"].map(name=>[name,new Map()]));
 });
 after(async()=>{
  globalThis.fetch=originalFetch;
@@ -259,7 +259,7 @@ test('duplicate decisions require confirmation and no dependent work, and restor
  assert.ok(clear.checks.every(check=>!check.blocked));
  assert.doesNotMatch(JSON.stringify(clear),/contactGroup|email|phone|owner|synthetic-group/);
  for (const [name,store] of Object.entries(dependencies)) {
-  if(['lead_views','crm_teams','message_templates','lead_communication'].includes(name))continue;
+  if(['lead_views','crm_teams','message_templates','lead_communication','partner_directory'].includes(name))continue;
   store.set('synthetic-dependent',{leadId:first.$id,status:'Open'});
   assert.equal((await preview()).checks.filter(check=>check.blocked).length,1,name);
   await assert.rejects(()=>crm.resolveDuplicate(manager,first.$id,mark),errorStatus(409),name);
@@ -1416,4 +1416,15 @@ test('unconfirmed template writes retain staff and directory locks',async()=>{
 test('message preparation denies access changed during template lookup',async()=>{
  const service=await vite.ssrLoadModule('/app/admin/message-templates.server.ts');process.env.CRM_MESSAGE_TEMPLATES_ENABLED='true';process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED='true';leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1,email:'fixture@example.invalid',phone:'+441234567890'});dependencies.message_templates.set('template',{$id:'template',title:'Synthetic',channel:'email',body:'Message',active:true,version:1});let resume,entered;const wait=new Promise(resolve=>resume=resolve),atPause=new Promise(resolve=>entered=resolve);options.pause={collection:'message_templates',method:'GET',enter:entered,wait};
  try{const pending=service.prepareMessageHandoff(counselor,'lead',{templateId:'template',templateVersion:1,leadVersion:1,preferencesVersion:0});await atPause;leads.get('lead').owner='other';resume();await assert.rejects(()=>pending,errorStatus(403));}finally{resume();delete process.env.CRM_MESSAGE_TEMPLATES_ENABLED;delete process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED;}
+});
+
+
+test('partner directory maintains private versioned entries and active staff discovery',async()=>{
+ const service=await vite.ssrLoadModule('/app/admin/partners.server.ts'),input={name:'Synthetic university',country:'Germany',kind:'university',requirements:'Synthetic requirements',active:true,version:0,reason:'Synthetic'};process.env.CRM_PARTNER_DIRECTORY_ENABLED='true';
+ try{await assert.rejects(()=>service.savePartner(counselor,'partner-one',input),errorStatus(403));const saved=await service.savePartner(manager,'partner-one',input);assert.equal(saved.version,1);assert.equal(saved.requirements,'Synthetic requirements');assert.equal((await service.partners(counselor)).items[0].name,'Synthetic university');await assert.rejects(()=>service.savePartner(manager,'partner-one',input),errorStatus(409));await service.savePartner(manager,'partner-one',{...input,version:1,active:false});assert.equal((await service.partners(counselor)).items.length,0);await assert.rejects(()=>service.partnerFor(counselor,'partner-one'),errorStatus(409));await assert.rejects(()=>service.partners(counselor,'',true),errorStatus(403));assert.equal((await service.partners(manager,'',true)).items.length,1);profiles.set(manager.$id,{...manager,revocationPending:'pending'});await assert.rejects(()=>service.savePartner(manager,'partner-one',{...input,version:2}),errorStatus(403));}finally{delete process.env.CRM_PARTNER_DIRECTORY_ENABLED;}
+});
+
+test('unknown partner write retains directory and staff locks',async()=>{
+ const service=await vite.ssrLoadModule('/app/admin/partners.server.ts');process.env.CRM_PARTNER_DIRECTORY_ENABLED='true';process.env.NODE_ENV='production';dependencies.locks=new Map();dependencies.partner_directory.set('partner',{$id:'partner',name:'Synthetic',country:'Italy',kind:'partner',requirements:'',active:true,version:1});options.failPatch='partner_directory';
+ try{await assert.rejects(()=>service.savePartner(manager,'partner',{name:'Changed',country:'Italy',kind:'partner',requirements:'',active:true,version:1,reason:'Synthetic'}),error=>error instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal(dependencies.partner_directory.get('partner').version,1);}finally{delete process.env.CRM_PARTNER_DIRECTORY_ENABLED;process.env.NODE_ENV='test';}
 });

@@ -76,6 +76,7 @@ export default [
     route("leads.csv", "admin/export.ts"),
     route("intake.csv", "admin/intake-export.ts"),
     route("notifications", "admin/notifications.tsx"),
+    route("partners", "admin/partners.tsx"),
     route("applications", "admin/work.tsx", {id:"applications-list"}),
     route("applications/:id/tracking", "admin/case-tracking.tsx"),
     route("applications/:id/follow-ups", "admin/case-followups.tsx"),

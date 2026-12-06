@@ -1170,3 +1170,5 @@ Coordinated case/follow-up movement is staged for manager workflows behind a sep
 COMMS-TEMPLATE-01 stages web management and lead-scoped web/native text discovery with contact restriction checks. Direct messaging app handoff, dedicated client/API acceptance and the unprovisioned schema remain open. [[Sessions/2026-12-06-communication-templates]]
 
 Manual email, WhatsApp and SMS app handoff is staged on web/native with scoped current-version checks; synthetic service and native component checks pass. Dedicated API/browser/device and real external-app checks remain pending. [[Sessions/2026-12-06-communication-templates]]
+
+CASE-PARTNER-01 stages manager directory maintenance and web/native application prefill behind default-off flags; source-only schema is unprovisioned. Synthetic service, web, mobile API and native component checks pass; target, race, browser/device and release remain open. [[Sessions/2026-12-06-partner-directory]]

@@ -535,3 +535,5 @@ Staged coordinated duplicate application moves are global-management-only and re
 Staged `message_templates` rows hold reusable content, channel, active state and version. Global managers may maintain them; staff discovery returns active rows only. Lead-specific discovery rechecks current enquiry access and stored restrictions, and rejects archived or restricted enquiries. [[Sessions/2026-12-06-communication-templates]]
 
 Template handoff returns the selected destination and message only after current staff, lead, preference and template checks. Data is intentionally passed to the user's chosen external communication app; no send or delivery is recorded. [[Sessions/2026-12-06-communication-templates]]
+
+Staged private `partner_directory` records hold name, destination, type, requirements, active state and version. Global management maintains records; active entries are available to scoped staff, with lead access rechecked for mobile selection. No applicant data belongs in directory entries. [[Sessions/2026-12-06-partner-directory]]

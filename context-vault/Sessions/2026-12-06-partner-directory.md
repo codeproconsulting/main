@@ -13,3 +13,11 @@ Not implemented. First inspect existing application create/edit routes, mobile a
 - Legacy/free-form applications remain usable; access revocation, stale edits, pagination and unclear writes fail safely.
 
 Schema provisioning, target acceptance, physical-device testing and deployment remain separate and deferred.
+
+## Connected source checkpoint
+
+A default-off private paged directory stages manager-maintained versioned university/partner entries, destination and free-text requirements. Web staff browse the directory and can prefill a new lead-linked application. Native staff browse within application creation and choose an entry; institution and destination are copied as editable snapshots, so old records and later directory edits remain independent. Mobile discovery rechecks lead scope and hides directory results after backgrounding. An uncertain directory write retains directory and staff locks. Source-only Appwrite schema and active index are documented in `deploy/CRM-DEPLOYMENT.md`.
+
+Synthetic tests cover manager/staff access, active filtering, stale edits, revoked managers, retained locks, web selection, mobile API scope and native snapshot selection. Target index/cursor behavior, dedicated race checks, actual browser/device and rollout remain pending.
+
+CRM verifier passed typecheck, tests and build; native typecheck/lint and 156 tests pass. Native `f834671` is local only.

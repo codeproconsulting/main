@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CASE-PARTNER-MANAGE | Authorized managers maintain directory entries and requirements with safe versions and audit. | pending | Not implemented. |
-| CASE-PARTNER-SCOPE | Directory discovery and application linking respect current staff and enquiry scope. | pending | Not implemented. |
-| CASE-PARTNER-CLIENTS | Web and native staff can find and use directory entries without breaking legacy applications. | pending | Not implemented. |
+| CASE-PARTNER-MANAGE | Authorized managers maintain directory entries and requirements with safe versions and audit. | pending | Versioned manager directory service and web maintenance staged. Synthetic role, stale write, revoked manager and unconfirmed-write lock retention tests pass; dedicated management route and target acceptance remain pending. |
+| CASE-PARTNER-SCOPE | Directory discovery and application linking respect current staff and enquiry scope. | pending | Staff active-only paged directory, lead-scoped mobile discovery and web selection staged. Synthetic foreign-enquiry denial passes; pagination, mid-query scope races and target index acceptance remain pending. |
+| CASE-PARTNER-CLIENTS | Web and native staff can find and use directory entries without breaking legacy applications. | pending | Web and native application creation prefill editable institution and destination snapshots. Synthetic web loader, mobile API and native selection tests pass; actual browser/device and legacy regression acceptance remain pending. |
 
 ## Exact next actions
 
-1. Inspect current web/native application creation and editing, authorization, additive schema, and handoff/duplicate workflows; implement versioned private partner directory, scoped discovery and safe application selection with legacy compatibility.
-   Files: `app/admin/operations.server.ts`, `app/admin/work.tsx`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/ApplicationCreate.tsx`, `../Proconsulting-App/src/Applications.tsx`
+1. Test directory pagination and authorization changes during lookup, web management create/edit and application snapshot persistence, mobile API/background races and retained-lock audit failures. Keep target provisioning and browser/device release deferred.
+   Files: `app/admin/partners.server.ts`, `app/admin/partners.tsx`, `app/admin/work.tsx`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs`, `../Proconsulting-App/tests/application-partners.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -167,10 +167,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Coordinated application/task moves cap linked tasks at 100 and source scan at 1,000; pending recurrence or inconsistent chains require manual review. Partial moves retain both lead and staff locks; documented operator reconciliation is not yet exercised end to end.
 - Message templates are service-only behind a default-off flag; schema/index unprovisioned. Web/native, current lead restrictions and explicit handoff are not implemented. Unknown write or final audit retains staff and template locks for targeted reconciliation.
 - Manual handoff exposes the selected destination and message to the chosen external app; sending/delivery are not recorded. Phone handoff requires an explicit country code; platform URI behavior is not device-verified.
+- Partner directory source and active index remain unprovisioned and default off. Requirements are unverified staff notes. Application selection snapshots text rather than linking historical applications; target cursor/index, operator recovery and physical-device acceptance remain pending.
 
 ## Verification
 
-No checks recorded for this checkpoint.
+- **passed**: `npm run typecheck` (2026-12-06T09:27:34.096Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2RetfB/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T09:28:01.721Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2RetfB/test.log`
+- **passed**: `npm run build` (2026-12-06T09:28:07.946Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2RetfB/build.log`
 
 Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
@@ -350,5 +353,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **caseTrackingDetails**: Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.
 - **caseFollowUps**: Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.
 - **messageTemplates**: Connected source staged; synthetic web/mobile authenticated handoff, restrictions, scope race, no-store and retained-lock checks plus CRM verifier pass. Native aa13b88 local only. Actual browser/device, external-app, target schema and deployment acceptance pending; gates off.
+- **partnerDirectory**: Web/native directory and application snapshot source staged; synthetic service, API, web loader and native component checks pass. CRM verifier and native typecheck/lint/156 tests pass. Native f834671 local only; target, device and deployment pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

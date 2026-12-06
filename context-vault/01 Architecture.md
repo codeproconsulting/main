@@ -952,3 +952,5 @@ The staged coordinated duplicate-application move updates linked task and recurr
 COMMS-TEMPLATE-01 stages private reusable communication template storage and a scoped service, behind a default-off gate. Web/native discovery checks current lead access and communication restrictions; direct external handoff remains unimplemented. [[Sessions/2026-12-06-communication-templates]]
 
 Template handoff preparation now rechecks enquiry, staff, template and communication-preference versions under shared mutation locks; the user opens the external app explicitly. [[Sessions/2026-12-06-communication-templates]]
+
+CASE-PARTNER-01 stages a private manager-maintained directory with scoped web/native discovery. New application selection copies an editable name/destination snapshot and does not couple historical applications to later directory edits. [[Sessions/2026-12-06-partner-directory]]
