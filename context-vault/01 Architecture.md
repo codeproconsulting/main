@@ -934,3 +934,5 @@ CAL-ATTENDEES-01 also stages optional attendees during initial web/native bookin
 CAL-WEEK-01 stages an owner-scoped weekly appointment schedule on web/native with current lead/staff rechecks and Karachi-time boundaries. It lists starts within the week and does not yet include cross-boundary carry-over or a team calendar. [[Sessions/2026-12-06-weekly-calendar]]
 
 CAL-WEEK-01 now stages overlap queries and global-management all-counselor scope, superseding the earlier starts-only note. Team-restricted managers remain outside this view. [[Sessions/2026-12-06-weekly-calendar]]
+
+CAL-WEEK-01 adds a web-only restricted-manager team calendar using team enquiry discovery and current scope checks. Native restricted-manager access remains unsupported by the shared mobile authorization. [[Sessions/2026-12-06-weekly-calendar]]

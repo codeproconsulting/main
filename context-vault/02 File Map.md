@@ -954,3 +954,5 @@ Native `src/manual-enquiry-draft.ts` stages account-bound secure draft persisten
 `app/admin/appointment-week.server.ts` supplies scoped week queries; `app/admin/appointment-week.tsx` is the web view and native `src/AppointmentWeek.tsx` renders the same week navigation. [[Sessions/2026-12-06-weekly-calendar]]
 
 `scripts/appwrite-schema.mjs` declares source-only appointment range indexes for the weekly schedule; target compatibility and index readiness are unverified. [[Sessions/2026-12-06-weekly-calendar]]
+
+`app/admin/team-queues.server.ts` now avoids returning a cursor from a candidate whose enquiry moved out of scope; incomplete pages can carry an explicit signal. [[Sessions/2026-12-06-weekly-calendar]]

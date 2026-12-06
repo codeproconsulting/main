@@ -1152,3 +1152,5 @@ CAL-ATTENDEES-01 web/native booking and existing-booking editing are staged and 
 CAL-WEEK-01 stages a personal weekly appointment schedule across web/native. Synthetic scope, timezone, paging and client checks pass; target query, browser/device and release acceptance remain pending. [[Sessions/2026-12-06-weekly-calendar]]
 
 CAL-WEEK-01 adds cross-boundary meetings and a global-manager all-counselor view in source. Team-restricted access and target/browser/device acceptance remain pending. [[Sessions/2026-12-06-weekly-calendar]]
+
+CAL-WEEK-01 stages restricted-manager weekly schedule on web, with synthetic team isolation and in-flight scope-change checks. Native restricted-manager workspace and target/browser/device acceptance remain pending. [[Sessions/2026-12-06-weekly-calendar]]

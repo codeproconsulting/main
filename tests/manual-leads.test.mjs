@@ -499,7 +499,22 @@ test('team queues paginate only matching parent teams and hide work after a team
  try{Object.assign(dependencies.tasks.get('task-27'),{taskType:'Email',taskPriority:'High',completedAt:'2030-01-01T10:00Z',outcome:'Private'});const completed=await teamQueues.teamQueue(actor,'tasks','',[],'Completed');assert.deepEqual(completed.records.map(row=>row.$id),['task-27']);assert.equal(completed.records[0].taskType,'Email');assert.equal(completed.records[0].completedAt,'2030-01-01T10:00Z');assert.equal(completed.records[0].outcome,undefined);}finally{delete process.env.CRM_TASK_DETAILS_ENABLED;}
  await assert.rejects(()=>teamQueues.teamQueue(actor,'tasks','invalid/cursor'),errorStatus(400));
  options.moveParent='alpha';
- assert.deepEqual(await teamQueues.teamQueue(actor,'tasks',''),{records:[],next:''});
+ assert.deepEqual(await teamQueues.teamQueue(actor,'tasks',''),{records:[],next:'',incomplete:true});
+ assert.deepEqual(await teamQueues.teamQueue(actor,'tasks','task-25'),{records:[],next:''});
+});
+
+test('team weekly schedule isolates team records and checks active manager and team',async()=>{
+ options.strictQueue=true;const actor={...manager,managerScope:'team',teamId:'team-alpha'};profiles.set(actor.$id,actor);dependencies.crm_teams.set('team-alpha',{$id:'team-alpha',status:'active'});
+ leads.set('alpha',{$id:'alpha',teamId:'team-alpha',owner:counselor.$id});leads.set('beta',{$id:'beta',teamId:'team-beta',owner:counselor.$id});
+ for(let i=1;i<=26;i++){const id='meeting-'+String(i).padStart(2,'0');dependencies.appointments.set(id,{$id:id,leadId:'alpha',owner:counselor.$id,title:'Synthetic meeting',status:'Booked',startsAt:'2030-01-01T05:00:00.000Z',endsAt:'2030-01-01T06:00:00.000Z',notes:'PRIVATE_SYNTHETIC_NOTE'});}
+ dependencies.appointments.set('outside',{$id:'outside',leadId:'beta',owner:counselor.$id,title:'Other team',status:'Booked',startsAt:'2030-01-01T05:00:00.000Z',endsAt:'2030-01-01T06:00:00.000Z'});
+ const weekly=await vite.ssrLoadModule('/app/admin/appointment-week.server.ts');process.env.CRM_APPOINTMENT_WEEK_ENABLED='true';try{
+ const first=await weekly.teamAppointmentWeek(actor,'2030-01-01','');assert.equal(first.appointments.length,25);assert.equal(first.next,'meeting-25');assert.ok(!JSON.stringify(first).includes('PRIVATE_SYNTHETIC_NOTE'));assert.ok(first.appointments.every(row=>row.id!=='outside'));
+ const second=await weekly.teamAppointmentWeek(actor,'2030-01-01',first.next);assert.deepEqual(second.appointments.map(row=>row.id),['meeting-26']);assert.equal(second.next,'');
+ let entered,release;const waiting=new Promise(resolve=>entered=resolve),gate=new Promise(resolve=>release=resolve);options.pause={collection:'appointments',method:'GET',enter:entered,wait:gate};const changing=weekly.teamAppointmentWeek(actor,'2030-01-01','');await waiting;leads.get('alpha').teamId='team-beta';release();assert.equal((await changing).appointments.length,0);leads.get('alpha').teamId='team-alpha';
+ let enteredAgain,releaseAgain;const waitingAgain=new Promise(resolve=>enteredAgain=resolve),gateAgain=new Promise(resolve=>releaseAgain=resolve);options.pause={collection:'appointments',method:'GET',enter:enteredAgain,wait:gateAgain};const revoked=weekly.teamAppointmentWeek(actor,'2030-01-01','');await waitingAgain;profiles.set(actor.$id,{...actor,active:false});releaseAgain();await assert.rejects(()=>revoked,errorStatus(403));profiles.set(actor.$id,actor);
+ await assert.rejects(()=>weekly.teamAppointmentWeek(actor,'2030-01-01','invalid/cursor'),errorStatus(400));profiles.set(actor.$id,{...actor,revocationPending:'pending'});await assert.rejects(()=>weekly.teamAppointmentWeek(actor,'2030-01-01',''),errorStatus(403));profiles.set(actor.$id,actor);dependencies.crm_teams.get('team-alpha').status='inactive';await assert.rejects(()=>weekly.teamAppointmentWeek(actor,'2030-01-01',''),errorStatus(403));
+ }finally{delete process.env.CRM_APPOINTMENT_WEEK_ENABLED;}
 });
 
 

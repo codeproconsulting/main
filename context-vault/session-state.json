@@ -18,32 +18,33 @@
       "id": "WEEK-SCOPE",
       "description": "The calendar exposes only appointments currently accessible to the signed-in staff member.",
       "status": "pending",
-      "evidence": "Synthetic service and mobile API tests cover personal scope, global-manager all-counselor access, role loss and reassignment. Team-restricted manager view and target concurrency checks remain open."
+      "evidence": "Synthetic team and global-manager checks cover role revocation, team changes during query, other-team denial, cursor privacy and current appointment scope. Target concurrency remains pending."
     },
     {
       "id": "WEEK-DATES",
       "description": "Week boundaries, pagination and timezone are correct and limitations are explicit.",
       "status": "pending",
-      "evidence": "Synthetic checks cover Karachi midnight, Monday boundaries, overlaps crossing week start, boundary exclusion and paging. Source-only indexes require target compatibility and performance verification."
+      "evidence": "Web team view uses team-only enquiry discovery and reference cursor pages; team membership cap 500, sparse/incomplete pages signaled. Target multi-range/index and concurrency behavior remain unverified."
     },
     {
       "id": "WEEK-CLIENTS",
       "description": "Web and native can browse weeks and open appointment details.",
       "status": "pending",
-      "evidence": "Web and native provide week/page navigation and global-manager scope selection. Synthetic loader/API and native component tests pass; actual browser/device acceptance remains pending."
+      "evidence": "Team-restricted managers can access the staged web schedule. Existing native mobile authorization rejects all restricted managers; their safe native workspace and calendar remain unimplemented. Synthetic web loader and service tests pass; real browser/device acceptance remains pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement team-restricted manager weekly calendar using team-scoped discovery without exposing other teams or global counts; preserve bounded, stable pagination and current team/lead checks. Add web/native navigation and scope/race tests. Target schema/index, browser/device and release checks remain deferred.",
+      "action": "Implement a narrowly scoped native team-manager session and calendar workflow without relaxing mobileStaff protection on existing endpoints: explicitly verify current team on each team-only API, provide team cursor navigation and scoped appointment details, and ensure offline/cache/account-switch boundaries. Add synthetic auth, revocation, scope and native interaction tests.",
       "files": [
-        "app/admin/appointment-week.server.ts",
-        "app/admin/team-queues.server.ts",
-        "app/admin/appointment-week.tsx",
         "app/admin/mobile-api.ts",
-        "tests/appointment-week.test.mjs",
-        "../Proconsulting-App/src/AppointmentWeek.tsx"
+        "app/admin/appointment-week.server.ts",
+        "app/admin/auth.server.ts",
+        "tests/mobile-api.test.mjs",
+        "../Proconsulting-App/src/NativeWorkspace.tsx",
+        "../Proconsulting-App/src/AppointmentWeek.tsx",
+        "../Proconsulting-App/src/mobile-api.ts"
       ]
     }
   ],
@@ -163,7 +164,8 @@
     "CAL-ATTENDEES-01 existing-booking edit is default-off; booking-time entry, connected web/API tests and target/browser/device acceptance remain. Uncertain writes retain locks until targeted audit reconciliation; attendee values must stay out of audit.",
     "CAL-ATTENDEES-01 booking and editing source are staged with default-off gates. Target schema capacity, actual browser/device and concurrency/recovery acceptance remain pending. A retained lock after uncertain writes requires targeted reconciliation.",
     "CAL-WEEK-01 shows only the signed-in staff member’s appointments starting in the chosen Karachi week; cross-boundary carry-over and team-wide views are not included. Pages scan 25, cap at 500 and can be sparse after scope rechecks; target index/performance and browser/device acceptance remain pending.",
-    "CAL-WEEK-01 overlap and global-manager source is staged, default-off. Team-restricted managers remain unsupported; manager rows show counselor references. New query indexes are source-only and actual multi-range query compatibility, pagination under mutation, target load, browser/device and release remain unverified."
+    "CAL-WEEK-01 overlap and global-manager source is staged, default-off. Team-restricted managers remain unsupported; manager rows show counselor references. New query indexes are source-only and actual multi-range query compatibility, pagination under mutation, target load, browser/device and release remain unverified.",
+    "CAL-WEEK-01 team-scoped web source uses team queue limited to 500 enquiries and cursor pages by appointment ID. It can report incomplete results after access changes; other existing team queue callers may not yet display that signal. Team-restricted native login/workspace remains unsupported because mobileStaff currently rejects it; do not relax that shared guard."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -336,31 +338,31 @@
     "manualEnquiryDraft": "Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance.",
     "calendarInvites": "Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync.",
     "appointmentAttendees": "Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.",
-    "weeklyCalendar": "Overlap and global-manager source staged; synthetic date/scope/API/native checks and CRM verifier pass. Native baffa29 local only; 144 native tests/typecheck/lint pass. New indexes unapplied; team-restricted view, target query/performance, device and release remain pending."
+    "weeklyCalendar": "Web team-manager weekly view staged and tested synthetically, including current team/role races and cursor privacy. CRM verifier passed. Native restricted-manager workspace remains unsupported; no schema/index provisioning, target/browser/device testing, deployment or OTA publication."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T03:52:07.499Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZdoVdk/typecheck.log"
+      "checkedAt": "2026-12-06T03:59:24.558Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y8LU54/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T03:52:37.187Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZdoVdk/test.log"
+      "checkedAt": "2026-12-06T03:59:54.143Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y8LU54/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T03:52:44.197Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZdoVdk/build.log"
+      "checkedAt": "2026-12-06T04:00:00.704Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Y8LU54/build.log"
     }
   ],
-  "updatedAt": "2026-12-06T03:53:17.611Z",
-  "verifiedSourceFingerprint": "a80aa0c064fda147dfa5732eb6e0ead6547f5287b9df6f4e297b2cf0047cff27"
+  "updatedAt": "2026-12-06T04:00:37.280Z",
+  "verifiedSourceFingerprint": "4d942c4f836a8e7837645241fcff727b92d14493384caf392428954ac8ee8109"
 }

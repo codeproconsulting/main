@@ -13,3 +13,9 @@ Synthetic tests cover timezone boundaries, invalid dates, paging, role loss, rea
 The week query now includes appointments overlapping either boundary, and global managers may switch between their own and all counselors’ schedules. Current staff role and lead/appointment scope are rechecked. Two query indexes are defined in source only; actual installed Appwrite multi-range/index behavior and performance remain unverified. Restricted team managers are still excluded; all-counselor rows currently display counselor references. Pages remain capped at 500 candidates and may be sparse or shift under concurrent edits.
 
 Synthetic cross-boundary, role, API and native scope-switch checks pass; CRM verifier and native typecheck/lint/144 tests pass. Native `baffa29` remains local. Both flags stay off; no schema, device, deployment or OTA action occurred.
+
+## Team-restricted web schedule
+
+The web weekly view now supports restricted managers through team-only enquiry discovery and appointment-ID cursor pages. Active staff/team and current lead scope are rechecked, including after candidate loading. Team queue pagination only returns a cursor for a still-visible candidate; if changes leave no safe cursor, the view flags potentially incomplete results. Synthetic checks cover other-team isolation, team move and role deactivation during a query, inactive team, cursor validation and web loader. CRM typecheck, tests and build pass.
+
+The queue is capped at 500 team enquiries, ordered by appointment reference rather than time, and existing other team-queue callers do not all display the incomplete signal. Native team managers remain unsupported because the existing mobile authorization rejects restricted managers globally. A separate narrowly scoped native workspace is required; do not weaken the shared guard. Target query/index, real browser/device and release remain pending; both flags stay off.

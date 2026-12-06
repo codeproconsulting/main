@@ -1,8 +1,10 @@
-import {getDocument,listDocuments,query} from '~/lib/appwrite.server';
-import {allow,serialized,staffAccessLock} from './crm.server';
+import {AppwriteError,getDocument,listDocuments,query} from '~/lib/appwrite.server';
+import {allow,leadFor,serialized,staffAccessLock} from './crm.server';
 import {canManage,canUseCRM,isRestrictedManager,type Staff} from './domain';
 import {appointmentFor} from './operations.server';
 import type {Appointment} from './calendar.server';
+import {teamQueue} from './team-queues.server';
+import {requireActiveTeam} from './team-scope.server';
 
 export function appointmentWeekBounds(day:string){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<'1900-01-01'||day>'9998-12-24')throw new Response('Choose a valid calendar date.',{status:400});
@@ -15,6 +17,26 @@ export function appointmentWeekToday(now=new Date()){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
  const part=(type:string)=>parts.find(item=>item.type===type)?.value;
  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+export async function teamAppointmentWeek(staff:Staff,day:string,after:string){
+ if(process.env.CRM_APPOINTMENT_WEEK_ENABLED!=='true')throw new Response('Weekly calendar is unavailable.',{status:404});
+ allow(staff.active&&!staff.revocationPending&&isRestrictedManager(staff)&&canUseCRM(staff));
+ if(after&&!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(after))throw new Response('Invalid calendar cursor.',{status:400});
+ const initial=await serialized(staffAccessLock,async()=>{const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&!actor.revocationPending&&isRestrictedManager(actor)&&actor.teamId===staff.teamId&&canUseCRM(actor));await requireActiveTeam(actor);return actor;});
+ const bounds=appointmentWeekBounds(day),filters=[query('greaterThan','endsAt',[bounds.from]),query('lessThan','startsAt',[bounds.until])];
+ const candidates=await teamQueue<Appointment>(initial,'appointments',after,filters),rows=[];
+ for(const candidate of candidates.records){
+  const row=await serialized(`lead:${candidate.leadId}`,()=>serialized(staffAccessLock,async()=>{
+   const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&!actor.revocationPending&&isRestrictedManager(actor)&&actor.teamId===initial.teamId&&canUseCRM(actor));await requireActiveTeam(actor);
+   let current:Appointment;try{current=await getDocument<Appointment>('appointments',candidate.$id);if(current.leadId!==candidate.leadId)return null;await leadFor(actor,current.leadId);}catch(error){if((error instanceof Response&&[403,404].includes(error.status))||(error instanceof AppwriteError&&error.status===404))return null;throw error;}
+   const starts=Date.parse(current.startsAt),ends=Date.parse(current.endsAt);if(!Number.isFinite(starts)||!Number.isFinite(ends)||ends<=starts||ends<=Date.parse(bounds.from)||starts>=Date.parse(bounds.until))return null;
+   const {$id:id,title,startsAt,endsAt,status,owner}=current;return {id,title,startsAt,endsAt,status,owner};
+  }));if(row)rows.push(row);
+ }
+ await serialized(staffAccessLock,async()=>{const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&!actor.revocationPending&&isRestrictedManager(actor)&&actor.teamId===initial.teamId&&canUseCRM(actor));await requireActiveTeam(actor);});
+ const visibleIds=new Set(rows.map(row=>row.id));
+ const next=candidates.next&&visibleIds.has(candidates.next)?candidates.next:'';
+ return {start:bounds.start,end:bounds.end,page:1,scope:'team' as const,canViewAll:false,hasMore:false,limited:Boolean(candidates.incomplete||(candidates.next&&!next)),next,appointments:rows};
 }
 export async function personalAppointmentWeek(staff:Staff,day:string,page:number,scope:'mine'|'all'='mine'){
  if(process.env.CRM_APPOINTMENT_WEEK_ENABLED!=='true')throw new Response('Weekly calendar is unavailable.',{status:404});

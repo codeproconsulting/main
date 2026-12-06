@@ -58,7 +58,7 @@ export async function teamQueue<T extends { $id: string; leadId: string }>(staff
     query("select", undefined, ["$id"]), query("limit", undefined, [pageSize + 1]),
   ]);
   const allowed = new Set(documents.map(row => row.$id));
-  const visible = first.filter(row => allowed.has(row.leadId));
-  const records = visible.slice(0, pageSize);
-  return { records, next: visible.length > pageSize ? records.at(-1)!.$id : "" };
+  const records = first.slice(0, pageSize).filter(row => allowed.has(row.leadId));
+  const more=first.length>pageSize;
+  return { records, next: more&&records.length ? records[records.length-1].$id : "",...(!records.length&&more?{incomplete:true}: {}) };
 }

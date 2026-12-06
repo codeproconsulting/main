@@ -849,3 +849,5 @@ Native booking retry fingerprints include normalized attendee details so retries
 The initial weekly schedule shows appointments starting in a Karachi week, with bounded pages and explicit omissions rather than implying a complete team or overlapping-event calendar. [[Sessions/2026-12-06-weekly-calendar]]
 
 Weekly schedule queries use overlapping time ranges, retaining the bounded page cap; global managers may select all counselors after current-role checks. Team scope requires its own privacy-preserving query. [[Sessions/2026-12-06-weekly-calendar]]
+
+Restricted team calendars discover work only through team enquiries and use appointment-reference cursors; no global appointment count or foreign cursor is disclosed. Native team access requires a separately scoped workspace rather than weakening the existing shared guard. [[Sessions/2026-12-06-weekly-calendar]]
