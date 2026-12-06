@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-appointment-attendees]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-weekly-calendar]].
 
 ## Resume here
 
-**Session:** 2026-12-06-appointment-attendees
+**Session:** 2026-12-06-weekly-calendar
 
-**Active feature:** CAL-ATTENDEES-01
+**Active feature:** CAL-WEEK-01
 
 **State:** in_progress
 
-**Objective:** Implement scoped appointment attendee recording on web and native.
+**Objective:** Implement a scoped weekly appointment calendar on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Bounded attendee names and optional email addresses
-- Permission-scoped, versioned booking and editing across web and native
-- Privacy-preserving display and rollout gates
+- Seven-day personal appointment view with explicit timezone
+- Current-scope access checks and bounded pagination
+- Web and native navigation into appointment details
 
 ## Out of scope
 
-- Sending invitations, calendar provider synchronization, production deployment and device acceptance
+- External provider synchronization, production deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ATTENDEE-VALIDATION | Attendee inputs are bounded, normalized and validated without exposing them in logs or audit details. | pending | Validation, empty/corrupt legacy parsing, limits and privacy-preserving synthetic audit tests pass. Booking identity stores a hash of submitted details rather than raw attendee values. |
-| ATTENDEE-SCOPE | Current authorized staff can safely create and edit attendee lists with stale-write and retry protections. | pending | Synthetic service and API checks cover current scope, revocation, reassignment, stale changes, flag gates, canonical retry identity and lost booking acknowledgement. Target schema and concurrency/recovery checks remain pending. |
-| ATTENDEE-CLIENTS | Web and native staff can enter and review attendee lists. | pending | Web/native booking and existing-booking editing are connected. Synthetic service, mobile API and native interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Real browser/device acceptance remains pending. |
+| WEEK-SCOPE | The calendar exposes only appointments currently accessible to the signed-in staff member. | pending | Synthetic service and mobile API checks cover active staff, current ownership, reassignment and feature gates; target concurrent scope checks remain pending. |
+| WEEK-DATES | Week boundaries, pagination and timezone are correct and limitations are explicit. | pending | Synthetic checks cover Karachi midnight, Monday boundaries, invalid dates and two pages. Each page scans 25 starts; page 20 signals any further results. Target index and performance remain unverified. |
+| WEEK-CLIENTS | Web and native can browse weeks and open appointment details. | pending | Web loader and native component navigation checks pass; CRM verifier, native typecheck/lint and 144 tests pass. Actual browser/device acceptance remains pending. |
 
 ## Exact next actions
 
-1. Keep attendee workflow default-off and defer target schema, real browser/device and coordinated release acceptance. Continue the next approved independent source feature; return to test target schema capacity, access, concurrency and unknown-write reconciliation when authorized.
-   Files: `app/admin/appointment-booking.server.ts`, `app/admin/appointment-attendees.server.ts`, `app/admin/work.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/AppointmentCreate.tsx`, `../Proconsulting-App/src/AppointmentAttendees.tsx`
+1. Complete weekly calendar coverage for appointments that begin before the week but overlap it, with bounded and truthful pagination, then implement authorized team/manager calendar scope where appropriate. Keep target index, browser/device and coordinated release acceptance deferred.
+   Files: `app/admin/appointment-week.server.ts`, `app/admin/appointment-week.tsx`, `app/admin/mobile-api.ts`, `tests/appointment-week.test.mjs`, `../Proconsulting-App/src/AppointmentWeek.tsx`
 
 ## Known risks and unfinished work
 
@@ -156,12 +156,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CAL-ATTENDEES-01 is an unconnected validation helper only; no attendee data is stored or displayed. Schema, access, retries and both clients remain to be implemented.
 - CAL-ATTENDEES-01 existing-booking edit is default-off; booking-time entry, connected web/API tests and target/browser/device acceptance remain. Uncertain writes retain locks until targeted audit reconciliation; attendee values must stay out of audit.
 - CAL-ATTENDEES-01 booking and editing source are staged with default-off gates. Target schema capacity, actual browser/device and concurrency/recovery acceptance remain pending. A retained lock after uncertain writes requires targeted reconciliation.
+- CAL-WEEK-01 shows only the signed-in staff member’s appointments starting in the chosen Karachi week; cross-boundary carry-over and team-wide views are not included. Pages scan 25, cap at 500 and can be sparse after scope rechecks; target index/performance and browser/device acceptance remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T03:40:44.608Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZoYanF/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T03:41:14.760Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZoYanF/test.log`
-- **passed**: `npm run build` (2026-12-06T03:41:21.587Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZoYanF/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T03:46:58.478Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Sh5HM5/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T03:47:27.816Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Sh5HM5/test.log`
+- **passed**: `npm run build` (2026-12-06T03:47:34.820Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Sh5HM5/build.log`
 
 Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
@@ -337,5 +338,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **manualEnquiryDraft**: Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance.
 - **calendarInvites**: Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync.
 - **appointmentAttendees**: Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.
+- **weeklyCalendar**: Source staged behind default-off shared and mobile flags. Synthetic service, web loader, mobile API and native navigation pass; CRM verifier and native typecheck/lint/144 tests pass. Native e04efba local only. No target query, device, deployment or OTA acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

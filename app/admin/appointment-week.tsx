@@ -1,0 +1,18 @@
+import {Link,useLoaderData} from 'react-router';
+import type {LoaderFunctionArgs} from 'react-router';
+import {requireStaff} from './auth.server';
+import {appointmentWeekToday,personalAppointmentWeek} from './appointment-week.server';
+import {displayDate} from './domain';
+import {PageHeading} from './ui';
+
+export async function loader({request}:LoaderFunctionArgs){
+ const staff=await requireStaff(request,true),url=new URL(request.url),day=url.searchParams.get('date')||appointmentWeekToday(),raw=url.searchParams.get('page')||'1';
+ if(!/^(?:[1-9]|1\d|20)$/.test(raw))throw new Response('Choose a valid calendar page.',{status:400});
+ return personalAppointmentWeek(staff,day,Number(raw));
+}
+export default function AppointmentWeek(){
+ const {start,end,page,hasMore,limited,appointments}=useLoaderData<typeof loader>();
+ const shift=(days:number)=>new Date(Date.parse(start+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
+ const link=(date:string,p=1)=>`?${new URLSearchParams({date,page:String(p)})}`;
+ return <><PageHeading eyebrow="MY SCHEDULE" title="Weekly appointments" description="Appointments starting in this week, shown in Asia/Karachi time."><Link className="crm-button secondary" to="/admin/appointments">Appointment list</Link></PageHeading><section className="crm-panel crm-padded"><nav aria-label="Calendar weeks" className="crm-pagination"><Link to={link(shift(-7))}>Previous week</Link><span>{start} to {end} (end exclusive)</span><Link to={link(shift(7))}>Next week</Link></nav>{appointments.length?appointments.map(item=><div className="crm-list-row" key={item.id}><Link to={`/admin/appointments/${item.id}`}><strong>{item.title}</strong><small>{displayDate(item.startsAt)} – {displayDate(item.endsAt)} · {item.status}</small></Link></div>):<p>No accessible appointments start on this page.</p>}<nav aria-label="Calendar pages" className="crm-pagination">{page>1&&<Link to={link(start,page-1)}>Previous page</Link>}<span>Page {page}</span>{hasMore&&<Link to={link(start,page+1)}>Next page</Link>}</nav>{limited&&<p>More appointments exist; refine the view or use the appointment list.</p>}</section></>;
+}

@@ -845,3 +845,5 @@ Use explicit generated ICS files without automatically sending invitations or co
 Appointment attendees are stored separately from audit payloads; attendee editing does not send invitations. Existing appointment version and locks protect current scope. [[Sessions/2026-12-06-appointment-attendees]]
 
 Native booking retry fingerprints include normalized attendee details so retries with changed people conflict. Audit does not contain raw attendee values. [[Sessions/2026-12-06-appointment-attendees]]
+
+The initial weekly schedule shows appointments starting in a Karachi week, with bounded pages and explicit omissions rather than implying a complete team or overlapping-event calendar. [[Sessions/2026-12-06-weekly-calendar]]

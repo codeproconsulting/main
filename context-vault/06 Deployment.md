@@ -928,3 +928,5 @@ CAL-ATTENDEES-01 declares an additional optional appointment attribute in source
 `CRM_APPOINTMENT_ATTENDEES_ENABLED` and `CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED` default off. The optional schema remains unapplied; verify capacity, role boundaries, write recovery and matched clients before enabling. Booking-time entry and device/browser acceptance remain incomplete. Unconfirmed saves may retain locks for targeted reconciliation. [[Sessions/2026-12-06-appointment-attendees]]
 
 CAL-ATTENDEES-01 now stages booking-time entry as well as existing-booking edits; both flags remain off and schema unapplied. Before activation validate target schema capacity, role boundaries and concurrent/uncertain writes plus actual browser/device behavior. [[Sessions/2026-12-06-appointment-attendees]]
+
+`CRM_APPOINTMENT_WEEK_ENABLED` and `CRM_MOBILE_APPOINTMENT_WEEK_ENABLED` default off. Existing owner/start query index is assumed but target sort/range behavior and per-row recheck performance need acceptance. Pages scan 25 candidates, stop at 500 and may be sparse; actual browser/device and coordinated release remain pending. [[Sessions/2026-12-06-weekly-calendar]]

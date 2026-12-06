@@ -950,3 +950,5 @@ Native `src/manual-enquiry-draft.ts` stages account-bound secure draft persisten
 `app/admin/appointment-attendees.ts` contains standalone attendee validation; `scripts/appwrite-schema.mjs` declares an unapplied optional appointment attribute. Neither implements the attendee workflow yet. [[Sessions/2026-12-06-appointment-attendees]]
 
 `app/admin/appointment-attendees.server.ts` owns scoped attendee saves; `appointment-attendees-form.tsx` is the web editor and native `src/AppointmentAttendees.tsx` is the mobile editor. [[Sessions/2026-12-06-appointment-attendees]]
+
+`app/admin/appointment-week.server.ts` supplies scoped week queries; `app/admin/appointment-week.tsx` is the web view and native `src/AppointmentWeek.tsx` renders the same week navigation. [[Sessions/2026-12-06-weekly-calendar]]

@@ -930,3 +930,5 @@ CAL-INVITE-01 stages an explicit permission-checked calendar file endpoint for b
 CAL-ATTENDEES-01 stages scoped versioned attendee editing on existing booked appointments; web and native share a server service and private audit metadata. Initial booking entry remains unimplemented. [[Sessions/2026-12-06-appointment-attendees]]
 
 CAL-ATTENDEES-01 also stages optional attendees during initial web/native booking; native retry identity includes the normalized attendee payload. [[Sessions/2026-12-06-appointment-attendees]]
+
+CAL-WEEK-01 stages an owner-scoped weekly appointment schedule on web/native with current lead/staff rechecks and Karachi-time boundaries. It lists starts within the week and does not yet include cross-boundary carry-over or a team calendar. [[Sessions/2026-12-06-weekly-calendar]]

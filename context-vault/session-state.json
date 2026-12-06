@@ -1,49 +1,48 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-06-appointment-attendees",
+  "sessionId": "2026-12-06-weekly-calendar",
   "sessionStatus": "in_progress",
-  "activeFeature": "CAL-ATTENDEES-01",
-  "objective": "Implement scoped appointment attendee recording on web and native.",
+  "activeFeature": "CAL-WEEK-01",
+  "objective": "Implement a scoped weekly appointment calendar on web and native.",
   "scope": [
-    "Bounded attendee names and optional email addresses",
-    "Permission-scoped, versioned booking and editing across web and native",
-    "Privacy-preserving display and rollout gates"
+    "Seven-day personal appointment view with explicit timezone",
+    "Current-scope access checks and bounded pagination",
+    "Web and native navigation into appointment details"
   ],
   "outOfScope": [
-    "Sending invitations, calendar provider synchronization, production deployment and device acceptance"
+    "External provider synchronization, production deployment and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "ATTENDEE-VALIDATION",
-      "description": "Attendee inputs are bounded, normalized and validated without exposing them in logs or audit details.",
+      "id": "WEEK-SCOPE",
+      "description": "The calendar exposes only appointments currently accessible to the signed-in staff member.",
       "status": "pending",
-      "evidence": "Validation, empty/corrupt legacy parsing, limits and privacy-preserving synthetic audit tests pass. Booking identity stores a hash of submitted details rather than raw attendee values."
+      "evidence": "Synthetic service and mobile API checks cover active staff, current ownership, reassignment and feature gates; target concurrent scope checks remain pending."
     },
     {
-      "id": "ATTENDEE-SCOPE",
-      "description": "Current authorized staff can safely create and edit attendee lists with stale-write and retry protections.",
+      "id": "WEEK-DATES",
+      "description": "Week boundaries, pagination and timezone are correct and limitations are explicit.",
       "status": "pending",
-      "evidence": "Synthetic service and API checks cover current scope, revocation, reassignment, stale changes, flag gates, canonical retry identity and lost booking acknowledgement. Target schema and concurrency/recovery checks remain pending."
+      "evidence": "Synthetic checks cover Karachi midnight, Monday boundaries, invalid dates and two pages. Each page scans 25 starts; page 20 signals any further results. Target index and performance remain unverified."
     },
     {
-      "id": "ATTENDEE-CLIENTS",
-      "description": "Web and native staff can enter and review attendee lists.",
+      "id": "WEEK-CLIENTS",
+      "description": "Web and native can browse weeks and open appointment details.",
       "status": "pending",
-      "evidence": "Web/native booking and existing-booking editing are connected. Synthetic service, mobile API and native interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Real browser/device acceptance remains pending."
+      "evidence": "Web loader and native component navigation checks pass; CRM verifier, native typecheck/lint and 144 tests pass. Actual browser/device acceptance remains pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Keep attendee workflow default-off and defer target schema, real browser/device and coordinated release acceptance. Continue the next approved independent source feature; return to test target schema capacity, access, concurrency and unknown-write reconciliation when authorized.",
+      "action": "Complete weekly calendar coverage for appointments that begin before the week but overlap it, with bounded and truthful pagination, then implement authorized team/manager calendar scope where appropriate. Keep target index, browser/device and coordinated release acceptance deferred.",
       "files": [
-        "app/admin/appointment-booking.server.ts",
-        "app/admin/appointment-attendees.server.ts",
-        "app/admin/work.tsx",
+        "app/admin/appointment-week.server.ts",
+        "app/admin/appointment-week.tsx",
         "app/admin/mobile-api.ts",
-        "../Proconsulting-App/src/AppointmentCreate.tsx",
-        "../Proconsulting-App/src/AppointmentAttendees.tsx"
+        "tests/appointment-week.test.mjs",
+        "../Proconsulting-App/src/AppointmentWeek.tsx"
       ]
     }
   ],
@@ -161,7 +160,8 @@
     "CAL-INVITE-01 remains default-off: native viewer behavior and calendar import, especially iOS Quick Look, require physical-device acceptance; downloaded or external copies can persist. Target/browser and coordinated release remain pending.",
     "CAL-ATTENDEES-01 is an unconnected validation helper only; no attendee data is stored or displayed. Schema, access, retries and both clients remain to be implemented.",
     "CAL-ATTENDEES-01 existing-booking edit is default-off; booking-time entry, connected web/API tests and target/browser/device acceptance remain. Uncertain writes retain locks until targeted audit reconciliation; attendee values must stay out of audit.",
-    "CAL-ATTENDEES-01 booking and editing source are staged with default-off gates. Target schema capacity, actual browser/device and concurrency/recovery acceptance remain pending. A retained lock after uncertain writes requires targeted reconciliation."
+    "CAL-ATTENDEES-01 booking and editing source are staged with default-off gates. Target schema capacity, actual browser/device and concurrency/recovery acceptance remain pending. A retained lock after uncertain writes requires targeted reconciliation.",
+    "CAL-WEEK-01 shows only the signed-in staff member’s appointments starting in the chosen Karachi week; cross-boundary carry-over and team-wide views are not included. Pages scan 25, cap at 500 and can be sparse after scope rechecks; target index/performance and browser/device acceptance remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -333,31 +333,32 @@
     "tagFiltering": "Default-off web/native filtering stages per-batch locks, epoch and final scope rechecks. Production-mode synthetic retained-lock and 1,000-match checks pass; CRM verifier passes. Native 17760c8 local only. Target schema/load, coordinated writers, browser/device and release remain unverified.",
     "manualEnquiryDraft": "Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance.",
     "calendarInvites": "Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync.",
-    "appointmentAttendees": "Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance."
+    "appointmentAttendees": "Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.",
+    "weeklyCalendar": "Source staged behind default-off shared and mobile flags. Synthetic service, web loader, mobile API and native navigation pass; CRM verifier and native typecheck/lint/144 tests pass. Native e04efba local only. No target query, device, deployment or OTA acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T03:40:44.608Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZoYanF/typecheck.log"
+      "checkedAt": "2026-12-06T03:46:58.478Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Sh5HM5/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T03:41:14.760Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZoYanF/test.log"
+      "checkedAt": "2026-12-06T03:47:27.816Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Sh5HM5/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T03:41:21.587Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZoYanF/build.log"
+      "checkedAt": "2026-12-06T03:47:34.820Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Sh5HM5/build.log"
     }
   ],
-  "updatedAt": "2026-12-06T03:41:48.187Z",
-  "verifiedSourceFingerprint": "17ae01f54997c11c867c9fbc5594f3cd6f040dd78bbfc6105b7a12b2cef979ba"
+  "updatedAt": "2026-12-06T03:48:20.402Z",
+  "verifiedSourceFingerprint": "859ca796c297adbb6b3d8937ab461482138be60a54014cd6b6681931b667c5c2"
 }

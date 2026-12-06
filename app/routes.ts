@@ -78,6 +78,7 @@ export default [
     route("applications", "admin/work.tsx", {id:"applications-list"}),
     route("applications/:id", "admin/work.tsx", {id:"application-detail"}),
     route("appointments", "admin/work.tsx", {id:"appointments-list"}),
+    route("appointments/week", "admin/appointment-week.tsx"),
     route("appointments/:id", "admin/work.tsx", {id:"appointment-detail"}),
     route("appointments/:id/calendar.ics", "admin/appointment-calendar.ts"),
     route("team", "admin/team.tsx"),

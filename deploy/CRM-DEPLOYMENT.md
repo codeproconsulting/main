@@ -675,3 +675,7 @@ The staged mobile article filters also support an exact stored author name (afte
 `CRM_APPOINTMENT_ATTENDEES_ENABLED` and `CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED` default off. Existing booked appointment editing is staged, but the optional schema has not been applied and attendee entry during booking remains incomplete. Verify schema capacity, synthetic scoped permissions, stale/lost-write recovery, browser/device behavior and matched clients before activation. Unconfirmed writes or audit completion can retain locks; reconcile before targeted recovery. Attendee edits do not send invitations.
 
 CAL-ATTENDEES-01 booking-time attendee entry is now staged on web/native as well as existing-booking editing. Gates and optional schema remain unchanged and unprovisioned; target schema capacity, role/concurrency/recovery, browser/device and coordinated-release acceptance remain required.
+
+### Weekly appointment schedule
+
+`CRM_APPOINTMENT_WEEK_ENABLED` and `CRM_MOBILE_APPOINTMENT_WEEK_ENABLED` default off. The staged personal view shows appointments starting in the Karachi week, paged over at most 500 candidates, with current scope rechecks. Verify target owner/start index, sort/range behavior and load, access races, matching client versions and browser/device navigation before enabling. Cross-boundary carry-over and team-wide views are not included.

@@ -36,6 +36,7 @@ import { documentChecklist,documentCategories,documentLimit,documentStatuses,doc
 import { documentsFor,reviewClientDocument,uploadClientDocument,downloadClientDocument } from "./documents.server";
 import { noticesFor, readNotice } from "./notifications.server";
 import { bookAppointment } from "./appointment-booking.server";
+import {appointmentWeekToday,personalAppointmentWeek} from './appointment-week.server';
 import {saveAppointmentAttendees} from './appointment-attendees.server';
 import {parseStoredAppointmentAttendees} from './appointment-attendees';
 import { appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
@@ -393,8 +394,13 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if(params.resource === "appointments"){
       const page=queuePage(new URL(request.url).searchParams.get("page"));
-      const {records,hasMore,leadId}=await schedulePage<Appointment>(await mobileStaff(request),request,"appointments",page);
-      return reply({page,hasMore,leadId,appointments:records.map(record=>mobileAppointment(record))});
+      const staff=await mobileStaff(request),{records,hasMore,leadId}=await schedulePage<Appointment>(staff,request,"appointments",page);
+      return reply({page,hasMore,leadId,weekAvailable:process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&!isRestrictedManager(staff),appointments:records.map(record=>mobileAppointment(record))});
+    }
+    if(params.resource === 'appointment-week'){
+      if(process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED!=='true')return reply({error:'Weekly calendar is unavailable.'},404);
+      const url=new URL(request.url),raw=url.searchParams.get('page')||'1';if(!/^(?:[1-9]|1\d|20)$/.test(raw))return reply({error:'Invalid calendar page.'},400);
+      return reply(await personalAppointmentWeek(await mobileStaff(request),url.searchParams.get('date')||appointmentWeekToday(),Number(raw)));
     }
     if(params.resource === 'appointment-attendees'){
       if(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true')return reply({error:'Appointment attendees are unavailable.'},404);

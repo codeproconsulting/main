@@ -904,3 +904,7 @@ CAL-ATTENDEES-01 defines the optional attendee attribute in source only and test
 CAL-ATTENDEES-01 stages default-off existing-booking attendee edits on web/native; synthetic service and native interaction tests plus general checks pass. Native `12d4881` local only. Booking-time entry, dedicated web/API and target/browser/device acceptance remain open. [[Sessions/2026-12-06-appointment-attendees]]
 
 CAL-ATTENDEES-01 stages web/native attendee entry during booking and existing-booking editing. Synthetic access, retry, lost-ack, mobile API and native interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native `59a5e93` local only. Target schema/concurrency, actual browser/device and coordinated release remain pending. [[Sessions/2026-12-06-appointment-attendees]]
+
+CAL-WEEK-01 begins the approved weekly appointment calendar. Scoped query and web/native clients are not implemented. [[Sessions/2026-12-06-weekly-calendar]]
+
+CAL-WEEK-01 stages a default-off web/native personal weekly schedule. Synthetic scope, timezone, paging, web loader, mobile API and native navigation checks pass; CRM verifier and native typecheck/lint/144 tests pass. Native `e04efba` local only. Target index/performance, cross-boundary/team views, browser/device and release remain open. [[Sessions/2026-12-06-weekly-calendar]]
