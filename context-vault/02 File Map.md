@@ -946,3 +946,5 @@ Native `src/manual-enquiry-draft.ts` stages account-bound secure draft persisten
 ## Appointment calendar file source
 
 `app/admin/appointment-calendar.server.ts` generates scoped ICS content; `app/admin/appointment-calendar.ts` serves the web download. Native `src/AppointmentCalendar.tsx` and `src/appointment-calendar-file.ts` handle explicit opening and temporary-file cleanup. See [[Sessions/2026-12-06-calendar-invites]].
+
+`app/admin/appointment-attendees.ts` contains standalone attendee validation; `scripts/appwrite-schema.mjs` declares an unapplied optional appointment attribute. Neither implements the attendee workflow yet. [[Sessions/2026-12-06-appointment-attendees]]

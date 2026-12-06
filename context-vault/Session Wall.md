@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-calendar-invites]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-appointment-attendees]].
 
 ## Resume here
 
-**Session:** 2026-12-06-calendar-invites
+**Session:** 2026-12-06-appointment-attendees
 
-**Active feature:** CAL-INVITE-01
+**Active feature:** CAL-ATTENDEES-01
 
 **State:** in_progress
 
-**Objective:** Implement permission-scoped downloadable appointment calendar files on web and native.
+**Objective:** Implement scoped appointment attendee recording on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Safe calendar-file generation and current appointment access
-- Web appointment download
-- Native appointment file opening through compatible system viewer with temporary-file cleanup
+- Bounded attendee names and optional email addresses
+- Permission-scoped, versioned booking and editing across web and native
+- Privacy-preserving display and rollout gates
 
 ## Out of scope
 
-- Automatic invitations, provider synchronization, production deployment and device acceptance
+- Sending invitations, calendar provider synchronization, production deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| INVITE-SCOPE | Only currently authorized staff can generate a calendar file for an eligible appointment. | pending | Synthetic scoped service and mobile API checks passed, including inactive staff and reassignment denial. Target role and race acceptance remains deferred. |
-| INVITE-FORMAT | Calendar files preserve correct UTC times and safely encode appointment details without private notes. | pending | Synthetic calendar generation tests pass UTC offsets, UTF-8 folding, escaping, cancelled/invalid records and exclusion of notes. Real calendar import remains unverified. |
-| INVITE-CLIENTS | Web staff can download and mobile staff can open a calendar file in a compatible viewer. | pending | Web route and native component/file lifecycle tests pass; native typecheck/lint/141 tests pass. Real browser, Android/iOS viewer and import acceptance remain deferred. |
+| ATTENDEE-VALIDATION | Attendee inputs are bounded, normalized and validated without exposing them in logs or audit details. | pending | Standalone validation and legacy empty/corrupt storage tests pass; storage and callers are not yet connected. |
+| ATTENDEE-SCOPE | Current authorized staff can safely create and edit attendee lists with stale-write and retry protections. | pending | Not implemented. |
+| ATTENDEE-CLIENTS | Web and native staff can enter and review attendee lists. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Keep calendar source staged and default-off; when target and device checks are authorized, verify browser download, current role scope, compatible Android/iOS calendar import and temporary-file cleanup before coordinated release. Continue independent approved source work meanwhile.
-   Files: `app/admin/appointment-calendar.server.ts`, `app/admin/appointment-calendar.ts`, `app/admin/mobile-api.ts`, `app/admin/work.tsx`, `../Proconsulting-App/src/AppointmentCalendar.tsx`, `../Proconsulting-App/src/appointment-calendar-file.ts`
+1. Implement default-off, versioned current-scope storage for web booking/edit and retry-safe mobile booking using the source-only attendee attribute; avoid attendee values in audit. Connect scoped native edit and web/native forms, then test validation, lost acknowledgments, stale versions and access revocation.
+   Files: `app/admin/appointment-attendees.ts`, `scripts/appwrite-schema.mjs`, `app/admin/appointment-booking.server.ts`, `app/admin/operations.server.ts`, `app/admin/mobile-api.ts`, `app/admin/work.tsx`, `../Proconsulting-App/src/AppointmentCreate.tsx`, `../Proconsulting-App/src/Appointments.tsx`, `../Proconsulting-App/src/mobile-api.ts`
 
 ## Known risks and unfinished work
 
@@ -153,14 +153,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Manual enquiry drafts require an online-issued form before offline editing. Autosave is debounced 350 ms and background/unmount flush is best effort; a sudden kill may lose the latest edits. Device storage is not a backup. An already uncertain submission remains immutable until resolved or explicitly discarded.
 - MOB-MANUAL-DRAFT-01 remains staged; real Router/device/process-death and target acceptance remain pending.
 - CAL-INVITE-01 remains default-off: native viewer behavior and calendar import, especially iOS Quick Look, require physical-device acceptance; downloaded or external copies can persist. Target/browser and coordinated release remain pending.
+- CAL-ATTENDEES-01 is an unconnected validation helper only; no attendee data is stored or displayed. Schema, access, retries and both clients remain to be implemented.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T02:53:01.240Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iGh0vM/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T02:53:29.597Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iGh0vM/test.log`
-- **passed**: `npm run build` (2026-12-06T02:53:36.181Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iGh0vM/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T02:57:26.859Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yVAkJe/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T02:57:55.045Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yVAkJe/test.log`
+- **passed**: `npm run build` (2026-12-06T02:58:01.480Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yVAkJe/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -333,5 +334,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **tagFiltering**: Default-off web/native filtering stages per-batch locks, epoch and final scope rechecks. Production-mode synthetic retained-lock and 1,000-match checks pass; CRM verifier passes. Native 17760c8 local only. Target schema/load, coordinated writers, browser/device and release remain unverified.
 - **manualEnquiryDraft**: Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance.
 - **calendarInvites**: Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync.
+- **appointmentAttendees**: Standalone validation and optional appointment attribute defined in source; schema unapplied. No storage/client, deployment, device or OTA changes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

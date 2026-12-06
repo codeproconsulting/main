@@ -896,3 +896,7 @@ MOB-MANUAL-DRAFT-01: native aa85fdd locally stages session-keyed form and backgr
 MOB-MANUAL-DRAFT-01 remains staged with real Router/device/process-death and target acceptance deferred. CAL-INVITE-01 begins approved downloadable appointment calendar files; not yet implemented. [[Sessions/2026-12-06-calendar-invites]]
 
 CAL-INVITE-01 stages scoped web ICS download and native system-viewer opening with private temporary-file cleanup. Synthetic authorization, formatting and client lifecycle tests pass; actual browser, target, Android/iOS import and coordinated release remain pending. Native commit `8004cb0` is local only. [[Sessions/2026-12-06-calendar-invites]]
+
+CAL-ATTENDEES-01 begins the approved appointment attendees workflow. Standalone bounded validation passes; schema, authorized persistence and web/native forms remain unimplemented. [[Sessions/2026-12-06-appointment-attendees]]
+
+CAL-ATTENDEES-01 defines the optional attendee attribute in source only and tests legacy/corrupt parsing. No provisioning, persistence or client integration yet.

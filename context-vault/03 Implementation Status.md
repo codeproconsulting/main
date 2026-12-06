@@ -1140,3 +1140,7 @@ MOB-MANUAL-DRAFT-01 adds synthetic navigation guard and background/unmount race 
 ## CAL-INVITE-01 source checkpoint — 6 December
 
 Web download and native system-viewer opening are staged for booked appointments, behind separate default-off gates. Synthetic service, route and native tests cover current access, escaped UTC content, stale versions and temporary-file error handling. Real browser, target environment, Android/iOS calendar import and release acceptance remain pending. A viewer can retain its own copy. [[Sessions/2026-12-06-calendar-invites]]
+
+## CAL-ATTENDEES-01 started
+
+Only a source-only optional appointment attribute and standalone validation/parser exist. Booking, editing, client screens and release acceptance remain unfinished. [[Sessions/2026-12-06-appointment-attendees]]

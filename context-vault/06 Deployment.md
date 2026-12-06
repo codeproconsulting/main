@@ -922,3 +922,5 @@ Manual enquiry draft changes exist only in native local source; no APK/OTA publi
 ## Appointment calendar file release gate
 
 `CRM_APPOINTMENT_CALENDAR_ENABLED` controls web/calendar generation; `CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED` additionally controls the mobile endpoint and capability. Both default off. Coordinate matching server/native releases and verify synthetic current-role access, web download, device viewer/import and cache cleanup before activation. Opening a file may leave a copy in another app; iOS Quick Look import is not established. No provider integration, production activation or OTA publication occurred. [[Sessions/2026-12-06-calendar-invites]]
+
+CAL-ATTENDEES-01 declares an additional optional appointment attribute in source only. Do not provision or enable it until connected writes, role checks, target schema capacity and release acceptance are complete. [[Sessions/2026-12-06-appointment-attendees]]

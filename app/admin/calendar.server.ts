@@ -2,6 +2,7 @@ import {parseAppointmentReminderOffsets} from "./reminder-policy";
 import { listDocuments, query } from "~/lib/appwrite.server";
 
 export type Appointment = {
+  attendees?:string;
   reminderOffsets?:string;
   $id: string;
   leadId: string;
