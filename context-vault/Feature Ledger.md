@@ -970,3 +970,7 @@ CRM-INACTIVITY-01 begins the approved internal review/nurture task for genuinely
 CASE-DOC-FOLLOWUP-01 source is staged with synthetic ready/reassignment races, exact retry, lost acknowledgement and interrupted-audit checks. Target lock recovery, worker, browser/device and release remain deferred. [[Sessions/2026-12-06-document-followups]]
 
 CRM-INACTIVITY-01 stages default-off management policy, explicit activity-coverage date, bounded internal review worker, private health and web/native settings. Synthetic policy, evidence, race, deduplication, pagination and client checks pass. Target writer coordination/index, history completeness, worker, browser/device and rollout remain open. [[Sessions/2026-12-06-inactivity-review]]
+
+CRM-INACTIVITY-01 built worker entry point now passes isolated synthetic production-lock and restart checks; actor/owner/closure races and simulated recovery/health are also covered. Target query and writer coordination, historical coverage, actual worker, browser/device and deployment remain open. [[Sessions/2026-12-06-inactivity-review]]
+
+CRM-NEXT-ACTION-01 begins the approved active-enquiry next-action and reasoned-exception workflow; not implemented. [[Sessions/2026-12-06-next-action]]

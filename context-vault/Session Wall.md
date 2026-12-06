@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-inactivity-review]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-next-action]].
 
 ## Resume here
 
-**Session:** 2026-12-06-inactivity-review
+**Session:** 2026-12-06-next-action
 
-**Active feature:** CRM-INACTIVITY-01
+**Active feature:** CRM-NEXT-ACTION-01
 
 **State:** in_progress
 
-**Objective:** Create safe configurable internal review tasks for genuinely inactive enquiries on web and native.
+**Objective:** Provide a safe next-action and reasoned-exception workflow for active enquiries on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Management inactivity settings and worker health
-- Evidence-based scoped inactivity detection and retry-safe task creation
-- Staff visibility and explicit internal-only labeling
+- Scoped next-action discovery and manager-approved exceptions
+- Versioned enforcement for active-enquiry changes and last-action removal
+- Web/native guidance, legacy compatibility and public-intake continuity
 
 ## Out of scope
 
-- Automatic customer outreach, provider setup, target worker activation, production deployment and physical-device acceptance
+- Customer outreach, target migration, production deployment and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CRM-INACTIVITY-POLICY | Management can configure inactivity review without conflating lead record age with last activity. | pending | Web/native manager policy and explicit UTC recording-coverage date staged; synthetic role, validation, version and no-store route checks pass. Target history completeness and actual browser/device acceptance remain pending. |
-| CRM-INACTIVITY-WORKER | A bounded worker creates at most one internal task per verified inactivity cycle and handles races and uncertain writes safely. | pending | Bounded opt-in worker stages deterministic internal tasks from recorded activity, skips open/pending-recurring tasks, and rechecks policy, activity, actor and assignment. Synthetic evidence, cycles, races, paging, lost-ack and retained-lock tests pass. Built CLI and target multi-process/writer coordination remain pending. |
-| CRM-INACTIVITY-CLIENTS | Web and native staff can identify why a review task was generated and management can inspect health. | pending | Task title, authorized web/native task details and activity audit explain the recorded-activity source; manager web/native settings expose worker health. Synthetic service and client tests pass; actual device and target worker acceptance remain pending. |
+| CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Not implemented. |
+| CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | Not implemented. |
+| CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Exercise the built intake worker entry point with an isolated synthetic Appwrite transport, actor revocation and assignment/closure races; verify recovery from retained policy/task/audit locks and worker health. Assess full recorded-activity writer coverage and target query/index compatibility before release; continue independent source work while production/device acceptance remains deferred.
-   Files: `app/admin/inactivity-review.server.ts`, `scripts/intake-routing-worker.mjs`, `app/admin/task-detail.tsx`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs`, `../Proconsulting-App/tests/inactivity-settings.test.mjs`
+1. Inspect existing nextFollowUp, task and appointment lifecycles, lead intake, stage/assignment/closure and native editors. Implement an additive default-off next-action/exception workflow with current scope, shared locks, legacy compatibility and draft-safe web/native guidance.
+   Files: `app/admin/crm.server.ts`, `app/admin/operations.server.ts`, `app/admin/manual-leads.server.ts`, `app/lib/intake.server.ts`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
@@ -174,11 +174,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T17:54:43.653Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DzKbRU/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T17:55:12.224Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DzKbRU/test.log`
-- **passed**: `npm run build` (2026-12-06T17:55:18.581Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DzKbRU/build.log`
+No checks recorded for this checkpoint.
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -359,6 +357,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **partnerDirectory**: Web/native directory, application snapshots and name search staged. CRM verifier and native typecheck/lint/157 tests pass; native 11dfb15 local only. Actual target full-text/cursor queries, browser/device and deployment remain pending; flags off.
 - **reusableChecklists**: Connected source staged; synthetic scope, races, manager web, audit recovery, native background and CRM/native general checks pass. Native fa29fd0 local only; target schema, scanner, device and deployment pending; gates off.
 - **documentFollowUps**: Connected source staged; synthetic status/reassignment races, exact retry, lost task acknowledgement and interrupted-audit checks plus CRM verifier pass. Native 2d6b776 local only; target lock recovery, worker, browser/device and release pending.
-- **inactivityReview**: Connected web/native policy, scoped source context and opt-in bounded worker staged. CRM typecheck/662 tests/build and native typecheck/lint/164 tests pass; native 7178fea local only. No target policy/schema, worker activation, device, deployment or OTA. Coverage date and writer coordination require operator verification.
+- **inactivityReview**: Connected source staged; isolated built-worker synthetic restart, actor/owner/closure race, degraded health and simulated lock recovery checks plus CRM verifier pass. Native 7178fea local only. Target activity completeness/index/coordination, worker, browser/device and deployment pending; gates off.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
