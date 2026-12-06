@@ -936,3 +936,5 @@ CAL-WEEK-01 stages an owner-scoped weekly appointment schedule on web/native wit
 CAL-WEEK-01 now stages overlap queries and global-management all-counselor scope, superseding the earlier starts-only note. Team-restricted managers remain outside this view. [[Sessions/2026-12-06-weekly-calendar]]
 
 CAL-WEEK-01 adds a web-only restricted-manager team calendar using team enquiry discovery and current scope checks. Native restricted-manager access remains unsupported by the shared mobile authorization. [[Sessions/2026-12-06-weekly-calendar]]
+
+CAL-WEEK-01 stages an isolated, online-only native team-calendar session; other native CRM endpoints keep their restricted-manager guard. [[Sessions/2026-12-06-weekly-calendar]]

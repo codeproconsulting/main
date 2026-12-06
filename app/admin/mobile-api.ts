@@ -36,7 +36,7 @@ import { documentChecklist,documentCategories,documentLimit,documentStatuses,doc
 import { documentsFor,reviewClientDocument,uploadClientDocument,downloadClientDocument } from "./documents.server";
 import { noticesFor, readNotice } from "./notifications.server";
 import { bookAppointment } from "./appointment-booking.server";
-import {appointmentWeekToday,personalAppointmentWeek} from './appointment-week.server';
+import {appointmentWeekToday,personalAppointmentWeek,teamAppointmentWeek,teamAppointmentDetail} from './appointment-week.server';
 import {saveAppointmentAttendees} from './appointment-attendees.server';
 import {parseStoredAppointmentAttendees} from './appointment-attendees';
 import { appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
@@ -396,6 +396,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const page=queuePage(new URL(request.url).searchParams.get("page"));
       const staff=await mobileStaff(request),{records,hasMore,leadId}=await schedulePage<Appointment>(staff,request,"appointments",page);
       return reply({page,hasMore,leadId,weekAvailable:process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&!isRestrictedManager(staff),appointments:records.map(record=>mobileAppointment(record))});
+    }
+    if(params.resource==='team-appointment-week'||params.resource==='team-appointment-detail'){
+      if(process.env.CRM_APPOINTMENT_WEEK_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED!=='true'||process.env.CRM_MOBILE_TEAM_CALENDAR_ENABLED!=='true')return reply({error:'Team calendar is unavailable.'},404);
+      const staff=await staffForSession(sessionFrom(request));
+      if(params.resource==='team-appointment-detail')return reply(await teamAppointmentDetail(staff,recordId(request,'appointment')));
+      const url=new URL(request.url);return reply(await teamAppointmentWeek(staff,url.searchParams.get('date')||appointmentWeekToday(),url.searchParams.get('after')||''));
     }
     if(params.resource === 'appointment-week'){
       if(process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED!=='true')return reply({error:'Weekly calendar is unavailable.'},404);
@@ -1190,12 +1196,13 @@ export function action({ request, params }: ActionFunctionArgs) {
         typeof password !== "string" || !password || password.length > 512) {
       return reply({ error: "Enter your staff email and password." }, 400);
     }
-    const { secret, expire, staff } = await openStaffSession(email.trim(), password, false);
+    const allowTeamCalendar=process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CALENDAR_ENABLED==='true';
+    const { secret, expire, staff } = await openStaffSession(email.trim(), password, allowTeamCalendar);
     const expiresAt = Math.min(Date.parse(expire), Date.now() + 8 * 60 * 60 * 1000);
     if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
       await appwrite("/account/sessions/current", { method: "DELETE", session: secret });
       return reply({ error: "Could not establish a staff session." }, 503);
     }
-    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role });
+    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true}:{}) });
   });
 }

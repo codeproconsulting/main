@@ -521,3 +521,5 @@ Weekly appointments are limited to the signed-in owner, and current staff, appoi
 Weekly schedule scope is personal for staff, with an all-counselor option only for current global managers. Team-restricted manager visibility is not implemented. [[Sessions/2026-12-06-weekly-calendar]]
 
 The web team schedule rechecks the current active manager, active team and appointment lead after team-scoped candidate discovery; it excludes foreign team records and unsafe cursors. Native mobile currently rejects team-restricted managers. [[Sessions/2026-12-06-weekly-calendar]]
+
+Native restricted-manager team calendar APIs use the authenticated session and recheck active team and lead scope; detailed responses project appointment summary fields only. Existing general mobile APIs continue to reject restricted managers. [[Sessions/2026-12-06-weekly-calendar]]

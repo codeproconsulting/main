@@ -851,3 +851,5 @@ The initial weekly schedule shows appointments starting in a Karachi week, with 
 Weekly schedule queries use overlapping time ranges, retaining the bounded page cap; global managers may select all counselors after current-role checks. Team scope requires its own privacy-preserving query. [[Sessions/2026-12-06-weekly-calendar]]
 
 Restricted team calendars discover work only through team enquiries and use appointment-reference cursors; no global appointment count or foreign cursor is disclosed. Native team access requires a separately scoped workspace rather than weakening the existing shared guard. [[Sessions/2026-12-06-weekly-calendar]]
+
+Team-restricted native users receive a separate calendar-only mode under explicit gates; the existing general mobile endpoint guard remains unchanged. Team calendar data is not stored in the offline snapshot. [[Sessions/2026-12-06-weekly-calendar]]

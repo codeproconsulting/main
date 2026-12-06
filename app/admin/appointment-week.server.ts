@@ -18,6 +18,19 @@ export function appointmentWeekToday(now=new Date()){
  const part=(type:string)=>parts.find(item=>item.type===type)?.value;
  return `${part('year')}-${part('month')}-${part('day')}`;
 }
+export async function teamAppointmentDetail(staff:Staff,id:string){
+ if(process.env.CRM_APPOINTMENT_WEEK_ENABLED!=='true')throw new Response('Weekly calendar is unavailable.',{status:404});
+ allow(staff.active&&!staff.revocationPending&&isRestrictedManager(staff)&&canUseCRM(staff));
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id))throw new Response('Invalid appointment.',{status:400});
+ const checked=await serialized(staffAccessLock,async()=>{const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&!actor.revocationPending&&isRestrictedManager(actor)&&actor.teamId===staff.teamId&&canUseCRM(actor));await requireActiveTeam(actor);return actor;});
+ const read=()=>getDocument<Appointment>('appointments',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Appointment not found.',{status:404});throw error;});
+ const initial=await read();
+ return serialized(`lead:${initial.leadId}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&!actor.revocationPending&&isRestrictedManager(actor)&&actor.teamId===checked.teamId&&canUseCRM(actor));await requireActiveTeam(actor);
+  const current=await read();if(current.leadId!==initial.leadId)throw new Response('Appointment changed. Reload.',{status:409});await leadFor(actor,current.leadId);
+  const {$id:appointmentId,title,startsAt,endsAt,status,owner}=current;return {id:appointmentId,title,startsAt,endsAt,status,owner};
+ }));
+}
 export async function teamAppointmentWeek(staff:Staff,day:string,after:string){
  if(process.env.CRM_APPOINTMENT_WEEK_ENABLED!=='true')throw new Response('Weekly calendar is unavailable.',{status:404});
  allow(staff.active&&!staff.revocationPending&&isRestrictedManager(staff)&&canUseCRM(staff));
