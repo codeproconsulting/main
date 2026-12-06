@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-case-tracking-details]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-case-followups]].
 
 ## Resume here
 
-**Session:** 2026-12-06-case-tracking-details
+**Session:** 2026-12-06-case-followups
 
-**Active feature:** CASE-DETAILS-01
+**Active feature:** CASE-TASK-01
 
 **State:** in_progress
 
-**Objective:** Implement scoped application reference, conditions, decision and next-action details across web and native.
+**Objective:** Connect follow-up tasks directly to applications on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Bounded structured application tracking fields
-- Versioned scoped saves and privacy-preserving audit
-- Web and native editing
+- Scoped case-linked follow-up creation and discovery
+- Retry-safe task creation with case and lead binding
+- Web and native application workflow
 
 ## Out of scope
 
-- Automated milestone tasks, policy-defined retention, deployment and device acceptance
+- Automatic milestone templates, external delivery, production deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CASE-DETAIL-SCOPE | Current authorized staff can read and save details with version and ownership checks. | pending | Synthetic service and API tests cover counselor and restricted-team scope, foreign team, role loss, stale versions and a team move during discovery. Target concurrency and schema acceptance remain pending. |
-| CASE-DETAIL-RECOVERY | Validation, audit privacy and uncertain-write recovery protect application data. | pending | Synthetic checks cover validation, privacy-preserving audit, lost acknowledgement, unsaved web drafts, stale revalidation and native uncertain saves. Target reconciliation remains pending. |
-| CASE-DETAIL-CLIENTS | Web and native staff can view and edit application tracking details. | pending | Web and native team application tracking are staged; synthetic loader/action, API, native editor and background access-recheck interactions pass. CRM verifier and native typecheck/lint/149 tests pass. Full native router and real browser/device acceptance remain pending. |
+| CASE-TASK-SCOPE | Linked follow-ups respect current case, lead and staff scope. | pending | Synthetic service, web and normal/team mobile API tests cover current case/lead scope, staff roles, foreign-team denial and stale application versions. Target races/schema remain pending. |
+| CASE-TASK-RETRY | Creation is retry-safe and preserves task/case linkage across supported operations. | pending | Synthetic tests cover deterministic retry identity, lost create acknowledgement, recurring successor case binding and fail-closed duplicate move guards. Coordinated case-and-task duplicate movement remains unfinished. |
+| CASE-TASK-CLIENTS | Web and native staff can discover and create case-linked follow-ups. | pending | Web and normal/team native clients can create and list case-linked follow-ups; ordinary native staff can open task detail. Synthetic web/API/native draft tests pass. Team task lifecycle from the isolated native workspace and real browser/device acceptance remain pending. |
 
 ## Exact next actions
 
-1. Keep application tracking and team-native gates off; when authorized verify target schema/permissions, team changes, retained-lock recovery and real browser/device/router/background behavior. Continue another approved independent source feature meanwhile.
-   Files: `app/admin/case-tracking.server.ts`, `app/admin/case-tracking.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/CaseTracking.tsx`, `../Proconsulting-App/src/TeamCases.tsx`
+1. Implement a recoverable, audited coordinated duplicate move of an application and all linked follow-ups, including closed and recurring records, or a safe explicit reconciliation path; preserve source/target scope, history and idempotency under partial failure. Add team-native linked-task lifecycle access. Target schema/index, worker, browser/device and release remain deferred.
+   Files: `app/admin/crm.server.ts`, `app/admin/task-recurrence.server.ts`, `app/admin/case-followups.server.ts`, `tests/manual-leads.test.mjs`, `../Proconsulting-App/src/CaseFollowUps.tsx`, `../Proconsulting-App/src/TeamCases.tsx`
 
 ## Known risks and unfinished work
 
@@ -162,12 +162,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CAL-WEEK-01 native restricted managers have a calendar-only, online-only session, not a full CRM workspace. Team screen unmounts in background and is not cached. Full native session/router/account-switch, target multi-range/index and device acceptance remain pending; all three gates stay off.
 - CASE-DETAILS-01 source is default-off with a new unapplied private collection. Restricted team managers cannot use tracking yet; the web editor has no unsaved-navigation guard. A next action is only a note and creates no reminder. Ambiguous writes or audit completion retain locks for targeted reconciliation.
 - CASE-DETAILS-01 now stages restricted-team tracking on web and isolated native team workspace. Native team case drafts stay in memory while backgrounded and are hidden pending fresh scope verification; process death is not durable recovery. Team discovery caps at 500 enquiries. The optional collection and five required team-native gates remain unapplied/off; target and real browser/device/router acceptance are pending.
+- CASE-TASK-01 is default-off with unapplied optional task caseId/indexes. Separate duplicate case/task moves are deliberately blocked for linked work, including closed tasks; a coordinated recovery-capable move is unfinished. Existing application moves scan up to 1,000 lead tasks and fail closed above that. Team-native linked task lifecycle, offline creation, target query/worker, browser/device and release remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T08:04:16.923Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CKpWgJ/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T08:04:46.476Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CKpWgJ/test.log`
-- **passed**: `npm run build` (2026-12-06T08:04:53.309Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CKpWgJ/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T08:19:54.693Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dXWhWX/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T08:20:22.425Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dXWhWX/test.log`
+- **passed**: `npm run build` (2026-12-06T08:20:28.540Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dXWhWX/build.log`
 
 Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
@@ -345,5 +346,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **appointmentAttendees**: Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.
 - **weeklyCalendar**: Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.
 - **caseTrackingDetails**: Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.
+- **caseFollowUps**: Web and normal/team native case follow-up creation/list staged; synthetic scope, retries, recurrence, move guard and client tests pass. CRM verifier and native typecheck/lint/151 tests pass. Native 11cbc4e local only; schema/indexes unapplied and gates off. No target/worker/device/deployment/OTA acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

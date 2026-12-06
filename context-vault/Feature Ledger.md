@@ -920,3 +920,7 @@ CASE-DETAILS-01 begins the approved application reference, conditions, decision 
 CASE-DETAILS-01 stages scoped application reference, conditions, decision and next-action notes on web/native. Synthetic service, web, mobile API and native draft tests plus CRM verifier and native typecheck/lint/147 tests pass. Native `3574415` local only. Team-manager access, web draft guard, schema and target/browser/device/release remain open. [[Sessions/2026-12-06-case-tracking-details]]
 
 CASE-DETAILS-01 stages team-restricted web/native tracking, a web unsaved-navigation/stale-save guard and native in-memory background draft rechecks. Focused 106 tests, CRM verifier and native typecheck/lint/149 tests pass. Native `522f7e1` local only. Target schema, native router, real browser/device and release remain open. [[Sessions/2026-12-06-case-tracking-details]]
+
+CASE-TASK-01 begins approved case-linked follow-up creation and discovery. Not implemented. [[Sessions/2026-12-06-case-followups]]
+
+CASE-TASK-01 stages case-linked follow-up creation/list on web and normal/team native, preserving recurrence and blocking unsafe separate duplicate moves. Synthetic service/API/client, CRM verifier and native typecheck/lint/151 tests pass. Native `11cbc4e` local only. Coordinated case/task movement, team-native task lifecycle, schema/worker, browser/device and release remain open. [[Sessions/2026-12-06-case-followups]]

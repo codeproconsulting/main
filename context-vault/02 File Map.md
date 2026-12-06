@@ -962,3 +962,5 @@ Native `src/TeamCalendar.tsx` renders the team-only week/detail path; `NativeWor
 `app/admin/case-tracking.server.ts` owns scoped tracking persistence; `case-tracking.tsx` provides the web page and native `src/CaseTracking.tsx` the native editor. The optional collection is declared in `scripts/appwrite-schema.mjs`. [[Sessions/2026-12-06-case-tracking-details]]
 
 Native `src/TeamCases.tsx` discovers scoped team applications and preserves hidden in-memory drafts during background access rechecks; `CaseTracking.tsx` uses separate team endpoints. [[Sessions/2026-12-06-case-tracking-details]]
+
+`app/admin/case-followups.server.ts` provides scoped case task discovery; `case-followups.tsx` serves the web workflow and native `src/CaseFollowUps.tsx` the mobile workflow. `crm.server.ts` enforces case binding and duplicate move guards; `task-recurrence.server.ts` carries bindings to successors. [[Sessions/2026-12-06-case-followups]]

@@ -942,3 +942,5 @@ CAL-WEEK-01 stages an isolated, online-only native team-calendar session; other 
 CASE-DETAILS-01 stages a private per-application tracking record with scoped, versioned web/native access and privacy-preserving audit. Next-action text is not a scheduled follow-up. [[Sessions/2026-12-06-case-tracking-details]]
 
 CASE-DETAILS-01 adds team-scoped web access and separately gated application tracking in the isolated native team workspace; general mobile CRM guards remain unchanged. [[Sessions/2026-12-06-case-tracking-details]]
+
+CASE-TASK-01 stages case-linked follow-ups using the existing task/reminder engine, with optional task case binding and current application scope. Linked duplicate moves are blocked pending coordinated recovery. [[Sessions/2026-12-06-case-followups]]

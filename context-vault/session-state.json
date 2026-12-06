@@ -1,47 +1,48 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-06-case-tracking-details",
+  "sessionId": "2026-12-06-case-followups",
   "sessionStatus": "in_progress",
-  "activeFeature": "CASE-DETAILS-01",
-  "objective": "Implement scoped application reference, conditions, decision and next-action details across web and native.",
+  "activeFeature": "CASE-TASK-01",
+  "objective": "Connect follow-up tasks directly to applications on web and native.",
   "scope": [
-    "Bounded structured application tracking fields",
-    "Versioned scoped saves and privacy-preserving audit",
-    "Web and native editing"
+    "Scoped case-linked follow-up creation and discovery",
+    "Retry-safe task creation with case and lead binding",
+    "Web and native application workflow"
   ],
   "outOfScope": [
-    "Automated milestone tasks, policy-defined retention, deployment and device acceptance"
+    "Automatic milestone templates, external delivery, production deployment and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "CASE-DETAIL-SCOPE",
-      "description": "Current authorized staff can read and save details with version and ownership checks.",
+      "id": "CASE-TASK-SCOPE",
+      "description": "Linked follow-ups respect current case, lead and staff scope.",
       "status": "pending",
-      "evidence": "Synthetic service and API tests cover counselor and restricted-team scope, foreign team, role loss, stale versions and a team move during discovery. Target concurrency and schema acceptance remain pending."
+      "evidence": "Synthetic service, web and normal/team mobile API tests cover current case/lead scope, staff roles, foreign-team denial and stale application versions. Target races/schema remain pending."
     },
     {
-      "id": "CASE-DETAIL-RECOVERY",
-      "description": "Validation, audit privacy and uncertain-write recovery protect application data.",
+      "id": "CASE-TASK-RETRY",
+      "description": "Creation is retry-safe and preserves task/case linkage across supported operations.",
       "status": "pending",
-      "evidence": "Synthetic checks cover validation, privacy-preserving audit, lost acknowledgement, unsaved web drafts, stale revalidation and native uncertain saves. Target reconciliation remains pending."
+      "evidence": "Synthetic tests cover deterministic retry identity, lost create acknowledgement, recurring successor case binding and fail-closed duplicate move guards. Coordinated case-and-task duplicate movement remains unfinished."
     },
     {
-      "id": "CASE-DETAIL-CLIENTS",
-      "description": "Web and native staff can view and edit application tracking details.",
+      "id": "CASE-TASK-CLIENTS",
+      "description": "Web and native staff can discover and create case-linked follow-ups.",
       "status": "pending",
-      "evidence": "Web and native team application tracking are staged; synthetic loader/action, API, native editor and background access-recheck interactions pass. CRM verifier and native typecheck/lint/149 tests pass. Full native router and real browser/device acceptance remain pending."
+      "evidence": "Web and normal/team native clients can create and list case-linked follow-ups; ordinary native staff can open task detail. Synthetic web/API/native draft tests pass. Team task lifecycle from the isolated native workspace and real browser/device acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Keep application tracking and team-native gates off; when authorized verify target schema/permissions, team changes, retained-lock recovery and real browser/device/router/background behavior. Continue another approved independent source feature meanwhile.",
+      "action": "Implement a recoverable, audited coordinated duplicate move of an application and all linked follow-ups, including closed and recurring records, or a safe explicit reconciliation path; preserve source/target scope, history and idempotency under partial failure. Add team-native linked-task lifecycle access. Target schema/index, worker, browser/device and release remain deferred.",
       "files": [
-        "app/admin/case-tracking.server.ts",
-        "app/admin/case-tracking.tsx",
-        "app/admin/mobile-api.ts",
-        "../Proconsulting-App/src/CaseTracking.tsx",
+        "app/admin/crm.server.ts",
+        "app/admin/task-recurrence.server.ts",
+        "app/admin/case-followups.server.ts",
+        "tests/manual-leads.test.mjs",
+        "../Proconsulting-App/src/CaseFollowUps.tsx",
         "../Proconsulting-App/src/TeamCases.tsx"
       ]
     }
@@ -166,7 +167,8 @@
     "CAL-WEEK-01 team-scoped web source uses team queue limited to 500 enquiries and cursor pages by appointment ID. It can report incomplete results after access changes; other existing team queue callers may not yet display that signal. Team-restricted native login/workspace remains unsupported because mobileStaff currently rejects it; do not relax that shared guard.",
     "CAL-WEEK-01 native restricted managers have a calendar-only, online-only session, not a full CRM workspace. Team screen unmounts in background and is not cached. Full native session/router/account-switch, target multi-range/index and device acceptance remain pending; all three gates stay off.",
     "CASE-DETAILS-01 source is default-off with a new unapplied private collection. Restricted team managers cannot use tracking yet; the web editor has no unsaved-navigation guard. A next action is only a note and creates no reminder. Ambiguous writes or audit completion retain locks for targeted reconciliation.",
-    "CASE-DETAILS-01 now stages restricted-team tracking on web and isolated native team workspace. Native team case drafts stay in memory while backgrounded and are hidden pending fresh scope verification; process death is not durable recovery. Team discovery caps at 500 enquiries. The optional collection and five required team-native gates remain unapplied/off; target and real browser/device/router acceptance are pending."
+    "CASE-DETAILS-01 now stages restricted-team tracking on web and isolated native team workspace. Native team case drafts stay in memory while backgrounded and are hidden pending fresh scope verification; process death is not durable recovery. Team discovery caps at 500 enquiries. The optional collection and five required team-native gates remain unapplied/off; target and real browser/device/router acceptance are pending.",
+    "CASE-TASK-01 is default-off with unapplied optional task caseId/indexes. Separate duplicate case/task moves are deliberately blocked for linked work, including closed tasks; a coordinated recovery-capable move is unfinished. Existing application moves scan up to 1,000 lead tasks and fail closed above that. Team-native linked task lifecycle, offline creation, target query/worker, browser/device and release remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -340,31 +342,32 @@
     "calendarInvites": "Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync.",
     "appointmentAttendees": "Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.",
     "weeklyCalendar": "Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.",
-    "caseTrackingDetails": "Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance."
+    "caseTrackingDetails": "Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.",
+    "caseFollowUps": "Web and normal/team native case follow-up creation/list staged; synthetic scope, retries, recurrence, move guard and client tests pass. CRM verifier and native typecheck/lint/151 tests pass. Native 11cbc4e local only; schema/indexes unapplied and gates off. No target/worker/device/deployment/OTA acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T08:04:16.923Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CKpWgJ/typecheck.log"
+      "checkedAt": "2026-12-06T08:19:54.693Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dXWhWX/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T08:04:46.476Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CKpWgJ/test.log"
+      "checkedAt": "2026-12-06T08:20:22.425Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dXWhWX/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T08:04:53.309Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CKpWgJ/build.log"
+      "checkedAt": "2026-12-06T08:20:28.540Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dXWhWX/build.log"
     }
   ],
-  "updatedAt": "2026-12-06T08:05:33.950Z",
-  "verifiedSourceFingerprint": "f05a36df345232890e5b076adf438a70ccaf2d8bde45b4db16ee19cbd1aaf4f6"
+  "updatedAt": "2026-12-06T08:21:06.619Z",
+  "verifiedSourceFingerprint": "7fcb607379d86a900166bc919badf68e6939229ba68ee18cdbd8f8435bdfb29b"
 }

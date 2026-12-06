@@ -857,3 +857,5 @@ Team-restricted native users receive a separate calendar-only mode under explici
 Application tracking uses a private record keyed by application with independent version and current application-version checks. Audit stores no raw tracking values. Next action remains an explicit note until a separately created follow-up exists. [[Sessions/2026-12-06-case-tracking-details]]
 
 Team-restricted mobile tracking uses separate guarded APIs and a limited online team workspace; it does not broaden general mobile access. Backgrounded team drafts stay in memory, hidden until access is rechecked; process death is not durable recovery. [[Sessions/2026-12-06-case-tracking-details]]
+
+Case-linked follow-ups reuse existing task creation and reminder mechanisms; recurring successors preserve the case ID. Separate duplicate moves are blocked until a coordinated case-and-task migration can preserve linkage and recovery. [[Sessions/2026-12-06-case-followups]]

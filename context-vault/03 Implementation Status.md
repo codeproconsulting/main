@@ -1160,3 +1160,5 @@ CAL-WEEK-01 now stages an online-only native calendar-only workspace for team-re
 CASE-DETAILS-01 stages application reference, conditions, decision and next-action notes on web/native with synthetic checks. Restricted team-manager access, web draft protection and target/browser/device acceptance remain open. [[Sessions/2026-12-06-case-tracking-details]]
 
 CASE-DETAILS-01 stages restricted-team web/native access and web unsaved-draft protection, superseding earlier gaps. Full native router, target and real browser/device acceptance remain open. [[Sessions/2026-12-06-case-tracking-details]]
+
+CASE-TASK-01 stages case-linked follow-up creation/listing across web and normal/team native. Coordinated duplicate movement and isolated team-native task lifecycle remain unfinished; target schema/worker, browser/device and release are pending. [[Sessions/2026-12-06-case-followups]]

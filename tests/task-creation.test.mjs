@@ -101,15 +101,16 @@ test('recurrence creation is gated and binds the original rule and anchor across
 });
 
 test('recurrence journal freezes successor deadline and payload across retries and lost acknowledgements',async()=>{
- const parent={$id:'parent',leadId:'lead',title:'Synthetic recurring task',owner:'counselor',status:'Open',dueAt:'2030-01-01T10:00Z',outcome:'',version:1,recurrence:'daily',recurrenceAnchor:'2030-01-01T10:00Z'};
+ const parent={$id:'parent',leadId:'lead',caseId:'case-one',title:'Synthetic recurring task',owner:'counselor',status:'Open',dueAt:'2030-01-01T10:00Z',outcome:'',version:1,recurrence:'daily',recurrenceAnchor:'2030-01-01T10:00Z'};
  loseIntentAck=true;loseTaskAck=true;
  const first=await recurrenceStore.prepareRecurringSuccessor(parent,'manager','Synthetic completed call',Date.parse('2030-01-02T12:00Z'));
- assert.equal(first.child.status,'Pending recurrence');assert.equal(first.child.dueAt,'2030-01-03T10:00:00.000Z');
+ assert.equal(first.child.status,'Pending recurrence');assert.equal(first.child.dueAt,'2030-01-03T10:00:00.000Z');assert.equal(first.child.caseId,'case-one');
  loseIntentAck=loseTaskAck=false;
  const retry=await recurrenceStore.prepareRecurringSuccessor(parent,'manager','Synthetic completed call',Date.parse('2030-01-10T12:00Z'));
  assert.equal(retry.child.$id,first.child.$id);assert.equal(retry.child.dueAt,first.child.dueAt);assert.equal(stores.tasks.size,1);assert.equal(stores.activities.size,1);
  await assert.rejects(()=>recurrenceStore.prepareRecurringSuccessor(parent,'manager','Different outcome'),rejects(409));
  await assert.rejects(()=>recurrenceStore.prepareRecurringSuccessor({...parent,owner:'other'},'manager','Synthetic completed call'),rejects(409));
+ await assert.rejects(()=>recurrenceStore.prepareRecurringSuccessor({...parent,caseId:'other'},'manager','Synthetic completed call'),rejects(409));
  assert.equal(parent.status,'Open');
 });
 

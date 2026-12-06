@@ -526,6 +526,19 @@ test('team application tracking discovers only current team cases and rechecks s
  }finally{delete process.env.CRM_CASE_TRACKING_ENABLED;}
 });
 
+test('case follow-ups bind retry identity and preserve current application scope',async()=>{
+ const lead={$id:'case-lead',owner:counselor.$id,stage:'New',version:1};leads.set(lead.$id,lead);dependencies.cases.set('case-one',{$id:'case-one',leadId:lead.$id,owner:counselor.$id,version:1});
+ const fields=form({submissionId:token,title:'Synthetic case follow-up',dueAt:'2030-01-01T10:00:00Z',caseId:'case-one',caseVersion:'1'});await assert.rejects(()=>crm.createTask(counselor,lead.$id,fields),errorStatus(404));process.env.CRM_CASE_FOLLOWUPS_ENABLED='true';
+ try{options.loseTaskCreateAck=true;const task=await crm.createTask(counselor,lead.$id,fields);options.loseTaskCreateAck=false;assert.equal(task.caseId,'case-one');assert.equal((await crm.createTask(counselor,lead.$id,fields)).$id,task.$id);assert.equal(dependencies.tasks.size,1);const changed=form({submissionId:token,title:'Changed',dueAt:'2030-01-01T10:00:00Z',caseId:'case-one',caseVersion:'1'});await assert.rejects(()=>crm.createTask(counselor,lead.$id,changed),errorStatus(409));
+ const service=await vite.ssrLoadModule('/app/admin/case-followups.server.ts');const page=await service.caseFollowUps(counselor,'case-one',1);assert.equal(page.tasks[0].id,task.$id);assert.equal(page.caseVersion,1);dependencies.cases.get('case-one').version=2;await assert.rejects(()=>crm.createTask(counselor,lead.$id,fields),errorStatus(409));lead.owner='other';await assert.rejects(()=>service.caseFollowUps(counselor,'case-one',1),errorStatus(403));
+ }finally{delete process.env.CRM_CASE_FOLLOWUPS_ENABLED;}
+});
+
+test('duplicate moves cannot split an application from its linked follow-up',async()=>{
+ const common={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};leads.set('source',{$id:'source',...common});leads.set('retained',{$id:'retained',...common});dependencies.cases.set('case-one',{$id:'case-one',leadId:'source',owner:counselor.$id,version:1});dependencies.tasks.set('task-one',{$id:'task-one',leadId:'source',caseId:'case-one',owner:counselor.$id,status:'Open',version:1});
+ const taskFields=form({retainedEnquiry:'retained',taskId:'task-one',taskVersion:'1',version:'1',targetVersion:'1',reason:'Synthetic'}),caseFields=form({retainedEnquiry:'retained',applicationId:'case-one',applicationVersion:'1',version:'1',targetVersion:'1',reason:'Synthetic'});process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED='true';try{await assert.rejects(()=>crm.moveDuplicateTask(manager,'source',taskFields),errorStatus(409));await assert.rejects(()=>crm.moveDuplicateApplication(manager,'source',caseFields),errorStatus(409));assert.equal(dependencies.tasks.get('task-one').leadId,'source');assert.equal(dependencies.cases.get('case-one').leadId,'source');}finally{delete process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED;}
+});
+
 
 test('team follow-up mutations honor current parent, staff scope, version, and handoff consistency',async()=>{
  const actor={...manager,managerScope:'team',teamId:'team-alpha'};

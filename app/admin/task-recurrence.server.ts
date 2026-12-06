@@ -10,7 +10,7 @@ export async function prepareRecurringSuccessor(task:Task,actorId:string,outcome
  const childId=createHash("sha256").update(`task-recurrence:${task.$id}:${task.version}`).digest("hex").slice(0,36);
  const dueAt=nextRecurringDue(task.recurrenceAnchor,task.recurrence,task.dueAt,now);
  if(!dueAt)throw new Response("Invalid recurrence schedule.",{status:400});
- const candidate={...(task.reminderOffsets?{reminderOffsets:task.reminderOffsets}:{}),...(task.delegatedFrom?{delegatedFrom:task.delegatedFrom,delegatedTeam:task.delegatedTeam,delegatedBy:task.delegatedBy,delegatedAt:task.delegatedAt}:{}),...(task.taskType?{taskType:task.taskType}:{}),...(task.taskPriority?{taskPriority:task.taskPriority}:{}),leadId:task.leadId,title:task.title,owner:task.owner,dueAt,status:pendingRecurrenceStatus,outcome:"",version:1,recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceParent:task.$id,recurrenceParentVersion:task.version+1};
+ const candidate={...(task.caseId?{caseId:task.caseId}:{}),...(task.reminderOffsets?{reminderOffsets:task.reminderOffsets}:{}),...(task.delegatedFrom?{delegatedFrom:task.delegatedFrom,delegatedTeam:task.delegatedTeam,delegatedBy:task.delegatedBy,delegatedAt:task.delegatedAt}:{}),...(task.taskType?{taskType:task.taskType}:{}),...(task.taskPriority?{taskPriority:task.taskPriority}:{}),leadId:task.leadId,title:task.title,owner:task.owner,dueAt,status:pendingRecurrenceStatus,outcome:"",version:1,recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceParent:task.$id,recurrenceParentVersion:task.version+1};
  let journal:Activity;
  try{journal=await createDocument("activities",{actor:actorId,entityId:task.leadId,entityType:"lead",event:"Recurring completion requested",details:JSON.stringify({parentId:task.$id,parentVersion:task.version,requestedAt:now,outcome:outcome.trim(),childId,child:candidate})},childId);}
  catch(error){journal=await getDocument<Activity>("activities",childId).catch(()=>{throw error;});}
@@ -36,7 +36,7 @@ export async function activateRecurringSuccessor(parentId:string,owner:string){
  let child=await getDocument<Task>("tasks",parent.recurrenceNext);
  const journal=await getDocument<Activity>("activities",child.$id);
  const saved=JSON.parse(journal.details);
- if(journal.entityId!==parent.leadId||journal.entityType!=="lead"||saved.parentId!==parentId||saved.childId!==child.$id||saved.parentVersion+1!==parent.version||parent.status!=="Completed"||child.leadId!==parent.leadId||child.recurrenceParent!==parentId||child.recurrenceParentVersion!==parent.version)throw new Error("Recurring successor linkage needs reconciliation.");
+ if(journal.entityId!==parent.leadId||journal.entityType!=="lead"||saved.parentId!==parentId||saved.childId!==child.$id||saved.parentVersion+1!==parent.version||parent.status!=="Completed"||child.leadId!==parent.leadId||(child.caseId||'')!==(parent.caseId||'')||child.recurrenceParent!==parentId||child.recurrenceParentVersion!==parent.version)throw new Error("Recurring successor linkage needs reconciliation.");
  if(child.status===pendingRecurrenceStatus){
   const lead=await getDocument<Lead>("leads",parent.leadId);
   const assignmentFields=["owner","delegatedFrom","delegatedTeam","delegatedBy","delegatedAt"] as const;

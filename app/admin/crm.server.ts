@@ -401,6 +401,7 @@ export async function moveDuplicateTask(staff: Staff, sourceId: string, form: Fo
         String(task.version) !== taskVersion || task.leadId !== sourceId || task.owner !== source.owner || task.status !== "Open") {
       throw new Response("The enquiries or follow-up changed. Refresh before moving it.", { status: 409 });
     }
+    if(task.caseId)throw new Response('This follow-up is linked to an application. Its application and follow-ups require a coordinated move.',{status:409});
     const blocker = taskMoveBlocker(source, retained, await duplicateArchiveChecks(source));
     if (blocker) throw new Response(blocker, { status: 409 });
     const assignee = await getDocument<Staff>("staff", source.owner);
@@ -467,6 +468,10 @@ export async function moveDuplicateConsultation(staff: Staff, sourceId: string, 
 
 type DuplicateApplication = { $id: string; leadId: string; owner: string; version: number; kind: string; institution: string; course: string; stage: string };
 
+async function hasCaseFollowUps(leadId:string,caseId:string){
+ let cursor='';let scanned=0;
+ do{const filters=[query('equal','leadId',[leadId]),query('orderAsc','$id'),query('limit',undefined,[100]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])];const {documents}=await listDocuments<Task>('tasks',filters);if(documents.some(task=>task.caseId===caseId))return true;scanned+=documents.length;if(documents.length<100)return false;const next=documents[documents.length-1].$id;if(!next||next===cursor||scanned>=1000)throw new Response('Too many follow-ups to verify this move. Contact an administrator.',{status:503});cursor=next;}while(true);
+}
 export async function moveDuplicateApplication(staff: Staff, sourceId: string, form: FormData) {
   if (process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED !== "true") throw new Response("Application movement is not enabled.", { status: 404 });
   allow(staff.active && !staff.revocationPending && canManage(staff));
@@ -490,6 +495,7 @@ export async function moveDuplicateApplication(staff: Staff, sourceId: string, f
     if (!source.owner || source.owner !== retained.owner || application.owner !== source.owner || (source.teamId || "") !== (retained.teamId || "") || closedLeadStages.includes(retained.stage)) {
       throw new Response("Both enquiries and the application need the same counselor and team, and the retained enquiry must be open.", { status: 409 });
     }
+    if(await hasCaseFollowUps(sourceId,applicationId))throw new Response('This application has linked follow-ups and requires a coordinated move.',{status:409});
     const changes = { leadId: retainedId, version: application.version + 1 };
     const details = { reason, applicationId, before: { leadId: sourceId, version: application.version }, after: changes };
     let event;
@@ -975,6 +981,13 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
     if (isRestrictedManager(actor)) await requireActiveTeam(actor);
     const lead = await writableEnquiry(actor, id);
     if(options&&(lead.version!==options.expectedLeadVersion||closedLeadStages.includes(lead.stage)))throw new Response("Enquiry changed or is closed. Reload.",{status:409});
+    const caseId=field(form,'caseId',36),caseVersion=field(form,'caseVersion',20);
+    if(caseId||caseVersion){
+      if(process.env.CRM_CASE_FOLLOWUPS_ENABLED!=='true')throw new Response('Application follow-ups are unavailable.',{status:404});
+      if(!enquiryIdPattern.test(caseId)||!/^[1-9][0-9]*$/.test(caseVersion)||!Number.isSafeInteger(Number(caseVersion)))throw new Response('Choose a current application.',{status:400});
+      const application=await getDocument<{leadId:string;owner:string;version:number}>('cases',caseId).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Application not found.',{status:404});throw error;});
+      if(application.leadId!==id||application.owner!==lead.owner||application.version!==Number(caseVersion)||closedLeadStages.includes(lead.stage))throw new Response('The application or enquiry changed. Reload.',{status:409});
+    }
     const title = field(form, "title", 300), dueAt = dateField(field(form, "dueAt", 40));
     const classification=form.has("taskType")||form.has("taskPriority")?taskClassification(field(form,"taskType",40),field(form,"taskPriority",20)):undefined;
     const reminderSetting=form.has("reminderOffsets")?taskReminderSetting(field(form,"reminderOffsets",16)):undefined;
@@ -992,15 +1005,15 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
     let event: Activity;
     try {
       event = await createDocument("activities", { actor: actor.$id, entityId: id, entityType: "lead",
-        event: "Follow-up creation requested", details: JSON.stringify({ state: "pending", taskId, title, dueAt, ...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: lead.owner }),
+        event: "Follow-up creation requested", details: JSON.stringify({ state: "pending", taskId, title, dueAt, ...(caseId?{caseId,caseVersion}:{}),...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: lead.owner }),
       }, taskId);
     } catch (error) {
       event = await getDocument<Activity>("activities", taskId).catch(() => { throw error; });
     }
-    let original: { title: string; dueAt: string; owner: string; taskId: string;recurrence?:string;taskType?:string;taskPriority?:string;reminderOffsets?:string };
+    let original: { title: string; dueAt: string; owner: string; taskId: string;caseId?:string;caseVersion?:string;recurrence?:string;taskType?:string;taskPriority?:string;reminderOffsets?:string };
     try { original = JSON.parse(event.details); } catch { throw new Response("Follow-up creation needs administrator reconciliation.", { status: 409 }); }
     if (event.actor !== actor.$id || event.entityId !== id || event.entityType !== "lead" ||
-        original?.taskId !== taskId || original.title !== title || original.dueAt !== dueAt || (original.recurrence||"")!==recurrence || (original.reminderOffsets||"0")!==(reminderSetting?.reminderOffsets||"0") || (original.taskType||"General")!==(classification?.taskType||"General") || (original.taskPriority||"Normal")!==(classification?.taskPriority||"Normal") || typeof original.owner !== "string") {
+        original?.taskId !== taskId || original.title !== title || original.dueAt !== dueAt || (original.caseId||'')!==caseId || (original.caseVersion||'')!==caseVersion || (original.recurrence||"")!==recurrence || (original.reminderOffsets||"0")!==(reminderSetting?.reminderOffsets||"0") || (original.taskType||"General")!==(classification?.taskType||"General") || (original.taskPriority||"Normal")!==(classification?.taskPriority||"Normal") || typeof original.owner !== "string") {
       throw new Response("This form already requested a different follow-up. Check its history before opening another form.", { status: 409 });
     }
     const readTask = () => getDocument<Task>("tasks", taskId).catch(error => {
@@ -1011,7 +1024,7 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
     if (!task) {
       if (original.owner !== lead.owner) throw new Response("The assignment changed before creation completed. Ask an administrator to reconcile the request.", { status: 409 });
       try {
-        task = await createDocument("tasks", { leadId: id, title, dueAt, owner: lead.owner, status: "Open", outcome: "", version: 1,...classification,...reminderSetting,...(recurrence?{recurrence,recurrenceAnchor:dueAt}:{}) }, taskId);
+        task = await createDocument("tasks", { leadId: id, title, dueAt, owner: lead.owner, status: "Open", outcome: "", version: 1,...(caseId?{caseId}:{}),...classification,...reminderSetting,...(recurrence?{recurrence,recurrenceAnchor:dueAt}:{}) }, taskId);
       } catch (error) {
         task = await readTask().catch(() => null);
         if (!task) {
@@ -1020,10 +1033,10 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
         }
       }
     }
-    if (task.leadId !== id) throw new UnconfirmedMutation("Follow-up creation needs administrator reconciliation.");
+    if (task.leadId !== id || (task.caseId||'')!==caseId || (caseId&&(task.title!==title||task.dueAt!==dueAt||task.owner!==original.owner))) throw new UnconfirmedMutation("Follow-up creation needs administrator reconciliation.");
     try { await updateDocument("activities", event.$id, {
-      event: "Follow-up created", details: JSON.stringify({ state: "completed", taskId, title, dueAt,...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: original.owner }),
-    }); } catch(error) { if(options)throw new UnconfirmedMutation("Bulk follow-up audit needs reconciliation before retrying.");throw error; }
+      event: "Follow-up created", details: JSON.stringify({ state: "completed", taskId, title, dueAt,...(caseId?{caseId,caseVersion}:{}),...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: original.owner }),
+    }); } catch(error) { if(options||caseId)throw new UnconfirmedMutation("Follow-up audit needs reconciliation before retrying.");throw error; }
     return task;
   }));
 }
