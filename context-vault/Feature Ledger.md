@@ -954,3 +954,9 @@ CASE-PARTNER-01 source is staged across web/native with synthetic search, pagina
 CASE-CHECKLIST-01 begins approved reusable application document checklists by destination/service; not implemented. [[Sessions/2026-12-06-reusable-checklists]]
 
 CASE-CHECKLIST-01 stages default-off reusable service/destination templates, web/native application snapshots and current scanned-document status. Synthetic access, version, mismatch, scan/expiry, uncertainty and client checks pass; target, browser/device, scanner and deployment acceptance remain pending. [[Sessions/2026-12-06-reusable-checklists]]
+
+CASE-CHECKLIST-01 synthetic role, reassignment, snapshot-race, web management, audit recovery and native background checks pass. Target, scanner, browser/device and deployment remain deferred. [[Sessions/2026-12-06-reusable-checklists]]
+
+CASE-CHECKLIST-01 source is staged with synthetic manager, staff, version, access-race, recovery and native background checks; target, scanner, browser/device and release remain deferred. Native `fa29fd0` is local only. [[Sessions/2026-12-06-reusable-checklists]]
+
+CASE-DOC-FOLLOWUP-01 begins the approved internal follow-up workflow for incomplete application documents; not implemented. External customer outreach remains a separate consent-controlled action. [[Sessions/2026-12-06-document-followups]]

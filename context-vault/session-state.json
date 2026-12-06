@@ -1,49 +1,49 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-06-reusable-checklists",
+  "sessionId": "2026-12-06-document-followups",
   "sessionStatus": "in_progress",
-  "activeFeature": "CASE-CHECKLIST-01",
-  "objective": "Provide reusable destination and service document checklists for application workflows on web and native.",
+  "activeFeature": "CASE-DOC-FOLLOWUP-01",
+  "objective": "Create retry-safe internal case-linked follow-ups for incomplete application documents on web and native.",
   "scope": [
-    "Versioned manager-maintained document checklist templates",
-    "Scoped application checklist selection and review on web and native",
-    "Preserve private document scanning and legacy checklists"
+    "Explicit internal follow-up for incomplete application checklist categories",
+    "Current scope, checklist and application version validation",
+    "Web and native creation with safe retry and clear no-delivery labeling"
   ],
   "outOfScope": [
-    "Target provisioning, production deployment, real scanner and physical-device acceptance"
+    "Automatic customer outreach, provider delivery, target deployment and physical-device acceptance"
   ],
   "acceptance": [
     {
-      "id": "CASE-CHECKLIST-MANAGE",
-      "description": "Managers maintain versioned destination/service checklist templates with audit and safe recovery.",
+      "id": "CASE-DOC-FOLLOWUP-SCOPE",
+      "description": "Follow-up creation validates current staff, enquiry, application, checklist and incomplete category.",
       "status": "pending",
-      "evidence": "Versioned manager templates, audit snapshots and web maintenance staged. Synthetic manager/counselor, stale version and uncertain-write tests pass. Dedicated management web route, target and recovery acceptance remain pending."
+      "evidence": "Not implemented."
     },
     {
-      "id": "CASE-CHECKLIST-SCOPE",
-      "description": "Applied application checklists respect current lead scope and document scan restrictions.",
+      "id": "CASE-DOC-FOLLOWUP-RETRY",
+      "description": "Repeated or uncertain submissions do not duplicate tasks and are recoverable.",
       "status": "pending",
-      "evidence": "Applied snapshots and document state projection recheck application/lead access; synthetic mismatched service/destination, stale versions, invalid scans and expiry, template snapshot independence and retained locks pass. Scope race and target acceptance remain pending."
+      "evidence": "Not implemented."
     },
     {
-      "id": "CASE-CHECKLIST-CLIENTS",
-      "description": "Web and native staff can apply and review reusable application checklists while legacy views remain available.",
+      "id": "CASE-DOC-FOLLOWUP-CLIENTS",
+      "description": "Web and native staff can create internal follow-ups without implying an external request.",
       "status": "pending",
-      "evidence": "Web/mobile API and native template application staged; synthetic web/API and native selection/background/uncertain-write tests pass. Real browser/device and target scanner acceptance remain pending."
+      "evidence": "Not implemented."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Add synthetic foreign-lead, revoked staff, mid-query reassignment and snapshot-race checks, dedicated web manager route and mobile background/in-flight checks; exercise template and application partial-write recovery. Keep target, scanner and browser/device acceptance deferred.",
+      "action": "Inspect checklist snapshots, case-linked follow-up creation and task idempotency. Implement an explicit versioned, retry-safe internal follow-up for incomplete categories across server, web and native; retain existing scan, scope and no-delivery safeguards.",
       "files": [
         "app/admin/case-checklists.server.ts",
-        "app/admin/checklist-templates.tsx",
+        "app/admin/case-followups.server.ts",
+        "app/admin/crm.server.ts",
         "app/admin/application-checklist.tsx",
-        "tests/manual-leads.test.mjs",
-        "tests/mobile-api.test.mjs",
-        "../Proconsulting-App/tests/application-checklist-templates.test.mjs"
+        "app/admin/mobile-api.ts",
+        "../Proconsulting-App/src/ApplicationChecklistTemplates.tsx"
       ]
     }
   ],
@@ -352,31 +352,8 @@
     "caseFollowUps": "Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.",
     "messageTemplates": "Connected source staged; synthetic web/mobile authenticated handoff, restrictions, scope race, no-store and retained-lock checks plus CRM verifier pass. Native aa13b88 local only. Actual browser/device, external-app, target schema and deployment acceptance pending; gates off.",
     "partnerDirectory": "Web/native directory, application snapshots and name search staged. CRM verifier and native typecheck/lint/157 tests pass; native 11dfb15 local only. Actual target full-text/cursor queries, browser/device and deployment remain pending; flags off.",
-    "reusableChecklists": "Web/native service and private source-only collections staged; synthetic scope, scan, stale, uncertainty and client checks pass. CRM verifier and native typecheck/lint/159 tests pass. Native 73fdfd7 local only; no target schema, scanner, deployment or OTA."
+    "reusableChecklists": "Connected source staged; synthetic scope, races, manager web, audit recovery, native background and CRM/native general checks pass. Native fa29fd0 local only; target schema, scanner, device and deployment pending; gates off."
   },
-  "checks": [
-    {
-      "command": "npm run typecheck",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-06T17:26:26.634Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GFtdyp/typecheck.log"
-    },
-    {
-      "command": "npm run test",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-06T17:26:55.821Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GFtdyp/test.log"
-    },
-    {
-      "command": "npm run build",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-06T17:27:02.267Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GFtdyp/build.log"
-    }
-  ],
-  "updatedAt": "2026-12-06T17:27:15.049Z",
-  "verifiedSourceFingerprint": "a8efc9dc9e6c2c863c089964d9caeae9ef2f9c41b3eb5d54677ab938c665f94e"
+  "checks": [],
+  "updatedAt": "2026-12-06T17:30:08.502Z"
 }

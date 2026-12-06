@@ -21,3 +21,9 @@ Default-off private templates let managers maintain selected existing document c
 The shared document status and review paths now reject malformed scan timestamps, and malformed expiry timestamps cannot count as ready. This closes an inconsistency with the existing private download check; no files were modified.
 
 CRM typecheck, tests and build passed; native typecheck, lint and 159 tests passed. Native `73fdfd7` is local only. Fixed-category matching, target and physical-device acceptance remain open.
+
+## Scope and recovery checks
+
+Synthetic tests now cover foreign and revoked staff, reassignment during document lookup, a checklist snapshot changed mid-query, web template create/edit with stale version, retained locks after an interrupted template audit, and native background cancellation of an in-flight read. These simulate local storage and clients; target Appwrite, scanner, real browser/device and production acceptance remain open.
+
+Full CRM verifier passed typecheck, tests and build; native typecheck/lint and 160 tests passed. Native `fa29fd0` is local only. External acceptance remains pending.

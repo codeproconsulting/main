@@ -1176,3 +1176,5 @@ CASE-PARTNER-01 stages manager directory maintenance and web/native application 
 Partner directory synthetic acceptance now covers search, pagination, revocation during lookup, mobile reassignment, web management, snapshot persistence and background response cancellation. Target queries, real browser/device and rollout remain pending. [[Sessions/2026-12-06-partner-directory]]
 
 CASE-CHECKLIST-01 stages web/native template management and application snapshots behind default-off flags and source-only collections. Synthetic scope, snapshot, scan/expiry, uncertain-write and client checks pass; target, real browser/device and scanner acceptance remain pending. [[Sessions/2026-12-06-reusable-checklists]]
+
+CASE-CHECKLIST-01 synthetic scope and client coverage now includes reassignment, snapshot races, revoked access, web management, interrupted audit and native background cancellation. External acceptance remains pending. [[Sessions/2026-12-06-reusable-checklists]]

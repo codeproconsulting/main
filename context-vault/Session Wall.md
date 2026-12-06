@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-reusable-checklists]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-document-followups]].
 
 ## Resume here
 
-**Session:** 2026-12-06-reusable-checklists
+**Session:** 2026-12-06-document-followups
 
-**Active feature:** CASE-CHECKLIST-01
+**Active feature:** CASE-DOC-FOLLOWUP-01
 
 **State:** in_progress
 
-**Objective:** Provide reusable destination and service document checklists for application workflows on web and native.
+**Objective:** Create retry-safe internal case-linked follow-ups for incomplete application documents on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Versioned manager-maintained document checklist templates
-- Scoped application checklist selection and review on web and native
-- Preserve private document scanning and legacy checklists
+- Explicit internal follow-up for incomplete application checklist categories
+- Current scope, checklist and application version validation
+- Web and native creation with safe retry and clear no-delivery labeling
 
 ## Out of scope
 
-- Target provisioning, production deployment, real scanner and physical-device acceptance
+- Automatic customer outreach, provider delivery, target deployment and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CASE-CHECKLIST-MANAGE | Managers maintain versioned destination/service checklist templates with audit and safe recovery. | pending | Versioned manager templates, audit snapshots and web maintenance staged. Synthetic manager/counselor, stale version and uncertain-write tests pass. Dedicated management web route, target and recovery acceptance remain pending. |
-| CASE-CHECKLIST-SCOPE | Applied application checklists respect current lead scope and document scan restrictions. | pending | Applied snapshots and document state projection recheck application/lead access; synthetic mismatched service/destination, stale versions, invalid scans and expiry, template snapshot independence and retained locks pass. Scope race and target acceptance remain pending. |
-| CASE-CHECKLIST-CLIENTS | Web and native staff can apply and review reusable application checklists while legacy views remain available. | pending | Web/mobile API and native template application staged; synthetic web/API and native selection/background/uncertain-write tests pass. Real browser/device and target scanner acceptance remain pending. |
+| CASE-DOC-FOLLOWUP-SCOPE | Follow-up creation validates current staff, enquiry, application, checklist and incomplete category. | pending | Not implemented. |
+| CASE-DOC-FOLLOWUP-RETRY | Repeated or uncertain submissions do not duplicate tasks and are recoverable. | pending | Not implemented. |
+| CASE-DOC-FOLLOWUP-CLIENTS | Web and native staff can create internal follow-ups without implying an external request. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Add synthetic foreign-lead, revoked staff, mid-query reassignment and snapshot-race checks, dedicated web manager route and mobile background/in-flight checks; exercise template and application partial-write recovery. Keep target, scanner and browser/device acceptance deferred.
-   Files: `app/admin/case-checklists.server.ts`, `app/admin/checklist-templates.tsx`, `app/admin/application-checklist.tsx`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs`, `../Proconsulting-App/tests/application-checklist-templates.test.mjs`
+1. Inspect checklist snapshots, case-linked follow-up creation and task idempotency. Implement an explicit versioned, retry-safe internal follow-up for incomplete categories across server, web and native; retain existing scan, scope and no-delivery safeguards.
+   Files: `app/admin/case-checklists.server.ts`, `app/admin/case-followups.server.ts`, `app/admin/crm.server.ts`, `app/admin/application-checklist.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/ApplicationChecklistTemplates.tsx`
 
 ## Known risks and unfinished work
 
@@ -172,11 +172,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T17:26:26.634Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GFtdyp/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T17:26:55.821Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GFtdyp/test.log`
-- **passed**: `npm run build` (2026-12-06T17:27:02.267Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GFtdyp/build.log`
+No checks recorded for this checkpoint.
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -355,6 +353,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **caseFollowUps**: Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.
 - **messageTemplates**: Connected source staged; synthetic web/mobile authenticated handoff, restrictions, scope race, no-store and retained-lock checks plus CRM verifier pass. Native aa13b88 local only. Actual browser/device, external-app, target schema and deployment acceptance pending; gates off.
 - **partnerDirectory**: Web/native directory, application snapshots and name search staged. CRM verifier and native typecheck/lint/157 tests pass; native 11dfb15 local only. Actual target full-text/cursor queries, browser/device and deployment remain pending; flags off.
-- **reusableChecklists**: Web/native service and private source-only collections staged; synthetic scope, scan, stale, uncertainty and client checks pass. CRM verifier and native typecheck/lint/159 tests pass. Native 73fdfd7 local only; no target schema, scanner, deployment or OTA.
+- **reusableChecklists**: Connected source staged; synthetic scope, races, manager web, audit recovery, native background and CRM/native general checks pass. Native fa29fd0 local only; target schema, scanner, device and deployment pending; gates off.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
