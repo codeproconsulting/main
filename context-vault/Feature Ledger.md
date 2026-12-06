@@ -908,3 +908,5 @@ CAL-ATTENDEES-01 stages web/native attendee entry during booking and existing-bo
 CAL-WEEK-01 begins the approved weekly appointment calendar. Scoped query and web/native clients are not implemented. [[Sessions/2026-12-06-weekly-calendar]]
 
 CAL-WEEK-01 stages a default-off web/native personal weekly schedule. Synthetic scope, timezone, paging, web loader, mobile API and native navigation checks pass; CRM verifier and native typecheck/lint/144 tests pass. Native `e04efba` local only. Target index/performance, cross-boundary/team views, browser/device and release remain open. [[Sessions/2026-12-06-weekly-calendar]]
+
+CAL-WEEK-01 now stages cross-boundary appointments and global-manager all-counselor view; synthetic overlap, scope, API and native tests plus CRM verifier and native typecheck/lint/144 tests pass. Native `baffa29` local only. Team-restricted view, target multi-range/index compatibility, browser/device and release remain open. [[Sessions/2026-12-06-weekly-calendar]]

@@ -517,3 +517,5 @@ Calendar content is generated only after rechecking active staff and current app
 Appointment attendee edits require current lead scope and active staff. Attendee values are excluded from audit details; the private appointment record stores them. [[Sessions/2026-12-06-appointment-attendees]]
 
 Weekly appointments are limited to the signed-in owner, and current staff, appointment and lead scope are rechecked before returning projected title/time/status fields. Restricted team-manager view is not included. [[Sessions/2026-12-06-weekly-calendar]]
+
+Weekly schedule scope is personal for staff, with an all-counselor option only for current global managers. Team-restricted manager visibility is not implemented. [[Sessions/2026-12-06-weekly-calendar]]

@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| WEEK-SCOPE | The calendar exposes only appointments currently accessible to the signed-in staff member. | pending | Synthetic service and mobile API checks cover active staff, current ownership, reassignment and feature gates; target concurrent scope checks remain pending. |
-| WEEK-DATES | Week boundaries, pagination and timezone are correct and limitations are explicit. | pending | Synthetic checks cover Karachi midnight, Monday boundaries, invalid dates and two pages. Each page scans 25 starts; page 20 signals any further results. Target index and performance remain unverified. |
-| WEEK-CLIENTS | Web and native can browse weeks and open appointment details. | pending | Web loader and native component navigation checks pass; CRM verifier, native typecheck/lint and 144 tests pass. Actual browser/device acceptance remains pending. |
+| WEEK-SCOPE | The calendar exposes only appointments currently accessible to the signed-in staff member. | pending | Synthetic service and mobile API tests cover personal scope, global-manager all-counselor access, role loss and reassignment. Team-restricted manager view and target concurrency checks remain open. |
+| WEEK-DATES | Week boundaries, pagination and timezone are correct and limitations are explicit. | pending | Synthetic checks cover Karachi midnight, Monday boundaries, overlaps crossing week start, boundary exclusion and paging. Source-only indexes require target compatibility and performance verification. |
+| WEEK-CLIENTS | Web and native can browse weeks and open appointment details. | pending | Web and native provide week/page navigation and global-manager scope selection. Synthetic loader/API and native component tests pass; actual browser/device acceptance remains pending. |
 
 ## Exact next actions
 
-1. Complete weekly calendar coverage for appointments that begin before the week but overlap it, with bounded and truthful pagination, then implement authorized team/manager calendar scope where appropriate. Keep target index, browser/device and coordinated release acceptance deferred.
-   Files: `app/admin/appointment-week.server.ts`, `app/admin/appointment-week.tsx`, `app/admin/mobile-api.ts`, `tests/appointment-week.test.mjs`, `../Proconsulting-App/src/AppointmentWeek.tsx`
+1. Implement team-restricted manager weekly calendar using team-scoped discovery without exposing other teams or global counts; preserve bounded, stable pagination and current team/lead checks. Add web/native navigation and scope/race tests. Target schema/index, browser/device and release checks remain deferred.
+   Files: `app/admin/appointment-week.server.ts`, `app/admin/team-queues.server.ts`, `app/admin/appointment-week.tsx`, `app/admin/mobile-api.ts`, `tests/appointment-week.test.mjs`, `../Proconsulting-App/src/AppointmentWeek.tsx`
 
 ## Known risks and unfinished work
 
@@ -157,12 +157,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CAL-ATTENDEES-01 existing-booking edit is default-off; booking-time entry, connected web/API tests and target/browser/device acceptance remain. Uncertain writes retain locks until targeted audit reconciliation; attendee values must stay out of audit.
 - CAL-ATTENDEES-01 booking and editing source are staged with default-off gates. Target schema capacity, actual browser/device and concurrency/recovery acceptance remain pending. A retained lock after uncertain writes requires targeted reconciliation.
 - CAL-WEEK-01 shows only the signed-in staff member’s appointments starting in the chosen Karachi week; cross-boundary carry-over and team-wide views are not included. Pages scan 25, cap at 500 and can be sparse after scope rechecks; target index/performance and browser/device acceptance remain pending.
+- CAL-WEEK-01 overlap and global-manager source is staged, default-off. Team-restricted managers remain unsupported; manager rows show counselor references. New query indexes are source-only and actual multi-range query compatibility, pagination under mutation, target load, browser/device and release remain unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T03:46:58.478Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Sh5HM5/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T03:47:27.816Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Sh5HM5/test.log`
-- **passed**: `npm run build` (2026-12-06T03:47:34.820Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Sh5HM5/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T03:52:07.499Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZdoVdk/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T03:52:37.187Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZdoVdk/test.log`
+- **passed**: `npm run build` (2026-12-06T03:52:44.197Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZdoVdk/build.log`
 
 Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
@@ -338,6 +339,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **manualEnquiryDraft**: Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance.
 - **calendarInvites**: Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync.
 - **appointmentAttendees**: Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.
-- **weeklyCalendar**: Source staged behind default-off shared and mobile flags. Synthetic service, web loader, mobile API and native navigation pass; CRM verifier and native typecheck/lint/144 tests pass. Native e04efba local only. No target query, device, deployment or OTA acceptance.
+- **weeklyCalendar**: Overlap and global-manager source staged; synthetic date/scope/API/native checks and CRM verifier pass. Native baffa29 local only; 144 native tests/typecheck/lint pass. New indexes unapplied; team-restricted view, target query/performance, device and release remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

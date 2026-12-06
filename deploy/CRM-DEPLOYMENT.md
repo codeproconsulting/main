@@ -679,3 +679,5 @@ CAL-ATTENDEES-01 booking-time attendee entry is now staged on web/native as well
 ### Weekly appointment schedule
 
 `CRM_APPOINTMENT_WEEK_ENABLED` and `CRM_MOBILE_APPOINTMENT_WEEK_ENABLED` default off. The staged personal view shows appointments starting in the Karachi week, paged over at most 500 candidates, with current scope rechecks. Verify target owner/start index, sort/range behavior and load, access races, matching client versions and browser/device navigation before enabling. Cross-boundary carry-over and team-wide views are not included.
+
+CAL-WEEK-01 source now queries overlapping appointment intervals and offers global managers an all-counselor view. Additional indexes are defined only in source. Validate installed Appwrite range/filter and sorting support, index readiness and query performance before either gate is enabled. Team-restricted managers remain unsupported. Appwrite documents [multi-column ordering and index guidance](https://appwrite.io/docs/products/databases/tablesdb/legacy/order); verify behavior against the installed version.

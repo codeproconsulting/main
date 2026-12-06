@@ -400,7 +400,8 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource === 'appointment-week'){
       if(process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED!=='true')return reply({error:'Weekly calendar is unavailable.'},404);
       const url=new URL(request.url),raw=url.searchParams.get('page')||'1';if(!/^(?:[1-9]|1\d|20)$/.test(raw))return reply({error:'Invalid calendar page.'},400);
-      return reply(await personalAppointmentWeek(await mobileStaff(request),url.searchParams.get('date')||appointmentWeekToday(),Number(raw)));
+      const scope=url.searchParams.get('scope')||'mine';if(scope!=='mine'&&scope!=='all')return reply({error:'Invalid calendar scope.'},400);
+      return reply(await personalAppointmentWeek(await mobileStaff(request),url.searchParams.get('date')||appointmentWeekToday(),Number(raw),scope));
     }
     if(params.resource === 'appointment-attendees'){
       if(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true')return reply({error:'Appointment attendees are unavailable.'},404);

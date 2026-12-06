@@ -847,3 +847,5 @@ Appointment attendees are stored separately from audit payloads; attendee editin
 Native booking retry fingerprints include normalized attendee details so retries with changed people conflict. Audit does not contain raw attendee values. [[Sessions/2026-12-06-appointment-attendees]]
 
 The initial weekly schedule shows appointments starting in a Karachi week, with bounded pages and explicit omissions rather than implying a complete team or overlapping-event calendar. [[Sessions/2026-12-06-weekly-calendar]]
+
+Weekly schedule queries use overlapping time ranges, retaining the bounded page cap; global managers may select all counselors after current-role checks. Team scope requires its own privacy-preserving query. [[Sessions/2026-12-06-weekly-calendar]]

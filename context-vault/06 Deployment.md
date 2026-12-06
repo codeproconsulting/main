@@ -930,3 +930,5 @@ CAL-ATTENDEES-01 declares an additional optional appointment attribute in source
 CAL-ATTENDEES-01 now stages booking-time entry as well as existing-booking edits; both flags remain off and schema unapplied. Before activation validate target schema capacity, role boundaries and concurrent/uncertain writes plus actual browser/device behavior. [[Sessions/2026-12-06-appointment-attendees]]
 
 `CRM_APPOINTMENT_WEEK_ENABLED` and `CRM_MOBILE_APPOINTMENT_WEEK_ENABLED` default off. Existing owner/start query index is assumed but target sort/range behavior and per-row recheck performance need acceptance. Pages scan 25 candidates, stop at 500 and may be sparse; actual browser/device and coordinated release remain pending. [[Sessions/2026-12-06-weekly-calendar]]
+
+CAL-WEEK-01 now uses starts-before/end-after range filters and defines additional source-only indexes; do not assume these are provisioned or compatible with the installed Appwrite version. Verify both scopes, query plan/performance, concurrency and actual clients before enabling either gate. Restricted team-manager support is unfinished. [[Sessions/2026-12-06-weekly-calendar]]

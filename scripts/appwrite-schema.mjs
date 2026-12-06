@@ -28,7 +28,7 @@ export const schema = {
  notifications: {fields:{recipient:36,entityId:36,title:300,body:2000,kind:30,read:'boolean',sourceId:36,sourceVersion:'integer',dueAt:40,escalationHours:3,reminderOffset:4,policyHash:64},indexes:{recipient:['recipient']}},
  cases: {fields:{reminderOffsets:32,reminderReviewer:36,leadId:36,owner:36,kind:30,institution:300,course:300,country:150,intake:100,stage:80,deadline:40,notes:65536,version:'integer'},indexes:{lead:['leadId'],owner:['owner'],deadline:['deadline']}},
  consultations: {fields:{leadId:36,counselor:36,counselorName:200,destination:150,destinationKey:100,heldOn:10,recordedBy:36},indexes:{held:['heldOn'],lead_held:['leadId','heldOn'],counselor_held:['counselor','heldOn'],destination_held:['destinationKey','heldOn'],destination_counselor_held:['destinationKey','counselor','heldOn']}},
- appointments: {fields:{attendees:4000,reminderOffsets:16,leadId:36,owner:36,title:300,startsAt:40,endsAt:40,status:30,location:1000,notes:65536,version:'integer'},indexes:{lead:['leadId'],owner_start:['owner','startsAt']}},
+ appointments: {fields:{attendees:4000,reminderOffsets:16,leadId:36,owner:36,title:300,startsAt:40,endsAt:40,status:30,location:1000,notes:65536,version:'integer'},indexes:{lead:['leadId'],owner_start:['owner','startsAt'],start_end:['startsAt','endsAt'],owner_start_end:['owner','startsAt','endsAt']}},
  worker_health: {fields:{worker:30,status:30,startedAt:40,finishedAt:40,lastSuccessAt:40,summary:4000,errorCount:'integer'},indexes:{}},
  locks: {fields:{key:256,owner:100,acquiredAt:40},indexes:{}},
  article_recovery: {fields:{postId:36,actor:36,postVersion:'integer',revision:'integer',payload:600000},indexes:{}},
