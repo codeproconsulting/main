@@ -914,3 +914,7 @@ CAL-WEEK-01 now stages cross-boundary appointments and global-manager all-counse
 CAL-WEEK-01 stages a restricted-manager web team schedule, with synthetic isolation, mid-query team/role changes, privacy-safe cursor and web loader tests; CRM verifier passes. Native restricted-manager workspace is not implemented because existing mobile authorization rejects this role. Target index/load, browser/device and release remain pending. [[Sessions/2026-12-06-weekly-calendar]]
 
 CAL-WEEK-01 stages an isolated online-only native team calendar session alongside the web team view; shared CRM mobile endpoints still reject restricted managers. Synthetic auth/team isolation/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native `60a32cb` local only. Full native integration, target/browser/device and release remain open. [[Sessions/2026-12-06-weekly-calendar]]
+
+CASE-DETAILS-01 begins the approved application reference, conditions, decision and next-action workflow. Not implemented. [[Sessions/2026-12-06-case-tracking-details]]
+
+CASE-DETAILS-01 stages scoped application reference, conditions, decision and next-action notes on web/native. Synthetic service, web, mobile API and native draft tests plus CRM verifier and native typecheck/lint/147 tests pass. Native `3574415` local only. Team-manager access, web draft guard, schema and target/browser/device/release remain open. [[Sessions/2026-12-06-case-tracking-details]]

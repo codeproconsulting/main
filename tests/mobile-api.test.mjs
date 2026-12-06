@@ -33,6 +33,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   const tagSets=new Map();
   let tagReady=false;
   const savedViews=new Map();
+  const caseTracking=new Map();
   let viewsUnavailable=false;
   let loseNoteReply = false;
   let failCreationFinish = false;
@@ -59,6 +60,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   ];
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
+    if(url.pathname.includes('/case_tracking_details/documents')){const id=url.pathname.split('/documents/')[1];if(options.method==='POST'){const {data,documentId}=JSON.parse(options.body);const record={$id:documentId,...data};caseTracking.set(documentId,record);return Response.json(record);}if(options.method==='PATCH'){const record={...caseTracking.get(id),...JSON.parse(options.body).data};caseTracking.set(id,record);return Response.json(record);}return caseTracking.has(id)?Response.json(caseTracking.get(id)):Response.json({}, {status:404});}
     if (url.pathname.endsWith("/sessions/email")) {
       return Response.json({ secret: "synthetic-appwrite-session", expire: new Date(Date.now() + 3600000).toISOString() });
     }
@@ -1089,6 +1091,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("applications?leadId=owned&page=2",auth)).status,403);
     leads[0].owner="staff";
     cases.splice(0,25);
+    assert.equal((await send('case-tracking?id=case',auth)).status,404);process.env.CRM_CASE_TRACKING_ENABLED='true';process.env.CRM_MOBILE_CASE_TRACKING_ENABLED='true';
+    const tracking=await(await send('case-tracking?id=case',auth)).json();assert.equal(tracking.version,0);const trackingPayload={caseVersion:cases[0].version,version:0,value:{reference:'Synthetic ref',conditions:'Synthetic condition',decision:'',nextAction:'Synthetic next'}};
+    const updateTracking=body=>send('case-tracking?id=case',{method:'PATCH',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});assert.equal((await updateTracking(trackingPayload)).status,200);assert.equal((await updateTracking(trackingPayload)).status,409);assert.equal((await(await send('case-tracking?id=case',auth)).json()).value.reference,'Synthetic ref');
+    const trackingPage=await vite.ssrLoadModule('/app/admin/case-tracking.tsx');const trackingWeb=await trackingPage.loader({request:new Request('https://crm.example.invalid/admin/applications/case/tracking',{headers:{Cookie:cookie}}),params:{id:'case'}});assert.equal(trackingWeb.value.reference,'Synthetic ref');const trackingForm=new FormData();for(const [key,value] of Object.entries({caseVersion:String(cases[0].version),version:'1',reference:'Web ref',conditions:'',decision:'',nextAction:''}))trackingForm.set(key,value);const trackingResult=await trackingPage.action({request:new Request('https://crm.example.invalid/admin/applications/case/tracking',{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:trackingForm}),params:{id:'case'}});assert.equal(trackingResult.status,302);assert.equal((await(await send('case-tracking?id=case',auth)).json()).value.reference,'Web ref');
+    leads[0].owner='other';assert.equal((await send('case-tracking?id=case',auth)).status,403);leads[0].owner='staff';delete process.env.CRM_CASE_TRACKING_ENABLED;delete process.env.CRM_MOBILE_CASE_TRACKING_ENABLED;events.splice(0,events.length,...events.filter(row=>row.event!=='Application tracking change requested'));
     const detail=await(await send("application?id=case",auth)).json();
     assert.equal((await (await send("lead?id="+detail.leadId,auth)).json()).id,"owned");
     leads[0].owner="other";

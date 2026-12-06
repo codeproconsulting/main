@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-weekly-calendar]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-case-tracking-details]].
 
 ## Resume here
 
-**Session:** 2026-12-06-weekly-calendar
+**Session:** 2026-12-06-case-tracking-details
 
-**Active feature:** CAL-WEEK-01
+**Active feature:** CASE-DETAILS-01
 
 **State:** in_progress
 
-**Objective:** Implement a scoped weekly appointment calendar on web and native.
+**Objective:** Implement scoped application reference, conditions, decision and next-action details across web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Seven-day personal appointment view with explicit timezone
-- Current-scope access checks and bounded pagination
-- Web and native navigation into appointment details
+- Bounded structured application tracking fields
+- Versioned scoped saves and privacy-preserving audit
+- Web and native editing
 
 ## Out of scope
 
-- External provider synchronization, production deployment and device acceptance
+- Automated milestone tasks, policy-defined retention, deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| WEEK-SCOPE | The calendar exposes only appointments currently accessible to the signed-in staff member. | pending | Synthetic team service and mobile API checks cover current role/team, inactive staff, foreign team denial, flag-off login and shared workspace denial. Target concurrency and account lifecycle remain pending. |
-| WEEK-DATES | Week boundaries, pagination and timezone are correct and limitations are explicit. | pending | Personal/global/team week overlap and scoped cursor behavior pass synthetic checks; 500-team-enquiry bound, range/index compatibility and mutation-sensitive pagination need target acceptance. |
-| WEEK-CLIENTS | Web and native can browse weeks and open appointment details. | pending | Web team schedule and a native team-calendar-only screen are connected in source. Synthetic API and native component checks pass; full native sign-in/router integration and actual browser/device remain unverified. |
+| CASE-DETAIL-SCOPE | Current authorized staff can read and save details with version and ownership checks. | pending | Synthetic service and mobile API checks cover counselor scope, ownership changes and both application/tracking versions; restricted team managers are not yet supported. |
+| CASE-DETAIL-RECOVERY | Validation, audit privacy and uncertain-write recovery protect application data. | pending | Synthetic tests cover bounded validation, audit exclusion of raw details, lost write acknowledgement and stale versions. Ambiguous writes/audit completion retain locks. Target recovery remains pending. |
+| CASE-DETAIL-CLIENTS | Web and native staff can view and edit application tracking details. | pending | Web page and native editor are connected; synthetic web loader/action, mobile API and native draft/reconciliation checks pass. Real browser/device acceptance remains pending. |
 
 ## Exact next actions
 
-1. Keep weekly calendar and isolated native team session default-off; when authorized, verify target interval/index queries, team/account switching, full native sign-in/router/background lifecycle and real browser/device behavior. Continue the next independent approved source feature in the meantime.
-   Files: `app/admin/mobile-api.ts`, `app/admin/appointment-week.server.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/TeamCalendar.tsx`
+1. Implement current-team-scoped access to application tracking for restricted managers without widening general mobile permissions; add team move/revocation and web/native tests. Add web unsaved-draft protection, and keep target schema, browser/device and release acceptance deferred.
+   Files: `app/admin/case-tracking.server.ts`, `app/admin/case-tracking.tsx`, `app/admin/work.tsx`, `app/admin/mobile-api.ts`, `tests/case-tracking.test.mjs`, `../Proconsulting-App/src/CaseTracking.tsx`
 
 ## Known risks and unfinished work
 
@@ -160,12 +160,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CAL-WEEK-01 overlap and global-manager source is staged, default-off. Team-restricted managers remain unsupported; manager rows show counselor references. New query indexes are source-only and actual multi-range query compatibility, pagination under mutation, target load, browser/device and release remain unverified.
 - CAL-WEEK-01 team-scoped web source uses team queue limited to 500 enquiries and cursor pages by appointment ID. It can report incomplete results after access changes; other existing team queue callers may not yet display that signal. Team-restricted native login/workspace remains unsupported because mobileStaff currently rejects it; do not relax that shared guard.
 - CAL-WEEK-01 native restricted managers have a calendar-only, online-only session, not a full CRM workspace. Team screen unmounts in background and is not cached. Full native session/router/account-switch, target multi-range/index and device acceptance remain pending; all three gates stay off.
+- CASE-DETAILS-01 source is default-off with a new unapplied private collection. Restricted team managers cannot use tracking yet; the web editor has no unsaved-navigation guard. A next action is only a note and creates no reminder. Ambiguous writes or audit completion retain locks for targeted reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T04:10:56.159Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iMGmbK/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T04:11:25.430Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iMGmbK/test.log`
-- **passed**: `npm run build` (2026-12-06T04:11:31.977Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iMGmbK/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T04:19:28.287Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jAL52g/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T04:19:59.258Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jAL52g/test.log`
+- **passed**: `npm run build` (2026-12-06T04:20:11.133Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jAL52g/build.log`
 
 Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
@@ -342,5 +343,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **calendarInvites**: Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync.
 - **appointmentAttendees**: Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.
 - **weeklyCalendar**: Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.
+- **caseTrackingDetails**: Default-off web/native application tracking staged in source with synthetic service/web/API/native checks. CRM verifier and native typecheck/lint/147 tests pass. Native 3574415 local only; new private collection unapplied, team access, browser/device and deployment remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

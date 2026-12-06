@@ -76,6 +76,7 @@ export default [
     route("intake.csv", "admin/intake-export.ts"),
     route("notifications", "admin/notifications.tsx"),
     route("applications", "admin/work.tsx", {id:"applications-list"}),
+    route("applications/:id/tracking", "admin/case-tracking.tsx"),
     route("applications/:id", "admin/work.tsx", {id:"application-detail"}),
     route("appointments", "admin/work.tsx", {id:"appointments-list"}),
     route("appointments/week", "admin/appointment-week.tsx"),

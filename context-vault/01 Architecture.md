@@ -938,3 +938,5 @@ CAL-WEEK-01 now stages overlap queries and global-management all-counselor scope
 CAL-WEEK-01 adds a web-only restricted-manager team calendar using team enquiry discovery and current scope checks. Native restricted-manager access remains unsupported by the shared mobile authorization. [[Sessions/2026-12-06-weekly-calendar]]
 
 CAL-WEEK-01 stages an isolated, online-only native team-calendar session; other native CRM endpoints keep their restricted-manager guard. [[Sessions/2026-12-06-weekly-calendar]]
+
+CASE-DETAILS-01 stages a private per-application tracking record with scoped, versioned web/native access and privacy-preserving audit. Next-action text is not a scheduled follow-up. [[Sessions/2026-12-06-case-tracking-details]]

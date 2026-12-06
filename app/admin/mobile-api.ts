@@ -36,6 +36,7 @@ import { documentChecklist,documentCategories,documentLimit,documentStatuses,doc
 import { documentsFor,reviewClientDocument,uploadClientDocument,downloadClientDocument } from "./documents.server";
 import { noticesFor, readNotice } from "./notifications.server";
 import { bookAppointment } from "./appointment-booking.server";
+import {loadCaseTracking,saveCaseTracking} from './case-tracking.server';
 import {appointmentWeekToday,personalAppointmentWeek,teamAppointmentWeek,teamAppointmentDetail} from './appointment-week.server';
 import {saveAppointmentAttendees} from './appointment-attendees.server';
 import {parseStoredAppointmentAttendees} from './appointment-attendees';
@@ -225,7 +226,7 @@ async function personalApplications(staff:Staff) {
 
 function mobileCase(record: CaseRecord,staff?:Staff) {
  const {$id:id,leadId,kind,institution,course,country,intake,stage,deadline,version}=record;
- return {...(process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)&&Number.isFinite(Date.parse(record.deadline))&&!closedCaseStages.includes(record.stage)?{caseRemindersAvailable:true}:{}),id,leadId,kind,institution,course,country,intake,stage,deadline,version,detailEditing:true,documentChecklistAvailable:true,stages:caseStagesFor(kind)};
+ return {...(process.env.CRM_CASE_TRACKING_ENABLED==='true'&&process.env.CRM_MOBILE_CASE_TRACKING_ENABLED==='true'?{caseTrackingAvailable:true}:{}),...(process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)&&Number.isFinite(Date.parse(record.deadline))&&!closedCaseStages.includes(record.stage)?{caseRemindersAvailable:true}:{}),id,leadId,kind,institution,course,country,intake,stage,deadline,version,detailEditing:true,documentChecklistAvailable:true,stages:caseStagesFor(kind)};
 }
 
 export function loader({ request, params }: LoaderFunctionArgs) {
@@ -391,6 +392,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         id:notice.$id, title:notice.title, eventAt:notice.eventAt, read:notice.read,
         ...(["task-escalation","first-response"].includes(notice.kind)?{escalation:true}:{}),target:notice.kind==="case-review"?"case":notice.kind==="task-escalation"?"task":["first-response","handoff"].includes(notice.kind)?"lead":notice.kind, targetId:notice.kind==="handoff"?notice.entityId:notice.sourceId,
       }))});
+    }
+    if(params.resource==='case-tracking'){
+      if(process.env.CRM_MOBILE_CASE_TRACKING_ENABLED!=='true')return reply({error:'Application tracking is unavailable.'},404);
+      return reply(await loadCaseTracking(await mobileStaff(request),recordId(request,'application')));
     }
     if(params.resource === "appointments"){
       const page=queuePage(new URL(request.url).searchParams.get("page"));
@@ -991,6 +996,14 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(body.reminderOffsets!==undefined){if(typeof body.reminderOffsets!=="string")return reply({error:"Invalid reminder settings."},400);form.set("reminderOffsets",body.reminderOffsets);}
       if(body.attendees!==undefined){if(process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true'||!Array.isArray(body.attendees))return reply({error:'Invalid attendee details.'},400);form.set('attendees',JSON.stringify(body.attendees));}
       return reply(mobileAppointment(await bookAppointment(staff,leadId,form),staff));
+    }
+    if(params.resource==='case-tracking'){
+      if(process.env.CRM_MOBILE_CASE_TRACKING_ENABLED!=='true')return reply({error:'Application tracking is unavailable.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const staff=await mobileStaff(request),id=recordId(request,'application'),raw=await(await boundedBody(request,16384,'Application tracking')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='caseVersion,value,version')return reply({error:'Invalid tracking details.'},400);
+      return reply(await saveCaseTracking(staff,id,body.caseVersion,body.version,body.value));
     }
     if(params.resource === 'appointment-attendees'){
       if(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true')return reply({error:'Appointment attendees are unavailable.'},404);

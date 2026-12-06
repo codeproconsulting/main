@@ -685,3 +685,7 @@ CAL-WEEK-01 source now queries overlapping appointment intervals and offers glob
 CAL-WEEK-01 now stages a web-only restricted-manager team schedule. Team enquiry discovery is capped at 500; pages use appointment-reference cursors and can report incomplete results after changes. Verify target team and interval queries, authorization races and real browser behavior before activation. Existing native mobile authorization still rejects restricted managers.
 
 CAL-WEEK-01 also stages an online-only, calendar-only native team-manager mode. `CRM_MOBILE_TEAM_CALENDAR_ENABLED` must be enabled in addition to the two weekly-calendar gates; all remain off by default. Existing general mobile endpoints remain unavailable to restricted managers. Verify login, current role/team changes, account switching, background/expiry, target queries and devices before activation. No offline team snapshot is provided.
+
+### Application tracking details
+
+`CRM_CASE_TRACKING_ENABLED` and `CRM_MOBILE_CASE_TRACKING_ENABLED` default off. The private `case_tracking_details` collection is defined in source and has not been provisioned. Before enabling, validate collection permissions, current lead/owner scope, stale and uncertain-write reconciliation, and real browser/device behavior. Restricted team-manager access remains unfinished; next-action text does not schedule a follow-up.

@@ -1156,3 +1156,5 @@ CAL-WEEK-01 adds cross-boundary meetings and a global-manager all-counselor view
 CAL-WEEK-01 stages restricted-manager weekly schedule on web, with synthetic team isolation and in-flight scope-change checks. Native restricted-manager workspace and target/browser/device acceptance remain pending. [[Sessions/2026-12-06-weekly-calendar]]
 
 CAL-WEEK-01 now stages an online-only native calendar-only workspace for team-restricted managers. It is not full team CRM access; real sign-in/router, account-switch, device and target acceptance remain pending. [[Sessions/2026-12-06-weekly-calendar]]
+
+CASE-DETAILS-01 stages application reference, conditions, decision and next-action notes on web/native with synthetic checks. Restricted team-manager access, web draft protection and target/browser/device acceptance remain open. [[Sessions/2026-12-06-case-tracking-details]]

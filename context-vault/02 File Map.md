@@ -958,3 +958,5 @@ Native `src/manual-enquiry-draft.ts` stages account-bound secure draft persisten
 `app/admin/team-queues.server.ts` now avoids returning a cursor from a candidate whose enquiry moved out of scope; incomplete pages can carry an explicit signal. [[Sessions/2026-12-06-weekly-calendar]]
 
 Native `src/TeamCalendar.tsx` renders the team-only week/detail path; `NativeWorkspace.tsx` isolates its session branch. `app/admin/appointment-week.server.ts` provides scoped detail projection. [[Sessions/2026-12-06-weekly-calendar]]
+
+`app/admin/case-tracking.server.ts` owns scoped tracking persistence; `case-tracking.tsx` provides the web page and native `src/CaseTracking.tsx` the native editor. The optional collection is declared in `scripts/appwrite-schema.mjs`. [[Sessions/2026-12-06-case-tracking-details]]
