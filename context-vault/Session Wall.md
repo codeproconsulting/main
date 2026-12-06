@@ -32,13 +32,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | COMMS-TEMPLATE-MANAGE | Authorized managers can create and maintain versioned templates safely. | pending | Web management, versioned service and source-only private schema staged; synthetic role/version tests and general checks pass. Ambiguous-write and dedicated web acceptance remain pending. |
-| COMMS-TEMPLATE-SCOPE | Staff template use respects current lead access and contact restrictions. | pending | Scoped service and mobile API recheck current lead and preferences; synthetic tests cover foreign access, restrictions and archived enquiries. Mid-query race and dedicated API acceptance remain pending. |
-| COMMS-TEMPLATE-CLIENTS | Web and native staff can use templates with explicit user-initiated handoff and accurate delivery labeling. | pending | Web and native stage active template text for manual copying; focused native component and general checks pass. Direct app handoff and real browser/device acceptance remain pending. |
+| COMMS-TEMPLATE-SCOPE | Staff template use respects current lead access and contact restrictions. | pending | Synthetic service checks cover current lead scope, archived and restricted enquiries, stale selection and valid/invalid destinations. Handoff preparation holds lead/template/staff locks. Dedicated API/race and target acceptance remain pending. |
+| COMMS-TEMPLATE-CLIENTS | Web and native staff can use templates with explicit user-initiated handoff and accurate delivery labeling. | pending | Web and native staged explicit email, WhatsApp and SMS handoff. Synthetic native component and server tests, CRM verifier and native typecheck/lint/155 tests pass. Dedicated API, actual browser/device and external app acceptance remain pending. |
 
 ## Exact next actions
 
-1. Implement explicit user-initiated, safely encoded email/WhatsApp/SMS app handoff for selected template with refreshed lead scope and restrictions, without claiming delivery; add native and web client/API tests, mid-query permission races and uncertain-write recovery checks.
-   Files: `app/admin/message-templates.server.ts`, `app/admin/lead-message-templates.tsx`, `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `../Proconsulting-App/src/LeadMessageTemplates.tsx`
+1. Exercise the complete web and mobile API handoff paths with synthetic authentication, cross-origin, changed template/restriction and access-race tests; add management uncertain-write and retained-lock coverage. Verify no sensitive URL is cached or logged. Target schema, real external app/browser/device and release remain deferred.
+   Files: `app/admin/message-templates.server.ts`, `app/admin/lead-message-templates.tsx`, `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `tests/manual-leads.test.mjs`, `../Proconsulting-App/tests/lead-message-templates.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -166,14 +166,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Team case task lifecycle requires the new default-off mobile action gate plus existing team calendar/case gates and matching API/native versions. Ambiguous writes require audit/lock reconciliation; foreground draft checks are synthetic, not device-accepted.
 - Coordinated application/task moves cap linked tasks at 100 and source scan at 1,000; pending recurrence or inconsistent chains require manual review. Partial moves retain both lead and staff locks; documented operator reconciliation is not yet exercised end to end.
 - Message templates are service-only behind a default-off flag; schema/index unprovisioned. Web/native, current lead restrictions and explicit handoff are not implemented. Unknown write or final audit retains staff and template locks for targeted reconciliation.
+- Manual handoff exposes the selected destination and message to the chosen external app; sending/delivery are not recorded. Phone handoff requires an explicit country code; platform URI behavior is not device-verified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T09:10:29.651Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8dlgZO/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T09:10:57.367Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8dlgZO/test.log`
-- **passed**: `npm run build` (2026-12-06T09:11:03.808Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8dlgZO/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T09:14:34.000Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e9fqk3/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T09:15:03.451Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e9fqk3/test.log`
+- **passed**: `npm run build` (2026-12-06T09:15:09.687Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e9fqk3/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -350,6 +351,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **weeklyCalendar**: Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.
 - **caseTrackingDetails**: Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.
 - **caseFollowUps**: Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.
-- **messageTemplates**: Web management and scoped web/native manual text discovery staged; CRM verifier, native typecheck/lint, 154 prior tests and focused component test pass. Native 541136a local only. Handoff, target schema, device and deployment pending; gates off.
+- **messageTemplates**: Web/native manual handoff staged; synthetic service and native component tests, CRM verifier, native typecheck/lint/155 tests pass. Native aa13b88 local only. Dedicated API/browser/device, target schema and deployment pending; gates off.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

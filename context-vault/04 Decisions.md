@@ -867,3 +867,5 @@ Coordinated case/task movement retains locks on every post-audit partial failure
 Reusable communication templates are private, manager-maintained, versioned and separately gated. Creating or using a template never proves delivery or consent. [[Sessions/2026-12-06-communication-templates]]
 
 Manual copying is explicitly labeled as neither sending nor delivery. Lead discovery fails closed when communication preference checks are unavailable or contact is restricted. [[Sessions/2026-12-06-communication-templates]]
+
+External handoff requires a user action and explicit international phone number for WhatsApp/SMS; preparing or opening does not record delivery or prove consent. [[Sessions/2026-12-06-communication-templates]]

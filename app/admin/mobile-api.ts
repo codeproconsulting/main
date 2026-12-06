@@ -1,4 +1,4 @@
-import {messageTemplatesForLead} from './message-templates.server';
+import {messageTemplatesForLead,prepareMessageHandoff} from './message-templates.server';
 import {appointmentCalendarFile} from './appointment-calendar.server';
 import {taggedLeadsFor} from './tagged-leads.server';
 import {applyOfflineFollowUp} from "./offline-follow-up.server";
@@ -612,6 +612,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='message-handoff'){if(process.env.CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED!=='true')return reply({error:'Communication templates are unavailable.'},404);if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,4096,'Message handoff')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='leadVersion,preferencesVersion,templateId,templateVersion')return reply({error:'Invalid template selection.'},400);return reply(await prepareMessageHandoff(staff,recordId(request,'enquiry'),body));}
     if(params.resource === "offline-follow-up"){
       if(process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED!=="true")return reply({error:"Offline follow-up updates are unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),id=recordId(request,"follow-up"),raw=await(await boundedBody(request,8192,"Offline follow-up")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="intent,outcome,submissionId,version")return reply({error:"Invalid offline follow-up."},400);return reply(await applyOfflineFollowUp(staff,id,body));
     }

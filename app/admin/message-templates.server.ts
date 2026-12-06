@@ -39,3 +39,21 @@ export async function messageTemplatesForLead(staff:Staff,id:string){
  if(latest.version!==lead.version||latest.duplicateOf||rechecked.version!==preferences.version||rechecked.value.doNotContact||rechecked.value.permission==='withdrawn')throw new Response('Contact access or preferences changed. Reload.',{status:409});
  return {leadVersion:latest.version,preferencesVersion:rechecked.version,templates};
 }
+
+export async function prepareMessageHandoff(staff:Staff,id:string,input:{templateId:string;templateVersion:number;leadVersion:number;preferencesVersion:number}){
+ if(!input||!idPattern.test(input.templateId)||![input.templateVersion,input.leadVersion,input.preferencesVersion].every(Number.isSafeInteger)||input.templateVersion<1||input.leadVersion<1||input.preferencesVersion<0)throw new Response('Invalid template selection.',{status:400});
+ return serialized(`lead:${id}`,()=>serialized('message-templates:write',()=>serialized(staffAccessLock,async()=>{
+ const {communicationFor}=await import('./communication-preferences.server');const {leadFor}=await import('./crm.server');const {phoneKey}=await import('~/lib/lead-contact');
+ const available=await messageTemplatesForLead(staff,id);if(available.leadVersion!==input.leadVersion||available.preferencesVersion!==input.preferencesVersion)throw new Response('Enquiry or preferences changed. Reload.',{status:409});
+ const template=available.templates.find(item=>item.id===input.templateId&&item.version===input.templateVersion);if(!template)throw new Response('Template changed. Reload.',{status:409});
+ const current=await actor(staff),lead=await leadFor(current,id),preferences=await communicationFor(current,id);if(lead.version!==input.leadVersion||lead.duplicateOf||preferences.version!==input.preferencesVersion||preferences.value.doNotContact||preferences.value.permission==='withdrawn')throw new Response('Contact access or preferences changed. Reload.',{status:409});
+ let url:string;
+ if(template.channel==='email'){
+  const email=lead.email.trim();if(!/^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email))throw new Response('A valid customer email is required.',{status:400});url=`mailto:${encodeURIComponent(email)}?body=${encodeURIComponent(template.body)}`;
+ }else{
+  const number=(template.channel==='whatsapp'&&preferences.value.whatsapp||lead.phone).trim();const digits=phoneKey(number);if(!digits||!/^\+|^00/.test(number))throw new Response('An international phone number with country code is required.',{status:400});
+  url=template.channel==='whatsapp'?`https://wa.me/${digits}?text=${encodeURIComponent(template.body)}`:`sms:+${digits}?body=${encodeURIComponent(template.body)}`;
+ }
+ return {url,channel:template.channel};
+ })));
+}

@@ -21,3 +21,9 @@ The full verifier rerun passed typecheck, tests and build after the fixture corr
 ## Connected discovery checkpoint
 
 Web management supports versioned create, edit and activation; scoped lead views and the mobile API expose active templates only after current enquiry access and communication restrictions are checked. Web and native show selectable text for manual copying, with no delivery claim. Native `541136a` is local only. CRM verifier passes; native typecheck/lint and 154 prior tests plus a focused new component test pass. Direct app handoff, dedicated web/mobile API acceptance, ambiguous management write tests, target schema, physical-device and deployment remain open. Mobile discovery additionally requires `CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED` and the existing communication-preferences gate.
+
+## Manual app handoff
+
+Web preparation and mobile handoff now request a fresh server check of the selected template, enquiry and preference versions while holding the lead, template and staff locks. Restricted or archived enquiries fail closed. The server builds encoded email, WhatsApp or SMS destinations; phone channels require an explicit international number. Web requires a separate click after preparation; native opens only after the user taps and the scoped check returns, and discards results on background transition. Neither path sends or records delivery. Synthetic service tests cover encoding, version conflicts, restrictions and invalid local-only numbers; a native component test covers explicit opening and background clearing. Real browser/device, target and external-app acceptance remain pending.
+
+CRM verifier passed typecheck, tests and build; native typecheck, lint and 155 tests passed. Native commit `aa13b88` is local only. Dedicated API, browser/device, external app and target acceptance remain open.

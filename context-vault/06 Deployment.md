@@ -949,3 +949,5 @@ Source introduces `CRM_MOBILE_TEAM_CASE_TASK_ACTIONS_ENABLED` as an additional d
 `CRM_DUPLICATE_CASE_TASK_MOVE_ENABLED` is separately default-off. Its staged coordinated move requires matching target indexes/schema and synthetic role, recurrence, worker and recovery verification before release. The operator reconciliation steps are in `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-case-followups]]
 
 `CRM_MESSAGE_TEMPLATES_ENABLED` defaults off. The optional `message_templates` collection and index are source-only and must not be enabled until client, target and recovery acceptance are complete. Native discovery also requires `CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED` and `CRM_COMMUNICATION_PREFERENCES_ENABLED`. [[Sessions/2026-12-06-communication-templates]]
+
+Manual app handoff additionally requires the existing communication-preferences gate and target collection/index acceptance. External app behavior and operator release are unverified; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-communication-templates]]

@@ -1168,3 +1168,5 @@ Team-manager follow-up detail, completion, cancellation and rescheduling are sta
 Coordinated case/follow-up movement is staged for manager workflows behind a separate default-off gate, with bounded scans, recurrence journal updates and retained-lock partial recovery. Focused synthetic tests pass; production, target schema/worker and browser/device acceptance are unverified. [[Sessions/2026-12-06-case-followups]]
 
 COMMS-TEMPLATE-01 stages web management and lead-scoped web/native text discovery with contact restriction checks. Direct messaging app handoff, dedicated client/API acceptance and the unprovisioned schema remain open. [[Sessions/2026-12-06-communication-templates]]
+
+Manual email, WhatsApp and SMS app handoff is staged on web/native with scoped current-version checks; synthetic service and native component checks pass. Dedicated API/browser/device and real external-app checks remain pending. [[Sessions/2026-12-06-communication-templates]]

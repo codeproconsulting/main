@@ -533,3 +533,5 @@ Case follow-up creation checks current staff, lead, case owner/version and team 
 Staged coordinated duplicate application moves are global-management-only and require the same owner and team on both enquiries. Their activity audit records the original application/task versions and recurrence journal IDs; partial failures retain enquiry and staff locks for operator reconciliation. [[Sessions/2026-12-06-case-followups]]
 
 Staged `message_templates` rows hold reusable content, channel, active state and version. Global managers may maintain them; staff discovery returns active rows only. Lead-specific discovery rechecks current enquiry access and stored restrictions, and rejects archived or restricted enquiries. [[Sessions/2026-12-06-communication-templates]]
+
+Template handoff returns the selected destination and message only after current staff, lead, preference and template checks. Data is intentionally passed to the user's chosen external communication app; no send or delivery is recorded. [[Sessions/2026-12-06-communication-templates]]

@@ -936,3 +936,5 @@ COMMS-TEMPLATE-01 is the next approved source focus: reusable manual communicati
 COMMS-TEMPLATE-01 stages a default-off versioned manager/staff service and source-only private collection; focused synthetic role, revocation and stale-version tests pass. Web/native, lead restrictions and delivery handoff remain unimplemented. [[Sessions/2026-12-06-communication-templates]]
 
 COMMS-TEMPLATE-01 stages web management and lead-scoped web/native text discovery with communication restriction checks. Synthetic role/restriction tests, CRM verifier and native checks pass; native `541136a` local only. Direct app handoff and dedicated client/API, recovery, device and target acceptance remain open. [[Sessions/2026-12-06-communication-templates]]
+
+COMMS-TEMPLATE-01 stages explicit web/native app handoff with scoped version and contact restriction checks, international phone validation and no delivery claim. Synthetic service and component checks pass; API/browser/device, target and release acceptance remain open. [[Sessions/2026-12-06-communication-templates]]
