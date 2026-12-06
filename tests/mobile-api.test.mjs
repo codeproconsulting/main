@@ -1239,6 +1239,18 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const racing=await Promise.all([book({...booking,submissionId:newToken}),book({...booking,submissionId:secondToken})]);
     assert.deepEqual(racing.map(response=>response.status).sort(),[200,409]);
     assert.equal(appointments.length,count+2);
+    assert.equal((await send('appointment-attendees?id=appointment',auth)).status,404);
+    process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED='true';process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED='true';
+    assert.equal((await(await send('lead?id=owned',auth)).json()).appointmentAttendeesAvailable,true);
+    const attendeeToken=(await(await send('lead?id=owned',auth)).json()).bookingSubmissionId;
+    const withAttendee={...booking,submissionId:attendeeToken,startsAt:'2039-01-01T10:00Z',endsAt:'2039-01-01T11:00Z',attendees:[{name:'Synthetic guest',email:'guest@example.invalid'}]};
+    const attendeeBooking=await book(withAttendee);assert.equal(attendeeBooking.status,200);const attendeeId=(await attendeeBooking.json()).id;
+    assert.equal((await book(withAttendee)).status,200);assert.equal((await book({...withAttendee,attendees:[{name:'Changed',email:''}]})).status,409);
+    const attendeeUrl='appointment-attendees?id='+attendeeId;const attendeeRead=await send(attendeeUrl,auth);assert.equal(attendeeRead.status,200);assert.equal((await attendeeRead.json()).attendees[0].name,'Synthetic guest');
+    const editAttendees=body=>send(attendeeUrl,{method:'PATCH',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    assert.equal((await editAttendees({version:1,attendees:[{name:'Second guest',email:''}]})).status,200);assert.equal((await editAttendees({version:1,attendees:[]})).status,409);
+    leads[0].owner='other';assert.equal((await send(attendeeUrl,auth)).status,403);leads[0].owner='staff';
+    delete process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED;delete process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED;
     process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED='true';const caseRole=role;role='manager';
     assert.equal((await send('case-reminders?id='+cases[0].$id,auth)).status,409);
     assert.equal((await(await send('application?id='+cases[0].$id,auth)).json()).caseRemindersAvailable,undefined);

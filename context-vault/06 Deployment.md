@@ -926,3 +926,5 @@ Manual enquiry draft changes exist only in native local source; no APK/OTA publi
 CAL-ATTENDEES-01 declares an additional optional appointment attribute in source only. Do not provision or enable it until connected writes, role checks, target schema capacity and release acceptance are complete. [[Sessions/2026-12-06-appointment-attendees]]
 
 `CRM_APPOINTMENT_ATTENDEES_ENABLED` and `CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED` default off. The optional schema remains unapplied; verify capacity, role boundaries, write recovery and matched clients before enabling. Booking-time entry and device/browser acceptance remain incomplete. Unconfirmed saves may retain locks for targeted reconciliation. [[Sessions/2026-12-06-appointment-attendees]]
+
+CAL-ATTENDEES-01 now stages booking-time entry as well as existing-booking edits; both flags remain off and schema unapplied. Before activation validate target schema capacity, role boundaries and concurrent/uncertain writes plus actual browser/device behavior. [[Sessions/2026-12-06-appointment-attendees]]

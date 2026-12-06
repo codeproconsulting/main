@@ -3,13 +3,12 @@ import {allow,audit,definitiveWriteRejection,serialized,staffAccessLock,Unconfir
 import {canUseCRM,type Staff} from './domain';
 import {appointmentCalendarLock,type Appointment} from './calendar.server';
 import {appointmentFor} from './operations.server';
-import {appointmentAttendees} from './appointment-attendees';
+import {appointmentAttendeeData} from './appointment-attendees';
 
 export async function saveAppointmentAttendees(staff:Staff,id:string,version:number,value:unknown){
  if(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED!=='true')throw new Response('Appointment attendees are unavailable.',{status:404});
  if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(version)||version<1)throw new Response('Invalid appointment.',{status:400});
- const attendees=JSON.stringify(appointmentAttendees(value));
- if(attendees.length>4000)throw new Response('Attendee details are too long.',{status:400});
+ const {attendees}=appointmentAttendeeData(value);
  const initial=await appointmentFor(staff,id);
  return serialized(`lead:${initial.leadId}`,()=>serialized(staffAccessLock,()=>serialized(appointmentCalendarLock,async()=>{
   const actor=await getDocument<Staff>('staff',staff.$id);

@@ -1146,3 +1146,5 @@ Web download and native system-viewer opening are staged for booked appointments
 Only a source-only optional appointment attribute and standalone validation/parser exist. Booking, editing, client screens and release acceptance remain unfinished. [[Sessions/2026-12-06-appointment-attendees]]
 
 CAL-ATTENDEES-01 now stages editing attendees on existing booked appointments on web/native, with synthetic service and native component checks. Initial booking entry, dedicated API/browser/device checks and release remain open. [[Sessions/2026-12-06-appointment-attendees]]
+
+CAL-ATTENDEES-01 web/native booking and existing-booking editing are staged and pass synthetic connected checks. Target, real browser/device and coordinated release acceptance remain pending. [[Sessions/2026-12-06-appointment-attendees]]

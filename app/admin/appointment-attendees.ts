@@ -17,3 +17,16 @@ export function parseStoredAppointmentAttendees(value:unknown):AppointmentAttend
  if(typeof value!=='string'||value.length>4000)throw new Response('Attendee details need review.',{status:409});
  try{return appointmentAttendees(JSON.parse(value));}catch{throw new Response('Attendee details need review.',{status:409});}
 }
+
+export function appointmentAttendeeData(value:unknown){
+ if(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED!=='true')throw new Response('Appointment attendees are unavailable.',{status:404});
+ const attendees=JSON.stringify(appointmentAttendees(value));
+ if(attendees.length>4000)throw new Response('Attendee details are too long.',{status:400});
+ return {attendees};
+}
+
+export function appointmentAttendeesFromForm(form:FormData){
+ const names=form.getAll('attendeeName'),emails=form.getAll('attendeeEmail');
+ if(names.length!==emails.length||names.some(value=>typeof value!=='string')||emails.some(value=>typeof value!=='string'))throw new Response('Invalid attendee details.',{status:400});
+ return names.map((name,index)=>({name,email:emails[index]}));
+}

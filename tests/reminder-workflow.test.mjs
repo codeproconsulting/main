@@ -411,6 +411,23 @@ test('appointment booking binds manager reminder choices to canonical retry iden
  await assert.rejects(()=>booking.bookAppointment(staff('manager'),'lead-one',input({reminderOffsets:'60'})),rejects(409));
  }finally{delete process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED;}
 });
+test('attendee booking is gated, scoped and binds retry identity without auditing private details',async()=>{
+ reset();const booking=await vite.ssrLoadModule('/app/admin/appointment-booking.server.ts'),operations=await vite.ssrLoadModule('/app/admin/operations.server.ts');
+ const attendee=[{name:'Synthetic guest',email:'guest@example.invalid'}];
+ const input=changes=>bookingForm({submissionId:'d21265d0-363f-4a4c-b777-0e67b36930da',attendees:JSON.stringify(attendee),...changes});
+ await assert.rejects(()=>booking.bookAppointment(staff('counselor'),'lead-one',input()),rejects(404));process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED='true';
+ try{
+  await assert.rejects(()=>booking.bookAppointment(staff('counselor'),'lead-one',input({attendees:'[{}]'})),rejects(400));
+  const record=await booking.bookAppointment(staff('counselor'),'lead-one',input());assert.equal(JSON.parse(record.attendees)[0].email,'guest@example.invalid');
+  assert.equal((await booking.bookAppointment(staff('counselor'),'lead-one',input())).$id,record.$id);
+  await assert.rejects(()=>booking.bookAppointment(staff('counselor'),'lead-one',input({attendees:JSON.stringify([{...attendee[0],name:'Changed'}])})),rejects(409));
+  assert.ok(!JSON.stringify([...stores.activities.values()]).includes('guest@example.invalid'));
+  reset();const web=bookingForm({attendeesPresent:'1',attendeeName:'Web guest',attendeeEmail:'web@example.invalid'});const created=await operations.saveAppointment(staff('counselor'),web);assert.equal(JSON.parse(created.attendees)[0].name,'Web guest');
+  const edit=bookingForm({id:created.$id,version:1,attendeesPresent:'1'});await assert.rejects(()=>operations.saveAppointment(staff('counselor'),edit),rejects(400));
+  reset();const transport=globalThis.fetch;globalThis.fetch=async(input,options)=>{const response=await transport(input,options);if(options?.method==='POST'&&String(input).includes('/appointments/documents'))throw Error('Synthetic lost acknowledgment');return response;};
+  try{const recovered=await operations.saveAppointment(staff('counselor'),web);assert.equal(JSON.parse(recovered.attendees)[0].name,'Web guest');assert.equal(stores.appointments.size,1);}finally{globalThis.fetch=transport;}
+ }finally{delete process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED;}
+});
 test('one-day appointment inbox validates configured offset and suppresses changed or started meetings',async()=>{
  reset();const booking={$id:'booking',leadId:'lead-one',owner:'counselor-one',status:'Booked',startsAt:'2030-01-02T12:00:00.000Z',title:'Synthetic booking',version:1,reminderOffsets:'60,1440'};stores.appointments.set('booking',booking);Object.assign(stores.notifications.get('notice-one'),{kind:'appointment',sourceId:'booking',dueAt:now,reminderOffset:'1440'});
  assert.equal((await notices.noticesFor(staff('counselor'),'',now)).notices.length,0);process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED='true';

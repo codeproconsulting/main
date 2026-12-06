@@ -5,6 +5,7 @@ import {caseStagesFor,canManage,canUseCRM,isRestrictedManager,type Activity,type
 import {allow,audit,dateField,definitiveWriteRejection,field,leadFor,writableEnquiry,scopedQueue,staffAccessLock,serialized,UnconfirmedMutation,withCurrentTeamManager} from "./crm.server";
 export type CaseRecord={reminderOffsets?:string;reminderReviewer?:string;$id:string;leadId:string;owner:string;kind:string;institution:string;course:string;country:string;intake:string;stage:string;deadline:string;notes:string;version:number};
 import {appointmentReminderSetting,appointmentCalendarLock,appointmentTime,assertCalendarAvailable,type Appointment} from "./calendar.server";
+import {appointmentAttendeeData,appointmentAttendeesFromForm} from './appointment-attendees';
 export type {Appointment} from "./calendar.server";
 
 export const caseDeadlineFilters = ["overdue", "today", "week"] as const;
@@ -224,7 +225,9 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     }
     if (status === "Booked") await assertCalendarAvailable(lead.owner, [{ startsAt, endsAt }], new Set(id ? [id] : []));
 
-    const payload = { ...reminderSetting,leadId, owner: lead.owner, title, startsAt, endsAt, status, location: teamManager || mobileEdit ? current!.location : field(form, "location", 1000), notes: teamManager || mobileEdit ? current!.notes : field(form, "notes", 10000), version: (current?.version ?? 0) + 1 };
+    if(form.has('attendeesPresent')&&(current||teamManager||mobileEdit))throw new Response('Use the attendee editor for existing appointments.',{status:400});
+    const attendeeSetting=form.has('attendeesPresent')?appointmentAttendeeData(appointmentAttendeesFromForm(form)):undefined;
+    const payload = { ...reminderSetting,...attendeeSetting,leadId, owner: lead.owner, title, startsAt, endsAt, status, location: teamManager || mobileEdit ? current!.location : field(form, "location", 1000), notes: teamManager || mobileEdit ? current!.notes : field(form, "notes", 10000), version: (current?.version ?? 0) + 1 };
     const appointmentId = current?.$id ?? randomUUID();
     const details = { appointmentId, fromVersion: current?.version ?? 0, toVersion: payload.version, status, startsAt, endsAt, reason,...(reminderSetting?{beforeReminderOffsets:current?.reminderOffsets||"60,1440",...reminderSetting}:{}) };
     const event = await audit(staff, leadId, "lead", "Appointment save requested", { ...details, state: "pending" });
@@ -236,7 +239,8 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
           : payload)
         : await createDocument("appointments", payload, appointmentId);
     } catch (error) {
-      if(reminderEdit&&current){const confirmed=await getDocument<Appointment>("appointments",appointmentId).catch(()=>null);if(confirmed&&confirmed.version===payload.version&&confirmed.reminderOffsets===reminderSetting?.reminderOffsets&&confirmed.startsAt===startsAt&&confirmed.endsAt===endsAt&&confirmed.status===status)record=confirmed;else if(definitiveWriteRejection(error))throw error;else throw new UnconfirmedMutation("Appointment reminder settings need reconciliation before retrying.");}
+      if(attendeeSetting&&!current){if(definitiveWriteRejection(error))throw error;const confirmed=await getDocument<Appointment>("appointments",appointmentId).catch(()=>null);if(confirmed&&confirmed.leadId===leadId&&confirmed.owner===lead.owner&&confirmed.version===payload.version&&confirmed.attendees===attendeeSetting.attendees&&confirmed.startsAt===startsAt&&confirmed.endsAt===endsAt&&confirmed.title===title&&confirmed.status===status&&confirmed.location===payload.location&&confirmed.notes===payload.notes&&(!reminderSetting||confirmed.reminderOffsets===reminderSetting.reminderOffsets))record=confirmed;else throw new UnconfirmedMutation('Appointment booking needs reconciliation before retrying.');}
+      else if(reminderEdit&&current){const confirmed=await getDocument<Appointment>("appointments",appointmentId).catch(()=>null);if(confirmed&&confirmed.version===payload.version&&confirmed.reminderOffsets===reminderSetting?.reminderOffsets&&confirmed.startsAt===startsAt&&confirmed.endsAt===endsAt&&confirmed.status===status)record=confirmed;else if(definitiveWriteRejection(error))throw error;else throw new UnconfirmedMutation("Appointment reminder settings need reconciliation before retrying.");}
       else if ((teamManager || mobileEdit) && !definitiveWriteRejection(error)) {
         throw new UnconfirmedMutation("The appointment change may have saved. Ask an administrator to reconcile it before retrying.");
       }
@@ -244,7 +248,7 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     }
     const complete = updateDocument("activities", event.$id, { event: "Appointment saved", details: JSON.stringify({ ...details, state: "completed" }) });
     if (teamManager) await complete.catch(() => undefined);
-    else if(reminderEdit)await complete.catch(()=>{throw new UnconfirmedMutation("Appointment reminder settings saved but their audit needs reconciliation.");});
+    else if(reminderEdit||attendeeSetting)await complete.catch(()=>{throw new UnconfirmedMutation("Appointment saved but its audit needs reconciliation.");});
     else await complete;
     return record;
   });

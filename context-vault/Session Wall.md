@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ATTENDEE-VALIDATION | Attendee inputs are bounded, normalized and validated without exposing them in logs or audit details. | pending | Standalone validation and malformed legacy data tests pass; synthetic service test verifies audit records exclude attendee values. |
-| ATTENDEE-SCOPE | Current authorized staff can safely create and edit attendee lists with stale-write and retry protections. | pending | Default-off update service checks active current scope, booking state and version under lead/staff/calendar locks. Synthetic test passes lost acknowledgement, stale version, revocation, reassignment and gate checks; target acceptance and booking-time entry remain pending. |
-| ATTENDEE-CLIENTS | Web and native staff can enter and review attendee lists. | pending | Web and native source expose editing for existing booked appointments. Native component test, typecheck, lint and 142 tests pass; dedicated web/mobile API and actual browser/device acceptance remain open. Booking-time attendee entry is not implemented. |
+| ATTENDEE-VALIDATION | Attendee inputs are bounded, normalized and validated without exposing them in logs or audit details. | pending | Validation, empty/corrupt legacy parsing, limits and privacy-preserving synthetic audit tests pass. Booking identity stores a hash of submitted details rather than raw attendee values. |
+| ATTENDEE-SCOPE | Current authorized staff can safely create and edit attendee lists with stale-write and retry protections. | pending | Synthetic service and API checks cover current scope, revocation, reassignment, stale changes, flag gates, canonical retry identity and lost booking acknowledgement. Target schema and concurrency/recovery checks remain pending. |
+| ATTENDEE-CLIENTS | Web and native staff can enter and review attendee lists. | pending | Web/native booking and existing-booking editing are connected. Synthetic service, mobile API and native interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Real browser/device acceptance remains pending. |
 
 ## Exact next actions
 
-1. Add attendee entry during initial web and retry-safe native booking, preserving fingerprint and uncertain-write semantics. Add connected web/mobile API tests for flag and access boundaries, then verify browser/device and target separately when authorized.
-   Files: `app/admin/appointment-booking.server.ts`, `app/admin/operations.server.ts`, `app/admin/mobile-api.ts`, `app/admin/work.tsx`, `tests/mobile-api.test.mjs`, `../Proconsulting-App/src/AppointmentCreate.tsx`, `../Proconsulting-App/src/AppointmentAttendees.tsx`
+1. Keep attendee workflow default-off and defer target schema, real browser/device and coordinated release acceptance. Continue the next approved independent source feature; return to test target schema capacity, access, concurrency and unknown-write reconciliation when authorized.
+   Files: `app/admin/appointment-booking.server.ts`, `app/admin/appointment-attendees.server.ts`, `app/admin/work.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/AppointmentCreate.tsx`, `../Proconsulting-App/src/AppointmentAttendees.tsx`
 
 ## Known risks and unfinished work
 
@@ -155,12 +155,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CAL-INVITE-01 remains default-off: native viewer behavior and calendar import, especially iOS Quick Look, require physical-device acceptance; downloaded or external copies can persist. Target/browser and coordinated release remain pending.
 - CAL-ATTENDEES-01 is an unconnected validation helper only; no attendee data is stored or displayed. Schema, access, retries and both clients remain to be implemented.
 - CAL-ATTENDEES-01 existing-booking edit is default-off; booking-time entry, connected web/API tests and target/browser/device acceptance remain. Uncertain writes retain locks until targeted audit reconciliation; attendee values must stay out of audit.
+- CAL-ATTENDEES-01 booking and editing source are staged with default-off gates. Target schema capacity, actual browser/device and concurrency/recovery acceptance remain pending. A retained lock after uncertain writes requires targeted reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T03:28:40.485Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-N3QmSJ/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T03:29:09.159Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-N3QmSJ/test.log`
-- **passed**: `npm run build` (2026-12-06T03:29:15.557Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-N3QmSJ/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T03:40:44.608Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZoYanF/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T03:41:14.760Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZoYanF/test.log`
+- **passed**: `npm run build` (2026-12-06T03:41:21.587Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZoYanF/build.log`
 
 Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
@@ -335,6 +336,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **tagFiltering**: Default-off web/native filtering stages per-batch locks, epoch and final scope rechecks. Production-mode synthetic retained-lock and 1,000-match checks pass; CRM verifier passes. Native 17760c8 local only. Target schema/load, coordinated writers, browser/device and release remain unverified.
 - **manualEnquiryDraft**: Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance.
 - **calendarInvites**: Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync.
-- **appointmentAttendees**: Existing-booking web/native edits staged; service synthetic scope, stale and lost-ack checks pass. CRM verifier and native typecheck/lint/142 tests pass. Native 12d4881 local only. Schema unapplied, both flags default-off; booking-time entry and target/browser/device/release remain pending.
+- **appointmentAttendees**: Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

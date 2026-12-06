@@ -3,6 +3,7 @@ import { AppwriteError, createDocument, getDocument, updateDocument } from "~/li
 import { appointmentReminderSetting, appointmentCalendarLock, appointmentTime, assertCalendarAvailable, type Appointment } from "./calendar.server";
 import { allow, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation, writableEnquiry } from "./crm.server";
 import { canManage, canUseCRM, isRestrictedManager, type Activity, type Staff } from "./domain";
+import {appointmentAttendeeData} from './appointment-attendees';
 
 async function readIfPresent<T>(collection:string,id:string) {
   try { return await getDocument<T>(collection,id); }
@@ -19,7 +20,9 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
   if (!title || endsAt <= startsAt) throw new Response("Enter a title and an end time after the start.",{status:400});
   const appointmentId = createHash("sha256").update(`booking:${staff.$id}:${leadId}:${submissionId}`).digest("hex").slice(0,36);
   const reminderSetting=form.has("reminderOffsets")?appointmentReminderSetting(field(form,"reminderOffsets",16)):undefined;
-  const fingerprint = createHash("sha256").update(JSON.stringify([title,startsAt,endsAt,location,...(reminderSetting?[reminderSetting.reminderOffsets]:[])])).digest("hex");
+  let attendeeSetting:ReturnType<typeof appointmentAttendeeData>|undefined;
+  if(form.has('attendees')){let value;try{value=JSON.parse(field(form,'attendees',4000));}catch{throw new Response('Invalid attendee details.',{status:400});}attendeeSetting=appointmentAttendeeData(value);}
+  const fingerprint = createHash("sha256").update(JSON.stringify([title,startsAt,endsAt,location,...(reminderSetting?[reminderSetting.reminderOffsets]:[]),...(attendeeSetting?[attendeeSetting.attendees]:[])])).digest("hex");
 
   const book = async () => {
     const actor = await getDocument<Staff>("staff",staff.$id);
@@ -54,16 +57,17 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
           details:JSON.stringify({...details,state:"pending"})},appointmentId);
       }
       try {
-        record = await createDocument("appointments",{leadId,owner:lead.owner,title,startsAt,endsAt,location,notes:"",status:"Booked",version:1,...reminderSetting},appointmentId);
+        record = await createDocument("appointments",{leadId,owner:lead.owner,title,startsAt,endsAt,location,notes:"",status:"Booked",version:1,...reminderSetting,...attendeeSetting},appointmentId);
       } catch (error) {
         if (definitiveWriteRejection(error)) throw error;
         record = await readIfPresent<Appointment>("appointments",appointmentId).catch(()=>null);
-        if (!record || record.leadId !== leadId || record.owner !== lead.owner) {
+        if (!record || record.leadId !== leadId || record.owner !== lead.owner || (attendeeSetting&&(record.attendees!==attendeeSetting.attendees||record.title!==title||record.startsAt!==startsAt||record.endsAt!==endsAt||record.location!==location))) {
           throw new UnconfirmedMutation("Booking was not confirmed. Reconcile the appointment before releasing the calendar lock.");
         }
       }
     }
-    await updateDocument("activities",appointmentId,{event:"Appointment booked",details:JSON.stringify({...details,state:"completed"})});
+    try{await updateDocument("activities",appointmentId,{event:"Appointment booked",details:JSON.stringify({...details,state:"completed"})});}
+    catch(error){if(attendeeSetting)throw new UnconfirmedMutation('Appointment booked but its audit needs reconciliation.');throw error;}
     return record;
   };
   return serialized(`lead:${leadId}`,()=>serialized(staffAccessLock,()=>serialized(appointmentCalendarLock,book)));
