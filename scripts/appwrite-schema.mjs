@@ -1,5 +1,6 @@
 // Repeatable setup: creates missing schema and applies explicitly documented safe defaults; never drops records.
 export const schema = {
+ message_templates: {fields:{title:100,channel:20,body:4000,active:'boolean',version:'integer'},indexes:{active:['active']}},
  case_tracking_details: {fields:{caseId:36,reference:200,conditions:4000,decision:2000,nextAction:2000,version:'integer'},indexes:{}},
  first_response_progress: {fields:{leadId:36,leadVersion:'integer',recipient:36,policyHash:64,startAt:40,through:40,elapsedMs:16,reached:'boolean'},indexes:{}},
  custom_field_definitions: {fields:{label:100,kind:16,options:4000,requiredStages:1000,visibility:16,active:'boolean',version:'integer'},indexes:{}},

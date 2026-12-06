@@ -9,3 +9,11 @@ Not implemented. Inspect existing contact-attempt recording, communication prefe
 ## Next actions
 
 Design and implement manager-maintained, bounded reusable templates with current-role rechecks, scoped staff discovery and explicit lead-context use on web and native. Handle stale edits, access revocation, contact restrictions and uncertain writes. Provide focused synthetic authorization, rendering, retry and client checks; update schema/deployment and session evidence. No provider credentials or actual sends.
+
+## Storage and service checkpoint
+
+`app/admin/message-templates.server.ts` stages default-off manager-maintained versioned templates and active-only staff discovery. Writes recheck current staff under locks, record an audit and retain locks when a write or final audit is unconfirmed. The private `message_templates` collection and active index are defined in source only. A focused synthetic service test covers roles, inactive filtering, version conflicts and revocation. No web routes, mobile API, client, lead-context restriction checks or delivery are implemented yet. Next connect these pieces before considering acceptance.
+
+The first full CRM test run failed one existing duplicate-dependency fixture because the new independent collection was included in its generic dependency loop. The fixture was corrected to exclude the template directory; a full verifier rerun is required to confirm the fix.
+
+The full verifier rerun passed typecheck, tests and build after the fixture correction. No production or target acceptance.

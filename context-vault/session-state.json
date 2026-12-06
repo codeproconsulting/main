@@ -18,7 +18,7 @@
       "id": "COMMS-TEMPLATE-MANAGE",
       "description": "Authorized managers can create and maintain versioned templates safely.",
       "status": "pending",
-      "evidence": "Not implemented."
+      "evidence": "Default-off private schema and versioned manager service staged; focused synthetic role, stale-version and revocation test passes. Web management and uncertain-write acceptance remain pending."
     },
     {
       "id": "COMMS-TEMPLATE-SCOPE",
@@ -36,12 +36,13 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Inspect existing contact attempts, communication preferences, external handoff, schema and mobile patterns; implement a connected, scoped template workflow on web and native, with stale-write, restriction and uncertainty safeguards.",
+      "action": "Connect template management to web, add lead-scoped discovery with current communication restriction checks, expose matching mobile API and build native user-initiated template handoff. Test role/revocation, stale writes, restrictions, client draft handling and ambiguous mutations.",
       "files": [
-        "app/admin/contact-attempt.server.ts",
+        "app/admin/message-templates.server.ts",
+        "app/admin/communication-preferences.server.ts",
         "app/admin/lead.tsx",
         "app/admin/mobile-api.ts",
-        "scripts/appwrite-schema.mjs",
+        "app/routes.ts",
         "../Proconsulting-App/src/LeadCommunication.tsx"
       ]
     }
@@ -169,7 +170,8 @@
     "CASE-DETAILS-01 now stages restricted-team tracking on web and isolated native team workspace. Native team case drafts stay in memory while backgrounded and are hidden pending fresh scope verification; process death is not durable recovery. Team discovery caps at 500 enquiries. The optional collection and five required team-native gates remain unapplied/off; target and real browser/device/router acceptance are pending.",
     "CASE-TASK-01 is default-off with unapplied optional task caseId/indexes. Separate duplicate case/task moves are deliberately blocked for linked work, including closed tasks; a coordinated recovery-capable move is unfinished. Existing application moves scan up to 1,000 lead tasks and fail closed above that. Team-native linked task lifecycle, offline creation, target query/worker, browser/device and release remain pending.",
     "Team case task lifecycle requires the new default-off mobile action gate plus existing team calendar/case gates and matching API/native versions. Ambiguous writes require audit/lock reconciliation; foreground draft checks are synthetic, not device-accepted.",
-    "Coordinated application/task moves cap linked tasks at 100 and source scan at 1,000; pending recurrence or inconsistent chains require manual review. Partial moves retain both lead and staff locks; documented operator reconciliation is not yet exercised end to end."
+    "Coordinated application/task moves cap linked tasks at 100 and source scan at 1,000; pending recurrence or inconsistent chains require manual review. Partial moves retain both lead and staff locks; documented operator reconciliation is not yet exercised end to end.",
+    "Message templates are service-only behind a default-off flag; schema/index unprovisioned. Web/native, current lead restrictions and explicit handoff are not implemented. Unknown write or final audit retains staff and template locks for targeted reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -344,8 +346,32 @@
     "appointmentAttendees": "Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.",
     "weeklyCalendar": "Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.",
     "caseTrackingDetails": "Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.",
-    "caseFollowUps": "Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off."
+    "caseFollowUps": "Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.",
+    "messageTemplates": "Service and schema source staged only; focused synthetic service test and full verifier pass after correcting an existing duplicate-dependency fixture. No collection, clients, provider or deployment."
   },
-  "checks": [],
-  "updatedAt": "2026-12-06T08:37:51.342Z"
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-06T09:06:31.498Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qE3KT/typecheck.log"
+    },
+    {
+      "command": "npm run test",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-06T09:06:59.289Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qE3KT/test.log"
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-06T09:07:05.768Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qE3KT/build.log"
+    }
+  ],
+  "updatedAt": "2026-12-06T09:07:16.507Z",
+  "verifiedSourceFingerprint": "e5b04788f08e6d263b64b514cf80bf75d0be2ea43e72ef6bc24c8b8ec7ca765a"
 }

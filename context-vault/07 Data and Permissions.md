@@ -531,3 +531,5 @@ Restricted-team application tracking now uses active-team and current lead/appli
 Case follow-up creation checks current staff, lead, case owner/version and team scope under locks. Listing rechecks each task. Team-native uses dedicated endpoints and does not widen general mobile access. [[Sessions/2026-12-06-case-followups]]
 
 Staged coordinated duplicate application moves are global-management-only and require the same owner and team on both enquiries. Their activity audit records the original application/task versions and recurrence journal IDs; partial failures retain enquiry and staff locks for operator reconciliation. [[Sessions/2026-12-06-case-followups]]
+
+Staged `message_templates` rows hold reusable content, channel, active state and version. Global managers may maintain them; staff discovery returns active rows only. Lead-specific access and contact restrictions remain to be integrated. [[Sessions/2026-12-06-communication-templates]]

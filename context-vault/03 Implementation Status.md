@@ -1166,3 +1166,5 @@ CASE-TASK-01 stages case-linked follow-up creation/listing across web and normal
 Team-manager follow-up detail, completion, cancellation and rescheduling are staged across server and native; focused synthetic scope and native lifecycle tests pass. Coordinated duplicate movement remains unfinished; target, device and release acceptance remain pending.
 
 Coordinated case/follow-up movement is staged for manager workflows behind a separate default-off gate, with bounded scans, recurrence journal updates and retained-lock partial recovery. Focused synthetic tests pass; production, target schema/worker and browser/device acceptance are unverified. [[Sessions/2026-12-06-case-followups]]
+
+COMMS-TEMPLATE-01 has a staged service and unprovisioned schema only; routes, mobile API, clients and lead-specific restrictions are not implemented. Focused synthetic role/version tests pass. [[Sessions/2026-12-06-communication-templates]]

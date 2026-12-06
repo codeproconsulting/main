@@ -932,3 +932,5 @@ CASE-TASK-01 coordinated application and linked-task movement is staged behind a
 CASE-TASK-01 synthetic forward-reconciliation modeling now covers task, journal, case and audit failure boundaries and recurring recovery. Actual operator, target, browser/device, worker and release acceptance remain deferred. [[Sessions/2026-12-06-case-followups]]
 
 COMMS-TEMPLATE-01 is the next approved source focus: reusable manual communication templates from the implementation plan, with scoped web/native access and explicit user-initiated handoff. Not yet implemented; sending/delivery and provider integration are separate. [[Sessions/2026-12-06-communication-templates]]
+
+COMMS-TEMPLATE-01 stages a default-off versioned manager/staff service and source-only private collection; focused synthetic role, revocation and stale-version tests pass. Web/native, lead restrictions and delivery handoff remain unimplemented. [[Sessions/2026-12-06-communication-templates]]

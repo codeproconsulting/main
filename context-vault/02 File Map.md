@@ -968,3 +968,5 @@ Native `src/TeamCases.tsx` discovers scoped team applications and preserves hidd
 Team case follow-up detail and lifecycle use `app/admin/case-followups.server.ts`, `app/admin/mobile-api.ts`, and native `../Proconsulting-App/src/TeamCaseTask.tsx`; see [[Sessions/2026-12-06-case-followups]].
 
 `app/admin/crm.server.ts` implements the staged coordinated application/task move; `app/admin/task-recurrence.server.ts` validates the updated recurrence journal. Operator recovery is documented in `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-case-followups]]
+
+`app/admin/message-templates.server.ts` and the `message_templates` definition in `scripts/appwrite-schema.mjs` stage reusable communication templates. [[Sessions/2026-12-06-communication-templates]]

@@ -863,3 +863,5 @@ Case-linked follow-ups reuse existing task creation and reminder mechanisms; rec
 Team case follow-up actions remain separately default-off and recheck current team, case binding and versions. Ambiguous writes freeze the native editor; existing case/task duplicate split guards remain until coordinated recovery exists. [[Sessions/2026-12-06-case-followups]]
 
 Coordinated case/task movement retains locks on every post-audit partial failure; pending recurrence and inconsistent history fail closed. Recurrence-journal relocation history and a pending audit support explicit operator reconciliation. No automatic lock takeover is permitted. [[Sessions/2026-12-06-case-followups]]
+
+Reusable communication templates are private, manager-maintained, versioned and separately gated. Creating or using a template never proves delivery or consent. [[Sessions/2026-12-06-communication-templates]]

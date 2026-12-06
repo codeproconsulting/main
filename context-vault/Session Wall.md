@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| COMMS-TEMPLATE-MANAGE | Authorized managers can create and maintain versioned templates safely. | pending | Not implemented. |
+| COMMS-TEMPLATE-MANAGE | Authorized managers can create and maintain versioned templates safely. | pending | Default-off private schema and versioned manager service staged; focused synthetic role, stale-version and revocation test passes. Web management and uncertain-write acceptance remain pending. |
 | COMMS-TEMPLATE-SCOPE | Staff template use respects current lead access and contact restrictions. | pending | Not implemented. |
 | COMMS-TEMPLATE-CLIENTS | Web and native staff can use templates with explicit user-initiated handoff and accurate delivery labeling. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Inspect existing contact attempts, communication preferences, external handoff, schema and mobile patterns; implement a connected, scoped template workflow on web and native, with stale-write, restriction and uncertainty safeguards.
-   Files: `app/admin/contact-attempt.server.ts`, `app/admin/lead.tsx`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/LeadCommunication.tsx`
+1. Connect template management to web, add lead-scoped discovery with current communication restriction checks, expose matching mobile API and build native user-initiated template handoff. Test role/revocation, stale writes, restrictions, client draft handling and ambiguous mutations.
+   Files: `app/admin/message-templates.server.ts`, `app/admin/communication-preferences.server.ts`, `app/admin/lead.tsx`, `app/admin/mobile-api.ts`, `app/routes.ts`, `../Proconsulting-App/src/LeadCommunication.tsx`
 
 ## Known risks and unfinished work
 
@@ -165,12 +165,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CASE-TASK-01 is default-off with unapplied optional task caseId/indexes. Separate duplicate case/task moves are deliberately blocked for linked work, including closed tasks; a coordinated recovery-capable move is unfinished. Existing application moves scan up to 1,000 lead tasks and fail closed above that. Team-native linked task lifecycle, offline creation, target query/worker, browser/device and release remain pending.
 - Team case task lifecycle requires the new default-off mobile action gate plus existing team calendar/case gates and matching API/native versions. Ambiguous writes require audit/lock reconciliation; foreground draft checks are synthetic, not device-accepted.
 - Coordinated application/task moves cap linked tasks at 100 and source scan at 1,000; pending recurrence or inconsistent chains require manual review. Partial moves retain both lead and staff locks; documented operator reconciliation is not yet exercised end to end.
+- Message templates are service-only behind a default-off flag; schema/index unprovisioned. Web/native, current lead restrictions and explicit handoff are not implemented. Unknown write or final audit retains staff and template locks for targeted reconciliation.
 
 ## Verification
 
-No checks recorded for this checkpoint.
+- **passed**: `npm run typecheck` (2026-12-06T09:06:31.498Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qE3KT/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T09:06:59.289Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qE3KT/test.log`
+- **passed**: `npm run build` (2026-12-06T09:07:05.768Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qE3KT/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -347,5 +350,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **weeklyCalendar**: Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.
 - **caseTrackingDetails**: Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.
 - **caseFollowUps**: Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.
+- **messageTemplates**: Service and schema source staged only; focused synthetic service test and full verifier pass after correcting an existing duplicate-dependency fixture. No collection, clients, provider or deployment.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -947,3 +947,5 @@ Restricted-team native application tracking additionally requires `CRM_MOBILE_TE
 Source introduces `CRM_MOBILE_TEAM_CASE_TASK_ACTIONS_ENABLED` as an additional default-off gate atop the existing team calendar, case tracking and follow-up gates. Matching native source is locally committed; target and device acceptance and deployment remain pending.
 
 `CRM_DUPLICATE_CASE_TASK_MOVE_ENABLED` is separately default-off. Its staged coordinated move requires matching target indexes/schema and synthetic role, recurrence, worker and recovery verification before release. The operator reconciliation steps are in `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-case-followups]]
+
+`CRM_MESSAGE_TEMPLATES_ENABLED` defaults off. The optional `message_templates` collection and index are source-only and must not be enabled until service, clients and target acceptance are complete. [[Sessions/2026-12-06-communication-templates]]

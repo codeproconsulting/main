@@ -98,7 +98,7 @@ beforeEach(()=>{
  profiles=new Map([[manager.$id,manager],[counselor.$id,counselor]]);
  queries=[];
  options={};
- dependencies=Object.fromEntries(["tasks","cases","appointments","documents","consultations","lead_views","crm_teams"].map(name=>[name,new Map()]));
+ dependencies=Object.fromEntries(["tasks","cases","appointments","documents","consultations","lead_views","crm_teams","message_templates"].map(name=>[name,new Map()]));
 });
 after(async()=>{
  globalThis.fetch=originalFetch;
@@ -259,7 +259,7 @@ test('duplicate decisions require confirmation and no dependent work, and restor
  assert.ok(clear.checks.every(check=>!check.blocked));
  assert.doesNotMatch(JSON.stringify(clear),/contactGroup|email|phone|owner|synthetic-group/);
  for (const [name,store] of Object.entries(dependencies)) {
-  if(['lead_views','crm_teams'].includes(name))continue;
+  if(['lead_views','crm_teams','message_templates'].includes(name))continue;
   store.set('synthetic-dependent',{leadId:first.$id,status:'Open'});
   assert.equal((await preview()).checks.filter(check=>check.blocked).length,1,name);
   await assert.rejects(()=>crm.resolveDuplicate(manager,first.$id,mark),errorStatus(409),name);
@@ -1390,3 +1390,9 @@ test('concurrent offline updates cannot both modify the same version',async()=>{
 test('offline follow-up retains locks after a task write with unresolved audit',async()=>{process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED='true';process.env.NODE_ENV='production';dependencies.locks=new Map();try{leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});dependencies.tasks.set('task',{$id:'task',leadId:'lead',owner:counselor.$id,status:'Open',dueAt:'2030-01-01T10:00:00Z',version:1});options.failPatch='activities';await assert.rejects(()=>offlineFollowUp.applyOfflineFollowUp(counselor,'task',{submissionId:token,version:1,intent:'complete',outcome:'Synthetic outcome'}),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.tasks.get('task').status,'Completed');assert.equal(dependencies.locks.size,2);}finally{delete process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED;process.env.NODE_ENV='test';}});
 
 test('offline updates require the current personal owner even for global managers',async()=>{process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED='true';try{leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});dependencies.tasks.set('task',{$id:'task',leadId:'lead',owner:counselor.$id,status:'Open',dueAt:'2030-01-01T10:00:00Z',version:1});await assert.rejects(()=>offlineFollowUp.applyOfflineFollowUp(manager,'task',{submissionId:token,version:1,intent:'complete',outcome:'Synthetic'}),errorStatus(403));assert.equal(activities.size,0);assert.equal(dependencies.tasks.get('task').status,'Open');}finally{delete process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED;}});
+
+
+test('message templates enforce management, versions, revocation and private active discovery',async()=>{
+ const service=await vite.ssrLoadModule('/app/admin/message-templates.server.ts');const input={title:'Synthetic template',channel:'email',body:'Hello there',active:true,version:0,reason:'Synthetic'};process.env.CRM_MESSAGE_TEMPLATES_ENABLED='true';
+ try{await assert.rejects(()=>service.saveMessageTemplate(counselor,'template-one',input),errorStatus(403));const created=await service.saveMessageTemplate(manager,'template-one',input);assert.equal(created.version,1);assert.equal((await service.messageTemplates(counselor))[0].title,'Synthetic template');await assert.rejects(()=>service.saveMessageTemplate(manager,'template-one',input),errorStatus(409));await service.saveMessageTemplate(manager,'template-one',{...input,active:false,version:1});assert.equal((await service.messageTemplates(counselor)).length,0);await assert.rejects(()=>service.messageTemplates(counselor,true),errorStatus(403));assert.equal((await service.messageTemplates(manager,true)).length,1);profiles.set(manager.$id,{...manager,revocationPending:'pending'});await assert.rejects(()=>service.saveMessageTemplate(manager,'template-one',{...input,version:2}),errorStatus(403));}finally{delete process.env.CRM_MESSAGE_TEMPLATES_ENABLED;}
+});

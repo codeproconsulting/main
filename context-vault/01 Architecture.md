@@ -948,3 +948,5 @@ CASE-TASK-01 stages case-linked follow-ups using the existing task/reminder engi
 Staged team-manager mobile task-detail and mutation routes use current team, application binding and version checks; the native client provides completion, cancellation and rescheduling with foreground revalidation. Target and device acceptance remain pending; source changes are not evidence of deployment.
 
 The staged coordinated duplicate-application move updates linked task and recurrence-journal bindings with audit and retained-lock recovery; its bounded and default-off rollout is described in [[Sessions/2026-12-06-case-followups]].
+
+COMMS-TEMPLATE-01 stages private reusable communication template storage and a scoped service, behind a default-off gate. Web/native integration and lead-specific contact restrictions are still unimplemented. [[Sessions/2026-12-06-communication-templates]]

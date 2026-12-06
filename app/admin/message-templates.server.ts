@@ -1,0 +1,29 @@
+import {AppwriteError,createDocument,getDocument,listDocuments,query,updateDocument} from '~/lib/appwrite.server';
+import {canManage,canUseCRM,type Staff} from './domain';
+import {allow,audit,definitiveWriteRejection,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
+
+type Template={ $id:string; title:string; channel:string; body:string; active:boolean; version:number };
+const idPattern=/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/;
+function enabled(){if(process.env.CRM_MESSAGE_TEMPLATES_ENABLED!=='true')throw new Response('Communication templates are unavailable.',{status:404});}
+async function actor(staff:Staff){const current=await getDocument<Staff>('staff',staff.$id);allow(current.active&&!current.revocationPending&&current.$id===staff.$id&&canUseCRM(current));return current;}
+function validate(input:{title:string;channel:string;body:string;active:boolean}){
+ if(!input||typeof input.title!=='string'||!input.title.trim()||input.title.length>100||/[\u0000-\u001f\u007f]/.test(input.title)||typeof input.body!=='string'||!input.body.trim()||input.body.length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(input.body)||!['email','whatsapp','sms'].includes(input.channel)||typeof input.active!=='boolean')throw new Response('Enter a valid template title, channel and message.',{status:400});
+ return {title:input.title.trim(),channel:input.channel,body:input.body.trim(),active:input.active};
+}
+export async function messageTemplates(staff:Staff,includeInactive=false){
+ enabled();const current=await actor(staff);if(includeInactive)allow(canManage(current));
+ const result=await listDocuments<Template>('message_templates',[...(includeInactive?[]:[query('equal','active',[true])]),query('orderAsc','$id'),query('limit',undefined,[101])]);
+ if(result.documents.length>100)throw new Response('Template directory needs administrator review.',{status:409});
+ for(const row of result.documents){try{validate(row);if(!idPattern.test(row.$id)||!Number.isSafeInteger(row.version)||row.version<1)throw Error();}catch{throw new Response('A communication template needs administrator review.',{status:409});}}
+ const fresh=await actor(staff);if(includeInactive)allow(canManage(fresh));return result.documents.map(({ $id,title,channel,body,active,version })=>({id:$id,title,channel,body,active,version}));
+}
+export async function saveMessageTemplate(staff:Staff,id:string,input:{title:string;channel:string;body:string;active:boolean;version:number;reason:string}){
+ enabled();if(!idPattern.test(id)||!input||!Number.isSafeInteger(input.version)||input.version<0||input.version>=Number.MAX_SAFE_INTEGER||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>1000)throw new Response('Enter a valid template version and reason.',{status:400});const value=validate(input);
+ return serialized('message-templates:write',()=>serialized(staffAccessLock,async()=>{const current=await actor(staff);allow(canManage(current));let previous:Template|undefined;try{previous=await getDocument<Template>('message_templates',id);}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}
+  if((previous?.version||0)!==input.version)throw new Response('Template changed. Reload.',{status:409});
+  if(!previous){const page=await listDocuments<Template>('message_templates',[query('limit',undefined,[100])]);if(page.total>=100)throw new Response('Template directory is full.',{status:409});}
+  const record={...value,version:input.version+1};let event;try{event=await audit(current,id,'template','Communication template change requested',{version:input.version,reason:input.reason.trim()});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Template audit could not be confirmed. Ask an administrator to reconcile it.');}
+  try{if(previous)await updateDocument('message_templates',id,record);else await createDocument('message_templates',record,id);await updateDocument('activities',event.$id,{event:'Communication template changed'});}catch{throw new UnconfirmedMutation('Template change could not be confirmed. Ask an administrator to reconcile it.');}
+  return {id,...record};
+ }));
+}
