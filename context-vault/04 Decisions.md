@@ -875,3 +875,5 @@ Partner directory selection snapshots editable institution/destination text on a
 Partner name searches require at least three characters, and active-only discovery is preserved independently of search. Full-text query/index acceptance is a release gate. [[Sessions/2026-12-06-partner-directory]]
 
 Application checklists snapshot selected existing document categories. Changes to a reusable template do not change existing applications; application and template changes are versioned and audited. Malformed scan and expiry dates cannot produce a ready status. [[Sessions/2026-12-06-reusable-checklists]]
+
+Document follow-up creation is explicitly staff-triggered and internal only. The checklist version/category are part of the task's durable retry intent; an exact retry may reconcile even if the document later becomes ready. [[Sessions/2026-12-06-document-followups]]

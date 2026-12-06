@@ -960,3 +960,5 @@ CASE-CHECKLIST-01 synthetic role, reassignment, snapshot-race, web management, a
 CASE-CHECKLIST-01 source is staged with synthetic manager, staff, version, access-race, recovery and native background checks; target, scanner, browser/device and release remain deferred. Native `fa29fd0` is local only. [[Sessions/2026-12-06-reusable-checklists]]
 
 CASE-DOC-FOLLOWUP-01 begins the approved internal follow-up workflow for incomplete application documents; not implemented. External customer outreach remains a separate consent-controlled action. [[Sessions/2026-12-06-document-followups]]
+
+CASE-DOC-FOLLOWUP-01 stages explicit internal document follow-ups across web/native, with case/checklist status validation, deterministic retry and uncertain-write lock retention. Synthetic service/API/client tests pass; target, worker and real browser/device acceptance remain open. [[Sessions/2026-12-06-document-followups]]

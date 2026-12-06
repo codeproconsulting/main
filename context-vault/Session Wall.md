@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CASE-DOC-FOLLOWUP-SCOPE | Follow-up creation validates current staff, enquiry, application, checklist and incomplete category. | pending | Not implemented. |
-| CASE-DOC-FOLLOWUP-RETRY | Repeated or uncertain submissions do not duplicate tasks and are recoverable. | pending | Not implemented. |
-| CASE-DOC-FOLLOWUP-CLIENTS | Web and native staff can create internal follow-ups without implying an external request. | pending | Not implemented. |
+| CASE-DOC-FOLLOWUP-SCOPE | Follow-up creation validates current staff, enquiry, application, checklist and incomplete category. | pending | First creation rechecks current staff, case, snapshot and incomplete status under lead/staff locks. Synthetic stale snapshot, ready document and foreign-owner denial pass; mid-query race and target acceptance remain pending. |
+| CASE-DOC-FOLLOWUP-RETRY | Repeated or uncertain submissions do not duplicate tasks and are recoverable. | pending | Deterministic task/audit identity binds checklist version/category. Synthetic exact retry after status change, altered intent, ambiguous audit and task write lock retention pass; target recovery and worker acceptance remain pending. |
+| CASE-DOC-FOLLOWUP-CLIENTS | Web and native staff can create internal follow-ups without implying an external request. | pending | Web and native clients stage explicit internal task creation with no customer-contact claim. Synthetic web/mobile API and native background/uncertain tests pass; actual browser/device acceptance remains pending. |
 
 ## Exact next actions
 
-1. Inspect checklist snapshots, case-linked follow-up creation and task idempotency. Implement an explicit versioned, retry-safe internal follow-up for incomplete categories across server, web and native; retain existing scan, scope and no-delivery safeguards.
-   Files: `app/admin/case-checklists.server.ts`, `app/admin/case-followups.server.ts`, `app/admin/crm.server.ts`, `app/admin/application-checklist.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/ApplicationChecklistTemplates.tsx`
+1. Test scope and document-status changes during lookup, mobile/web retry after ambiguous responses, and audit reconciliation boundaries for the internal document follow-up; verify existing task callers are unaffected. Keep target, worker and browser/device release deferred.
+   Files: `app/admin/crm.server.ts`, `app/admin/case-checklists.server.ts`, `app/admin/application-checklist.tsx`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs`, `../Proconsulting-App/tests/document-checklist-followup.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -169,12 +169,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Manual handoff exposes the selected destination and message to the chosen external app; sending/delivery are not recorded. Phone handoff requires an explicit country code; platform URI behavior is not device-verified.
 - Partner directory source and active index remain unprovisioned and default off. Requirements are unverified staff notes. Application selection snapshots text rather than linking historical applications; target cursor/index, operator recovery and physical-device acceptance remain pending.
 - Reusable checklist templates support the existing fixed document categories and match service/destination exactly ignoring case. Optional schema is unprovisioned and default off. Unconfirmed writes retain locks. Actual target, scanner and physical-device acceptance remain pending.
+- Document follow-up source requires checklist and case-follow-up gates plus separate default-off web/mobile flags. Exact retry preserves an existing task if a document later becomes ready; ambiguous intents/tasks retain locks and require reconciliation. No message or consent is generated.
 
 ## Verification
 
-No checks recorded for this checkpoint.
+- **passed**: `npm run typecheck` (2026-12-06T17:35:30.876Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9eUHDL/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T17:36:01.328Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9eUHDL/test.log`
+- **passed**: `npm run build` (2026-12-06T17:36:08.019Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9eUHDL/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -354,5 +357,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **messageTemplates**: Connected source staged; synthetic web/mobile authenticated handoff, restrictions, scope race, no-store and retained-lock checks plus CRM verifier pass. Native aa13b88 local only. Actual browser/device, external-app, target schema and deployment acceptance pending; gates off.
 - **partnerDirectory**: Web/native directory, application snapshots and name search staged. CRM verifier and native typecheck/lint/157 tests pass; native 11dfb15 local only. Actual target full-text/cursor queries, browser/device and deployment remain pending; flags off.
 - **reusableChecklists**: Connected source staged; synthetic scope, races, manager web, audit recovery, native background and CRM/native general checks pass. Native fa29fd0 local only; target schema, scanner, device and deployment pending; gates off.
+- **documentFollowUps**: Connected internal task source staged; synthetic service/web/mobile and native checks pass. CRM verifier and native typecheck/lint/162 tests pass. Native 2d6b776 local only; no target, worker, device, deployment or OTA.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

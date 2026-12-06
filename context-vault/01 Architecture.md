@@ -958,3 +958,5 @@ CASE-PARTNER-01 stages a private manager-maintained directory with scoped web/na
 Partner directory name search uses a staged full-text index and retains active-only filtering for staff; target index/query compatibility remains unverified. [[Sessions/2026-12-06-partner-directory]]
 
 CASE-CHECKLIST-01 stages private destination/service templates and application-specific category snapshots. Readiness derives from existing enquiry documents and scan/expiry states; existing general checklists remain available. [[Sessions/2026-12-06-reusable-checklists]]
+
+CASE-DOC-FOLLOWUP-01 stages explicit internal case tasks from incomplete checklist categories, reusing deterministic follow-up IDs and the lead/staff lock boundary. No customer communication is triggered. [[Sessions/2026-12-06-document-followups]]

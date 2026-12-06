@@ -957,3 +957,5 @@ Manual app handoff additionally requires the existing communication-preferences 
 Partner search adds the source-only `partner_directory` full-text name index. Verify filtered search, cursor ordering and target version support before enabling either directory flag. [[Sessions/2026-12-06-partner-directory]]
 
 `CRM_CASE_CHECKLISTS_ENABLED` and `CRM_MOBILE_CASE_CHECKLISTS_ENABLED` default off. Optional checklist template and snapshot collections are source-only; target authorization, index, recovery, scanner, browser/device and rollout acceptance remain pending. See `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-reusable-checklists]]
+
+`CRM_DOCUMENT_FOLLOWUPS_ENABLED` and `CRM_MOBILE_DOCUMENT_FOLLOWUPS_ENABLED` are default off and require the case-follow-up and checklist gates. No target schema, worker or release acceptance is implied; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-document-followups]]

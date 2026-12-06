@@ -13,3 +13,11 @@ Not implemented. Inspect the reusable application checklist, `createTask`, case-
 - The workflow never sends a request or claims consent/delivery. Existing document scans, review and general checklist remain unchanged.
 
 Target schema/worker, real browser/device and production deployment are separate and deferred.
+
+## Connected source checkpoint
+
+Web and native checklist screens stage explicit internal follow-up creation for a selected incomplete category and due time. The existing deterministic case task identity binds the checklist version and category in its audit intent. First creation checks current checklist status inside existing lead/staff locks; exact retries preserve the same task even if the document later becomes ready. Changed scope, stale snapshots or unconfirmed writes fail safely. The interface states that no customer request or contact occurs. Synthetic service tests cover ready-category denial, exact retries, changed intent, stale snapshot and retained locks; web/mobile API and native component tests cover creation and background/uncertain behavior. A test fixture initially selected a ready document and another reused an existing variable name; both were corrected and the focused reruns passed. Target, worker, browser/device and production acceptance remain pending.
+
+An additional ambiguous-intent check now retains the lead and staff locks if the document follow-up audit creation cannot be confirmed. A focused synthetic test covers this boundary. The first full native run found an outdated checklist component mock; it was corrected for the rerun.
+
+CRM verifier passed typecheck, tests and build after adding ambiguous-intent lock retention; native typecheck/lint and 162 tests passed after the mock correction. Native `2d6b776` is local only. Target, worker and real client acceptance remain pending.

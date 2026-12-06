@@ -1010,7 +1010,7 @@ function taskClassification(taskType:unknown,taskPriority:unknown){
  if(process.env.CRM_TASK_DETAILS_ENABLED!=="true")throw new Response("Task classification is not enabled.",{status:503});
  return {taskType,taskPriority};
 }
-export async function createTask(staff: Staff, id: string, form: FormData, options?:{expectedLeadVersion:number;managerOnly:boolean}) {
+export async function createTask(staff: Staff, id: string, form: FormData, options?:{expectedLeadVersion:number;managerOnly:boolean},document?:{version:number;category:string}) {
   return serialized(`lead:${id}`, () => serialized(staffAccessLock, async () => {
     const actor = await getDocument<Staff>("staff", staff.$id);
     allow(actor.active && canUseCRM(actor) && !actor.revocationPending);
@@ -1039,18 +1039,26 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
     const assignee = await getDocument<Staff>("staff", lead.owner);
     allow(assignee.active && canUseCRM(assignee) && !assignee.revocationPending);
     const taskId = createHash("sha256").update(`follow-up:${actor.$id}:${id}:${token.toLowerCase()}`).digest("hex").slice(0, 36);
+    if(document){
+      if(process.env.CRM_DOCUMENT_FOLLOWUPS_ENABLED!=='true'||!caseId||!Number.isSafeInteger(document.version)||document.version<0||typeof document.category!=='string')throw new Response('Invalid document follow-up.',{status:400});
+      let prior:Activity|null;try{prior=await getDocument<Activity>('activities',taskId);}catch(error){if(error instanceof AppwriteError&&error.status===404)prior=null;else throw error;}
+      if(!prior){const {applicationChecklist}=await import('./case-checklists.server');const checklist=await applicationChecklist(actor,caseId);if(checklist.caseVersion!==Number(caseVersion)||checklist.version!==document.version||!checklist.checklist.some(row=>row.category===document.category&&row.status!=='Ready'))throw new Response('The application checklist changed or this document is ready. Reload.',{status:409});}
+    }
     let event: Activity;
     try {
       event = await createDocument("activities", { actor: actor.$id, entityId: id, entityType: "lead",
-        event: "Follow-up creation requested", details: JSON.stringify({ state: "pending", taskId, title, dueAt, ...(caseId?{caseId,caseVersion}:{}),...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: lead.owner }),
+        event: "Follow-up creation requested", details: JSON.stringify({ state: "pending", taskId, title, dueAt, ...(caseId?{caseId,caseVersion}:{}),...(document?{documentChecklist:document}:{}),...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: lead.owner }),
       }, taskId);
     } catch (error) {
-      event = await getDocument<Activity>("activities", taskId).catch(() => { throw error; });
+      event = await getDocument<Activity>("activities", taskId).catch(() => {
+        if(document&&!definitiveWriteRejection(error))throw new UnconfirmedMutation("Document follow-up intent needs administrator reconciliation.");
+        throw error;
+      });
     }
-    let original: { title: string; dueAt: string; owner: string; taskId: string;caseId?:string;caseVersion?:string;recurrence?:string;taskType?:string;taskPriority?:string;reminderOffsets?:string };
+    let original: { title: string; dueAt: string; owner: string; taskId: string;caseId?:string;caseVersion?:string;documentChecklist?:{version:number;category:string};recurrence?:string;taskType?:string;taskPriority?:string;reminderOffsets?:string };
     try { original = JSON.parse(event.details); } catch { throw new Response("Follow-up creation needs administrator reconciliation.", { status: 409 }); }
     if (event.actor !== actor.$id || event.entityId !== id || event.entityType !== "lead" ||
-        original?.taskId !== taskId || original.title !== title || original.dueAt !== dueAt || (original.caseId||'')!==caseId || (original.caseVersion||'')!==caseVersion || (original.recurrence||"")!==recurrence || (original.reminderOffsets||"0")!==(reminderSetting?.reminderOffsets||"0") || (original.taskType||"General")!==(classification?.taskType||"General") || (original.taskPriority||"Normal")!==(classification?.taskPriority||"Normal") || typeof original.owner !== "string") {
+        original?.taskId !== taskId || original.title !== title || original.dueAt !== dueAt || (original.caseId||'')!==caseId || (original.caseVersion||'')!==caseVersion || JSON.stringify(original.documentChecklist||null)!==JSON.stringify(document||null) || (original.recurrence||"")!==recurrence || (original.reminderOffsets||"0")!==(reminderSetting?.reminderOffsets||"0") || (original.taskType||"General")!==(classification?.taskType||"General") || (original.taskPriority||"Normal")!==(classification?.taskPriority||"Normal") || typeof original.owner !== "string") {
       throw new Response("This form already requested a different follow-up. Check its history before opening another form.", { status: 409 });
     }
     const readTask = () => getDocument<Task>("tasks", taskId).catch(error => {
@@ -1072,7 +1080,7 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
     }
     if (task.leadId !== id || (task.caseId||'')!==caseId || (caseId&&(task.title!==title||task.dueAt!==dueAt||task.owner!==original.owner))) throw new UnconfirmedMutation("Follow-up creation needs administrator reconciliation.");
     try { await updateDocument("activities", event.$id, {
-      event: "Follow-up created", details: JSON.stringify({ state: "completed", taskId, title, dueAt,...(caseId?{caseId,caseVersion}:{}),...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: original.owner }),
+      event: "Follow-up created", details: JSON.stringify({ state: "completed", taskId, title, dueAt,...(caseId?{caseId,caseVersion}:{}),...(document?{documentChecklist:document}:{}),...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: original.owner }),
     }); } catch(error) { if(options||caseId)throw new UnconfirmedMutation("Follow-up audit needs reconciliation before retrying.");throw error; }
     return task;
   }));
