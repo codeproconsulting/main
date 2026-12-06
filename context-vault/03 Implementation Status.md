@@ -1186,3 +1186,5 @@ CASE-DOC-FOLLOWUP-01 synthetic race checks reject readiness or ownership changes
 CRM-INACTIVITY-01 stages configurable recorded-activity review on web/native and a bounded opt-in worker. Synthetic policy, evidence, deduplication, open-task, race and health checks pass. Target writer coordination/indexes, historical coverage, worker, browser/device and deployment remain unverified. [[Sessions/2026-12-06-inactivity-review]]
 
 CRM-NEXT-ACTION-01: scoped next-action classification and versioned manager exceptions are staged in source only. Web/native guidance, mutation enforcement and external acceptance remain pending; see [[Sessions/2026-12-06-next-action]].
+
+CRM-NEXT-ACTION-01 web/native guidance and manager exceptions are staged; they explicitly disclose that enforcement is absent. Target and device acceptance remain pending. [[Sessions/2026-12-06-next-action]]

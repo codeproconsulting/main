@@ -963,3 +963,5 @@ Partner search adds the source-only `partner_directory` full-text name index. Ve
 `CRM_INACTIVITY_REVIEW_ENABLED`, `CRM_MOBILE_INACTIVITY_REVIEW_ENABLED` and `ENABLE_INACTIVITY_REVIEW` default off. The optional policy collection is unprovisioned; the existing intake worker can run the staged adapter only after target query, writer coordination and recovery acceptance. See `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-inactivity-review]]
 
 CRM-NEXT-ACTION-01 has an unprovisioned source-only exception collection and a default-off `CRM_NEXT_ACTION_ENABLED` service. It has no client or enforcement integration; do not activate or provision it as a finished feature. Target index, concurrency and release checks remain pending. [[Sessions/2026-12-06-next-action]]
+
+Mobile next-action endpoints additionally require `CRM_MOBILE_NEXT_ACTION_ENABLED`; neither flag should be enabled until source enforcement, schema and target release acceptance are complete. [[Sessions/2026-12-06-next-action]]

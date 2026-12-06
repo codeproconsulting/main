@@ -21,3 +21,11 @@ The source now classifies an active enquiry using valid open linked follow-ups, 
 Focused synthetic tests cover classification, current access, manager authorization, exception creation/revocation and stale versions. This is not the requested completed workflow: web/native clients, last-action and lead-mutation enforcement, worker/offline coverage and target acceptance are still missing. The new service is not wired into existing routes or activated.
 
 Current-source `npm run session:verify` passed typecheck, repository tests and build after correcting the initial TypeScript import failure. These checks do not establish client, enforcement or target acceptance.
+
+## Web and native guidance staged
+
+The enquiry links to a dedicated web status and manager exception page; mobile has separately gated status and manager exception editing inside the native enquiry overview. Mobile preserves an in-memory draft and stops retry after an uncertain response; both clients clearly state that enforcement is not active. The mobile API reuses the scoped server service and rejects non-management exception changes. Synthetic web rendering, API scope/gate checks and native uncertain-save interaction pass. No schema, flags, server deployment or OTA were changed.
+
+Still required: connected safe action replacement and enforcement across every mutation and retry path; more complete web/API concurrency and draft testing; actual target, browser and device checks. Do not mark the policy as enforced or enable it yet.
+
+Native source checkpoint `3d5ec3e` is local only. Native typecheck, lint and 165 tests passed. CRM session verification was rerun after tightening the web exception version field; do not infer target or device acceptance from synthetic tests.
