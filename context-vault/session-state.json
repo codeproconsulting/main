@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement a recoverable, audited coordinated duplicate move of an application and all linked follow-ups, including closed and recurring records, or a safe explicit reconciliation path; preserve source/target scope, historical recurrence journals and idempotency under partial failure. Keep split-prevention guards until safe. Target schema/index, worker, browser/device and release remain deferred.",
+      "action": "Implement a recoverable, audited coordinated duplicate move of an application and all linked follow-ups, including closed and recurring records, or a safe explicit reconciliation path; preserve source/target scope, historical recurrence journals and idempotency under partial failure. Keep split-prevention guards until safe. Target schema/index, worker, browser/device and release remain deferred. Recurring activation also checks activity journal entityId and child recurrenceParentVersion; preserve or explicitly reconcile both when versions change.",
       "files": [
         "app/admin/crm.server.ts",
         "app/admin/task-recurrence.server.ts",
@@ -367,6 +367,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TBpRN4/build.log"
     }
   ],
-  "updatedAt": "2026-12-06T08:30:24.126Z",
+  "updatedAt": "2026-12-06T08:30:51.895Z",
   "verifiedSourceFingerprint": "e43ed72105fbf2eacd8c2cb1963178621a2c7cbc973b5d3b4cefa4c2d3e763f8"
 }

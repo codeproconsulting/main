@@ -37,7 +37,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Implement a recoverable, audited coordinated duplicate move of an application and all linked follow-ups, including closed and recurring records, or a safe explicit reconciliation path; preserve source/target scope, historical recurrence journals and idempotency under partial failure. Keep split-prevention guards until safe. Target schema/index, worker, browser/device and release remain deferred.
+1. Implement a recoverable, audited coordinated duplicate move of an application and all linked follow-ups, including closed and recurring records, or a safe explicit reconciliation path; preserve source/target scope, historical recurrence journals and idempotency under partial failure. Keep split-prevention guards until safe. Target schema/index, worker, browser/device and release remain deferred. Recurring activation also checks activity journal entityId and child recurrenceParentVersion; preserve or explicitly reconcile both when versions change.
    Files: `app/admin/crm.server.ts`, `app/admin/task-recurrence.server.ts`, `app/admin/case-followups.server.ts`, `tests/manual-leads.test.mjs`
 
 ## Known risks and unfinished work
