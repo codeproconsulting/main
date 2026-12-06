@@ -669,3 +669,7 @@ The staged mobile article filters also support an exact stored author name (afte
 ### Appointment calendar file gate
 
 `CRM_APPOINTMENT_CALENDAR_ENABLED` gates the web download and shared generator; `CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED` additionally gates the native endpoint. Both default off. Before enabling, verify current staff/lead scope, synthetic web download, matching mobile/server release, device viewer import and temporary-file cleanup. The file contains title, time and location, and excludes internal notes. Other apps may retain copies. iOS calendar import through the viewer has not been established. No provider synchronization or automatic invitation is included.
+
+### Appointment attendee editing
+
+`CRM_APPOINTMENT_ATTENDEES_ENABLED` and `CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED` default off. Existing booked appointment editing is staged, but the optional schema has not been applied and attendee entry during booking remains incomplete. Verify schema capacity, synthetic scoped permissions, stale/lost-write recovery, browser/device behavior and matched clients before activation. Unconfirmed writes or audit completion can retain locks; reconcile before targeted recovery. Attendee edits do not send invitations.

@@ -513,3 +513,5 @@ Manual enquiry drafts contain private enquiry details and are stored encrypted, 
 ## Appointment calendar files
 
 Calendar content is generated only after rechecking active staff and current appointment/lead scope. The file contains the appointment title, time and location, but excludes internal notes; recipients or external viewers may retain copies. [[Sessions/2026-12-06-calendar-invites]]
+
+Appointment attendee edits require current lead scope and active staff. Attendee values are excluded from audit details; the private appointment record stores them. [[Sessions/2026-12-06-appointment-attendees]]

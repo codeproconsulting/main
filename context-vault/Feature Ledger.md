@@ -900,3 +900,5 @@ CAL-INVITE-01 stages scoped web ICS download and native system-viewer opening wi
 CAL-ATTENDEES-01 begins the approved appointment attendees workflow. Standalone bounded validation passes; schema, authorized persistence and web/native forms remain unimplemented. [[Sessions/2026-12-06-appointment-attendees]]
 
 CAL-ATTENDEES-01 defines the optional attendee attribute in source only and tests legacy/corrupt parsing. No provisioning, persistence or client integration yet.
+
+CAL-ATTENDEES-01 stages default-off existing-booking attendee edits on web/native; synthetic service and native interaction tests plus general checks pass. Native `12d4881` local only. Booking-time entry, dedicated web/API and target/browser/device acceptance remain open. [[Sessions/2026-12-06-appointment-attendees]]

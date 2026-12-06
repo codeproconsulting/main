@@ -841,3 +841,5 @@ A manual enquiry form is keyed to its session identity and role; delayed submiss
 ## Appointment files
 
 Use explicit generated ICS files without automatically sending invitations or connecting a calendar provider. Include appointment title, time and location but exclude internal notes. Native opening uses the installed file-system API; actual device calendar import is not yet verified. [[Sessions/2026-12-06-calendar-invites]]
+
+Appointment attendees are stored separately from audit payloads; attendee editing does not send invitations. Existing appointment version and locks protect current scope. [[Sessions/2026-12-06-appointment-attendees]]

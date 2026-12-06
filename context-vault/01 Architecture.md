@@ -926,3 +926,5 @@ Native manual enquiry source stages one encrypted account/origin-bound draft wit
 ## Appointment calendar file source
 
 CAL-INVITE-01 stages an explicit permission-checked calendar file endpoint for booked appointments. The web downloads an ICS; the native client requests the same scoped content and opens a temporary private cache file in a compatible system viewer. No invitations are sent and no calendar provider is synchronized. See [[Sessions/2026-12-06-calendar-invites]].
+
+CAL-ATTENDEES-01 stages scoped versioned attendee editing on existing booked appointments; web and native share a server service and private audit metadata. Initial booking entry remains unimplemented. [[Sessions/2026-12-06-appointment-attendees]]

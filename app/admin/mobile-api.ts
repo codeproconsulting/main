@@ -36,6 +36,8 @@ import { documentChecklist,documentCategories,documentLimit,documentStatuses,doc
 import { documentsFor,reviewClientDocument,uploadClientDocument,downloadClientDocument } from "./documents.server";
 import { noticesFor, readNotice } from "./notifications.server";
 import { bookAppointment } from "./appointment-booking.server";
+import {saveAppointmentAttendees} from './appointment-attendees.server';
+import {parseStoredAppointmentAttendees} from './appointment-attendees';
 import { appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID, scryptSync } from "node:crypto";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
@@ -174,7 +176,7 @@ function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>)
 
 function mobileAppointment(record: Appointment,staff?:Staff){
  const {$id:id,leadId,title,startsAt,endsAt,status,location,version}=record;
- return {...(process.env.CRM_APPOINTMENT_CALENDAR_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED==='true'&&status==='Booked'?{calendarFileAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsets:record.reminderOffsets||"60,1440",reminderOffsetsAvailable:Boolean(staff&&canManage(staff))}:{}),id,leadId,title,startsAt,endsAt,status,location,version};
+ return {...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==='true'?{attendeesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_CALENDAR_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED==='true'&&status==='Booked'?{calendarFileAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsets:record.reminderOffsets||"60,1440",reminderOffsetsAvailable:Boolean(staff&&canManage(staff))}:{}),id,leadId,title,startsAt,endsAt,status,location,version};
 }
 
 async function personalAgenda(staff:Staff,updatedAt:string) {
@@ -393,6 +395,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const page=queuePage(new URL(request.url).searchParams.get("page"));
       const {records,hasMore,leadId}=await schedulePage<Appointment>(await mobileStaff(request),request,"appointments",page);
       return reply({page,hasMore,leadId,appointments:records.map(record=>mobileAppointment(record))});
+    }
+    if(params.resource === 'appointment-attendees'){
+      if(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true')return reply({error:'Appointment attendees are unavailable.'},404);
+      const staff=await mobileStaff(request),record=await appointmentFor(staff,recordId(request,'appointment'));
+      return reply({version:record.version,attendees:parseStoredAppointmentAttendees(record.attendees)});
     }
     if(params.resource === "appointment"){const staff=await mobileStaff(request);return reply(mobileAppointment(await appointmentFor(staff,recordId(request,"appointment")),staff));}
     if(params.resource === 'appointment-calendar'){if(process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED!=='true')return reply({error:'Calendar export is unavailable.'},404);const staff=await mobileStaff(request);return reply({calendar:await appointmentCalendarFile(staff,recordId(request,'appointment'))});}
@@ -970,6 +977,15 @@ export function action({ request, params }: ActionFunctionArgs) {
       }
       if(body.reminderOffsets!==undefined){if(typeof body.reminderOffsets!=="string")return reply({error:"Invalid reminder settings."},400);form.set("reminderOffsets",body.reminderOffsets);}
       return reply(mobileAppointment(await bookAppointment(staff,leadId,form),staff));
+    }
+    if(params.resource === 'appointment-attendees'){
+      if(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true')return reply({error:'Appointment attendees are unavailable.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const staff=await mobileStaff(request),id=recordId(request,'appointment'),raw=await(await boundedBody(request,8192,'Appointment attendees')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='attendees,version'||!Number.isSafeInteger(body.version))return reply({error:'Invalid attendee details.'},400);
+      const saved=await saveAppointmentAttendees(staff,id,body.version,body.attendees);
+      return reply({version:saved.version,attendees:parseStoredAppointmentAttendees(saved.attendees)});
     }
     if(params.resource === "appointment"){
       if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);
