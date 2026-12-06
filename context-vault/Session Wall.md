@@ -32,13 +32,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | CASE-TASK-SCOPE | Linked follow-ups respect current case, lead and staff scope. | pending | Synthetic service, web and mobile API tests cover current case/lead scope, restricted-manager revocation, foreign-team denial and stale application/task versions. Target races/schema remain pending. |
-| CASE-TASK-RETRY | Creation is retry-safe and preserves task/case linkage across supported operations. | pending | Synthetic tests cover deterministic retry identity, lost create acknowledgement, recurring successor case binding and fail-closed duplicate move guards. Coordinated case-and-task duplicate movement remains unfinished. |
+| CASE-TASK-RETRY | Creation is retry-safe and preserves task/case linkage across supported operations. | pending | Synthetic tests cover retry-safe creation, recurring successor binding, coordinated recurring case/task move, stale retry, pending-recurrence refusal and retained locks after partial write. Operator reconciliation procedure is documented but not executed end to end; target concurrency remains pending. |
 | CASE-TASK-CLIENTS | Web and native staff can discover and create case-linked follow-ups. | pending | Web and normal/team native clients create and list linked follow-ups. Team native detail, completion, cancellation and rescheduling pass synthetic UI/API checks, including background draft revalidation and uncertain writes. Browser/device acceptance remains pending. |
 
 ## Exact next actions
 
-1. Implement a recoverable, audited coordinated duplicate move of an application and all linked follow-ups, including closed and recurring records, or a safe explicit reconciliation path; preserve source/target scope, historical recurrence journals and idempotency under partial failure. Keep split-prevention guards until safe. Target schema/index, worker, browser/device and release remain deferred. Recurring activation also checks activity journal entityId and child recurrenceParentVersion; preserve or explicitly reconcile both when versions change.
-   Files: `app/admin/crm.server.ts`, `app/admin/task-recurrence.server.ts`, `app/admin/case-followups.server.ts`, `tests/manual-leads.test.mjs`
+1. Exercise the documented coordinated-move operator reconciliation end to end with synthetic partial writes at task, recurrence-journal, case and final-audit boundaries; verify history, recurrence recovery, safe lock release and retry. Keep rollout gated pending target schema, worker and client acceptance.
+   Files: `app/admin/crm.server.ts`, `app/admin/task-recurrence.server.ts`, `tests/manual-leads.test.mjs`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -164,12 +164,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CASE-DETAILS-01 now stages restricted-team tracking on web and isolated native team workspace. Native team case drafts stay in memory while backgrounded and are hidden pending fresh scope verification; process death is not durable recovery. Team discovery caps at 500 enquiries. The optional collection and five required team-native gates remain unapplied/off; target and real browser/device/router acceptance are pending.
 - CASE-TASK-01 is default-off with unapplied optional task caseId/indexes. Separate duplicate case/task moves are deliberately blocked for linked work, including closed tasks; a coordinated recovery-capable move is unfinished. Existing application moves scan up to 1,000 lead tasks and fail closed above that. Team-native linked task lifecycle, offline creation, target query/worker, browser/device and release remain pending.
 - Team case task lifecycle requires the new default-off mobile action gate plus existing team calendar/case gates and matching API/native versions. Ambiguous writes require audit/lock reconciliation; foreground draft checks are synthetic, not device-accepted.
+- Coordinated application/task moves cap linked tasks at 100 and source scan at 1,000; pending recurrence or inconsistent chains require manual review. Partial moves retain both lead and staff locks; documented operator reconciliation is not yet exercised end to end.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T08:29:12.093Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TBpRN4/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T08:29:41.246Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TBpRN4/test.log`
-- **passed**: `npm run build` (2026-12-06T08:29:47.576Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TBpRN4/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T08:34:16.698Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qDghAI/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T08:34:45.897Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qDghAI/test.log`
+- **passed**: `npm run build` (2026-12-06T08:34:52.178Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qDghAI/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -347,6 +348,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **appointmentAttendees**: Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.
 - **weeklyCalendar**: Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.
 - **caseTrackingDetails**: Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.
-- **caseFollowUps**: Team task lifecycle source staged; focused CRM tests 106 pass, CRM typecheck/tests/build pass, native typecheck/lint/154 tests pass. Native 1dfc9fa local only with no remote. Coordinated moves, target/worker/device/deployment/OTA acceptance pending; flags default off.
+- **caseFollowUps**: Team task lifecycle and coordinated case/task moves staged; focused synthetic recurrence/partial-write checks and CRM verifier pass; native typecheck/lint/154 tests pass. Native 2117fb9 local only, no remote. Target, worker, device, deployment and OTA acceptance pending; flags off.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -215,7 +215,7 @@ export default function DuplicateReview() {
     </section>}
     {applicationMoveAvailable && <section className="crm-panel crm-padded">
       <h2>Move an application</h2>
-      <p>Application details remain unchanged. Previous reminders become stale; the reminder worker must run to create current notices.</p>
+      <p>Application details remain unchanged. Linked follow-ups move with the application when coordinated movement is enabled; otherwise the move is blocked. Previous reminders become stale; the reminder worker must run to create current notices.</p>
       {consultationBlocker ? <p>{consultationBlocker}</p> : applications.length ? <Form method="post" className="crm-form">
         <input type="hidden" name="intent" value="move-application"/>
         <input type="hidden" name="retainedEnquiry" value={retained.$id}/>

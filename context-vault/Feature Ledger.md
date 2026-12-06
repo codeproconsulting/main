@@ -926,3 +926,5 @@ CASE-TASK-01 begins approved case-linked follow-up creation and discovery. Not i
 CASE-TASK-01 stages case-linked follow-up creation/list on web and normal/team native, preserving recurrence and blocking unsafe separate duplicate moves. Synthetic service/API/client, CRM verifier and native typecheck/lint/151 tests pass. Native `11cbc4e` local only. Coordinated case/task movement, team-native task lifecycle, schema/worker, browser/device and release remain open. [[Sessions/2026-12-06-case-followups]]
 
 CASE-TASK-01 team-native lifecycle actions are staged with synthetic server and native tests; native `1dfc9fa` is local only. Coordinated case/task movement and external acceptance remain open. [[Sessions/2026-12-06-case-followups]]
+
+CASE-TASK-01 coordinated application and linked-task movement is staged behind a separate default-off gate, with recurrence journal updates, bounded scans and partial-write reconciliation instructions. Synthetic focused tests pass; target, worker, client/device and release acceptance remain open. [[Sessions/2026-12-06-case-followups]]

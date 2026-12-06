@@ -1161,6 +1161,8 @@ CASE-DETAILS-01 stages application reference, conditions, decision and next-acti
 
 CASE-DETAILS-01 stages restricted-team web/native access and web unsaved-draft protection, superseding earlier gaps. Full native router, target and real browser/device acceptance remain open. [[Sessions/2026-12-06-case-tracking-details]]
 
-CASE-TASK-01 stages case-linked follow-up creation/listing across web and normal/team native. Coordinated duplicate movement and isolated team-native task lifecycle remain unfinished; target schema/worker, browser/device and release are pending. [[Sessions/2026-12-06-case-followups]]
+CASE-TASK-01 stages case-linked follow-up creation/listing across web and normal/team native. Coordinated duplicate movement and isolated team-native task lifecycle are staged; target schema/worker, browser/device and release remain pending. [[Sessions/2026-12-06-case-followups]]
 
 Team-manager follow-up detail, completion, cancellation and rescheduling are staged across server and native; focused synthetic scope and native lifecycle tests pass. Coordinated duplicate movement remains unfinished; target, device and release acceptance remain pending.
+
+Coordinated case/follow-up movement is staged for manager workflows behind a separate default-off gate, with bounded scans, recurrence journal updates and retained-lock partial recovery. Focused synthetic tests pass; production, target schema/worker and browser/device acceptance are unverified. [[Sessions/2026-12-06-case-followups]]

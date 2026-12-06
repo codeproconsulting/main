@@ -472,6 +472,40 @@ async function hasCaseFollowUps(leadId:string,caseId:string){
  let cursor='';let scanned=0;
  do{const filters=[query('equal','leadId',[leadId]),query('orderAsc','$id'),query('limit',undefined,[100]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])];const {documents}=await listDocuments<Task>('tasks',filters);if(documents.some(task=>task.caseId===caseId))return true;scanned+=documents.length;if(documents.length<100)return false;const next=documents[documents.length-1].$id;if(!next||next===cursor||scanned>=1000)throw new Response('Too many follow-ups to verify this move. Contact an administrator.',{status:503});cursor=next;}while(true);
 }
+// Caller holds both enquiry locks and the staff lock. A partial write retains all three for operator reconciliation.
+async function moveLinkedCaseFollowUps(actor:Staff,sourceId:string,retainedId:string,application:DuplicateApplication,reason:string){
+ const rows:Task[]=[];let cursor='';let scanned=0;
+ do{
+  const {documents}=await listDocuments<Task>('tasks',[query('equal','leadId',[sourceId]),query('orderAsc','$id'),query('limit',undefined,[100]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
+  rows.push(...documents.filter(task=>task.caseId===application.$id));scanned+=documents.length;
+  if(rows.length>100||scanned>=1000&&documents.length===100)throw new Response('Too many follow-ups for a coordinated move. Ask an administrator to reconcile this application.',{status:409});
+  if(documents.length<100)break;const next=documents[documents.length-1].$id;if(!next||next===cursor)throw new Response('Follow-up scan could not be completed.',{status:503});cursor=next;
+ }while(true);
+ if(!rows.length)throw new Response('Application follow-ups changed. Refresh.',{status:409});
+ const byId=new Map(rows.map(task=>[task.$id,task]));
+ const journals:{id:string;details:string}[]=[];
+ for(const task of rows){
+  if(!Number.isSafeInteger(task.version)||task.version<1||task.version>=Number.MAX_SAFE_INTEGER||task.status===pendingRecurrenceStatus)throw new Response('A follow-up needs reconciliation before moving this application.',{status:409});
+  if(task.recurrenceParent){const parent=byId.get(task.recurrenceParent);if(!parent||parent.recurrenceNext!==task.$id||task.recurrenceParentVersion!==parent.version)throw new Response('Recurring follow-up history needs reconciliation before moving.',{status:409});}
+  if(!task.recurrenceNext)continue;
+  const child=byId.get(task.recurrenceNext);if(!child||child.recurrenceParent!==task.$id||child.recurrenceParentVersion!==task.version||task.status!=='Completed')throw new Response('Recurring follow-up history needs reconciliation before moving.',{status:409});
+  const journal=await getDocument<Activity>('activities',child.$id).catch(()=>null);let saved:Record<string,unknown>;
+  try{saved=JSON.parse(journal?.details||'');}catch{throw new Response('Recurring follow-up journal needs reconciliation.',{status:409});}
+  const savedChild=saved.child as Record<string,unknown>|undefined;
+  if(!journal||journal.entityType!=='lead'||journal.entityId!==sourceId||journal.event!=='Recurring follow-up completed'||saved.parentId!==task.$id||saved.childId!==child.$id||saved.parentVersion!==task.version-1||!savedChild||savedChild.leadId!==sourceId||savedChild.recurrenceParentVersion!==task.version)throw new Response('Recurring follow-up journal needs reconciliation.',{status:409});
+  const history=Array.isArray(saved.relocations)?saved.relocations:[];if(history.length>=20)throw new Response('Recurring follow-up history needs administrator review.',{status:409});
+  const details=JSON.stringify({...saved,parentVersion:task.version,child:{...savedChild,leadId:retainedId,recurrenceParentVersion:task.version+1},relocations:[...history,{from:sourceId,to:retainedId,parentVersion:task.version-1}]});
+  if(details.length>60000)throw new Response('Recurring follow-up journal is too large to move safely.',{status:409});journals.push({id:journal.$id,details});
+ }
+ const details={reason,applicationId:application.$id,sourceId,retainedId,caseVersion:application.version,tasks:rows.map(task=>({id:task.$id,version:task.version,recurrenceParentVersion:task.recurrenceParentVersion||0})),journals:journals.map(j=>j.id)};
+ let event:Activity;try{event=await audit(actor,sourceId,'lead','Coordinated application move requested',{...details,state:'pending'});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('The coordinated move audit could not be confirmed. Ask an administrator to reconcile it.');}
+ try{
+  for(const task of rows)await updateDocument('tasks',task.$id,{leadId:retainedId,version:task.version+1,...(task.recurrenceParent?{recurrenceParentVersion:task.recurrenceParentVersion!+1}:{})});
+  for(const journal of journals)await updateDocument('activities',journal.id,{entityId:retainedId,details:journal.details});
+  await updateDocument('cases',application.$id,{leadId:retainedId,version:application.version+1});
+  await updateDocument('activities',event.$id,{event:'Coordinated application moved',details:JSON.stringify({...details,state:'completed'})});
+ }catch{throw new UnconfirmedMutation('The coordinated application move may be partial. Keep its locks and ask an administrator to reconcile the recorded application, tasks and journals.');}
+}
 export async function moveDuplicateApplication(staff: Staff, sourceId: string, form: FormData) {
   if (process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED !== "true") throw new Response("Application movement is not enabled.", { status: 404 });
   allow(staff.active && !staff.revocationPending && canManage(staff));
@@ -495,7 +529,10 @@ export async function moveDuplicateApplication(staff: Staff, sourceId: string, f
     if (!source.owner || source.owner !== retained.owner || application.owner !== source.owner || (source.teamId || "") !== (retained.teamId || "") || closedLeadStages.includes(retained.stage)) {
       throw new Response("Both enquiries and the application need the same counselor and team, and the retained enquiry must be open.", { status: 409 });
     }
-    if(await hasCaseFollowUps(sourceId,applicationId))throw new Response('This application has linked follow-ups and requires a coordinated move.',{status:409});
+    if(await hasCaseFollowUps(sourceId,applicationId)){
+      if(process.env.CRM_DUPLICATE_CASE_TASK_MOVE_ENABLED!=='true')throw new Response('This application has linked follow-ups and requires a coordinated move.',{status:409});
+      await moveLinkedCaseFollowUps(actor,sourceId,retainedId,application,reason);return;
+    }
     const changes = { leadId: retainedId, version: application.version + 1 };
     const details = { reason, applicationId, before: { leadId: sourceId, version: application.version }, after: changes };
     let event;

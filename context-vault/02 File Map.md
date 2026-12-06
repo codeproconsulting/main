@@ -966,3 +966,5 @@ Native `src/TeamCases.tsx` discovers scoped team applications and preserves hidd
 `app/admin/case-followups.server.ts` provides scoped case task discovery; `case-followups.tsx` serves the web workflow and native `src/CaseFollowUps.tsx` the mobile workflow. `crm.server.ts` enforces case binding and duplicate move guards; `task-recurrence.server.ts` carries bindings to successors. [[Sessions/2026-12-06-case-followups]]
 
 Team case follow-up detail and lifecycle use `app/admin/case-followups.server.ts`, `app/admin/mobile-api.ts`, and native `../Proconsulting-App/src/TeamCaseTask.tsx`; see [[Sessions/2026-12-06-case-followups]].
+
+`app/admin/crm.server.ts` implements the staged coordinated application/task move; `app/admin/task-recurrence.server.ts` validates the updated recurrence journal. Operator recovery is documented in `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-06-case-followups]]

@@ -529,3 +529,5 @@ Application tracking details are private and accessible through current applicat
 Restricted-team application tracking now uses active-team and current lead/application checks on web and separately gated native team endpoints. The shared general mobile guard remains unchanged. [[Sessions/2026-12-06-case-tracking-details]]
 
 Case follow-up creation checks current staff, lead, case owner/version and team scope under locks. Listing rechecks each task. Team-native uses dedicated endpoints and does not widen general mobile access. [[Sessions/2026-12-06-case-followups]]
+
+Staged coordinated duplicate application moves are global-management-only and require the same owner and team on both enquiries. Their activity audit records the original application/task versions and recurrence journal IDs; partial failures retain enquiry and staff locks for operator reconciliation. [[Sessions/2026-12-06-case-followups]]
