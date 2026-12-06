@@ -892,3 +892,7 @@ CRM-TAGS-FILTER-01 remains staged, default-off and awaiting target/load/browser/
 MOB-MANUAL-DRAFT-01: native 9e99a08 stages account-bound encrypted draft recovery, offline editing of a previously opened form and immutable uncertain retry. Native typecheck/lint/136 tests and CRM verifier pass. Real Router/device/process-death, target and release remain open.
 
 MOB-MANUAL-DRAFT-01: native aa85fdd locally stages session-keyed form and background/unmount submission protections; synthetic real-guard and marker-race checks plus native 139 tests and CRM verifier pass. Actual Router/device and target remain pending.
+
+MOB-MANUAL-DRAFT-01 remains staged with real Router/device/process-death and target acceptance deferred. CAL-INVITE-01 begins approved downloadable appointment calendar files; not yet implemented. [[Sessions/2026-12-06-calendar-invites]]
+
+CAL-INVITE-01 stages scoped web ICS download and native system-viewer opening with private temporary-file cleanup. Synthetic authorization, formatting and client lifecycle tests pass; actual browser, target, Android/iOS import and coordinated release remain pending. Native commit `8004cb0` is local only. [[Sessions/2026-12-06-calendar-invites]]

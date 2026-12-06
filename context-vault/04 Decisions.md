@@ -837,3 +837,7 @@ Tag scan memory for results is bounded by 25 times the requested page plus the c
 Manual enquiry drafts are a single encrypted per-account device draft, with explicit submission. After an uncertain attempt the original payload and ID stay immutable; only a definite first-attempt 400 or a request known not to have been sent permits editing again.
 
 A manual enquiry form is keyed to its session identity and role; delayed submissions recheck lifecycle and cannot start after background or unmount. If the attempted marker completes while backgrounded, retry mode remains visible on return.
+
+## Appointment files
+
+Use explicit generated ICS files without automatically sending invitations or connecting a calendar provider. Include appointment title, time and location but exclude internal notes. Native opening uses the installed file-system API; actual device calendar import is not yet verified. [[Sessions/2026-12-06-calendar-invites]]

@@ -1,48 +1,49 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-05-manual-draft",
+  "sessionId": "2026-12-06-calendar-invites",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-MANUAL-DRAFT-01",
-  "objective": "Implement account-bound durable manual enquiry drafts with safe retry after process restart.",
+  "activeFeature": "CAL-INVITE-01",
+  "objective": "Implement permission-scoped downloadable appointment calendar files on web and native.",
   "scope": [
-    "Encrypted account-bound manual enquiry draft storage",
-    "Restore, edit and discard drafts with lifecycle guards",
-    "Preserve immutable submission identity and uncertain-write recovery"
+    "Safe calendar-file generation and current appointment access",
+    "Web appointment download",
+    "Native appointment file opening through compatible system viewer with temporary-file cleanup"
   ],
   "outOfScope": [
-    "Automatic submission or production/device/OTA acceptance"
+    "Automatic invitations, provider synchronization, production deployment and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "DRAFT-STORAGE",
-      "description": "Drafts persist securely across process restarts and remain isolated by account.",
+      "id": "INVITE-SCOPE",
+      "description": "Only currently authorized staff can generate a calendar file for an eligible appointment.",
       "status": "pending",
-      "evidence": "Source stages encrypted, account/origin-bound two-bank storage for one manual draft. Synthetic tests cover account isolation, corruption and lost manifest acknowledgment. Real device and process-death acceptance remain pending."
+      "evidence": "Synthetic scoped service and mobile API checks passed, including inactive staff and reassignment denial. Target role and race acceptance remains deferred."
     },
     {
-      "id": "DRAFT-RETRY",
-      "description": "An uncertain submission retains its original identifier and payload after restart and cannot create a duplicate.",
+      "id": "INVITE-FORMAT",
+      "description": "Calendar files preserve correct UTC times and safely encode appointment details without private notes.",
       "status": "pending",
-      "evidence": "Source persists submission ID and immutable attempted payload before sending; synthetic interaction tests cover lost reply and same-ID retry, plus editable recovery after a definite first-attempt 400. Target and device acceptance remain pending."
+      "evidence": "Synthetic calendar generation tests pass UTC offsets, UTF-8 folding, escaping, cancelled/invalid records and exclusion of notes. Real calendar import remains unverified."
     },
     {
-      "id": "DRAFT-CLIENT",
-      "description": "Staff can safely recover, edit, submit or discard a draft with clear offline and failure states.",
+      "id": "INVITE-CLIENTS",
+      "description": "Web staff can download and mobile staff can open a calendar file in a compatible viewer.",
       "status": "pending",
-      "evidence": "Native source restores and edits a previously opened form offline with explicit submission. Synthetic real-navigation-guard and component checks cover hardware back, background/unmount during delayed submission and background during attempted-marker persistence. Actual Router, device and real storage acceptance remain pending."
+      "evidence": "Web route and native component/file lifecycle tests pass; native typecheck/lint/141 tests pass. Real browser, Android/iOS viewer and import acceptance remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete actual Router/session-change and real storage/process-death acceptance when authorized, including the 350 ms autosave window and no-duplicate target check. Continue independent approved source work while deployment, device and OTA remain deferred.",
+      "action": "Keep calendar source staged and default-off; when target and device checks are authorized, verify browser download, current role scope, compatible Android/iOS calendar import and temporary-file cleanup before coordinated release. Continue independent approved source work meanwhile.",
       "files": [
-        "../Proconsulting-App/src/ManualLeadCreate.tsx",
-        "../Proconsulting-App/src/manual-enquiry-draft.ts",
-        "../Proconsulting-App/src/NativeWorkspace.tsx",
-        "../Proconsulting-App/tests/manual-enquiry-recovery-interaction.test.mjs",
-        "app/admin/manual-leads.server.ts"
+        "app/admin/appointment-calendar.server.ts",
+        "app/admin/appointment-calendar.ts",
+        "app/admin/mobile-api.ts",
+        "app/admin/work.tsx",
+        "../Proconsulting-App/src/AppointmentCalendar.tsx",
+        "../Proconsulting-App/src/appointment-calendar-file.ts"
       ]
     }
   ],
@@ -155,7 +156,9 @@
     "MOB-OFFLINE-01 remains staged: real Router and physical-device acceptance, target schema and release remain pending. Resume those gates when authorized; no completion claimed.",
     "Tag filtering scans all active memberships for a tag, materializes matches and holds staffAccessLock throughout; high-cardinality tags may delay staff mutations or time out. Query/index compatibility, load and lock recovery require target acceptance before enabling.",
     "CRM-TAGS-FILTER-01 remains staged and default-off; target query/load, coordinated writers, browser/device and release remain pending.",
-    "Manual enquiry drafts require an online-issued form before offline editing. Autosave is debounced 350 ms and background/unmount flush is best effort; a sudden kill may lose the latest edits. Device storage is not a backup. An already uncertain submission remains immutable until resolved or explicitly discarded."
+    "Manual enquiry drafts require an online-issued form before offline editing. Autosave is debounced 350 ms and background/unmount flush is best effort; a sudden kill may lose the latest edits. Device storage is not a backup. An already uncertain submission remains immutable until resolved or explicitly discarded.",
+    "MOB-MANUAL-DRAFT-01 remains staged; real Router/device/process-death and target acceptance remain pending.",
+    "CAL-INVITE-01 remains default-off: native viewer behavior and calendar import, especially iOS Quick Look, require physical-device acceptance; downloaded or external copies can persist. Target/browser and coordinated release remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -325,31 +328,32 @@
     "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.",
     "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.",
     "tagFiltering": "Default-off web/native filtering stages per-batch locks, epoch and final scope rechecks. Production-mode synthetic retained-lock and 1,000-match checks pass; CRM verifier passes. Native 17760c8 local only. Target schema/load, coordinated writers, browser/device and release remain unverified.",
-    "manualEnquiryDraft": "Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance."
+    "manualEnquiryDraft": "Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance.",
+    "calendarInvites": "Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T02:41:43.293Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/typecheck.log"
+      "checkedAt": "2026-12-06T02:53:01.240Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iGh0vM/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T02:42:11.353Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/test.log"
+      "checkedAt": "2026-12-06T02:53:29.597Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iGh0vM/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-06T02:42:17.903Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/build.log"
+      "checkedAt": "2026-12-06T02:53:36.181Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iGh0vM/build.log"
     }
   ],
-  "updatedAt": "2026-12-06T02:42:37.447Z",
-  "verifiedSourceFingerprint": "a49c9af6bd47f2773d2c64c37858c9c425228f2ae7a63e5c1a0cb1dfc39586d3"
+  "updatedAt": "2026-12-06T02:54:02.672Z",
+  "verifiedSourceFingerprint": "60ef9256ab85f2eb89d684ae9970da58a63570dd577e4f5ac94704a884799e76"
 }

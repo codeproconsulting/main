@@ -509,3 +509,7 @@ Tag-filter queries re-read the current staff record, enforce existing counselor/
 Tag reads recheck current staff role/team for every batch and current scope/version for each returned enquiry; an index epoch change aborts the result. Counts remain a live scan, not a transactional snapshot.
 
 Manual enquiry drafts contain private enquiry details and are stored encrypted, bound to the staff account and configured origin. Access requires a valid local session; device storage is not a backup and must not be copied into documentation.
+
+## Appointment calendar files
+
+Calendar content is generated only after rechecking active staff and current appointment/lead scope. The file contains the appointment title, time and location, but excludes internal notes; recipients or external viewers may retain copies. [[Sessions/2026-12-06-calendar-invites]]

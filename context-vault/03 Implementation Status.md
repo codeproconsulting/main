@@ -1136,3 +1136,7 @@ CRM-TAGS-FILTER-01 synthetic production-mode tests confirm uncertain epoch write
 MOB-MANUAL-DRAFT-01 stages offline recovery and retry-safe manual enquiry draft source. Synthetic checks pass; actual Router, secure storage, process-death, device and target acceptance remain open.
 
 MOB-MANUAL-DRAFT-01 adds synthetic navigation guard and background/unmount race coverage. Actual Router, device, process-death and target acceptance remain pending.
+
+## CAL-INVITE-01 source checkpoint — 6 December
+
+Web download and native system-viewer opening are staged for booked appointments, behind separate default-off gates. Synthetic service, route and native tests cover current access, escaped UTC content, stale versions and temporary-file error handling. Real browser, target environment, Android/iOS calendar import and release acceptance remain pending. A viewer can retain its own copy. [[Sessions/2026-12-06-calendar-invites]]

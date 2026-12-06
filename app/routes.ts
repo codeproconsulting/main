@@ -79,6 +79,7 @@ export default [
     route("applications/:id", "admin/work.tsx", {id:"application-detail"}),
     route("appointments", "admin/work.tsx", {id:"appointments-list"}),
     route("appointments/:id", "admin/work.tsx", {id:"appointment-detail"}),
+    route("appointments/:id/calendar.ics", "admin/appointment-calendar.ts"),
     route("team", "admin/team.tsx"),
     route("finance-year", "admin/finance-year.tsx"),
     route("finance-year.csv", "admin/finance-year-export.ts"),

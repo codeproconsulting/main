@@ -922,3 +922,7 @@ Tag-filter reads now hold staffAccessLock per membership batch rather than for t
 Tag filtering still scans every matching membership, but now retains only the first requested page boundary of sorted results plus one batch in memory. The total is a live scan, not a transactional snapshot.
 
 Native manual enquiry source stages one encrypted account/origin-bound draft with a two-bank manifest. Offline recovery requires a previously opened online form; attempted submissions persist the same ID and payload and are never sent automatically.
+
+## Appointment calendar file source
+
+CAL-INVITE-01 stages an explicit permission-checked calendar file endpoint for booked appointments. The web downloads an ICS; the native client requests the same scoped content and opens a temporary private cache file in a compatible system viewer. No invitations are sent and no calendar provider is synchronized. See [[Sessions/2026-12-06-calendar-invites]].

@@ -918,3 +918,7 @@ The source-only `lead_tag_index_epoch` collection must be provisioned with other
 Synthetic lock retention is verified only with an in-memory Appwrite stand-in. Real retained-lock recovery, Appwrite query/index behavior and high-cardinality latency remain required before activation.
 
 Manual enquiry draft changes exist only in native local source; no APK/OTA publication or server deployment was performed. Compatible delivery and real-device acceptance remain separate.
+
+## Appointment calendar file release gate
+
+`CRM_APPOINTMENT_CALENDAR_ENABLED` controls web/calendar generation; `CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED` additionally controls the mobile endpoint and capability. Both default off. Coordinate matching server/native releases and verify synthetic current-role access, web download, device viewer/import and cache cleanup before activation. Opening a file may leave a copy in another app; iOS Quick Look import is not established. No provider integration, production activation or OTA publication occurred. [[Sessions/2026-12-06-calendar-invites]]

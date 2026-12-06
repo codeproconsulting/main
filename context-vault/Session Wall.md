@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-manual-draft]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-calendar-invites]].
 
 ## Resume here
 
-**Session:** 2026-12-05-manual-draft
+**Session:** 2026-12-06-calendar-invites
 
-**Active feature:** MOB-MANUAL-DRAFT-01
+**Active feature:** CAL-INVITE-01
 
 **State:** in_progress
 
-**Objective:** Implement account-bound durable manual enquiry drafts with safe retry after process restart.
+**Objective:** Implement permission-scoped downloadable appointment calendar files on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Encrypted account-bound manual enquiry draft storage
-- Restore, edit and discard drafts with lifecycle guards
-- Preserve immutable submission identity and uncertain-write recovery
+- Safe calendar-file generation and current appointment access
+- Web appointment download
+- Native appointment file opening through compatible system viewer with temporary-file cleanup
 
 ## Out of scope
 
-- Automatic submission or production/device/OTA acceptance
+- Automatic invitations, provider synchronization, production deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DRAFT-STORAGE | Drafts persist securely across process restarts and remain isolated by account. | pending | Source stages encrypted, account/origin-bound two-bank storage for one manual draft. Synthetic tests cover account isolation, corruption and lost manifest acknowledgment. Real device and process-death acceptance remain pending. |
-| DRAFT-RETRY | An uncertain submission retains its original identifier and payload after restart and cannot create a duplicate. | pending | Source persists submission ID and immutable attempted payload before sending; synthetic interaction tests cover lost reply and same-ID retry, plus editable recovery after a definite first-attempt 400. Target and device acceptance remain pending. |
-| DRAFT-CLIENT | Staff can safely recover, edit, submit or discard a draft with clear offline and failure states. | pending | Native source restores and edits a previously opened form offline with explicit submission. Synthetic real-navigation-guard and component checks cover hardware back, background/unmount during delayed submission and background during attempted-marker persistence. Actual Router, device and real storage acceptance remain pending. |
+| INVITE-SCOPE | Only currently authorized staff can generate a calendar file for an eligible appointment. | pending | Synthetic scoped service and mobile API checks passed, including inactive staff and reassignment denial. Target role and race acceptance remains deferred. |
+| INVITE-FORMAT | Calendar files preserve correct UTC times and safely encode appointment details without private notes. | pending | Synthetic calendar generation tests pass UTC offsets, UTF-8 folding, escaping, cancelled/invalid records and exclusion of notes. Real calendar import remains unverified. |
+| INVITE-CLIENTS | Web staff can download and mobile staff can open a calendar file in a compatible viewer. | pending | Web route and native component/file lifecycle tests pass; native typecheck/lint/141 tests pass. Real browser, Android/iOS viewer and import acceptance remain deferred. |
 
 ## Exact next actions
 
-1. Complete actual Router/session-change and real storage/process-death acceptance when authorized, including the 350 ms autosave window and no-duplicate target check. Continue independent approved source work while deployment, device and OTA remain deferred.
-   Files: `../Proconsulting-App/src/ManualLeadCreate.tsx`, `../Proconsulting-App/src/manual-enquiry-draft.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/tests/manual-enquiry-recovery-interaction.test.mjs`, `app/admin/manual-leads.server.ts`
+1. Keep calendar source staged and default-off; when target and device checks are authorized, verify browser download, current role scope, compatible Android/iOS calendar import and temporary-file cleanup before coordinated release. Continue independent approved source work meanwhile.
+   Files: `app/admin/appointment-calendar.server.ts`, `app/admin/appointment-calendar.ts`, `app/admin/mobile-api.ts`, `app/admin/work.tsx`, `../Proconsulting-App/src/AppointmentCalendar.tsx`, `../Proconsulting-App/src/appointment-calendar-file.ts`
 
 ## Known risks and unfinished work
 
@@ -151,14 +151,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Tag filtering scans all active memberships for a tag, materializes matches and holds staffAccessLock throughout; high-cardinality tags may delay staff mutations or time out. Query/index compatibility, load and lock recovery require target acceptance before enabling.
 - CRM-TAGS-FILTER-01 remains staged and default-off; target query/load, coordinated writers, browser/device and release remain pending.
 - Manual enquiry drafts require an online-issued form before offline editing. Autosave is debounced 350 ms and background/unmount flush is best effort; a sudden kill may lose the latest edits. Device storage is not a backup. An already uncertain submission remains immutable until resolved or explicitly discarded.
+- MOB-MANUAL-DRAFT-01 remains staged; real Router/device/process-death and target acceptance remain pending.
+- CAL-INVITE-01 remains default-off: native viewer behavior and calendar import, especially iOS Quick Look, require physical-device acceptance; downloaded or external copies can persist. Target/browser and coordinated release remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T02:41:43.293Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T02:42:11.353Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/test.log`
-- **passed**: `npm run build` (2026-12-06T02:42:17.903Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjwkZN/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T02:53:01.240Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iGh0vM/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T02:53:29.597Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iGh0vM/test.log`
+- **passed**: `npm run build` (2026-12-06T02:53:36.181Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iGh0vM/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -330,5 +332,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.
 - **tagFiltering**: Default-off web/native filtering stages per-batch locks, epoch and final scope rechecks. Production-mode synthetic retained-lock and 1,000-match checks pass; CRM verifier passes. Native 17760c8 local only. Target schema/load, coordinated writers, browser/device and release remain unverified.
 - **manualEnquiryDraft**: Native source staged locally through aa85fdd; typecheck/lint/139 tests and CRM verifier pass. Synthetic guard, background/unmount and pending-marker checks pass. First form requires online access; no actual Router/device, target, APK, OTA or deployment acceptance.
+- **calendarInvites**: Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

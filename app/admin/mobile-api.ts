@@ -1,3 +1,4 @@
+import {appointmentCalendarFile} from './appointment-calendar.server';
 import {taggedLeadsFor} from './tagged-leads.server';
 import {applyOfflineFollowUp} from "./offline-follow-up.server";
 import {leadTeamFilterOptions} from "./lead-team-filter.server";
@@ -173,7 +174,7 @@ function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>)
 
 function mobileAppointment(record: Appointment,staff?:Staff){
  const {$id:id,leadId,title,startsAt,endsAt,status,location,version}=record;
- return {...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsets:record.reminderOffsets||"60,1440",reminderOffsetsAvailable:Boolean(staff&&canManage(staff))}:{}),id,leadId,title,startsAt,endsAt,status,location,version};
+ return {...(process.env.CRM_APPOINTMENT_CALENDAR_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED==='true'&&status==='Booked'?{calendarFileAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsets:record.reminderOffsets||"60,1440",reminderOffsetsAvailable:Boolean(staff&&canManage(staff))}:{}),id,leadId,title,startsAt,endsAt,status,location,version};
 }
 
 async function personalAgenda(staff:Staff,updatedAt:string) {
@@ -394,6 +395,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       return reply({page,hasMore,leadId,appointments:records.map(record=>mobileAppointment(record))});
     }
     if(params.resource === "appointment"){const staff=await mobileStaff(request);return reply(mobileAppointment(await appointmentFor(staff,recordId(request,"appointment")),staff));}
+    if(params.resource === 'appointment-calendar'){if(process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED!=='true')return reply({error:'Calendar export is unavailable.'},404);const staff=await mobileStaff(request);return reply({calendar:await appointmentCalendarFile(staff,recordId(request,'appointment'))});}
     if (params.resource === "applications") {
       const page=queuePage(new URL(request.url).searchParams.get("page"));
       const {records,hasMore,leadId}=await schedulePage<CaseRecord>(await mobileStaff(request),request,"cases",page);
