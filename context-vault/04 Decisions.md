@@ -871,3 +871,5 @@ Manual copying is explicitly labeled as neither sending nor delivery. Lead disco
 External handoff requires a user action and explicit international phone number for WhatsApp/SMS; preparing or opening does not record delivery or prove consent. [[Sessions/2026-12-06-communication-templates]]
 
 Partner directory selection snapshots editable institution/destination text on application creation; it never silently rewrites historical applications. Entry requirements are staff-maintained, not independently verified. [[Sessions/2026-12-06-partner-directory]]
+
+Partner name searches require at least three characters, and active-only discovery is preserved independently of search. Full-text query/index acceptance is a release gate. [[Sessions/2026-12-06-partner-directory]]

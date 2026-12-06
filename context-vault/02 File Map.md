@@ -976,3 +976,5 @@ Web routes `app/admin/message-templates.tsx` and `app/admin/lead-message-templat
 `prepareMessageHandoff` in `app/admin/message-templates.server.ts` prepares encoded manual destinations; web `app/admin/lead-message-templates.tsx`, `app/admin/mobile-api.ts`, and native `../Proconsulting-App/src/LeadMessageTemplates.tsx` provide the user-triggered handoff. [[Sessions/2026-12-06-communication-templates]]
 
 `app/admin/partners.server.ts`, `app/admin/partners.tsx`, `app/admin/work.tsx`, and native `../Proconsulting-App/src/ApplicationCreate.tsx` stage the partner directory and application selection. [[Sessions/2026-12-06-partner-directory]]
+
+Partner name search spans `app/admin/partners.server.ts`, `app/admin/partners.tsx`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, and native `../Proconsulting-App/src/ApplicationCreate.tsx`. [[Sessions/2026-12-06-partner-directory]]

@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-partner-directory]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-reusable-checklists]].
 
 ## Resume here
 
-**Session:** 2026-12-06-partner-directory
+**Session:** 2026-12-06-reusable-checklists
 
-**Active feature:** CASE-PARTNER-01
+**Active feature:** CASE-CHECKLIST-01
 
 **State:** in_progress
 
-**Objective:** Provide a private university and partner directory with entry requirements for application workflows on web and native.
+**Objective:** Provide reusable destination and service document checklists for application workflows on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Manager-maintained versioned directory and entry requirements
-- Scoped web/native directory discovery and application selection
-- Preserve legacy free-form applications and historical details
+- Versioned manager-maintained document checklist templates
+- Scoped application checklist selection and review on web and native
+- Preserve private document scanning and legacy checklists
 
 ## Out of scope
 
-- External partner integrations, target provisioning, production deployment and device acceptance
+- Target provisioning, production deployment, real scanner and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CASE-PARTNER-MANAGE | Authorized managers maintain directory entries and requirements with safe versions and audit. | pending | Versioned manager directory service and web maintenance staged. Synthetic role, stale write, revoked manager and unconfirmed-write lock retention tests pass; dedicated management route and target acceptance remain pending. |
-| CASE-PARTNER-SCOPE | Directory discovery and application linking respect current staff and enquiry scope. | pending | Staff active-only paged directory, lead-scoped mobile discovery and web selection staged. Synthetic foreign-enquiry denial passes; pagination, mid-query scope races and target index acceptance remain pending. |
-| CASE-PARTNER-CLIENTS | Web and native staff can find and use directory entries without breaking legacy applications. | pending | Web and native application creation prefill editable institution and destination snapshots. Synthetic web loader, mobile API and native selection tests pass; actual browser/device and legacy regression acceptance remain pending. |
+| CASE-CHECKLIST-MANAGE | Managers maintain versioned destination/service checklist templates with audit and safe recovery. | pending | Not implemented. |
+| CASE-CHECKLIST-SCOPE | Applied application checklists respect current lead scope and document scan restrictions. | pending | Not implemented. |
+| CASE-CHECKLIST-CLIENTS | Web and native staff can apply and review reusable application checklists while legacy views remain available. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Test directory pagination and authorization changes during lookup, web management create/edit and application snapshot persistence, mobile API/background races and retained-lock audit failures. Keep target provisioning and browser/device release deferred.
-   Files: `app/admin/partners.server.ts`, `app/admin/partners.tsx`, `app/admin/work.tsx`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs`, `../Proconsulting-App/tests/application-partners.test.mjs`
+1. Inspect existing document checklist derivation, application ownership, native checklist and private schema. Implement a connected versioned destination/service checklist workflow with explicit application snapshot and current document access checks.
+   Files: `app/admin/documents.server.ts`, `app/admin/documents.tsx`, `app/admin/operations.server.ts`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/Applications.tsx`
 
 ## Known risks and unfinished work
 
@@ -171,9 +171,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T09:27:34.096Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2RetfB/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T09:28:01.721Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2RetfB/test.log`
-- **passed**: `npm run build` (2026-12-06T09:28:07.946Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2RetfB/build.log`
+No checks recorded for this checkpoint.
 
 Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
@@ -353,6 +351,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **caseTrackingDetails**: Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.
 - **caseFollowUps**: Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.
 - **messageTemplates**: Connected source staged; synthetic web/mobile authenticated handoff, restrictions, scope race, no-store and retained-lock checks plus CRM verifier pass. Native aa13b88 local only. Actual browser/device, external-app, target schema and deployment acceptance pending; gates off.
-- **partnerDirectory**: Web/native directory and application snapshot source staged; synthetic service, API, web loader and native component checks pass. CRM verifier and native typecheck/lint/156 tests pass. Native f834671 local only; target, device and deployment pending.
+- **partnerDirectory**: Web/native directory, application snapshots and name search staged. CRM verifier and native typecheck/lint/157 tests pass; native 11dfb15 local only. Actual target full-text/cursor queries, browser/device and deployment remain pending; flags off.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

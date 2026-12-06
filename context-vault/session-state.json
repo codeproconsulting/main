@@ -1,50 +1,49 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-06-partner-directory",
+  "sessionId": "2026-12-06-reusable-checklists",
   "sessionStatus": "in_progress",
-  "activeFeature": "CASE-PARTNER-01",
-  "objective": "Provide a private university and partner directory with entry requirements for application workflows on web and native.",
+  "activeFeature": "CASE-CHECKLIST-01",
+  "objective": "Provide reusable destination and service document checklists for application workflows on web and native.",
   "scope": [
-    "Manager-maintained versioned directory and entry requirements",
-    "Scoped web/native directory discovery and application selection",
-    "Preserve legacy free-form applications and historical details"
+    "Versioned manager-maintained document checklist templates",
+    "Scoped application checklist selection and review on web and native",
+    "Preserve private document scanning and legacy checklists"
   ],
   "outOfScope": [
-    "External partner integrations, target provisioning, production deployment and device acceptance"
+    "Target provisioning, production deployment, real scanner and physical-device acceptance"
   ],
   "acceptance": [
     {
-      "id": "CASE-PARTNER-MANAGE",
-      "description": "Authorized managers maintain directory entries and requirements with safe versions and audit.",
+      "id": "CASE-CHECKLIST-MANAGE",
+      "description": "Managers maintain versioned destination/service checklist templates with audit and safe recovery.",
       "status": "pending",
-      "evidence": "Versioned manager directory service and web maintenance staged. Synthetic role, stale write, revoked manager and unconfirmed-write lock retention tests pass; dedicated management route and target acceptance remain pending."
+      "evidence": "Not implemented."
     },
     {
-      "id": "CASE-PARTNER-SCOPE",
-      "description": "Directory discovery and application linking respect current staff and enquiry scope.",
+      "id": "CASE-CHECKLIST-SCOPE",
+      "description": "Applied application checklists respect current lead scope and document scan restrictions.",
       "status": "pending",
-      "evidence": "Staff active-only paged directory, lead-scoped mobile discovery and web selection staged. Synthetic foreign-enquiry denial passes; pagination, mid-query scope races and target index acceptance remain pending."
+      "evidence": "Not implemented."
     },
     {
-      "id": "CASE-PARTNER-CLIENTS",
-      "description": "Web and native staff can find and use directory entries without breaking legacy applications.",
+      "id": "CASE-CHECKLIST-CLIENTS",
+      "description": "Web and native staff can apply and review reusable application checklists while legacy views remain available.",
       "status": "pending",
-      "evidence": "Web and native application creation prefill editable institution and destination snapshots. Synthetic web loader, mobile API and native selection tests pass; actual browser/device and legacy regression acceptance remain pending."
+      "evidence": "Not implemented."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Test directory pagination and authorization changes during lookup, web management create/edit and application snapshot persistence, mobile API/background races and retained-lock audit failures. Keep target provisioning and browser/device release deferred.",
+      "action": "Inspect existing document checklist derivation, application ownership, native checklist and private schema. Implement a connected versioned destination/service checklist workflow with explicit application snapshot and current document access checks.",
       "files": [
-        "app/admin/partners.server.ts",
-        "app/admin/partners.tsx",
-        "app/admin/work.tsx",
+        "app/admin/documents.server.ts",
+        "app/admin/documents.tsx",
+        "app/admin/operations.server.ts",
         "app/admin/mobile-api.ts",
-        "tests/manual-leads.test.mjs",
-        "tests/mobile-api.test.mjs",
-        "../Proconsulting-App/tests/application-partners.test.mjs"
+        "scripts/appwrite-schema.mjs",
+        "../Proconsulting-App/src/Applications.tsx"
       ]
     }
   ],
@@ -351,31 +350,8 @@
     "caseTrackingDetails": "Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.",
     "caseFollowUps": "Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.",
     "messageTemplates": "Connected source staged; synthetic web/mobile authenticated handoff, restrictions, scope race, no-store and retained-lock checks plus CRM verifier pass. Native aa13b88 local only. Actual browser/device, external-app, target schema and deployment acceptance pending; gates off.",
-    "partnerDirectory": "Web/native directory and application snapshot source staged; synthetic service, API, web loader and native component checks pass. CRM verifier and native typecheck/lint/156 tests pass. Native f834671 local only; target, device and deployment pending."
+    "partnerDirectory": "Web/native directory, application snapshots and name search staged. CRM verifier and native typecheck/lint/157 tests pass; native 11dfb15 local only. Actual target full-text/cursor queries, browser/device and deployment remain pending; flags off."
   },
-  "checks": [
-    {
-      "command": "npm run typecheck",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-06T09:27:34.096Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2RetfB/typecheck.log"
-    },
-    {
-      "command": "npm run test",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-06T09:28:01.721Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2RetfB/test.log"
-    },
-    {
-      "command": "npm run build",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-06T09:28:07.946Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2RetfB/build.log"
-    }
-  ],
-  "updatedAt": "2026-12-06T09:28:34.100Z",
-  "verifiedSourceFingerprint": "7c7720630bb293f9943891ccd21bb713769044e1f484adaf092b6f7d924aa4a5"
+  "checks": [],
+  "updatedAt": "2026-12-06T09:38:14.380Z"
 }

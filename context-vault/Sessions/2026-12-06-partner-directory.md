@@ -21,3 +21,9 @@ A default-off private paged directory stages manager-maintained versioned univer
 Synthetic tests cover manager/staff access, active filtering, stale edits, revoked managers, retained locks, web selection, mobile API scope and native snapshot selection. Target index/cursor behavior, dedicated race checks, actual browser/device and rollout remain pending.
 
 CRM verifier passed typecheck, tests and build; native typecheck/lint and 156 tests pass. Native `f834671` is local only.
+
+## Search and access checks
+
+Web and native now stage name search with a source-defined full-text index, a three-character minimum and preserved cursor filters. Synthetic tests cover active filtering, two-page discovery, staff deactivation while a directory query runs, mobile enquiry reassignment, web management create/edit/stale version, application snapshot persistence and native background response cancellation. Search/index behavior on the actual Appwrite version and real browser/device acceptance remain pending.
+
+CRM typecheck, tests and build passed; native typecheck/lint and 157 tests passed. Native `11dfb15` is local only. Selection remains a text snapshot, not a persistent directory link. Target, browser/device and release acceptance remain open.

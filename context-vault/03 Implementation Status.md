@@ -1172,3 +1172,5 @@ COMMS-TEMPLATE-01 stages web management and lead-scoped web/native text discover
 Manual email, WhatsApp and SMS app handoff is staged on web/native with scoped current-version checks; synthetic service and native component checks pass. Dedicated API/browser/device and real external-app checks remain pending. [[Sessions/2026-12-06-communication-templates]]
 
 CASE-PARTNER-01 stages manager directory maintenance and web/native application prefill behind default-off flags; source-only schema is unprovisioned. Synthetic service, web, mobile API and native component checks pass; target, race, browser/device and release remain open. [[Sessions/2026-12-06-partner-directory]]
+
+Partner directory synthetic acceptance now covers search, pagination, revocation during lookup, mobile reassignment, web management, snapshot persistence and background response cancellation. Target queries, real browser/device and rollout remain pending. [[Sessions/2026-12-06-partner-directory]]

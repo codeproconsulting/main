@@ -946,3 +946,9 @@ COMMS-TEMPLATE-01 source is staged across web/native with synthetic service, rou
 CASE-PARTNER-01 begins the approved university/partner directory and entry requirements workflow; not implemented. [[Sessions/2026-12-06-partner-directory]]
 
 CASE-PARTNER-01 stages default-off private manager directory maintenance, paged staff discovery and application snapshot selection on web/native. Synthetic service, web, API and native selection checks pass. Target index/cursor, access-race, real browser/device and release acceptance remain open. [[Sessions/2026-12-06-partner-directory]]
+
+CASE-PARTNER-01 now stages web/native name search with source-only full-text index. Synthetic search/paging, role revocation, mobile reassignment, web create/edit, snapshot persistence and native background response checks pass. Actual Appwrite query/index, browser/device and release remain unverified. [[Sessions/2026-12-06-partner-directory]]
+
+CASE-PARTNER-01 source is staged across web/native with synthetic search, pagination, role/reassignment races, management and snapshot checks. Target index, browser/device and release remain deferred. Native `11dfb15` is local only. [[Sessions/2026-12-06-partner-directory]]
+
+CASE-CHECKLIST-01 begins approved reusable application document checklists by destination/service; not implemented. [[Sessions/2026-12-06-reusable-checklists]]

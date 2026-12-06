@@ -954,3 +954,5 @@ COMMS-TEMPLATE-01 stages private reusable communication template storage and a s
 Template handoff preparation now rechecks enquiry, staff, template and communication-preference versions under shared mutation locks; the user opens the external app explicitly. [[Sessions/2026-12-06-communication-templates]]
 
 CASE-PARTNER-01 stages a private manager-maintained directory with scoped web/native discovery. New application selection copies an editable name/destination snapshot and does not couple historical applications to later directory edits. [[Sessions/2026-12-06-partner-directory]]
+
+Partner directory name search uses a staged full-text index and retains active-only filtering for staff; target index/query compatibility remains unverified. [[Sessions/2026-12-06-partner-directory]]

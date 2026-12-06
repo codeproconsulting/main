@@ -52,7 +52,7 @@ before(async()=>{
   if(request.method==='GET'){
    if(id)return store.has(id)?Response.json(store.get(id)):Response.json({}, {status:404});
    queries=url.searchParams.getAll('queries[]').map(JSON.parse);
-   const matchesQuery=(row,q)=>q.method==='or'?q.values.some(nested=>matchesQuery(row,nested)):q.method==='isNull'?row[q.attribute]==null:(q.method!=='equal'||q.values.includes(row[q.attribute]))&&(q.method!=='notEqual'||!q.values.includes(row[q.attribute]))&&(q.method!=='greaterThan'||row[q.attribute]>q.values[0])&&(q.method!=='greaterThanEqual'||row[q.attribute]>=q.values[0])&&(q.method!=='lessThanEqual'||row[q.attribute]<=q.values[0])&&(q.method!=='lessThan'||row[q.attribute]<q.values[0]);
+   const matchesQuery=(row,q)=>q.method==='or'?q.values.some(nested=>matchesQuery(row,nested)):q.method==='isNull'?row[q.attribute]==null:(q.method!=='search'||String(row[q.attribute]||'').toLowerCase().includes(String(q.values[0]).toLowerCase()))&&(q.method!=='equal'||q.values.includes(row[q.attribute]))&&(q.method!=='notEqual'||!q.values.includes(row[q.attribute]))&&(q.method!=='greaterThan'||row[q.attribute]>q.values[0])&&(q.method!=='greaterThanEqual'||row[q.attribute]>=q.values[0])&&(q.method!=='lessThanEqual'||row[q.attribute]<=q.values[0])&&(q.method!=='lessThan'||row[q.attribute]<q.values[0]);
    let matches=[...store.values()].filter(row=>queries.every(q=>matchesQuery(row,q)));
    const latest=queries.find(q=>q.method==='orderDesc'&&q.attribute==='routedAt');
    if(latest) matches.sort((a,b)=>(b.routedAt??'').localeCompare(a.routedAt??''));
@@ -1427,4 +1427,20 @@ test('partner directory maintains private versioned entries and active staff dis
 test('unknown partner write retains directory and staff locks',async()=>{
  const service=await vite.ssrLoadModule('/app/admin/partners.server.ts');process.env.CRM_PARTNER_DIRECTORY_ENABLED='true';process.env.NODE_ENV='production';dependencies.locks=new Map();dependencies.partner_directory.set('partner',{$id:'partner',name:'Synthetic',country:'Italy',kind:'partner',requirements:'',active:true,version:1});options.failPatch='partner_directory';
  try{await assert.rejects(()=>service.savePartner(manager,'partner',{name:'Changed',country:'Italy',kind:'partner',requirements:'',active:true,version:1,reason:'Synthetic'}),error=>error instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal(dependencies.partner_directory.get('partner').version,1);}finally{delete process.env.CRM_PARTNER_DIRECTORY_ENABLED;process.env.NODE_ENV='test';}
+});
+
+test('partner directory pages active entries and rejects revocation during lookup',async()=>{
+ const service=await vite.ssrLoadModule('/app/admin/partners.server.ts');process.env.CRM_PARTNER_DIRECTORY_ENABLED='true';options.strictQueue=true;for(let i=0;i<27;i++){const id=`partner-${String(i).padStart(2,'0')}`;dependencies.partner_directory.set(id,{$id:id,name:`Synthetic ${i}`,country:'Italy',kind:'university',requirements:'',active:true,version:1});}dependencies.partner_directory.get('partner-26').active=false;
+ try{const first=await service.partners(counselor),second=await service.partners(counselor,first.next);assert.equal(first.items.length,25);assert.equal(second.items.length,1);assert.equal(second.next,'');assert.equal(new Set([...first.items,...second.items].map(item=>item.id)).size,26);let enter,resume;const entered=new Promise(resolve=>enter=resolve),wait=new Promise(resolve=>resume=resolve);options.pause={collection:'partner_directory',method:'GET',enter,wait};const pending=service.partners(counselor);await entered;profiles.set(counselor.$id,{...counselor,active:false});resume();await assert.rejects(()=>pending,errorStatus(403));}finally{delete process.env.CRM_PARTNER_DIRECTORY_ENABLED;}
+});
+
+test('application keeps a selected partner snapshot after directory changes',async()=>{
+ const service=await vite.ssrLoadModule('/app/admin/partners.server.ts');process.env.CRM_PARTNER_DIRECTORY_ENABLED='true';leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});dependencies.partner_directory.set('partner',{$id:'partner',name:'Synthetic University',country:'Germany',kind:'university',requirements:'Synthetic',active:true,version:1});
+ try{const selected=await service.partnerFor(counselor,'partner');const application=await operations.saveCase(counselor,form({leadId:'lead',kind:'Education',stage:'Shortlisted',institution:selected.name,country:selected.country,course:'Synthetic course',deadline:'',notes:''}));await service.savePartner(manager,'partner',{name:'Updated name',country:'Italy',kind:'university',requirements:'',active:true,version:1,reason:'Synthetic'});const saved=dependencies.cases.get(application.$id);assert.equal(saved.institution,'Synthetic University');assert.equal(saved.country,'Germany');assert.equal(saved.partnerId,undefined);}finally{delete process.env.CRM_PARTNER_DIRECTORY_ENABLED;}
+});
+
+
+test('partner directory search uses the name index and retains active filtering',async()=>{
+ const service=await vite.ssrLoadModule('/app/admin/partners.server.ts');process.env.CRM_PARTNER_DIRECTORY_ENABLED='true';dependencies.partner_directory.set('one',{$id:'one',name:'Synthetic University',country:'Italy',kind:'university',requirements:'',active:true,version:1});dependencies.partner_directory.set('two',{$id:'two',name:'Different College',country:'Germany',kind:'university',requirements:'',active:true,version:1});dependencies.partner_directory.set('three',{$id:'three',name:'Synthetic Archived',country:'Italy',kind:'partner',requirements:'',active:false,version:1});
+ try{const result=await service.partners(counselor,'',false,'Synthetic');assert.deepEqual(result.items.map(item=>item.id),['one']);assert.ok(queries.some(q=>q.method==='search'&&q.attribute==='name'));await assert.rejects(()=>service.partners(counselor,'',false,'ab'),errorStatus(400));}finally{delete process.env.CRM_PARTNER_DIRECTORY_ENABLED;}
 });
