@@ -689,3 +689,5 @@ CAL-WEEK-01 also stages an online-only, calendar-only native team-manager mode. 
 ### Application tracking details
 
 `CRM_CASE_TRACKING_ENABLED` and `CRM_MOBILE_CASE_TRACKING_ENABLED` default off. The private `case_tracking_details` collection is defined in source and has not been provisioned. Before enabling, validate collection permissions, current lead/owner scope, stale and uncertain-write reconciliation, and real browser/device behavior. Restricted team-manager access remains unfinished; next-action text does not schedule a follow-up.
+
+CASE-DETAILS-01 adds restricted-team web/native access. Native team tracking requires `CRM_MOBILE_TEAM_CASE_TRACKING_ENABLED` plus the shared case-tracking flag and all three team-calendar/session gates. General mobile endpoints remain blocked for restricted managers. Team application discovery is bounded to 500 enquiries; background drafts are memory-only and require a fresh scope check on return. Verify schema, role/team and account-switch races, retained-lock recovery, native router and real devices before enabling.

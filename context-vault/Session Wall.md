@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CASE-DETAIL-SCOPE | Current authorized staff can read and save details with version and ownership checks. | pending | Synthetic service and mobile API checks cover counselor scope, ownership changes and both application/tracking versions; restricted team managers are not yet supported. |
-| CASE-DETAIL-RECOVERY | Validation, audit privacy and uncertain-write recovery protect application data. | pending | Synthetic tests cover bounded validation, audit exclusion of raw details, lost write acknowledgement and stale versions. Ambiguous writes/audit completion retain locks. Target recovery remains pending. |
-| CASE-DETAIL-CLIENTS | Web and native staff can view and edit application tracking details. | pending | Web page and native editor are connected; synthetic web loader/action, mobile API and native draft/reconciliation checks pass. Real browser/device acceptance remains pending. |
+| CASE-DETAIL-SCOPE | Current authorized staff can read and save details with version and ownership checks. | pending | Synthetic service and API tests cover counselor and restricted-team scope, foreign team, role loss, stale versions and a team move during discovery. Target concurrency and schema acceptance remain pending. |
+| CASE-DETAIL-RECOVERY | Validation, audit privacy and uncertain-write recovery protect application data. | pending | Synthetic checks cover validation, privacy-preserving audit, lost acknowledgement, unsaved web drafts, stale revalidation and native uncertain saves. Target reconciliation remains pending. |
+| CASE-DETAIL-CLIENTS | Web and native staff can view and edit application tracking details. | pending | Web and native team application tracking are staged; synthetic loader/action, API, native editor and background access-recheck interactions pass. CRM verifier and native typecheck/lint/149 tests pass. Full native router and real browser/device acceptance remain pending. |
 
 ## Exact next actions
 
-1. Implement current-team-scoped access to application tracking for restricted managers without widening general mobile permissions; add team move/revocation and web/native tests. Add web unsaved-draft protection, and keep target schema, browser/device and release acceptance deferred.
-   Files: `app/admin/case-tracking.server.ts`, `app/admin/case-tracking.tsx`, `app/admin/work.tsx`, `app/admin/mobile-api.ts`, `tests/case-tracking.test.mjs`, `../Proconsulting-App/src/CaseTracking.tsx`
+1. Keep application tracking and team-native gates off; when authorized verify target schema/permissions, team changes, retained-lock recovery and real browser/device/router/background behavior. Continue another approved independent source feature meanwhile.
+   Files: `app/admin/case-tracking.server.ts`, `app/admin/case-tracking.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/CaseTracking.tsx`, `../Proconsulting-App/src/TeamCases.tsx`
 
 ## Known risks and unfinished work
 
@@ -161,12 +161,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CAL-WEEK-01 team-scoped web source uses team queue limited to 500 enquiries and cursor pages by appointment ID. It can report incomplete results after access changes; other existing team queue callers may not yet display that signal. Team-restricted native login/workspace remains unsupported because mobileStaff currently rejects it; do not relax that shared guard.
 - CAL-WEEK-01 native restricted managers have a calendar-only, online-only session, not a full CRM workspace. Team screen unmounts in background and is not cached. Full native session/router/account-switch, target multi-range/index and device acceptance remain pending; all three gates stay off.
 - CASE-DETAILS-01 source is default-off with a new unapplied private collection. Restricted team managers cannot use tracking yet; the web editor has no unsaved-navigation guard. A next action is only a note and creates no reminder. Ambiguous writes or audit completion retain locks for targeted reconciliation.
+- CASE-DETAILS-01 now stages restricted-team tracking on web and isolated native team workspace. Native team case drafts stay in memory while backgrounded and are hidden pending fresh scope verification; process death is not durable recovery. Team discovery caps at 500 enquiries. The optional collection and five required team-native gates remain unapplied/off; target and real browser/device/router acceptance are pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T04:19:28.287Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jAL52g/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T04:19:59.258Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jAL52g/test.log`
-- **passed**: `npm run build` (2026-12-06T04:20:11.133Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jAL52g/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T08:04:16.923Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CKpWgJ/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T08:04:46.476Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CKpWgJ/test.log`
+- **passed**: `npm run build` (2026-12-06T08:04:53.309Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CKpWgJ/build.log`
 
 Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
@@ -343,6 +344,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **calendarInvites**: Scoped web and native calendar file source staged; synthetic service/API and native checks pass. Native 8004cb0 local only. Both flags default-off; target/browser/device import, deployment and OTA unverified. No automatic invitation or provider sync.
 - **appointmentAttendees**: Web/native attendee booking and editing staged with default-off flags and unapplied schema. Synthetic service, web creation, mobile API and native retry interaction checks pass; CRM verifier and native typecheck/lint/143 tests pass. Native 59a5e93 local only. No target/browser/device, deployment or OTA acceptance.
 - **weeklyCalendar**: Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.
-- **caseTrackingDetails**: Default-off web/native application tracking staged in source with synthetic service/web/API/native checks. CRM verifier and native typecheck/lint/147 tests pass. Native 3574415 local only; new private collection unapplied, team access, browser/device and deployment remain pending.
+- **caseTrackingDetails**: Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

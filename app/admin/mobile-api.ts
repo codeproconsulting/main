@@ -36,7 +36,7 @@ import { documentChecklist,documentCategories,documentLimit,documentStatuses,doc
 import { documentsFor,reviewClientDocument,uploadClientDocument,downloadClientDocument } from "./documents.server";
 import { noticesFor, readNotice } from "./notifications.server";
 import { bookAppointment } from "./appointment-booking.server";
-import {loadCaseTracking,saveCaseTracking} from './case-tracking.server';
+import {loadCaseTracking,saveCaseTracking,teamCasesForTracking} from './case-tracking.server';
 import {appointmentWeekToday,personalAppointmentWeek,teamAppointmentWeek,teamAppointmentDetail} from './appointment-week.server';
 import {saveAppointmentAttendees} from './appointment-attendees.server';
 import {parseStoredAppointmentAttendees} from './appointment-attendees';
@@ -47,7 +47,7 @@ import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwr
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
-import {previewDuplicate, resolveDuplicate, moveDuplicateTask, reconcileDuplicatePriority, reconcileDuplicateFollowUp, moveDuplicateConsultation, moveDuplicateApplication, moveDuplicateAppointment, moveDuplicateDocument, repointDuplicateReference, recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {allow,previewDuplicate, resolveDuplicate, moveDuplicateTask, reconcileDuplicatePriority, reconcileDuplicateFollowUp, moveDuplicateConsultation, moveDuplicateApplication, moveDuplicateAppointment, moveDuplicateDocument, repointDuplicateReference, recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 import {unassignedClaimQueue,claimEnquiry} from "./lead-claim.server";
 import {noteHistory,correctNote} from "./note-revisions.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
@@ -159,6 +159,7 @@ function editableFollowUp(task: Task,staff?:Staff) {
 function isJson(request: Request) {
   return request.headers.get("Content-Type")?.split(";")[0] === "application/json";
 }
+function teamCaseTrackingEnabled(){return process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CALENDAR_ENABLED==='true'&&process.env.CRM_CASE_TRACKING_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CASE_TRACKING_ENABLED==='true';}
 
 async function mobileStaff(request: Request) {
   const staff = await staffForSession(sessionFrom(request));
@@ -392,6 +393,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         id:notice.$id, title:notice.title, eventAt:notice.eventAt, read:notice.read,
         ...(["task-escalation","first-response"].includes(notice.kind)?{escalation:true}:{}),target:notice.kind==="case-review"?"case":notice.kind==="task-escalation"?"task":["first-response","handoff"].includes(notice.kind)?"lead":notice.kind, targetId:notice.kind==="handoff"?notice.entityId:notice.sourceId,
       }))});
+    }
+    if(params.resource==='team-case-list'||params.resource==='team-case-tracking'){
+      if(!teamCaseTrackingEnabled())return reply({error:'Team application tracking is unavailable.'},404);
+      const staff=await staffForSession(sessionFrom(request));allow(isRestrictedManager(staff));
+      return reply(params.resource==='team-case-list'?await teamCasesForTracking(staff,new URL(request.url).searchParams.get('after')||''):await loadCaseTracking(staff,recordId(request,'application')));
     }
     if(params.resource==='case-tracking'){
       if(process.env.CRM_MOBILE_CASE_TRACKING_ENABLED!=='true')return reply({error:'Application tracking is unavailable.'},404);
@@ -997,6 +1003,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(body.attendees!==undefined){if(process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true'||!Array.isArray(body.attendees))return reply({error:'Invalid attendee details.'},400);form.set('attendees',JSON.stringify(body.attendees));}
       return reply(mobileAppointment(await bookAppointment(staff,leadId,form),staff));
     }
+    if(params.resource==='team-case-tracking'){
+      if(!teamCaseTrackingEnabled())return reply({error:'Team application tracking is unavailable.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const staff=await staffForSession(sessionFrom(request));allow(isRestrictedManager(staff));const id=recordId(request,'application'),raw=await(await boundedBody(request,16384,'Application tracking')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='caseVersion,value,version')return reply({error:'Invalid tracking details.'},400);
+      return reply(await saveCaseTracking(staff,id,body.caseVersion,body.version,body.value));
+    }
     if(params.resource==='case-tracking'){
       if(process.env.CRM_MOBILE_CASE_TRACKING_ENABLED!=='true')return reply({error:'Application tracking is unavailable.'},404);
       if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);
@@ -1216,6 +1229,6 @@ export function action({ request, params }: ActionFunctionArgs) {
       await appwrite("/account/sessions/current", { method: "DELETE", session: secret });
       return reply({ error: "Could not establish a staff session." }, 503);
     }
-    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true}:{}) });
+    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamCaseTrackingAvailable:teamCaseTrackingEnabled()}:{}) });
   });
 }

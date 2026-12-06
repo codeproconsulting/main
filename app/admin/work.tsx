@@ -26,7 +26,7 @@ export async function loader({request,params}:LoaderFunctionArgs){const staff=aw
  try{record=params.id?await getDocument<CaseRecord&Appointment>(collection,params.id):null;}catch(error){if(error instanceof AppwriteError&&error.status===404)throw new Response("Record not found",{status:404});throw error;}if(record)await leadFor(staff,record.leadId);
  if(teamReadOnly && record) {
   const { $id, leadId, title, status, startsAt, endsAt, kind, institution, course, stage, country, intake, deadline, version }=record;
-  return {caseTrackingAvailable:!calendar&&!teamReadOnly&&process.env.CRM_CASE_TRACKING_ENABLED==="true",weeklyAvailable:calendar&&process.env.CRM_APPOINTMENT_WEEK_ENABLED==="true",attendeesAvailable:false,calendarExportAvailable:false,caseSettings:null,appointmentRemindersAvailable:false,calendar,record:{reminderOffsets:undefined,$id,leadId,title,status,startsAt,endsAt,kind,institution,course,stage,country,intake,deadline,version,location:"",notes:"",owner:""},records:[],leadId,page:1,hasMore:false,creating:false,teamReadOnly,after:"",next:""};
+  return {caseTrackingAvailable:!calendar&&process.env.CRM_CASE_TRACKING_ENABLED==="true",weeklyAvailable:calendar&&process.env.CRM_APPOINTMENT_WEEK_ENABLED==="true",attendeesAvailable:false,calendarExportAvailable:false,caseSettings:null,appointmentRemindersAvailable:false,calendar,record:{reminderOffsets:undefined,$id,leadId,title,status,startsAt,endsAt,kind,institution,course,stage,country,intake,deadline,version,location:"",notes:"",owner:""},records:[],leadId,page:1,hasMore:false,creating:false,teamReadOnly,after:"",next:""};
  }
  if(teamReadOnly) {
   const after=url.searchParams.get("after")??"";
@@ -61,6 +61,7 @@ export default function Work(){const {caseTrackingAvailable,weeklyAvailable,atte
     {calendar ? <><p>Starts {displayDate(record.startsAt)}</p><p>Ends {displayDate(record.endsAt)}</p></> :
       <><p>{[record.kind,record.course,record.country,record.intake].filter(Boolean).join(" · ")}</p><p>Deadline {displayDate(record.deadline)}</p></>}
     <Link to={`/admin/leads/${record.leadId}`}>Open lead</Link>
+    {!calendar&&caseTrackingAvailable&&<p><Link className="crm-button secondary" to={`/admin/applications/${record.$id}/tracking`}>Application tracking details</Link></p>}
     <ActionError error={result?.error}/>
     {calendar && record.status === "Booked" && <Form key={record.version} method="post" className="crm-form">
       <input type="hidden" name="version" value={record.version}/>

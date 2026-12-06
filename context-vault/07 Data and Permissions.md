@@ -525,3 +525,5 @@ The web team schedule rechecks the current active manager, active team and appoi
 Native restricted-manager team calendar APIs use the authenticated session and recheck active team and lead scope; detailed responses project appointment summary fields only. Existing general mobile APIs continue to reject restricted managers. [[Sessions/2026-12-06-weekly-calendar]]
 
 Application tracking details are private and accessible through current application/lead scope; audit entries exclude raw values. Restricted team managers are not yet supported by this service. [[Sessions/2026-12-06-case-tracking-details]]
+
+Restricted-team application tracking now uses active-team and current lead/application checks on web and separately gated native team endpoints. The shared general mobile guard remains unchanged. [[Sessions/2026-12-06-case-tracking-details]]

@@ -517,6 +517,15 @@ test('team weekly schedule isolates team records and checks active manager and t
  }finally{delete process.env.CRM_APPOINTMENT_WEEK_ENABLED;}
 });
 
+test('team application tracking discovers only current team cases and rechecks scope',async()=>{
+ options.strictQueue=true;dependencies.case_tracking_details=new Map();const actor={...manager,managerScope:'team',teamId:'team-alpha'};profiles.set(actor.$id,actor);dependencies.crm_teams.set('team-alpha',{$id:'team-alpha',status:'active'});leads.set('alpha',{$id:'alpha',teamId:'team-alpha',owner:counselor.$id});leads.set('beta',{$id:'beta',teamId:'team-beta',owner:counselor.$id});
+ for(let i=1;i<=26;i++){const id='case-'+String(i).padStart(2,'0');dependencies.cases.set(id,{$id:id,leadId:'alpha',owner:counselor.$id,institution:'Synthetic institution',kind:'Education',country:'Germany',stage:'Submitted',version:1,notes:'PRIVATE_SYNTHETIC_NOTE'});}dependencies.cases.set('outside',{$id:'outside',leadId:'beta',owner:counselor.$id,institution:'Other team',version:1});
+ const service=await vite.ssrLoadModule('/app/admin/case-tracking.server.ts');process.env.CRM_CASE_TRACKING_ENABLED='true';try{const first=await service.teamCasesForTracking(actor,'');assert.equal(first.applications.length,25);assert.equal(first.next,'case-25');assert.ok(!JSON.stringify(first).includes('PRIVATE_SYNTHETIC_NOTE'));assert.ok(first.applications.every(row=>row.id!=='outside'));assert.equal((await service.teamCasesForTracking(actor,first.next)).applications[0].id,'case-26');
+ const value={reference:'Synthetic',conditions:'',decision:'',nextAction:''};assert.equal((await service.saveCaseTracking(actor,'case-01',1,0,value)).version,1);leads.get('alpha').teamId='team-beta';await assert.rejects(()=>service.loadCaseTracking(actor,'case-01'),errorStatus(404));leads.get('alpha').teamId='team-alpha';
+ let entered,release;const waiting=new Promise(resolve=>entered=resolve),gate=new Promise(resolve=>release=resolve);options.pause={collection:'cases',method:'GET',enter:entered,wait:gate};const pending=service.teamCasesForTracking(actor,'');await waiting;leads.get('alpha').teamId='team-beta';release();assert.equal((await pending).applications.length,0);leads.get('alpha').teamId='team-alpha';profiles.set(actor.$id,{...actor,active:false});await assert.rejects(()=>service.teamCasesForTracking(actor,''),errorStatus(403));
+ }finally{delete process.env.CRM_CASE_TRACKING_ENABLED;}
+});
+
 
 test('team follow-up mutations honor current parent, staff scope, version, and handoff consistency',async()=>{
  const actor={...manager,managerScope:'team',teamId:'team-alpha'};

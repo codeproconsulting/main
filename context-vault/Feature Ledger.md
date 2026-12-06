@@ -918,3 +918,5 @@ CAL-WEEK-01 stages an isolated online-only native team calendar session alongsid
 CASE-DETAILS-01 begins the approved application reference, conditions, decision and next-action workflow. Not implemented. [[Sessions/2026-12-06-case-tracking-details]]
 
 CASE-DETAILS-01 stages scoped application reference, conditions, decision and next-action notes on web/native. Synthetic service, web, mobile API and native draft tests plus CRM verifier and native typecheck/lint/147 tests pass. Native `3574415` local only. Team-manager access, web draft guard, schema and target/browser/device/release remain open. [[Sessions/2026-12-06-case-tracking-details]]
+
+CASE-DETAILS-01 stages team-restricted web/native tracking, a web unsaved-navigation/stale-save guard and native in-memory background draft rechecks. Focused 106 tests, CRM verifier and native typecheck/lint/149 tests pass. Native `522f7e1` local only. Target schema, native router, real browser/device and release remain open. [[Sessions/2026-12-06-case-tracking-details]]
