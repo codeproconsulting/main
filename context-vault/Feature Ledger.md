@@ -886,3 +886,7 @@ CRM-TAGS-FILTER-01: connected synthetic web loader/form and mobile API checks pa
 CRM-TAGS-FILTER-01: staged per-batch staff locking, tag-index epoch and final returned-lead rechecks. Synthetic index-change, reassignment and uncertain-epoch tests pass; production lock, target load/query, browser/device and release remain.
 
 CRM-TAGS-FILTER-01: production-mode synthetic epoch uncertainty retains locks; scope/revocation/reassignment races and 1,000 additional matches pass. Result memory is page-bounded, but full scan, real target load, browser/device and rollout remain.
+
+CRM-TAGS-FILTER-01 remains staged, default-off and awaiting target/load/browser/device acceptance. MOB-MANUAL-DRAFT-01 starts durable account-bound manual enquiry draft and process-death retry recovery; not yet implemented. [[Sessions/2026-12-05-manual-draft]]
+
+MOB-MANUAL-DRAFT-01: native 9e99a08 stages account-bound encrypted draft recovery, offline editing of a previously opened form and immutable uncertain retry. Native typecheck/lint/136 tests and CRM verifier pass. Real Router/device/process-death, target and release remain open.

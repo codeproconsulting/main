@@ -916,3 +916,5 @@ Tag filtering requires source-only membership/progress/verification schemas, com
 The source-only `lead_tag_index_epoch` collection must be provisioned with other tag schemas before coordinated activation. All tag-index writers must run the epoch-aware release; do not enable reads until target and retained-lock checks pass.
 
 Synthetic lock retention is verified only with an in-memory Appwrite stand-in. Real retained-lock recovery, Appwrite query/index behavior and high-cardinality latency remain required before activation.
+
+Manual enquiry draft changes exist only in native local source; no APK/OTA publication or server deployment was performed. Compatible delivery and real-device acceptance remain separate.

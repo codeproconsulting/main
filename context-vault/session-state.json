@@ -1,50 +1,48 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-05-tag-filter",
+  "sessionId": "2026-12-05-manual-draft",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-TAGS-FILTER-01",
-  "objective": "Implement scoped, paginated enquiry tag filtering across web and native.",
+  "activeFeature": "MOB-MANUAL-DRAFT-01",
+  "objective": "Implement account-bound durable manual enquiry drafts with safe retry after process restart.",
   "scope": [
-    "Complete exact tag filtering over authorized enquiries",
-    "Maintain filter correctness across tag changes and pagination",
-    "Web and native list integration"
+    "Encrypted account-bound manual enquiry draft storage",
+    "Restore, edit and discard drafts with lifecycle guards",
+    "Preserve immutable submission identity and uncertain-write recovery"
   ],
   "outOfScope": [
-    "Production provisioning, deployment, physical-device acceptance and OTA"
+    "Automatic submission or production/device/OTA acceptance"
   ],
   "acceptance": [
     {
-      "id": "TAG-FILTER-INDEX",
-      "description": "Tag membership is queryable and remains correct when tags change.",
+      "id": "DRAFT-STORAGE",
+      "description": "Drafts persist securely across process restarts and remain isolated by account.",
       "status": "pending",
-      "evidence": "Default-off source stages index maintenance, backfill, two-way verification, repair and activation. Production-mode synthetic test confirms uncertain epoch writes retain enquiry and staff locks and block retry. Coordinated writer rollout, target schema and browser acceptance remain open."
+      "evidence": "Source stages encrypted, account/origin-bound two-bank storage for one manual draft. Synthetic tests cover account isolation, corruption and lost manifest acknowledgment. Real device and process-death acceptance remain pending."
     },
     {
-      "id": "TAG-FILTER-SCOPE",
-      "description": "Filtering and pagination enforce current staff scope and combine correctly with other filters.",
+      "id": "DRAFT-RETRY",
+      "description": "An uncertain submission retains its original identifier and payload after restart and cannot create a duplicate.",
       "status": "pending",
-      "evidence": "Per-batch locking with epoch and current staff scope checks plus final enquiry revalidation staged. Synthetic tests cover index changes, staff revocation/scope changes, reassignment and over 1,000 matches; target concurrency/load and Appwrite query remain unverified."
+      "evidence": "Source persists submission ID and immutable attempted payload before sending; synthetic interaction tests cover lost reply and same-ID retry, plus editable recovery after a definite first-attempt 400. Target and device acceptance remain pending."
     },
     {
-      "id": "TAG-FILTER-CLIENTS",
-      "description": "Web and native users can filter, clear and page tagged enquiries.",
+      "id": "DRAFT-CLIENT",
+      "description": "Staff can safely recover, edit, submit or discard a draft with clear offline and failure states.",
       "status": "pending",
-      "evidence": "Web loader/form action and mobile API pass synthetic ready/unready index and counselor-scope checks; native capability client checks pass. Actual browser/device and target acceptance remain pending."
+      "evidence": "Native source restores and edits a previously opened form offline, saves explicitly or with a 350 ms debounce, and requires online submission. Synthetic component lifecycle checks pass; Router/device and real storage acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Measure high-cardinality query and per-batch lock duration against representative Appwrite before release, and complete browser/device acceptance when authorized. Continue independent approved source features after recording these external gates; the query still scans every matching membership.",
+      "action": "Verify native manual enquiry draft with actual Router lifecycle, storage failure, account/session changes and crash timing; confirm no duplicate submission on the target when authorized. The first form must be opened online, and the latest edit can be lost before debounced persistence. Keep deployment/device/OTA deferred.",
       "files": [
-        "app/admin/tagged-leads.server.ts",
-        "app/admin/leads.tsx",
-        "app/admin/mobile-api.ts",
-        "app/admin/lead-tag-backfill.tsx",
-        "tests/tagged-leads.test.mjs",
+        "../Proconsulting-App/src/ManualLeadCreate.tsx",
+        "../Proconsulting-App/src/manual-enquiry-draft.ts",
         "../Proconsulting-App/src/NativeWorkspace.tsx",
-        "../Proconsulting-App/tests/lead-views-api.test.mjs"
+        "../Proconsulting-App/tests/manual-enquiry-recovery-interaction.test.mjs",
+        "app/admin/manual-leads.server.ts"
       ]
     }
   ],
@@ -155,7 +153,9 @@
     "CRM-COMM-02 is default-off and source-only. Its staff-recorded permission and restriction fields do not establish marketing consent or automatically block outbound communication; no provider activation occurred. Additive schema and target/browser/device acceptance remain pending.",
     "CRM-EDU-01 is default-off and source-only. Education profile data is not automatically copied from intake or merged between duplicate enquiries; archived duplicate profiles remain read-only. Additive schema, target/browser/device acceptance and production rollout remain pending.",
     "MOB-OFFLINE-01 remains staged: real Router and physical-device acceptance, target schema and release remain pending. Resume those gates when authorized; no completion claimed.",
-    "Tag filtering scans all active memberships for a tag, materializes matches and holds staffAccessLock throughout; high-cardinality tags may delay staff mutations or time out. Query/index compatibility, load and lock recovery require target acceptance before enabling."
+    "Tag filtering scans all active memberships for a tag, materializes matches and holds staffAccessLock throughout; high-cardinality tags may delay staff mutations or time out. Query/index compatibility, load and lock recovery require target acceptance before enabling.",
+    "CRM-TAGS-FILTER-01 remains staged and default-off; target query/load, coordinated writers, browser/device and release remain pending.",
+    "Manual enquiry drafts require an online-issued form before offline editing. Autosave is debounced 350 ms and background/unmount flush is best effort; a sudden kill may lose the latest edits. Device storage is not a backup. An already uncertain submission remains immutable until resolved or explicitly discarded."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -324,31 +324,32 @@
     "bulkFollowUps": "Locally verified source; flags default-off. Target, browser, device, worker, deployment and OTA acceptance remain unverified.",
     "teamLeadFilter": "Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.",
     "offlineFollowUp": "Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.",
-    "tagFiltering": "Default-off web/native filtering stages per-batch locks, epoch and final scope rechecks. Production-mode synthetic retained-lock and 1,000-match checks pass; CRM verifier passes. Native 17760c8 local only. Target schema/load, coordinated writers, browser/device and release remain unverified."
+    "tagFiltering": "Default-off web/native filtering stages per-batch locks, epoch and final scope rechecks. Production-mode synthetic retained-lock and 1,000-match checks pass; CRM verifier passes. Native 17760c8 local only. Target schema/load, coordinated writers, browser/device and release remain unverified.",
+    "manualEnquiryDraft": "Native source staged locally through 9e99a08; typecheck/lint/136 tests and CRM verifier pass. First form requires online access; synthetic storage and component checks only. No actual device, target, APK, OTA or deployment acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:42:52.342Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1EGBS7/typecheck.log"
+      "checkedAt": "2026-12-06T02:35:37.525Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:43:20.607Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1EGBS7/test.log"
+      "checkedAt": "2026-12-06T02:36:06.279Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-05T18:43:27.559Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1EGBS7/build.log"
+      "checkedAt": "2026-12-06T02:36:13.476Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/build.log"
     }
   ],
-  "updatedAt": "2026-12-05T18:43:47.773Z",
+  "updatedAt": "2026-12-06T02:36:46.117Z",
   "verifiedSourceFingerprint": "a49c9af6bd47f2773d2c64c37858c9c425228f2ae7a63e5c1a0cb1dfc39586d3"
 }

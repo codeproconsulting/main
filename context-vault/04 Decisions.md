@@ -833,3 +833,5 @@ Even if no tag memberships exist, tag filtering runs the standard enquiry filter
 Index-changing writes advance an epoch under staffAccessLock; an uncertain epoch write retains the lock. Indexed reads recheck epoch and staff scope between batches and fail on change; final returned enquiries are revalidated. Out-of-band writes and mixed-version processes remain outside this guarantee.
 
 Tag scan memory for results is bounded by 25 times the requested page plus the current batch; ordered membership IDs replace a full seen-ID set. It still scans all matching memberships to calculate total.
+
+Manual enquiry drafts are a single encrypted per-account device draft, with explicit submission. After an uncertain attempt the original payload and ID stay immutable; only a definite first-attempt 400 or a request known not to have been sent permits editing again.

@@ -507,3 +507,5 @@ MOB-OFFLINE-01: Offline sync is limited to a current active owner of both the pe
 Tag-filter queries re-read the current staff record, enforce existing counselor/team scope through enquiry queries and hold staffAccessLock. Management activation requires explicit confirmation; mixed-version processes are not automatically detected.
 
 Tag reads recheck current staff role/team for every batch and current scope/version for each returned enquiry; an index epoch change aborts the result. Counts remain a live scan, not a transactional snapshot.
+
+Manual enquiry drafts contain private enquiry details and are stored encrypted, bound to the staff account and configured origin. Access requires a valid local session; device storage is not a backup and must not be copied into documentation.

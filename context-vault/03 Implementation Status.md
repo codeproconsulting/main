@@ -1132,3 +1132,5 @@ CRM-TAGS-FILTER-01 synthetic connected web loader/action and mobile API checks p
 CRM-TAGS-FILTER-01 now stages segmented staff locks, epoch consistency and final scope/version rechecks. Target query/load, production lock behavior, browser/device and coordinated release remain open.
 
 CRM-TAGS-FILTER-01 synthetic production-mode tests confirm uncertain epoch writes retain lead and staff locks. Synthetic query checks cover access changes and 1,000 additional matches; real target load and release remain open.
+
+MOB-MANUAL-DRAFT-01 stages offline recovery and retry-safe manual enquiry draft source. Synthetic checks pass; actual Router, secure storage, process-death, device and target acceptance remain open.

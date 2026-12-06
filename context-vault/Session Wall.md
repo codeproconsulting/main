@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-tag-filter]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-05-manual-draft]].
 
 ## Resume here
 
-**Session:** 2026-12-05-tag-filter
+**Session:** 2026-12-05-manual-draft
 
-**Active feature:** CRM-TAGS-FILTER-01
+**Active feature:** MOB-MANUAL-DRAFT-01
 
 **State:** in_progress
 
-**Objective:** Implement scoped, paginated enquiry tag filtering across web and native.
+**Objective:** Implement account-bound durable manual enquiry drafts with safe retry after process restart.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Complete exact tag filtering over authorized enquiries
-- Maintain filter correctness across tag changes and pagination
-- Web and native list integration
+- Encrypted account-bound manual enquiry draft storage
+- Restore, edit and discard drafts with lifecycle guards
+- Preserve immutable submission identity and uncertain-write recovery
 
 ## Out of scope
 
-- Production provisioning, deployment, physical-device acceptance and OTA
+- Automatic submission or production/device/OTA acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TAG-FILTER-INDEX | Tag membership is queryable and remains correct when tags change. | pending | Default-off source stages index maintenance, backfill, two-way verification, repair and activation. Production-mode synthetic test confirms uncertain epoch writes retain enquiry and staff locks and block retry. Coordinated writer rollout, target schema and browser acceptance remain open. |
-| TAG-FILTER-SCOPE | Filtering and pagination enforce current staff scope and combine correctly with other filters. | pending | Per-batch locking with epoch and current staff scope checks plus final enquiry revalidation staged. Synthetic tests cover index changes, staff revocation/scope changes, reassignment and over 1,000 matches; target concurrency/load and Appwrite query remain unverified. |
-| TAG-FILTER-CLIENTS | Web and native users can filter, clear and page tagged enquiries. | pending | Web loader/form action and mobile API pass synthetic ready/unready index and counselor-scope checks; native capability client checks pass. Actual browser/device and target acceptance remain pending. |
+| DRAFT-STORAGE | Drafts persist securely across process restarts and remain isolated by account. | pending | Source stages encrypted, account/origin-bound two-bank storage for one manual draft. Synthetic tests cover account isolation, corruption and lost manifest acknowledgment. Real device and process-death acceptance remain pending. |
+| DRAFT-RETRY | An uncertain submission retains its original identifier and payload after restart and cannot create a duplicate. | pending | Source persists submission ID and immutable attempted payload before sending; synthetic interaction tests cover lost reply and same-ID retry, plus editable recovery after a definite first-attempt 400. Target and device acceptance remain pending. |
+| DRAFT-CLIENT | Staff can safely recover, edit, submit or discard a draft with clear offline and failure states. | pending | Native source restores and edits a previously opened form offline, saves explicitly or with a 350 ms debounce, and requires online submission. Synthetic component lifecycle checks pass; Router/device and real storage acceptance remain pending. |
 
 ## Exact next actions
 
-1. Measure high-cardinality query and per-batch lock duration against representative Appwrite before release, and complete browser/device acceptance when authorized. Continue independent approved source features after recording these external gates; the query still scans every matching membership.
-   Files: `app/admin/tagged-leads.server.ts`, `app/admin/leads.tsx`, `app/admin/mobile-api.ts`, `app/admin/lead-tag-backfill.tsx`, `tests/tagged-leads.test.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/tests/lead-views-api.test.mjs`
+1. Verify native manual enquiry draft with actual Router lifecycle, storage failure, account/session changes and crash timing; confirm no duplicate submission on the target when authorized. The first form must be opened online, and the latest edit can be lost before debounced persistence. Keep deployment/device/OTA deferred.
+   Files: `../Proconsulting-App/src/ManualLeadCreate.tsx`, `../Proconsulting-App/src/manual-enquiry-draft.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/tests/manual-enquiry-recovery-interaction.test.mjs`, `app/admin/manual-leads.server.ts`
 
 ## Known risks and unfinished work
 
@@ -149,12 +149,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-EDU-01 is default-off and source-only. Education profile data is not automatically copied from intake or merged between duplicate enquiries; archived duplicate profiles remain read-only. Additive schema, target/browser/device acceptance and production rollout remain pending.
 - MOB-OFFLINE-01 remains staged: real Router and physical-device acceptance, target schema and release remain pending. Resume those gates when authorized; no completion claimed.
 - Tag filtering scans all active memberships for a tag, materializes matches and holds staffAccessLock throughout; high-cardinality tags may delay staff mutations or time out. Query/index compatibility, load and lock recovery require target acceptance before enabling.
+- CRM-TAGS-FILTER-01 remains staged and default-off; target query/load, coordinated writers, browser/device and release remain pending.
+- Manual enquiry drafts require an online-issued form before offline editing. Autosave is debounced 350 ms and background/unmount flush is best effort; a sudden kill may lose the latest edits. Device storage is not a backup. An already uncertain submission remains immutable until resolved or explicitly discarded.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-05T18:42:52.342Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1EGBS7/typecheck.log`
-- **passed**: `npm run test` (2026-12-05T18:43:20.607Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1EGBS7/test.log`
-- **passed**: `npm run build` (2026-12-05T18:43:27.559Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1EGBS7/build.log`
+- **passed**: `npm run typecheck` (2026-12-06T02:35:37.525Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/typecheck.log`
+- **passed**: `npm run test` (2026-12-06T02:36:06.279Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/test.log`
+- **passed**: `npm run build` (2026-12-06T02:36:13.476Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-W8EX1a/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -327,5 +329,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **teamLeadFilter**: Locally verified source; web and mobile flags default-off. Existing team index and directory require target verification; no deployment or OTA.
 - **offlineFollowUp**: Source implemented; CRM general checks and native typecheck/lint/130 tests passed. Native aa287ac local only. WorkspaceRoute and guard verified together with a simulated Expo removal hook; real Router/device, target schema, deployment and OTA remain pending.
 - **tagFiltering**: Default-off web/native filtering stages per-batch locks, epoch and final scope rechecks. Production-mode synthetic retained-lock and 1,000-match checks pass; CRM verifier passes. Native 17760c8 local only. Target schema/load, coordinated writers, browser/device and release remain unverified.
+- **manualEnquiryDraft**: Native source staged locally through 9e99a08; typecheck/lint/136 tests and CRM verifier pass. First form requires online access; synthetic storage and component checks only. No actual device, target, APK, OTA or deployment acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
