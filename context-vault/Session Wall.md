@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-communication-templates]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-partner-directory]].
 
 ## Resume here
 
-**Session:** 2026-12-06-communication-templates
+**Session:** 2026-12-06-partner-directory
 
-**Active feature:** COMMS-TEMPLATE-01
+**Active feature:** CASE-PARTNER-01
 
 **State:** in_progress
 
-**Objective:** Provide reusable manual communication templates for authorized staff on web and native.
+**Objective:** Provide a private university and partner directory with entry requirements for application workflows on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Manager-maintained reusable message templates
-- Scoped template discovery and lead-context use on web and native
-- Explicit user-initiated handoff with contact restrictions and no delivery claims
+- Manager-maintained versioned directory and entry requirements
+- Scoped web/native directory discovery and application selection
+- Preserve legacy free-form applications and historical details
 
 ## Out of scope
 
-- Automated delivery, provider setup, production deployment and device acceptance
+- External partner integrations, target provisioning, production deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| COMMS-TEMPLATE-MANAGE | Authorized managers can create and maintain versioned templates safely. | pending | Web management, versioned service and source-only private schema staged; synthetic role/version tests and general checks pass. Ambiguous-write and dedicated web acceptance remain pending. |
-| COMMS-TEMPLATE-SCOPE | Staff template use respects current lead access and contact restrictions. | pending | Synthetic service checks cover current lead scope, archived and restricted enquiries, stale selection and valid/invalid destinations. Handoff preparation holds lead/template/staff locks. Dedicated API/race and target acceptance remain pending. |
-| COMMS-TEMPLATE-CLIENTS | Web and native staff can use templates with explicit user-initiated handoff and accurate delivery labeling. | pending | Web and native staged explicit email, WhatsApp and SMS handoff. Synthetic native component and server tests, CRM verifier and native typecheck/lint/155 tests pass. Dedicated API, actual browser/device and external app acceptance remain pending. |
+| CASE-PARTNER-MANAGE | Authorized managers maintain directory entries and requirements with safe versions and audit. | pending | Not implemented. |
+| CASE-PARTNER-SCOPE | Directory discovery and application linking respect current staff and enquiry scope. | pending | Not implemented. |
+| CASE-PARTNER-CLIENTS | Web and native staff can find and use directory entries without breaking legacy applications. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Exercise the complete web and mobile API handoff paths with synthetic authentication, cross-origin, changed template/restriction and access-race tests; add management uncertain-write and retained-lock coverage. Verify no sensitive URL is cached or logged. Target schema, real external app/browser/device and release remain deferred.
-   Files: `app/admin/message-templates.server.ts`, `app/admin/lead-message-templates.tsx`, `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `tests/manual-leads.test.mjs`, `../Proconsulting-App/tests/lead-message-templates.test.mjs`
+1. Inspect current web/native application creation and editing, authorization, additive schema, and handoff/duplicate workflows; implement versioned private partner directory, scoped discovery and safe application selection with legacy compatibility.
+   Files: `app/admin/operations.server.ts`, `app/admin/work.tsx`, `app/admin/mobile-api.ts`, `scripts/appwrite-schema.mjs`, `../Proconsulting-App/src/ApplicationCreate.tsx`, `../Proconsulting-App/src/Applications.tsx`
 
 ## Known risks and unfinished work
 
@@ -170,9 +170,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T09:14:34.000Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e9fqk3/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T09:15:03.451Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e9fqk3/test.log`
-- **passed**: `npm run build` (2026-12-06T09:15:09.687Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e9fqk3/build.log`
+No checks recorded for this checkpoint.
 
 Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
@@ -351,6 +349,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **weeklyCalendar**: Web and isolated native team calendar staged behind three default-off gates. Synthetic auth/team-scope/API and native component tests pass; CRM verifier and native typecheck/lint/145 tests pass. Native 60a32cb local only. Full native router/device, target schema/query, deployment and OTA remain unverified.
 - **caseTrackingDetails**: Team web/native tracking and web draft guard staged. Synthetic scope/race, web guard/API and native draft/background checks pass; CRM verifier and native typecheck/lint/149 tests pass. Native 522f7e1 local only; collection unapplied and all flags default-off. No target, browser/device, deployment or OTA acceptance.
 - **caseFollowUps**: Source staged; synthetic operator forward reconciliation covers four interruption boundaries and recurring recovery; actual operator, Appwrite target, worker, browser/device, deployment and OTA acceptance remain pending. Gates default off.
-- **messageTemplates**: Web/native manual handoff staged; synthetic service and native component tests, CRM verifier, native typecheck/lint/155 tests pass. Native aa13b88 local only. Dedicated API/browser/device, target schema and deployment pending; gates off.
+- **messageTemplates**: Connected source staged; synthetic web/mobile authenticated handoff, restrictions, scope race, no-store and retained-lock checks plus CRM verifier pass. Native aa13b88 local only. Actual browser/device, external-app, target schema and deployment acceptance pending; gates off.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

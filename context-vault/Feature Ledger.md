@@ -938,3 +938,9 @@ COMMS-TEMPLATE-01 stages a default-off versioned manager/staff service and sourc
 COMMS-TEMPLATE-01 stages web management and lead-scoped web/native text discovery with communication restriction checks. Synthetic role/restriction tests, CRM verifier and native checks pass; native `541136a` local only. Direct app handoff and dedicated client/API, recovery, device and target acceptance remain open. [[Sessions/2026-12-06-communication-templates]]
 
 COMMS-TEMPLATE-01 stages explicit web/native app handoff with scoped version and contact restriction checks, international phone validation and no delivery claim. Synthetic service and component checks pass; API/browser/device, target and release acceptance remain open. [[Sessions/2026-12-06-communication-templates]]
+
+COMMS-TEMPLATE-01 authenticated synthetic web/mobile handoff checks now cover private no-store responses, restrictions, stale selection and origin rejection. Synthetic reassignment and unconfirmed-write lock retention pass. Target, browser/device and external app acceptance remain open. [[Sessions/2026-12-06-communication-templates]]
+
+COMMS-TEMPLATE-01 source is staged across web/native with synthetic service, route and retained-lock checks and required CRM verification. No target, real browser/device or external-app acceptance; flags stay off. [[Sessions/2026-12-06-communication-templates]]
+
+CASE-PARTNER-01 begins the approved university/partner directory and entry requirements workflow; not implemented. [[Sessions/2026-12-06-partner-directory]]
