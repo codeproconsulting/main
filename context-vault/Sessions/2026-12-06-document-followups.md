@@ -21,3 +21,7 @@ Web and native checklist screens stage explicit internal follow-up creation for 
 An additional ambiguous-intent check now retains the lead and staff locks if the document follow-up audit creation cannot be confirmed. A focused synthetic test covers this boundary. The first full native run found an outdated checklist component mock; it was corrected for the rerun.
 
 CRM verifier passed typecheck, tests and build after adding ambiguous-intent lock retention; native typecheck/lint and 162 tests passed after the mock correction. Native `2d6b776` is local only. Target, worker and real client acceptance remain pending.
+
+Synthetic race tests now reject a document becoming ready or enquiry reassignment during lookup. Authenticated mobile API tests simulate a lost task acknowledgement and final-audit failure, then retry the same submission without creating another task. This in-memory test does not prove target lock recovery; real target and worker acceptance remain deferred.
+
+The full CRM verifier passed typecheck, tests and build after the additional race and lost-ack tests. Target lock recovery and real client acceptance remain open.

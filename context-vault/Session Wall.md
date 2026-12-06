@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-document-followups]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-inactivity-review]].
 
 ## Resume here
 
-**Session:** 2026-12-06-document-followups
+**Session:** 2026-12-06-inactivity-review
 
-**Active feature:** CASE-DOC-FOLLOWUP-01
+**Active feature:** CRM-INACTIVITY-01
 
 **State:** in_progress
 
-**Objective:** Create retry-safe internal case-linked follow-ups for incomplete application documents on web and native.
+**Objective:** Create safe configurable internal review tasks for genuinely inactive enquiries on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Explicit internal follow-up for incomplete application checklist categories
-- Current scope, checklist and application version validation
-- Web and native creation with safe retry and clear no-delivery labeling
+- Management inactivity settings and worker health
+- Evidence-based scoped inactivity detection and retry-safe task creation
+- Staff visibility and explicit internal-only labeling
 
 ## Out of scope
 
-- Automatic customer outreach, provider delivery, target deployment and physical-device acceptance
+- Automatic customer outreach, provider setup, target worker activation, production deployment and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CASE-DOC-FOLLOWUP-SCOPE | Follow-up creation validates current staff, enquiry, application, checklist and incomplete category. | pending | First creation rechecks current staff, case, snapshot and incomplete status under lead/staff locks. Synthetic stale snapshot, ready document and foreign-owner denial pass; mid-query race and target acceptance remain pending. |
-| CASE-DOC-FOLLOWUP-RETRY | Repeated or uncertain submissions do not duplicate tasks and are recoverable. | pending | Deterministic task/audit identity binds checklist version/category. Synthetic exact retry after status change, altered intent, ambiguous audit and task write lock retention pass; target recovery and worker acceptance remain pending. |
-| CASE-DOC-FOLLOWUP-CLIENTS | Web and native staff can create internal follow-ups without implying an external request. | pending | Web and native clients stage explicit internal task creation with no customer-contact claim. Synthetic web/mobile API and native background/uncertain tests pass; actual browser/device acceptance remains pending. |
+| CRM-INACTIVITY-POLICY | Management can configure inactivity review without conflating lead record age with last activity. | pending | Not implemented. |
+| CRM-INACTIVITY-WORKER | A bounded worker creates at most one internal task per verified inactivity cycle and handles races and uncertain writes safely. | pending | Not implemented. |
+| CRM-INACTIVITY-CLIENTS | Web and native staff can identify why a review task was generated and management can inspect health. | pending | Not implemented. |
 
 ## Exact next actions
 
-1. Test scope and document-status changes during lookup, mobile/web retry after ambiguous responses, and audit reconciliation boundaries for the internal document follow-up; verify existing task callers are unaffected. Keep target, worker and browser/device release deferred.
-   Files: `app/admin/crm.server.ts`, `app/admin/case-checklists.server.ts`, `app/admin/application-checklist.tsx`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `tests/mobile-api.test.mjs`, `../Proconsulting-App/tests/document-checklist-followup.test.mjs`
+1. Inspect task/appointment/contact activity and existing worker checkpoint patterns; define conservative inactivity evidence and build a default-off, bounded, retry-safe internal review workflow, settings and web/native visibility.
+   Files: `app/admin/contact-attempt.server.ts`, `app/admin/crm.server.ts`, `app/admin/first-response-settings.server.ts`, `scripts`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`
 
 ## Known risks and unfinished work
 
@@ -173,11 +173,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T17:35:30.876Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9eUHDL/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T17:36:01.328Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9eUHDL/test.log`
-- **passed**: `npm run build` (2026-12-06T17:36:08.019Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9eUHDL/build.log`
+No checks recorded for this checkpoint.
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -357,6 +355,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **messageTemplates**: Connected source staged; synthetic web/mobile authenticated handoff, restrictions, scope race, no-store and retained-lock checks plus CRM verifier pass. Native aa13b88 local only. Actual browser/device, external-app, target schema and deployment acceptance pending; gates off.
 - **partnerDirectory**: Web/native directory, application snapshots and name search staged. CRM verifier and native typecheck/lint/157 tests pass; native 11dfb15 local only. Actual target full-text/cursor queries, browser/device and deployment remain pending; flags off.
 - **reusableChecklists**: Connected source staged; synthetic scope, races, manager web, audit recovery, native background and CRM/native general checks pass. Native fa29fd0 local only; target schema, scanner, device and deployment pending; gates off.
-- **documentFollowUps**: Connected internal task source staged; synthetic service/web/mobile and native checks pass. CRM verifier and native typecheck/lint/162 tests pass. Native 2d6b776 local only; no target, worker, device, deployment or OTA.
+- **documentFollowUps**: Connected source staged; synthetic status/reassignment races, exact retry, lost task acknowledgement and interrupted-audit checks plus CRM verifier pass. Native 2d6b776 local only; target lock recovery, worker, browser/device and release pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

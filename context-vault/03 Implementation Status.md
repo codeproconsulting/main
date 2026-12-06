@@ -1180,3 +1180,5 @@ CASE-CHECKLIST-01 stages web/native template management and application snapshot
 CASE-CHECKLIST-01 synthetic scope and client coverage now includes reassignment, snapshot races, revoked access, web management, interrupted audit and native background cancellation. External acceptance remains pending. [[Sessions/2026-12-06-reusable-checklists]]
 
 CASE-DOC-FOLLOWUP-01 stages internal document follow-ups on web/native with current category and checklist checks and deterministic task retry. Synthetic scope, stale, retry, ready-category, uncertainty and client tests pass; target, worker and browser/device acceptance remain pending. [[Sessions/2026-12-06-document-followups]]
+
+CASE-DOC-FOLLOWUP-01 synthetic race checks reject readiness or ownership changes during lookup. Mobile API lost-ack and interrupted-audit retries preserve one task; target lock recovery and release remain pending. [[Sessions/2026-12-06-document-followups]]

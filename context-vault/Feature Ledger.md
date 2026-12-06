@@ -962,3 +962,9 @@ CASE-CHECKLIST-01 source is staged with synthetic manager, staff, version, acces
 CASE-DOC-FOLLOWUP-01 begins the approved internal follow-up workflow for incomplete application documents; not implemented. External customer outreach remains a separate consent-controlled action. [[Sessions/2026-12-06-document-followups]]
 
 CASE-DOC-FOLLOWUP-01 stages explicit internal document follow-ups across web/native, with case/checklist status validation, deterministic retry and uncertain-write lock retention. Synthetic service/API/client tests pass; target, worker and real browser/device acceptance remain open. [[Sessions/2026-12-06-document-followups]]
+
+CASE-DOC-FOLLOWUP-01 synthetic readiness/reassignment races and mobile lost-ack/interrupted-audit retries now pass. Target lock recovery, worker, browser/device and release acceptance remain deferred. [[Sessions/2026-12-06-document-followups]]
+
+CRM-INACTIVITY-01 begins the approved internal review/nurture task for genuinely inactive enquiries; not implemented. Existing record-age reporting remains distinct from last contact. [[Sessions/2026-12-06-inactivity-review]]
+
+CASE-DOC-FOLLOWUP-01 source is staged with synthetic ready/reassignment races, exact retry, lost acknowledgement and interrupted-audit checks. Target lock recovery, worker, browser/device and release remain deferred. [[Sessions/2026-12-06-document-followups]]
