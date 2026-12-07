@@ -1,3 +1,4 @@
+import {overdueDigestPreview} from './overdue-digest.server';
 import {repairNextActionTask} from './next-action.server';
 import {nextActionReviewPage,readNextAction,saveNextActionException} from './next-action.server';
 import {inactivityPolicy,inactivityHealth,saveInactivityPolicy,inactivityTaskContext} from './inactivity-review.server';
@@ -388,6 +389,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(!canManage(await mobileStaff(request)))return reply({error:"Management access changed."},403);
       return reply({people});
     }
+    if(params.resource === "overdue-digest-preview"){
+      if(process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED!=="true")return reply({error:"Overdue digest is unavailable."},404);
+      const staff=await mobileStaff(request),page=queuePage(new URL(request.url).searchParams.get("page"));return reply(await overdueDigestPreview(staff,page));
+    }
     if(params.resource === "task-escalations"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
       const people=await taskEscalationSettings(staff);
@@ -406,7 +411,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource === "reminders") {
       const after = new URL(request.url).searchParams.get("after") || "";
       const { notices, next } = await noticesFor(await mobileStaff(request), after);
-      return reply({next, reminders:notices.map(notice=>({
+      return reply({next,...(process.env.CRM_OVERDUE_DIGEST_ENABLED==="true"&&process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED==="true"?{digestPreviewAvailable:true}:{}), reminders:notices.map(notice=>({
         id:notice.$id, title:notice.title, eventAt:notice.eventAt, read:notice.read,
         ...(["task-escalation","first-response"].includes(notice.kind)?{escalation:true}:{}),target:notice.kind==="case-review"?"case":notice.kind==="task-escalation"?"task":["first-response","handoff"].includes(notice.kind)?"lead":notice.kind, targetId:notice.kind==="handoff"?notice.entityId:notice.sourceId,
       }))});

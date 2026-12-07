@@ -970,3 +970,5 @@ The source-staged next-action review scans a bounded live page of enquiries and 
 Experimental next-action checks on ordinary lead, task and appointment edits now run under enquiry and staff-access locks; target and other-writer coverage remain unverified. [[Sessions/2026-12-06-next-action]]
 
 Next-action guidance stages global-manager repair of stale open follow-up assignments through a shared versioned and audited service; web and native use the same lead/staff locking boundary. Valid delegation is not overwritten. Target coordination and release remain unverified. [[Sessions/2026-12-06-next-action]]
+
+REMIND-DIGEST-01 stages a default-off live personal overdue preview using scoped task reads and current assignment checks; it does not yet schedule or send email. [[Sessions/2026-12-07-overdue-digest]]

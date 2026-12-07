@@ -1,48 +1,50 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-06-next-action",
+  "sessionId": "2026-12-07-overdue-digest",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-NEXT-ACTION-01",
-  "objective": "Provide a safe next-action and reasoned-exception workflow for active enquiries on web and native.",
+  "activeFeature": "REMIND-DIGEST-01",
+  "objective": "Provide a consent-controlled overdue follow-up digest across web, native and the existing Resend outbox.",
   "scope": [
-    "Scoped next-action discovery and manager-approved exceptions",
-    "Versioned enforcement for active-enquiry changes and last-action removal",
-    "Web/native guidance, legacy compatibility and public-intake continuity"
+    "Scoped overdue follow-up preview and current access checks",
+    "Bounded deterministic digest generation with consent and send-time validation",
+    "Web/native staff access and operational guidance"
   ],
   "outOfScope": [
-    "Customer outreach, target migration, production deployment and physical-device acceptance"
+    "Provider activation, production deployment, physical-device acceptance and client outreach"
   ],
   "acceptance": [
     {
-      "id": "CRM-NEXT-ACTION-POLICY",
-      "description": "Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy.",
+      "id": "DIGEST-SCOPE",
+      "description": "Staff can review only their currently accessible overdue follow-ups on web and native.",
       "status": "pending",
-      "evidence": "Web/native guidance, manager exception service and experimental checks for common mutation paths are staged. Synthetic checks reject restricted-manager enquiry ownership; feature remains default-off and incomplete."
+      "evidence": "Default-off live web/native preview is staged; synthetic scope, revoked delegation, authenticated API and account-switch checks pass. Target index/query and browser/device acceptance remain pending."
     },
     {
-      "id": "CRM-NEXT-ACTION-INTEGRITY",
-      "description": "Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy.",
+      "id": "DIGEST-DELIVERY",
+      "description": "Opted-in staff receive at most the intended digest through the existing outbox with current consent and safe retry behavior.",
       "status": "pending",
-      "evidence": "Synthetic ownership, routing, task/appointment writes, repair and uncertainty checks pass. Distributed locks, delayed-write recovery, complete writer coverage and target acceptance remain unproven; enforcement stays off."
+      "evidence": "Not implemented; Resend delivery remains disabled."
     },
     {
-      "id": "CRM-NEXT-ACTION-CLIENTS",
-      "description": "Web and native staff can view and resolve missing next actions without breaking public intake or legacy records.",
+      "id": "DIGEST-OPS",
+      "description": "Configuration, scheduling, failure and recovery behavior are documented and verified.",
       "status": "pending",
-      "evidence": "Web/native next-action and assignment repair are staged. Synthetic API, scope, version, web draft, native background and recurring completion checks pass; browser/device and target acceptance remain open."
+      "evidence": "No digest configuration or delivery acceptance yet."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Keep CRM-NEXT-ACTION-01 staged and disabled with its remaining writer audit and external acceptance recorded. Begin the next approved source focus: overdue follow-up digest, reusing existing reminder/outbox and Resend consent controls; do not activate delivery.",
+      "action": "Implement the actual scheduled overdue digest: durable per-recipient/period identity, bounded current-task checks, staff opt-in and suppression revalidation, safe Resend outbox dispatch and recovery. Keep delivery disabled; distinguish the existing live preview from sent digests.",
       "files": [
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
-        "docs/OVERDUE-ESCALATION-PLAN.md",
-        "app/admin/notifications.server.ts",
-        "app/admin/task-escalation.server.ts",
-        "scripts/email-outbox.mjs"
+        "scripts/staff-reminder-email.mjs",
+        "scripts/email-outbox.mjs",
+        "scripts/email-worker.mjs",
+        "scripts/worker.mjs",
+        "scripts/appwrite-schema.mjs",
+        "app/admin/overdue-digest.server.ts",
+        "deploy/CRM-DEPLOYMENT.md"
       ]
     }
   ],
@@ -385,31 +387,33 @@
     "nextActionMobileTaskReview": "Native 3e9c969 is local only. With both next-action flags on and delegation off, scoped mobile enquiry history warns when the current page hides stale task assignments; target/device and release acceptance remain pending.",
     "nextActionTaskRepair": "Staged web/native global-manager repair has synthetic web draft, native background and recurring completion coverage; native 209d2b7 local only. Target query, recovery, browser/device, deployment and OTA remain unverified.",
     "nextActionPendingCreation": "Appointment and follow-up pending-creation recovery is staged and synthetically tested; enforcement remains off, target delayed-write and operator recovery remain unverified.",
-    "nextActionStaffRouting": "Under staged enforcement staff access cannot become team-restricted while holding enquiries. Routing skips revocation-pending counselors and rechecks access for settings. Actual target and distributed behavior remain unverified."
+    "nextActionStaffRouting": "Under staged enforcement staff access cannot become team-restricted while holding enquiries. Routing skips revocation-pending counselors and rechecks access for settings. Actual target and distributed behavior remain unverified.",
+    "nextActionCheckpoint": "CRM-NEXT-ACTION-01 remains staged with acceptance incomplete, enforcement disabled, and writer audit/target/browser/device checks pending; see Sessions/2026-12-06-next-action.",
+    "overdueDigestPreview": "Web/native preview source staged behind CRM_OVERDUE_DIGEST_ENABLED and CRM_MOBILE_OVERDUE_DIGEST_ENABLED. Native 764cb6e local only. Index unprovisioned; no scheduled digest, Resend delivery, deployment, OTA or device action."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:32:43.705Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/typecheck.log"
+      "checkedAt": "2026-12-07T06:40:32.964Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1x6Fks/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:33:16.580Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/test.log"
+      "checkedAt": "2026-12-07T06:41:03.797Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1x6Fks/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:33:23.654Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/build.log"
+      "checkedAt": "2026-12-07T06:41:10.415Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1x6Fks/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T06:33:57.226Z",
-  "verifiedSourceFingerprint": "2a48934889e6554d86d5b7f2546d1f6ceedc29e0f8918108a772f35b37db3015"
+  "updatedAt": "2026-12-07T06:41:36.849Z",
+  "verifiedSourceFingerprint": "ab175d437deb6a593740b0f4e3be0f857be7f93fe13569e2bc85a925b59ecbda"
 }

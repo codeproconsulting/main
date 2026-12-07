@@ -978,3 +978,7 @@ CRM-NEXT-ACTION-01 begins the approved active-enquiry next-action and reasoned-e
 CRM-NEXT-ACTION-01 stages global-manager web/native stale follow-up assignment repair with version and scope checks, audit and uncertain-write lock retention. Synthetic checks and CRM/native general checks pass; target, browser/device, recovery and release remain open. [[Sessions/2026-12-06-next-action]]
 
 CRM-NEXT-ACTION-01 remains staged and disabled with writer, target recovery and browser/device acceptance open. The next independent approved source focus is an overdue follow-up digest; Resend delivery stays gated and unactivated. [[Sessions/2026-12-06-next-action]]
+
+REMIND-DIGEST-01 begins the approved overdue follow-up digest across web/native and consent-controlled Resend delivery. Not yet implemented. [[Sessions/2026-12-07-overdue-digest]]
+
+REMIND-DIGEST-01 stages a default-off scoped web/native overdue preview. Synthetic privacy/API/account-switch and general checks pass. Native `764cb6e` is local only; actual scheduled digest and consent-controlled Resend delivery remain unimplemented. [[Sessions/2026-12-07-overdue-digest]]

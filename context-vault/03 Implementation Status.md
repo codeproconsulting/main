@@ -1222,3 +1222,5 @@ Follow-up assignment repair preserves prior delegation details in its audit; syn
 Next-action enforcement stages pending booking/follow-up recovery checks and lock retention after uncertain creation audit; synthetic tests and CRM verifier pass. Target recovery remains unverified and enforcement stays off. [[Sessions/2026-12-06-next-action]]
 
 Next-action ownership checks now cover team-restricted staff changes under experimental enforcement; round-robin skips revocation-pending counselors. Synthetic checks pass; target and distributed acceptance remain open. [[Sessions/2026-12-06-next-action]]
+
+Overdue digest preview is staged on web/native behind default-off gates. Scheduled digest generation and Resend delivery remain unimplemented; target index and device acceptance remain open. [[Sessions/2026-12-07-overdue-digest]]

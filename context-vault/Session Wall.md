@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-06-next-action]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-overdue-digest]].
 
 ## Resume here
 
-**Session:** 2026-12-06-next-action
+**Session:** 2026-12-07-overdue-digest
 
-**Active feature:** CRM-NEXT-ACTION-01
+**Active feature:** REMIND-DIGEST-01
 
 **State:** in_progress
 
-**Objective:** Provide a safe next-action and reasoned-exception workflow for active enquiries on web and native.
+**Objective:** Provide a consent-controlled overdue follow-up digest across web, native and the existing Resend outbox.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped next-action discovery and manager-approved exceptions
-- Versioned enforcement for active-enquiry changes and last-action removal
-- Web/native guidance, legacy compatibility and public-intake continuity
+- Scoped overdue follow-up preview and current access checks
+- Bounded deterministic digest generation with consent and send-time validation
+- Web/native staff access and operational guidance
 
 ## Out of scope
 
-- Customer outreach, target migration, production deployment and physical-device acceptance
+- Provider activation, production deployment, physical-device acceptance and client outreach
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Web/native guidance, manager exception service and experimental checks for common mutation paths are staged. Synthetic checks reject restricted-manager enquiry ownership; feature remains default-off and incomplete. |
-| CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | Synthetic ownership, routing, task/appointment writes, repair and uncertainty checks pass. Distributed locks, delayed-write recovery, complete writer coverage and target acceptance remain unproven; enforcement stays off. |
-| CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Web/native next-action and assignment repair are staged. Synthetic API, scope, version, web draft, native background and recurring completion checks pass; browser/device and target acceptance remain open. |
+| DIGEST-SCOPE | Staff can review only their currently accessible overdue follow-ups on web and native. | pending | Default-off live web/native preview is staged; synthetic scope, revoked delegation, authenticated API and account-switch checks pass. Target index/query and browser/device acceptance remain pending. |
+| DIGEST-DELIVERY | Opted-in staff receive at most the intended digest through the existing outbox with current consent and safe retry behavior. | pending | Not implemented; Resend delivery remains disabled. |
+| DIGEST-OPS | Configuration, scheduling, failure and recovery behavior are documented and verified. | pending | No digest configuration or delivery acceptance yet. |
 
 ## Exact next actions
 
-1. Keep CRM-NEXT-ACTION-01 staged and disabled with its remaining writer audit and external acceptance recorded. Begin the next approved source focus: overdue follow-up digest, reusing existing reminder/outbox and Resend consent controls; do not activate delivery.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `docs/OVERDUE-ESCALATION-PLAN.md`, `app/admin/notifications.server.ts`, `app/admin/task-escalation.server.ts`, `scripts/email-outbox.mjs`
+1. Implement the actual scheduled overdue digest: durable per-recipient/period identity, bounded current-task checks, staff opt-in and suppression revalidation, safe Resend outbox dispatch and recovery. Keep delivery disabled; distinguish the existing live preview from sent digests.
+   Files: `scripts/staff-reminder-email.mjs`, `scripts/email-outbox.mjs`, `scripts/email-worker.mjs`, `scripts/worker.mjs`, `scripts/appwrite-schema.mjs`, `app/admin/overdue-digest.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -197,9 +197,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T06:32:43.705Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T06:33:16.580Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/test.log`
-- **passed**: `npm run build` (2026-12-07T06:33:23.654Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T06:40:32.964Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1x6Fks/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T06:41:03.797Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1x6Fks/test.log`
+- **passed**: `npm run build` (2026-12-07T06:41:10.415Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1x6Fks/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -390,5 +390,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nextActionTaskRepair**: Staged web/native global-manager repair has synthetic web draft, native background and recurring completion coverage; native 209d2b7 local only. Target query, recovery, browser/device, deployment and OTA remain unverified.
 - **nextActionPendingCreation**: Appointment and follow-up pending-creation recovery is staged and synthetically tested; enforcement remains off, target delayed-write and operator recovery remain unverified.
 - **nextActionStaffRouting**: Under staged enforcement staff access cannot become team-restricted while holding enquiries. Routing skips revocation-pending counselors and rechecks access for settings. Actual target and distributed behavior remain unverified.
+- **nextActionCheckpoint**: CRM-NEXT-ACTION-01 remains staged with acceptance incomplete, enforcement disabled, and writer audit/target/browser/device checks pending; see Sessions/2026-12-06-next-action.
+- **overdueDigestPreview**: Web/native preview source staged behind CRM_OVERDUE_DIGEST_ENABLED and CRM_MOBILE_OVERDUE_DIGEST_ENABLED. Native 764cb6e local only. Index unprovisioned; no scheduled digest, Resend delivery, deployment, OTA or device action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

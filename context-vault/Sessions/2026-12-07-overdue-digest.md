@@ -1,0 +1,5 @@
+# Overdue follow-up digest
+
+REMIND-DIGEST-01 starts the approved overdue follow-up digest. Reuse scoped task access, private notifications and the Resend outbox. Staff consent, current eligibility and bounded/deduplicated delivery must be enforced before activation. Source work is not yet implemented. CRM-NEXT-ACTION-01 remains staged and disabled with its earlier acceptance gates open.
+
+Web/native now stage a default-off personal overdue preview with bounded pages, current task/enquiry/owner checks and no-store responses. It is a live view, not a sent or scheduled digest. Synthetic access, revoked delegated owner, web/mobile API and native account-switch checks pass; CRM typecheck/tests/build and native typecheck/lint/176 tests pass. Initial mobile lint rejected synchronous effect state changes and was fixed; an API compatibility test caught an extra false capability and was fixed. Native `764cb6e` is local only. The source-defined `owner_status_due` task index is not provisioned; target query, actual browser/device, deployment and OTA remain pending. Scheduled consent-controlled Resend digest is not implemented and is the next action.

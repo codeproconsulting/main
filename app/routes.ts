@@ -80,6 +80,7 @@ export default [
     route("leads.csv", "admin/export.ts"),
     route("intake.csv", "admin/intake-export.ts"),
     route("notifications", "admin/notifications.tsx"),
+    route("notifications/overdue-digest", "admin/overdue-digest.tsx"),
     route("partners", "admin/partners.tsx"),
     route("applications", "admin/work.tsx", {id:"applications-list"}),
     route("applications/:id/checklist", "admin/application-checklist.tsx"),

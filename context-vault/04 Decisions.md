@@ -889,3 +889,5 @@ Next-action checks are staged under enquiry locks before writes, with unassigned
 Initial assignment under experimental next-action enforcement creates an audited deterministic follow-up only when no other valid action exists. Unknown or partial writes retain locks for reconciliation rather than retrying blindly. [[Sessions/2026-12-06-next-action]]
 
 Stale follow-up repair targets the current enquiry owner and refuses valid active delegation; uncertain mutation or audit retains locks for targeted reconciliation. [[Sessions/2026-12-06-next-action]]
+
+Overdue preview is explicitly a live paginated view; it does not represent a sent digest or prove complete coverage. Scheduled delivery requires separate consent, retry and current-eligibility validation. [[Sessions/2026-12-07-overdue-digest]]
