@@ -53,7 +53,7 @@ test('lost HTTP acknowledgement leaves durable pending intent and target lock',a
  const f=await fixture(),input=await files(),env={APPWRITE_ENDPOINT:f.endpoint,APPWRITE_PROJECT_ID:'test',APPWRITE_API_KEY:'test',APPWRITE_DATABASE_ID:'test',CRM_ESPO_IMPORT_ENABLED:'true'},journal=path.join(input.dir,'journal');
  try{
   f.drop();const result=await importMain(['--file',input.file,'--mapping',input.mapping,'--apply','--journal',journal],env);
-  assert.equal(result.uncertain,1);assert.equal(f.collections.leads.size,1);assert.equal(f.collections.locks.size,1);
+  assert.equal(result.uncertain,1);assert.equal(f.collections.leads.size,1);assert.equal(f.collections.locks.size,3);assert.ok([...f.collections.locks.values()].some(lock=>lock.key==="staff:access"));assert.ok([...f.collections.locks.values()].some(lock=>lock.key.startsWith("lead:")));
   assert.match(await readFile(journal,'utf8'),/"event":"intent"/);assert.doesNotMatch(await readFile(journal,'utf8'),/"event":"confirmed"/);await stat(journal+'.lock');
  }finally{f.server.close();await rm(input.dir,{recursive:true,force:true});}
 });

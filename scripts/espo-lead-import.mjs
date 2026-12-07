@@ -33,7 +33,7 @@ async function assess(candidate,target,batch){
 // Create only. Never retry an uncertain write without operator reconciliation.
 export async function importEspoPlan(plan,target,{apply=false,journal}={}){
  if(plan.summary.blocked||plan.candidates.length!==plan.summary.rows||plan.candidates.some(candidate=>!candidate.lead))throw new Error('The entire plan must be valid before import');
- if(apply&&(!journal||typeof journal.intent!=='function'||typeof journal.confirm!=='function'||typeof journal.assertClear!=='function'))throw new Error('Durable journal required');
+ if(apply&&(!journal||typeof journal.intent!=='function'||typeof journal.confirm!=='function'||typeof journal.assertClear!=='function'||typeof target.lockFor!=='function'))throw new Error('Durable journal and CRM locks required');
  const batch=new Map(plan.candidates.map(candidate=>[candidate.id,candidate]));
  if(batch.size!==plan.candidates.length)throw new Error('Duplicate target identity');
  const results={rows:plan.summary.rows,ready:0,existing:0,conflicts:0,created:0,uncertain:0};
@@ -43,12 +43,17 @@ export async function importEspoPlan(plan,target,{apply=false,journal}={}){
  if(!apply||results.conflicts)return results;
  await journal.assertClear();
  for(const candidate of plan.candidates){
-  const item=await assess(candidate,target,batch);
-  if(item.result==='existing')continue;
-  if(item.result!=='ready'){results.conflicts++;break;}
-  try{await journal.intent(candidate.id,fingerprint(candidate));await target.createLead(candidate.id,item.payload);await journal.confirm(candidate.id,fingerprint(candidate));results.created++;}
-  catch{results.uncertain++;break;}
+  const leadLock=target.lockFor(`lead:${candidate.id}`),staffLock=target.lockFor('staff:access');
+  await leadLock.acquire();await staffLock.acquire();let release=false;
+  try{
+   const item=await assess(candidate,target,batch);
+   if(item.result==='existing'){release=true;continue;}
+   if(item.result!=='ready'){results.conflicts++;release=true;break;}
+   try{await journal.intent(candidate.id,fingerprint(candidate));await target.createLead(candidate.id,item.payload);await journal.confirm(candidate.id,fingerprint(candidate));results.created++;release=true;}
+   catch{results.uncertain++;break;}
+  }finally{if(release){await staffLock.release();await leadLock.release();}}
  }
+
  return results;
 }
 

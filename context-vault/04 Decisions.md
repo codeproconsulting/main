@@ -928,3 +928,5 @@ Distinct source leads sharing contact details remain separate. Source consent fl
 Migration records are create-only; modified target leads are reported during reconciliation, not overwritten. The source-scoped target lock does not block other CRM writers.
 
 Journal intent binds source data and mapped values. Inspecting an absent target is not proof a delayed write cannot arrive.
+
+Recheck owner scope and create under existing lead and staff-access locks; retain them after uncertain outcomes for operator reconciliation.

@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 7, 2026, 11:26 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 7, 2026, 11:32 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,4 +8,4 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `docs/ESPO-VPS-HANDOFF.md`
+- `tests/espo-lead-import.test.mjs`

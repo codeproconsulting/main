@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Read-only target checks: 5,433 mapped source rows, target lead collection empty, necessary lead and lock attributes available, no unready or missing fields. Source duplicate contacts require separate preservation; no transactional snapshot. |
-| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Staged import passed disposable local HTTP success, same-contact distinct records, rerun without overwrites, and lost-ack lock retention. All 5,433 source rows fit target payload limits locally; real target write and recovery remain unverified. |
+| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Staged importer coordinates each write with shared lead and staff-access locks, plus source import lock and local journal. Synthetic HTTP lost-ack check retains all three. Target write and recovery remain unverified; no leads imported. |
 | ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Read-only aggregate journal inspection and reconciliation pass synthetic success, missing/conflict and changed-mapping checks. Live target, cutover and operator recovery remain unverified. |
 
 ## Exact next actions
 
-1. Coordinate authorized release of focused candidate e6417be against reported VPS revision while preserving dirty notes; verify live statuses, complete target acceptance and import/reconcile.
+1. Coordinate focused VPS release and validate live status support; perform target acceptance and operator recovery, then run the authorized import and reconcile.
    Files: `scripts/espo-lead-import.mjs`, `scripts/espo-lead-plan.mjs`, `scripts/espo-target-review.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -207,11 +207,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T12:59:43.446Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GjDtUJ/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T13:00:18.886Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GjDtUJ/test.log`
-- **passed**: `npm run build` (2026-12-07T13:00:25.716Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GjDtUJ/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T18:32:53.653Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-N6MPu6/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T18:33:28.339Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-N6MPu6/test.log`
+- **passed**: `npm run build` (2026-12-07T18:33:34.999Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-N6MPu6/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

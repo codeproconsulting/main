@@ -45,3 +45,6 @@ Prepared a VPS operator handoff requiring the actual deployed checkout identity,
 
 
 User supplied deployed detached commit 6456c0d and reported four dirty/untracked documentation paths. Prepared focused candidate e6417be based on that commit; local typecheck, 194 tests, build and scoped mobile status filter passed. Candidate pushed to codex/espo-compat, not deployed.
+
+
+Staged per-record use of existing CRM lead and staff-access locks, with synthetic lost-ack coverage. Import remains sequential; public intake does not share these locks and must be coordinated. No live write or release.

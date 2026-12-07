@@ -5,7 +5,7 @@ import {importEspoPlan} from '../scripts/espo-lead-import.mjs';
 const csv='id,name,status,owner,email,extra\nA,Synthetic,Open,Agent,a@example.invalid,private source\nB,Synthetic two,Open,Agent,b@example.invalid,extra\n';
 const journal=()=>({assertClear:async()=>{},intent:async()=>{},confirm:async()=>{}});
 const mapping={sourceSystem:'test',columns:{id:1,name:2,status:3,owner:4,email:5},statusMap:{Open:'New'},ownerMap:{Agent:'staff'}};
-function target(){const docs=new Map();return {docs,getLead:async id=>docs.get(id),getStaff:async()=>({active:true,role:'counselor'}),findContacts:async()=>[],createLead:async(id,payload)=>docs.set(id,payload)};}
+function target(){const docs=new Map();return {docs,lockFor:()=>({acquire:async()=>{},release:async()=>{}}),getLead:async id=>docs.get(id),getStaff:async()=>({active:true,role:'counselor'}),findContacts:async()=>[],createLead:async(id,payload)=>docs.set(id,payload)};}
 test('dry run is read-only, create-only import preserves provenance and rerun never overwrites',async()=>{
  const plan=planEspoCsv(csv,mapping),store=target();assert.equal((await importEspoPlan(plan,store)).ready,2);assert.equal(store.docs.size,0);
  assert.equal((await importEspoPlan(plan,store,{apply:true,journal:journal()})).created,2);const first=store.docs.get(plan.candidates[0].id);assert.equal(JSON.parse(first.details).espo.raw.row[5],'private source');first.stage='Contacted';
@@ -39,4 +39,9 @@ test('preflight uses bounded concurrency and waits for all reads before writes',
  store.getLead=async()=>{active++;max=Math.max(max,active);await new Promise(resolve=>setTimeout(resolve,2));active--;checked++;return null;};
  store.createLead=async()=>{assert.ok(checked>=20);};
  const result=await importEspoPlan(plan,store,{apply:true,journal:journal()});assert.equal(result.created,20);assert.ok(max>1&&max<=6);
+});
+test('uncertain staff lock acquisition retains the lead lock and prevents writes',async()=>{
+ const plan=planEspoCsv(csv,mapping),store=target(),events=[];
+ store.lockFor=key=>({acquire:async()=>{events.push(`acquire:${key}`);if(key==='staff:access')throw Error('unknown lock outcome');},release:async()=>{events.push(`release:${key}`);}});
+ await assert.rejects(()=>importEspoPlan(plan,store,{apply:true,journal:journal()}));assert.equal(store.docs.size,0);assert.equal(events.some(value=>value.startsWith('release:')),false);
 });

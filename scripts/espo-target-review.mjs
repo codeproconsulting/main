@@ -43,13 +43,17 @@ export function appwriteTarget({endpoint,project,key,database,fetcher=fetch}){
  const document=(collection,id)=>request(`/${collection}/documents/${encodeURIComponent(id)}`);
  return {
   getLead:id=>document('leads',id),getStaff:id=>document('staff',id),
+  lockFor(lockKey){
+   if(typeof lockKey!=='string'||!lockKey||lockKey.length>256)throw new Error('Invalid lock key');
+   const id=createHash('sha256').update(lockKey).digest('hex').slice(0,32),owner=randomUUID();let held=false;
+   return {
+    async acquire(){if(held)throw new Error('Lock already held');await request('/locks/documents','POST',{documentId:id,data:{key:lockKey,owner,acquiredAt:new Date().toISOString()},permissions:[]});held=true;},
+    async release(){if(!held)throw new Error('Lock not held');const current=await document('locks',id);if(!current||current.owner!==owner||current.key!==lockKey)throw new Error('Lock needs reconciliation');await request(`/locks/documents/${id}`,'DELETE');held=false;},
+   };
+  },
   importLock(sourceSystem){
    if(typeof sourceSystem!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(sourceSystem))throw new Error('Invalid source identity');
-   const lockKey=`espo-import:${sourceSystem}`,id=createHash('sha256').update(lockKey).digest('hex').slice(0,32),owner=randomUUID();let held=false;
-   return {
-    async acquire(){if(held)throw new Error('Import lock already held');await request('/locks/documents','POST',{documentId:id,data:{key:lockKey,owner,acquiredAt:new Date().toISOString()},permissions:[]});held=true;},
-    async release(){if(!held)throw new Error('Import lock not held');const current=await document('locks',id);if(!current||current.owner!==owner||current.key!==lockKey)throw new Error('Import lock needs reconciliation');await request(`/locks/documents/${id}`,'DELETE');held=false;},
-   };
+   return this.lockFor(`espo-import:${sourceSystem}`);
   },
   createLead:(id,data)=>request('/leads/documents','POST',{documentId:id,data,permissions:[]}),
   async findContacts(field,value){
