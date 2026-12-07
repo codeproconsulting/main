@@ -18,25 +18,33 @@ function sameSource(existing,candidate){
  try{const espo=JSON.parse(existing.details).espo;return espo.kind==='espo-lead-v1'&&espo.system===candidate.source.system&&espo.id===candidate.source.id&&espo.fingerprint===fingerprint(candidate);}catch{return false;}
 }
 function eligible(staff){return staff?.active===true&&!staff.revocationPending&&['owner','admin','manager','counselor'].includes(staff.role)&&!(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global');}
-async function assess(candidate,target){
+async function assess(candidate,target,batch){
  const payload=leadPayload(candidate),existing=await target.getLead(candidate.id);
  if(existing)return {result:sameSource(existing,candidate)?'existing':'identity-conflict',payload};
  if(payload.owner&&!eligible(await target.getStaff(payload.owner)))return {result:'invalid-owner',payload};
- if(payload.emailKey&&await target.hasContact('emailKey',payload.emailKey))return {result:'contact-conflict',payload};
- if(payload.phoneKey&&await target.hasContact('phoneKey',payload.phoneKey))return {result:'contact-conflict',payload};
+ for(const [field,key] of [['emailKey',payload.emailKey],['phoneKey',payload.phoneKey]]){
+  if(!key)continue;
+  const contacts=await target.findContacts(field,key);
+  if(!Array.isArray(contacts))throw new Error('Contact review incomplete');
+  if(contacts.some(contact=>!batch.has(contact.$id)||!sameSource(contact,batch.get(contact.$id))))return {result:'contact-conflict',payload};
+ }
  return {result:'ready',payload};
 }
 // Create only. Never retry an uncertain write without operator reconciliation.
-export async function importEspoPlan(plan,target,{apply=false}={}){
+export async function importEspoPlan(plan,target,{apply=false,journal}={}){
  if(plan.summary.blocked||plan.candidates.length!==plan.summary.rows||plan.candidates.some(candidate=>!candidate.lead))throw new Error('The entire plan must be valid before import');
+ if(apply&&(!journal||typeof journal.intent!=='function'||typeof journal.confirm!=='function'||typeof journal.assertClear!=='function'))throw new Error('Durable journal required');
+ const batch=new Map(plan.candidates.map(candidate=>[candidate.id,candidate]));
+ if(batch.size!==plan.candidates.length)throw new Error('Duplicate target identity');
  const results={rows:plan.summary.rows,ready:0,existing:0,conflicts:0,created:0,uncertain:0};
- for(const candidate of plan.candidates){const item=await assess(candidate,target);if(item.result==='ready')results.ready++;else if(item.result==='existing')results.existing++;else results.conflicts++;}
+ for(const candidate of plan.candidates){const item=await assess(candidate,target,batch);if(item.result==='ready')results.ready++;else if(item.result==='existing')results.existing++;else results.conflicts++;}
  if(!apply||results.conflicts)return results;
+ await journal.assertClear();
  for(const candidate of plan.candidates){
-  const item=await assess(candidate,target);
+  const item=await assess(candidate,target,batch);
   if(item.result==='existing')continue;
   if(item.result!=='ready'){results.conflicts++;break;}
-  try{await target.createLead(candidate.id,item.payload);results.created++;}
+  try{await journal.intent(candidate.id,fingerprint(candidate));await target.createLead(candidate.id,item.payload);await journal.confirm(candidate.id,fingerprint(candidate));results.created++;}
   catch{results.uncertain++;break;}
  }
  return results;

@@ -1263,3 +1263,5 @@ Eleven additional Espo status values are staged in source alongside the existing
 Username sign-in and expanded Espo stages are source-staged and disabled/not deployed; actual account provisioning and import remain pending.
 
 Nine requested counselor identities and profiles were provisioned in Appwrite. Their actual login and authorization remain untested. No source leads have been imported.
+
+Read-only target comparison found no indexed target matches or identity collisions for the mapped export; historical unindexed contacts and concurrent changes remain outside its proof. Same-batch duplicate preservation and local intent log pass synthetic tests; actual import is not implemented end to end.

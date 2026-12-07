@@ -1039,3 +1039,5 @@ Espo migration: `scripts/espo-lead-review.mjs` and `scripts/espo-lead-plan.mjs`;
 Target comparison is implemented in `scripts/espo-target-review.mjs` with synthetic coverage in `tests/espo-target-review.test.mjs`.
 
 Create-only migration prototype: `scripts/espo-lead-import.mjs`; synthetic tests: `tests/espo-lead-import.test.mjs`.
+
+Staged import intent log: `scripts/espo-import-journal.mjs`; tests in `tests/espo-import-journal.test.mjs` and `tests/espo-profile.test.mjs`.

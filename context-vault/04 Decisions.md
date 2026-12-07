@@ -922,3 +922,5 @@ Do not silently guess status mappings or counselor assignments. Preserve source 
 User requested preserving all source status options and creating counselor accounts for original lead assignments. Verified source staff emails are required; do not guess addresses.
 
 Username accounts use reserved non-deliverable identifiers; password recovery requires administrator handling or verified real email.
+
+Distinct source leads sharing contact details remain separate. Source consent flags are preserved but do not yet configure communication restrictions; prevent outbound use until reviewed.

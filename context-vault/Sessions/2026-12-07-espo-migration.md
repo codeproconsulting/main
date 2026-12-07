@@ -17,3 +17,10 @@ User requested username sign-in instead of staff email. Default-off web/native-c
 
 
 Nine user-provided staff email addresses were used to provision counselor identities and staff profiles. Credentials are stored outside the repository in a private local file. Aggregate source review: 5,433 ready records, no missing source identity or unmapped owner/status; repeated source contacts need explicit handling. No lead writes or login verification performed.
+
+
+Target scan completed: 5,433 mapped rows, zero indexed target contact matches, occupied IDs or invalid owners. It is not a snapshot. Same-batch duplicate support, local intent journal and original field display staged; production adapter, consent mapping, distributed coordination and recovery remain pending.
+
+Create-only Appwrite adapter staged with bounded contact-query validation and synthetic tests; no production command or target write acceptance. Initial general verification failed on an inferred UI type and was corrected; verification must be rerun.
+
+The exported opt-out and invalid indicators were blank throughout; this does not establish consent. General verification passed typecheck, tests and build after fixing a UI type error. No production import has occurred.

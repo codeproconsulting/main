@@ -1024,3 +1024,5 @@ Do not run the staged import prototype against production until owner/status dec
 CRM_USERNAME_LOGIN_ENABLED is default-off. Verify matching app versions and account recovery before enabling. No accounts provisioned.
 
 The nine counselor identities and profiles exist in Appwrite. Username support and expanded status choices are not known to be deployed; no lead migration has occurred.
+
+The import prototype has no production write adapter or cross-process target lock. Do not run it against production until recovery, consent, target coordination and deployed status support are accepted.

@@ -12,7 +12,15 @@ test('target review classifies matches and inactive assignments without exposing
 });
 test('target adapter makes read-only requests and fails closed for missing indexes or redirects',async()=>{
  const requests=[];const target=appwriteTarget({endpoint:'https://test.invalid/v1',project:'project',key:'test',database:'db',fetcher:async(url,options)=>{requests.push(options);return {status:200,ok:true,json:async()=>({documents:[]})};}});
- assert.equal(await target.hasContact('emailKey','synthetic@example.invalid'),false);assert.equal(requests[0].redirect,'error');assert.equal(requests[0].method,undefined);
+ assert.equal(await target.hasContact('emailKey','synthetic@example.invalid'),false);assert.equal(requests[0].redirect,'error');assert.equal(requests[0].method,'GET');
  const broken=appwriteTarget({endpoint:'https://test.invalid/v1',project:'project',key:'test',database:'db',fetcher:async()=>({status:400,ok:false})});
  await assert.rejects(()=>broken.hasContact('emailKey','synthetic@example.invalid'));assert.throws(()=>appwriteTarget({endpoint:'http://test.invalid',project:'p',key:'k',database:'d'}));
+});
+
+test('target import adapter is create-only and refuses incomplete match pages',async()=>{
+ const calls=[];let result={documents:[{$id:'one'}],total:2};
+ const target=appwriteTarget({endpoint:'https://test.invalid/v1',project:'p',key:'k',database:'d',fetcher:async(url,options)=>{calls.push(options);return {status:200,ok:true,json:async()=>result};}});
+ await assert.rejects(()=>target.findContacts('emailKey','a@example.invalid'));
+ result={documents:[{$id:'one'}],total:1};assert.equal((await target.findContacts('emailKey','a@example.invalid')).length,1);
+ await target.createLead('synthetic-id',{name:'Synthetic'});assert.equal(calls.at(-1).method,'POST');assert.equal(JSON.parse(calls.at(-1).body).documentId,'synthetic-id');
 });

@@ -33,15 +33,23 @@ export function appwriteTarget({endpoint,project,key,database,fetcher=fetch}){
  let url;try{url=new URL(endpoint);}catch{throw new Error('Invalid Appwrite configuration');}
  if(url.username||url.password||url.search||url.hash||(url.protocol!=='https:'&&!(['localhost','127.0.0.1'].includes(url.hostname)&&url.protocol==='http:'))||!project||!key||!database)throw new Error('Invalid Appwrite configuration');
  const base=`${endpoint.replace(/\/$/,'')}/databases/${encodeURIComponent(database)}/collections`;
- async function request(path){
-  const response=await fetcher(base+path,{headers:{'X-Appwrite-Project':project,'X-Appwrite-Key':key},redirect:'error',signal:AbortSignal.timeout(15000)});
-  if(response.status===404)return null;
+ async function request(path,method='GET',body){
+  const response=await fetcher(base+path,{method,body:body===undefined?undefined:JSON.stringify(body),headers:{'X-Appwrite-Project':project,'X-Appwrite-Key':key,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(response.status===404&&method==='GET')return null;
   if(!response.ok)throw new Error('Target review failed');
   return response.json();
  }
  const document=(collection,id)=>request(`/${collection}/documents/${encodeURIComponent(id)}`);
  return {
   getLead:id=>document('leads',id),getStaff:id=>document('staff',id),
+  createLead:(id,data)=>request('/leads/documents','POST',{documentId:id,data,permissions:[]}),
+  async findContacts(field,value){
+   if(!['emailKey','phoneKey'].includes(field))throw new Error('Invalid contact field');
+   const q=new URLSearchParams();q.append('queries[]',JSON.stringify({method:'equal',attribute:field,values:[value]}));q.append('queries[]',JSON.stringify({method:'limit',values:[100]}));
+   const result=await request(`/leads/documents?${q}`);
+   if(!result||!Array.isArray(result.documents)||!Number.isSafeInteger(result.total)||result.total!==result.documents.length)throw new Error('Contact review incomplete');
+   return result.documents;
+  },
   async hasContact(field,value){
    const q=new URLSearchParams();q.append('queries[]',JSON.stringify({method:'equal',attribute:field,values:[value]}));q.append('queries[]',JSON.stringify({method:'limit',values:[1]}));
    const result=await request(`/leads/documents?${q}`);

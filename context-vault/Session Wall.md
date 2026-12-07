@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Export read-only review found 5,433 rows and 62 columns. Nine source owners have no exact ID or unique-name match in the two active target staff records; mapping is pending. |
-| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Create-only engine staged and tested against synthetic target; no production adapter, durable intent, target acceptance or import yet. |
+| ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Read-only export and indexed target review: 5,433 mapped rows, zero occupied target IDs, contact matches, or invalid mapped owners; source duplicate contacts require separate preservation. Target check is not a snapshot and may miss unindexed historical contact data. |
+| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Create-only Appwrite adapter, same-batch duplicate support and local journal pass synthetic tests. No production CLI, distributed coordination, target write acceptance, reconciliation or lead import yet. |
 | ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Not implemented; target and real export are unavailable. |
 
 ## Exact next actions
 
-1. Complete target duplicate review; implement and test durable, create-only lead import with preservation of source duplicate records; coordinate matching deployed status support before importing.
+1. Complete distributed coordination, operator reconciliation and source consent handling; validate target status support and write acceptance before importing.
    Files: `scripts/espo-lead-import.mjs`, `scripts/espo-lead-plan.mjs`, `scripts/espo-target-review.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -203,12 +203,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-INTAKE-FILTER-01 staged; target index/collation/load, authenticated Android and deployment acceptance remain pending.
 - CRM-SAVED-VIEWS-02 is default-off and needs an optional lead_views attribute. Expanded views are hidden from legacy clients; 45 expanded views per staff account are supported. Turning the gate off temporarily hides expanded views. Target schema, browser/device and release remain pending.
 - EspoCRM lead migration is a new urgent user priority. No verified Espo importer or actual export was found in this repository. Lead CSV alone may not include related notes, activities, attachments or user mappings; migration and cutover are not yet performed.
+- All four exported email/phone opt-out and invalid flags were blank; blank is not proof of consent. Imported source flags are display-only until communication restrictions are explicitly handled.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T12:39:51.022Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eGRFAB/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T12:40:26.488Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eGRFAB/test.log`
-- **passed**: `npm run build` (2026-12-07T12:40:33.343Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eGRFAB/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T12:47:42.259Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TMX051/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T12:48:17.359Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TMX051/test.log`
+- **passed**: `npm run build` (2026-12-07T12:48:24.158Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TMX051/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -406,6 +407,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Nine user identities and counselor staff profiles were created in Appwrite with user-supplied addresses; private credentials saved outside repository. 5,433 source records reviewed; no lead import performed. Target duplicate review in progress.
+- **espoMigration**: Nine counselor identities and profiles provisioned. Read-only target comparison found zero indexed contacts, target identity collisions or invalid owners; not a snapshot. No lead import or deployment performed.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

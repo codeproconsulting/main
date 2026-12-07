@@ -18,13 +18,13 @@
       "id": "ESPO-REVIEW",
       "description": "A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data.",
       "status": "pending",
-      "evidence": "Export read-only review found 5,433 rows and 62 columns. Nine source owners have no exact ID or unique-name match in the two active target staff records; mapping is pending."
+      "evidence": "Read-only export and indexed target review: 5,433 mapped rows, zero occupied target IDs, contact matches, or invalid mapped owners; source duplicate contacts require separate preservation. Target check is not a snapshot and may miss unindexed historical contact data."
     },
     {
       "id": "ESPO-IMPORT",
       "description": "Reviewed records import idempotently with source identity, provenance and explicit mappings.",
       "status": "pending",
-      "evidence": "Create-only engine staged and tested against synthetic target; no production adapter, durable intent, target acceptance or import yet."
+      "evidence": "Create-only Appwrite adapter, same-batch duplicate support and local journal pass synthetic tests. No production CLI, distributed coordination, target write acceptance, reconciliation or lead import yet."
     },
     {
       "id": "ESPO-RECONCILE",
@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete target duplicate review; implement and test durable, create-only lead import with preservation of source duplicate records; coordinate matching deployed status support before importing.",
+      "action": "Complete distributed coordination, operator reconciliation and source consent handling; validate target status support and write acceptance before importing.",
       "files": [
         "scripts/espo-lead-import.mjs",
         "scripts/espo-lead-plan.mjs",
@@ -206,7 +206,8 @@
     "CRM-INTAKE-FILTER-01 is default-off, holds the shared staff-access lock during its bounded scan, refuses over 1,000 global matching profiles, and can combine with a ready tag index; filtered web bulk edits recheck current intake/tag before mutation. Source index needs target provisioning and load/collation testing.",
     "CRM-INTAKE-FILTER-01 staged; target index/collation/load, authenticated Android and deployment acceptance remain pending.",
     "CRM-SAVED-VIEWS-02 is default-off and needs an optional lead_views attribute. Expanded views are hidden from legacy clients; 45 expanded views per staff account are supported. Turning the gate off temporarily hides expanded views. Target schema, browser/device and release remain pending.",
-    "EspoCRM lead migration is a new urgent user priority. No verified Espo importer or actual export was found in this repository. Lead CSV alone may not include related notes, activities, attachments or user mappings; migration and cutover are not yet performed."
+    "EspoCRM lead migration is a new urgent user priority. No verified Espo importer or actual export was found in this repository. Lead CSV alone may not include related notes, activities, attachments or user mappings; migration and cutover are not yet performed.",
+    "All four exported email/phone opt-out and invalid flags were blank; blank is not proof of consent. Imported source flags are display-only until communication restrictions are explicitly handled."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -401,31 +402,31 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Nine user identities and counselor staff profiles were created in Appwrite with user-supplied addresses; private credentials saved outside repository. 5,433 source records reviewed; no lead import performed. Target duplicate review in progress."
+    "espoMigration": "Nine counselor identities and profiles provisioned. Read-only target comparison found zero indexed contacts, target identity collisions or invalid owners; not a snapshot. No lead import or deployment performed."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:39:51.022Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eGRFAB/typecheck.log"
+      "checkedAt": "2026-12-07T12:47:42.259Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TMX051/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:40:26.488Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eGRFAB/test.log"
+      "checkedAt": "2026-12-07T12:48:17.359Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TMX051/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:40:33.343Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eGRFAB/build.log"
+      "checkedAt": "2026-12-07T12:48:24.158Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TMX051/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T12:42:58.575Z",
-  "verifiedSourceFingerprint": "c75f1c5e9262f16aeb09d69944b17aba7407d241f81c4dded5918eb0fb99ffb4"
+  "updatedAt": "2026-12-07T12:48:34.082Z",
+  "verifiedSourceFingerprint": "e548c525b38edb5ea02365b5975666a2d24d7632fe91a20e6a3f8fb6eb20a3e9"
 }
