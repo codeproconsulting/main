@@ -996,3 +996,5 @@ Partner name search spans `app/admin/partners.server.ts`, `app/admin/partners.ts
 - `app/admin/team-lead-followups.tsx` stages restricted-team enquiry follow-up review and completion/cancellation. [[Sessions/2026-12-06-next-action]]
 
 - Native `src/AppointmentRepair.tsx` stages manager review and repair of stale appointment assignments. [[Sessions/2026-12-06-next-action]]
+
+Web `app/admin/lead-appointments.tsx` contains the scoped appointment-review and draft-safe repair workflow; `tests/lead-appointments-guard.test.mjs` covers its synthetic interaction guards. [[Sessions/2026-12-06-next-action]]

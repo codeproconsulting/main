@@ -1208,3 +1208,5 @@ Next-action bounded scans accept positive verified evidence but still flag trunc
 Native appointment repair preserves drafts across background transitions and requires renewed access before display; synthetic interactions and server revocation checks pass. Native `e9c678a` remains local; target and device acceptance are pending. [[Sessions/2026-12-06-next-action]]
 
 Next-action source flags restricted-manager enquiry owners and blocks their assignment under experimental enforcement. Synthetic review and reassignment checks pass; distributed target acceptance is pending. [[Sessions/2026-12-06-next-action]]
+
+Web appointment-repair draft/navigation and stale or uncertain retry guards are implemented and synthetically tested; actual browser and target acceptance remain pending. [[Sessions/2026-12-06-next-action]]

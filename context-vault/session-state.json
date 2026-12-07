@@ -30,13 +30,13 @@
       "id": "CRM-NEXT-ACTION-CLIENTS",
       "description": "Web and native staff can view and resolve missing next actions without breaking public intake or legacy records.",
       "status": "pending",
-      "evidence": "Web/native review and enquiry links are staged; synthetic scope, paging, oversized histories, API, repair background and revoked-access checks pass. Physical browser/device and target acceptance remain open."
+      "evidence": "Web/native review and enquiry links are staged. Synthetic scope, paging, API, native background and web repair draft/version checks pass. Physical browser/device and target acceptance remain open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue auditing all next-action direct writers and delayed cross-process recovery, including staff role and appointment ownership changes; address legacy remediation. Validate target query/index and browser/device behavior separately; keep flags disabled.",
+      "action": "Continue next-action direct-writer and delayed cross-process recovery audit; address remaining legacy remediation. Validate target query/index and actual browser/device behavior separately; keep flags disabled.",
       "files": [
         "app/admin/operations.server.ts",
         "app/admin/mobile-api.ts",
@@ -380,31 +380,32 @@
     "documentFollowUps": "Connected source staged; synthetic status/reassignment races, exact retry, lost task acknowledgement and interrupted-audit checks plus CRM verifier pass. Native 2d6b776 local only; target lock recovery, worker, browser/device and release pending.",
     "inactivityReview": "Connected source staged; isolated built-worker synthetic restart, actor/owner/closure race, degraded health and simulated lock recovery checks plus CRM verifier pass. Native 7178fea local only. Target activity completeness/index/coordination, worker, browser/device and deployment pending; gates off.",
     "nextActionRepairBackground": "Native e9c678a is local only; simulated background draft preservation and current manager/counselor access checks pass. Target, device and release acceptance remain pending.",
-    "nextActionOwnerValidation": "Restricted-manager owners are flagged for review and rejected under experimental enforcement in source; target schema and real distributed acceptance remain pending."
+    "nextActionOwnerValidation": "Restricted-manager owners are flagged for review and rejected under experimental enforcement in source; target schema and real distributed acceptance remain pending.",
+    "nextActionWebRepair": "Web repair preserves drafts and freezes changed or unconfirmed saves in synthetic component checks; actual browser and target acceptance remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:01:10.354Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vLC4cW/typecheck.log"
+      "checkedAt": "2026-12-07T06:07:12.679Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CGeY9u/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:01:42.035Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vLC4cW/test.log"
+      "checkedAt": "2026-12-07T06:07:44.858Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CGeY9u/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:01:48.799Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vLC4cW/build.log"
+      "checkedAt": "2026-12-07T06:07:51.644Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CGeY9u/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T06:02:00.812Z",
-  "verifiedSourceFingerprint": "3ae07feb910ea529c6a08e3f0b6795b8cbd9ceb428c77d5eb823498040195778"
+  "updatedAt": "2026-12-07T06:08:06.030Z",
+  "verifiedSourceFingerprint": "81b7b7d5073a67451fb1eda754b4656992351f09809a6be011a26f7a29f92326"
 }
