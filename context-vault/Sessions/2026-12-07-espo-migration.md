@@ -5,3 +5,15 @@ MIG-ESPO-01 is the user’s urgent priority. The user reports more than 4,000 Es
 Implemented bounded local CSV review, explicit mapping validation and an in-memory planner with synthetic tests. No customer export or Appwrite target was accessed. Next: implement idempotent import and reconciliation; validate the real export privately.
 
 Read-only target comparison added for occupied IDs, indexed contact matches and active mapped staff. Synthetic checks pass; historical unindexed data, concurrent changes and real target remain unverified. Actual import remains unimplemented.
+
+
+Source export review shows 5,433 rows and nine unmatched source owners. User requested import; owner/status choices are pending. A create-only engine passes synthetic tests but has no production adapter, durable intent or reconciliation. No target writes were performed.
+
+
+User requested exact Espo status options and new counselor accounts with credentials supplied privately. Source staff email addresses are not present in the lead export; request a private staff export. Eleven additional status values staged; report/routing closure semantics and target performance remain to verify. No accounts created.
+
+
+User requested username sign-in instead of staff email. Default-off web/native-compatible username translation and source status choices staged. Username account provisioning, secure credential delivery, recovery and production rollout are unverified.
+
+
+Nine user-provided staff email addresses were used to provision counselor identities and staff profiles. Credentials are stored outside the repository in a private local file. Aggregate source review: 5,433 ready records, no missing source identity or unmapped owner/status; repeated source contacts need explicit handling. No lead writes or login verification performed.

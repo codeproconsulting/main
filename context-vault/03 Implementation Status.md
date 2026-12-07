@@ -1255,3 +1255,11 @@ CRM-SAVED-VIEWS-02 synthetic scope-revocation, 45-view cap, malformed-record and
 MIG-ESPO-01: CSV review and a non-writing planner are implemented locally. A real export, actual import, reconciliation and production acceptance remain pending. [[Sessions/2026-12-07-espo-migration]]
 
 Read-only local target comparison is implemented with synthetic checks; actual Appwrite review and the importer remain unverified.
+
+Espo export reviewed for row and field counts; nine source owners have no direct target staff match. Import prototype is not production-ready.
+
+Eleven additional Espo status values are staged in source alongside the existing New stage; their closure/automation semantics remain unclassified and production rollout is unverified.
+
+Username sign-in and expanded Espo stages are source-staged and disabled/not deployed; actual account provisioning and import remain pending.
+
+Nine requested counselor identities and profiles were provisioned in Appwrite. Their actual login and authorization remain untested. No source leads have been imported.

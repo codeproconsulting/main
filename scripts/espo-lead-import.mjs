@@ -1,0 +1,43 @@
+import {createHash} from 'node:crypto';
+
+const hash=value=>createHash('sha256').update(value).digest('hex');
+function phoneKey(value){
+ const phone=value.normalize('NFKC').trim();
+ if(!/^\+?[0-9\s().-]+$/.test(phone))return '';
+ const digits=phone.replace(/[^0-9]/g,''),key=phone.startsWith('00')?digits.slice(2):digits;
+ return /^[0-9]{7,15}$/.test(key)?key:'';
+}
+function fingerprint(candidate){return hash(JSON.stringify([candidate.source.system,candidate.source.id,candidate.source.raw]));}
+function provenance(candidate){return {kind:'espo-lead-v1',system:candidate.source.system,id:candidate.source.id,fingerprint:fingerprint(candidate),raw:JSON.parse(candidate.source.raw)};}
+export function leadPayload(candidate){
+ const {lead}=candidate,details=JSON.stringify({espo:provenance(candidate)});
+ if(Buffer.byteLength(details)>65536)throw new Error('Provenance exceeds target field limit');
+ return {name:lead.name,email:lead.email,phone:lead.phone,emailKey:lead.email.trim().toLowerCase(),phoneKey:phoneKey(lead.phone),service:lead.service,country:lead.country,source:lead.source,stage:lead.stage,owner:lead.owner,priority:'Normal',nextFollowUp:'',details,version:1};
+}
+function sameSource(existing,candidate){
+ try{const espo=JSON.parse(existing.details).espo;return espo.kind==='espo-lead-v1'&&espo.system===candidate.source.system&&espo.id===candidate.source.id&&espo.fingerprint===fingerprint(candidate);}catch{return false;}
+}
+function eligible(staff){return staff?.active===true&&!staff.revocationPending&&['owner','admin','manager','counselor'].includes(staff.role)&&!(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global');}
+async function assess(candidate,target){
+ const payload=leadPayload(candidate),existing=await target.getLead(candidate.id);
+ if(existing)return {result:sameSource(existing,candidate)?'existing':'identity-conflict',payload};
+ if(payload.owner&&!eligible(await target.getStaff(payload.owner)))return {result:'invalid-owner',payload};
+ if(payload.emailKey&&await target.hasContact('emailKey',payload.emailKey))return {result:'contact-conflict',payload};
+ if(payload.phoneKey&&await target.hasContact('phoneKey',payload.phoneKey))return {result:'contact-conflict',payload};
+ return {result:'ready',payload};
+}
+// Create only. Never retry an uncertain write without operator reconciliation.
+export async function importEspoPlan(plan,target,{apply=false}={}){
+ if(plan.summary.blocked||plan.candidates.length!==plan.summary.rows||plan.candidates.some(candidate=>!candidate.lead))throw new Error('The entire plan must be valid before import');
+ const results={rows:plan.summary.rows,ready:0,existing:0,conflicts:0,created:0,uncertain:0};
+ for(const candidate of plan.candidates){const item=await assess(candidate,target);if(item.result==='ready')results.ready++;else if(item.result==='existing')results.existing++;else results.conflicts++;}
+ if(!apply||results.conflicts)return results;
+ for(const candidate of plan.candidates){
+  const item=await assess(candidate,target);
+  if(item.result==='existing')continue;
+  if(item.result!=='ready'){results.conflicts++;break;}
+  try{await target.createLead(candidate.id,item.payload);results.created++;}
+  catch{results.uncertain++;break;}
+ }
+ return results;
+}

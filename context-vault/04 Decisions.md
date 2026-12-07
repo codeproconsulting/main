@@ -916,3 +916,9 @@ Saved enquiry views fail closed on invalid stored stage/priority or malformed fi
 Espo source values remain private; mappings require explicit review, and no automatic production import or source deletion is performed. CSV lead fields do not guarantee related activities or attachments.
 
 Duplicate checks are advisory and fail closed on query errors; no target records are written.
+
+Do not silently guess status mappings or counselor assignments. Preserve source fields and stop on ambiguous writes.
+
+User requested preserving all source status options and creating counselor accounts for original lead assignments. Verified source staff emails are required; do not guess addresses.
+
+Username accounts use reserved non-deliverable identifiers; password recovery requires administrator handling or verified real email.

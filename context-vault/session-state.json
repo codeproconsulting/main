@@ -18,13 +18,13 @@
       "id": "ESPO-REVIEW",
       "description": "A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data.",
       "status": "pending",
-      "evidence": "Local bounded CSV review and target comparison implemented with synthetic tests; real export and target access remain unverified."
+      "evidence": "Export read-only review found 5,433 rows and 62 columns. Nine source owners have no exact ID or unique-name match in the two active target staff records; mapping is pending."
     },
     {
       "id": "ESPO-IMPORT",
       "description": "Reviewed records import idempotently with source identity, provenance and explicit mappings.",
       "status": "pending",
-      "evidence": "Not implemented; actual Espo export and mappings not yet supplied."
+      "evidence": "Create-only engine staged and tested against synthetic target; no production adapter, durable intent, target acceptance or import yet."
     },
     {
       "id": "ESPO-RECONCILE",
@@ -36,12 +36,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement controlled idempotent import and reconciliation with durable provenance and safe uncertain-write recovery; privately validate the real export and mapping.",
+      "action": "Complete target duplicate review; implement and test durable, create-only lead import with preservation of source duplicate records; coordinate matching deployed status support before importing.",
       "files": [
+        "scripts/espo-lead-import.mjs",
         "scripts/espo-lead-plan.mjs",
         "scripts/espo-target-review.mjs",
-        "docs/ESPO-LEAD-MIGRATION.md",
-        "app/admin/manual-leads.server.ts"
+        "docs/ESPO-LEAD-MIGRATION.md"
       ]
     }
   ],
@@ -401,31 +401,31 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Espo all-results CSV export downloaded and aggregate row count matched the displayed source count. No Appwrite target review, import, reconciliation or deployment has occurred."
+    "espoMigration": "Nine user identities and counselor staff profiles were created in Appwrite with user-supplied addresses; private credentials saved outside repository. 5,433 source records reviewed; no lead import performed. Target duplicate review in progress."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:33:22.222Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bsRGbj/typecheck.log"
+      "checkedAt": "2026-12-07T12:39:51.022Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eGRFAB/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:33:58.821Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bsRGbj/test.log"
+      "checkedAt": "2026-12-07T12:40:26.488Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eGRFAB/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:34:05.799Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bsRGbj/build.log"
+      "checkedAt": "2026-12-07T12:40:33.343Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eGRFAB/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T12:34:14.471Z",
-  "verifiedSourceFingerprint": "ec32225267098a82ce308485e83a098c005b12f21d8ac5c656d6f02f2f188de0"
+  "updatedAt": "2026-12-07T12:42:58.575Z",
+  "verifiedSourceFingerprint": "c75f1c5e9262f16aeb09d69944b17aba7407d241f81c4dded5918eb0fb99ffb4"
 }

@@ -4,7 +4,7 @@ import {constants} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
 const maxBytes=50*1024*1024,maxRows=100000,maxColumns=256,maxCell=1024*1024;
-const stages=['New','Attempting contact','Contacted','Counselling booked','Counselled','Qualified','Converted','Nurture','Unresponsive','Not eligible','Lost','Archived'];
+const stages=['New','Attempting contact','Contacted','Counselling booked','Counselled','Qualified','Converted','Nurture','Unresponsive','Not eligible','Lost','Archived','In Process','Disqualified','Not Interested','Next Intake','Interested','Fully Funded','PG','Spouse Case','UG','Already Processing With Someone','converted'];
 const fields=['id','name','email','phone','status','owner','createdAt','updatedAt','service','country','source'];
 const digest=value=>createHash('sha256').update(value).digest('hex');
 const own=(object,key)=>Object.hasOwn(object,key);

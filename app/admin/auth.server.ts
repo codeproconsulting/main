@@ -1,3 +1,4 @@
+import {loginIdentity} from "./login-identity";
 import {canonicalStaffTimezone,defaultStaffTimezone} from './staff-timezone-value';
 import { createCookie, redirect } from "react-router";
 import { appwrite, AppwriteError, configurationIssues, getDocument } from "~/lib/appwrite.server";
@@ -47,7 +48,7 @@ export async function staffForSession(session: string): Promise<Staff> {
 }
 
 export async function openStaffSession(email: string, password: string, allowTeamManager = true) {
-  const session = await appwrite<{ secret: string; expire: string }>("/account/sessions/email", { method: "POST", body: { email, password } });
+  const session = await appwrite<{ secret: string; expire: string }>("/account/sessions/email", { method: "POST", body: { email: loginIdentity(email, process.env.CRM_USERNAME_LOGIN_ENABLED === "true"), password } });
   if (!session.secret) throw new Error("Appwrite did not return an SSR session secret");
   try {
     const staff = await staffForSession(session.secret);

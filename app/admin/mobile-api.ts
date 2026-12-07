@@ -1322,7 +1322,7 @@ export function action({ request, params }: ActionFunctionArgs) {
     const { email, password } = body ?? {};
     if (typeof email !== "string" || !email.trim() || email.length > 254 ||
         typeof password !== "string" || !password || password.length > 512) {
-      return reply({ error: "Enter your staff email and password." }, 400);
+      return reply({ error: "Enter your staff username or email and password." }, 400);
     }
     const allowTeamCalendar=process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CALENDAR_ENABLED==='true';
     const { secret, expire, staff } = await openStaffSession(email.trim(), password, allowTeamCalendar);

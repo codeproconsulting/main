@@ -1,4 +1,4 @@
-export const stages = ["New", "Attempting contact", "Contacted", "Counselling booked", "Counselled", "Qualified", "Converted", "Nurture", "Unresponsive", "Not eligible", "Lost", "Archived"] as const;
+export const stages = ["New", "Attempting contact", "Contacted", "Counselling booked", "Counselled", "Qualified", "Converted", "Nurture", "Unresponsive", "Not eligible", "Lost", "Archived", "In Process", "Disqualified", "Not Interested", "Next Intake", "Interested", "Fully Funded", "PG", "Spouse Case", "UG", "Already Processing With Someone", "converted"] as const;
 export const noFirstContactStage = "@first-contact";
 export const priorities = ["Normal", "High", "Urgent"] as const;
 export const closureStages = ["Lost", "Not eligible", "Archived"] as const;

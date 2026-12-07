@@ -997,3 +997,7 @@ CRM-SAVED-VIEWS-02 stages account-private structured filter snapshots in the exi
 Espo migration is staged as a local, bounded, read-only CSV review and in-memory planning workflow; it does not write to Appwrite. [[Sessions/2026-12-07-espo-migration]]
 
 A staged read-only target comparison reports aggregate indexed contact and owner conflicts before a future import; it is not a transactional snapshot.
+
+A create-only Espo import engine is staged for synthetic targets only; durable intent, authorized target adapter and reconciliation are pending.
+
+Username sign-in source maps validated usernames to non-deliverable internal identities only when CRM_USERNAME_LOGIN_ENABLED is enabled; web and mobile share the server authentication path.

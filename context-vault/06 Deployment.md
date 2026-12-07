@@ -1018,3 +1018,9 @@ Expanded saved views require the source-defined optional lead_views filterJson a
 Espo review tooling is local source only; it does not provision or deploy the CRM. Migration and cutover require a verified export, import and reconciliation.
 
 Target review requires read access and existing contact indexes; it is not deployed and does not perform migration.
+
+Do not run the staged import prototype against production until owner/status decisions, audit, recovery and target acceptance are complete.
+
+CRM_USERNAME_LOGIN_ENABLED is default-off. Verify matching app versions and account recovery before enabling. No accounts provisioned.
+
+The nine counselor identities and profiles exist in Appwrite. Username support and expanded status choices are not known to be deployed; no lead migration has occurred.
