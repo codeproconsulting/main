@@ -119,3 +119,7 @@ Under experimental enforcement, ordinary lead, task and appointment writes now r
 ## Definite versus uncertain lead writes — 2026-12-07
 
 Under staged enforcement, a definite rejected ordinary non-handoff lead write releases its locks; an uncertain write or failed final audit after saving retains them. Handoffs/closures still conservatively retain locks because linked writes may already have occurred. Synthetic production-lock tests and CRM typecheck/tests/build passed. Target delayed-write recovery and other-writer audit remain open; flags remain off.
+
+## Enquiry follow-up remediation — 2026-12-07
+
+When next-action guidance is enabled, eligible staff can open the existing enquiry-scoped, paginated follow-up list even if task delegation is disabled. Existing enquiry authorization remains in force, and delegation controls stay off unless their own flag is enabled. Synthetic authenticated web access/foreign-enquiry denial and CRM typecheck/tests/build passed. Restricted team managers remain excluded by the existing task-review service; appointment-specific remediation, target queries and actual browser/device acceptance remain open. Flags stay disabled.

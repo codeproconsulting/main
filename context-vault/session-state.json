@@ -36,12 +36,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete next-action direct-writer/lock audit and delayed cross-process recovery. Verify staged indexes, target query/cursor and legacy remediation; browser/device acceptance and production release remain separate, with flags off.",
+      "action": "Continue next-action writer and lock audit and cross-process recovery; add scoped appointment remediation and verify target query/index, legacy remediation and actual browser/device acceptance separately. Keep enforcement disabled.",
       "files": [
-        "app/admin/crm.server.ts",
+        "app/admin/tasks.tsx",
+        "app/admin/lead.tsx",
         "app/admin/operations.server.ts",
         "app/admin/next-action.server.ts",
-        "app/admin/manual-leads.server.ts",
         "deploy/CRM-DEPLOYMENT.md"
       ]
     }
@@ -191,7 +191,8 @@
     "Web/native now display incomplete next-action scans and configured policy state. A bounded review is not proof of readiness; target queries, writer races, recovery and browser/device acceptance remain open.",
     "Next-action task/appointment lead-status indexes are defined in source only; target index creation, cursor compatibility and load are unverified.",
     "Under staged next-action enforcement, uncertain ordinary lead, task and appointment writes retain locks for administrator reconciliation; some definite failures may also conservatively retain locks. Synthetic production-lock checks do not prove target delayed-write behavior.",
-    "Ordinary non-handoff lead updates now release locks after a definite rejected write but retain them after an uncertain write or post-save audit failure. Handoffs and closures may conservatively retain locks on definite failures after partial linked changes. Target delayed-write recovery remains unverified."
+    "Ordinary non-handoff lead updates now release locks after a definite rejected write but retain them after an uncertain write or post-save audit failure. Handoffs and closures may conservatively retain locks on definite failures after partial linked changes. Target delayed-write recovery remains unverified.",
+    "Enquiry-scoped follow-up review is available with next-action guidance independently of delegation; restricted team managers remain excluded by the existing task-review service. Appointment-specific remediation and target/device acceptance remain open."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -378,24 +379,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:33:38.350Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/typecheck.log"
+      "checkedAt": "2026-12-07T05:35:45.855Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gk3sxu/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:34:10.663Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/test.log"
+      "checkedAt": "2026-12-07T05:36:18.641Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gk3sxu/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:34:17.710Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/build.log"
+      "checkedAt": "2026-12-07T05:36:25.694Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gk3sxu/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:34:34.406Z",
-  "verifiedSourceFingerprint": "7beb375b9b7ea430b8d713ebda32eea197abbe0bb7bb27942676faf73019444d"
+  "updatedAt": "2026-12-07T05:36:39.163Z",
+  "verifiedSourceFingerprint": "5c928c98167631aa0f08b5e544af3d8b78b2c5e206eb0914468030dca78cd07f"
 }

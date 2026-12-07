@@ -13,9 +13,9 @@ export async function loader({request}:LoaderFunctionArgs) {
  const status=rawStatus as "Open"|"Completed"|"Cancelled",recovery=status!=="Open",leadId=search.get("leadId");
  const base={reminderOffsetsAvailable:process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true",status,recovery,viewerId:staff.$id,management:canManage(staff),taskDetailsAvailable:process.env.CRM_TASK_DETAILS_ENABLED==="true"};
  if(leadId){
-  if(process.env.CRM_TASK_DELEGATION_ENABLED!=="true")throw new Response("Lead task review is unavailable.",{status:404});
+  if(process.env.CRM_TASK_DELEGATION_ENABLED!=="true"&&process.env.CRM_NEXT_ACTION_ENABLED!=="true")throw new Response("Lead task review is unavailable.",{status:404});
   const result=await leadTaskPage(staff,leadId,status,page);
-  return {...base,tasks:result.records,page,hasMore:result.hasMore,teamScoped:false,after:"",next:"",reviewLead:result.lead,delegationEnabled:true,canRecover:canManage(staff)&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"};
+  return {...base,tasks:result.records,page,hasMore:result.hasMore,teamScoped:false,after:"",next:"",reviewLead:result.lead,delegationEnabled:process.env.CRM_TASK_DELEGATION_ENABLED==="true",canRecover:canManage(staff)&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"};
  }
  if(isRestrictedManager(staff)){
   const after=search.get("after")??"",{records:tasks,next}=await teamQueue<Task>(staff,"tasks",after,[],status);

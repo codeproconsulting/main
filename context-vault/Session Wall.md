@@ -37,8 +37,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Complete next-action direct-writer/lock audit and delayed cross-process recovery. Verify staged indexes, target query/cursor and legacy remediation; browser/device acceptance and production release remain separate, with flags off.
-   Files: `app/admin/crm.server.ts`, `app/admin/operations.server.ts`, `app/admin/next-action.server.ts`, `app/admin/manual-leads.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+1. Continue next-action writer and lock audit and cross-process recovery; add scoped appointment remediation and verify target query/index, legacy remediation and actual browser/device acceptance separately. Keep enforcement disabled.
+   Files: `app/admin/tasks.tsx`, `app/admin/lead.tsx`, `app/admin/operations.server.ts`, `app/admin/next-action.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -187,12 +187,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Next-action task/appointment lead-status indexes are defined in source only; target index creation, cursor compatibility and load are unverified.
 - Under staged next-action enforcement, uncertain ordinary lead, task and appointment writes retain locks for administrator reconciliation; some definite failures may also conservatively retain locks. Synthetic production-lock checks do not prove target delayed-write behavior.
 - Ordinary non-handoff lead updates now release locks after a definite rejected write but retain them after an uncertain write or post-save audit failure. Handoffs and closures may conservatively retain locks on definite failures after partial linked changes. Target delayed-write recovery remains unverified.
+- Enquiry-scoped follow-up review is available with next-action guidance independently of delegation; restricted team managers remain excluded by the existing task-review service. Appointment-specific remediation and target/device acceptance remain open.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:33:38.350Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:34:10.663Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/test.log`
-- **passed**: `npm run build` (2026-12-07T05:34:17.710Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:35:45.855Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gk3sxu/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:36:18.641Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gk3sxu/test.log`
+- **passed**: `npm run build` (2026-12-07T05:36:25.694Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gk3sxu/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
