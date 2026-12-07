@@ -284,6 +284,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       leads.push({ $id: `search-${index}`, owner: "staff", name: "Synthetic search", emailKey: "synthetic@example.invalid", phoneKey: "441234567890" });
     }
     leads.push({ $id: "foreign-match", owner: "someone-else", name: "Synthetic search" });
+    leads.push({$id:"espo-scoped",owner:"staff",name:"Synthetic scoped",stage:"In Process"},{$id:"espo-foreign",owner:"someone-else",name:"Synthetic foreign",stage:"In Process"});
+    const espoFilter=await send("leads",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({q:"",page:1,stage:"In Process",priority:""})});
+    assert.equal(espoFilter.status,200);const filteredBody=await espoFilter.json();assert.equal(filteredBody.stage,"In Process");assert.equal(filteredBody.priority,"");assert.ok(filteredBody.leadStages.includes("In Process"));assert.deepEqual(filteredBody.leads.map(lead=>lead.id),["espo-scoped"]);
+    leads.pop();leads.pop();
+    const badFilter=await send("leads",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({q:"",stage:"Unknown"})});assert.equal(badFilter.status,400);
     const firstPage = await (await searchLeads("Synthetic search")).json();
     assert.equal(firstPage.totalLeads, 26);
     assert.equal(firstPage.leads.length, 25);

@@ -1,4 +1,4 @@
-import {enquiryFields} from "./enquiry-profile";
+import {enquiryFields,espoFields} from "./enquiry-profile";
 import { documentChecklist } from "./document-domain";
 import { documentsFor } from "./documents.server";
 import { noticesFor, readNotice } from "./notifications.server";
@@ -99,7 +99,7 @@ async function schedulePage<T extends {leadId:string; owner:string}>(staff: Staf
 function editableLead(lead: Lead) {
   const { $id: id, name, stage, priority, version } = lead;
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
-    enquiry:enquiryFields(lead.details),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
+    enquiry:[...enquiryFields(lead.details),...espoFields(lead.details)],receivedAtLabel:espoFields(lead.details).length?"Imported":"Received",source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
   return { id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
@@ -122,7 +122,7 @@ async function mobileStaff(request: Request) {
 
 function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>) {
   return {
-    totalLeads: total,
+    totalLeads: total, leadStages:stages,
     leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp }) =>
       ({ id: $id, name, service, country, stage, priority, nextFollowUp })),
   };
@@ -490,8 +490,10 @@ export function action({ request, params }: ActionFunctionArgs) {
         return reply({ error: "Enter between 3 and 254 characters to search." }, 400);
       }
       const page = queuePage(typeof body.page === "number" ? String(body.page) : null);
-      const result = await leadsFor(staff, search, "", page);
-      return reply({ ...mobileLeads(result), page, hasMore: page < 10000 && page * 25 < result.total });
+      const stage=body.stage??"",priority=body.priority??"";
+      if(typeof stage!=="string"||typeof priority!=="string"||(stage&&!stages.some(value=>value===stage))||(priority&&!priorities.some(value=>value===priority)))return reply({error:"Invalid lead filter."},400);
+      const result = await leadsFor(staff, search, stage, page, priority);
+      return reply({ ...mobileLeads(result), page, stage, priority, hasMore: page < 10000 && page * 25 < result.total });
     }
     if (params.resource === "lead") {
       if (request.method !== "PATCH") return reply({ error: "Method not allowed." }, 405);

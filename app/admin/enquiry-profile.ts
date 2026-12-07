@@ -17,3 +17,16 @@ export function enquiryFields(raw: string) {
   return text ? [{key,label:key.replace(/([A-Z])/g," $1"),value:text.slice(0,key==="notes"||key==="message"?4000:1000)}] : [];
  });
 }
+
+// Original fields are exposed only through existing scoped lead-detail routes.
+export function espoFields(raw: string): {key:string;label:string;value:string}[] {
+ let parsed: any;
+ try { parsed=JSON.parse(raw); } catch { return []; }
+ const source=parsed?.espo;
+ if(source?.kind!=="espo-lead-v1" || !Array.isArray(source.raw?.header) || !Array.isArray(source.raw?.row) || source.raw.header.length!==source.raw.row.length || source.raw.header.length>256) return [];
+ return source.raw.header.flatMap((label: unknown,index: number)=>{
+  const value=source.raw.row[index];
+  if(typeof label!=="string" || typeof value!=="string" || !label.trim() || !value.trim())return [];
+  return [{key:`espo-${index}`,label,value}];
+ });
+}
