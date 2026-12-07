@@ -1749,3 +1749,8 @@ test('manual initial follow-up does not trigger a second first-contact worker ta
  process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.ENABLE_FIRST_CONTACT_TASKS='true';
  try{const lead=await manual.createManualLead(counselor,form());assert.equal(await firstContact.createFirstContactTask(manager.$id,lead.$id),'already-handled');assert.equal(dependencies.tasks.size,1);}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
 });
+
+test('manual retry verifies the initial task before completing a pending audit',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';options.failPatchEvent='Manual lead created';
+ try{await assert.rejects(()=>manual.createManualLead(counselor,form()),error=>error instanceof crm.UnconfirmedMutation);const lead=[...leads.values()][0],task=[...dependencies.tasks.values()][0];delete options.failPatchEvent;dependencies.tasks.delete(task.$id);await assert.rejects(()=>manual.createManualLead(counselor,form()),error=>error instanceof crm.UnconfirmedMutation);assert.equal(activities.get(lead.$id).event,'Manual lead creation requested');dependencies.tasks.set(task.$id,task);assert.equal((await manual.createManualLead(counselor,form())).$id,lead.$id);assert.equal(activities.get(lead.$id).event,'Manual lead created');assert.equal(JSON.parse(activities.get(lead.$id).details).initialDue,task.dueAt);}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
+});

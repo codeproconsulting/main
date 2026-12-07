@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue next-action direct-writer and lock-order audit, delayed cross-process assignment/manual creation recovery and actionable 1,000-active-record remediation. Verify target query/index and legacy/device/browser acceptance separately; keep flags disabled.",
+      "action": "Continue next-action writer and lock-order audit, delayed cross-process assignment/manual creation recovery and 1,000-active-record remediation. Verify target query/index and legacy/device/browser acceptance separately; keep flags disabled.",
       "files": [
         "app/admin/manual-leads.server.ts",
         "app/admin/first-contact.server.ts",
@@ -185,7 +185,8 @@
     "Synthetic review role-change test and pending staff-revocation checks pass; actual target cross-process access changes and lock behavior remain unverified.",
     "Experimental enforcement now creates a retry-stable initial nextFollowUp date for counselor-created manual enquiries; it is not a task or reminder by itself. When first-contact automation is enabled, its existing pending worker may create a task. A delayed retry may return an already-overdue date. Target and worker acceptance remain open.",
     "Experimental counselor manual creation now writes an initial task and lead under enquiry/staff locks; this is not transactional. Uncertain audit or partial writes require operator reconciliation. Worker and target delayed-write/device acceptance remain open.",
-    "Manual creation pending intents now bind the original input and policy; pre-existing pending intents created before this source checkpoint may require administrator reconciliation. Target delayed-write and actual worker acceptance remain unverified."
+    "Manual creation pending intents now bind the original input and policy; pre-existing pending intents created before this source checkpoint may require administrator reconciliation. Target delayed-write and actual worker acceptance remain unverified.",
+    "Manual-entry retry now verifies a pending initial task before completing its audit; missing or mismatched tasks retain locks for reconciliation. Target delayed-write and real recovery remain unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -372,24 +373,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:19:32.852Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KWT5w7/typecheck.log"
+      "checkedAt": "2026-12-07T05:21:22.539Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U4AbZZ/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:20:04.948Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KWT5w7/test.log"
+      "checkedAt": "2026-12-07T05:21:54.443Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U4AbZZ/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:20:11.949Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KWT5w7/build.log"
+      "checkedAt": "2026-12-07T05:22:01.277Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U4AbZZ/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:20:24.852Z",
-  "verifiedSourceFingerprint": "043afc30c067c2a74481105bf1f086a5418b737f1b70d7c2b54b3f00e32ecc21"
+  "updatedAt": "2026-12-07T05:22:17.071Z",
+  "verifiedSourceFingerprint": "f568f7cc0af9a3c0daed0a328590fd6c6e43b56be746c55822a6b9b7d96b4df3"
 }

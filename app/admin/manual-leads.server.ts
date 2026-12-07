@@ -3,7 +3,7 @@ import {firstContactDelayMinutes} from "./first-contact.server";
 import { AppwriteError, createDocument, getDocument, updateDocument } from "~/lib/appwrite.server";
 import { emailKey, leadServices, phoneKey } from "~/lib/lead-contact";
 import { allow, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation } from "./crm.server";
-import { canAccessLead, canManage, canUseCRM, type Activity, type Lead, type Staff } from "./domain";
+import { canAccessLead, canManage, canUseCRM, type Activity, type Lead, type Staff, type Task } from "./domain";
 
 async function optionalLead(id: string) {
   try {
@@ -43,6 +43,17 @@ export async function createManualLead(staff: Staff, form: FormData) {
       if (existing.name !== name || existing.email !== email || existing.phone !== phone ||
           existing.service !== service || existing.country !== country || existing.details !== JSON.stringify(notes ? { notes } : {})) {
         throw new Response("This form was already used. Open a new form to add another lead.", { status: 409 });
+      }
+      const journal=await getDocument<Activity>("activities",id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)return null;throw error;});
+      if(journal?.event==="Manual lead creation requested"){
+        let saved:{initialDue?:unknown};try{saved=JSON.parse(journal.details);}catch{throw new UnconfirmedMutation("Manual enquiry intent needs reconciliation.");}
+        if(saved.initialDue!==undefined){
+          const taskId=createHash("sha256").update(`manual-initial-follow-up:${id}`).digest("hex").slice(0,36);
+          const task=await getDocument<Task>("tasks",taskId).catch(()=>null);
+          if(journal.actor!==actor.$id||journal.entityId!==id||journal.entityType!=="lead"||typeof saved.initialDue!=="string"||!task||task.leadId!==id||task.owner!==existing.owner||task.dueAt!==saved.initialDue||task.title!=="Initial enquiry follow-up")throw new UnconfirmedMutation("Manual enquiry and initial follow-up need reconciliation.");
+          try{await updateDocument("activities",id,{event:"Manual lead created",details:JSON.stringify({state:"completed",initialDue:saved.initialDue})});}catch{throw new UnconfirmedMutation("Manual enquiry and follow-up audit need reconciliation.");}
+          return existing;
+        }
       }
       await complete();
       return existing;

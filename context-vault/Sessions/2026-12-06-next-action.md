@@ -91,3 +91,7 @@ Under experimental enforcement, counselor manual entry now creates a determinist
 ## Manual intent retry integrity — 2026-12-07
 
 Experimental manual-entry pending intents bind the original submitted values and owner to a digest; a changed retry is rejected, and a policy change while an intent is pending requires reconciliation. Synthetic tests also show the first-contact worker does not create a second task for the new manual enquiry. CRM typecheck/tests/build passed. Pending intents made before this source change may require reconciliation; delayed target writes and actual worker acceptance remain unverified.
+
+## Manual audit retry — 2026-12-07
+
+A retry after an uncertain manual-entry final audit now verifies the recorded initial task before finalizing the pending audit. A missing or mismatched task stays unresolved and retains locks rather than being silently marked complete. Synthetic missing-task/recovery coverage and CRM typecheck/tests/build passed. Actual delayed target writes and operator recovery remain unverified; enforcement remains off.
