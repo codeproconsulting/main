@@ -83,3 +83,7 @@ A synthetic mid-scan manager role change confirms the review does not return res
 ## Counselor manual enquiry — 2026-12-07
 
 Experimental enforcement now records an initial follow-up date in the creation intent for counselor-owned manual enquiries, reusing it after a lost acknowledgement. Manager-created enquiries remain unassigned. The initial date is not itself a reminder task; if first-contact automation is enabled, its existing pending worker can create one. A delayed retry can return an overdue date. Synthetic retry and manager/counselor checks and CRM typecheck/tests/build passed. Durable task/reminder behavior and target acceptance remain open; flags stay disabled.
+
+## Manual enquiry initial task — 2026-12-07
+
+Under experimental enforcement, counselor manual entry now creates a deterministic open initial follow-up task with the recorded due date before creating the enquiry, under enquiry and staff locks. It marks the separate first-contact worker state skipped when that schema is enabled, avoiding a duplicate. Manager-created enquiries stay unassigned. Synthetic lost task acknowledgement and final audit failure retain locks for reconciliation; CRM typecheck/tests/build passed. This supersedes the prior date-only note. The writes are not transactional: a task may temporarily exist without its enquiry after partial failure, and an operator must reconcile retained locks. Target delayed-write, worker and device acceptance remain open; flags remain off.

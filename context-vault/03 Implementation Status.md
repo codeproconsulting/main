@@ -1200,3 +1200,5 @@ CRM-NEXT-ACTION-01 now stages coordinated initial follow-up creation for unassig
 CRM-NEXT-ACTION-01 stages a live bounded review queue for managers on web/native; it does not prove all legacy records are ready and oversized histories need further remediation. [[Sessions/2026-12-06-next-action]]
 
 Experimental next-action handling sets a retry-stable initial date for counselor-created manual enquiries; it does not itself create a reminder task. [[Sessions/2026-12-06-next-action]]
+
+Experimental counselor manual entry now stages a deterministic initial follow-up task alongside its date; this supersedes the earlier date-only status. Partial writes require reconciliation and target/worker acceptance remains open. [[Sessions/2026-12-06-next-action]]

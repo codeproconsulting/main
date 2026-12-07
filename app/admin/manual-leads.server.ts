@@ -31,7 +31,7 @@ export async function createManualLead(staff: Staff, form: FormData) {
     throw new Response("Enter a name, valid email and phone number, and choose a service.", { status: 400 });
   }
   const id = createHash("sha256").update(`manual-lead:${staff.$id}:${token.toLowerCase()}`).digest("hex").slice(0, 36);
-  return serialized(staffAccessLock, async () => {
+  return serialized(`lead:${id}`,()=>serialized(staffAccessLock, async () => {
     const actor = await getDocument<Staff>("staff", staff.$id);
     allow(actor.active && !actor.revocationPending && canUseCRM(actor));
     const complete = () => updateDocument("activities", id, {
@@ -57,17 +57,22 @@ export async function createManualLead(staff: Staff, form: FormData) {
         details: JSON.stringify({ state: "pending",...(policy?{initialDue}:{}) }),
       }, id);
     } catch (error) {
-      if (!(error instanceof AppwriteError && error.status === 409)) throw error;
+      if (!(error instanceof AppwriteError && error.status === 409)) {if(policy&&!definitiveWriteRejection(error))throw new UnconfirmedMutation("Manual enquiry intent needs reconciliation.");throw error;}
       const pending = await getDocument<Activity>("activities", id);
       allow(pending.actor === actor.$id && pending.entityId === id && pending.entityType === "lead" &&
         pending.event === "Manual lead creation requested");
       if(policy){let saved:{initialDue?:unknown};try{saved=JSON.parse(pending.details);}catch{throw new UnconfirmedMutation("Manual enquiry intent needs reconciliation.");}if(typeof saved.initialDue!=="string"||!Number.isFinite(Date.parse(saved.initialDue)))throw new UnconfirmedMutation("Manual enquiry follow-up needs reconciliation.");initialDue=saved.initialDue;}
     }
+    if(policy){
+      const {createAssignmentNextAction}=await import("./next-action.server");
+      const taskId=createHash("sha256").update(`manual-initial-follow-up:${id}`).digest("hex").slice(0,36);
+      await createAssignmentNextAction({$id:taskId,leadId:id,owner,title:"Initial enquiry follow-up",dueAt:initialDue,status:"Open",outcome:"",version:1});
+    }
     const payload = {
       name, email, phone, phoneKey: normalizedPhone, emailKey: email, service, country,
       source: "Manual entry", stage: "New", owner, priority: "Normal", nextFollowUp: initialDue,
       details: JSON.stringify(notes ? { notes } : {}), version: 1,
-      ...(process.env.ENABLE_FIRST_CONTACT_TASKS === "true" ? { firstContactState: "pending" } : {}),
+      ...(process.env.ENABLE_FIRST_CONTACT_TASKS === "true" ? { firstContactState: policy ? "skipped" : "pending" } : {}),
     };
     let lead;
     try {
@@ -77,11 +82,11 @@ export async function createManualLead(staff: Staff, form: FormData) {
       if (current && Object.entries(payload).every(([key, value]) => current[key as keyof typeof payload] === value)) {
         lead = current;
       } else {
-        if (definitiveWriteRejection(error)) throw error;
+        if (!policy && definitiveWriteRejection(error)) throw error;
         throw new UnconfirmedMutation("The lead creation outcome is uncertain. Ask an administrator to reconcile it before retrying.");
       }
     }
-    await complete();
+    if(policy){try{await updateDocument("activities",id,{event:"Manual lead created",details:JSON.stringify({state:"completed",initialDue})});}catch{throw new UnconfirmedMutation("Manual enquiry and follow-up audit need reconciliation.");}}else await complete();
     return lead;
-  });
+  }));
 }
