@@ -1269,3 +1269,7 @@ Read-only target comparison found no indexed target matches or identity collisio
 Import command and aggregate reconciliation are source-staged with synthetic tests. No actual migration, target write acceptance or cutover is verified.
 
 All nine new counselor accounts passed direct Appwrite authentication and active-role checks; test sessions were revoked. Deployed CRM UI login remains unverified.
+
+Disposable HTTP tests cover import, duplicate-source contacts, rerun, and lost acknowledgement; all source payloads fit local size limits. Real Appwrite writes, deployment and recovery remain unverified.
+
+Deployed CRM mobile API was checked using a counselor account: sign-in and workspace returned successfully, but zero of eleven added Espo status values were available. Test session was revoked; no leads imported.

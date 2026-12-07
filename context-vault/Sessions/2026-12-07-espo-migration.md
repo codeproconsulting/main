@@ -30,3 +30,9 @@ Added staged default-read-only import command, source-scoped Appwrite importer l
 
 
 All nine new accounts authenticated against Appwrite and had active counselor profiles; temporary sessions were revoked. CRM UI login remains unverified. Import-date labeling is staged for web and native; the source timestamp remains unchanged.
+
+
+Disposable local HTTP acceptance covers distinct source leads sharing contact, later edits and lost acknowledgements. Read-only journal inspection validates source/mapping bindings and reports pending state. Locally all 5,433 rows fit the payload bound. Production writes and recovery remain pending.
+
+
+Live counselor mobile API sign-in and workspace succeeded, but none of the eleven additional source statuses were advertised; the test session was revoked. This confirms status support is not yet live. Production deployment and lead import remain pending.

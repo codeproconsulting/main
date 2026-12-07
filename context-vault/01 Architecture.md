@@ -1005,3 +1005,5 @@ Username sign-in source maps validated usernames to non-deliverable internal ide
 Original Espo fields are staged for scoped web and mobile lead detail. The synthetic import engine accepts verified same-batch contact matches and requires a journal interface.
 
 Staged migration commands include default-read-only import preflight, opt-in create-only writes under a source-scoped target lock, local intent logging, and read-only aggregate reconciliation. Existing intake does not share the importer lock.
+
+Read-only journal inspection validates source and mapping fingerprints and reports an uncertain target result without releasing locks.

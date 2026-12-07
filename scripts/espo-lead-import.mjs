@@ -7,15 +7,15 @@ function phoneKey(value){
  const digits=phone.replace(/[^0-9]/g,''),key=phone.startsWith('00')?digits.slice(2):digits;
  return /^[0-9]{7,15}$/.test(key)?key:'';
 }
-function fingerprint(candidate){return hash(JSON.stringify([candidate.source.system,candidate.source.id,candidate.source.raw]));}
-function provenance(candidate){return {kind:'espo-lead-v1',system:candidate.source.system,id:candidate.source.id,fingerprint:fingerprint(candidate),raw:JSON.parse(candidate.source.raw)};}
+function fingerprint(candidate){return hash(JSON.stringify([candidate.source.system,candidate.source.id,candidate.source.raw,candidate.lead]));}
+function provenance(candidate){return {kind:'espo-lead-v1',system:candidate.source.system,id:candidate.source.id,fingerprint:fingerprint(candidate),raw:JSON.parse(candidate.source.raw),mapped:candidate.lead};}
 export function leadPayload(candidate){
  const {lead}=candidate,details=JSON.stringify({espo:provenance(candidate)});
  if(Buffer.byteLength(details)>65536)throw new Error('Provenance exceeds target field limit');
  return {name:lead.name,email:lead.email,phone:lead.phone,emailKey:lead.email.trim().toLowerCase(),phoneKey:phoneKey(lead.phone),service:lead.service,country:lead.country,source:lead.source,stage:lead.stage,owner:lead.owner,priority:'Normal',nextFollowUp:'',details,version:1};
 }
 export function sameSource(existing,candidate){
- try{const espo=JSON.parse(existing.details).espo;return espo.kind==='espo-lead-v1'&&espo.system===candidate.source.system&&espo.id===candidate.source.id&&espo.fingerprint===fingerprint(candidate)&&hash(JSON.stringify([espo.system,espo.id,JSON.stringify(espo.raw)]))===espo.fingerprint;}catch{return false;}
+ try{const espo=JSON.parse(existing.details).espo;return espo.kind==='espo-lead-v1'&&espo.system===candidate.source.system&&espo.id===candidate.source.id&&espo.fingerprint===fingerprint(candidate)&&hash(JSON.stringify([espo.system,espo.id,JSON.stringify(espo.raw),espo.mapped]))===espo.fingerprint;}catch{return false;}
 }
 function eligible(staff){return staff?.active===true&&!staff.revocationPending&&['owner','admin','manager','counselor'].includes(staff.role)&&!(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global');}
 async function assess(candidate,target,batch){

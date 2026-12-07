@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Read-only export and indexed target review: 5,433 mapped rows, zero occupied target IDs, contact matches, or invalid mapped owners; source duplicate contacts require separate preservation. Target check is not a snapshot and may miss unindexed historical contact data. |
-| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Default-off write command, local journal and source-scoped Appwrite importer lock staged and synthetically tested. Existing intake writers do not share this lock; target write and recovery are unverified. No lead import performed. |
-| ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Read-only aggregate reconciliation command staged and synthetically tested, including altered provenance and post-import edits; no live imported records or cutover verified. |
+| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Staged import passed disposable local HTTP success, same-contact distinct records, rerun without overwrites, and lost-ack lock retention. All 5,433 source rows fit target payload limits locally; real target write and recovery remain unverified. |
+| ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Read-only aggregate journal inspection and reconciliation pass synthetic success, missing/conflict and changed-mapping checks. Live target, cutover and operator recovery remain unverified. |
 
 ## Exact next actions
 
-1. Complete target-side synthetic acceptance and recovery, coordinate non-import writers and deployed status support, handle source communication restrictions, then perform the authorized import and reconcile without overwriting changes.
+1. Obtain deployment of source status support as authorized, finish target write and operator recovery acceptance, coordinate other writers, perform authorized import and reconcile.
    Files: `scripts/espo-lead-import.mjs`, `scripts/espo-lead-plan.mjs`, `scripts/espo-target-review.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -207,9 +207,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T12:53:07.359Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8viFvo/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T12:53:43.084Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8viFvo/test.log`
-- **passed**: `npm run build` (2026-12-07T12:53:50.026Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8viFvo/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T12:56:28.425Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kJGkJP/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T12:57:03.882Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kJGkJP/test.log`
+- **passed**: `npm run build` (2026-12-07T12:57:10.591Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kJGkJP/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -407,6 +407,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Nine counselor identities and profiles provisioned and verified by direct Appwrite sign-in; test sessions revoked. Target duplicate scan found no indexed matches. No CRM UI login, production lead import or status deployment verified.
+- **espoMigration**: Nine counselor identities verified directly and one counselor login verified through deployed mobile API; test session revoked. Deployed workspace exposes none of the eleven added source statuses. No lead import performed.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

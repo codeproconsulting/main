@@ -1043,3 +1043,5 @@ Create-only migration prototype: `scripts/espo-lead-import.mjs`; synthetic tests
 Staged import intent log: `scripts/espo-import-journal.mjs`; tests in `tests/espo-import-journal.test.mjs` and `tests/espo-profile.test.mjs`.
 
 Migration entry points: `scripts/espo-import.mjs` and `scripts/espo-reconcile.mjs`; tests in `tests/espo-import-cli.test.mjs` and `tests/espo-reconcile.test.mjs`.
+
+Import recovery inspection: `scripts/espo-inspect-journal.mjs`; local HTTP coverage: `tests/espo-http-integration.test.mjs`.

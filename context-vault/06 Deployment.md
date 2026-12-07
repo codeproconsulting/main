@@ -1030,3 +1030,7 @@ The import prototype has no production write adapter or cross-process target loc
 CRM_ESPO_IMPORT_ENABLED is default-off and the write command requires a private new journal; target recovery, consent, other writers and release readiness must be verified first.
 
 Nine counselor accounts passed direct Appwrite authentication and active-profile checks. This does not prove the deployed CRM UI or mobile login.
+
+Use the read-only journal inspection command only after stopping the original importer; do not automatically release retained locks. Real target and host-crash behavior remain unverified.
+
+A live authenticated mobile workspace check found none of the eleven staged Espo-only status values; status support must be deployed and rechecked before migration. No deployment performed.
