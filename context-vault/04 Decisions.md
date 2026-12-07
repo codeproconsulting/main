@@ -940,3 +940,5 @@ User requests descriptive branch names without the agent name, and only necessar
 A pending lock belongs to an import run only when its stored key and opaque owner match the journal; inspection never removes locks or treats absence as proof of no delayed write.
 
 A bounded live scan is advisory, not transactional; retain per-write live checks and coordinate writers.
+
+Loading metadata recovery does not publish or change the article until the user saves; a changed session hides the draft until the editor is reopened.

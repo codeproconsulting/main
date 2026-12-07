@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-espo-migration]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-native-metadata-recovery]].
 
 ## Resume here
 
-**Session:** 2026-12-07-espo-migration
+**Session:** 2026-12-08-native-metadata-recovery
 
-**Active feature:** MIG-ESPO-01
+**Active feature:** CMS-MOB-01
 
 **State:** in_progress
 
-**Objective:** Safely migrate EspoCRM leads with reviewed mappings, private dry runs, idempotent import and reconciliation.
+**Objective:** Complete native recovery of reviewed article metadata without losing concurrent or unsaved edits.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Privacy-preserving CSV inventory and explicit mapping review
-- Stable source identities, source history and safe deduplication review
-- Controlled import, reconciliation and cutover guidance
+- Review and transfer private recovery metadata to the native article details editor
+- Revalidate article and recovery revisions before loading; preserve local unsaved work
+- Verify native interactions and shared API compatibility
 
 ## Out of scope
 
-- Automatic production import, deleting or modifying EspoCRM, credentials in files or logs
+- Ghost cutover, production deployment, physical-device acceptance, publishing content
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | The earlier full diagnostic and the optimized live read-only preflight both completed: 5,433 ready, zero identity/contact conflicts or invalid owners, zero writes. The live target scan is bounded and not a transactional snapshot; recheck before import. |
-| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Staged importer journals an opaque owner and per-record begin before lock acquisition; local HTTP lost-ack test verifies retained locks. Production write and recovery remain unverified. |
-| ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Read-only inspection reports pending phase and whether target locks belong to the recorded run; local HTTP and synthetic tests pass. No live import or operator recovery verified. |
+| META-REVIEW | Native recovery shows and explicitly transfers reviewed metadata into the editor. | passed | Synthetic native interaction loads reviewed title, excerpt, author and SEO details, then saves through the existing metadata API. |
+| META-SAFETY | Stale or changed recovery and article versions fail closed without overwriting unsaved edits. | passed | Synthetic interaction covers revision mismatch, reconnect with newer edits and hiding a draft after session identity changes. |
+| META-VERIFY | Focused native checks and repository checks pass. | passed | Native typecheck, lint and 192 tests passed; 17 focused interactions passed. CRM session verifier passed typecheck, tests and build. Native checkpoint a543e10 is local only. |
 
 ## Exact next actions
 
-1. Coordinate focused VPS release and verify live statuses; obtain a fresh source export, complete real target recovery and writer coordination, then perform authorized import and reconcile.
-   Files: `scripts/espo-lead-import.mjs`, `scripts/espo-lead-plan.mjs`, `scripts/espo-target-review.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
+1. Resume the approved backlog while device and deployment checks remain deferred; prioritize the Espo migration when the focused VPS release is available.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-07-espo-migration.md`, `/Users/fidaali/Proconsulting-App/src/ArticleMetadataEditor.tsx`
 
 ## Known risks and unfinished work
 
@@ -207,9 +207,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T20:23:45.503Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T20:24:23.494Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/test.log`
-- **passed**: `npm run build` (2026-12-07T20:24:30.240Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T20:29:59.927Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T20:41:29.411Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/test.log`
+- **passed**: `npm run build` (2026-12-07T20:42:02.941Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -407,6 +407,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Live read-only preflight completed for 5,433 records with zero conflicts and no writes. Target scan is not a snapshot; live workspace last lacked Espo statuses. Compatibility release and actual import remain pending.
+- **espoMigration**: Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.
+- **nativeMetadataRecovery**: Native a543e10 is local only; actual device, matching API deployment and OTA acceptance remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

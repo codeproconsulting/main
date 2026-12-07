@@ -1054,3 +1054,5 @@ Recovery inspection reports run-owned, foreign or absent locks; stop the origina
 Live authenticated mobile workspace still showed no Espo-only stage list on the latest check; test session closed. No compatibility deployment confirmed.
 
 The optimized importer preflight read all 5,433 source rows against the live target without writes or conflicts. Recheck before import and do not infer release or cutover.
+
+Native metadata recovery reuses the existing gated recovery endpoint. No server schema change or production rollout was performed; matched API and native release need acceptance.

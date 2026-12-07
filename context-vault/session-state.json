@@ -1,47 +1,46 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-07-espo-migration",
+  "sessionId": "2026-12-08-native-metadata-recovery",
   "sessionStatus": "in_progress",
-  "activeFeature": "MIG-ESPO-01",
-  "objective": "Safely migrate EspoCRM leads with reviewed mappings, private dry runs, idempotent import and reconciliation.",
+  "activeFeature": "CMS-MOB-01",
+  "objective": "Complete native recovery of reviewed article metadata without losing concurrent or unsaved edits.",
   "scope": [
-    "Privacy-preserving CSV inventory and explicit mapping review",
-    "Stable source identities, source history and safe deduplication review",
-    "Controlled import, reconciliation and cutover guidance"
+    "Review and transfer private recovery metadata to the native article details editor",
+    "Revalidate article and recovery revisions before loading; preserve local unsaved work",
+    "Verify native interactions and shared API compatibility"
   ],
   "outOfScope": [
-    "Automatic production import, deleting or modifying EspoCRM, credentials in files or logs"
+    "Ghost cutover, production deployment, physical-device acceptance, publishing content"
   ],
   "acceptance": [
     {
-      "id": "ESPO-REVIEW",
-      "description": "A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data.",
-      "status": "pending",
-      "evidence": "The earlier full diagnostic and the optimized live read-only preflight both completed: 5,433 ready, zero identity/contact conflicts or invalid owners, zero writes. The live target scan is bounded and not a transactional snapshot; recheck before import."
+      "id": "META-REVIEW",
+      "description": "Native recovery shows and explicitly transfers reviewed metadata into the editor.",
+      "status": "passed",
+      "evidence": "Synthetic native interaction loads reviewed title, excerpt, author and SEO details, then saves through the existing metadata API."
     },
     {
-      "id": "ESPO-IMPORT",
-      "description": "Reviewed records import idempotently with source identity, provenance and explicit mappings.",
-      "status": "pending",
-      "evidence": "Staged importer journals an opaque owner and per-record begin before lock acquisition; local HTTP lost-ack test verifies retained locks. Production write and recovery remain unverified."
+      "id": "META-SAFETY",
+      "description": "Stale or changed recovery and article versions fail closed without overwriting unsaved edits.",
+      "status": "passed",
+      "evidence": "Synthetic interaction covers revision mismatch, reconnect with newer edits and hiding a draft after session identity changes."
     },
     {
-      "id": "ESPO-RECONCILE",
-      "description": "Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data.",
-      "status": "pending",
-      "evidence": "Read-only inspection reports pending phase and whether target locks belong to the recorded run; local HTTP and synthetic tests pass. No live import or operator recovery verified."
+      "id": "META-VERIFY",
+      "description": "Focused native checks and repository checks pass.",
+      "status": "passed",
+      "evidence": "Native typecheck, lint and 192 tests passed; 17 focused interactions passed. CRM session verifier passed typecheck, tests and build. Native checkpoint a543e10 is local only."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Coordinate focused VPS release and verify live statuses; obtain a fresh source export, complete real target recovery and writer coordination, then perform authorized import and reconcile.",
+      "action": "Resume the approved backlog while device and deployment checks remain deferred; prioritize the Espo migration when the focused VPS release is available.",
       "files": [
-        "scripts/espo-lead-import.mjs",
-        "scripts/espo-lead-plan.mjs",
-        "scripts/espo-target-review.mjs",
-        "docs/ESPO-LEAD-MIGRATION.md"
+        "context-vault/Feature Ledger.md",
+        "context-vault/Sessions/2026-12-07-espo-migration.md",
+        "/Users/fidaali/Proconsulting-App/src/ArticleMetadataEditor.tsx"
       ]
     }
   ],
@@ -402,31 +401,32 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Live read-only preflight completed for 5,433 records with zero conflicts and no writes. Target scan is not a snapshot; live workspace last lacked Espo statuses. Compatibility release and actual import remain pending."
+    "espoMigration": "Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.",
+    "nativeMetadataRecovery": "Native a543e10 is local only; actual device, matching API deployment and OTA acceptance remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:23:45.503Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/typecheck.log"
+      "checkedAt": "2026-12-07T20:29:59.927Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:24:23.494Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/test.log"
+      "checkedAt": "2026-12-07T20:41:29.411Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:24:30.240Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/build.log"
+      "checkedAt": "2026-12-07T20:42:02.941Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T20:24:39.205Z",
+  "updatedAt": "2026-12-07T21:01:49.556Z",
   "verifiedSourceFingerprint": "06965d856251788e591cfc14a4522342675c6bf9b0987242b42df31db1ecc618"
 }

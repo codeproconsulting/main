@@ -1051,3 +1051,5 @@ VPS operator handoff for the Espo migration: `docs/ESPO-VPS-HANDOFF.md`.
 Source drift comparison: `scripts/espo-compare-exports.mjs`; synthetic tests: `tests/espo-compare-exports.test.mjs`.
 
 Journal recovery inspection and lock-owner tests live in `scripts/espo-inspect-journal.mjs` and the `tests/espo-*journal*` and HTTP integration tests.
+
+Native metadata recovery uses ArticleRecovery.tsx, ArticleLibrary.tsx and ArticleMetadataEditor.tsx in the mobile checkout; interaction tests cover loading and stale/session guards.

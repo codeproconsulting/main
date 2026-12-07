@@ -1293,3 +1293,7 @@ A full read-only importer preflight stopped before completion; a small sample pa
 The full live read-only preflight diagnostic remains in progress. Source now performs owner/contact checks concurrently; synthetic concurrency and failure checks pass.
 
 Both the earlier diagnostic and optimized live read-only preflight completed: 5,433 ready and zero conflicts or writes. Snapshot limits and live status deployment remain separate gates.
+
+Native recovery of title, excerpt, author and SEO fields is implemented in source with synthetic interaction coverage. Device, target, OTA and deployment remain unverified. Espo migration remains pending its VPS release.
+
+Native metadata recovery checkpoint a543e10 is local only. Native typecheck, lint and 192 tests and CRM typecheck/tests/build passed; target/device/OTA remain unverified.
