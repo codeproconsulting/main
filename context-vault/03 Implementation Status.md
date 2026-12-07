@@ -1188,3 +1188,5 @@ CRM-INACTIVITY-01 stages configurable recorded-activity review on web/native and
 CRM-NEXT-ACTION-01: scoped next-action classification and versioned manager exceptions are staged in source only. Web/native guidance, mutation enforcement and external acceptance remain pending; see [[Sessions/2026-12-06-next-action]].
 
 CRM-NEXT-ACTION-01 web/native guidance and manager exceptions are staged; they explicitly disclose that enforcement is absent. Target and device acceptance remain pending. [[Sessions/2026-12-06-next-action]]
+
+CRM-NEXT-ACTION-01 adds experimental prospective guards for common mutations and offline retry under a separate default-off flag. The policy is incomplete and must not be activated; see [[Sessions/2026-12-06-next-action]].

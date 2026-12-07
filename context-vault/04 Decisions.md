@@ -883,3 +883,5 @@ Inactivity review is explicitly based on recorded CRM activity from a manager-se
 A generated inactivity task cannot be moved independently between duplicate enquiries because its evidence belongs to the original enquiry. Resolve it before duplicate work; coordinated evidence transfer remains unimplemented. [[Sessions/2026-12-06-inactivity-review]]
 
 For CRM-NEXT-ACTION-01, the staged classifier distinguishes overdue open work from stale past dates, and uses explicit expiring manager exceptions. Missing and malformed legacy records are separate outcomes. Policy enforcement is not connected or enabled; see [[Sessions/2026-12-06-next-action]].
+
+Next-action checks are staged under enquiry locks before writes, with unassigned intake still permitted and completed offline retries acknowledged. Enforcement stays off until every action-removing and reopening path has been checked. [[Sessions/2026-12-06-next-action]]

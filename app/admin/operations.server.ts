@@ -229,6 +229,7 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     const attendeeSetting=form.has('attendeesPresent')?appointmentAttendeeData(appointmentAttendeesFromForm(form)):undefined;
     const payload = { ...reminderSetting,...attendeeSetting,leadId, owner: lead.owner, title, startsAt, endsAt, status, location: teamManager || mobileEdit ? current!.location : field(form, "location", 1000), notes: teamManager || mobileEdit ? current!.notes : field(form, "notes", 10000), version: (current?.version ?? 0) + 1 };
     const appointmentId = current?.$id ?? randomUUID();
+    if(current&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){const {requireNextAction}=await import("./next-action.server");await requireNextAction(lead,{appointmentId:current.$id,appointment:{$id:appointmentId,...payload}});}
     const details = { appointmentId, fromVersion: current?.version ?? 0, toVersion: payload.version, status, startsAt, endsAt, reason,...(reminderSetting?{beforeReminderOffsets:current?.reminderOffsets||"60,1440",...reminderSetting}:{}) };
     const event = await audit(staff, leadId, "lead", "Appointment save requested", { ...details, state: "pending" });
     let record;

@@ -965,3 +965,5 @@ Partner search adds the source-only `partner_directory` full-text name index. Ve
 CRM-NEXT-ACTION-01 has an unprovisioned source-only exception collection and a default-off `CRM_NEXT_ACTION_ENABLED` service. It has no client or enforcement integration; do not activate or provision it as a finished feature. Target index, concurrency and release checks remain pending. [[Sessions/2026-12-06-next-action]]
 
 Mobile next-action endpoints additionally require `CRM_MOBILE_NEXT_ACTION_ENABLED`; neither flag should be enabled until source enforcement, schema and target release acceptance are complete. [[Sessions/2026-12-06-next-action]]
+
+`CRM_NEXT_ACTION_ENFORCE_ENABLED` is an experimental source gate with incomplete writer coverage. Do not enable it; no enforcement configuration or schema has been applied. [[Sessions/2026-12-06-next-action]]

@@ -3,6 +3,7 @@ import {canManage,canUseCRM,type Lead,type Staff,type Task} from './domain';
 import type {Appointment} from './calendar.server';
 import {allow,audit,dateField,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
 import {nextAction} from './next-action';
+import {currentTaskAssignment} from './reminder-policy';
 
 type Exception = {leadId:string;reason:string;expiresAt:string;active:boolean;version:number};
 const idPattern=/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/;
@@ -19,6 +20,19 @@ async function records<T extends {$id:string}>(collection:'tasks'|'appointments'
  }
  throw new Response('Too many linked records to verify the next action.',{status:503});
 }
+// Caller holds the enquiry lock; the enforcement gate must stay off until all writers are covered.
+export async function requireNextAction(lead:Lead,options:{taskId?:string;appointmentId?:string;appointment?:Appointment;previousOwner?:string;exceptionOverride?:Exception|null}={}){
+ if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=='true')return;
+ const [foundTasks,foundAppointments,exception]=await Promise.all([records<Task>('tasks',lead.$id),records<Appointment>('appointments',lead.$id),exceptionFor(lead.$id)]);
+ if(exception&&typeof exception.active!=='boolean')throw new Response('Next-action exception needs administrator review.',{status:409});
+ const previousOwner=options.previousOwner;
+ const tasks=foundTasks.filter(row=>row.$id!==options.taskId).map(row=>previousOwner!==undefined&&previousOwner!==lead.owner&&currentTaskAssignment(row,{...lead,owner:previousOwner},process.env.CRM_TASK_DELEGATION_ENABLED==='true')?{...row,owner:lead.owner,delegatedFrom:'',delegatedTeam:'',delegatedBy:'',delegatedAt:''}:row);
+ const appointments=foundAppointments.filter(row=>row.$id!==options.appointmentId).map(row=>previousOwner!==undefined&&previousOwner!==lead.owner&&row.owner===previousOwner?{...row,owner:lead.owner}:row);
+ if(options.appointment)appointments.push(options.appointment);
+ const selected=options.exceptionOverride===undefined?(exception?.active?exception:null):options.exceptionOverride;
+ const result=nextAction(lead,tasks,appointments,selected,Date.now(),process.env.CRM_TASK_DELEGATION_ENABLED==='true');
+ if(result.status==='missing'||result.status==='needs-review')throw new Response(result.status==='missing'?'Schedule another follow-up or appointment, or ask a manager for an exception before saving.':'Resolve invalid next-action records before saving.',{status:409});
+}
 export async function readNextAction(staff:Staff,id:string){
  enabled();if(!idPattern.test(id))throw new Response('Invalid enquiry reference.',{status:400});
  return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
@@ -34,10 +48,11 @@ export async function saveNextActionException(staff:Staff,id:string,input:{reaso
  if(input.active&&(!reason||!expiresAt||Date.parse(expiresAt)<=Date.now()))throw new Response('Provide a reason and a future expiry.',{status:400});
  if(!input.active&&(reason||expiresAt))throw new Response('A removed exception must have no reason or expiry.',{status:400});
  return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
-  const actor=await actorFor(staff);allow(canManage(actor));await leadFor(actor,id);
+  const actor=await actorFor(staff);allow(canManage(actor));const lead=await leadFor(actor,id);
   const previous=await exceptionFor(id);if(previous&&(!Number.isSafeInteger(previous.version)||previous.version<1||previous.leadId!==id||typeof previous.active!=='boolean'))throw new Response('Next-action exception needs administrator review.',{status:409});
   if((previous?.version||0)!==input.version)throw new Response('Exception changed. Reload.',{status:409});
-  const next={leadId:id,reason,expiresAt,active:input.active,version:input.version+1};let event;
+  const next={leadId:id,reason,expiresAt,active:input.active,version:input.version+1};
+  await requireNextAction(lead,{exceptionOverride:next.active?next:null});let event;
   try{event=await audit(actor,id,'lead','Next-action exception change requested',{before:previous,after:next});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Exception audit could not be confirmed.');}
   try{if(previous)await updateDocument('lead_next_action_exceptions',id,next);else await createDocument('lead_next_action_exceptions',next,id);await updateDocument('activities',event.$id,{event:'Next-action exception changed'});}catch{throw new UnconfirmedMutation('Exception change needs administrator reconciliation.');}
   return next;

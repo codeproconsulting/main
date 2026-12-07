@@ -29,3 +29,9 @@ The enquiry links to a dedicated web status and manager exception page; mobile h
 Still required: connected safe action replacement and enforcement across every mutation and retry path; more complete web/API concurrency and draft testing; actual target, browser and device checks. Do not mark the policy as enforced or enable it yet.
 
 Native source checkpoint `3d5ec3e` is local only. Native typecheck, lint and 165 tests passed. CRM session verification was rerun after tightening the web exception version field; do not infer target or device acceptance from synthetic tests.
+
+## Experimental mutation guards — 2026-12-07
+
+A separate default-off `CRM_NEXT_ACTION_ENFORCE_ENABLED` gate stages prospective checks under the existing enquiry lock for lead updates, appointment edits, task completion/cancellation, offline follow-up writes and manager exception removal. Claims are checked before assigning an unassigned enquiry. Public intake remains unchanged. Exact offline retries that already saved are still acknowledged. A manager can replace an exception with a new action before revoking it.
+
+Synthetic checks cover simultaneous task completions, closure and reopening, last booked appointment cancellation, exception removal, and offline idempotency. Current-source `npm run session:verify` passed typecheck, repository tests and build. This is incomplete: duplicate task/appointment and coordinated application moves, duplicate restoration, recurring completion, delegation and direct worker writers need review and tests. Recurring completion conservatively requires a separate next action rather than counting a pending successor. Delegated-assignee validity, target query/lock behavior and browser/device acceptance remain unverified. Do not activate any next-action flag yet.

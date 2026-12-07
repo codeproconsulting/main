@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Source-only classifier and manager exception service staged; no client or enforcement integration. |
-| CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | Not implemented. |
-| CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Not implemented. |
+| CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Web/native guidance, manager exception service and experimental checks for common mutation paths are staged; feature remains default-off and incomplete. |
+| CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | Synthetic tests cover competing task completions, last appointment cancellation, reopening, exception removal and offline retry. Duplicate moves/restoration, delegation, recurring successor, worker and direct-writer audit remain incomplete. |
+| CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Web/native status and exception editing staged with synthetic web, API and native uncertain-save tests; browser/device, enforcement errors and target acceptance remain open. |
 
 ## Exact next actions
 
-1. Connect scoped guidance and manager exception editing to web and native; test access, version conflicts, retry and draft retention. Then audit and enforce every active-lead mutation, last-action removal, closure/reopen and offline path before enabling any policy.
-   Files: `app/admin/next-action.server.ts`, `app/admin/lead.tsx`, `app/admin/mobile-api.ts`, `app/admin/crm.server.ts`, `app/admin/operations.server.ts`, `app/admin/offline-follow-up.server.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`
+1. Complete next-action enforcement for duplicate task/appointment and coordinated application moves, duplicate restore, delegation and recurrence. Check all direct writers and worker paths, then add focused race/retry and client error tests. Do not enable the experimental gate.
+   Files: `app/admin/crm.server.ts`, `app/admin/next-action.server.ts`, `app/admin/task-delegation.server.ts`, `app/admin/task-recurrence.server.ts`, `app/admin/first-contact.server.ts`, `app/admin/lead-claim.server.ts`, `app/admin/offline-follow-up.server.ts`, `app/admin/lead-next-action.tsx`, `../Proconsulting-App/src/LeadNextAction.tsx`
 
 ## Known risks and unfinished work
 
@@ -171,13 +171,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Reusable checklist templates support the existing fixed document categories and match service/destination exactly ignoring case. Optional schema is unprovisioned and default off. Unconfirmed writes retain locks. Actual target, scanner and physical-device acceptance remain pending.
 - Document follow-up source requires checklist and case-follow-up gates plus separate default-off web/mobile flags. Exact retry preserves an existing task if a document later becomes ready; ambiguous intents/tasks retain locks and require reconciliation. No message or consent is generated.
 - Inactive review measures recorded CRM activity only after a manager-chosen coverage date, skips open or pending-recurring tasks, and cannot observe external contact. Worker pages five leads per cycle with an in-memory cursor; restarts and uncoordinated activity writers can delay or stale tasks. Independent duplicate moves of generated inactivity tasks are blocked. Optional policy schema and all gates remain off; target queries, worker health/recovery, real browser/device and release remain unverified.
-- CRM-NEXT-ACTION-01 is source-only: the bounded classifier and exception service are not connected to clients or enforcement. The collection is unprovisioned; target cursor/index and cross-process lock behavior remain unverified.
+- CRM-NEXT-ACTION-01 experimental enforcement is partial: duplicate moves/restores, recurrence and other direct writers remain uncovered. A recurring task currently requires another action before completion. Delegate validity and target pagination/locks remain unverified. Keep all next-action flags off pending full acceptance.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-06T18:18:21.351Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-X4Sb8w/typecheck.log`
-- **passed**: `npm run test` (2026-12-06T18:18:51.561Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-X4Sb8w/test.log`
-- **passed**: `npm run build` (2026-12-06T18:18:57.912Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-X4Sb8w/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T02:44:50.321Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JrOEgR/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T02:45:21.204Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JrOEgR/test.log`
+- **passed**: `npm run build` (2026-12-07T02:45:28.058Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JrOEgR/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

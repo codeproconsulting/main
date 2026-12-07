@@ -1559,3 +1559,41 @@ test('next-action guidance respects current scope and manager exception versions
   leads.set(lead.$id,{...lead,owner:'other'});await assert.rejects(()=>service.readNextAction(counselor,lead.$id),errorStatus(403));
  }finally{delete process.env.CRM_NEXT_ACTION_ENABLED;}
 });
+
+test('staged next-action enforcement protects the last action and offline retries',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.CRM_NEXT_ACTION_ENABLED='true';process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED='true';options.strictQueue=true;
+ try{
+  const lead={$id:'policy-lead',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'',version:1};leads.set(lead.$id,lead);
+  const task={$id:'policy-task',leadId:lead.$id,owner:lead.owner,status:'Open',dueAt:'2030-01-01T10:00:00Z',version:1};dependencies.tasks.set(task.$id,task);
+  await assert.rejects(()=>crm.changeTask(counselor,task.$id,'complete','1','Synthetic'),errorStatus(409));assert.equal(dependencies.tasks.get(task.$id).status,'Open');
+  const input={submissionId:token,version:1,intent:'complete',outcome:'Synthetic'};await assert.rejects(()=>offlineFollowUp.applyOfflineFollowUp(counselor,task.$id,input),errorStatus(409));assert.equal(activities.size,0);
+  const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');await service.saveNextActionException(manager,lead.$id,{active:true,reason:'Synthetic',expiresAt:'2099-01-01T00:00:00Z',version:0});
+  assert.deepEqual(await offlineFollowUp.applyOfflineFollowUp(counselor,task.$id,input),{confirmed:true,version:2});
+  assert.deepEqual(await offlineFollowUp.applyOfflineFollowUp(counselor,task.$id,input),{confirmed:true,version:2});
+  await assert.rejects(()=>service.saveNextActionException(manager,lead.$id,{active:false,reason:'',expiresAt:'',version:1}),errorStatus(409));
+  lead.nextFollowUp='2099-01-01T00:00:00Z';await service.saveNextActionException(manager,lead.$id,{active:false,reason:'',expiresAt:'',version:1});
+ }finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_NEXT_ACTION_ENABLED;delete process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED;}
+});
+
+test('next-action guard serializes competing completions and permits closing a lead',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';options.strictQueue=true;
+ try{
+  const lead={$id:'policy-lead',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'',version:1};leads.set(lead.$id,lead);
+  for(const id of ['task-one','task-two'])dependencies.tasks.set(id,{$id:id,leadId:lead.$id,owner:lead.owner,status:'Open',dueAt:'2030-01-01T10:00:00Z',version:1});
+  const results=await Promise.allSettled(['task-one','task-two'].map(id=>crm.changeTask(counselor,id,'complete','1','Synthetic')));
+  assert.equal(results.filter(result=>result.status==='fulfilled').length,1);assert.equal(results.filter(result=>result.status==='rejected'&&result.reason.status===409).length,1);
+  const fields=form({version:'1',stage:'Lost',priority:'Normal',nextFollowUp:'',reason:'Synthetic closure'});assert.equal((await crm.updateLead(counselor,lead.$id,fields)).stage,'Lost');
+ }finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
+});
+
+test('next-action guard checks appointment cancellation and reopening',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';options.strictQueue=true;
+ try{
+  const lead={$id:'policy-lead',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'',version:1};leads.set(lead.$id,lead);
+  dependencies.appointments.set('booking',{$id:'booking',leadId:lead.$id,owner:lead.owner,title:'Synthetic',status:'Booked',startsAt:'2099-01-01T10:00:00Z',endsAt:'2099-01-01T11:00:00Z',location:'',notes:'',version:1});
+  const fields=form({id:'booking',leadId:lead.$id,version:'1',title:'Synthetic',status:'Cancelled',startsAt:'2099-01-01T10:00:00Z',endsAt:'2099-01-01T11:00:00Z',reason:'Synthetic'});
+  await assert.rejects(()=>operations.saveAppointment(counselor,fields),errorStatus(409));assert.equal(dependencies.appointments.get('booking').status,'Booked');
+  lead.stage='Lost';dependencies.appointments.get('booking').status='Cancelled';const reopen=form({version:'1',stage:'New',priority:'Normal',nextFollowUp:'',reason:''});await assert.rejects(()=>crm.updateLead(counselor,lead.$id,reopen),errorStatus(409));
+  reopen.set('nextFollowUp','2099-01-01T10:00:00Z');assert.equal((await crm.updateLead(counselor,lead.$id,reopen)).stage,'New');
+ }finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
+});

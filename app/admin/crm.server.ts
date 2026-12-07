@@ -916,6 +916,7 @@ export async function updateLead(
           allow(assignee.active && canUseCRM(assignee));
         }
         const appointments = transferring ? await appointmentsForHandoff(id, owner) : [];
+        if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){const {requireNextAction}=await import("./next-action.server");await requireNextAction({...lead,...changes},{previousOwner:lead.owner});}
         // Record intent before mutation; an unavailable audit store prevents unaudited writes.
         const event = await audit(staff, id, "lead", "Lead update requested", { before: { stage: lead.stage, owner: lead.owner, priority: lead.priority, nextFollowUp: lead.nextFollowUp }, after: changes, reason, state: "pending" });
         try {
@@ -1127,6 +1128,7 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
         throw new Response("Record an outcome or change reason (up to 2000 characters).", { status: 400 });
       }
       const metadata=intent==="reminders"?taskReminderSetting(reminderOffsets):intent==="classify"?taskClassification(classification?.taskType,classification?.taskPriority):undefined;
+      if((intent==="complete"||intent==="cancel")&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){const {requireNextAction}=await import("./next-action.server");await requireNextAction(lead,{taskId:task.$id});}
       if(intent==="complete"&&task.recurrence){
         if(process.env.CRM_TASK_RECURRENCE_ENABLED!=="true")throw new Response("Recurring follow-ups are not enabled.",{status:503});
         const finish=async()=>{

@@ -15,6 +15,7 @@ export async function claimEnquiry(staff:Staff,id:string,version:number){
  return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
   const actor=await counselor(staff),lead=await getDocument<Lead>('leads',id);
   if(lead.owner||lead.duplicateOf||Boolean(lead.teamId&&lead.teamId!==actor.teamId)||!activeStages.some(stage=>stage===lead.stage)||lead.version!==version)throw new Response('This enquiry is no longer available. Refresh the queue.',{status:409});
+  if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true'){const {requireNextAction}=await import('./next-action.server');await requireNextAction({...lead,owner:actor.$id},{previousOwner:lead.owner});}
   try{await audit(actor,id,'lead','Enquiry claim requested',{owner:actor.$id,version:version+1});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Claim audit could not be confirmed. Ask an administrator to reconcile it.');}
   try{await updateDocument('leads',id,{owner:actor.$id,version:version+1,intakeRouting:''});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('The claim could not be confirmed. Ask an administrator to reconcile it.');}
   return {id};
