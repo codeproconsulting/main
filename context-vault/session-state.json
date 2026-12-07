@@ -24,7 +24,7 @@
       "id": "CRM-NEXT-ACTION-INTEGRITY",
       "description": "Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy.",
       "status": "pending",
-      "evidence": "A manager-only bounded live review queue stages legacy discovery on web/native; it is not a consistent snapshot or release-readiness proof. Direct-writer audit, target lock/query/recovery and legacy remediation remain open."
+      "evidence": "Synthetic same-process competing repair and stale-delegation attribution checks pass alongside earlier task/appointment checks. Complete writer mapping and target cross-process recovery remain open."
     },
     {
       "id": "CRM-NEXT-ACTION-CLIENTS",
@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue next-action direct-writer and delayed cross-process recovery audit; verify stale delegation cleanup and manager repair concurrency. Validate target query/index and actual browser/device behavior separately; keep flags disabled.",
+      "action": "Map remaining enquiry, task and appointment writers against next-action locking and failure behavior; address any uncovered source gaps, then advance to the next approved feature while target recovery/browser/device gates stay deferred.",
       "files": [
         "app/admin/next-action.server.ts",
         "app/admin/crm.server.ts",
@@ -391,24 +391,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:21:14.454Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xCfC9H/typecheck.log"
+      "checkedAt": "2026-12-07T06:23:15.041Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XUXfCB/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:21:45.506Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xCfC9H/test.log"
+      "checkedAt": "2026-12-07T06:23:46.810Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XUXfCB/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:21:52.050Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xCfC9H/build.log"
+      "checkedAt": "2026-12-07T06:23:53.550Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XUXfCB/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T06:22:07.576Z",
-  "verifiedSourceFingerprint": "5ec0609b79145a16f30870faca88f84547ca1cc4f36157cfa465d17da68a5f8e"
+  "updatedAt": "2026-12-07T06:24:09.585Z",
+  "verifiedSourceFingerprint": "66f7d8169b094b726311ca7a1f3e7f5e10727225744026ca04b00f2908dac049"
 }

@@ -1216,3 +1216,5 @@ Mobile enquiry follow-up review warns of hidden assignment mismatches per page w
 Stale follow-up assignment repair is staged for global managers on web/native. Synthetic service/API/web action/native draft checks pass; actual browser/device and target recovery remain pending. [[Sessions/2026-12-06-next-action]]
 
 Web stale follow-up repair drafts are guarded against navigation, changed versions and uncertain saves; synthetic native background and recurring-successor checks pass. Real browser/device and target recovery remain pending. [[Sessions/2026-12-06-next-action]]
+
+Follow-up assignment repair preserves prior delegation details in its audit; synthetic invalid-delegation and same-process concurrency checks pass. Target cross-process recovery remains unverified. [[Sessions/2026-12-06-next-action]]

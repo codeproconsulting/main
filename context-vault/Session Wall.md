@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Web/native guidance, manager exception service and experimental checks for common mutation paths are staged. Synthetic checks reject restricted-manager enquiry ownership; feature remains default-off and incomplete. |
-| CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | A manager-only bounded live review queue stages legacy discovery on web/native; it is not a consistent snapshot or release-readiness proof. Direct-writer audit, target lock/query/recovery and legacy remediation remain open. |
+| CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | Synthetic same-process competing repair and stale-delegation attribution checks pass alongside earlier task/appointment checks. Complete writer mapping and target cross-process recovery remain open. |
 | CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Web/native next-action and assignment repair are staged. Synthetic API, scope, version, web draft, native background and recurring completion checks pass; browser/device and target acceptance remain open. |
 
 ## Exact next actions
 
-1. Continue next-action direct-writer and delayed cross-process recovery audit; verify stale delegation cleanup and manager repair concurrency. Validate target query/index and actual browser/device behavior separately; keep flags disabled.
+1. Map remaining enquiry, task and appointment writers against next-action locking and failure behavior; address any uncovered source gaps, then advance to the next approved feature while target recovery/browser/device gates stay deferred.
    Files: `app/admin/next-action.server.ts`, `app/admin/crm.server.ts`, `app/admin/tasks.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/TaskRepair.tsx`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
@@ -197,9 +197,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T06:21:14.454Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xCfC9H/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T06:21:45.506Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xCfC9H/test.log`
-- **passed**: `npm run build` (2026-12-07T06:21:52.050Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xCfC9H/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T06:23:15.041Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XUXfCB/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T06:23:46.810Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XUXfCB/test.log`
+- **passed**: `npm run build` (2026-12-07T06:23:53.550Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XUXfCB/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
