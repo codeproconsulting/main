@@ -1204,3 +1204,5 @@ Experimental next-action handling sets a retry-stable initial date for counselor
 Experimental counselor manual entry now stages a deterministic initial follow-up task alongside its date; this supersedes the earlier date-only status. Partial writes require reconciliation and target/worker acceptance remains open. [[Sessions/2026-12-06-next-action]]
 
 Next-action bounded scans accept positive verified evidence but still flag truncated scans without a verified action. This does not prove a complete readiness review. [[Sessions/2026-12-06-next-action]]
+
+Native appointment repair preserves drafts across background transitions and requires renewed access before display; synthetic interactions and server revocation checks pass. Native `e9c678a` remains local; target and device acceptance are pending. [[Sessions/2026-12-06-next-action]]

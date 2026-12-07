@@ -147,3 +147,5 @@ Global managers can now view minimal stale booked-appointment details and explic
 ## Native appointment repair — 2026-12-07
 
 Global managers can now review and repair stale booked-appointment assignments in native source through the same scoped, versioned and calendar-checked service as web. The mobile flow preserves a reason and blocks blind retries after uncertainty. Synthetic mobile API version checks, web stale-version action, native uncertain-draft interaction and production-mode lock retention pass. CRM typecheck/tests/build and native typecheck/lint/169 tests passed. Native checkpoint `fe668ac` is local only. Actual device/background and target/cross-process recovery remain open; flags stay disabled.
+
+Native `e9c678a` keeps appointment repair mounted across backgrounding, preserves the draft, requires refreshed guidance access and freezes uncertain background results. Synthetic component and manager/counselor revocation checks pass; CRM typecheck/tests/build and native typecheck/lint/171 tests pass. Target, browser/device and deployment acceptance remain deferred.

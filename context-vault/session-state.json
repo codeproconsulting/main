@@ -30,13 +30,13 @@
       "id": "CRM-NEXT-ACTION-CLIENTS",
       "description": "Web and native staff can view and resolve missing next actions without breaking public intake or legacy records.",
       "status": "pending",
-      "evidence": "Web/native review and enquiry links are staged; synthetic scope, paging, oversized histories, API and native background tests pass. Physical browser/device and target acceptance remain open."
+      "evidence": "Web/native review and enquiry links are staged; synthetic scope, paging, oversized histories, API, repair background and revoked-access checks pass. Physical browser/device and target acceptance remain open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue next-action writer/lock and delayed cross-process recovery audit; add native repair background/revocation tests and validate target query/index, legacy remediation and actual browser/device behavior separately. Keep flags disabled.",
+      "action": "Continue next-action writer/lock and delayed cross-process recovery audit, then address legacy remediation. Validate target query/index and actual browser/device behavior separately; keep flags disabled.",
       "files": [
         "app/admin/operations.server.ts",
         "app/admin/mobile-api.ts",
@@ -378,31 +378,32 @@
     "partnerDirectory": "Web/native directory, application snapshots and name search staged. CRM verifier and native typecheck/lint/157 tests pass; native 11dfb15 local only. Actual target full-text/cursor queries, browser/device and deployment remain pending; flags off.",
     "reusableChecklists": "Connected source staged; synthetic scope, races, manager web, audit recovery, native background and CRM/native general checks pass. Native fa29fd0 local only; target schema, scanner, device and deployment pending; gates off.",
     "documentFollowUps": "Connected source staged; synthetic status/reassignment races, exact retry, lost task acknowledgement and interrupted-audit checks plus CRM verifier pass. Native 2d6b776 local only; target lock recovery, worker, browser/device and release pending.",
-    "inactivityReview": "Connected source staged; isolated built-worker synthetic restart, actor/owner/closure race, degraded health and simulated lock recovery checks plus CRM verifier pass. Native 7178fea local only. Target activity completeness/index/coordination, worker, browser/device and deployment pending; gates off."
+    "inactivityReview": "Connected source staged; isolated built-worker synthetic restart, actor/owner/closure race, degraded health and simulated lock recovery checks plus CRM verifier pass. Native 7178fea local only. Target activity completeness/index/coordination, worker, browser/device and deployment pending; gates off.",
+    "nextActionRepairBackground": "Native e9c678a is local only; simulated background draft preservation and current manager/counselor access checks pass. Target, device and release acceptance remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:54:12.823Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LJB6vX/typecheck.log"
+      "checkedAt": "2026-12-07T05:58:03.653Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U2HSv1/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:54:46.970Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LJB6vX/test.log"
+      "checkedAt": "2026-12-07T05:58:35.879Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U2HSv1/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:54:54.280Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LJB6vX/build.log"
+      "checkedAt": "2026-12-07T05:58:43.049Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U2HSv1/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:55:09.892Z",
-  "verifiedSourceFingerprint": "a4c94c82ff966fa9d2826de9084c637f19d916e838905f1a96c1b2151ae47598"
+  "updatedAt": "2026-12-07T05:58:56.546Z",
+  "verifiedSourceFingerprint": "b4bae16c2f478892598d1c01deef02fad71fdd37cba4dfe640db0e368edc9ee3"
 }
