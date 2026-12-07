@@ -397,7 +397,7 @@
   "scripts/email-worker.mjs": "d3f4f370b3ecd819c7139c69ee2204ff49598c15ef6e08cda7a70548f66c96a2",
   "scripts/espo-compare-exports.mjs": "db8ee61621212c80a49b123404c0f28fcd31574f159f6b7e86089ecec03679d1",
   "scripts/espo-import-journal.mjs": "e3ebe040cbeb2da55ffb9e5f4106596cadc5b2bb1712ffa4b28dd1a2d0fb1d01",
-  "scripts/espo-import.mjs": "10c64f40aca3389021c8850c0f544a8cd79ddcd015fcf83a5b55bc76e76e97d5",
+  "scripts/espo-import.mjs": "805f055d078e9d875a2e7e0c90e3c1fe2b7bf028d1948c322670dfbb9070f89e",
   "scripts/espo-inspect-journal.mjs": "a2cc3cbacc2519f6b0808fb7cffee7bc47f852c6169bca5291734aba019c1340",
   "scripts/espo-lead-import.mjs": "9a82225f44518b42949e3b9e0f10c9dc17fcf29b368a260bb0bc9e3e154a86c0",
   "scripts/espo-lead-plan.mjs": "372e8edd9dd3a09d8a649f5a8cec061fab3cda1663cc7cbd4c379de45e092fae",

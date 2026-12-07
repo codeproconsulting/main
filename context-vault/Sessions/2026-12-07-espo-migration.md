@@ -60,3 +60,6 @@ The user requested descriptive branch names without the agent prefix. GitHub bra
 
 
 Interrupted work resumed: journal now records run ownership and per-record begin before acquiring locks. Read-only inspection identifies pending phase and ownership of importer, lead and staff locks; local HTTP lost-ack test passes. No live import or automatic recovery.
+
+
+Full live read-only importer preflight stopped before completing, without writes. A ten-row sample passed; a full diagnostic was started. Corrected the dry-run failure message to avoid implying that a journal necessarily exists.

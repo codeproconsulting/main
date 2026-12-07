@@ -1050,3 +1050,5 @@ Keep the original CRM active and compare a fresh full export before migration re
 The focused migration candidate is on espo-compat; CRM development uses crm-workspace. The VPS reported detached state, and deployment remains unverified.
 
 Recovery inspection reports run-owned, foreign or absent locks; stop the original process and reconcile before any targeted unlock. No automatic unlock.
+
+Live authenticated mobile workspace still showed no Espo-only stage list on the latest check; test session closed. No compatibility deployment confirmed.

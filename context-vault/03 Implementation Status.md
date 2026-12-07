@@ -1287,3 +1287,5 @@ Source-export comparison is staged and tested synthetically; comparing the origi
 CRM branches are now crm-workspace and espo-compat; mobile-staff is local. Aggregate import progress is staged; no lead import performed.
 
 Run-owned lock inspection and pre-lock journaling are staged and tested against a disposable HTTP fixture. Actual target recovery and lead import remain unverified.
+
+A full read-only importer preflight stopped before completion; a small sample passed and a full diagnostic is running. No records were written.

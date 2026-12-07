@@ -18,7 +18,7 @@
       "id": "ESPO-REVIEW",
       "description": "A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data.",
       "status": "pending",
-      "evidence": "Read-only target checks: 5,433 mapped source rows, target lead collection empty, necessary lead and lock attributes available, no unready or missing fields. Source duplicate contacts require separate preservation; no transactional snapshot."
+      "evidence": "Full live read-only importer preflight stopped before completion; no writes were made. Ten-row sample passed; full diagnostic is running. Earlier target scan reported empty lead collection and available schema, but no transactional snapshot."
     },
     {
       "id": "ESPO-IMPORT",
@@ -402,31 +402,31 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Counselor accounts verified. Focused compatibility candidate e6417be is on espo-compat; CRM development branch is crm-workspace. Target import, VPS deployment and cutover remain unverified."
+    "espoMigration": "Live workspace still does not advertise Espo statuses. A read-only importer preflight stopped; no production leads were written. A separate diagnostic is running."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:06:01.668Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MVdLnN/typecheck.log"
+      "checkedAt": "2026-12-07T20:10:52.453Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3ad0fL/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:06:39.499Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MVdLnN/test.log"
+      "checkedAt": "2026-12-07T20:11:30.357Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3ad0fL/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:06:46.287Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MVdLnN/build.log"
+      "checkedAt": "2026-12-07T20:11:37.060Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3ad0fL/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T20:06:56.863Z",
-  "verifiedSourceFingerprint": "c899924a14a6d22746a753fdcefb77b2cfbe84027e4db115c7d7eee552b799ce"
+  "updatedAt": "2026-12-07T20:11:57.932Z",
+  "verifiedSourceFingerprint": "59b31ff591c65ca5568ef50d62d6484b39151cae02deac2f7ec32f765f264a3a"
 }
