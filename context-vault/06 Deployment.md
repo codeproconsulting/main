@@ -1052,3 +1052,5 @@ The focused migration candidate is on espo-compat; CRM development uses crm-work
 Recovery inspection reports run-owned, foreign or absent locks; stop the original process and reconcile before any targeted unlock. No automatic unlock.
 
 Live authenticated mobile workspace still showed no Espo-only stage list on the latest check; test session closed. No compatibility deployment confirmed.
+
+The optimized importer preflight read all 5,433 source rows against the live target without writes or conflicts. Recheck before import and do not infer release or cutover.

@@ -59,6 +59,13 @@ export function appwriteTarget({endpoint,project,key,database,fetcher=fetch}){
    if(typeof sourceSystem!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(sourceSystem))throw new Error('Invalid source identity');
    return this.lockFor(`espo-import:${sourceSystem}`,owner);
   },
+  async scanLeadPage(cursor){
+   const q=new URLSearchParams();
+   for(const item of [{method:'select',values:['$id','email','phone','emailKey','phoneKey','details']},{method:'orderAsc',attribute:'$id'},{method:'limit',values:[100]},...(cursor?[{method:'cursorAfter',values:[cursor]}]:[])])q.append('queries[]',JSON.stringify(item));
+   const result=await request(`/leads/documents?${q}`);
+   if(!result||!Array.isArray(result.documents)||result.documents.length>100)throw new Error('Target scan incomplete');
+   return result.documents;
+  },
   createLead:(id,data)=>request('/leads/documents','POST',{documentId:id,data,permissions:[]}),
   async findContacts(field,value){
    if(!['emailKey','phoneKey'].includes(field))throw new Error('Invalid contact field');

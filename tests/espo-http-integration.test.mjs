@@ -18,8 +18,8 @@ async function fixture(){
   if(!collection)return send(404,{});
   if(req.method==='GET'&&id){const doc=collection.get(id);return send(doc?200:404,doc||{});}
   if(req.method==='GET'){
-   let docs=[...collection.values()];for(const value of url.searchParams.getAll('queries[]')){const q=JSON.parse(value);if(q.method==='equal')docs=docs.filter(doc=>q.values.includes(doc[q.attribute]));}
-   return send(200,{documents:docs,total:docs.length});
+   let docs=[...collection.values()],limit=100,cursor='';for(const value of url.searchParams.getAll('queries[]')){const q=JSON.parse(value);if(q.method==='equal')docs=docs.filter(doc=>q.values.includes(doc[q.attribute]));else if(q.method==='limit')limit=q.values[0];else if(q.method==='cursorAfter')cursor=q.values[0];}
+   docs.sort((a,b)=>a.$id.localeCompare(b.$id));const total=docs.length;if(cursor)docs=docs.filter(doc=>doc.$id>cursor);return send(200,{documents:docs.slice(0,limit),total});
   }
   if(req.method==='POST'){
    let raw='';for await(const chunk of req)raw+=chunk;const input=JSON.parse(raw);
@@ -57,5 +57,13 @@ test('lost HTTP acknowledgement leaves durable pending intent and target lock',a
   assert.equal(result.uncertain,1);assert.equal(f.collections.leads.size,1);assert.equal(f.collections.locks.size,3);assert.ok([...f.collections.locks.values()].some(lock=>lock.key==="staff:access"));assert.ok([...f.collections.locks.values()].some(lock=>lock.key.startsWith("lead:")));
   assert.match(await readFile(journal,'utf8'),/"event":"intent"/);assert.doesNotMatch(await readFile(journal,'utf8'),/"event":"confirmed"/);await stat(journal+'.lock');
   const report=await inspectMain(['--file',input.file,'--mapping',input.mapping,'--journal',journal],env);assert.equal(report.pendingPhase,'intent');assert.equal(report.pendingMatchesTarget,1);assert.equal(report.importLock,'this-run');assert.equal(report.leadLock,'this-run');assert.equal(report.staffLock,'this-run');
+ }finally{f.server.close();await rm(input.dir,{recursive:true,force:true});}
+});
+test('preflight detects an existing target contact even when the normalized index is empty',async()=>{
+ const f=await fixture(),input=await files(),env={APPWRITE_ENDPOINT:f.endpoint,APPWRITE_PROJECT_ID:'test',APPWRITE_API_KEY:'test',APPWRITE_DATABASE_ID:'test'};
+ try{
+  f.collections.leads.set('existing',{$id:'existing',email:'Same@Example.invalid',phone:'',emailKey:'',phoneKey:'',details:'{}'});
+  const result=await importMain(['--file',input.file,'--mapping',input.mapping],env);
+  assert.equal(result.conflicts,2);assert.equal(f.collections.leads.size,1);
  }finally{f.server.close();await rm(input.dir,{recursive:true,force:true});}
 });

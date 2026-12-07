@@ -70,3 +70,16 @@ test('owner and contact checks can run concurrently without weakening preflight'
  store.getStaff=()=>delay({active:true,role:'counselor'});store.findContacts=()=>delay([]);
  const result=await importEspoPlan(plan,store);assert.equal(result.ready,1);assert.equal(max,3);assert.equal(store.docs.size,0);
 });
+test('bounded target scan detects legacy unindexed contacts and rejects unsafe pagination',async()=>{
+ const {snapshotTarget}=await import('../scripts/espo-lead-import.mjs');let scans=0,staffReads=0;
+ const snapshot=await snapshotTarget({scanLeadPage:async()=>{scans++;return [{$id:'existing',email:' Legacy@Example.invalid ',phone:'+44 123 456 7890',details:'{}'}];},getStaff:async()=>{staffReads++;return {active:true,role:'counselor'};}});
+ assert.equal((await snapshot.findContacts('emailKey','legacy@example.invalid')).length,1);assert.equal((await snapshot.findContacts('phoneKey','441234567890')).length,1);
+ await Promise.all([snapshot.getStaff('staff'),snapshot.getStaff('staff')]);assert.equal(staffReads,1);assert.equal(scans,1);
+ await assert.rejects(()=>snapshotTarget({scanLeadPage:async()=>Array(101).fill({$id:'duplicate'}),getStaff:async()=>null}));
+});
+test('target scan pages through all records and fails closed on repeated cursors',async()=>{
+ const {snapshotTarget}=await import('../scripts/espo-lead-import.mjs');const docs=Array.from({length:205},(_,i)=>({$id:`id${String(i).padStart(3,'0')}`,email:`synthetic${i}@example.invalid`,details:'{}'}));let calls=0;
+ const snapshot=await snapshotTarget({scanLeadPage:async cursor=>{calls++;return docs.filter(doc=>doc.$id>cursor).slice(0,100);},getStaff:async()=>null});
+ assert.equal(calls,3);assert.equal((await snapshot.findContacts('emailKey','synthetic204@example.invalid')).length,1);
+ await assert.rejects(()=>snapshotTarget({scanLeadPage:async()=>docs.slice(0,100),getStaff:async()=>null}));
+});

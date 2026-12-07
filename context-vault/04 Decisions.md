@@ -938,3 +938,5 @@ Compare a fresh Espo export before cutover and do not infer that unchanged sourc
 User requests descriptive branch names without the agent name, and only necessary branch isolation.
 
 A pending lock belongs to an import run only when its stored key and opaque owner match the journal; inspection never removes locks or treats absence as proof of no delayed write.
+
+A bounded live scan is advisory, not transactional; retain per-write live checks and coordinate writers.

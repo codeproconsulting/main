@@ -33,6 +33,29 @@ async function assess(candidate,target,batch){
  }
  return {result:'ready',payload};
 }
+// Bounded live scan accelerates review; writes still perform fresh scoped checks.
+export async function snapshotTarget(target){
+ const documents=new Map(),emails=new Map(),phones=new Map(),staff=new Map();let cursor='',bytes=0;
+ function add(index,key,document){if(!key)return;const matches=index.get(key)||[];if(!matches.includes(document))matches.push(document);index.set(key,matches);}
+ while(true){
+  const page=await target.scanLeadPage(cursor);if(!Array.isArray(page)||page.length>100)throw Error('Target scan incomplete');
+  for(const document of page){
+   const id=document?.$id;if(typeof id!=='string'||!id||documents.has(id)||(cursor&&id<=cursor))throw Error('Target scan invalid');
+   if(documents.size>=10000)throw Error('Target scan limit exceeded');
+   bytes+=Buffer.byteLength(JSON.stringify(document));if(bytes>64*1024*1024)throw Error('Target scan limit exceeded');
+   documents.set(id,document);cursor=id;
+   for(const value of [document.email,document.emailKey])if(typeof value==='string')add(emails,value.trim().toLowerCase(),document);
+   if(typeof document.phone==='string')add(phones,phoneKey(document.phone),document);
+   if(typeof document.phoneKey==='string')add(phones,document.phoneKey,document);
+  }
+  if(page.length<100)break;
+ }
+ return {
+  getLead:async id=>documents.get(id)||null,
+  getStaff:id=>{if(!staff.has(id))staff.set(id,target.getStaff(id));return staff.get(id);},
+  findContacts:async(field,key)=>{if(field==='emailKey')return emails.get(key)||[];if(field==='phoneKey')return phones.get(key)||[];throw Error('Invalid contact field');},
+ };
+}
 // A 409 is a definitive lock conflict; timeouts and other failures are not retried.
 async function acquireWhenAvailable(lock){
  for(let attempt=0;attempt<5;attempt++){
@@ -57,7 +80,8 @@ export async function importEspoPlan(plan,target,{apply=false,journal,onProgress
   lastReport=now;try{onProgress?.({phase,processed,total:results.rows,created:results.created,existing:results.existing,conflicts:results.conflicts,uncertain:results.uncertain,busy:results.busy});}catch{}
  }
  report('review',0,true);
- async function preflight(){while(next<plan.candidates.length){const candidate=plan.candidates[next++],item=await assess(candidate,target,batch);if(item.result==='ready')results.ready++;else if(item.result==='existing')results.existing++;else results.conflicts++;reviewed++;report('review',reviewed);}}
+ const preflightTarget=typeof target.scanLeadPage==='function'?await snapshotTarget(target):target;
+ async function preflight(){while(next<plan.candidates.length){const candidate=plan.candidates[next++],item=await assess(candidate,preflightTarget,batch);if(item.result==='ready')results.ready++;else if(item.result==='existing')results.existing++;else results.conflicts++;reviewed++;report('review',reviewed);}}
  await Promise.all(Array.from({length:Math.min(6,plan.candidates.length)},preflight));
  report('review',reviewed,true);
  if(!apply||results.conflicts)return results;

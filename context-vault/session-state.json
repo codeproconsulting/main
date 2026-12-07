@@ -18,7 +18,7 @@
       "id": "ESPO-REVIEW",
       "description": "A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data.",
       "status": "pending",
-      "evidence": "Full live read-only importer preflight initially stopped; ten-row sample passed and a diagnostic remains in progress. Owner and contact queries now run concurrently per lead in source; live timing and full result remain unverified."
+      "evidence": "The earlier full diagnostic and the optimized live read-only preflight both completed: 5,433 ready, zero identity/contact conflicts or invalid owners, zero writes. The live target scan is bounded and not a transactional snapshot; recheck before import."
     },
     {
       "id": "ESPO-IMPORT",
@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Poll the active read-only diagnostic command session 90613 if available; then coordinate focused VPS release, verify statuses, obtain a fresh export, complete target acceptance and import/reconcile.",
+      "action": "Coordinate focused VPS release and verify live statuses; obtain a fresh source export, complete real target recovery and writer coordination, then perform authorized import and reconcile.",
       "files": [
         "scripts/espo-lead-import.mjs",
         "scripts/espo-lead-plan.mjs",
@@ -402,31 +402,31 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Read-only importer diagnostic session 90613 was confirmed running; a prior full attempt stopped with no writes. Live workspace previously lacked Espo statuses; no deployment or lead import verified."
+    "espoMigration": "Live read-only preflight completed for 5,433 records with zero conflicts and no writes. Target scan is not a snapshot; live workspace last lacked Espo statuses. Compatibility release and actual import remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:13:52.678Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-l2vEMI/typecheck.log"
+      "checkedAt": "2026-12-07T20:23:45.503Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:14:30.680Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-l2vEMI/test.log"
+      "checkedAt": "2026-12-07T20:24:23.494Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:14:37.439Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-l2vEMI/build.log"
+      "checkedAt": "2026-12-07T20:24:30.240Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T20:16:50.201Z",
-  "verifiedSourceFingerprint": "13bcc35684b48d6ac9fae52a12f3a9510c13e45daef531a0bf229a0824e94aa5"
+  "updatedAt": "2026-12-07T20:24:39.205Z",
+  "verifiedSourceFingerprint": "06965d856251788e591cfc14a4522342675c6bf9b0987242b42df31db1ecc618"
 }

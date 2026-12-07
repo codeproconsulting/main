@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 8, 2026, 1:13 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 8, 2026, 1:23 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,6 +8,4 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `docs/ESPO-LEAD-MIGRATION.md`
-- `scripts/espo-lead-import.mjs`
-- `tests/espo-lead-import.test.mjs`
+- `tests/espo-http-integration.test.mjs`

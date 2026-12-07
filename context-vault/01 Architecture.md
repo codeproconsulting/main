@@ -1021,3 +1021,5 @@ The staged importer emits aggregate review and confirmed-write progress; it does
 A private import journal binds a run owner and per-record begin before target locks; inspection reports lock ownership and pending phase without exposing identities.
 
 Staged import preflight runs owner and indexed contact reads concurrently per candidate after identity lookup; at most six lead workers run. Writes remain sequential and locked.
+
+Staged import preflight scans the target once into a bounded in-memory contact index, including normalized legacy values, and caches staff reads. Every write still rechecks live target state under CRM locks.

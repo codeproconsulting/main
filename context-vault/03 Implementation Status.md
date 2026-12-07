@@ -1291,3 +1291,5 @@ Run-owned lock inspection and pre-lock journaling are staged and tested against 
 A full read-only importer preflight stopped before completion; a small sample passed and a full diagnostic is running. No records were written.
 
 The full live read-only preflight diagnostic remains in progress. Source now performs owner/contact checks concurrently; synthetic concurrency and failure checks pass.
+
+Both the earlier diagnostic and optimized live read-only preflight completed: 5,433 ready and zero conflicts or writes. Snapshot limits and live status deployment remain separate gates.

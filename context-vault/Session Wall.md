@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Full live read-only importer preflight initially stopped; ten-row sample passed and a diagnostic remains in progress. Owner and contact queries now run concurrently per lead in source; live timing and full result remain unverified. |
+| ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | The earlier full diagnostic and the optimized live read-only preflight both completed: 5,433 ready, zero identity/contact conflicts or invalid owners, zero writes. The live target scan is bounded and not a transactional snapshot; recheck before import. |
 | ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Staged importer journals an opaque owner and per-record begin before lock acquisition; local HTTP lost-ack test verifies retained locks. Production write and recovery remain unverified. |
 | ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Read-only inspection reports pending phase and whether target locks belong to the recorded run; local HTTP and synthetic tests pass. No live import or operator recovery verified. |
 
 ## Exact next actions
 
-1. Poll the active read-only diagnostic command session 90613 if available; then coordinate focused VPS release, verify statuses, obtain a fresh export, complete target acceptance and import/reconcile.
+1. Coordinate focused VPS release and verify live statuses; obtain a fresh source export, complete real target recovery and writer coordination, then perform authorized import and reconcile.
    Files: `scripts/espo-lead-import.mjs`, `scripts/espo-lead-plan.mjs`, `scripts/espo-target-review.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -207,9 +207,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T20:13:52.678Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-l2vEMI/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T20:14:30.680Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-l2vEMI/test.log`
-- **passed**: `npm run build` (2026-12-07T20:14:37.439Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-l2vEMI/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T20:23:45.503Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T20:24:23.494Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/test.log`
+- **passed**: `npm run build` (2026-12-07T20:24:30.240Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dNEG90/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -407,6 +407,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Read-only importer diagnostic session 90613 was confirmed running; a prior full attempt stopped with no writes. Live workspace previously lacked Espo statuses; no deployment or lead import verified.
+- **espoMigration**: Live read-only preflight completed for 5,433 records with zero conflicts and no writes. Target scan is not a snapshot; live workspace last lacked Espo statuses. Compatibility release and actual import remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
