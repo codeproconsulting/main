@@ -37,8 +37,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Continue next-action writer/lock and delayed cross-process recovery audit. Add restricted-team appointment/follow-up remediation and a safe stale-assignment reconciliation path; verify target query/index and legacy/browser/device acceptance separately. Keep flags disabled.
-   Files: `app/admin/lead-appointments.tsx`, `app/admin/operations.server.ts`, `app/admin/tasks.tsx`, `app/admin/next-action.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+1. Add team-restricted enquiry-scoped follow-up remediation with privacy-safe fields and paging; design safe stale appointment-assignment reconciliation. Continue writer/lock and cross-process recovery audit; target query/index and browser/device acceptance remain separate. Keep flags disabled.
+   Files: `app/admin/tasks.tsx`, `app/admin/crm.server.ts`, `app/admin/lead.tsx`, `app/admin/lead-appointments.tsx`, `app/admin/operations.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -189,12 +189,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Ordinary non-handoff lead updates now release locks after a definite rejected write but retain them after an uncertain write or post-save audit failure. Handoffs and closures may conservatively retain locks on definite failures after partial linked changes. Target delayed-write recovery remains unverified.
 - Enquiry-scoped follow-up review is available with next-action guidance independently of delegation; restricted team managers remain excluded by the existing task-review service. Appointment-specific remediation and target/device acceptance remain open.
 - Web enquiry booked-appointment review is scoped and paged; stale assignment details are hidden and require administrator reconciliation. Restricted team managers are not supported by this page. Target cursor/index and browser/device acceptance remain open.
+- Team-restricted managers can now review their active team enquiry booked appointments on web; stale assignment details remain hidden with no direct reconciliation. Team follow-up remediation, target cursor/index and actual browser/device checks remain open.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:38:23.411Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ej1PNI/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:38:55.552Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ej1PNI/test.log`
-- **passed**: `npm run build` (2026-12-07T05:39:02.954Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ej1PNI/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:40:25.653Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0OUffe/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:40:58.633Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0OUffe/test.log`
+- **passed**: `npm run build` (2026-12-07T05:41:05.636Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0OUffe/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

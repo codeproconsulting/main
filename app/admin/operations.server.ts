@@ -1,4 +1,5 @@
 import {closedCaseStages} from "./reminder-policy";
+import {requireActiveTeam} from "./team-scope.server";
 import {createHash,randomUUID} from "node:crypto";
 import {AppwriteError,createDocument,getDocument,listDocuments,query,updateDocument} from "~/lib/appwrite.server";
 import {caseStagesFor,canManage,canUseCRM,isRestrictedManager,type Activity,type Staff} from "./domain";
@@ -26,7 +27,8 @@ export async function leadAppointmentPage(staff:Staff,id:string,after=''){
  const valid=(value:string)=>/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(value);
  if(!valid(id)||after&&!valid(after))throw new Response("Invalid appointment review.",{status:400});
  return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
-  const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&!actor.revocationPending&&canUseCRM(actor)&&!isRestrictedManager(actor));
+  const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&!actor.revocationPending&&canUseCRM(actor)&&isRestrictedManager(actor)===isRestrictedManager(staff)&&(!isRestrictedManager(actor)||actor.teamId===staff.teamId));
+  if(isRestrictedManager(actor))await requireActiveTeam(actor);
   const lead=await leadFor(actor,id);
   const page=await listDocuments<Appointment>("appointments",[query("equal","leadId",[id]),query("equal","status",["Booked"]),query("orderAsc","$id"),query("limit",undefined,[25]),...(after?[query("cursorAfter",undefined,[after])]:[])]);
   return {lead:{id:lead.$id,name:lead.name},appointments:page.documents.filter(row=>row.owner===lead.owner&&Boolean(lead.owner)).map(row=>({id:row.$id,title:row.title,startsAt:row.startsAt,endsAt:row.endsAt})),hidden:page.documents.some(row=>row.owner!==lead.owner||!lead.owner),next:page.documents.length===25?page.documents.at(-1)!.$id:""};
