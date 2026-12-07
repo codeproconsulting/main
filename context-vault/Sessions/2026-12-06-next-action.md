@@ -87,3 +87,7 @@ Experimental enforcement now records an initial follow-up date in the creation i
 ## Manual enquiry initial task — 2026-12-07
 
 Under experimental enforcement, counselor manual entry now creates a deterministic open initial follow-up task with the recorded due date before creating the enquiry, under enquiry and staff locks. It marks the separate first-contact worker state skipped when that schema is enabled, avoiding a duplicate. Manager-created enquiries stay unassigned. Synthetic lost task acknowledgement and final audit failure retain locks for reconciliation; CRM typecheck/tests/build passed. This supersedes the prior date-only note. The writes are not transactional: a task may temporarily exist without its enquiry after partial failure, and an operator must reconcile retained locks. Target delayed-write, worker and device acceptance remain open; flags remain off.
+
+## Manual intent retry integrity — 2026-12-07
+
+Experimental manual-entry pending intents bind the original submitted values and owner to a digest; a changed retry is rejected, and a policy change while an intent is pending requires reconciliation. Synthetic tests also show the first-contact worker does not create a second task for the new manual enquiry. CRM typecheck/tests/build passed. Pending intents made before this source change may require reconciliation; delayed target writes and actual worker acceptance remain unverified.

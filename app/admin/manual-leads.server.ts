@@ -50,18 +50,21 @@ export async function createManualLead(staff: Staff, form: FormData) {
 
     const owner = canManage(actor) ? "" : actor.$id;
     const policy=process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"&&Boolean(owner);
+    const fingerprint=createHash("sha256").update(JSON.stringify([name,email,phone,service,country,notes,owner])).digest("hex");
     let initialDue=policy?new Date(Date.now()+firstContactDelayMinutes()*60000).toISOString():"";
     try {
       await createDocument("activities", {
         actor: actor.$id, entityId: id, entityType: "lead", event: "Manual lead creation requested",
-        details: JSON.stringify({ state: "pending",...(policy?{initialDue}:{}) }),
+        details: JSON.stringify({ state: "pending",...(policy?{initialDue,fingerprint}:{}) }),
       }, id);
     } catch (error) {
       if (!(error instanceof AppwriteError && error.status === 409)) {if(policy&&!definitiveWriteRejection(error))throw new UnconfirmedMutation("Manual enquiry intent needs reconciliation.");throw error;}
       const pending = await getDocument<Activity>("activities", id);
       allow(pending.actor === actor.$id && pending.entityId === id && pending.entityType === "lead" &&
         pending.event === "Manual lead creation requested");
-      if(policy){let saved:{initialDue?:unknown};try{saved=JSON.parse(pending.details);}catch{throw new UnconfirmedMutation("Manual enquiry intent needs reconciliation.");}if(typeof saved.initialDue!=="string"||!Number.isFinite(Date.parse(saved.initialDue)))throw new UnconfirmedMutation("Manual enquiry follow-up needs reconciliation.");initialDue=saved.initialDue;}
+      let saved:{initialDue?:unknown;fingerprint?:unknown};try{saved=JSON.parse(pending.details);}catch{throw new UnconfirmedMutation("Manual enquiry intent needs reconciliation.");}
+      if(policy){if(typeof saved.initialDue!=="string"||!Number.isFinite(Date.parse(saved.initialDue))||typeof saved.fingerprint!=="string")throw new UnconfirmedMutation("Manual enquiry follow-up needs reconciliation.");if(saved.fingerprint!==fingerprint)throw new Response("This form already requested different enquiry details. Use the original form or ask an administrator.",{status:409});initialDue=saved.initialDue;}
+      else if(saved.initialDue!==undefined)throw new UnconfirmedMutation("Manual enquiry policy changed; its pending follow-up needs reconciliation.");
     }
     if(policy){
       const {createAssignmentNextAction}=await import("./next-action.server");

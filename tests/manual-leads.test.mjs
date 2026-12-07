@@ -1739,3 +1739,13 @@ test('manual initial task survives lost acknowledgement and audit uncertainty re
  process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';dependencies.locks=new Map();process.env.NODE_ENV='production';
  try{options.loseTaskCreateAck=true;options.failPatchEvent='Manual lead created';await assert.rejects(()=>manual.createManualLead(counselor,form()),error=>error instanceof crm.UnconfirmedMutation);assert.equal(leads.size,1);assert.equal(dependencies.tasks.size,1);assert.equal(dependencies.locks.size,2);const lead=[...leads.values()][0],task=[...dependencies.tasks.values()][0];assert.equal(task.leadId,lead.$id);assert.equal(task.dueAt,lead.nextFollowUp);}finally{process.env.NODE_ENV='test';delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
 });
+
+test('manual initial follow-up retries bind original enquiry and policy',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';
+ try{options.failTaskCreate=400;await assert.rejects(()=>manual.createManualLead(counselor,form()),error=>error.status===400);delete options.failTaskCreate;await assert.rejects(()=>manual.createManualLead(counselor,form({name:'Different synthetic name'})),errorStatus(409));delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;await assert.rejects(()=>manual.createManualLead(counselor,form()),error=>error instanceof crm.UnconfirmedMutation);process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';const lead=await manual.createManualLead(counselor,form());assert.equal(dependencies.tasks.size,1);assert.equal([...dependencies.tasks.values()][0].leadId,lead.$id);}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
+});
+
+test('manual initial follow-up does not trigger a second first-contact worker task',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.ENABLE_FIRST_CONTACT_TASKS='true';
+ try{const lead=await manual.createManualLead(counselor,form());assert.equal(await firstContact.createFirstContactTask(manager.$id,lead.$id),'already-handled');assert.equal(dependencies.tasks.size,1);}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
+});
