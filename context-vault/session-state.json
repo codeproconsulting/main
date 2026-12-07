@@ -24,28 +24,27 @@
       "id": "CRM-NEXT-ACTION-INTEGRITY",
       "description": "Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy.",
       "status": "pending",
-      "evidence": "Synthetic checks cover action-removal, routing/claim/manual assignment with initial task, lost acknowledgment, concurrent claim/routing and retained locks on partial writes. Full writer/worker audit and target recovery remain open."
+      "evidence": "Synthetic tests cover major next-action mutations, initial assignment, claim/routing final-audit failures, lost acknowledgements and concurrent exception removal/task completion. Target multi-process, delayed writes, legacy remediation and full writer/worker audit remain open."
     },
     {
       "id": "CRM-NEXT-ACTION-CLIENTS",
       "description": "Web and native staff can view and resolve missing next actions without breaking public intake or legacy records.",
       "status": "pending",
-      "evidence": "Authenticated synthetic web task and mobile API return actionable validation for missing next action; native treats 400 as editable while offline queue retains it for review. Real browser/device and connected draft acceptance remain open."
+      "evidence": "Authenticated synthetic web/mobile policy validation and native editable-draft/uncertain-save tests pass; physical browser/device and target acceptance remain open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete assignment recovery and next-action audit: test interrupted manual/automatic routing, existing first-contact journals, audit finalization, deactivated staff and concurrent exception/action changes. Add connected web/native policy-error and draft tests; verify target schema/query/lock and legacy remediation before activation.",
+      "action": "Finish direct-writer/worker and staff-lock audit, including delayed and cross-process assignment writes and first-contact recovery. Create an actionable, scoped legacy-remediation workflow before activating next-action enforcement; test browser/native flows and target query/lock/recovery separately.",
       "files": [
         "app/admin/crm.server.ts",
         "app/admin/lead-claim.server.ts",
-        "app/admin/lead-routing.server.ts",
-        "app/admin/intake-routing.server.ts",
-        "app/admin/first-contact.server.ts",
         "app/admin/next-action.server.ts",
+        "app/admin/first-contact.server.ts",
+        "app/admin/team.server.ts",
         "deploy/CRM-DEPLOYMENT.md",
-        "../Proconsulting-App/src/ClaimQueue.tsx"
+        "../Proconsulting-App/src/LeadNextAction.tsx"
       ]
     }
   ],
@@ -180,7 +179,8 @@
     "Document follow-up source requires checklist and case-follow-up gates plus separate default-off web/mobile flags. Exact retry preserves an existing task if a document later becomes ready; ambiguous intents/tasks retain locks and require reconciliation. No message or consent is generated.",
     "Inactive review measures recorded CRM activity only after a manager-chosen coverage date, skips open or pending-recurring tasks, and cannot observe external contact. Worker pages five leads per cycle with an in-memory cursor; restarts and uncoordinated activity writers can delay or stale tasks. Independent duplicate moves of generated inactivity tasks are blocked. Optional policy schema and all gates remain off; target queries, worker health/recovery, real browser/device and release remain unverified.",
     "CRM-NEXT-ACTION-01 is default-off and not release-ready. Common paths, duplicate moves/restores and recurrence have synthetic coverage; a complete direct-writer/worker and concurrency audit, legacy remediation, actual target query/locks, browser/device and release acceptance remain open. Delegated assignee state can change after evaluation.",
-    "CRM-NEXT-ACTION-01 initial assignment/follow-up is source-staged, not transactional. Partial writes retain enquiry/staff locks (and calendar lock where held), and operator reconciliation is required; target crash, delayed-write, worker and device acceptance remain open. Existing first-contact intent deliberately blocks automatic replacement."
+    "CRM-NEXT-ACTION-01 initial assignment/follow-up is source-staged, not transactional. Partial writes retain enquiry/staff locks (and calendar lock where held), and operator reconciliation is required; target crash, delayed-write, worker and device acceptance remain open. Existing first-contact intent deliberately blocks automatic replacement.",
+    "CRM-NEXT-ACTION-01 claim with an initial task now finalizes its audit; audit failure retains lead/staff locks even after the assignment saved. Synthetic lost-ack coverage does not prove delayed target writes or cross-process recovery."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -367,24 +367,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T04:55:00.577Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xTrlrI/typecheck.log"
+      "checkedAt": "2026-12-07T04:58:03.879Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wZQZpB/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T04:55:31.863Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xTrlrI/test.log"
+      "checkedAt": "2026-12-07T04:58:33.212Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wZQZpB/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T04:55:38.722Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xTrlrI/build.log"
+      "checkedAt": "2026-12-07T04:58:39.726Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wZQZpB/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T04:55:59.648Z",
-  "verifiedSourceFingerprint": "e70616a2dad5884ade52bd5a56b5a1cef9c5bacd2c9f2b569e41f391d83c09b5"
+  "updatedAt": "2026-12-07T04:58:55.268Z",
+  "verifiedSourceFingerprint": "15ec8592037f9f85789a5ba6d678385a8e55ce959187f14c2f40ae769ba9ce82"
 }

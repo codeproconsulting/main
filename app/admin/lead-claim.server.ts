@@ -17,9 +17,10 @@ export async function claimEnquiry(staff:Staff,id:string,version:number){
   if(lead.owner||lead.duplicateOf||Boolean(lead.teamId&&lead.teamId!==actor.teamId)||!activeStages.some(stage=>stage===lead.stage)||lead.version!==version)throw new Response('This enquiry is no longer available. Refresh the queue.',{status:409});
   const policy=process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true'?await import('./next-action.server'):null,initialTask=policy?await policy.assignmentNextAction(lead,{...lead,owner:actor.$id}):null;
   const changes={owner:actor.$id,version:version+1,intakeRouting:'',...(initialTask&&lead.firstContactState==='pending'?{firstContactState:'skipped'}:{})};
-  try{await audit(actor,id,'lead','Enquiry claim requested',{...changes,...(initialTask?{initialTask}:{})});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Claim audit could not be confirmed. Ask an administrator to reconcile it.');}
+  let event;try{event=await audit(actor,id,'lead','Enquiry claim requested',{...changes,...(initialTask?{initialTask}:{})});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Claim audit could not be confirmed. Ask an administrator to reconcile it.');}
   if(initialTask)await policy!.createAssignmentNextAction(initialTask);
   try{await updateDocument('leads',id,changes);}catch(error){if(!initialTask&&definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('The claim and initial follow-up need administrator reconciliation.');}
+  if(initialTask)try{await updateDocument('activities',event.$id,{event:'Enquiry claimed with initial follow-up'});}catch{throw new UnconfirmedMutation('The claim and follow-up saved but the audit needs administrator reconciliation.');}
   return {id};
  }));
 }

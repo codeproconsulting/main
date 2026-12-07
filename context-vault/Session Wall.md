@@ -32,13 +32,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Web/native guidance, manager exception service and experimental checks for common mutation paths are staged; feature remains default-off and incomplete. |
-| CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | Synthetic checks cover action-removal, routing/claim/manual assignment with initial task, lost acknowledgment, concurrent claim/routing and retained locks on partial writes. Full writer/worker audit and target recovery remain open. |
-| CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Authenticated synthetic web task and mobile API return actionable validation for missing next action; native treats 400 as editable while offline queue retains it for review. Real browser/device and connected draft acceptance remain open. |
+| CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | Synthetic tests cover major next-action mutations, initial assignment, claim/routing final-audit failures, lost acknowledgements and concurrent exception removal/task completion. Target multi-process, delayed writes, legacy remediation and full writer/worker audit remain open. |
+| CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Authenticated synthetic web/mobile policy validation and native editable-draft/uncertain-save tests pass; physical browser/device and target acceptance remain open. |
 
 ## Exact next actions
 
-1. Complete assignment recovery and next-action audit: test interrupted manual/automatic routing, existing first-contact journals, audit finalization, deactivated staff and concurrent exception/action changes. Add connected web/native policy-error and draft tests; verify target schema/query/lock and legacy remediation before activation.
-   Files: `app/admin/crm.server.ts`, `app/admin/lead-claim.server.ts`, `app/admin/lead-routing.server.ts`, `app/admin/intake-routing.server.ts`, `app/admin/first-contact.server.ts`, `app/admin/next-action.server.ts`, `deploy/CRM-DEPLOYMENT.md`, `../Proconsulting-App/src/ClaimQueue.tsx`
+1. Finish direct-writer/worker and staff-lock audit, including delayed and cross-process assignment writes and first-contact recovery. Create an actionable, scoped legacy-remediation workflow before activating next-action enforcement; test browser/native flows and target query/lock/recovery separately.
+   Files: `app/admin/crm.server.ts`, `app/admin/lead-claim.server.ts`, `app/admin/next-action.server.ts`, `app/admin/first-contact.server.ts`, `app/admin/team.server.ts`, `deploy/CRM-DEPLOYMENT.md`, `../Proconsulting-App/src/LeadNextAction.tsx`
 
 ## Known risks and unfinished work
 
@@ -173,12 +173,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Inactive review measures recorded CRM activity only after a manager-chosen coverage date, skips open or pending-recurring tasks, and cannot observe external contact. Worker pages five leads per cycle with an in-memory cursor; restarts and uncoordinated activity writers can delay or stale tasks. Independent duplicate moves of generated inactivity tasks are blocked. Optional policy schema and all gates remain off; target queries, worker health/recovery, real browser/device and release remain unverified.
 - CRM-NEXT-ACTION-01 is default-off and not release-ready. Common paths, duplicate moves/restores and recurrence have synthetic coverage; a complete direct-writer/worker and concurrency audit, legacy remediation, actual target query/locks, browser/device and release acceptance remain open. Delegated assignee state can change after evaluation.
 - CRM-NEXT-ACTION-01 initial assignment/follow-up is source-staged, not transactional. Partial writes retain enquiry/staff locks (and calendar lock where held), and operator reconciliation is required; target crash, delayed-write, worker and device acceptance remain open. Existing first-contact intent deliberately blocks automatic replacement.
+- CRM-NEXT-ACTION-01 claim with an initial task now finalizes its audit; audit failure retains lead/staff locks even after the assignment saved. Synthetic lost-ack coverage does not prove delayed target writes or cross-process recovery.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T04:55:00.577Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xTrlrI/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T04:55:31.863Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xTrlrI/test.log`
-- **passed**: `npm run build` (2026-12-07T04:55:38.722Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xTrlrI/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T04:58:03.879Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wZQZpB/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T04:58:33.212Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wZQZpB/test.log`
+- **passed**: `npm run build` (2026-12-07T04:58:39.726Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wZQZpB/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
