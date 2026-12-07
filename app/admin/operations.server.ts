@@ -31,8 +31,25 @@ export async function leadAppointmentPage(staff:Staff,id:string,after=''){
   if(isRestrictedManager(actor))await requireActiveTeam(actor);
   const lead=await leadFor(actor,id);
   const page=await listDocuments<Appointment>("appointments",[query("equal","leadId",[id]),query("equal","status",["Booked"]),query("orderAsc","$id"),query("limit",undefined,[25]),...(after?[query("cursorAfter",undefined,[after])]:[])]);
-  return {lead:{id:lead.$id,name:lead.name},appointments:page.documents.filter(row=>row.owner===lead.owner&&Boolean(lead.owner)).map(row=>({id:row.$id,title:row.title,startsAt:row.startsAt,endsAt:row.endsAt})),hidden:page.documents.some(row=>row.owner!==lead.owner||!lead.owner),next:page.documents.length===25?page.documents.at(-1)!.$id:""};
+  return {lead:{id:lead.$id,name:lead.name,version:lead.version},stale:canManage(actor)?page.documents.filter(row=>row.owner!==lead.owner||!lead.owner).map(row=>({id:row.$id,title:row.title,startsAt:row.startsAt,endsAt:row.endsAt,version:row.version})):[],appointments:page.documents.filter(row=>row.owner===lead.owner&&Boolean(lead.owner)).map(row=>({id:row.$id,title:row.title,startsAt:row.startsAt,endsAt:row.endsAt})),hidden:page.documents.some(row=>row.owner!==lead.owner||!lead.owner),next:page.documents.length===25?page.documents.at(-1)!.$id:""};
  }));
+}
+
+export async function reconcileAppointmentAssignment(staff:Staff,id:string,input:{appointmentId:string;leadVersion:number;appointmentVersion:number;reason:string}){
+ if(process.env.CRM_NEXT_ACTION_ENABLED!=="true")throw new Response("Appointment review is unavailable.",{status:404});
+ const valid=(value:unknown):value is string=>typeof value==="string"&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(value);
+ if(!valid(id)||!input||!valid(input.appointmentId)||![input.leadVersion,input.appointmentVersion].every(value=>Number.isSafeInteger(value)&&value>0&&value<Number.MAX_SAFE_INTEGER)||typeof input.reason!=="string"||!input.reason.trim()||input.reason.length>2000)throw new Response("Enter a current appointment and reason.",{status:400});
+ return serialized(`lead:${id}`,()=>serialized(staffAccessLock,()=>serialized(appointmentCalendarLock,async()=>{
+  const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&!actor.revocationPending&&canManage(actor));
+  const lead=await leadFor(actor,id);const appointment=await getDocument<Appointment>("appointments",input.appointmentId);
+  if(lead.version!==input.leadVersion||appointment.version!==input.appointmentVersion||appointment.leadId!==id||appointment.status!=="Booked"||!lead.owner||appointment.owner===lead.owner)throw new Response("The enquiry or appointment changed. Reload.",{status:409});
+  const owner=await getDocument<Staff>("staff",lead.owner);allow(owner.active&&!owner.revocationPending&&canUseCRM(owner)&&!isRestrictedManager(owner));
+  await assertCalendarAvailable(lead.owner,[appointment],new Set([appointment.$id]));
+  const changes={owner:lead.owner,version:appointment.version+1},details={appointmentId:appointment.$id,before:{owner:appointment.owner,version:appointment.version},after:changes,reason:input.reason.trim()};let event;
+  try{event=await audit(actor,id,"lead","Appointment assignment repair requested",details);}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation("Appointment repair audit needs reconciliation.");}
+  try{await updateDocument("appointments",appointment.$id,changes);await updateDocument("activities",event.$id,{event:"Appointment assignment repaired"});}catch(error){if(definitiveWriteRejection(error))throw new UnconfirmedMutation("Appointment repair may be incomplete; reconcile before retrying.");throw new UnconfirmedMutation("Appointment repair needs administrator reconciliation.");}
+  return {saved:true};
+ })));
 }
 
 export function scopedRecords<T extends {leadId:string}>(staff: Staff, collection: "cases" | "appointments", page = 1) {

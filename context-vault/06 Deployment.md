@@ -979,3 +979,5 @@ Next-action task and appointment scans now combine lead ID, active status and ID
 Next-action lead/status indexes are source-defined for tasks and appointments only; verify them and ID cursor behavior on the target before any future activation. Nothing was provisioned. [[Sessions/2026-12-06-next-action]]
 
 When experimental next-action enforcement is eventually accepted, uncertain ordinary lead/task/appointment writes can retain locks and require the existing targeted reconciliation procedure. Some definite failures may conservatively retain locks. Do not enable the feature before target recovery acceptance. [[Sessions/2026-12-06-next-action]]
+
+Staged stale-appointment repair holds enquiry, staff and calendar locks on uncertain writes or audit completion. Target recovery and release acceptance remain pending; no configuration changed. [[Sessions/2026-12-06-next-action]]

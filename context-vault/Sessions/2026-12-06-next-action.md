@@ -139,3 +139,7 @@ Team-restricted managers now have a web enquiry-scoped, paginated open-follow-up
 ## Team follow-up action parity — 2026-12-07
 
 The restricted-team enquiry follow-up page now uses the existing form for complete, cancel, reschedule and snooze. Authenticated synthetic web loader/action tests cover rescheduling, stale versions, cross-enquiry denial and origin checks; CRM typecheck/tests/build passed. Target query/race and real browser/device acceptance remain open, as does stale appointment-assignment reconciliation. Flags remain disabled.
+
+## Stale appointment assignment repair — 2026-12-07
+
+Global managers can now view minimal stale booked-appointment details and explicitly assign a booking to the enquiry's current active counselor with a reason. The staged service checks enquiry/appointment versions and calendar conflicts under enquiry, staff and calendar locks; unknown write or audit outcomes retain locks for administrator reconciliation. Restricted managers and counselors do not receive stale details. Synthetic service authorization, versions and conflict checks plus CRM typecheck/tests/build passed. Dedicated web action, native support, target lock/query and real browser/device acceptance remain open. Flags stay disabled.
