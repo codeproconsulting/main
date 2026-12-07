@@ -1275,3 +1275,5 @@ Disposable HTTP tests cover import, duplicate-source contacts, rerun, and lost a
 Deployed CRM mobile API was checked using a counselor account: sign-in and workspace returned successfully, but zero of eleven added Espo status values were available. Test session was revoked; no leads imported.
 
 Live read-only check reported zero target leads; required lead and lock attributes were available, with no missing required lead payload fields. Status support is not live.
+
+Focused Espo compatibility candidate e6417be is based on the user-reported deployed revision; local typecheck, 194 tests, build and scoped mobile-stage filtering passed. Deployment and import remain unperformed.

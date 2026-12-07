@@ -42,3 +42,6 @@ Read-only live target check reported zero leads and available required lead/lock
 
 
 Prepared a VPS operator handoff requiring the actual deployed checkout identity, focused release review and migration gates. The public main branch does not contain the CRM tree, so no release baseline has been assumed.
+
+
+User supplied deployed detached commit 6456c0d and reported four dirty/untracked documentation paths. Prepared focused candidate e6417be based on that commit; local typecheck, 194 tests, build and scoped mobile status filter passed. Candidate pushed to codex/espo-compat, not deployed.

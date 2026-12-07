@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Use the VPS checkout identity to prepare a compatible release, complete target recovery acceptance and coordinate other writers, then import all records and reconcile.",
+      "action": "Coordinate authorized release of focused candidate e6417be against reported VPS revision while preserving dirty notes; verify live statuses, complete target acceptance and import/reconcile.",
       "files": [
         "scripts/espo-lead-import.mjs",
         "scripts/espo-lead-plan.mjs",
@@ -402,7 +402,7 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Nine counselor accounts verified; target lead collection currently reports zero records and required lead/lock attributes available. Live workspace exposes none of eleven Espo-only stages. VPS checkout identity requested. No lead import performed."
+    "espoMigration": "User reports deployed detached revision 6456c0d with four local documentation changes, preserved. Focused compatibility candidate e6417be based on that revision is pushed; 194 local tests, typecheck and build passed. No deployment or lead import performed."
   },
   "checks": [
     {
@@ -427,6 +427,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GjDtUJ/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T13:00:33.518Z",
+  "updatedAt": "2026-12-07T18:26:48.568Z",
   "verifiedSourceFingerprint": "3aaa6777a29877853014a04fcbf05d5a8e39362513753dae7c0a8003e8686df9"
 }

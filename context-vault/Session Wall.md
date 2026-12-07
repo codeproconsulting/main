@@ -37,7 +37,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Use the VPS checkout identity to prepare a compatible release, complete target recovery acceptance and coordinate other writers, then import all records and reconcile.
+1. Coordinate authorized release of focused candidate e6417be against reported VPS revision while preserving dirty notes; verify live statuses, complete target acceptance and import/reconcile.
    Files: `scripts/espo-lead-import.mjs`, `scripts/espo-lead-plan.mjs`, `scripts/espo-target-review.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -407,6 +407,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Nine counselor accounts verified; target lead collection currently reports zero records and required lead/lock attributes available. Live workspace exposes none of eleven Espo-only stages. VPS checkout identity requested. No lead import performed.
+- **espoMigration**: User reports deployed detached revision 6456c0d with four local documentation changes, preserved. Focused compatibility candidate e6417be based on that revision is pushed; 194 local tests, typecheck and build passed. No deployment or lead import performed.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

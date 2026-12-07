@@ -1038,3 +1038,5 @@ A live authenticated mobile workspace check found none of the eleven staged Espo
 The target lead collection returned zero records and required lead/lock schema was available on the last read-only check. Recheck before import; this is not a transactional snapshot.
 
 The Espo handoff requests the actual deployed checkout identity before selecting a compatible release; the full CRM development branch contains additional staged features.
+
+User reports detached live CRM revision 6456c0d with four local documentation changes. Candidate e6417be is based on that revision and avoids changing those paths; preserve all VPS notes. See `docs/ESPO-VPS-HANDOFF.md`.
