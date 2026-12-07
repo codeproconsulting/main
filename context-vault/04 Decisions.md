@@ -887,3 +887,5 @@ For CRM-NEXT-ACTION-01, the staged classifier distinguishes overdue open work fr
 Next-action checks are staged under enquiry locks before writes, with unassigned intake still permitted and completed offline retries acknowledged. Enforcement stays off until every action-removing and reopening path has been checked. [[Sessions/2026-12-06-next-action]]
 
 Initial assignment under experimental next-action enforcement creates an audited deterministic follow-up only when no other valid action exists. Unknown or partial writes retain locks for reconciliation rather than retrying blindly. [[Sessions/2026-12-06-next-action]]
+
+Stale follow-up repair targets the current enquiry owner and refuses valid active delegation; uncertain mutation or audit retains locks for targeted reconciliation. [[Sessions/2026-12-06-next-action]]

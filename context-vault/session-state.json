@@ -30,18 +30,19 @@
       "id": "CRM-NEXT-ACTION-CLIENTS",
       "description": "Web and native staff can view and resolve missing next actions without breaking public intake or legacy records.",
       "status": "pending",
-      "evidence": "Web/native review and enquiry links are staged; synthetic API, paging, privacy, native background and web draft checks pass. Native warns of hidden stale assignments per page when delegation is off. Browser/device and target acceptance remain open."
+      "evidence": "Web/native next-action review and stale appointment/follow-up assignment repair are staged. Synthetic API, version, scope, uncertainty and native interaction checks pass; real browser/device and target acceptance remain open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue next-action direct-writer and delayed cross-process recovery audit; assess manager remediation of stale follow-up ownership. Validate target query/index and browser/device behavior separately; keep flags disabled.",
+      "action": "Continue next-action direct-writer and delayed cross-process recovery audit; verify follow-up repair background, web draft and delegation/recurrence interactions. Validate target query/index and browser/device behavior separately; keep flags disabled.",
       "files": [
-        "app/admin/operations.server.ts",
-        "app/admin/mobile-api.ts",
         "app/admin/next-action.server.ts",
-        "../Proconsulting-App/src/AppointmentRepair.tsx",
+        "app/admin/crm.server.ts",
+        "app/admin/tasks.tsx",
+        "app/admin/mobile-api.ts",
+        "../Proconsulting-App/src/TaskRepair.tsx",
         "deploy/CRM-DEPLOYMENT.md"
       ]
     }
@@ -382,31 +383,32 @@
     "nextActionRepairBackground": "Native e9c678a is local only; simulated background draft preservation and current manager/counselor access checks pass. Target, device and release acceptance remain pending.",
     "nextActionOwnerValidation": "Restricted-manager owners are flagged for review and rejected under experimental enforcement in source; target schema and real distributed acceptance remain pending.",
     "nextActionWebRepair": "Web repair preserves drafts and freezes changed or unconfirmed saves in synthetic component checks; actual browser and target acceptance remain pending.",
-    "nextActionMobileTaskReview": "Native 3e9c969 is local only. With both next-action flags on and delegation off, scoped mobile enquiry history warns when the current page hides stale task assignments; target/device and release acceptance remain pending."
+    "nextActionMobileTaskReview": "Native 3e9c969 is local only. With both next-action flags on and delegation off, scoped mobile enquiry history warns when the current page hides stale task assignments; target/device and release acceptance remain pending.",
+    "nextActionTaskRepair": "Staged web/native global-manager repair requires next-action gates. Native a591e0c local only; target query, recovery, browser/device, deployment and OTA remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:10:49.795Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-37tCih/typecheck.log"
+      "checkedAt": "2026-12-07T06:17:51.509Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zp1nh6/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:11:22.763Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-37tCih/test.log"
+      "checkedAt": "2026-12-07T06:18:23.363Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zp1nh6/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:11:30.329Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-37tCih/build.log"
+      "checkedAt": "2026-12-07T06:18:30.137Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zp1nh6/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T06:11:45.762Z",
-  "verifiedSourceFingerprint": "14fa845f5f5dc6f178339476dce7c8ccfda4b12846b5d3d1d931da6503ba9fc5"
+  "updatedAt": "2026-12-07T06:18:52.923Z",
+  "verifiedSourceFingerprint": "f12a81b8e69f058ad7e42edef2cd653faad687faeb5cb2b94b71870f7b5843e4"
 }

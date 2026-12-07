@@ -1212,3 +1212,5 @@ Next-action source flags restricted-manager enquiry owners and blocks their assi
 Web appointment-repair draft/navigation and stale or uncertain retry guards are implemented and synthetically tested; actual browser and target acceptance remain pending. [[Sessions/2026-12-06-next-action]]
 
 Mobile enquiry follow-up review warns of hidden assignment mismatches per page when next-action guidance is enabled and delegation is off; counselor privacy and manager scoped access pass synthetic checks. Native `3e9c969` is local only; target and device acceptance are pending. [[Sessions/2026-12-06-next-action]]
+
+Stale follow-up assignment repair is staged for global managers on web/native. Synthetic service/API/web action/native draft checks pass; actual browser/device and target recovery remain pending. [[Sessions/2026-12-06-next-action]]

@@ -974,3 +974,5 @@ CRM-INACTIVITY-01 stages default-off management policy, explicit activity-covera
 CRM-INACTIVITY-01 built worker entry point now passes isolated synthetic production-lock and restart checks; actor/owner/closure races and simulated recovery/health are also covered. Target query and writer coordination, historical coverage, actual worker, browser/device and deployment remain open. [[Sessions/2026-12-06-inactivity-review]]
 
 CRM-NEXT-ACTION-01 begins the approved active-enquiry next-action and reasoned-exception workflow; not implemented. [[Sessions/2026-12-06-next-action]]
+
+CRM-NEXT-ACTION-01 stages global-manager web/native stale follow-up assignment repair with version and scope checks, audit and uncertain-write lock retention. Synthetic checks and CRM/native general checks pass; target, browser/device, recovery and release remain open. [[Sessions/2026-12-06-next-action]]

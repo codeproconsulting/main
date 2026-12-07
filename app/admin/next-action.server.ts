@@ -113,3 +113,17 @@ export async function saveNextActionException(staff:Staff,id:string,input:{reaso
   return next;
  }));
 }
+
+// Global managers repair only invalid open assignments; active delegation remains untouched.
+export async function repairNextActionTask(staff:Staff,id:string,input:{taskId:string;leadVersion:number;taskVersion:number;reason:string}){
+ enabled();if(!idPattern.test(id)||!input||typeof input.taskId!=='string'||!idPattern.test(input.taskId)||![input.leadVersion,input.taskVersion].every(value=>Number.isSafeInteger(value)&&value>0&&value<Number.MAX_SAFE_INTEGER)||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>2000)throw new Response('Enter a current follow-up and reason.',{status:400});
+ return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await actorFor(staff);allow(canManage(actor));const lead=await leadFor(actor,id),task=await getDocument<Task>('tasks',input.taskId);
+  if(lead.version!==input.leadVersion||task.version!==input.taskVersion||task.leadId!==id||task.status!=='Open'||!lead.owner||lead.duplicateOf||closedLeadStages.includes(lead.stage)||currentTaskAssignment(task,lead,process.env.CRM_TASK_DELEGATION_ENABLED==='true'))throw new Response('The enquiry or follow-up changed. Reload.',{status:409});
+  if(await ownerNeedsReview(lead))throw new Response('Reassign this enquiry to an active counselor before repairing its follow-up.',{status:400});
+  const clearDelegation=Boolean(task.delegatedFrom||task.delegatedTeam||task.delegatedBy||task.delegatedAt),changes={owner:lead.owner,version:task.version+1,...(clearDelegation?{delegatedFrom:'',delegatedTeam:'',delegatedBy:'',delegatedAt:''}:{})},details={taskId:task.$id,before:{owner:task.owner,version:task.version},after:changes,reason:input.reason.trim()};let event;
+  try{event=await audit(actor,id,'lead','Follow-up assignment repair requested',details);}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Follow-up repair audit needs reconciliation.');}
+  try{await updateDocument('tasks',task.$id,changes);await updateDocument('activities',event.$id,{event:'Follow-up assignment repaired'});}catch{throw new UnconfirmedMutation('Follow-up repair needs administrator reconciliation.');}
+  return {saved:true};
+ }));
+}

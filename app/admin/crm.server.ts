@@ -140,7 +140,7 @@ export async function leadTaskPage(staff:Staff,id:string,status:string,page:numb
  const result=await listDocuments<Task>("tasks",[query("equal","leadId",[id]),query("equal","status",[status]),query("orderDesc","$updatedAt"),query("orderAsc","$id"),query("limit",undefined,[25]),query("offset",undefined,[(page-1)*25])]);
  const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canUseCRM(actor)&&!isRestrictedManager(actor)&&!actor.revocationPending);
  const after=await leadFor(actor,id);if(before.owner!==after.owner||before.teamId!==after.teamId)throw new Response("Lead assignment changed. Reload its tasks.",{status:409});
- return {records:result.documents,hasMore:page*25<result.total&&page<10000,lead:{id:after.$id,name:after.name}};
+ return {records:result.documents,hasMore:page*25<result.total&&page<10000,lead:{id:after.$id,name:after.name},leadVersion:after.version,repairIds:process.env.CRM_NEXT_ACTION_ENABLED==="true"&&canManage(actor)&&status==="Open"?result.documents.filter(task=>!currentTaskAssignment(task,after,process.env.CRM_TASK_DELEGATION_ENABLED==="true")).map(task=>task.$id):[]};
 }
 
 export async function teamLeadFollowUps(staff:Staff,id:string,after=''){
