@@ -50,6 +50,7 @@ export function staffReminderEmail({ api, database, config, clock = Date.now }) 
   }
   const content = { subject:'ProConsulting CRM reminder',text:'You have a reminder in the staff workspace. Open your inbox: '+config.inbox };
   return {
+    recipient, locked,
     async enqueue(notice, noticeId) {
       const created = Date.parse(notice.$createdAt);
       const age = clock() - created;

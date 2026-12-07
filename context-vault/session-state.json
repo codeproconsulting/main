@@ -24,26 +24,25 @@
       "id": "DIGEST-DELIVERY",
       "description": "Opted-in staff receive at most the intended digest through the existing outbox with current consent and safe retry behavior.",
       "status": "pending",
-      "evidence": "Not implemented; Resend delivery remains disabled."
+      "evidence": "Default-off daily digest source uses per-recipient/local-day markers and existing outbox; synthetic dispatch, duplicate, current-task, consent, suppression, address and date-boundary checks pass. Target/Appwrite/Resend and failure-recovery acceptance remain pending."
     },
     {
       "id": "DIGEST-OPS",
       "description": "Configuration, scheduling, failure and recovery behavior are documented and verified.",
       "status": "pending",
-      "evidence": "No digest configuration or delivery acceptance yet."
+      "evidence": "Deployment notes and default-off gates describe consent, schema, scheduling and limits; target index, lock recovery, provider and operator acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement the actual scheduled overdue digest: durable per-recipient/period identity, bounded current-task checks, staff opt-in and suppression revalidation, safe Resend outbox dispatch and recovery. Keep delivery disabled; distinguish the existing live preview from sent digests.",
+      "action": "Verify digest bounded pagination, staff preference revocation/uncertain writes, worker failure isolation and retry/recovery with synthetic integration; address any source gaps. Keep all gates disabled and target/provider/browser/device acceptance deferred.",
       "files": [
-        "scripts/staff-reminder-email.mjs",
+        "scripts/staff-digest-email.mjs",
         "scripts/email-outbox.mjs",
         "scripts/email-worker.mjs",
-        "scripts/worker.mjs",
-        "scripts/appwrite-schema.mjs",
-        "app/admin/overdue-digest.server.ts",
+        "app/admin/digest-preference.server.ts",
+        "tests/staff-digest-email.test.mjs",
         "deploy/CRM-DEPLOYMENT.md"
       ]
     }
@@ -200,7 +199,8 @@
     "Team-restricted enquiry follow-up review now stages web pagination and complete/cancel actions; reschedule/snooze parity, dedicated web action tests, target cursor and real browser/device checks remain open. Stale assignments are hidden for administrator review.",
     "Team enquiry follow-up web review now supports complete, cancel, reschedule and snooze using existing validation; synthetic authenticated action checks pass. Real browser/device and target query/race acceptance remain open.",
     "Global managers can stage a stale booked-appointment reassignment to the current owner after version and calendar-conflict checks. Unknown writes/audits retain lead, staff and calendar locks for reconciliation. Dedicated web action, native support, target and browser/device acceptance remain open.",
-    "Stale appointment repair is staged on native and web for global managers; uncertain writes retain enquiry/staff/calendar locks. Native synthetic draft freeze, API versions and production-mode lock tests pass; actual device/background, target and cross-process recovery remain open."
+    "Stale appointment repair is staged on native and web for global managers; uncertain writes retain enquiry/staff/calendar locks. Native synthetic draft freeze, API versions and production-mode lock tests pass; actual device/background, target and cross-process recovery remain open.",
+    "Daily digest scans at most 1,000 candidate tasks per recipient, expires at the Asia/Karachi date boundary, and emails only a generic workspace link. Delivery is staged/off; retention, target query/locks and real provider acceptance remain open."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -389,31 +389,32 @@
     "nextActionPendingCreation": "Appointment and follow-up pending-creation recovery is staged and synthetically tested; enforcement remains off, target delayed-write and operator recovery remain unverified.",
     "nextActionStaffRouting": "Under staged enforcement staff access cannot become team-restricted while holding enquiries. Routing skips revocation-pending counselors and rechecks access for settings. Actual target and distributed behavior remain unverified.",
     "nextActionCheckpoint": "CRM-NEXT-ACTION-01 remains staged with acceptance incomplete, enforcement disabled, and writer audit/target/browser/device checks pending; see Sessions/2026-12-06-next-action.",
-    "overdueDigestPreview": "Web/native preview source staged behind CRM_OVERDUE_DIGEST_ENABLED and CRM_MOBILE_OVERDUE_DIGEST_ENABLED. Native 764cb6e local only. Index unprovisioned; no scheduled digest, Resend delivery, deployment, OTA or device action."
+    "overdueDigestPreview": "Web/native preview source staged behind CRM_OVERDUE_DIGEST_ENABLED and CRM_MOBILE_OVERDUE_DIGEST_ENABLED. Native 764cb6e local only. Index unprovisioned; no scheduled digest, Resend delivery, deployment, OTA or device action.",
+    "overdueDigestDelivery": "Daily digest source and separate web/native consent staged behind default-off gates. Native 57b6aeb local only; staff field, outbox field, private collection and task index unprovisioned. No provider delivery, deployment, OTA or device acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:40:32.964Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1x6Fks/typecheck.log"
+      "checkedAt": "2026-12-07T10:27:38.798Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8cAugI/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:41:03.797Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1x6Fks/test.log"
+      "checkedAt": "2026-12-07T10:28:10.459Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8cAugI/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:41:10.415Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1x6Fks/build.log"
+      "checkedAt": "2026-12-07T10:28:17.276Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8cAugI/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T06:41:36.849Z",
-  "verifiedSourceFingerprint": "ab175d437deb6a593740b0f4e3be0f857be7f93fe13569e2bc85a925b59ecbda"
+  "updatedAt": "2026-12-07T10:28:45.265Z",
+  "verifiedSourceFingerprint": "12dcf06233eb27848db1cdb4f7ef64e36ee78c0db23d23885ace20a0adf8e7bb"
 }

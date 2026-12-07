@@ -982,3 +982,5 @@ CRM-NEXT-ACTION-01 remains staged and disabled with writer, target recovery and 
 REMIND-DIGEST-01 begins the approved overdue follow-up digest across web/native and consent-controlled Resend delivery. Not yet implemented. [[Sessions/2026-12-07-overdue-digest]]
 
 REMIND-DIGEST-01 stages a default-off scoped web/native overdue preview. Synthetic privacy/API/account-switch and general checks pass. Native `764cb6e` is local only; actual scheduled digest and consent-controlled Resend delivery remain unimplemented. [[Sessions/2026-12-07-overdue-digest]]
+
+REMIND-DIGEST-01 now stages daily generic-link digest source, web/native consent and synthetic outbox/eligibility checks. Native `57b6aeb` is local; provider, schema, target, device and rollout remain pending. [[Sessions/2026-12-07-overdue-digest]]

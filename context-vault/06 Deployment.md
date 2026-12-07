@@ -987,3 +987,5 @@ Staged follow-up assignment repair uses the existing next-action gates and retai
 Next-action enforcement remains disabled: pending appointment and follow-up creation can retain locks after uncertain final audits and need targeted reconciliation before lock removal. Actual target delayed-write recovery remains unverified. [[Sessions/2026-12-06-next-action]]
 
 Overdue digest preview gates remain off; the source-defined owner/status/due task index is unprovisioned. Scheduled digest and Resend delivery have not been implemented or activated. [[Sessions/2026-12-07-overdue-digest]]
+
+Daily digest source requires a separate opt-in and source-defined staff/outbox fields, private run collection and task index. Leave delivery gates off until target, provider and recovery acceptance; no infrastructure was changed. [[Sessions/2026-12-07-overdue-digest]]

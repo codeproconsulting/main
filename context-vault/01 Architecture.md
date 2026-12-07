@@ -972,3 +972,5 @@ Experimental next-action checks on ordinary lead, task and appointment edits now
 Next-action guidance stages global-manager repair of stale open follow-up assignments through a shared versioned and audited service; web and native use the same lead/staff locking boundary. Valid delegation is not overwritten. Target coordination and release remain unverified. [[Sessions/2026-12-06-next-action]]
 
 REMIND-DIGEST-01 stages a default-off live personal overdue preview using scoped task reads and current assignment checks; it does not yet schedule or send email. [[Sessions/2026-12-07-overdue-digest]]
+
+Daily overdue digest source stages deterministic recipient/day runs and a separate outbox reference. Delivery checks current consent and task scope; messages contain a generic workspace link. All provider and worker gates remain disabled. [[Sessions/2026-12-07-overdue-digest]]

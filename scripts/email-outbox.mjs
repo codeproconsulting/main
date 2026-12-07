@@ -5,8 +5,10 @@ const retryWindow = 23 * 60 * 60 * 1000;
 const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 32);
 const collection = (database, name) => '/databases/' + encodeURIComponent(database) + '/collections/' + name + '/documents';
 
-export async function enqueueEmail({ api, database, eventKey, from, to, subject, text, noticeId, now = new Date().toISOString() }) {
+export async function enqueueEmail({ api, database, eventKey, from, to, subject, text, noticeId, digestId, now = new Date().toISOString() }) {
   if (noticeId !== undefined && (typeof noticeId !== 'string' || !/^[a-f0-9]{32}$/.test(noticeId))) throw new Error('Invalid notice reference');
+  if (digestId !== undefined && (typeof digestId !== 'string' || !/^[a-f0-9]{32}$/.test(digestId))) throw new Error('Invalid digest reference');
+  if (noticeId && digestId) throw new Error('Conflicting email references');
   if (!eventKey || typeof eventKey !== 'string' || ![from, to, subject, text].every(value => typeof value === 'string' && value.trim()) ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || /[\r\n]/.test(from + subject) || !Number.isFinite(Date.parse(now))) {
     throw new Error('Invalid outbox message');
@@ -16,11 +18,11 @@ export async function enqueueEmail({ api, database, eventKey, from, to, subject,
   const id = hash('email:' + eventKey);
   const path = collection(database, 'email_outbox');
   try {
-    await api(path, 'POST', { documentId: id, permissions: [], data: { payload, ...(noticeId ? { noticeId } : {}), status: 'queued', nextAt: now, attempts: 0 } });
+    await api(path, 'POST', { documentId: id, permissions: [], data: { payload, ...(noticeId ? { noticeId } : {}), ...(digestId ? { digestId } : {}), status: 'queued', nextAt: now, attempts: 0 } });
   } catch (error) {
     if (error.status !== 409) throw error;
     const existing = await api(path + '/' + id);
-    if (existing.payload !== payload || (existing.noticeId || undefined) !== noticeId) throw new Error('Outbox event payload changed');
+    if (existing.payload !== payload || (existing.noticeId || undefined) !== noticeId || (existing.digestId || undefined) !== digestId) throw new Error('Outbox event payload changed');
   }
   return id;
 }
@@ -71,7 +73,7 @@ export async function deliverEmailPage({ api, database, send, clock = Date.now, 
       const nextAt = new Date(clock() + Math.min(60, 2 ** Math.min(attempts, 6)) * 60000).toISOString();
       await api(path,'PATCH',{data:{attempts,nextAt}});
       if (signal?.aborted || clock() >= expires) break;
-      const outcome = await send({id:row.$id,payload:row.payload,noticeId:row.noticeId}).catch(() => ({retry:true}));
+      const outcome = await send({id:row.$id,payload:row.payload,noticeId:row.noticeId,digestId:row.digestId}).catch(() => ({retry:true}));
       if (outcome.id) {
         await api(path,'PATCH',{data:{status:'accepted',providerId:outcome.id}});
         result.accepted++;

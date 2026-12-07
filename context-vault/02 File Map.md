@@ -1006,3 +1006,5 @@ Native `src/FollowUpHistory.tsx` displays per-page hidden-assignment guidance fr
 `tests/task-assignment-repair-guard.test.mjs` covers synthetic web repair drafts; native `tests/task-repair-interaction.test.mjs` covers uncertainty and background handling. [[Sessions/2026-12-06-next-action]]
 
 `app/admin/overdue-digest.server.ts` and `app/admin/overdue-digest.tsx` stage web digest preview; native `src/OverdueDigestPreview.tsx` stages the mobile preview. [[Sessions/2026-12-07-overdue-digest]]
+
+`scripts/staff-digest-email.mjs` stages daily digest eligibility and delivery; `app/admin/digest-preference.server.ts` handles self-service consent and native `src/DigestEmailPreference.tsx` provides the mobile control. [[Sessions/2026-12-07-overdue-digest]]

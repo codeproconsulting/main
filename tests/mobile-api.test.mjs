@@ -23,7 +23,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   let active = true;
   let role = "counselor";
   let managerScope = "";
-  let overdueHours="0",firstResponsePolicy="";
+  let overdueHours="0",firstResponsePolicy="",digestEmail="";
   const events = [];
   const activities = new Map();
   const additionalStaff = [];
@@ -122,8 +122,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     if(url.pathname.endsWith("/staff/documents/mention-target"))return Response.json({$id:"mention-target",role:"admin",active:true,name:"Synthetic manager"});
     if(url.pathname.endsWith("/staff/documents/assignment-target"))return Response.json({$id:"assignment-target",role:"counselor",active:true,revocationPending:targetRevocation,name:"Synthetic target"});
     if (url.pathname.endsWith("/staff/documents/staff")) {
-      if(options.method==="PATCH"){const {data}=JSON.parse(options.body);if("overdueHours" in data)overdueHours=data.overdueHours;else if("firstResponsePolicy" in data)firstResponsePolicy=data.firstResponsePolicy;else assert.fail("Unexpected staff update");}
-      return Response.json({ overdueHours,firstResponsePolicy,$id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
+      if(options.method==="PATCH"){const {data}=JSON.parse(options.body);if("overdueHours" in data)overdueHours=data.overdueHours;else if("firstResponsePolicy" in data)firstResponsePolicy=data.firstResponsePolicy;else if("digestEmail" in data)digestEmail=data.digestEmail;else assert.fail("Unexpected staff update");}
+      return Response.json({ overdueHours,firstResponsePolicy,digestEmail,$id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
     }
     if (url.pathname.endsWith("/staff/documents")) return Response.json({documents:[
       {$id:"staff",role,managerScope,overdueHours,firstResponsePolicy,name:"Synthetic counselor",active},
@@ -456,6 +456,10 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const cookie = browserLogin.headers.get("Set-Cookie").split(";")[0];
     assert.equal((await send('overdue-digest-preview?page=1',auth)).status,404);
     process.env.CRM_OVERDUE_DIGEST_ENABLED='true';process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED='true';
+    assert.equal((await(await send('overdue-digest-preference',auth)).json()).enabled,false);
+    const digestSetting=value=>send('overdue-digest-preference',{...auth,method:'PATCH',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify({value})});assert.equal((await digestSetting('invalid')).status,400);assert.equal((await digestSetting('enabled')).status,200);assert.equal((await(await send('overdue-digest-preference',auth)).json()).enabled,true);
+    const digestSettingsWeb=await vite.ssrLoadModule('/app/admin/settings.tsx'),digestSettingsForm=new FormData();digestSettingsForm.set('intent','digest-email');digestSettingsForm.set('digestEmail','disabled');const digestSettingsResult=await digestSettingsWeb.action({request:new Request('https://crm.example.invalid/admin/settings',{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:digestSettingsForm})});assert.equal(digestSettingsResult.status,303);assert.equal((await(await send('overdue-digest-preference',auth)).json()).enabled,false);
+
     const digestTask={$id:'digest-task',leadId:'owned',owner:'staff',status:'Open',title:'Synthetic overdue',dueAt:'2020-01-01T00:00:00.000Z',version:1};tasks.push(digestTask);
     const digestResponse=await send('overdue-digest-preview?page=1',auth);assert.equal(digestResponse.status,200);assert.match(digestResponse.headers.get('Cache-Control'),/no-store/);assert.ok((await digestResponse.json()).items.some(item=>item.id===digestTask.$id));
     const digestWeb=await vite.ssrLoadModule('/app/admin/overdue-digest.tsx'),digestWebPage=await digestWeb.loader({request:new Request('https://crm.example.invalid/admin/notifications/overdue-digest',{headers:{Cookie:cookie}})});assert.ok(digestWebPage.data.items.some(item=>item.id===digestTask.$id));assert.match(digestWebPage.init.headers['Cache-Control'],/no-store/);

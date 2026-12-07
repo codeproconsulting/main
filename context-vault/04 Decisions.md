@@ -891,3 +891,5 @@ Initial assignment under experimental next-action enforcement creates an audited
 Stale follow-up repair targets the current enquiry owner and refuses valid active delegation; uncertain mutation or audit retains locks for targeted reconciliation. [[Sessions/2026-12-06-next-action]]
 
 Overdue preview is explicitly a live paginated view; it does not represent a sent digest or prove complete coverage. Scheduled delivery requires separate consent, retry and current-eligibility validation. [[Sessions/2026-12-07-overdue-digest]]
+
+Digest email uses a generic workspace link, separate digest consent plus existing reminder consent, a deterministic local-day identity and send-time current-task/suppression checks. It does not include applicant or follow-up details. [[Sessions/2026-12-07-overdue-digest]]

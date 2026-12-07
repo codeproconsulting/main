@@ -1,3 +1,4 @@
+import {digestPreference,saveDigestPreference} from './digest-preference.server';
 import {overdueDigestPreview} from './overdue-digest.server';
 import {repairNextActionTask} from './next-action.server';
 import {nextActionReviewPage,readNextAction,saveNextActionException} from './next-action.server';
@@ -388,6 +389,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const people=await firstResponseSettings(staff);if(!people)return reply({error:"First-response settings unavailable."},404);
       if(!canManage(await mobileStaff(request)))return reply({error:"Management access changed."},403);
       return reply({people});
+    }
+    if(params.resource === "overdue-digest-preference"){
+      if(process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED!=="true")return reply({error:"Digest preference is unavailable."},404);
+      return reply(await digestPreference(await mobileStaff(request)));
     }
     if(params.resource === "overdue-digest-preview"){
       if(process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED!=="true")return reply({error:"Overdue digest is unavailable."},404);
@@ -865,6 +870,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       const form=await boundedUploadForm(request,receiptLimit+65536,"Receipt"),file=form.get("receipt"),submissionId=form.get("submissionId");
       if(!(file instanceof File)||typeof submissionId!=="string")return reply({error:"Choose a receipt and current submission."},400);
       await attachExpenseReceipt(staff,id,file,submissionId);return reply({saved:true});
+    }
+    if(params.resource === "overdue-digest-preference"){
+      if(process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED!=="true")return reply({error:"Digest preference is unavailable."},404);
+      if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const staff=await mobileStaff(request),body=await(await boundedBody(request,128,"Digest preference")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).join(',')!=="value")return reply({error:"Invalid digest preference."},400);
+      await saveDigestPreference(staff,body.value);return reply({saved:true});
     }
     if(params.resource === "next-action-task-repair"){if(process.env.CRM_MOBILE_NEXT_ACTION_ENABLED!=="true")return reply({error:"Follow-up repair is unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),id=recordId(request,"enquiry");if(!canManage(staff))return reply({error:"Management access required."},403);const body=await(await boundedBody(request,4096,"Follow-up repair")).text().then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="leadVersion,reason,taskId,taskVersion")return reply({error:"Invalid follow-up repair."},400);return reply(await repairNextActionTask(staff,id,body));}
     if(params.resource === "next-action-appointment-repair"){
