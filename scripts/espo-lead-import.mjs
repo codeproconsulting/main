@@ -37,7 +37,9 @@ export async function importEspoPlan(plan,target,{apply=false,journal}={}){
  const batch=new Map(plan.candidates.map(candidate=>[candidate.id,candidate]));
  if(batch.size!==plan.candidates.length)throw new Error('Duplicate target identity');
  const results={rows:plan.summary.rows,ready:0,existing:0,conflicts:0,created:0,uncertain:0};
- for(const candidate of plan.candidates){const item=await assess(candidate,target,batch);if(item.result==='ready')results.ready++;else if(item.result==='existing')results.existing++;else results.conflicts++;}
+ let next=0;
+ async function preflight(){while(next<plan.candidates.length){const candidate=plan.candidates[next++],item=await assess(candidate,target,batch);if(item.result==='ready')results.ready++;else if(item.result==='existing')results.existing++;else results.conflicts++;}}
+ await Promise.all(Array.from({length:Math.min(6,plan.candidates.length)},preflight));
  if(!apply||results.conflicts)return results;
  await journal.assertClear();
  for(const candidate of plan.candidates){

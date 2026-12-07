@@ -1034,3 +1034,7 @@ Nine counselor accounts passed direct Appwrite authentication and active-profile
 Use the read-only journal inspection command only after stopping the original importer; do not automatically release retained locks. Real target and host-crash behavior remain unverified.
 
 A live authenticated mobile workspace check found none of the eleven staged Espo-only status values; status support must be deployed and rechecked before migration. No deployment performed.
+
+The target lead collection returned zero records and required lead/lock schema was available on the last read-only check. Recheck before import; this is not a transactional snapshot.
+
+The Espo handoff requests the actual deployed checkout identity before selecting a compatible release; the full CRM development branch contains additional staged features.

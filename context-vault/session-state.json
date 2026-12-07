@@ -18,7 +18,7 @@
       "id": "ESPO-REVIEW",
       "description": "A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data.",
       "status": "pending",
-      "evidence": "Read-only export and indexed target review: 5,433 mapped rows, zero occupied target IDs, contact matches, or invalid mapped owners; source duplicate contacts require separate preservation. Target check is not a snapshot and may miss unindexed historical contact data."
+      "evidence": "Read-only target checks: 5,433 mapped source rows, target lead collection empty, necessary lead and lock attributes available, no unready or missing fields. Source duplicate contacts require separate preservation; no transactional snapshot."
     },
     {
       "id": "ESPO-IMPORT",
@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Obtain deployment of source status support as authorized, finish target write and operator recovery acceptance, coordinate other writers, perform authorized import and reconcile.",
+      "action": "Use the VPS checkout identity to prepare a compatible release, complete target recovery acceptance and coordinate other writers, then import all records and reconcile.",
       "files": [
         "scripts/espo-lead-import.mjs",
         "scripts/espo-lead-plan.mjs",
@@ -402,31 +402,31 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Nine counselor identities verified directly and one counselor login verified through deployed mobile API; test session revoked. Deployed workspace exposes none of the eleven added source statuses. No lead import performed."
+    "espoMigration": "Nine counselor accounts verified; target lead collection currently reports zero records and required lead/lock attributes available. Live workspace exposes none of eleven Espo-only stages. VPS checkout identity requested. No lead import performed."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:56:28.425Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kJGkJP/typecheck.log"
+      "checkedAt": "2026-12-07T12:59:43.446Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GjDtUJ/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:57:03.882Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kJGkJP/test.log"
+      "checkedAt": "2026-12-07T13:00:18.886Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GjDtUJ/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:57:10.591Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kJGkJP/build.log"
+      "checkedAt": "2026-12-07T13:00:25.716Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GjDtUJ/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T12:57:27.337Z",
-  "verifiedSourceFingerprint": "846bb89043e96cdc10d7bf5533f909891c728f06c053e45ea2e7d99276f1a93a"
+  "updatedAt": "2026-12-07T13:00:33.518Z",
+  "verifiedSourceFingerprint": "3aaa6777a29877853014a04fcbf05d5a8e39362513753dae7c0a8003e8686df9"
 }

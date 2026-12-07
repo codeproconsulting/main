@@ -33,3 +33,10 @@ test('coordinated import releases only after fully confirmed writes',async()=>{
  const unsafe=target();unsafe.createLead=async()=>{throw Error('uncertain');};
  const stopped=await coordinatedImport(plan,unsafe,journal(),lock);assert.equal(stopped.uncertain,1);assert.equal(acquired,2);assert.equal(released,1);
 });
+test('preflight uses bounded concurrency and waits for all reads before writes',async()=>{
+ const rows=Array.from({length:20},(_,i)=>`${i},Synthetic ${i},Open,Agent`).join('\n');
+ const plan=planEspoCsv(`id,name,status,owner\n${rows}\n`,{...mapping,columns:{id:1,name:2,status:3,owner:4}}),store=target();let active=0,max=0,checked=0;
+ store.getLead=async()=>{active++;max=Math.max(max,active);await new Promise(resolve=>setTimeout(resolve,2));active--;checked++;return null;};
+ store.createLead=async()=>{assert.ok(checked>=20);};
+ const result=await importEspoPlan(plan,store,{apply:true,journal:journal()});assert.equal(result.created,20);assert.ok(max>1&&max<=6);
+});

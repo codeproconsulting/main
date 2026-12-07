@@ -36,3 +36,9 @@ Disposable local HTTP acceptance covers distinct source leads sharing contact, l
 
 
 Live counselor mobile API sign-in and workspace succeeded, but none of the eleven additional source statuses were advertised; the test session was revoked. This confirms status support is not yet live. Production deployment and lead import remain pending.
+
+
+Read-only live target check reported zero leads and available required lead/lock attributes. Import preflight now performs bounded concurrent reads, while writes remain sequential and journaled. VPS checkout identity requested for compatible deployment planning.
+
+
+Prepared a VPS operator handoff requiring the actual deployed checkout identity, focused release review and migration gates. The public main branch does not contain the CRM tree, so no release baseline has been assumed.

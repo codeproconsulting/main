@@ -1045,3 +1045,5 @@ Staged import intent log: `scripts/espo-import-journal.mjs`; tests in `tests/esp
 Migration entry points: `scripts/espo-import.mjs` and `scripts/espo-reconcile.mjs`; tests in `tests/espo-import-cli.test.mjs` and `tests/espo-reconcile.test.mjs`.
 
 Import recovery inspection: `scripts/espo-inspect-journal.mjs`; local HTTP coverage: `tests/espo-http-integration.test.mjs`.
+
+VPS operator handoff for the Espo migration: `docs/ESPO-VPS-HANDOFF.md`.
