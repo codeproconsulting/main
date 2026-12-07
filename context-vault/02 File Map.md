@@ -1030,3 +1030,8 @@ The mobile lost-reason endpoint accepts an explicitly gated team mode; `src/Lost
 `app/admin/lead-view-filters.ts` validates saved criteria; `lead-views.server.ts` handles scoped compatibility and storage; `leads.tsx` and `mobile-api.ts` expose gated support. Native `src/saved-view-filters.ts` and `src/SavedLeadViews.tsx` preserve and apply the supported criteria. [[Sessions/2026-12-07-expanded-saved-views]]
 
 Native `src/SavedLeadViews.tsx` uses short visible actions with descriptive accessibility labels; its isolated Android preview used synthetic data only. [[Sessions/2026-12-07-expanded-saved-views]]
+
+
+## EspoCRM migration — 2026-12-07
+
+Espo migration: `scripts/espo-lead-review.mjs` and `scripts/espo-lead-plan.mjs`; synthetic tests are in `tests/espo-lead-review.test.mjs` and `tests/espo-lead-plan.test.mjs`. See `docs/ESPO-LEAD-MIGRATION.md`.

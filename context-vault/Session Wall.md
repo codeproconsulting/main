@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-expanded-saved-views]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-espo-migration]].
 
 ## Resume here
 
-**Session:** 2026-12-07-expanded-saved-views
+**Session:** 2026-12-07-espo-migration
 
-**Active feature:** CRM-SAVED-VIEWS-02
+**Active feature:** MIG-ESPO-01
 
 **State:** in_progress
 
-**Objective:** Save and restore supported enquiry filters privately across web and mobile while preserving legacy saved views.
+**Objective:** Safely migrate EspoCRM leads with reviewed mappings, private dry runs, idempotent import and reconciliation.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Store supported non-search filters with account-scoped deterministic identity
-- Preserve existing stage/priority views and safely handle older clients
-- Expose gated web and native save, remove and apply workflows
+- Privacy-preserving CSV inventory and explicit mapping review
+- Stable source identities, source history and safe deduplication review
+- Controlled import, reconciliation and cutover guidance
 
 ## Out of scope
 
-- Saving free-text contact search, custom view names, provisioning, deployment and release
+- Automatic production import, deleting or modifying EspoCRM, credentials in files or logs
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| VIEWS-COMPAT | Legacy views and clients remain compatible and private to their staff account. | pending | Synthetic private legacy/expanded identity, old-client exclusion, feature gate, 45-view capacity, revoked actor and malformed stored record checks pass. Actual Appwrite schema and old deployed client acceptance remain pending. |
-| VIEWS-FILTERS | Supported criteria are validated, stored, restored and scope-checked without silent omission. | pending | Synthetic structured allowlist, date range, role changes, revoked actor and web owner-filter rejection pass. Saved views do not silently discard a manager-only owner filter. Target index and concurrent write acceptance remain pending. |
-| VIEWS-CLIENTS | Web and mobile can save, remove and apply expanded views safely. | pending | Web save/apply rendering, mobile unsupported-server guard and full-filter save checks pass. Synthetic Android Expo Go preview displayed a saved view and Open reached its callback; CRM verifier and native typecheck/lint/188 tests pass. Authenticated browser/Android and release remain pending. |
+| ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Not implemented. |
+| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Not implemented; actual Espo export and mappings not yet supplied. |
+| ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Not implemented; target and real export are unavailable. |
 
 ## Exact next actions
 
-1. User requests migration of 4,000+ EspoCRM leads as soon as practical. Prioritize the approved existing-lead migration workflow: inspect the source export when provided, build a private dry-run and mapping/import/reconciliation path with stable source IDs, status/owner mapping and safe retries. Do not import real data or cut over before reviewed mappings and verification. Continue independent source work if the export is unavailable.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `context-vault/Feature Ledger.md`, `scripts`, `app/admin/crm.server.ts`
+1. Implement private bounded CSV inspection and explicit mapping dry-run with synthetic tests, then implement safe idempotent import/reconciliation without using production data.
+   Files: `scripts/espo-lead-review.mjs`, `tests/espo-lead-review.test.mjs`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/manual-leads.server.ts`
 
 ## Known risks and unfinished work
 
@@ -206,9 +206,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T12:18:06.734Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qK9dWd/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T12:18:41.547Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qK9dWd/test.log`
-- **passed**: `npm run build` (2026-12-07T12:18:48.180Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qK9dWd/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T12:28:35.111Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nMMsex/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T12:29:10.471Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nMMsex/test.log`
+- **passed**: `npm run build` (2026-12-07T12:29:17.766Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nMMsex/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

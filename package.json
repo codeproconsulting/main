@@ -12,7 +12,8 @@
     "context:sync": "node scripts/sync-context-vault.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "session:status": "node scripts/session-wall.mjs",
-    "session:verify": "node scripts/session-wall.mjs --verify"
+    "session:verify": "node scripts/session-wall.mjs --verify",
+    "espo:review": "node scripts/espo-lead-review.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.4",

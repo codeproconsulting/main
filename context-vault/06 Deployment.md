@@ -1011,3 +1011,8 @@ Intake filtering requires the source-defined education profile intake index plus
 Combined intake/tag filtering also needs the existing tag-index write, ready-index and filtering gates, plus target consistency and load checks. Bulk actions revalidate intake/tag under existing locks; all new behavior remains staged until coordinated activation. [[Sessions/2026-12-07-intake-filter]]
 
 Expanded saved views require the source-defined optional lead_views filterJson attribute and default-off `CRM_LEAD_VIEWS_EXTENDED_ENABLED`; native additionally requires `CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED`. Each saved criterion also needs its existing filtering capability and index. Provision and verify on a synthetic target before enabling; no production schema or deployment action was performed. [[Sessions/2026-12-07-expanded-saved-views]]
+
+
+## EspoCRM migration — 2026-12-07
+
+Espo review tooling is local source only; it does not provision or deploy the CRM. Migration and cutover require a verified export, import and reconciliation.

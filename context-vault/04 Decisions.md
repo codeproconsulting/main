@@ -909,3 +909,8 @@ Intake filtering matches the authoritative stored education profile value and do
 Expanded views use canonical allowlisted filters and a versioned deterministic identity while retaining legacy IDs. The old mobile API hides expanded records; a new client blocks saving extra filters when the server cannot support them. A maximum of 45 expanded views per user reserves capacity alongside legacy combinations. Actual query permissions remain enforced when applying a view. [[Sessions/2026-12-07-expanded-saved-views]]
 
 Saved enquiry views fail closed on invalid stored stage/priority or malformed filters; web rejects a counselor applying a manager-only owner filter instead of silently dropping it. [[Sessions/2026-12-07-expanded-saved-views]]
+
+
+## EspoCRM migration — 2026-12-07
+
+Espo source values remain private; mappings require explicit review, and no automatic production import or source deletion is performed. CSV lead fields do not guarantee related activities or attachments.

@@ -1248,3 +1248,8 @@ CRM-INTAKE-FILTER-01 web/native source is staged default-off. The filter queries
 CRM-SAVED-VIEWS-02 expanded web/native saved views are source-staged behind default-off flags. They support stage, priority, owner, team, service, destination, source, received dates, tag and intake; free-text contact search and ordering are not saved. Target schema, browser/device and release acceptance remain pending. [[Sessions/2026-12-07-expanded-saved-views]]
 
 CRM-SAVED-VIEWS-02 synthetic scope-revocation, 45-view cap, malformed-record and stale owner-filter checks pass. Android Expo Go rendered the isolated saved-view screen with synthetic data and its Open action reached a synthetic callback; actual authenticated app/target acceptance remains pending. [[Sessions/2026-12-07-expanded-saved-views]]
+
+
+## EspoCRM migration — 2026-12-07
+
+MIG-ESPO-01: CSV review and a non-writing planner are implemented locally. A real export, actual import, reconciliation and production acceptance remain pending. [[Sessions/2026-12-07-espo-migration]]

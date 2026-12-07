@@ -990,3 +990,8 @@ CRM-INTAKE-FILTER-01 stages an exact intake query against authoritative educatio
 Combined intake/tag filtering intersects scoped profile matches with the ready deterministic tag membership index while holding the shared staff-access lock; index epoch is rechecked before returning. [[Sessions/2026-12-07-intake-filter]]
 
 CRM-SAVED-VIEWS-02 stages account-private structured filter snapshots in the existing lead_views collection. Legacy stage/priority IDs are unchanged; expanded views use a separate deterministic identity and are omitted from old mobile API responses so old clients cannot apply an incomplete view. [[Sessions/2026-12-07-expanded-saved-views]]
+
+
+## EspoCRM migration — 2026-12-07
+
+Espo migration is staged as a local, bounded, read-only CSV review and in-memory planning workflow; it does not write to Appwrite. [[Sessions/2026-12-07-espo-migration]]

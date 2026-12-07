@@ -1,0 +1,34 @@
+# EspoCRM lead migration: private review
+
+This document describes the **read-only preparation** currently implemented. It does not import, modify either CRM, reconcile the target, migrate attachments or authorize cutover. Keep EspoCRM authoritative until the complete migration and final reconciliation have been reviewed.
+
+Export the complete lead list from EspoCRM as UTF-8 CSV, including the original record ID, all relevant fields, owner, status and dates. Related notes, tasks, communications and documents may need separate extraction. Keep the export and mapping files outside this repository and restrict access. Do not paste customer rows, credentials or raw files into Git, logs or the context vault.
+
+The CSV review accepts a regular file up to 50 MiB and prints only aggregate counts. It does not send data to a server. Specify the delimiter if it is not a comma:
+
+```sh
+npm run espo:review -- --file /absolute/private/path/leads.csv
+npm run espo:review -- --file /absolute/private/path/leads.csv --delimiter semicolon
+```
+
+To count missing or duplicate source IDs, missing names, unmapped statuses/owners, unrecognized date formats, timestamps without offsets and duplicate contact **candidates**, create a private UTF-8 JSON mapping file outside the repository and supply it with `--mapping`. Column numbers are **one-based positions** from the CSV header; `id` and `name` are mandatory. Other supported column keys are `email`, `phone`, `status`, `owner`, `createdAt`, `updatedAt`, `service` and `country`. Do not include names, emails or other customer data in the mapping. Status and owner keys refer to the source's status and staff labels; target owner IDs must be existing Appwrite staff IDs or an explicitly reviewed empty string for unassigned. No mappings or defaults are inferred. Dates are checked for recognizable ISO-style shape only; the review does not infer a timezone or convert timestamps.
+
+```json
+{
+  "columns": {"id": 1, "name": 2, "status": 3, "owner": 4},
+  "statusMap": {"Example source status": "New"},
+  "ownerMap": {"Example source staff": "example-staff-id"}
+}
+```
+
+```sh
+npm run espo:review -- --file /absolute/private/path/leads.csv --mapping /absolute/private/path/mapping.json
+```
+
+The example is illustrative; choose the actual column positions and mapping only after inspecting the export privately. Duplicate email or phone counts are review hints, not proof that records should be merged. A zero unmapped count has meaning only when the corresponding column is mapped. The review does not compare existing target records, verify staff IDs against Appwrite, validate attachment ownership, or claim that the export contains every lead. Do not run an import until a separate import/reconciliation workflow is implemented and tested against a synthetic target and a reviewed mapping.
+
+## Source-side planning module
+
+`scripts/espo-lead-plan.mjs` supplies an internal in-memory planning function for a later importer. It requires an explicit stable `sourceSystem`, status-column mapping and either an owner column or an explicit unassigned policy. It derives deterministic target IDs from the source system and exact source ID, blocks every duplicate source ID in the file, and preserves the raw row and original values in private memory for a later provenance design. It does not create target records or persist a plan. Its return value contains private source data: never print it or save it into the repository.
+
+The planner currently accepts at most 10,000 rows per input and a bounded amount of in-memory source-row data. Splitting a larger export without a separate cross-file duplicate check would miss duplicates; do not do that as an import procedure. The actual import must additionally check duplicate candidates already in the target, verify staff IDs and role access, journal uncertain writes, preserve source provenance securely, and reconcile counts and changes made during cutover. None of those guarantees is provided by the current read-only planner.
