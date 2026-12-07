@@ -1,6 +1,6 @@
-# EspoCRM lead migration: private review
+# EspoCRM lead migration: staged tooling
 
-This document describes the **read-only preparation** currently implemented. It does not import, modify either CRM, reconcile the target, migrate attachments or authorize cutover. Keep EspoCRM authoritative until the complete migration and final reconciliation have been reviewed.
+This document describes staged review, import and reconciliation tooling. No lead import or cutover has been performed; production write and recovery acceptance remain outstanding. It does not migrate attachments. Keep EspoCRM authoritative until the complete migration and final reconciliation have been reviewed.
 
 Export the complete lead list from EspoCRM as UTF-8 CSV, including the original record ID, all relevant fields, owner, status and dates. Related notes, tasks, communications and documents may need separate extraction. Keep the export and mapping files outside this repository and restrict access. Do not paste customer rows, credentials or raw files into Git, logs or the context vault.
 
@@ -25,7 +25,7 @@ To count missing or duplicate source IDs, missing names, unmapped statuses/owner
 npm run espo:review -- --file /absolute/private/path/leads.csv --mapping /absolute/private/path/mapping.json
 ```
 
-The example is illustrative; choose the actual column positions and mapping only after inspecting the export privately. Duplicate email or phone counts are review hints, not proof that records should be merged. A zero unmapped count has meaning only when the corresponding column is mapped. The review does not compare existing target records, verify staff IDs against Appwrite, validate attachment ownership, or claim that the export contains every lead. Do not run an import until a separate import/reconciliation workflow is implemented and tested against a synthetic target and a reviewed mapping.
+The example is illustrative; choose the actual column positions and mapping only after inspecting the export privately. Duplicate email or phone counts are review hints, not proof that records should be merged. A zero unmapped count has meaning only when the corresponding column is mapped. The review does not compare existing target records, verify staff IDs against Appwrite, validate attachment ownership, or claim that the export contains every lead. Do not run an import until the staged import and reconciliation workflow has passed target and recovery acceptance with a reviewed mapping.
 
 ## Source-side planning module
 
@@ -37,7 +37,7 @@ The planner currently accepts at most 10,000 rows per input and a bounded amount
 
 After reviewing a private mapping, `npm run espo:target-review -- --file /absolute/private/path/leads.csv --mapping /absolute/private/path/mapping.json` compares the plan with the configured Appwrite database using the existing `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY` and `APPWRITE_DATABASE_ID` environment variables. It makes only read requests and reports aggregate counts for occupied deterministic IDs, matching normalized email or phone indexes, and invalid mapped owners. It does not print source values or change records. Do not place private exports or mappings in the repository.
 
-This is an advisory live scan, not a snapshot or import authorization. Historical contacts with missing normalized keys, concurrent changes and related activity are not covered. Mapped roles and current activity are checked, but team visibility, source-system identity, schema readiness and any ambiguous writes still need separate acceptance. A zero count does not guarantee absence of duplicates. If a required query or index fails, the entire review fails rather than treating that result as clear. Import and reconciliation remain unimplemented.
+This is an advisory live scan, not a snapshot or import authorization. Historical contacts with missing normalized keys, concurrent changes and related activity are not covered. Mapped roles and current activity are checked, but team visibility, source-system identity, schema readiness and any ambiguous writes still need separate acceptance. A zero count does not guarantee absence of duplicates. If a required query or index fails, the entire review fails rather than treating that result as clear. Import and reconciliation are staged; production acceptance remains incomplete.
 
 ## Staged create-only engine
 
@@ -48,3 +48,9 @@ The user requested preserving Espo status values and username-based counselor ac
 The staged import engine now accepts source records that share contacts when each already-created match is verified as part of the same source batch. Other matches stop the batch. A private, exclusive append-only journal implementation records intent and confirmation and retains its lock on an uncertain write. This is not a complete production recovery protocol: global coordination across different journal paths, target-side locking, host-crash durability and reconciliation remain unverified. A create-only Appwrite adapter is staged but no production CLI is provided. Imported source fields are staged for display on scoped web and mobile lead details; email consent flags are preserved as source data but are not automatically applied to communication permissions.
 
 The Appwrite create-only adapter and bounded matching-query checks are staged and tested only with synthetic responses. No live write acceptance or coordinated production import has occurred.
+
+## Staged operator commands
+
+`npm run espo:import -- --file /private/path/leads.csv --mapping /private/path/mapping.json` performs read-only preflight. `npm run espo:reconcile -- --file /private/path/leads.csv --mapping /private/path/mapping.json` reports aggregate matched, missing, identity-conflict and post-import change counts; it does not overwrite target data. Both require a fully mapped source file and target read access. Reconciliation is a live scan, not a database snapshot, and does not verify linked tasks, activities or attachments.
+
+A write path is staged behind both `CRM_ESPO_IMPORT_ENABLED=true` and `--apply --journal /private/path/new-journal`, but is **not production-ready**. The Appwrite lock only coordinates other importers using the same source identity; existing intake and other CRM writers do not participate. A crash or ambiguous write retains the target lock and may retain the private local lock. Do not delete either until the original process and delayed requests are stopped and the journal and target records are reconciled. Local journal existence blocks automatic replay; its host-crash durability and operator recovery remain unverified. Before use, verify release of the exact source statuses, permissions and schema, consent handling, a stable source and target, pre-existing and concurrent duplicates, backup, dry run and recovery against a disposable target. No actual import or cutover is implied.

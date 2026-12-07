@@ -1041,3 +1041,5 @@ Target comparison is implemented in `scripts/espo-target-review.mjs` with synthe
 Create-only migration prototype: `scripts/espo-lead-import.mjs`; synthetic tests: `tests/espo-lead-import.test.mjs`.
 
 Staged import intent log: `scripts/espo-import-journal.mjs`; tests in `tests/espo-import-journal.test.mjs` and `tests/espo-profile.test.mjs`.
+
+Migration entry points: `scripts/espo-import.mjs` and `scripts/espo-reconcile.mjs`; tests in `tests/espo-import-cli.test.mjs` and `tests/espo-reconcile.test.mjs`.

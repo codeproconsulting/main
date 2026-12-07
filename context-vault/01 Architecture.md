@@ -1003,3 +1003,5 @@ A create-only Espo import engine is staged for synthetic targets only; durable i
 Username sign-in source maps validated usernames to non-deliverable internal identities only when CRM_USERNAME_LOGIN_ENABLED is enabled; web and mobile share the server authentication path.
 
 Original Espo fields are staged for scoped web and mobile lead detail. The synthetic import engine accepts verified same-batch contact matches and requires a journal interface.
+
+Staged migration commands include default-read-only import preflight, opt-in create-only writes under a source-scoped target lock, local intent logging, and read-only aggregate reconciliation. Existing intake does not share the importer lock.

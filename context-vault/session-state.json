@@ -24,19 +24,19 @@
       "id": "ESPO-IMPORT",
       "description": "Reviewed records import idempotently with source identity, provenance and explicit mappings.",
       "status": "pending",
-      "evidence": "Create-only Appwrite adapter, same-batch duplicate support and local journal pass synthetic tests. No production CLI, distributed coordination, target write acceptance, reconciliation or lead import yet."
+      "evidence": "Default-off write command, local journal and source-scoped Appwrite importer lock staged and synthetically tested. Existing intake writers do not share this lock; target write and recovery are unverified. No lead import performed."
     },
     {
       "id": "ESPO-RECONCILE",
       "description": "Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data.",
       "status": "pending",
-      "evidence": "Not implemented; target and real export are unavailable."
+      "evidence": "Read-only aggregate reconciliation command staged and synthetically tested, including altered provenance and post-import edits; no live imported records or cutover verified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete distributed coordination, operator reconciliation and source consent handling; validate target status support and write acceptance before importing.",
+      "action": "Complete target-side synthetic acceptance and recovery, coordinate non-import writers and deployed status support, handle source communication restrictions, then perform the authorized import and reconcile without overwriting changes.",
       "files": [
         "scripts/espo-lead-import.mjs",
         "scripts/espo-lead-plan.mjs",
@@ -402,31 +402,31 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Nine counselor identities and profiles provisioned. Read-only target comparison found zero indexed contacts, target identity collisions or invalid owners; not a snapshot. No lead import or deployment performed."
+    "espoMigration": "Nine counselor identities and profiles provisioned and verified by direct Appwrite sign-in; test sessions revoked. Target duplicate scan found no indexed matches. No CRM UI login, production lead import or status deployment verified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:47:42.259Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TMX051/typecheck.log"
+      "checkedAt": "2026-12-07T12:53:07.359Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8viFvo/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:48:17.359Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TMX051/test.log"
+      "checkedAt": "2026-12-07T12:53:43.084Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8viFvo/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:48:24.158Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TMX051/build.log"
+      "checkedAt": "2026-12-07T12:53:50.026Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8viFvo/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T12:48:34.082Z",
-  "verifiedSourceFingerprint": "e548c525b38edb5ea02365b5975666a2d24d7632fe91a20e6a3f8fb6eb20a3e9"
+  "updatedAt": "2026-12-07T12:54:06.940Z",
+  "verifiedSourceFingerprint": "a4cfb97c5d0242d5fa1286ca8dfa1c8f9f6c6c05134afd6ddf3531a2d7f49857"
 }

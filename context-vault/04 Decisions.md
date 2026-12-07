@@ -924,3 +924,5 @@ User requested preserving all source status options and creating counselor accou
 Username accounts use reserved non-deliverable identifiers; password recovery requires administrator handling or verified real email.
 
 Distinct source leads sharing contact details remain separate. Source consent flags are preserved but do not yet configure communication restrictions; prevent outbound use until reviewed.
+
+Migration records are create-only; modified target leads are reported during reconciliation, not overwritten. The source-scoped target lock does not block other CRM writers.

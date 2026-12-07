@@ -14,7 +14,9 @@
     "session:status": "node scripts/session-wall.mjs",
     "session:verify": "node scripts/session-wall.mjs --verify",
     "espo:review": "node scripts/espo-lead-review.mjs",
-    "espo:target-review": "node scripts/espo-target-review.mjs"
+    "espo:target-review": "node scripts/espo-target-review.mjs",
+    "espo:reconcile": "node scripts/espo-reconcile.mjs",
+    "espo:import": "node scripts/espo-import.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.4",

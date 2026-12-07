@@ -26,3 +26,10 @@ test('source duplicates remain separate and uncertain journal entries stop retri
  const imported=await importEspoPlan(plan,store,{apply:true,journal:log});assert.equal(imported.created,2);assert.equal(store.docs.size,2);
  pending=true;await assert.rejects(()=>importEspoPlan(plan,store,{apply:true,journal:log}));
 });
+test('coordinated import releases only after fully confirmed writes',async()=>{
+ const {coordinatedImport}=await import('../scripts/espo-lead-import.mjs');const plan=planEspoCsv(csv,mapping),store=target();let acquired=0,released=0;
+ const lock={acquire:async()=>{acquired++;},release:async()=>{released++;}};
+ const complete=await coordinatedImport(plan,store,journal(),lock);assert.equal(complete.created,2);assert.equal(acquired,1);assert.equal(released,1);
+ const unsafe=target();unsafe.createLead=async()=>{throw Error('uncertain');};
+ const stopped=await coordinatedImport(plan,unsafe,journal(),lock);assert.equal(stopped.uncertain,1);assert.equal(acquired,2);assert.equal(released,1);
+});

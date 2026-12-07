@@ -1,3 +1,4 @@
+import {createHash,randomUUID} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {planEspoCsv} from './espo-lead-plan.mjs';
 import {readBounded} from './espo-lead-review.mjs';
@@ -37,11 +38,19 @@ export function appwriteTarget({endpoint,project,key,database,fetcher=fetch}){
   const response=await fetcher(base+path,{method,body:body===undefined?undefined:JSON.stringify(body),headers:{'X-Appwrite-Project':project,'X-Appwrite-Key':key,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
   if(response.status===404&&method==='GET')return null;
   if(!response.ok)throw new Error('Target review failed');
-  return response.json();
+  return response.status===204?null:response.json();
  }
  const document=(collection,id)=>request(`/${collection}/documents/${encodeURIComponent(id)}`);
  return {
   getLead:id=>document('leads',id),getStaff:id=>document('staff',id),
+  importLock(sourceSystem){
+   if(typeof sourceSystem!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(sourceSystem))throw new Error('Invalid source identity');
+   const lockKey=`espo-import:${sourceSystem}`,id=createHash('sha256').update(lockKey).digest('hex').slice(0,32),owner=randomUUID();let held=false;
+   return {
+    async acquire(){if(held)throw new Error('Import lock already held');await request('/locks/documents','POST',{documentId:id,data:{key:lockKey,owner,acquiredAt:new Date().toISOString()},permissions:[]});held=true;},
+    async release(){if(!held)throw new Error('Import lock not held');const current=await document('locks',id);if(!current||current.owner!==owner||current.key!==lockKey)throw new Error('Import lock needs reconciliation');await request(`/locks/documents/${id}`,'DELETE');held=false;},
+   };
+  },
   createLead:(id,data)=>request('/leads/documents','POST',{documentId:id,data,permissions:[]}),
   async findContacts(field,value){
    if(!['emailKey','phoneKey'].includes(field))throw new Error('Invalid contact field');

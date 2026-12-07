@@ -24,3 +24,13 @@ test('target import adapter is create-only and refuses incomplete match pages',a
  result={documents:[{$id:'one'}],total:1};assert.equal((await target.findContacts('emailKey','a@example.invalid')).length,1);
  await target.createLead('synthetic-id',{name:'Synthetic'});assert.equal(calls.at(-1).method,'POST');assert.equal(JSON.parse(calls.at(-1).body).documentId,'synthetic-id');
 });
+
+test('import lock uses a shared deterministic target identity and verifies ownership before release',async()=>{
+ let record;const target=appwriteTarget({endpoint:'https://test.invalid/v1',project:'p',key:'k',database:'d',fetcher:async(url,options)=>{
+  if(options.method==='POST'){record=JSON.parse(options.body);return {status:201,ok:true,json:async()=>record};}
+  if(options.method==='GET')return {status:200,ok:true,json:async()=>record.data};
+  return {status:204,ok:true};
+ }});
+ const lock=target.importLock('source');await lock.acquire();await lock.release();
+ const other=target.importLock('source');await other.acquire();record.data.owner='different';await assert.rejects(()=>other.release());
+});

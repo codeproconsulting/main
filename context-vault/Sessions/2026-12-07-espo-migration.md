@@ -24,3 +24,9 @@ Target scan completed: 5,433 mapped rows, zero indexed target contact matches, o
 Create-only Appwrite adapter staged with bounded contact-query validation and synthetic tests; no production command or target write acceptance. Initial general verification failed on an inferred UI type and was corrected; verification must be rerun.
 
 The exported opt-out and invalid indicators were blank throughout; this does not establish consent. General verification passed typecheck, tests and build after fixing a UI type error. No production import has occurred.
+
+
+Added staged default-read-only import command, source-scoped Appwrite importer lock and aggregate reconciliation. Synthetic tests cover uncertain writes, collision checks and changed records. Other intake writers do not share the lock; target and recovery acceptance remain open. No customer leads imported.
+
+
+All nine new accounts authenticated against Appwrite and had active counselor profiles; temporary sessions were revoked. CRM UI login remains unverified. Import-date labeling is staged for web and native; the source timestamp remains unchanged.

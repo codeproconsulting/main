@@ -14,8 +14,8 @@ export function leadPayload(candidate){
  if(Buffer.byteLength(details)>65536)throw new Error('Provenance exceeds target field limit');
  return {name:lead.name,email:lead.email,phone:lead.phone,emailKey:lead.email.trim().toLowerCase(),phoneKey:phoneKey(lead.phone),service:lead.service,country:lead.country,source:lead.source,stage:lead.stage,owner:lead.owner,priority:'Normal',nextFollowUp:'',details,version:1};
 }
-function sameSource(existing,candidate){
- try{const espo=JSON.parse(existing.details).espo;return espo.kind==='espo-lead-v1'&&espo.system===candidate.source.system&&espo.id===candidate.source.id&&espo.fingerprint===fingerprint(candidate);}catch{return false;}
+export function sameSource(existing,candidate){
+ try{const espo=JSON.parse(existing.details).espo;return espo.kind==='espo-lead-v1'&&espo.system===candidate.source.system&&espo.id===candidate.source.id&&espo.fingerprint===fingerprint(candidate)&&hash(JSON.stringify([espo.system,espo.id,JSON.stringify(espo.raw)]))===espo.fingerprint;}catch{return false;}
 }
 function eligible(staff){return staff?.active===true&&!staff.revocationPending&&['owner','admin','manager','counselor'].includes(staff.role)&&!(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global');}
 async function assess(candidate,target,batch){
@@ -48,4 +48,15 @@ export async function importEspoPlan(plan,target,{apply=false,journal}={}){
   catch{results.uncertain++;break;}
  }
  return results;
+}
+
+// A retained target lock signals that an operator must reconcile an interrupted import.
+export async function coordinatedImport(plan,target,journal,lock){
+ await lock.acquire();
+ let release=false;
+ try{
+  const result=await importEspoPlan(plan,target,{apply:true,journal});
+  release=result.conflicts===0&&result.uncertain===0;
+  return result;
+ }finally{if(release)await lock.release();}
 }

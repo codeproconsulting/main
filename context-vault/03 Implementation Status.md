@@ -1265,3 +1265,7 @@ Username sign-in and expanded Espo stages are source-staged and disabled/not dep
 Nine requested counselor identities and profiles were provisioned in Appwrite. Their actual login and authorization remain untested. No source leads have been imported.
 
 Read-only target comparison found no indexed target matches or identity collisions for the mapped export; historical unindexed contacts and concurrent changes remain outside its proof. Same-batch duplicate preservation and local intent log pass synthetic tests; actual import is not implemented end to end.
+
+Import command and aggregate reconciliation are source-staged with synthetic tests. No actual migration, target write acceptance or cutover is verified.
+
+All nine new counselor accounts passed direct Appwrite authentication and active-role checks; test sessions were revoked. Deployed CRM UI login remains unverified.

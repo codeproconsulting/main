@@ -1026,3 +1026,7 @@ CRM_USERNAME_LOGIN_ENABLED is default-off. Verify matching app versions and acco
 The nine counselor identities and profiles exist in Appwrite. Username support and expanded status choices are not known to be deployed; no lead migration has occurred.
 
 The import prototype has no production write adapter or cross-process target lock. Do not run it against production until recovery, consent, target coordination and deployed status support are accepted.
+
+CRM_ESPO_IMPORT_ENABLED is default-off and the write command requires a private new journal; target recovery, consent, other writers and release readiness must be verified first.
+
+Nine counselor accounts passed direct Appwrite authentication and active-profile checks. This does not prove the deployed CRM UI or mobile login.
