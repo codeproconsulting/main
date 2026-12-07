@@ -998,3 +998,5 @@ Partner name search spans `app/admin/partners.server.ts`, `app/admin/partners.ts
 - Native `src/AppointmentRepair.tsx` stages manager review and repair of stale appointment assignments. [[Sessions/2026-12-06-next-action]]
 
 Web `app/admin/lead-appointments.tsx` contains the scoped appointment-review and draft-safe repair workflow; `tests/lead-appointments-guard.test.mjs` covers its synthetic interaction guards. [[Sessions/2026-12-06-next-action]]
+
+Native `src/FollowUpHistory.tsx` displays per-page hidden-assignment guidance from the scoped mobile API; `tests/follow-up-history-assignment.test.mjs` covers its synthetic warning. [[Sessions/2026-12-06-next-action]]

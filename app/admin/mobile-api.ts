@@ -584,12 +584,15 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         await leadFor(staff,leadId);
       }
       const filters=[...(leadId?[query("equal","leadId",[leadId])]:[]),query("equal","status",[status]),query("orderDesc","$updatedAt")];
-      let records:Task[],hasMore:boolean;
-      if(leadId&&process.env.CRM_TASK_DELEGATION_ENABLED==="true"){
+      let records:Task[],hasMore:boolean,hiddenAssignments=false;
+      const nextActionReview=Boolean(leadId&&process.env.CRM_NEXT_ACTION_ENABLED==="true"&&process.env.CRM_MOBILE_NEXT_ACTION_ENABLED==="true");
+      if(leadId&&(process.env.CRM_TASK_DELEGATION_ENABLED==="true"||nextActionReview)){
        ({records,hasMore}=await leadTaskPage(staff,leadId,status,page));
       }else({records,hasMore}=await scopedQueue<Task>(staff,"tasks",filters,page,25,!canManage(staff)));
-      if(leadId)await leadFor(await mobileStaff(request),leadId);
-      return reply({page,hasMore,leadId:leadId||undefined,tasks:records.map(task=>editableFollowUp(task,staff))});
+      const currentStaff=leadId?await mobileStaff(request):staff;
+      if(leadId)await leadFor(currentStaff,leadId);
+      if(nextActionReview&&process.env.CRM_TASK_DELEGATION_ENABLED!=="true"&&!canManage(currentStaff)){hiddenAssignments=records.some(task=>task.owner!==currentStaff.$id);records=records.filter(task=>task.owner===currentStaff.$id);}
+      return reply({page,hasMore,leadId:leadId||undefined,...(hiddenAssignments?{hiddenAssignments:true}:{}),tasks:records.map(task=>editableFollowUp(task,currentStaff))});
     }
     if (params.resource === "follow-ups") {
       const staff = await mobileStaff(request);

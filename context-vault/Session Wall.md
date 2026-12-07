@@ -33,11 +33,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Web/native guidance, manager exception service and experimental checks for common mutation paths are staged. Synthetic checks reject restricted-manager enquiry ownership; feature remains default-off and incomplete. |
 | CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | A manager-only bounded live review queue stages legacy discovery on web/native; it is not a consistent snapshot or release-readiness proof. Direct-writer audit, target lock/query/recovery and legacy remediation remain open. |
-| CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Web/native review and enquiry links are staged. Synthetic scope, paging, API, native background and web repair draft/version checks pass. Physical browser/device and target acceptance remain open. |
+| CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Web/native review and enquiry links are staged; synthetic API, paging, privacy, native background and web draft checks pass. Native warns of hidden stale assignments per page when delegation is off. Browser/device and target acceptance remain open. |
 
 ## Exact next actions
 
-1. Continue next-action direct-writer and delayed cross-process recovery audit; address remaining legacy remediation. Validate target query/index and actual browser/device behavior separately; keep flags disabled.
+1. Continue next-action direct-writer and delayed cross-process recovery audit; assess manager remediation of stale follow-up ownership. Validate target query/index and browser/device behavior separately; keep flags disabled.
    Files: `app/admin/operations.server.ts`, `app/admin/mobile-api.ts`, `app/admin/next-action.server.ts`, `../Proconsulting-App/src/AppointmentRepair.tsx`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
@@ -197,9 +197,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T06:07:12.679Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CGeY9u/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T06:07:44.858Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CGeY9u/test.log`
-- **passed**: `npm run build` (2026-12-07T06:07:51.644Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CGeY9u/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T06:10:49.795Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-37tCih/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T06:11:22.763Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-37tCih/test.log`
+- **passed**: `npm run build` (2026-12-07T06:11:30.329Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-37tCih/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -386,5 +386,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nextActionRepairBackground**: Native e9c678a is local only; simulated background draft preservation and current manager/counselor access checks pass. Target, device and release acceptance remain pending.
 - **nextActionOwnerValidation**: Restricted-manager owners are flagged for review and rejected under experimental enforcement in source; target schema and real distributed acceptance remain pending.
 - **nextActionWebRepair**: Web repair preserves drafts and freezes changed or unconfirmed saves in synthetic component checks; actual browser and target acceptance remain pending.
+- **nextActionMobileTaskReview**: Native 3e9c969 is local only. With both next-action flags on and delegation off, scoped mobile enquiry history warns when the current page hides stale task assignments; target/device and release acceptance remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
