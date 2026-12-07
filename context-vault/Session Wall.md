@@ -186,12 +186,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Web/native now display incomplete next-action scans and configured policy state. A bounded review is not proof of readiness; target queries, writer races, recovery and browser/device acceptance remain open.
 - Next-action task/appointment lead-status indexes are defined in source only; target index creation, cursor compatibility and load are unverified.
 - Under staged next-action enforcement, uncertain ordinary lead, task and appointment writes retain locks for administrator reconciliation; some definite failures may also conservatively retain locks. Synthetic production-lock checks do not prove target delayed-write behavior.
+- Ordinary non-handoff lead updates now release locks after a definite rejected write but retain them after an uncertain write or post-save audit failure. Handoffs and closures may conservatively retain locks on definite failures after partial linked changes. Target delayed-write recovery remains unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:31:37.355Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yjQWXn/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:32:09.921Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yjQWXn/test.log`
-- **passed**: `npm run build` (2026-12-07T05:32:16.707Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yjQWXn/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:33:38.350Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:34:10.663Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/test.log`
+- **passed**: `npm run build` (2026-12-07T05:34:17.710Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

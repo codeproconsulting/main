@@ -926,6 +926,7 @@ export async function updateLead(
         const committedChanges={...changes,...(initialTask&&lead.firstContactState==="pending"?{firstContactState:"skipped"}:{})};
         // Record intent before mutation; an unavailable audit store prevents unaudited writes.
         const event = await audit(staff, id, "lead", "Lead update requested", { before: { stage: lead.stage, owner: lead.owner, priority: lead.priority, nextFollowUp: lead.nextFollowUp }, after: committedChanges, ...(initialTask?{initialTask}:{}), reason, state: "pending" });
+        let leadSaved=false;
         try {
           if(initialTask)await policy!.createAssignmentNextAction(initialTask);
           if (transferring||closing) {
@@ -959,11 +960,12 @@ export async function updateLead(
             }
             updated = current;
           }
+          leadSaved=true;
           await updateDocument("activities", event.$id, { event: routing ? "Lead assigned by round robin" : "Lead updated" });
           return updated;
         } catch (error) {
-          if ((transferring||closing||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true") && !(error instanceof UnconfirmedMutation)) {
-            throw new UnconfirmedMutation("The lead change may be incomplete. An administrator must reconcile linked tasks before retrying.");
+          if ((transferring||closing||(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"&&(leadSaved||!definitiveWriteRejection(error)))) && !(error instanceof UnconfirmedMutation)) {
+            throw new UnconfirmedMutation("The enquiry change may be incomplete. An administrator must reconcile it before retrying.");
           }
           throw error;
         }

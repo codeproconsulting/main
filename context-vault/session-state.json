@@ -190,7 +190,8 @@
     "A truncated next-action scan may accept a verified valid action or exception, but cannot establish absence or invalid-only state and still requires administrator review. Target query/index and actual distributed lock behavior remain unverified.",
     "Web/native now display incomplete next-action scans and configured policy state. A bounded review is not proof of readiness; target queries, writer races, recovery and browser/device acceptance remain open.",
     "Next-action task/appointment lead-status indexes are defined in source only; target index creation, cursor compatibility and load are unverified.",
-    "Under staged next-action enforcement, uncertain ordinary lead, task and appointment writes retain locks for administrator reconciliation; some definite failures may also conservatively retain locks. Synthetic production-lock checks do not prove target delayed-write behavior."
+    "Under staged next-action enforcement, uncertain ordinary lead, task and appointment writes retain locks for administrator reconciliation; some definite failures may also conservatively retain locks. Synthetic production-lock checks do not prove target delayed-write behavior.",
+    "Ordinary non-handoff lead updates now release locks after a definite rejected write but retain them after an uncertain write or post-save audit failure. Handoffs and closures may conservatively retain locks on definite failures after partial linked changes. Target delayed-write recovery remains unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -377,24 +378,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:31:37.355Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yjQWXn/typecheck.log"
+      "checkedAt": "2026-12-07T05:33:38.350Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:32:09.921Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yjQWXn/test.log"
+      "checkedAt": "2026-12-07T05:34:10.663Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:32:16.707Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yjQWXn/build.log"
+      "checkedAt": "2026-12-07T05:34:17.710Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-i9KRIt/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:32:34.717Z",
-  "verifiedSourceFingerprint": "4bb479fe2a8203db6c1c9d7d2eecc685f2667cf83c7845a4dc46d88c3bcb9b17"
+  "updatedAt": "2026-12-07T05:34:34.406Z",
+  "verifiedSourceFingerprint": "7beb375b9b7ea430b8d713ebda32eea197abbe0bb7bb27942676faf73019444d"
 }

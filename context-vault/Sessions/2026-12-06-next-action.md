@@ -115,3 +115,7 @@ The Appwrite schema now defines lead/status indexes for task and appointment nex
 ## Uncertain ordinary writes — 2026-12-07
 
 Under experimental enforcement, ordinary lead, task and appointment writes now retain held locks when their mutation or final audit outcome is unconfirmed. Some definite failures may conservatively retain locks. Synthetic production-mode tests cover uncertain lead/task/appointment writes, and CRM typecheck/tests/build passed. This does not prove actual delayed target requests or complete the other-writer audit; flags remain off.
+
+## Definite versus uncertain lead writes — 2026-12-07
+
+Under staged enforcement, a definite rejected ordinary non-handoff lead write releases its locks; an uncertain write or failed final audit after saving retains them. Handoffs/closures still conservatively retain locks because linked writes may already have occurred. Synthetic production-lock tests and CRM typecheck/tests/build passed. Target delayed-write recovery and other-writer audit remain open; flags remain off.
