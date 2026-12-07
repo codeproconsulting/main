@@ -1,0 +1,68 @@
+import {pathToFileURL} from 'node:url';
+import {planEspoCsv} from './espo-lead-plan.mjs';
+import {readBounded} from './espo-lead-review.mjs';
+
+// This comparison is advisory: the target can change between review and import.
+export async function reviewTarget(plan, target) {
+ const result={...plan.summary,existingId:0,matchingEmail:0,matchingPhone:0,invalidOwner:0,readyForReview:0};
+ const owners=new Map(),emails=new Map(),phones=new Map();
+ const cached=(map,key,load)=>{if(!map.has(key))map.set(key,load(key));return map.get(key);};
+ const candidates=plan.candidates.filter(item=>item.lead);let next=0;
+ async function worker(){
+  while(next<candidates.length){
+   const candidate=candidates[next++],{lead}=candidate;
+   const email=lead.email.trim().toLowerCase(),value=lead.phone.normalize('NFKC').trim();
+   const digits=/^\+?[0-9\s().-]+$/.test(value)?value.replace(/[^0-9]/g,''):'';
+   const phone=digits?(value.startsWith('00')?digits.slice(2):digits):'';
+   const key=/^[0-9]{7,15}$/.test(phone)?phone:'';
+   const [existing,emailMatch,phoneMatch,owner]=await Promise.all([
+    target.getLead(candidate.id),email?cached(emails,email,key=>target.hasContact('emailKey',key)):false,
+    key?cached(phones,key,key=>target.hasContact('phoneKey',key)):false,
+    lead.owner?cached(owners,lead.owner,key=>target.getStaff(key)):null,
+   ]);
+   const invalid=Boolean(lead.owner&&(!owner||owner.active!==true||owner.revocationPending||!['owner','admin','manager','counselor'].includes(owner.role)||(owner.role==='manager'&&owner.managerScope&&owner.managerScope!=='global')));
+   if(existing)result.existingId++;if(emailMatch)result.matchingEmail++;if(phoneMatch)result.matchingPhone++;if(invalid)result.invalidOwner++;
+   if(!existing&&!emailMatch&&!phoneMatch&&!invalid)result.readyForReview++;
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(6,candidates.length)},()=>worker()));
+ return result;
+}
+
+export function appwriteTarget({endpoint,project,key,database,fetcher=fetch}){
+ let url;try{url=new URL(endpoint);}catch{throw new Error('Invalid Appwrite configuration');}
+ if(url.username||url.password||url.search||url.hash||(url.protocol!=='https:'&&!(['localhost','127.0.0.1'].includes(url.hostname)&&url.protocol==='http:'))||!project||!key||!database)throw new Error('Invalid Appwrite configuration');
+ const base=`${endpoint.replace(/\/$/,'')}/databases/${encodeURIComponent(database)}/collections`;
+ async function request(path){
+  const response=await fetcher(base+path,{headers:{'X-Appwrite-Project':project,'X-Appwrite-Key':key},redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(response.status===404)return null;
+  if(!response.ok)throw new Error('Target review failed');
+  return response.json();
+ }
+ const document=(collection,id)=>request(`/${collection}/documents/${encodeURIComponent(id)}`);
+ return {
+  getLead:id=>document('leads',id),getStaff:id=>document('staff',id),
+  async hasContact(field,value){
+   const q=new URLSearchParams();q.append('queries[]',JSON.stringify({method:'equal',attribute:field,values:[value]}));q.append('queries[]',JSON.stringify({method:'limit',values:[1]}));
+   const result=await request(`/leads/documents?${q}`);
+   if(!result||!Array.isArray(result.documents))throw new Error('Target review failed');
+   return result.documents.length>0;
+  }
+ };
+}
+
+export async function main(args,env=process.env){
+ let file='',mappingPath='',delimiter=',';
+ for(let i=0;i<args.length;i++){
+  if(args[i]==='--file'&&args[i+1]&&!file)file=args[++i];
+  else if(args[i]==='--mapping'&&args[i+1]&&!mappingPath)mappingPath=args[++i];
+  else if(args[i]==='--delimiter'&&args[i+1]){const value=args[++i];delimiter=value==='comma'?',':value==='semicolon'?';':value==='tab'?'\t':'';if(!delimiter)throw new Error('Invalid arguments');}
+  else throw new Error('Invalid arguments');
+ }
+ if(!file||!mappingPath)throw new Error('Invalid arguments');
+ const decoder=new TextDecoder('utf-8',{fatal:true});
+ const [csv,rawMapping]=await Promise.all([readBounded(file,50*1024*1024),readBounded(mappingPath,256*1024)]);
+ const plan=planEspoCsv(decoder.decode(csv),JSON.parse(decoder.decode(rawMapping)),{delimiter});
+ return reviewTarget(plan,appwriteTarget({endpoint:env.APPWRITE_ENDPOINT,project:env.APPWRITE_PROJECT_ID,key:env.APPWRITE_API_KEY,database:env.APPWRITE_DATABASE_ID}));
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2)).then(report=>console.log(JSON.stringify(report))).catch(()=>{console.error('Target review failed. Check the private inputs, target access and indexes. No data was imported.');process.exitCode=1;});

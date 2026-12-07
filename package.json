@@ -13,7 +13,8 @@
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "session:status": "node scripts/session-wall.mjs",
     "session:verify": "node scripts/session-wall.mjs --verify",
-    "espo:review": "node scripts/espo-lead-review.mjs"
+    "espo:review": "node scripts/espo-lead-review.mjs",
+    "espo:target-review": "node scripts/espo-target-review.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.4",

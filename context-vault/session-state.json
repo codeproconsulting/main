@@ -18,7 +18,7 @@
       "id": "ESPO-REVIEW",
       "description": "A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data.",
       "status": "pending",
-      "evidence": "Not implemented."
+      "evidence": "Local bounded CSV review and target comparison implemented with synthetic tests; real export and target access remain unverified."
     },
     {
       "id": "ESPO-IMPORT",
@@ -36,11 +36,11 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement private bounded CSV inspection and explicit mapping dry-run with synthetic tests, then implement safe idempotent import/reconciliation without using production data.",
+      "action": "Implement controlled idempotent import and reconciliation with durable provenance and safe uncertain-write recovery; privately validate the real export and mapping.",
       "files": [
-        "scripts/espo-lead-review.mjs",
-        "tests/espo-lead-review.test.mjs",
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
+        "scripts/espo-lead-plan.mjs",
+        "scripts/espo-target-review.mjs",
+        "docs/ESPO-LEAD-MIGRATION.md",
         "app/admin/manual-leads.server.ts"
       ]
     }
@@ -401,31 +401,31 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "User reports more than 4,000 EspoCRM leads on their VPS. No export, source schema, mapped import or count reconciliation has been verified in this workspace."
+    "espoMigration": "Espo all-results CSV export downloaded and aggregate row count matched the displayed source count. No Appwrite target review, import, reconciliation or deployment has occurred."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:28:35.111Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nMMsex/typecheck.log"
+      "checkedAt": "2026-12-07T12:33:22.222Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bsRGbj/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:29:10.471Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nMMsex/test.log"
+      "checkedAt": "2026-12-07T12:33:58.821Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bsRGbj/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:29:17.766Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nMMsex/build.log"
+      "checkedAt": "2026-12-07T12:34:05.799Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bsRGbj/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T12:29:27.091Z",
-  "verifiedSourceFingerprint": "0568e23b6ad7d26d54c60d9eb46e7bb2ce2a36dabafd541a98cfaae21a05d6c4"
+  "updatedAt": "2026-12-07T12:34:14.471Z",
+  "verifiedSourceFingerprint": "ec32225267098a82ce308485e83a098c005b12f21d8ac5c656d6f02f2f188de0"
 }

@@ -1016,3 +1016,5 @@ Expanded saved views require the source-defined optional lead_views filterJson a
 ## EspoCRM migration — 2026-12-07
 
 Espo review tooling is local source only; it does not provision or deploy the CRM. Migration and cutover require a verified export, import and reconciliation.
+
+Target review requires read access and existing contact indexes; it is not deployed and does not perform migration.

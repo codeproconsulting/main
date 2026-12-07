@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Not implemented. |
+| ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Local bounded CSV review and target comparison implemented with synthetic tests; real export and target access remain unverified. |
 | ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Not implemented; actual Espo export and mappings not yet supplied. |
 | ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Not implemented; target and real export are unavailable. |
 
 ## Exact next actions
 
-1. Implement private bounded CSV inspection and explicit mapping dry-run with synthetic tests, then implement safe idempotent import/reconciliation without using production data.
-   Files: `scripts/espo-lead-review.mjs`, `tests/espo-lead-review.test.mjs`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/manual-leads.server.ts`
+1. Implement controlled idempotent import and reconciliation with durable provenance and safe uncertain-write recovery; privately validate the real export and mapping.
+   Files: `scripts/espo-lead-plan.mjs`, `scripts/espo-target-review.mjs`, `docs/ESPO-LEAD-MIGRATION.md`, `app/admin/manual-leads.server.ts`
 
 ## Known risks and unfinished work
 
@@ -206,9 +206,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T12:28:35.111Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nMMsex/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T12:29:10.471Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nMMsex/test.log`
-- **passed**: `npm run build` (2026-12-07T12:29:17.766Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nMMsex/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T12:33:22.222Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bsRGbj/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T12:33:58.821Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bsRGbj/test.log`
+- **passed**: `npm run build` (2026-12-07T12:34:05.799Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bsRGbj/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -406,6 +406,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: User reports more than 4,000 EspoCRM leads on their VPS. No export, source schema, mapped import or count reconciliation has been verified in this workspace.
+- **espoMigration**: Espo all-results CSV export downloaded and aggregate row count matched the displayed source count. No Appwrite target review, import, reconciliation or deployment has occurred.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

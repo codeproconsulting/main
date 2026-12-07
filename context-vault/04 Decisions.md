@@ -914,3 +914,5 @@ Saved enquiry views fail closed on invalid stored stage/priority or malformed fi
 ## EspoCRM migration — 2026-12-07
 
 Espo source values remain private; mappings require explicit review, and no automatic production import or source deletion is performed. CSV lead fields do not guarantee related activities or attachments.
+
+Duplicate checks are advisory and fail closed on query errors; no target records are written.

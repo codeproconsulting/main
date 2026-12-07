@@ -1035,3 +1035,5 @@ Native `src/SavedLeadViews.tsx` uses short visible actions with descriptive acce
 ## EspoCRM migration — 2026-12-07
 
 Espo migration: `scripts/espo-lead-review.mjs` and `scripts/espo-lead-plan.mjs`; synthetic tests are in `tests/espo-lead-review.test.mjs` and `tests/espo-lead-plan.test.mjs`. See `docs/ESPO-LEAD-MIGRATION.md`.
+
+Target comparison is implemented in `scripts/espo-target-review.mjs` with synthetic coverage in `tests/espo-target-review.test.mjs`.

@@ -995,3 +995,5 @@ CRM-SAVED-VIEWS-02 stages account-private structured filter snapshots in the exi
 ## EspoCRM migration — 2026-12-07
 
 Espo migration is staged as a local, bounded, read-only CSV review and in-memory planning workflow; it does not write to Appwrite. [[Sessions/2026-12-07-espo-migration]]
+
+A staged read-only target comparison reports aggregate indexed contact and owner conflicts before a future import; it is not a transactional snapshot.

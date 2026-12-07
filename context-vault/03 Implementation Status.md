@@ -1253,3 +1253,5 @@ CRM-SAVED-VIEWS-02 synthetic scope-revocation, 45-view cap, malformed-record and
 ## EspoCRM migration — 2026-12-07
 
 MIG-ESPO-01: CSV review and a non-writing planner are implemented locally. A real export, actual import, reconciliation and production acceptance remain pending. [[Sessions/2026-12-07-espo-migration]]
+
+Read-only local target comparison is implemented with synthetic checks; actual Appwrite review and the importer remain unverified.

@@ -80,7 +80,7 @@ export function reviewCsv(text,{delimiter=',',mapping}={}){
  return report;
 }
 
-async function readBounded(path,limit){
+export async function readBounded(path,limit){
  const file=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
  try{const info=await file.stat();if(!info.isFile()||info.size>limit)invalid('Input size limit exceeded');
   const result=Buffer.allocUnsafe(info.size+1);let offset=0;
