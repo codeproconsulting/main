@@ -1013,4 +1013,4 @@ Native `src/FollowUpHistory.tsx` displays per-page hidden-assignment guidance fr
 
 `app/admin/staff-timezone.server.ts` and `app/admin/staff-timezone.tsx` stage account timezone settings; native `src/StaffTimezoneSettings.tsx` stages the mobile control. [[Sessions/2026-12-07-staff-timezone]]
 
-`app/admin/staff-timezone-value.ts` validates stored zones; `app/admin/display-timezone.tsx` supplies per-request web display formatting. Native `src/staff-timezone-context.tsx` supplies account-scoped formatting. Remaining standalone native formatters include `src/SavedAgenda.tsx`, `src/SavedApplications.tsx`, `src/AppointmentCreate.tsx`, `src/ContactProfile.tsx`, report and article screens. [[Sessions/2026-12-07-staff-timezone]]
+`app/admin/staff-timezone-value.ts` validates stored zones; `app/admin/display-timezone.tsx` supplies per-request web display formatting. Native `src/staff-timezone-context.tsx` supplies account-scoped formatting. The account context also feeds `src/SavedAgenda.tsx`, `src/SavedApplications.tsx`, `src/AppointmentCreate.tsx`, `src/ContactProfile.tsx`, report and article recovery screens. [[Sessions/2026-12-07-staff-timezone]]

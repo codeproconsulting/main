@@ -995,3 +995,5 @@ Staged digest processing checks consent before scans, observes shutdown and isol
 Staff timezone preference gates remain disabled and `staff.displayTimezone` is source-only. Only the overdue digest preview consumes it; broader conversion and target/browser/device acceptance remain pending. [[Sessions/2026-12-07-staff-timezone]]
 
 STAFF-TIMEZONE-01 remains default-off and source-only: matched web/API/native versions, the additive staff attribute and target/browser/device acceptance are required before activation. Existing scheduler timezone, UTC instants and week boundaries do not change. No provisioning, OTA publication or production deployment was performed. [[Sessions/2026-12-07-staff-timezone]]
+
+STAFF-TIMEZONE-01 must remain gated pending actual additive schema, matching clients and real acceptance; offline saved-view source coverage is synthetic, not physical-device proof. [[Sessions/2026-12-07-staff-timezone]]

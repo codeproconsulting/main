@@ -1234,3 +1234,5 @@ The staged digest email-worker entry point passes isolated synthetic restart, lo
 Staff timezone preference is staged on web/native and used by the overdue digest preview only. The rest of the workspace, offline behavior and target/browser/device acceptance remain incomplete. [[Sessions/2026-12-07-staff-timezone]]
 
 STAFF-TIMEZONE-01 remains staged and default-off. Shared web formatter screens and native enquiry, follow-up, appointment, case, team and pending-work views now use account context. Offline snapshots store the signed-in preference; legacy snapshots fall back to Karachi, and saving clears the prior snapshot. Standalone formatters, target schema, browser/device acceptance and release remain open. [[Sessions/2026-12-07-staff-timezone]]
+
+STAFF-TIMEZONE-01 standalone saved agenda/application, booking confirmation, contact profile, report and article recovery instant displays now use the account preference. Scheduling entry and office-week boundaries still use Karachi, and finance month labels retain month semantics. Cross-device preference refresh and real target/browser/device acceptance remain pending. [[Sessions/2026-12-07-staff-timezone]]
