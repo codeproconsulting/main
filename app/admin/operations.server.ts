@@ -218,7 +218,7 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     const lead = await readLead();
     if (!lead.owner) throw new Response("Assign the lead before booking an appointment.", { status: 400 });
     const assignee = await getDocument<Staff>("staff", lead.owner);
-    allow(assignee.active && !assignee.revocationPending && canUseCRM(assignee));
+    allow(assignee.active && !assignee.revocationPending && canUseCRM(assignee) && (process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true" || !isRestrictedManager(assignee)));
 
     let current: Appointment | null = null;
     if (id) {

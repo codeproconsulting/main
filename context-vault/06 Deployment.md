@@ -983,3 +983,5 @@ When experimental next-action enforcement is eventually accepted, uncertain ordi
 Staged stale-appointment repair holds enquiry, staff and calendar locks on uncertain writes or audit completion. Target recovery and release acceptance remain pending; no configuration changed. [[Sessions/2026-12-06-next-action]]
 
 Staged follow-up assignment repair uses the existing next-action gates and retains enquiry/staff locks on uncertain writes; target lock recovery and release acceptance remain pending. [[Sessions/2026-12-06-next-action]]
+
+Next-action enforcement remains disabled: pending appointment and follow-up creation can retain locks after uncertain final audits and need targeted reconciliation before lock removal. Actual target delayed-write recovery remains unverified. [[Sessions/2026-12-06-next-action]]

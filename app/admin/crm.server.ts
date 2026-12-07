@@ -1067,7 +1067,7 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
     }
     if (!title || !dueAt || !lead.owner) throw new Response("Assign this lead and enter a task title and due date.", { status: 400 });
     const assignee = await getDocument<Staff>("staff", lead.owner);
-    allow(assignee.active && canUseCRM(assignee) && !assignee.revocationPending);
+    allow(assignee.active && canUseCRM(assignee) && !assignee.revocationPending && (process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true" || !isRestrictedManager(assignee)));
     const taskId = createHash("sha256").update(`follow-up:${actor.$id}:${id}:${token.toLowerCase()}`).digest("hex").slice(0, 36);
     if(document){
       if(process.env.CRM_DOCUMENT_FOLLOWUPS_ENABLED!=='true'||!caseId||!Number.isSafeInteger(document.version)||document.version<0||typeof document.category!=='string')throw new Response('Invalid document follow-up.',{status:400});
@@ -1085,7 +1085,7 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
         throw error;
       });
     }
-    let original: { title: string; dueAt: string; owner: string; taskId: string;caseId?:string;caseVersion?:string;documentChecklist?:{version:number;category:string};recurrence?:string;taskType?:string;taskPriority?:string;reminderOffsets?:string };
+    let original: { state?:string; title: string; dueAt: string; owner: string; taskId: string;caseId?:string;caseVersion?:string;documentChecklist?:{version:number;category:string};recurrence?:string;taskType?:string;taskPriority?:string;reminderOffsets?:string };
     try { original = JSON.parse(event.details); } catch { throw new Response("Follow-up creation needs administrator reconciliation.", { status: 409 }); }
     if (event.actor !== actor.$id || event.entityId !== id || event.entityType !== "lead" ||
         original?.taskId !== taskId || original.title !== title || original.dueAt !== dueAt || (original.caseId||'')!==caseId || (original.caseVersion||'')!==caseVersion || JSON.stringify(original.documentChecklist||null)!==JSON.stringify(document||null) || (original.recurrence||"")!==recurrence || (original.reminderOffsets||"0")!==(reminderSetting?.reminderOffsets||"0") || (original.taskType||"General")!==(classification?.taskType||"General") || (original.taskPriority||"Normal")!==(classification?.taskPriority||"Normal") || typeof original.owner !== "string") {
@@ -1108,10 +1108,10 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
         }
       }
     }
-    if (task.leadId !== id || (task.caseId||'')!==caseId || (caseId&&(task.title!==title||task.dueAt!==dueAt||task.owner!==original.owner))) throw new UnconfirmedMutation("Follow-up creation needs administrator reconciliation.");
+    if (task.leadId !== id || (task.caseId||'')!==caseId || (caseId&&(task.title!==title||task.dueAt!==dueAt||task.owner!==original.owner)) || (process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"&&original.state!=="completed"&&(task.owner!==original.owner||task.title!==title||task.dueAt!==dueAt||task.status!=="Open"||task.version!==1||(task.recurrence||"")!==recurrence||(task.recurrenceAnchor||"")!==(recurrence?dueAt:"")||(task.reminderOffsets||"0")!==(reminderSetting?.reminderOffsets||"0")||(task.taskType||"General")!==(classification?.taskType||"General")||(task.taskPriority||"Normal")!==(classification?.taskPriority||"Normal")))) throw new UnconfirmedMutation("Follow-up creation needs administrator reconciliation.");
     try { await updateDocument("activities", event.$id, {
       event: "Follow-up created", details: JSON.stringify({ state: "completed", taskId, title, dueAt,...(caseId?{caseId,caseVersion}:{}),...(document?{documentChecklist:document}:{}),...(recurrence?{recurrence}:{}),...classification,...reminderSetting, owner: original.owner }),
-    }); } catch(error) { if(options||caseId)throw new UnconfirmedMutation("Follow-up audit needs reconciliation before retrying.");throw error; }
+    }); } catch(error) { if(options||caseId||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true")throw new UnconfirmedMutation("Follow-up audit needs reconciliation before retrying.");throw error; }
     return task;
   }));
 }

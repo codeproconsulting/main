@@ -31,11 +31,12 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
     const lead = await writableEnquiry(actor,leadId);
     if (!lead.owner) throw new Response("Assign the enquiry before booking an appointment.",{status:400});
     const owner = await getDocument<Staff>("staff",lead.owner);
-    allow(owner.active && canUseCRM(owner) && !owner.revocationPending);
+    allow(owner.active && canUseCRM(owner) && !owner.revocationPending && (process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true" || !isRestrictedManager(owner)));
 
     const intent = await readIfPresent<Activity>("activities",appointmentId);
     let record = await readIfPresent<Appointment>("appointments",appointmentId);
     const details = {appointmentId,owner:lead.owner,fingerprint,startsAt,endsAt};
+    const matchesPending = (item:Appointment) => item.leadId===leadId&&item.owner===lead.owner&&item.title===title&&item.startsAt===startsAt&&item.endsAt===endsAt&&item.location===location&&item.notes===""&&item.status==="Booked"&&item.version===1&&(!reminderSetting||item.reminderOffsets===reminderSetting.reminderOffsets)&&(!attendeeSetting||item.attendees===attendeeSetting.attendees);
     if (intent) {
       const original = JSON.parse(intent.details);
       if (intent.actor !== actor.$id || intent.entityId !== leadId || original.appointmentId !== appointmentId || original.fingerprint !== fingerprint) {
@@ -47,6 +48,7 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
         throw new Response("The original booking is missing. Ask an administrator to check the history.",{status:409});
       }
       if (original.owner !== lead.owner) throw new Response("The enquiry assignment changed during booking.",{status:409});
+      if(record&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"&&!matchesPending(record))throw new UnconfirmedMutation("The pending booking differs from its request. Reconcile it before retrying.");
     } else if (record) {
       throw new Response("The booking history needs reconciliation.",{status:409});
     }
@@ -61,13 +63,13 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
       } catch (error) {
         if (definitiveWriteRejection(error)) throw error;
         record = await readIfPresent<Appointment>("appointments",appointmentId).catch(()=>null);
-        if (!record || record.leadId !== leadId || record.owner !== lead.owner || (attendeeSetting&&(record.attendees!==attendeeSetting.attendees||record.title!==title||record.startsAt!==startsAt||record.endsAt!==endsAt||record.location!==location))) {
+        if (!record || !matchesPending(record)) {
           throw new UnconfirmedMutation("Booking was not confirmed. Reconcile the appointment before releasing the calendar lock.");
         }
       }
     }
     try{await updateDocument("activities",appointmentId,{event:"Appointment booked",details:JSON.stringify({...details,state:"completed"})});}
-    catch(error){if(attendeeSetting)throw new UnconfirmedMutation('Appointment booked but its audit needs reconciliation.');throw error;}
+    catch(error){if(attendeeSetting||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true')throw new UnconfirmedMutation('Appointment booked but its audit needs reconciliation.');throw error;}
     return record;
   };
   return serialized(`lead:${leadId}`,()=>serialized(staffAccessLock,()=>serialized(appointmentCalendarLock,book)));
