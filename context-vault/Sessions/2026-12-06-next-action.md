@@ -95,3 +95,7 @@ Experimental manual-entry pending intents bind the original submitted values and
 ## Manual audit retry — 2026-12-07
 
 A retry after an uncertain manual-entry final audit now verifies the recorded initial task before finalizing the pending audit. A missing or mismatched task stays unresolved and retains locks rather than being silently marked complete. Synthetic missing-task/recovery coverage and CRM typecheck/tests/build passed. Actual delayed target writes and operator recovery remain unverified; enforcement remains off.
+
+## Bounded positive evidence — 2026-12-07
+
+A scan reaching the active-record bound can now accept a verified valid action or exception, allowing staff to proceed when positive evidence exists. When the bounded records provide no valid action, the service still fails closed and management review flags the enquiry; it does not infer absence from a partial scan. Synthetic 1,000-record positive and indeterminate checks plus CRM typecheck/tests/build pass. Target query/index and multi-process acceptance remain open; enforcement stays disabled.

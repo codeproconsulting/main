@@ -18,10 +18,10 @@ async function records<T extends {$id:string}>(collection:'tasks'|'appointments'
  for(let page=0;page<10;page++){
   const result=await listDocuments<T>(collection,[query('equal','leadId',[leadId]),query('equal','status',[collection==='tasks'?'Open':'Booked']),query('orderAsc','$id'),query('limit',undefined,[100]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
   records.push(...result.documents);
-  if(result.documents.length<100)return records;
+  if(result.documents.length<100)return {documents:records,truncated:false};
   const next=result.documents.at(-1)?.$id;if(!next||next===cursor)throw new Response('Next-action records need administrator review.',{status:503});cursor=next;
  }
- throw new NextActionScanLimit();
+ return {documents:records,truncated:true};
 }
 async function ownerNeedsReview(lead:Lead){
  if(!lead.owner||closedLeadStages.includes(lead.stage))return false;
@@ -61,13 +61,14 @@ export async function requireNextAction(lead:Lead,options:{taskId?:string;taskId
  const [foundTasks,foundAppointments,exception]=await Promise.all([records<Task>('tasks',lead.$id),records<Appointment>('appointments',lead.$id),exceptionFor(lead.$id)]);
  if(exception&&typeof exception.active!=='boolean')throw new Response('Next-action exception needs administrator review.',{status:409});
  const previousOwner=options.previousOwner;
- const checked=await verifiedTasks(foundTasks);
+ const checked=await verifiedTasks(foundTasks.documents);
  const tasks=checked.filter(row=>row.$id!==options.taskId&&!options.taskIds?.includes(row.$id)).map(row=>previousOwner!==undefined&&previousOwner!==lead.owner&&currentTaskAssignment(row,{...lead,owner:previousOwner},process.env.CRM_TASK_DELEGATION_ENABLED==='true')?{...row,owner:lead.owner,delegatedFrom:'',delegatedTeam:'',delegatedBy:'',delegatedAt:''}:row);
- const appointments=foundAppointments.filter(row=>row.$id!==options.appointmentId).map(row=>previousOwner!==undefined&&previousOwner!==lead.owner&&row.owner===previousOwner?{...row,owner:lead.owner}:row);
+ const appointments=foundAppointments.documents.filter(row=>row.$id!==options.appointmentId).map(row=>previousOwner!==undefined&&previousOwner!==lead.owner&&row.owner===previousOwner?{...row,owner:lead.owner}:row);
  if(options.task)tasks.push(...await verifiedTasks([options.task]));
  if(options.appointment)appointments.push(options.appointment);
  const selected=options.exceptionOverride===undefined?(exception?.active?exception:null):options.exceptionOverride;
  const result=nextAction(lead,tasks,appointments,selected,Date.now(),process.env.CRM_TASK_DELEGATION_ENABLED==='true');
+ if((foundTasks.truncated||foundAppointments.truncated)&&['missing','needs-review'].includes(result.status))throw new NextActionScanLimit();
  if(result.status==='missing')throw new NextActionMissing();
  if(result.status==='needs-review')throw new Response('Resolve invalid next-action records before saving.',{status:400});
 }
@@ -78,7 +79,9 @@ export async function readNextAction(staff:Staff,id:string){
   if(await ownerNeedsReview(lead))return {result:{status:"needs-review" as const},exceptionVersion:(await exceptionFor(id))?.version||0,canManage:canManage(actor)};
   const [tasks,appointments,exception]=await Promise.all([records<Task>('tasks',id),records<Appointment>('appointments',id),exceptionFor(id)]);
   if(exception&&typeof exception.active!=='boolean')throw new Response('Next-action exception needs administrator review.',{status:409});
-  return {result:nextAction(lead,await verifiedTasks(tasks),appointments,exception?.active?exception:null,Date.now(),process.env.CRM_TASK_DELEGATION_ENABLED==='true'),exceptionVersion:exception?.version||0,canManage:canManage(actor)};
+  const result=nextAction(lead,await verifiedTasks(tasks.documents),appointments.documents,exception?.active?exception:null,Date.now(),process.env.CRM_TASK_DELEGATION_ENABLED==='true');
+  if((tasks.truncated||appointments.truncated)&&['missing','needs-review'].includes(result.status))throw new NextActionScanLimit();
+  return {result,exceptionVersion:exception?.version||0,canManage:canManage(actor)};
  }));
 }
 // A bounded live page, not a snapshot or proof that all records are ready.

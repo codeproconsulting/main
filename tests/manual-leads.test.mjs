@@ -1704,7 +1704,7 @@ test('next-action review pages live scoped issues and rejects non-management sta
 
 test('next-action review reports oversized histories instead of stopping the whole page',async()=>{
  process.env.CRM_NEXT_ACTION_ENABLED='true';options.strictQueue=true;
- try{leads.set('lead',{$id:'lead',name:'Synthetic',owner:counselor.$id,stage:'New',nextFollowUp:'',version:1});for(let i=0;i<1000;i++){const id=`task-${String(i).padStart(4,'0')}`;dependencies.tasks.set(id,{$id:id,leadId:'lead',owner:counselor.$id,status:'Open',dueAt:'2099-01-01T00:00:00Z',version:1});}const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');const page=await service.nextActionReviewPage(manager);assert.equal(page.items[0].status,'needs-review');await assert.rejects(()=>service.readNextAction(manager,'lead'),errorStatus(503));}finally{delete process.env.CRM_NEXT_ACTION_ENABLED;}
+ try{leads.set('lead',{$id:'lead',name:'Synthetic',owner:counselor.$id,stage:'New',nextFollowUp:'',version:1});for(let i=0;i<1000;i++){const id=`task-${String(i).padStart(4,'0')}`;dependencies.tasks.set(id,{$id:id,leadId:'lead',owner:'other',status:'Open',dueAt:'2099-01-01T00:00:00Z',version:1});}const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');const page=await service.nextActionReviewPage(manager);assert.equal(page.items[0].status,'needs-review');await assert.rejects(()=>service.readNextAction(manager,'lead'),errorStatus(503));}finally{delete process.env.CRM_NEXT_ACTION_ENABLED;}
 });
 
 
@@ -1753,4 +1753,10 @@ test('manual initial follow-up does not trigger a second first-contact worker ta
 test('manual retry verifies the initial task before completing a pending audit',async()=>{
  process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';options.failPatchEvent='Manual lead created';
  try{await assert.rejects(()=>manual.createManualLead(counselor,form()),error=>error instanceof crm.UnconfirmedMutation);const lead=[...leads.values()][0],task=[...dependencies.tasks.values()][0];delete options.failPatchEvent;dependencies.tasks.delete(task.$id);await assert.rejects(()=>manual.createManualLead(counselor,form()),error=>error instanceof crm.UnconfirmedMutation);assert.equal(activities.get(lead.$id).event,'Manual lead creation requested');dependencies.tasks.set(task.$id,task);assert.equal((await manual.createManualLead(counselor,form())).$id,lead.$id);assert.equal(activities.get(lead.$id).event,'Manual lead created');assert.equal(JSON.parse(activities.get(lead.$id).details).initialDue,task.dueAt);}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
+});
+
+
+test('next-action accepts a verified action in a truncated active history but not an unverified absence',async()=>{
+ process.env.CRM_NEXT_ACTION_ENABLED='true';process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';options.strictQueue=true;
+ try{leads.set('lead',{$id:'lead',name:'Synthetic',owner:counselor.$id,stage:'New',nextFollowUp:'',version:1});for(let i=0;i<1000;i++){const id=`task-${String(i).padStart(4,'0')}`;dependencies.tasks.set(id,{$id:id,leadId:'lead',owner:counselor.$id,status:'Open',dueAt:'2099-01-01T00:00:00Z',version:1});}const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');assert.equal((await service.readNextAction(manager,'lead')).result.status,'action');await service.requireNextAction(leads.get('lead'),{taskId:'task-0000'});for(const task of dependencies.tasks.values())task.owner='other';await assert.rejects(()=>service.readNextAction(manager,'lead'),errorStatus(503));await assert.rejects(()=>service.requireNextAction(leads.get('lead')),errorStatus(503));}finally{delete process.env.CRM_NEXT_ACTION_ENABLED;delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
 });
