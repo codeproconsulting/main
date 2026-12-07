@@ -21,10 +21,13 @@ function eligible(staff){return staff?.active===true&&!staff.revocationPending&&
 async function assess(candidate,target,batch){
  const payload=leadPayload(candidate),existing=await target.getLead(candidate.id);
  if(existing)return {result:sameSource(existing,candidate)?'existing':'identity-conflict',payload};
- if(payload.owner&&!eligible(await target.getStaff(payload.owner)))return {result:'invalid-owner',payload};
- for(const [field,key] of [['emailKey',payload.emailKey],['phoneKey',payload.phoneKey]]){
-  if(!key)continue;
-  const contacts=await target.findContacts(field,key);
+ const [staff,emailMatches,phoneMatches]=await Promise.all([
+  payload.owner?target.getStaff(payload.owner):null,
+  payload.emailKey?target.findContacts('emailKey',payload.emailKey):[],
+  payload.phoneKey?target.findContacts('phoneKey',payload.phoneKey):[],
+ ]);
+ if(payload.owner&&!eligible(staff))return {result:'invalid-owner',payload};
+ for(const contacts of [emailMatches,phoneMatches]){
   if(!Array.isArray(contacts))throw new Error('Contact review incomplete');
   if(contacts.some(contact=>!batch.has(contact.$id)||!sameSource(contact,batch.get(contact.$id))))return {result:'contact-conflict',payload};
  }

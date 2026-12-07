@@ -18,7 +18,7 @@
       "id": "ESPO-REVIEW",
       "description": "A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data.",
       "status": "pending",
-      "evidence": "Full live read-only importer preflight stopped before completion; no writes were made. Ten-row sample passed; full diagnostic is running. Earlier target scan reported empty lead collection and available schema, but no transactional snapshot."
+      "evidence": "Full live read-only importer preflight initially stopped; ten-row sample passed and a diagnostic remains in progress. Owner and contact queries now run concurrently per lead in source; live timing and full result remain unverified."
     },
     {
       "id": "ESPO-IMPORT",
@@ -409,24 +409,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:10:52.453Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3ad0fL/typecheck.log"
+      "checkedAt": "2026-12-07T20:13:52.678Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-l2vEMI/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:11:30.357Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3ad0fL/test.log"
+      "checkedAt": "2026-12-07T20:14:30.680Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-l2vEMI/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:11:37.060Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3ad0fL/build.log"
+      "checkedAt": "2026-12-07T20:14:37.439Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-l2vEMI/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T20:11:57.932Z",
-  "verifiedSourceFingerprint": "59b31ff591c65ca5568ef50d62d6484b39151cae02deac2f7ec32f765f264a3a"
+  "updatedAt": "2026-12-07T20:15:22.317Z",
+  "verifiedSourceFingerprint": "13bcc35684b48d6ac9fae52a12f3a9510c13e45daef531a0bf229a0824e94aa5"
 }

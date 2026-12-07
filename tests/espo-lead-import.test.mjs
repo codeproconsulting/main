@@ -62,3 +62,11 @@ test('progress contains aggregate counts only and excludes unconfirmed writes',a
  const result=await importEspoPlan(plan,store,{apply:true,journal:journal(),onProgress:value=>progress.push(value)});
  assert.equal(result.uncertain,1);const last=progress.at(-1);assert.equal(last.phase,'import');assert.equal(last.processed,0);assert.equal(last.created,0);assert.equal(last.uncertain,1);assert.ok(!JSON.stringify(progress).includes('Synthetic'));assert.ok(!JSON.stringify(progress).includes('example.invalid'));
 });
+test('owner and contact checks can run concurrently without weakening preflight',async()=>{
+ const data='id,name,status,owner,email,phone\nA,Synthetic,Open,Agent,a@example.invalid,+441234567890\n';
+ const config={sourceSystem:'test',columns:{id:1,name:2,status:3,owner:4,email:5,phone:6},statusMap:{Open:'New'},ownerMap:{Agent:'staff'}};
+ const plan=planEspoCsv(data,config),store=target();let active=0,max=0;
+ async function delay(value){active++;max=Math.max(max,active);await new Promise(resolve=>setTimeout(resolve,5));active--;return value;}
+ store.getStaff=()=>delay({active:true,role:'counselor'});store.findContacts=()=>delay([]);
+ const result=await importEspoPlan(plan,store);assert.equal(result.ready,1);assert.equal(max,3);assert.equal(store.docs.size,0);
+});

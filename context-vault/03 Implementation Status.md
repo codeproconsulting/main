@@ -1289,3 +1289,5 @@ CRM branches are now crm-workspace and espo-compat; mobile-staff is local. Aggre
 Run-owned lock inspection and pre-lock journaling are staged and tested against a disposable HTTP fixture. Actual target recovery and lead import remain unverified.
 
 A full read-only importer preflight stopped before completion; a small sample passed and a full diagnostic is running. No records were written.
+
+The full live read-only preflight diagnostic remains in progress. Source now performs owner/contact checks concurrently; synthetic concurrency and failure checks pass.

@@ -1019,3 +1019,5 @@ Read-only source-export comparison detects added, removed and changed source IDs
 The staged importer emits aggregate review and confirmed-write progress; it does not expose lead data.
 
 A private import journal binds a run owner and per-record begin before target locks; inspection reports lock ownership and pending phase without exposing identities.
+
+Staged import preflight runs owner and indexed contact reads concurrently per candidate after identity lookup; at most six lead workers run. Writes remain sequential and locked.

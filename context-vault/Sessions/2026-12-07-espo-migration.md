@@ -63,3 +63,6 @@ Interrupted work resumed: journal now records run ownership and per-record begin
 
 
 Full live read-only importer preflight stopped before completing, without writes. A ten-row sample passed; a full diagnostic was started. Corrected the dry-run failure message to avoid implying that a journal necessarily exists.
+
+
+Optimized read-only owner/contact checks to run concurrently per lead; write ordering and locks remain unchanged. Synthetic tests pass; the earlier diagnostic uses the prior loaded code and remains in progress.
