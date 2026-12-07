@@ -37,8 +37,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Add team follow-up web action and target pagination/race acceptance, consider reschedule/snooze parity, and design safe stale appointment-assignment reconciliation. Continue writer/lock and cross-process recovery audit; target query/index and browser/device acceptance remain separate. Keep flags disabled.
-   Files: `app/admin/team-lead-followups.tsx`, `app/admin/crm.server.ts`, `app/admin/lead-appointments.tsx`, `app/admin/operations.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+1. Design a safe stale appointment-assignment reconciliation workflow and continue next-action writer/lock and cross-process recovery audit. Verify target query/index, legacy remediation and real browser/device acceptance separately; keep flags disabled.
+   Files: `app/admin/team-lead-followups.tsx`, `app/admin/lead-appointments.tsx`, `app/admin/operations.server.ts`, `app/admin/next-action.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -191,12 +191,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Web enquiry booked-appointment review is scoped and paged; stale assignment details are hidden and require administrator reconciliation. Restricted team managers are not supported by this page. Target cursor/index and browser/device acceptance remain open.
 - Team-restricted managers can now review their active team enquiry booked appointments on web; stale assignment details remain hidden with no direct reconciliation. Team follow-up remediation, target cursor/index and actual browser/device checks remain open.
 - Team-restricted enquiry follow-up review now stages web pagination and complete/cancel actions; reschedule/snooze parity, dedicated web action tests, target cursor and real browser/device checks remain open. Stale assignments are hidden for administrator review.
+- Team enquiry follow-up web review now supports complete, cancel, reschedule and snooze using existing validation; synthetic authenticated action checks pass. Real browser/device and target query/race acceptance remain open.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:42:50.467Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:43:22.870Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/test.log`
-- **passed**: `npm run build` (2026-12-07T05:43:29.933Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:45:06.800Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jvOflN/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:45:38.821Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jvOflN/test.log`
+- **passed**: `npm run build` (2026-12-07T05:45:45.811Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jvOflN/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

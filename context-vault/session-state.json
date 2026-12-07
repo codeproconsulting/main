@@ -36,12 +36,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Add team follow-up web action and target pagination/race acceptance, consider reschedule/snooze parity, and design safe stale appointment-assignment reconciliation. Continue writer/lock and cross-process recovery audit; target query/index and browser/device acceptance remain separate. Keep flags disabled.",
+      "action": "Design a safe stale appointment-assignment reconciliation workflow and continue next-action writer/lock and cross-process recovery audit. Verify target query/index, legacy remediation and real browser/device acceptance separately; keep flags disabled.",
       "files": [
         "app/admin/team-lead-followups.tsx",
-        "app/admin/crm.server.ts",
         "app/admin/lead-appointments.tsx",
         "app/admin/operations.server.ts",
+        "app/admin/next-action.server.ts",
         "deploy/CRM-DEPLOYMENT.md"
       ]
     }
@@ -195,7 +195,8 @@
     "Enquiry-scoped follow-up review is available with next-action guidance independently of delegation; restricted team managers remain excluded by the existing task-review service. Appointment-specific remediation and target/device acceptance remain open.",
     "Web enquiry booked-appointment review is scoped and paged; stale assignment details are hidden and require administrator reconciliation. Restricted team managers are not supported by this page. Target cursor/index and browser/device acceptance remain open.",
     "Team-restricted managers can now review their active team enquiry booked appointments on web; stale assignment details remain hidden with no direct reconciliation. Team follow-up remediation, target cursor/index and actual browser/device checks remain open.",
-    "Team-restricted enquiry follow-up review now stages web pagination and complete/cancel actions; reschedule/snooze parity, dedicated web action tests, target cursor and real browser/device checks remain open. Stale assignments are hidden for administrator review."
+    "Team-restricted enquiry follow-up review now stages web pagination and complete/cancel actions; reschedule/snooze parity, dedicated web action tests, target cursor and real browser/device checks remain open. Stale assignments are hidden for administrator review.",
+    "Team enquiry follow-up web review now supports complete, cancel, reschedule and snooze using existing validation; synthetic authenticated action checks pass. Real browser/device and target query/race acceptance remain open."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -382,24 +383,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:42:50.467Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/typecheck.log"
+      "checkedAt": "2026-12-07T05:45:06.800Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jvOflN/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:43:22.870Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/test.log"
+      "checkedAt": "2026-12-07T05:45:38.821Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jvOflN/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:43:29.933Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/build.log"
+      "checkedAt": "2026-12-07T05:45:45.811Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jvOflN/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:43:52.699Z",
-  "verifiedSourceFingerprint": "35e989c385c71ef3c5206c7a9b3139b2681abc6c57c2b18b26f191b5b1fb5ae5"
+  "updatedAt": "2026-12-07T05:46:03.595Z",
+  "verifiedSourceFingerprint": "79d17da0579404f4014033c0cf42c757a21d073e344e970cd17519576c7b7112"
 }
