@@ -9,7 +9,7 @@ const originalEnv={...process.env};
 const staff={ $id:'synthetic-manager',role:'manager',active:true };
 const refresh=async()=>staff;
 const isStatus=expected=>error=>error instanceof Response&&error.status===expected;
-let vite,reports,leads,tasks,requests,audits,failAudit,repeatPage,ignoreTeamFilter;
+let vite,reports,leads,tasks,requests,audits,failAudit,repeatPage,ignoreTeamFilter,profiles,reassignDuringProfile;
 
 function makeLead(index, fields={}){
  return {
@@ -30,6 +30,8 @@ before(async()=>{
   if(url.pathname.endsWith('/collections/staff/documents/assigned'))return Response.json({name:'Synthetic counselor',active:true});
   if(url.pathname.endsWith('/collections/staff/documents/former'))return Response.json({name:'Former counselor',active:false});
   if(url.pathname.includes('/collections/staff/documents/'))return Response.json({}, {status:404});
+  if(url.pathname.includes('/collections/lead_qualifications/documents/')){const id=url.pathname.split('/').at(-1);if(reassignDuringProfile&&id===reassignDuringProfile){const row=leads.find(lead=>lead.$id===id);if(row)row.teamId='team-beta';reassignDuringProfile='';}return profiles[id]?Response.json(profiles[id]):Response.json({}, {status:404});}
+  if(url.pathname.includes('/collections/leads/documents/')){const id=url.pathname.split('/').at(-1),row=leads.find(lead=>lead.$id===id);return row?Response.json(row):Response.json({}, {status:404});}
   if(url.pathname.endsWith('/collections/tasks/documents')){
    const queries=url.searchParams.getAll('queries[]').map(JSON.parse),limit=queries.find(q=>q.method==='limit').values[0],after=queries.find(q=>q.method==='cursorAfter')?.values[0],offset=queries.find(q=>q.method==='offset')?.values[0]??0,matching=tasks.filter(row=>queries.every(q=>q.method==='equal'?q.values.includes(row[q.attribute]):q.method==='or'?q.values.some(inner=>inner.method==='isNull'?row[inner.attribute]==null:inner.values.includes(row[inner.attribute])):true)),start=after?matching.findIndex(row=>row.$id===after)+1:offset;
    return Response.json({documents:matching.slice(start,start+limit),total:matching.length});
@@ -55,7 +57,7 @@ before(async()=>{
   throw new Error('Unexpected synthetic request');
  };
 });
-beforeEach(()=>{leads=[];tasks=[];requests=[];audits=[];failAudit=false;repeatPage=false;ignoreTeamFilter=false;});
+beforeEach(()=>{profiles={};reassignDuringProfile='';leads=[];tasks=[];requests=[];audits=[];failAudit=false;repeatPage=false;ignoreTeamFilter=false;});
 after(async()=>{
  globalThis.fetch=originalFetch;
  await vite.close();
@@ -299,4 +301,19 @@ test('aged enquiry view filters record update age and current team with safe pag
  const actor={...staff,managerScope:'team',teamId:'team-alpha'},old=new Date(Date.now()-100*86400000).toISOString(),recent=new Date().toISOString();leads=[...Array.from({length:26},(_,i)=>makeLead(i,{$updatedAt:old,teamId:'team-alpha',stage:'New'})),makeLead(26,{$updatedAt:recent,teamId:'team-alpha',stage:'New'}),makeLead(27,{$updatedAt:old,teamId:'team-alpha',stage:'Converted'}),makeLead(28,{$updatedAt:old,teamId:'team-beta',stage:'New'})];
  const first=await reports.agedEnquiries(actor,async()=>actor,30,'1');assert.equal(first.total,26);assert.equal(first.records.length,25);assert.equal(first.hasMore,true);assert.equal((await reports.agedEnquiries(actor,async()=>actor,30,'2')).records.length,1);assert.ok(first.records.every(row=>row.updatedAt===old));
  assert.equal(reports.enquiryAge(null),30);for(const value of ['0','31','030','-1'])assert.throws(()=>reports.enquiryAge(value),isStatus(400));await assert.rejects(()=>reports.agedEnquiries({...staff,role:'counselor'},refresh,30,'1'),isStatus(403));await assert.rejects(()=>reports.agedEnquiries(actor,async()=>({...actor,teamId:'team-beta'}),30,'1'),isStatus(403));ignoreTeamFilter=true;await assert.rejects(()=>reports.agedEnquiries(actor,async()=>actor,30,'2'),isStatus(503));
+});
+
+
+test('lost reasons are scoped, bounded and exclude free text',async()=>{
+ process.env.CRM_LEAD_QUALIFICATION_ENABLED='true';process.env.CRM_LOST_REASON_REPORT_ENABLED='true';
+ try{
+  leads=[makeLead(1,{stage:'Lost',teamId:'team-alpha'}),makeLead(2,{stage:'Lost',teamId:'team-alpha'}),makeLead(3,{stage:'Lost',teamId:'team-beta'}),makeLead(4,{stage:'New',teamId:'team-alpha'})];
+  profiles['00001']={leadId:'00001',version:1,lostReason:'cost',details:'private synthetic note'};profiles['00003']={leadId:'00003',version:1,lostReason:'timing'};
+  const team={...staff,managerScope:'team',teamId:'team-alpha'};const report=await reports.lostReasonReport(team,async()=>team);
+  assert.equal(report.lost,2);assert.equal(report.counts.cost,1);assert.equal(report.counts.missing,1);assert.equal(report.counts.timing,0);assert.ok(!JSON.stringify(report).includes('private synthetic note'));
+  reassignDuringProfile='00001';const moved=await reports.lostReasonReport(team,async()=>team);assert.equal(moved.changed,1);assert.equal(moved.counts.cost,0);
+  await assert.rejects(()=>reports.lostReasonReport({...staff,role:'counselor'},refresh),isStatus(403));
+  await assert.rejects(()=>reports.lostReasonReport(team,async()=>({...team,teamId:'team-beta'})),isStatus(403));
+  leads=Array.from({length:501},(_,i)=>makeLead(i,{stage:'Lost'}));const capped=await reports.lostReasonReport(staff,refresh);assert.equal(capped.selected,500);assert.equal(capped.lost,501);assert.equal(capped.limited,true);
+ }finally{delete process.env.CRM_LEAD_QUALIFICATION_ENABLED;delete process.env.CRM_LOST_REASON_REPORT_ENABLED;}
 });

@@ -71,6 +71,7 @@ export default [
     route("media", "admin/media.tsx"),
     route("media/:id/download", "admin/media-download.ts"),
     route("reports", "admin/reports.tsx"),
+    route("reports/lost-reasons", "admin/lost-reason-page.tsx"),
     route("reports/consultations", "admin/consultation-report.tsx"),
     route("reports/workload", "admin/workload-report.tsx"),
     route("reports/aged-enquiries", "admin/aged-enquiries.tsx"),

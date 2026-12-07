@@ -1,0 +1,8 @@
+import {useLoaderData} from 'react-router';
+import type {LoaderFunctionArgs} from 'react-router';
+import {requireStaff} from './auth.server';
+import {lostReasonReport} from './reports.server';
+import {PageHeading} from './ui';
+export async function loader({request}:LoaderFunctionArgs){const refresh=()=>requireStaff(request,true);return lostReasonReport(await refresh(),refresh);}
+const labels={none:'Not recorded',cost:'Cost',eligibility:'Eligibility',timing:'Timing','no-response':'No response','other-provider':'Other provider','changed-plans':'Changed plans',other:'Other',missing:'No qualification record',invalid:'Needs review'};
+export default function LostReasonPage(){const report=useLoaderData<typeof loader>();return <><PageHeading eyebrow="ENQUIRY OUTCOMES" title="Lost reasons" description="Current lost enquiries by their saved structured reason."/><section className="crm-panel crm-padded"><p>This is a current-state report, not a historical cohort or conversion rate. Changes to an enquiry or its reason can change counts. Free-text notes are excluded.</p>{(report.limited||report.scanTruncated)&&<p className="crm-alert">Results are partial: the report examines up to 500 lost enquiries from the first 10,000 scoped enquiries by record ID.</p>}<p>{report.lost} currently lost in {report.scanned} scanned enquiries; {report.selected} selected; {report.changed} changed or became inaccessible during the report.</p>{Object.entries(report.counts).map(([reason,count])=><div className="crm-list-row" key={reason}><strong className="flex-1">{labels[reason as keyof typeof labels]}</strong><span>{count}</span></div>)}</section></>;}

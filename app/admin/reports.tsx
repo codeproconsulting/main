@@ -7,7 +7,7 @@ import { PageHeading, Empty } from "./ui";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const refresh = () => requireStaff(request, true);
-  return operationalReport(await refresh(), refresh, intakePeriod(new URL(request.url).searchParams.get("months")));
+  return {...await operationalReport(await refresh(), refresh, intakePeriod(new URL(request.url).searchParams.get("months"))),lostReasonReportAvailable:process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_LOST_REASON_REPORT_ENABLED==="true"};
 }
 
 export default function Reports() {
@@ -18,6 +18,7 @@ export default function Reports() {
   return <>
     <PageHeading eyebrow="LEAD INVENTORY" title="Operational reports" description={report.teamScoped ? "Your team’s lead counts by stage, source and destination." : "Current lead counts by stage, source and destination."}>
       <div className="flex flex-wrap gap-2">
+        {report.lostReasonReportAvailable&&<Link className="crm-button secondary" to="/admin/reports/lost-reasons">Lost reasons</Link>}
         <Link className="crm-button secondary" to="/admin/reports/consultations">Consultation tracking</Link>
         <Link className="crm-button secondary" to="/admin/reports/workload">Enquiry workload</Link>
         <Link className="crm-button secondary" to="/admin/reports/aged-enquiries">Enquiries not updated recently</Link>

@@ -1,0 +1,5 @@
+# Lost reason report
+
+REPORT-LOST-REASONS-01 stages a default-off, scope-checked current-state report using structured qualification reasons only. It scans at most 10,000 scoped enquiries and selects at most 500 currently lost records; incomplete and changed records are disclosed. Free-text details and historical conversion claims are excluded. Target, actual browser/device and rollout are pending.
+
+REPORT-LOST-REASONS-01 stages default-off scoped web/native current-state lost reason counts. It excludes free text, distinguishes missing/invalid data, rechecks actor and selected enquiry scope/stage, and discloses 500 selected/10,000 scanned limits. Synthetic team, counselor denial, reassignment, cap, mobile API and native render tests pass. CRM verifier passed typecheck/tests/build; native typecheck/lint/185 tests pass; native `cb3ce15` is local only. Target access/load, dedicated web render, real browser/device and rollout remain pending; team-only native reporting remains unsupported. [[Sessions/2026-12-07-lost-reasons]]

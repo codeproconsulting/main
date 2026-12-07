@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-staff-timezone]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-lost-reasons]].
 
 ## Resume here
 
-**Session:** 2026-12-07-staff-timezone
+**Session:** 2026-12-07-lost-reasons
 
-**Active feature:** STAFF-TIMEZONE-01
+**Active feature:** REPORT-LOST-REASONS-01
 
 **State:** in_progress
 
-**Objective:** Provide a safe per-staff display timezone preference across the web CRM and native app.
+**Objective:** Provide a scope-safe current lost-reason management report across web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Authenticated self-service IANA timezone preference with Asia/Karachi fallback
-- Consistent timezone-aware display across staff web and native screens
-- UTC storage and explicit existing scheduling semantics
+- Aggregate current lost enquiries by structured qualification reason, including missing and invalid records
+- Enforce management/team scope, bounded scanning, rechecks and explicit partial results
+- Provide gated web and native report views
 
 ## Out of scope
 
-- Production deployment, schema provisioning, physical-device acceptance and changing working-hour policies
+- Historical conversion, cohort inference, free-text notes, automatic remediation and production rollout
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TIMEZONE-PREFERENCE | Staff can safely view and update their own valid IANA timezone on web and native. | pending | Default-off authenticated settings validate IANA zones, identity and previous values. Native saves update the active session and clear the old offline snapshot. Synthetic preference, draft and account-context checks pass; target/browser/device acceptance remains pending. |
-| TIMEZONE-DISPLAY | Web and native staff date displays use the selected timezone consistently without changing stored instants. | pending | Shared web/native instant displays, standard workspace refresh and restricted team foreground refresh use account timezone. Synthetic SSR, saved-view fallback and team account-switch/background tests pass. Real browser/device and target acceptance remain pending; month and office-week semantics unchanged. |
-| TIMEZONE-OPS | Offline behavior, legacy defaults, schema and rollout are documented and tested. | pending | Synthetic encrypted-cache tests preserve zone and legacy fallback. Standard refresh saves before applying; team-only foreground handles stale account, background, unavailable service and revoked access. Real cache failure/account-switch/device, schema and release acceptance remain pending. |
+| LOST-SCOPE | Only authorized management can read scoped counts, with current actor and record checks. | pending | Synthetic global/team/counselor and manager-scope rechecks, team reassignment during profile read, no-store mobile API and absence of free text pass. Actual Appwrite/team concurrency and real browser/device checks remain pending. |
+| LOST-COUNTS | Current-state categories, unknowns and report limits are correctly disclosed. | pending | Synthetic structured/missing/invalid categorization and 501-record cap tests pass; current-state and 500/10,000 partial boundaries are disclosed. Actual Appwrite and load acceptance remain pending; results are not a transactional snapshot. |
+| LOST-CLIENTS | Web and native display accessible, capability-gated report with truthful boundaries. | pending | Web route and gated native report are staged; synthetic mobile API and native partial-report rendering, CRM verifier and native general checks pass. Dedicated web rendering, real browser/device and rollout remain pending; team-only native report unsupported. |
 
 ## Exact next actions
 
-1. The timezone source paths are staged; do not mark release acceptance complete. Continue to the next approved missing end-to-end source feature from the implementation plan and ledger, keeping target/device and stronger real storage/account-switch acceptance recorded as deferred. Inspect current code before choosing a feature.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-07-staff-timezone.md`
+1. Finish source acceptance for the scoped lost-reason report: cover web loader/render and feature gates plus unavailable data and changed records, then leave target/load/browser/device acceptance deferred and select the next approved source workflow.
+   Files: `app/admin/lost-reason-page.tsx`, `app/admin/reports.server.ts`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`, `../Proconsulting-App/src/LostReasonReport.tsx`
 
 ## Known risks and unfinished work
 
@@ -196,12 +196,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Stale appointment repair is staged on native and web for global managers; uncertain writes retain enquiry/staff/calendar locks. Native synthetic draft freeze, API versions and production-mode lock tests pass; actual device/background, target and cross-process recovery remain open.
 - Daily digest scans at most 1,000 candidate tasks per recipient, expires at the Asia/Karachi date boundary, and emails only a generic workspace link. Delivery is staged/off; retention, target query/locks and real provider acceptance remain open.
 - Staff timezone is currently applied only to the overdue digest preview. Other staff screens may show Karachi or device time, and scheduling/digest office-time rules remain unchanged. New native sessions are needed to receive the capability flag.
+- STAFF-TIMEZONE-01 source is staged; target/browser/device and real account-switch/storage acceptance remain pending.
+- REPORT-LOST-REASONS-01 is default-off and requires qualification plus report flags. Counts scan up to 10,000 scoped enquiries and fetch profiles for at most 500 currently lost records; they are not transactional. Target access/load and browser/device rollout remain pending; native restricted-team report access is not implemented.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T11:28:26.107Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fdsqxb/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T11:28:58.831Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fdsqxb/test.log`
-- **passed**: `npm run build` (2026-12-07T11:29:05.686Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fdsqxb/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T11:35:05.804Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wEaL/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T11:35:38.332Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wEaL/test.log`
+- **passed**: `npm run build` (2026-12-07T11:35:44.742Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wEaL/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

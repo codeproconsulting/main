@@ -1018,3 +1018,5 @@ Native `src/FollowUpHistory.tsx` displays per-page hidden-assignment guidance fr
 Native `src/refresh-session-timezone.ts` validates the optional workspace timezone profile against the active staff ID; `src/NativeWorkspace.tsx` persists it before applying. The team-only session does not call this workspace endpoint. [[Sessions/2026-12-07-staff-timezone]]
 
 Native `src/use-team-timezone-refresh.ts` handles foreground timezone refresh for team-only sessions; `tests/team-timezone-refresh.test.mjs` exercises account changes, background, availability and revocation. [[Sessions/2026-12-07-staff-timezone]]
+
+`app/admin/lost-reason-report.ts` classifies structured reason records; `reports.server.ts` scopes and limits aggregation; `lost-reason-page.tsx` and the `lost-reason-report` mobile endpoint expose it. Native `src/LostReasonReport.tsx` provides the gated view. [[Sessions/2026-12-07-lost-reasons]]

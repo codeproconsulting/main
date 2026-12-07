@@ -1,3 +1,5 @@
+import {lostReasonCategory,lostReasonReportLimit,type LostReasonCategory} from "./lost-reason-report";
+import {lostReasons} from "./lead-qualification";
 import { AppwriteError, getDocument, listDocuments, query } from "~/lib/appwrite.server";
 import { allow, audit, queuePage } from "./crm.server";
 import {firstConnectedState} from "./reminder-policy";
@@ -256,6 +258,32 @@ export async function operationalReport(staff: Staff, refreshStaff?: () => Promi
   if(connection.timed)connection.averageHours=elapsedMilliseconds/connection.timed/3_600_000;
   if (teamScoped) requireSameTeam(staff, await refreshStaff!());
   return { teamScoped, total: count, truncated, unassigned, converted, connection:connectionAvailable?connection:null, intake:{months:months.map(month=>({month,total:cohorts.get(month)!.total,sources:groups(cohorts.get(month)!.sources)})),invalidCreationDates,futureCreationDates}, stages: groups(stages), sources: groups(sources), countries: groups(countries) };
+}
+
+export async function lostReasonReport(staff:Staff,refreshStaff:()=>Promise<Staff>) {
+  if(process.env.CRM_LOST_REASON_REPORT_ENABLED!=="true"||process.env.CRM_LEAD_QUALIFICATION_ENABLED!=="true")throw new Response("Lost reason report is unavailable.",{status:404});
+  const teamScoped=isRestrictedManager(staff);
+  if(teamScoped){allow(staff.active);await requireActiveTeam(staff);}else requireReportAccess(staff);
+  const ids:string[]=[];let lost=0;
+  const scan=await scanLeads(["$id","stage"],lead=>{if(lead.stage==="Lost"){lost++;if(ids.length<lostReasonReportLimit)ids.push(lead.$id);}},teamScoped?staff.teamId:undefined);
+  const counts=Object.fromEntries([...lostReasons,"missing","invalid"].map(reason=>[reason,0])) as Record<LostReasonCategory,number>;
+  let changed=0;
+  for(let offset=0;offset<ids.length;offset+=20){
+    const rows=await Promise.all(ids.slice(offset,offset+20).map(async id=>{
+      let lead:Lead;
+      try{lead=await getDocument<Lead>("leads",id);}catch(error){if(error instanceof AppwriteError&&error.status===404)return null;throw error;}
+      if(lead.$id!==id||lead.stage!=="Lost"||(teamScoped&&lead.teamId!==staff.teamId))return null;
+      let profile:unknown;
+      try{profile=await getDocument("lead_qualifications",id);}catch(error){if(error instanceof AppwriteError&&error.status===404)profile=null;else throw error;}
+      let latest:Lead;
+      try{latest=await getDocument<Lead>("leads",id);}catch(error){if(error instanceof AppwriteError&&error.status===404)return null;throw error;}
+      if(latest.$id!==id||latest.stage!=="Lost"||(teamScoped&&latest.teamId!==staff.teamId))return null;
+      return lostReasonCategory(profile,id);
+    }));
+    for(const reason of rows){if(reason===null)changed++;else counts[reason]++;}
+  }
+  const current=await refreshStaff();if(teamScoped)requireSameTeam(staff,current);else{requireReportAccess(current);allow(current.$id===staff.$id);}
+  return {teamScoped,scanned:scan.count,scanTruncated:scan.truncated,lost,selected:ids.length,changed,limited:lost>ids.length,counts};
 }
 
 export function csvCell(value: unknown) {

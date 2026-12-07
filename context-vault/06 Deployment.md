@@ -1001,3 +1001,5 @@ STAFF-TIMEZONE-01 must remain gated pending actual additive schema, matching cli
 The optional workspace timezone profile is returned only when both staff and mobile timezone gates are enabled; old clients ignore it and old servers omit it. Both clients and target schema still need coordinated acceptance before enabling. [[Sessions/2026-12-07-staff-timezone]]
 
 Team-only timezone refresh uses the same default-off staff/mobile feature gates and authenticated endpoint as staff settings. Target schema and real device acceptance remain required before rollout. [[Sessions/2026-12-07-staff-timezone]]
+
+Lost reason reporting requires existing qualification storage plus `CRM_LEAD_QUALIFICATION_ENABLED` and default-off `CRM_LOST_REASON_REPORT_ENABLED`; native additionally requires `CRM_MOBILE_LOST_REASON_REPORT_ENABLED`. Verify access, race behavior and load on a synthetic target before enabling; no infrastructure or deployment performed. [[Sessions/2026-12-07-lost-reasons]]

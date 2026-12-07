@@ -367,6 +367,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.deepEqual((await currentPage()).map(({target,targetId})=>[target,targetId]),[["appointment","soon"],["case","deadline"]]);
     assert.deepEqual((await currentPage()).map(row=>row.eventAt),[start,deadline]);
     appointments.pop();cases.pop();
+    assert.equal((await send('lost-reason-report',auth)).status,404);
+    process.env.CRM_LEAD_QUALIFICATION_ENABLED='true';process.env.CRM_LOST_REASON_REPORT_ENABLED='true';process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED='true';
+    assert.equal((await send('lost-reason-report',auth)).status,403);role='manager';
+    const lostReport=await send('lost-reason-report',auth);assert.equal(lostReport.status,200);assert.match(lostReport.headers.get('Cache-Control'),/no-store/);assert.equal((await lostReport.json()).lost,0);
+    assert.equal((await(await send('workspace',auth)).json()).lostReasonReportAvailable,true);role='counselor';
+    delete process.env.CRM_LEAD_QUALIFICATION_ENABLED;delete process.env.CRM_LOST_REASON_REPORT_ENABLED;delete process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED;
     const snapshot = await send("workspace", auth);
     assert.equal(snapshot.status, 200);
     const data = await snapshot.json();
