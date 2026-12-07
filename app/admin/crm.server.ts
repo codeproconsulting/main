@@ -894,6 +894,7 @@ type RoutingChoice = { routedCounselor: string; routedAt: string };
 export async function updateLead(
   staff: Staff, id: string, form: FormData, mode: "full" | "stage-priority" | "bulk" = "full",
   route?: (lead: Lead) => Promise<RoutingChoice>,
+  guard?: (lead: Lead) => Promise<void>,
 ) {
   return serialized(`lead:${id}`, async () => {
     const apply = async () => {
@@ -982,7 +983,7 @@ export async function updateLead(
           throw error;
         }
       };
-      const save = () => stage!==lead.stage&&process.env.CRM_CUSTOM_FIELDS_ENABLED==='true' ? serialized('custom-fields:definitions',async()=>{const {requireCustomFieldsForStage}=await import('./custom-fields.server');await requireCustomFieldsForStage(id,stage,lead.stage);return commit();}) : commit();
+      const save = async () => {if(guard)await guard(lead);return stage!==lead.stage&&process.env.CRM_CUSTOM_FIELDS_ENABLED==='true' ? serialized('custom-fields:definitions',async()=>{const {requireCustomFieldsForStage}=await import('./custom-fields.server');await requireCustomFieldsForStage(id,stage,lead.stage);return commit();}) : commit();};
       if (route) return serialized(appointmentCalendarLock, save);
       if (!transferring && mode !== "bulk") {
         if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true"||isRestrictedManager(staff))return save();

@@ -1024,3 +1024,5 @@ Native `src/use-team-timezone-refresh.ts` handles foreground timezone refresh fo
 The mobile lost-reason endpoint accepts an explicitly gated team mode; `src/LostReasonReport.tsx` and the team workspace expose scoped counts when the team capability is present. [[Sessions/2026-12-07-lost-reasons]]
 
 `app/admin/intake-leads.server.ts` owns bounded exact intake filtering; `leads.tsx` and `mobile-api.ts` expose the gated workflow. Native `src/NativeWorkspace.tsx`, `src/mobile-api.ts` and `src/lead-triage.ts` carry the filter. `scripts/appwrite-schema.mjs` declares the education profile intake index. [[Sessions/2026-12-07-intake-filter]]
+
+`app/admin/intake-tag-match.server.ts` verifies tag membership and current intake for filtered bulk updates; `bulk-leads.server.ts`, `crm.server.ts` and `lead-routing.server.ts` apply the guard inside existing write locks. [[Sessions/2026-12-07-intake-filter]]

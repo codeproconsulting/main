@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| INTAKE-SCOPE | Intake results enforce current role and enquiry scope without exposing other profiles. | pending | Synthetic counselor/team scope, inactive staff, team reassignment and selected-lead version checks pass; actual target concurrency and authenticated browser/emulator acceptance remain pending. |
-| INTAKE-QUERY | Exact intake filtering combines safely with existing supported filters and pagination. | pending | Synthetic exact-match pagination, malformed profile, feature gate and 1,001-profile refusal pass. Tag combinations and intake-filtered bulk edits are unavailable; target index/collation/load and live data acceptance remain pending. |
-| INTAKE-CLIENTS | Web and native expose compatible, gated intake filtering. | pending | Web loader/action/render and mobile API compatibility checks pass; CRM verifier and native typecheck/lint/186 tests pass. Expo Go Android opened native sign-in with two EditTexts and no WebView; authenticated intake UI and physical-device checks remain pending. |
+| INTAKE-SCOPE | Intake results enforce current role and enquiry scope without exposing other profiles. | pending | Synthetic counselor/team scope, inactive actor, team reassignment, selected lead versions and tag-index readiness/corruption checks pass. Target concurrent access and authenticated browser/emulator acceptance remain pending. |
+| INTAKE-QUERY | Exact intake filtering combines safely with existing supported filters and pagination. | pending | Synthetic exact intake/tag intersection, pagination, 1,001-profile refusal, tag readiness and changed-intake/tag bulk guard checks pass, including route callback. Target index/collation/load and live acceptance remain pending. |
+| INTAKE-CLIENTS | Web and native expose compatible, gated intake filtering. | pending | Web and native source support combined filters and gated bulk rechecks. CRM verifier and native typecheck/lint/186 tests pass. Android Expo Go sign-in rendered natively; authenticated intake UI and physical-device checks remain pending. |
 
 ## Exact next actions
 
-1. Extend intake-filter workflow to safely support compatible tag filtering and bulk actions or explicitly document product limits; verify filtered UI with a synthetic authenticated Android session and target index when available. Do not use live applicant data.
-   Files: `app/admin/intake-leads.server.ts`, `app/admin/tagged-leads.server.ts`, `app/admin/leads.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `tests/intake-leads.test.mjs`
+1. Intake source paths are staged. Preserve authenticated emulator, target index/collation/load and production acceptance as pending; continue the next approved missing end-to-end source workflow after inspecting the plan and ledger.
+   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-07-intake-filter.md`
 
 ## Known risks and unfinished work
 
@@ -199,13 +199,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - STAFF-TIMEZONE-01 source is staged; target/browser/device and real account-switch/storage acceptance remain pending.
 - REPORT-LOST-REASONS-01 is default-off and requires qualification plus report flags. Counts scan up to 10,000 scoped enquiries and fetch profiles for at most 500 currently lost records; they are not transactional. Target access/load and browser/device rollout remain pending; team-only native report access is gated and staged.
 - REPORT-LOST-REASONS-01 staged; target/load, actual browser/device and deployment acceptance remain pending.
-- CRM-INTAKE-FILTER-01 is default-off, holds the shared staff-access lock during its bounded scan, refuses over 1,000 global matching profiles, and does not combine with tags or allow bulk edits from filtered web results. Source index needs target provisioning and load/collation testing.
+- CRM-INTAKE-FILTER-01 is default-off, holds the shared staff-access lock during its bounded scan, refuses over 1,000 global matching profiles, and can combine with a ready tag index; filtered web bulk edits recheck current intake/tag before mutation. Source index needs target provisioning and load/collation testing.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T11:53:06.122Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IR9815/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T11:53:40.865Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IR9815/test.log`
-- **passed**: `npm run build` (2026-12-07T11:53:47.650Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IR9815/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T12:00:26.906Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qKfJ2w/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T12:01:02.142Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qKfJ2w/test.log`
+- **passed**: `npm run build` (2026-12-07T12:01:09.059Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qKfJ2w/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

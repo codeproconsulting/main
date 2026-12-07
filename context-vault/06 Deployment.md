@@ -1007,3 +1007,5 @@ Lost reason reporting requires existing qualification storage plus `CRM_LEAD_QUA
 Restricted team-only mobile lost-reason reporting additionally requires `CRM_MOBILE_TEAM_LOST_REASON_REPORT_ENABLED` and its existing team-calendar capability gates. Verify target scope, partial reporting and role changes before activation; flags remain default-off. [[Sessions/2026-12-07-lost-reasons]]
 
 Intake filtering requires the source-defined education profile intake index plus `CRM_EDUCATION_PROFILE_ENABLED` and default-off `CRM_INTAKE_FILTER_ENABLED`; mobile additionally requires `CRM_MOBILE_INTAKE_FILTER_ENABLED`. Provision and validate the index, collation, scoped pagination, lock/load and matched clients on a synthetic target before enabling. No production index or deployment was changed. [[Sessions/2026-12-07-intake-filter]]
+
+Combined intake/tag filtering also needs the existing tag-index write, ready-index and filtering gates, plus target consistency and load checks. Bulk actions revalidate intake/tag under existing locks; all new behavior remains staged until coordinated activation. [[Sessions/2026-12-07-intake-filter]]

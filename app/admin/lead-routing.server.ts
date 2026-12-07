@@ -1,6 +1,6 @@
 import { getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { allow, audit, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation, updateLead } from "./crm.server";
-import { canManage, closureStages, stages, type Staff } from "./domain";
+import { canManage, closureStages, stages, type Lead, type Staff } from "./domain";
 
 const activeStages = stages.filter(stage => stage !== "Converted" && !closureStages.some(closed => closed === stage));
 
@@ -31,7 +31,7 @@ export async function saveRoutingSettings(staff: Staff, form: FormData) {
   });
 }
 
-export function routeEnquiry(staff: Staff, id: string, form: FormData, automatic = false) {
+export function routeEnquiry(staff: Staff, id: string, form: FormData, automatic = false,guard?: (lead:Lead)=>Promise<void>) {
   allow(staff.active && canManage(staff));
   return updateLead(staff, id, form, "bulk", async lead => {
     if (automatic && (lead.intakeRouting !== "pending" || lead.stage !== "New")) {
@@ -69,5 +69,5 @@ export function routeEnquiry(staff: Staff, id: string, form: FormData, automatic
       }
     }
     throw new Response("No available counselors have capacity for this enquiry.", { status: 409 });
-  });
+  },guard);
 }

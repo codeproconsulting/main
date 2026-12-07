@@ -318,6 +318,23 @@ test('saved lead views are private, idempotent and keep the current counselor sc
 });
 
 
+test('intake-filtered bulk changes recheck profiles and tags before mutating',async()=>{
+ process.env.CRM_EDUCATION_PROFILE_ENABLED='true';process.env.CRM_INTAKE_FILTER_ENABLED='true';process.env.CRM_LEAD_TAG_FILTER_ENABLED='true';process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED='true';
+ try{
+  for(const name of ['education_profiles','lead_tag_memberships','lead_tag_index_progress','lead_tag_index_verification','lead_tag_index_epoch'])dependencies[name]=new Map();
+  const lead=await manual.createManualLead(manager,form()),fields=new FormData();fields.set('bulkPriority','Urgent');fields.set('intake','Autumn 2030');fields.set('tag','Priority');fields.append('selected',lead.$id+':1');
+  assert.equal((await bulk.bulkUpdateLeads(manager,fields))[0].status,'skipped');assert.equal(leads.get(lead.$id).version,1);
+  dependencies.education_profiles.set(lead.$id,{$id:lead.$id,leadId:lead.$id,intake:'Autumn 2030',version:1});
+  assert.equal((await bulk.bulkUpdateLeads(manager,fields))[0].status,'review');assert.equal(leads.get(lead.$id).version,1);
+  dependencies.lead_tag_index_progress.set('backfill',{status:'scan_complete'});dependencies.lead_tag_index_verification.set('verification',{phase:'complete',ready:true,missing:0,stale:0,orphaned:0});
+  const {tagMembershipIdFromKey}=await vite.ssrLoadModule('/app/admin/lead-tag-membership.ts');const id=tagMembershipIdFromKey(lead.$id,'priority');dependencies.lead_tag_memberships.set(id,{$id:id,leadId:lead.$id,tag:'priority',active:true});
+  assert.equal((await bulk.bulkUpdateLeads(manager,fields))[0].status,'saved');assert.equal(leads.get(lead.$id).version,2);
+  fields.set('selected',lead.$id+':2');dependencies.education_profiles.get(lead.$id).intake='Spring 2031';assert.equal((await bulk.bulkUpdateLeads(manager,fields))[0].status,'skipped');assert.equal(leads.get(lead.$id).version,2);
+  dependencies.education_profiles.get(lead.$id).intake='Autumn 2030';dependencies.lead_tag_memberships.get(id).active=false;assert.equal((await bulk.bulkUpdateLeads(manager,fields))[0].status,'skipped');assert.equal(leads.get(lead.$id).version,2);
+  const {requireIntakeSelection}=await vite.ssrLoadModule('/app/admin/intake-tag-match.server.ts');const routed=new FormData();routed.set('version','2');routed.set('reason','Synthetic handoff');const auditCount=activities.size;await assert.rejects(()=>crm.updateLead(manager,lead.$id,routed,'bulk',async()=>({routedCounselor:counselor.$id,routedAt:'2030-01-01T00:00:00Z'}),row=>requireIntakeSelection(row.$id,'Autumn 2030','Priority')),errorStatus(409));assert.equal(activities.size,auditCount);assert.equal(leads.get(lead.$id).version,2);
+ }finally{delete process.env.CRM_EDUCATION_PROFILE_ENABLED;delete process.env.CRM_INTAKE_FILTER_ENABLED;delete process.env.CRM_LEAD_TAG_FILTER_ENABLED;delete process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED;}
+});
+
 test('bulk changes enforce manager access, bounds and versions and report partial results',async()=>{
  const first=await manual.createManualLead(manager,form());
  const second=await manual.createManualLead(counselor,form());

@@ -986,3 +986,5 @@ REPORT-LOST-REASONS-01 stages a gated aggregate of current Lost enquiries and th
 Restricted team-only native lost-reason requests use an explicit team mode and separate capability gate. Each report rechecks the restricted manager and team; standard mobile endpoints remain unavailable to team-only sessions. [[Sessions/2026-12-07-lost-reasons]]
 
 CRM-INTAKE-FILTER-01 stages an exact intake query against authoritative education profiles, then applies existing enquiry scope and filters before paging. A shared staff-access lock serializes cooperating profile and access changes during the bounded scan; selected lead access and versions are rechecked. The index and gates are source-only. [[Sessions/2026-12-07-intake-filter]]
+
+Combined intake/tag filtering intersects scoped profile matches with the ready deterministic tag membership index while holding the shared staff-access lock; index epoch is rechecked before returning. [[Sessions/2026-12-07-intake-filter]]

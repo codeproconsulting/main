@@ -1,9 +1,12 @@
+import {requireIntakeSelection} from "./intake-tag-match.server";
 import { routeEnquiry } from "./lead-routing.server";
 import { allow, field, updateLead } from "./crm.server";
 import { canManage, bulkLeadLimit, priorities, stages, type Staff } from "./domain";
 
 export async function bulkUpdateLeads(staff: Staff, form: FormData) {
   allow(staff.active && canManage(staff));
+  const intake=field(form,"intake",200).trim(),tag=field(form,"tag",40).trim();
+  const guard=intake?async (lead:import("./domain").Lead)=>requireIntakeSelection(lead.$id,intake,tag):undefined;
   const stage = field(form, "bulkStage", 50);
   const priority = field(form, "bulkPriority", 20);
   const assignee = field(form, "bulkOwner", 36);
@@ -36,8 +39,8 @@ export async function bulkUpdateLeads(staff: Staff, form: FormData) {
     for (const [key, value] of Object.entries({ stage, priority, reason, version })) change.set(key, value);
     if (assignee && !roundRobin) change.set("owner", assignee);
     try {
-      if (roundRobin) await routeEnquiry(staff, id, change);
-      else await updateLead(staff, id, change, "bulk");
+      if (roundRobin) await routeEnquiry(staff, id, change, false, guard);
+      else await updateLead(staff, id, change, "bulk", undefined, guard);
       results.push({ id, status: "saved" as const, message: "Saved" });
     } catch (error) {
       const skipped = error instanceof Response && [400, 403, 404, 409].includes(error.status);
