@@ -964,3 +964,5 @@ CASE-DOC-FOLLOWUP-01 stages explicit internal case tasks from incomplete checkli
 CRM-INACTIVITY-01 stages a separately gated policy and bounded intake-worker adapter that creates internal review tasks from recorded lead activity after an explicit coverage date. Source activity is rechecked under lead/policy/staff locks; uncoordinated writers and external interactions remain a release limitation. [[Sessions/2026-12-06-inactivity-review]]
 
 The staged next-action service reads linked tasks and appointments and a private manager exception under enquiry and staff locks. It is currently unconnected to routes and mutations; source presence does not establish an enforced policy. [[Sessions/2026-12-06-next-action]]
+
+The source-staged next-action review scans a bounded live page of enquiries and their linked records for management. It is not a consistent snapshot and does not activate enforcement. [[Sessions/2026-12-06-next-action]]

@@ -24,27 +24,27 @@
       "id": "CRM-NEXT-ACTION-INTEGRITY",
       "description": "Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy.",
       "status": "pending",
-      "evidence": "Synthetic tests cover major next-action mutations, initial assignment, claim/routing final-audit failures, lost acknowledgements and concurrent exception removal/task completion. Target multi-process, delayed writes, legacy remediation and full writer/worker audit remain open."
+      "evidence": "A manager-only bounded live review queue stages legacy discovery on web/native; it is not a consistent snapshot or release-readiness proof. Direct-writer audit, target lock/query/recovery and legacy remediation remain open."
     },
     {
       "id": "CRM-NEXT-ACTION-CLIENTS",
       "description": "Web and native staff can view and resolve missing next actions without breaking public intake or legacy records.",
       "status": "pending",
-      "evidence": "Authenticated synthetic web/mobile policy validation and native editable-draft/uncertain-save tests pass; physical browser/device and target acceptance remain open."
+      "evidence": "Web/native review and enquiry links are staged; synthetic scope, paging, oversized histories, API and native background tests pass. Physical browser/device and target acceptance remain open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Finish direct-writer/worker and staff-lock audit, including delayed and cross-process assignment writes and first-contact recovery. Create an actionable, scoped legacy-remediation workflow before activating next-action enforcement; test browser/native flows and target query/lock/recovery separately.",
+      "action": "Audit direct writers and staff-lock ordering, delayed and cross-process assignment writes and first-contact recovery. Add live review race/role-change tests and actionable remediation for oversized histories. Perform legacy review and target query/lock/recovery acceptance only when authorized; keep flags disabled.",
       "files": [
-        "app/admin/crm.server.ts",
-        "app/admin/lead-claim.server.ts",
         "app/admin/next-action.server.ts",
+        "app/admin/next-action-review.tsx",
+        "app/admin/crm.server.ts",
         "app/admin/first-contact.server.ts",
         "app/admin/team.server.ts",
         "deploy/CRM-DEPLOYMENT.md",
-        "../Proconsulting-App/src/LeadNextAction.tsx"
+        "../Proconsulting-App/src/NextActionReview.tsx"
       ]
     }
   ],
@@ -180,7 +180,8 @@
     "Inactive review measures recorded CRM activity only after a manager-chosen coverage date, skips open or pending-recurring tasks, and cannot observe external contact. Worker pages five leads per cycle with an in-memory cursor; restarts and uncoordinated activity writers can delay or stale tasks. Independent duplicate moves of generated inactivity tasks are blocked. Optional policy schema and all gates remain off; target queries, worker health/recovery, real browser/device and release remain unverified.",
     "CRM-NEXT-ACTION-01 is default-off and not release-ready. Common paths, duplicate moves/restores and recurrence have synthetic coverage; a complete direct-writer/worker and concurrency audit, legacy remediation, actual target query/locks, browser/device and release acceptance remain open. Delegated assignee state can change after evaluation.",
     "CRM-NEXT-ACTION-01 initial assignment/follow-up is source-staged, not transactional. Partial writes retain enquiry/staff locks (and calendar lock where held), and operator reconciliation is required; target crash, delayed-write, worker and device acceptance remain open. Existing first-contact intent deliberately blocks automatic replacement.",
-    "CRM-NEXT-ACTION-01 claim with an initial task now finalizes its audit; audit failure retains lead/staff locks even after the assignment saved. Synthetic lost-ack coverage does not prove delayed target writes or cross-process recovery."
+    "CRM-NEXT-ACTION-01 claim with an initial task now finalizes its audit; audit failure retains lead/staff locks even after the assignment saved. Synthetic lost-ack coverage does not prove delayed target writes or cross-process recovery.",
+    "CRM-NEXT-ACTION-01 manager review scans ten live enquiries per page and up to 1,000 linked records per collection, so it is not a snapshot or proof of readiness. Oversized histories are flagged for administrator review; detailed resolution remains incomplete. Target cursor/index/load and device/browser acceptance remain open."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -367,24 +368,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T04:58:03.879Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wZQZpB/typecheck.log"
+      "checkedAt": "2026-12-07T05:03:34.837Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MPrBqN/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T04:58:33.212Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wZQZpB/test.log"
+      "checkedAt": "2026-12-07T05:04:04.259Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MPrBqN/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T04:58:39.726Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wZQZpB/build.log"
+      "checkedAt": "2026-12-07T05:04:15.891Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MPrBqN/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T04:58:55.268Z",
-  "verifiedSourceFingerprint": "15ec8592037f9f85789a5ba6d678385a8e55ce959187f14c2f40ae769ba9ce82"
+  "updatedAt": "2026-12-07T05:09:07.918Z",
+  "verifiedSourceFingerprint": "6f6d16565c90dd83b80efb8c59669d9bae970d8bcd4e7731098780cb69f5f8fd"
 }

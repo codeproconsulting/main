@@ -988,3 +988,5 @@ Partner name search spans `app/admin/partners.server.ts`, `app/admin/partners.ts
 - `app/admin/next-action.ts` and `app/admin/next-action.server.ts` stage next-action classification and scoped exception storage; neither is connected to clients or enforcement yet. [[Sessions/2026-12-06-next-action]]
 
 - `app/admin/lead-next-action.tsx` and native `src/LeadNextAction.tsx` stage the scoped web and native guidance interfaces. [[Sessions/2026-12-06-next-action]]
+
+- `app/admin/next-action-review.tsx` and native `src/NextActionReview.tsx` stage the management legacy-review interface. [[Sessions/2026-12-06-next-action]]

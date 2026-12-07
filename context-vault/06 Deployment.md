@@ -971,3 +971,5 @@ Mobile next-action endpoints additionally require `CRM_MOBILE_NEXT_ACTION_ENABLE
 The deployment guide records the next-action intake-assignment blocker and target release gates. No flags or schema have been changed. [[Sessions/2026-12-06-next-action]]
 
 Next-action assignment and initial follow-up are source-staged and nontransactional; consult the updated deployment guide for partial-write recovery. Flags stay disabled until target failure and release acceptance. [[Sessions/2026-12-06-next-action]]
+
+The next-action review queue is source-staged and reads live pages, not a readiness snapshot. Target query/load, remediation and coordinated release remain pending; flags remain disabled. [[Sessions/2026-12-06-next-action]]

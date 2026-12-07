@@ -61,3 +61,9 @@ This is a lock-and-reconcile workflow, not a database transaction. Uncertain tas
 A successful claim that creates an initial follow-up now completes its audit event. An unconfirmed final audit retains the held locks even after the lead and task saved. Synthetic production-lock tests cover that failure for claim and routing, and lost lead-update acknowledgements are either confirmed by the manual handoff path or retained for claim reconciliation. Concurrent task completion and exception removal preserve one valid action in the synthetic lock model.
 
 Native synthetic interaction coverage confirms a policy validation leaves the exception draft editable while an unknown save remains frozen; native source checkpoint `74b1a3e` is local only. CRM typecheck/tests/build and native typecheck/lint/166 tests passed. Target delayed writes, multi-process lock behavior, legacy remediation and real browser/device acceptance remain open; enforcement remains off.
+
+## Legacy next-action review — 2026-12-07
+
+A default-off global-management live review scans ten enquiries per page and identifies missing actions, unassigned enquiries, invalid stages and records needing review. Web and native links open the enquiry so staff can assign, schedule or review an exception. The native screen clears loaded results on background. A 1,000-record linked-history limit flags the enquiry for review rather than blocking the whole page; detailed oversized-history resolution is still needed. Results can change between pages and do not establish rollout readiness.
+
+Synthetic service paging, role checks, oversized-history, authenticated web/mobile API and native background interaction tests passed. CRM verifier passed typecheck, repository tests and build; native typecheck, lint and 167 tests passed. Native checkpoint `734c388` is local only. Target query/index/load, writer races, actual browser/device, legacy remediation and deployment acceptance remain open; flags remain off.

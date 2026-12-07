@@ -1,3 +1,4 @@
+import {stages} from './domain';
 import {closedLeadStages, currentTaskAssignment, type ReminderLead, type ReminderTask} from './reminder-policy';
 
 type Appointment = {$id:string;leadId:string;owner:string;status:string;startsAt:string;endsAt:string;version:number};
@@ -11,6 +12,7 @@ export type NextAction =
 // Inputs must be a complete, scoped snapshot; callers must fail closed when a scan is truncated.
 export function nextAction(lead:Lead,tasks:ReminderTask[],appointments:Appointment[],exception:Exception|null,now:number,delegationEnabled=false):NextAction {
  if(!Number.isFinite(now))return {status:'needs-review'};
+ if(!stages.some(stage=>stage===lead.stage))return {status:'needs-review'};
  if(closedLeadStages.includes(lead.stage))return {status:'closed'};
  if(!lead.owner?.trim())return {status:'unassigned'};
  let invalid=false;

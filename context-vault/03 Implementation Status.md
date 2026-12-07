@@ -1196,3 +1196,5 @@ CRM-NEXT-ACTION-01 now stages additional duplicate, recurrence and delegation sa
 CRM-NEXT-ACTION-01 must add coordinated assignment and initial follow-up: enabling staged enforcement currently defers unassigned intake routing and claims. Owner-status and synthetic web/mobile rejection checks are staged. [[Sessions/2026-12-06-next-action]]
 
 CRM-NEXT-ACTION-01 now stages coordinated initial follow-up creation for unassigned routing, claims and manual assignment, superseding the earlier intake deferral finding for tested paths. It remains nontransactional and default-off pending recovery and release acceptance. [[Sessions/2026-12-06-next-action]]
+
+CRM-NEXT-ACTION-01 stages a live bounded review queue for managers on web/native; it does not prove all legacy records are ready and oversized histories need further remediation. [[Sessions/2026-12-06-next-action]]

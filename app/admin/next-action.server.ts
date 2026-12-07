@@ -12,6 +12,7 @@ const idPattern=/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/;
 function enabled(){if(process.env.CRM_NEXT_ACTION_ENABLED!=='true')throw new Response('Next-action guidance is unavailable.',{status:404});}
 async function actorFor(staff:Staff){const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&!actor.revocationPending&&canUseCRM(actor));return actor;}
 async function exceptionFor(id:string){try{return await getDocument<Exception>('lead_next_action_exceptions',id);}catch(error){if(error instanceof AppwriteError&&error.status===404)return null;throw error;}}
+class NextActionScanLimit extends Response {constructor(){super('Too many linked records to verify the next action.',{status:503});}}
 async function records<T extends {$id:string}>(collection:'tasks'|'appointments',leadId:string){
  const records:T[]=[];let cursor='';
  for(let page=0;page<10;page++){
@@ -20,7 +21,7 @@ async function records<T extends {$id:string}>(collection:'tasks'|'appointments'
   if(result.documents.length<100)return records;
   const next=result.documents.at(-1)?.$id;if(!next||next===cursor)throw new Response('Next-action records need administrator review.',{status:503});cursor=next;
  }
- throw new Response('Too many linked records to verify the next action.',{status:503});
+ throw new NextActionScanLimit();
 }
 async function ownerNeedsReview(lead:Lead){
  if(!lead.owner||closedLeadStages.includes(lead.stage))return false;
@@ -79,6 +80,19 @@ export async function readNextAction(staff:Staff,id:string){
   if(exception&&typeof exception.active!=='boolean')throw new Response('Next-action exception needs administrator review.',{status:409});
   return {result:nextAction(lead,await verifiedTasks(tasks),appointments,exception?.active?exception:null,Date.now(),process.env.CRM_TASK_DELEGATION_ENABLED==='true'),exceptionVersion:exception?.version||0,canManage:canManage(actor)};
  }));
+}
+// A bounded live page, not a snapshot or proof that all records are ready.
+export async function nextActionReviewPage(staff:Staff,cursor=''){
+ enabled();if(cursor&&!idPattern.test(cursor))throw new Response('Invalid review cursor.',{status:400});
+ const actor=await actorFor(staff);allow(canManage(actor));
+ const page=await listDocuments<Pick<Lead,'$id'>>('leads',[query('select',undefined,['$id']),query('orderAsc','$id'),query('limit',undefined,[10]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
+ const items:{id:string;name:string;status:'missing'|'unassigned'|'needs-review'}[]=[];
+ for(const row of page.documents){
+  if(!idPattern.test(row.$id))throw new Response('Enquiry review needs administrator attention.',{status:503});
+  try{const state=await readNextAction(actor,row.$id);if(['missing','unassigned','needs-review'].includes(state.result.status)){const lead=await leadFor(await actorFor(actor),row.$id);items.push({id:lead.$id,name:lead.name,status:state.result.status as 'missing'|'unassigned'|'needs-review'});}}catch(error){if(error instanceof NextActionScanLimit){const lead=await leadFor(await actorFor(actor),row.$id);items.push({id:lead.$id,name:lead.name,status:'needs-review'});continue;}if(error instanceof Response&&error.status===404)continue;throw error;}
+ }
+ const fresh=await actorFor(actor);allow(canManage(fresh));
+ return {items,scanned:page.documents.length,next:page.documents.length===10?page.documents.at(-1)!.$id:''};
 }
 export async function saveNextActionException(staff:Staff,id:string,input:{reason:string;expiresAt:string;version:number;active:boolean}){
  enabled();if(!idPattern.test(id)||!input||typeof input.active!=='boolean'||typeof input.reason!=='string'||input.reason.length>1000||typeof input.expiresAt!=='string'||!Number.isSafeInteger(input.version)||input.version<0||input.version>=Number.MAX_SAFE_INTEGER)throw new Response('Invalid exception.',{status:400});
