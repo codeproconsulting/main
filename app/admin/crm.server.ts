@@ -1,5 +1,5 @@
 import {prepareRecurringSuccessor,activateRecurringSuccessor} from "./task-recurrence.server";
-import {pendingRecurrenceStatus} from "./task-recurrence";
+import {nextRecurringDue,pendingRecurrenceStatus} from "./task-recurrence";
 import {snoozedDue} from "./task-snooze";
 import { emailKey, phoneKey } from "~/lib/lead-contact";
 import { currentTaskAssignment,delegatedTaskGrant,closedLeadStages,firstContactStages } from "./reminder-policy";
@@ -410,6 +410,7 @@ export async function moveDuplicateTask(staff: Staff, sourceId: string, form: Fo
     if (blocker) throw new Response(blocker, { status: 409 });
     const assignee = await getDocument<Staff>("staff", source.owner);
     allow(assignee.active && !assignee.revocationPending && canUseCRM(assignee) && !isRestrictedManager(assignee));
+    if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){const {requireNextAction}=await import("./next-action.server");await requireNextAction(source,{taskId});}
     const changes = { leadId: retainedId, version: task.version + 1 };
     const details = { reason, taskId, before: { leadId: sourceId, version: task.version }, after: changes };
     let event;
@@ -501,6 +502,7 @@ async function moveLinkedCaseFollowUps(actor:Staff,sourceId:string,retainedId:st
   const details=JSON.stringify({...saved,parentVersion:task.version,child:{...savedChild,leadId:retainedId,recurrenceParentVersion:task.version+1},relocations:[...history,{from:sourceId,to:retainedId,parentVersion:task.version-1}]});
   if(details.length>60000)throw new Response('Recurring follow-up journal is too large to move safely.',{status:409});journals.push({id:journal.$id,details});
  }
+ if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true'){const {requireNextAction}=await import('./next-action.server');const source=await getDocument<Lead>('leads',sourceId);await requireNextAction(source,{taskIds:rows.map(task=>task.$id)});}
  const details={reason,applicationId:application.$id,sourceId,retainedId,caseVersion:application.version,tasks:rows.map(task=>({id:task.$id,version:task.version,recurrenceParentVersion:task.recurrenceParentVersion||0})),journals:journals.map(j=>j.id)};
  let event:Activity;try{event=await audit(actor,sourceId,'lead','Coordinated application move requested',{...details,state:'pending'});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('The coordinated move audit could not be confirmed. Ask an administrator to reconcile it.');}
  try{
@@ -574,6 +576,7 @@ export async function moveDuplicateAppointment(staff: Staff, sourceId: string, f
     if (!source.owner || source.owner !== retained.owner || appointment.owner !== source.owner || (source.teamId || "") !== (retained.teamId || "") || closedLeadStages.includes(retained.stage)) {
       throw new Response("Both enquiries and the appointment need the same counselor and team, and the retained enquiry must be open.", { status: 409 });
     }
+    if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){const {requireNextAction}=await import("./next-action.server");await requireNextAction(source,{appointmentId});}
     const changes = { leadId: retainedId, version: appointment.version + 1 };
     const details = { reason, appointmentId, before: { leadId: sourceId, version: appointment.version }, after: changes };
     let event;
@@ -685,6 +688,7 @@ export async function reconcileDuplicateFollowUp(staff: Staff, sourceId: string,
     const selected = choice === "source" ? source.nextFollowUp : retained.nextFollowUp;
     const targetChanges = selected !== (retained.nextFollowUp || "") ? { nextFollowUp: selected, version: retained.version + 1 } : null;
     const sourceChanges = { nextFollowUp: "", version: source.version + 1 };
+    if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){const {requireNextAction}=await import("./next-action.server");await requireNextAction({...source,...sourceChanges});await requireNextAction({...retained,...targetChanges});}
     const details = { reason, retainedId, choice, before: { source: source.nextFollowUp, retained: retained.nextFollowUp || "" }, after: { source: sourceChanges, retained: targetChanges } };
     let event;
     try { event = await audit(actor, sourceId, "lead", "Duplicate follow-up date reconciliation requested", { ...details, state: "pending" }); }
@@ -851,6 +855,7 @@ export async function resolveDuplicate(staff: Staff, id: string, form: FormData)
       stage, duplicateOf: targetId, duplicatePriorStage: restore ? "" : lead.stage,
       version: lead.version + 1,
     };
+    if(restore&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){const {requireNextAction}=await import("./next-action.server");await requireNextAction({...lead,stage:stage!});}
     try { await audit(actor, id, "lead", "Duplicate decision requested", {
       intent, reason, before: { stage: lead.stage, duplicateOf: lead.duplicateOf || "" }, after: changes,
     }); } catch (error) {
@@ -1128,7 +1133,11 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
         throw new Response("Record an outcome or change reason (up to 2000 characters).", { status: 400 });
       }
       const metadata=intent==="reminders"?taskReminderSetting(reminderOffsets):intent==="classify"?taskClassification(classification?.taskType,classification?.taskPriority):undefined;
-      if((intent==="complete"||intent==="cancel")&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){const {requireNextAction}=await import("./next-action.server");await requireNextAction(lead,{taskId:task.$id});}
+      if((intent==="complete"||intent==="cancel")&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){
+        const {requireNextAction}=await import("./next-action.server");
+        const due=intent==="complete"&&task.recurrence&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"?nextRecurringDue(task.recurrenceAnchor||"",task.recurrence,task.dueAt,Date.now()):null;
+        await requireNextAction(lead,{taskId:task.$id,...(due?{task:{...task,dueAt:due,version:1}}:{})});
+      }
       if(intent==="complete"&&task.recurrence){
         if(process.env.CRM_TASK_RECURRENCE_ENABLED!=="true")throw new Response("Recurring follow-ups are not enabled.",{status:503});
         const finish=async()=>{

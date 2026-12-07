@@ -36,6 +36,7 @@ export async function delegateTask(staff:Staff,id:string,expectedVersion:number,
   if(typeof saved.requestedAt!=="string"||!Number.isFinite(Date.parse(saved.requestedAt))||!saved.after||Object.entries(expected).some(([key,value])=>saved.after[key as keyof typeof expected]!==value))throw new UnconfirmedMutation('Task delegation payload needs reconciliation.');
   const matches=(row:Task)=>Object.entries(expected).every(([key,value])=>row[key as keyof Task]===value);
   if(task.version===expectedVersion){
+   if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true'){const {requireNextAction}=await import('./next-action.server');await requireNextAction(lead,{taskId:id,task:{...task,...expected}});}
    try{task=await updateDocument<Task>('tasks',id,expected);}
    catch(error){const current=await getDocument<Task>('tasks',id).catch(()=>null);if(current&&matches(current))task=current;else{if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Task delegation write is unconfirmed. Reconcile before releasing its locks.');}}
   }else if(!matches(task))throw new Response('Task assignment changed after this request. Review its latest state.',{status:409});
