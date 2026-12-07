@@ -31,14 +31,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| LOST-SCOPE | Only authorized management can read scoped counts, with current actor and record checks. | pending | Synthetic global/team/counselor and manager-scope rechecks, team reassignment during profile read, no-store mobile API and absence of free text pass. Actual Appwrite/team concurrency and real browser/device checks remain pending. |
+| LOST-SCOPE | Only authorized management can read scoped counts, with current actor and record checks. | pending | Synthetic global/team/counselor scope, team capability gates, manager scope changes, reassignment during profile read, unavailable provider and no-store API checks pass. Actual Appwrite/team concurrency and browser/device acceptance remain pending. |
 | LOST-COUNTS | Current-state categories, unknowns and report limits are correctly disclosed. | pending | Synthetic structured/missing/invalid categorization and 501-record cap tests pass; current-state and 500/10,000 partial boundaries are disclosed. Actual Appwrite and load acceptance remain pending; results are not a transactional snapshot. |
-| LOST-CLIENTS | Web and native display accessible, capability-gated report with truthful boundaries. | pending | Web route and gated native report are staged; synthetic mobile API and native partial-report rendering, CRM verifier and native general checks pass. Dedicated web rendering, real browser/device and rollout remain pending; team-only native report unsupported. |
+| LOST-CLIENTS | Web and native display accessible, capability-gated report with truthful boundaries. | pending | Gated web, standard native and restricted team-only native views are staged. Synthetic web loader/render and native team-mode checks, CRM verifier and native typecheck/lint/186 tests pass. Real browser/device and rollout remain pending. |
 
 ## Exact next actions
 
-1. Finish source acceptance for the scoped lost-reason report: cover web loader/render and feature gates plus unavailable data and changed records, then leave target/load/browser/device acceptance deferred and select the next approved source workflow.
-   Files: `app/admin/lost-reason-page.tsx`, `app/admin/reports.server.ts`, `app/admin/mobile-api.ts`, `tests/reports.test.mjs`, `../Proconsulting-App/src/LostReasonReport.tsx`
+1. Lost-reason report source paths are staged. Preserve target/load/browser/device acceptance as pending and continue the next approved missing end-to-end source workflow after inspecting plan and ledger.
+   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-07-lost-reasons.md`
 
 ## Known risks and unfinished work
 
@@ -197,13 +197,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Daily digest scans at most 1,000 candidate tasks per recipient, expires at the Asia/Karachi date boundary, and emails only a generic workspace link. Delivery is staged/off; retention, target query/locks and real provider acceptance remain open.
 - Staff timezone is currently applied only to the overdue digest preview. Other staff screens may show Karachi or device time, and scheduling/digest office-time rules remain unchanged. New native sessions are needed to receive the capability flag.
 - STAFF-TIMEZONE-01 source is staged; target/browser/device and real account-switch/storage acceptance remain pending.
-- REPORT-LOST-REASONS-01 is default-off and requires qualification plus report flags. Counts scan up to 10,000 scoped enquiries and fetch profiles for at most 500 currently lost records; they are not transactional. Target access/load and browser/device rollout remain pending; native restricted-team report access is not implemented.
+- REPORT-LOST-REASONS-01 is default-off and requires qualification plus report flags. Counts scan up to 10,000 scoped enquiries and fetch profiles for at most 500 currently lost records; they are not transactional. Target access/load and browser/device rollout remain pending; team-only native report access is gated and staged.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T11:35:05.804Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wEaL/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T11:35:38.332Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wEaL/test.log`
-- **passed**: `npm run build` (2026-12-07T11:35:44.742Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wEaL/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T11:39:08.182Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qos8XG/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T11:39:43.742Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qos8XG/test.log`
+- **passed**: `npm run build` (2026-12-07T11:39:50.583Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qos8XG/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

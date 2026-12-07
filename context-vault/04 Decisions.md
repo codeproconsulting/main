@@ -901,3 +901,5 @@ Staff timezone propagation is request/account-scoped, never a mutable process-gl
 Display converted booking confirmation in the account zone while preserving Karachi booking input. Saved offline views format the same instant using the stored session zone; legacy sessions fall back to Karachi. Finance month labels and explicitly defined reporting/grouping boundaries are calendar periods, not converted instants. [[Sessions/2026-12-07-staff-timezone]]
 
 Lost reason reporting excludes free-text details, counts missing/invalid qualification separately, rechecks selected enquiry stage/scope, and labels limits: first 500 lost enquiries among at most 10,000 scanned scoped enquiries. Counts are not a transactional snapshot and can change while the report runs. [[Sessions/2026-12-07-lost-reasons]]
+
+Team-only native lost-reason access requires its own gate in addition to the report, qualification and team-calendar gates. Team scope is revalidated on the server; hiding the menu alone is not authorization. [[Sessions/2026-12-07-lost-reasons]]

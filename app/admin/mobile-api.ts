@@ -169,6 +169,7 @@ function editableFollowUp(task: Task,staff?:Staff) {
 function isJson(request: Request) {
   return request.headers.get("Content-Type")?.split(";")[0] === "application/json";
 }
+function teamLostReasonReportEnabled(){return process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CALENDAR_ENABLED==='true'&&process.env.CRM_LEAD_QUALIFICATION_ENABLED==='true'&&process.env.CRM_LOST_REASON_REPORT_ENABLED==='true'&&process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_LOST_REASON_REPORT_ENABLED==='true';}
 function teamCaseTrackingEnabled(){return process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CALENDAR_ENABLED==='true'&&process.env.CRM_CASE_TRACKING_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CASE_TRACKING_ENABLED==='true';}
 function teamCaseFollowUpsEnabled(){return teamCaseTrackingEnabled()&&process.env.CRM_CASE_FOLLOWUPS_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CASE_FOLLOWUPS_ENABLED==='true';}
 function teamCaseTaskActionsEnabled(){return teamCaseFollowUpsEnabled()&&process.env.CRM_MOBILE_TEAM_CASE_TASK_ACTIONS_ENABLED==='true';}
@@ -539,7 +540,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "lost-reason-report") {
       if(process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED!=="true")return reply({error:"Report unavailable."},404);
-      const refresh=()=>mobileStaff(request);return reply(await lostReasonReport(await refresh(),refresh));
+      const team=new URL(request.url).searchParams.get("team")==="1";
+      if(team&&!teamLostReasonReportEnabled())return reply({error:"Team report unavailable."},404);
+      const refresh=async()=>{const actor=team?await staffForSession(sessionFrom(request)):await mobileStaff(request);if(team)allow(isRestrictedManager(actor)&&actor.managerScope==="team");return actor;};
+      return reply(await lostReasonReport(await refresh(),refresh));
     }
     if (params.resource === "connection-report") {
       const refresh=()=>mobileStaff(request);
@@ -1322,6 +1326,6 @@ export function action({ request, params }: ActionFunctionArgs) {
       await appwrite("/account/sessions/current", { method: "DELETE", session: secret });
       return reply({ error: "Could not establish a staff session." }, 503);
     }
-    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?{timezoneAvailable:true,displayTimezone:staff.displayTimezone||"Asia/Karachi"}:{}),...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled()}:{}) });
+    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?{timezoneAvailable:true,displayTimezone:staff.displayTimezone||"Asia/Karachi"}:{}),...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamLostReasonReportAvailable:teamLostReasonReportEnabled(),teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled()}:{}) });
   });
 }

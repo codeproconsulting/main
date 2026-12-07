@@ -982,3 +982,5 @@ The authenticated native workspace response includes an optional, flag-gated acc
 Restricted team-only native sessions refresh their own timezone on foreground using the existing scoped settings API. Responses are ignored after background, session replacement or generation change; unauthorized responses sign out the active team session. [[Sessions/2026-12-07-staff-timezone]]
 
 REPORT-LOST-REASONS-01 stages a gated aggregate of current Lost enquiries and their structured qualification reason. Scoped lead scans precede bounded profile reads; selected lead scope/stage and manager identity are rechecked. No free-text qualification details are returned. [[Sessions/2026-12-07-lost-reasons]]
+
+Restricted team-only native lost-reason requests use an explicit team mode and separate capability gate. Each report rechecks the restricted manager and team; standard mobile endpoints remain unavailable to team-only sessions. [[Sessions/2026-12-07-lost-reasons]]

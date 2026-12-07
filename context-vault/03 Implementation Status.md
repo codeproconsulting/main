@@ -1241,4 +1241,4 @@ STAFF-TIMEZONE-01 standard mobile workspace refresh now picks up externally chan
 
 STAFF-TIMEZONE-01 standard and team-only source refresh paths are staged and synthetically tested. Actual target/browser/physical-device, end-to-end account switch and storage failure acceptance remain open; flags remain off. [[Sessions/2026-12-07-staff-timezone]]
 
-REPORT-LOST-REASONS-01 web/native source is staged behind default-off flags. It reports current lost records, not a historical cohort or conversion rate; target provider, concurrency/load and real browser/device acceptance remain pending. Restricted team managers have web reports; team-only native does not provide report access. [[Sessions/2026-12-07-lost-reasons]]
+REPORT-LOST-REASONS-01 web/native source is staged behind default-off flags. It reports current lost records, not a historical cohort or conversion rate; target provider, concurrency/load and real browser/device acceptance remain pending. Restricted team managers have scoped web and gated team-only native report access in source. [[Sessions/2026-12-07-lost-reasons]]
