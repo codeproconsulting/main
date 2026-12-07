@@ -37,8 +37,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Audit direct writers and staff-lock ordering, delayed and cross-process assignment writes and first-contact recovery. Add live review race/role-change tests and actionable remediation for oversized histories. Perform legacy review and target query/lock/recovery acceptance only when authorized; keep flags disabled.
-   Files: `app/admin/next-action.server.ts`, `app/admin/next-action-review.tsx`, `app/admin/crm.server.ts`, `app/admin/first-contact.server.ts`, `app/admin/team.server.ts`, `deploy/CRM-DEPLOYMENT.md`, `../Proconsulting-App/src/NextActionReview.tsx`
+1. Complete direct-writer/staff-lock audit and delayed cross-process assignment recovery. Verify target Appwrite leadId/status/$id queries and indexes; add actionable handling for 1,000 open tasks/bookings and role-change races. Keep policy disabled pending legacy, device/browser and target acceptance.
+   Files: `app/admin/next-action.server.ts`, `app/admin/crm.server.ts`, `app/admin/first-contact.server.ts`, `app/admin/team.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -175,12 +175,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-NEXT-ACTION-01 initial assignment/follow-up is source-staged, not transactional. Partial writes retain enquiry/staff locks (and calendar lock where held), and operator reconciliation is required; target crash, delayed-write, worker and device acceptance remain open. Existing first-contact intent deliberately blocks automatic replacement.
 - CRM-NEXT-ACTION-01 claim with an initial task now finalizes its audit; audit failure retains lead/staff locks even after the assignment saved. Synthetic lost-ack coverage does not prove delayed target writes or cross-process recovery.
 - CRM-NEXT-ACTION-01 manager review scans ten live enquiries per page and up to 1,000 linked records per collection, so it is not a snapshot or proof of readiness. Oversized histories are flagged for administrator review; detailed resolution remains incomplete. Target cursor/index/load and device/browser acceptance remain open.
+- Next-action scans now query only Open tasks and Booked appointments; combined lead/status/$id query and index behavior are unverified on target Appwrite. A 1,000-active-record limit still requires administrator review.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:03:34.837Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MPrBqN/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:04:04.259Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MPrBqN/test.log`
-- **passed**: `npm run build` (2026-12-07T05:04:15.891Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MPrBqN/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:10:01.220Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LcquFy/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:10:32.999Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LcquFy/test.log`
+- **passed**: `npm run build` (2026-12-07T05:10:39.612Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LcquFy/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

@@ -16,7 +16,7 @@ class NextActionScanLimit extends Response {constructor(){super('Too many linked
 async function records<T extends {$id:string}>(collection:'tasks'|'appointments',leadId:string){
  const records:T[]=[];let cursor='';
  for(let page=0;page<10;page++){
-  const result=await listDocuments<T>(collection,[query('equal','leadId',[leadId]),query('orderAsc','$id'),query('limit',undefined,[100]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
+  const result=await listDocuments<T>(collection,[query('equal','leadId',[leadId]),query('equal','status',[collection==='tasks'?'Open':'Booked']),query('orderAsc','$id'),query('limit',undefined,[100]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
   records.push(...result.documents);
   if(result.documents.length<100)return records;
   const next=result.documents.at(-1)?.$id;if(!next||next===cursor)throw new Response('Next-action records need administrator review.',{status:503});cursor=next;

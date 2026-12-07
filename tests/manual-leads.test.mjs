@@ -1704,5 +1704,11 @@ test('next-action review pages live scoped issues and rejects non-management sta
 
 test('next-action review reports oversized histories instead of stopping the whole page',async()=>{
  process.env.CRM_NEXT_ACTION_ENABLED='true';options.strictQueue=true;
- try{leads.set('lead',{$id:'lead',name:'Synthetic',owner:counselor.$id,stage:'New',nextFollowUp:'',version:1});for(let i=0;i<1000;i++){const id=`task-${String(i).padStart(4,'0')}`;dependencies.tasks.set(id,{$id:id,leadId:'lead',owner:counselor.$id,status:'Completed',dueAt:'2099-01-01T00:00:00Z',version:1});}const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');const page=await service.nextActionReviewPage(manager);assert.equal(page.items[0].status,'needs-review');await assert.rejects(()=>service.readNextAction(manager,'lead'),errorStatus(503));}finally{delete process.env.CRM_NEXT_ACTION_ENABLED;}
+ try{leads.set('lead',{$id:'lead',name:'Synthetic',owner:counselor.$id,stage:'New',nextFollowUp:'',version:1});for(let i=0;i<1000;i++){const id=`task-${String(i).padStart(4,'0')}`;dependencies.tasks.set(id,{$id:id,leadId:'lead',owner:counselor.$id,status:'Open',dueAt:'2099-01-01T00:00:00Z',version:1});}const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');const page=await service.nextActionReviewPage(manager);assert.equal(page.items[0].status,'needs-review');await assert.rejects(()=>service.readNextAction(manager,'lead'),errorStatus(503));}finally{delete process.env.CRM_NEXT_ACTION_ENABLED;}
+});
+
+
+test('next-action review ignores large completed histories and identifies a missing action',async()=>{
+ process.env.CRM_NEXT_ACTION_ENABLED='true';options.strictQueue=true;
+ try{leads.set('lead',{$id:'lead',name:'Synthetic',owner:counselor.$id,stage:'New',nextFollowUp:'',version:1});for(let i=0;i<1000;i++){const id=`old-${String(i).padStart(4,'0')}`;dependencies.tasks.set(id,{$id:id,leadId:'lead',owner:counselor.$id,status:'Completed',dueAt:'2099-01-01T00:00:00Z',version:1});}const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');assert.equal((await service.readNextAction(manager,'lead')).result.status,'missing');assert.equal((await service.nextActionReviewPage(manager)).items[0].status,'missing');}finally{delete process.env.CRM_NEXT_ACTION_ENABLED;}
 });

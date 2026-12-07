@@ -67,3 +67,7 @@ Native synthetic interaction coverage confirms a policy validation leaves the ex
 A default-off global-management live review scans ten enquiries per page and identifies missing actions, unassigned enquiries, invalid stages and records needing review. Web and native links open the enquiry so staff can assign, schedule or review an exception. The native screen clears loaded results on background. A 1,000-record linked-history limit flags the enquiry for review rather than blocking the whole page; detailed oversized-history resolution is still needed. Results can change between pages and do not establish rollout readiness.
 
 Synthetic service paging, role checks, oversized-history, authenticated web/mobile API and native background interaction tests passed. CRM verifier passed typecheck, repository tests and build; native typecheck, lint and 167 tests passed. Native checkpoint `734c388` is local only. Target query/index/load, writer races, actual browser/device, legacy remediation and deployment acceptance remain open; flags remain off.
+
+## Active-history scanning — 2026-12-07
+
+Next-action discovery and enforcement now query only open follow-ups and booked appointments, so large completed histories alone do not prevent review. Synthetic tests cover 1,000 completed follow-ups and the separate 1,000-open-item limit. CRM typecheck, tests and build passed. The combined lead/status/ID cursor query has not been verified against target Appwrite or its indexes; 1,000 active items still require manual review and all feature flags remain off.

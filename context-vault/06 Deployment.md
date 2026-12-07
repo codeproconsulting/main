@@ -973,3 +973,5 @@ The deployment guide records the next-action intake-assignment blocker and targe
 Next-action assignment and initial follow-up are source-staged and nontransactional; consult the updated deployment guide for partial-write recovery. Flags stay disabled until target failure and release acceptance. [[Sessions/2026-12-06-next-action]]
 
 The next-action review queue is source-staged and reads live pages, not a readiness snapshot. Target query/load, remediation and coordinated release remain pending; flags remain disabled. [[Sessions/2026-12-06-next-action]]
+
+Next-action task and appointment scans now combine lead ID, active status and ID ordering; verify target Appwrite query and indexes before enabling. The active-record limit remains 1,000 per collection. [[Sessions/2026-12-06-next-action]]
