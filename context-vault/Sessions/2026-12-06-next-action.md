@@ -99,3 +99,7 @@ A retry after an uncertain manual-entry final audit now verifies the recorded in
 ## Bounded positive evidence — 2026-12-07
 
 A scan reaching the active-record bound can now accept a verified valid action or exception, allowing staff to proceed when positive evidence exists. When the bounded records provide no valid action, the service still fails closed and management review flags the enquiry; it does not infer absence from a partial scan. Synthetic 1,000-record positive and indeterminate checks plus CRM typecheck/tests/build pass. Target query/index and multi-process acceptance remain open; enforcement stays disabled.
+
+## Oversized scan remediation — 2026-12-07
+
+An inconclusive bounded scan now returns a needs-review status instead of making the enquiry detail unavailable. The web detail explains the scan limit, and a manager can record a reasoned exception; enforcement still fails closed without verified action or exception. Synthetic oversized-scan and manager-exception tests plus CRM typecheck/tests/build passed. Native currently shows the generic needs-review message, and real device/browser, target queries and release acceptance remain open. Flags stay off.
