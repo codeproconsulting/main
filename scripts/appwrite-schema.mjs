@@ -17,7 +17,7 @@ export const schema = {
  lead_tag_memberships: {fields:{leadId:36,tag:120,active:'boolean'},indexes:{tag_active:['tag','active'],lead:['leadId']}},
  lead_tag_sets: {fields:{leadId:36,tags:3000,version:'integer'},indexes:{}},
  immigration_profiles: {fields:{leadId:36,destination:150,visaCategory:200,profile:3000,caseOfficer:200,importantDates:2000,reviewNotes:4000,version:'integer'},indexes:{}},
- education_profiles: {fields:{leadId:36,qualification:200,subject:200,score:100,scale:100,completionYear:4,studyGaps:1000,englishTest:200,englishScore:100,targetCountries:500,targetDegree:200,intake:200,budget:200,scholarship:12,refusals:12,notes:4000,version:'integer'},indexes:{}},
+ education_profiles: {fields:{leadId:36,qualification:200,subject:200,score:100,scale:100,completionYear:4,studyGaps:1000,englishTest:200,englishScore:100,targetCountries:500,targetDegree:200,intake:200,budget:200,scholarship:12,refusals:12,notes:4000,version:'integer'},indexes:{intake:['intake']}},
  lead_communication: {fields:{leadId:36,preferredName:100,whatsapp:80,channel:20,language:100,timezone:64,permission:20,doNotContact:'boolean',restrictionNote:1000,version:'integer'},indexes:{}},
  contact_profiles: {fields:{name:200,email:254,phone:80,version:'integer',updatedBy:36},indexes:{}},
  expense_budgets: {fields:{month:7,amountMinor:16,version:"integer",updatedBy:36},indexes:{}},

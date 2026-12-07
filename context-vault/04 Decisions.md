@@ -903,3 +903,5 @@ Display converted booking confirmation in the account zone while preserving Kara
 Lost reason reporting excludes free-text details, counts missing/invalid qualification separately, rechecks selected enquiry stage/scope, and labels limits: first 500 lost enquiries among at most 10,000 scanned scoped enquiries. Counts are not a transactional snapshot and can change while the report runs. [[Sessions/2026-12-07-lost-reasons]]
 
 Team-only native lost-reason access requires its own gate in addition to the report, qualification and team-calendar gates. Team scope is revalidated on the server; hiding the menu alone is not authorization. [[Sessions/2026-12-07-lost-reasons]]
+
+Intake filtering matches the authoritative stored education profile value and does not normalize history or infer intake from applications. To avoid silently incomplete pages it rejects more than 1,000 matching profiles. It cannot combine with tag filtering or trigger bulk edits in the current source. The shared staff lock can delay other cooperating staff/profile changes while scanning; target load and lock behavior require acceptance. [[Sessions/2026-12-07-intake-filter]]

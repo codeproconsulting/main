@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-lost-reasons]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-intake-filter]].
 
 ## Resume here
 
-**Session:** 2026-12-07-lost-reasons
+**Session:** 2026-12-07-intake-filter
 
-**Active feature:** REPORT-LOST-REASONS-01
+**Active feature:** CRM-INTAKE-FILTER-01
 
 **State:** in_progress
 
-**Objective:** Provide a scope-safe current lost-reason management report across web and native.
+**Objective:** Filter scoped enquiries by the exact education profile intake across web and mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Aggregate current lost enquiries by structured qualification reason, including missing and invalid records
-- Enforce management/team scope, bounded scanning, rechecks and explicit partial results
-- Provide gated web and native report views
+- Exact intake filtering against authoritative education profiles
+- Apply existing enquiry scope and compatible filters before pagination
+- Default-off web/native capability and source-only Appwrite index
 
 ## Out of scope
 
-- Historical conversion, cohort inference, free-text notes, automatic remediation and production rollout
+- Fuzzy search, intake normalization, historical cohort reporting, provisioning and deployment
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| LOST-SCOPE | Only authorized management can read scoped counts, with current actor and record checks. | pending | Synthetic global/team/counselor scope, team capability gates, manager scope changes, reassignment during profile read, unavailable provider and no-store API checks pass. Actual Appwrite/team concurrency and browser/device acceptance remain pending. |
-| LOST-COUNTS | Current-state categories, unknowns and report limits are correctly disclosed. | pending | Synthetic structured/missing/invalid categorization and 501-record cap tests pass; current-state and 500/10,000 partial boundaries are disclosed. Actual Appwrite and load acceptance remain pending; results are not a transactional snapshot. |
-| LOST-CLIENTS | Web and native display accessible, capability-gated report with truthful boundaries. | pending | Gated web, standard native and restricted team-only native views are staged. Synthetic web loader/render and native team-mode checks, CRM verifier and native typecheck/lint/186 tests pass. Real browser/device and rollout remain pending. |
+| INTAKE-SCOPE | Intake results enforce current role and enquiry scope without exposing other profiles. | pending | Synthetic counselor/team scope, inactive staff, team reassignment and selected-lead version checks pass; actual target concurrency and authenticated browser/emulator acceptance remain pending. |
+| INTAKE-QUERY | Exact intake filtering combines safely with existing supported filters and pagination. | pending | Synthetic exact-match pagination, malformed profile, feature gate and 1,001-profile refusal pass. Tag combinations and intake-filtered bulk edits are unavailable; target index/collation/load and live data acceptance remain pending. |
+| INTAKE-CLIENTS | Web and native expose compatible, gated intake filtering. | pending | Web loader/action/render and mobile API compatibility checks pass; CRM verifier and native typecheck/lint/186 tests pass. Expo Go Android opened native sign-in with two EditTexts and no WebView; authenticated intake UI and physical-device checks remain pending. |
 
 ## Exact next actions
 
-1. Lost-reason report source paths are staged. Preserve target/load/browser/device acceptance as pending and continue the next approved missing end-to-end source workflow after inspecting plan and ledger.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-07-lost-reasons.md`
+1. Extend intake-filter workflow to safely support compatible tag filtering and bulk actions or explicitly document product limits; verify filtered UI with a synthetic authenticated Android session and target index when available. Do not use live applicant data.
+   Files: `app/admin/intake-leads.server.ts`, `app/admin/tagged-leads.server.ts`, `app/admin/leads.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `tests/intake-leads.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -198,12 +198,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Staff timezone is currently applied only to the overdue digest preview. Other staff screens may show Karachi or device time, and scheduling/digest office-time rules remain unchanged. New native sessions are needed to receive the capability flag.
 - STAFF-TIMEZONE-01 source is staged; target/browser/device and real account-switch/storage acceptance remain pending.
 - REPORT-LOST-REASONS-01 is default-off and requires qualification plus report flags. Counts scan up to 10,000 scoped enquiries and fetch profiles for at most 500 currently lost records; they are not transactional. Target access/load and browser/device rollout remain pending; team-only native report access is gated and staged.
+- REPORT-LOST-REASONS-01 staged; target/load, actual browser/device and deployment acceptance remain pending.
+- CRM-INTAKE-FILTER-01 is default-off, holds the shared staff-access lock during its bounded scan, refuses over 1,000 global matching profiles, and does not combine with tags or allow bulk edits from filtered web results. Source index needs target provisioning and load/collation testing.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T11:39:08.182Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qos8XG/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T11:39:43.742Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qos8XG/test.log`
-- **passed**: `npm run build` (2026-12-07T11:39:50.583Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qos8XG/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T11:53:06.122Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IR9815/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T11:53:40.865Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IR9815/test.log`
+- **passed**: `npm run build` (2026-12-07T11:53:47.650Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IR9815/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -399,6 +401,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestDelivery**: Daily digest source, web/native consent and synthetic paging/shutdown/failure isolation checks staged. Native 57b6aeb local only; schema, target, provider, device, OTA and deployment remain unverified.
 - **overdueDigestWorker**: Actual email-worker entry point passed isolated synthetic marker/outbox lost-ack restart and opt-out-before-retry checks. Schema unprovisioned; no real provider, target, device or deployment action.
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
-- **staffTimezone**: Web/native preference and overdue-preview display staged behind CRM_STAFF_TIMEZONE_ENABLED and CRM_MOBILE_STAFF_TIMEZONE_ENABLED. Native 9da974c local only; staff attribute unprovisioned. Most screens, offline handling, target/browser/device and rollout remain pending.
+- **staffTimezone**: Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.
+- **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

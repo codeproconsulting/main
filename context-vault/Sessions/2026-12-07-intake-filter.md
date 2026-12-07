@@ -1,0 +1,5 @@
+# Education intake enquiry filter
+
+CRM-INTAKE-FILTER-01 begins the approved exact education profile intake filter. Scoped indexed query, web/native interfaces, target index and release are pending. [[Session Wall]]
+
+CRM-INTAKE-FILTER-01 stages default-off exact education-intake filtering on web/native using the authoritative profile and a source-only Appwrite index. Scope is applied before paging under the shared staff-access lock; selected lead versions are rechecked. Synthetic counselor/team, reassignment, pagination, malformed/over-limit profiles, web form and mobile compatibility checks pass. CRM verifier passed typecheck/tests/build; native typecheck/lint/186 tests pass; native `f276aba` is local only. User requested ADB testing: Android Expo Go loaded the native sign-in with two EditTexts and no WebView; synthetic input was cleared. No authenticated intake, target index/collation/load, physical device or release acceptance. Intake+tag and filtered web bulk edits remain unavailable. [[Sessions/2026-12-07-intake-filter]]

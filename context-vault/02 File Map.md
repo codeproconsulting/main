@@ -1022,3 +1022,5 @@ Native `src/use-team-timezone-refresh.ts` handles foreground timezone refresh fo
 `app/admin/lost-reason-report.ts` classifies structured reason records; `reports.server.ts` scopes and limits aggregation; `lost-reason-page.tsx` and the `lost-reason-report` mobile endpoint expose it. Native `src/LostReasonReport.tsx` provides the gated view. [[Sessions/2026-12-07-lost-reasons]]
 
 The mobile lost-reason endpoint accepts an explicitly gated team mode; `src/LostReasonReport.tsx` and the team workspace expose scoped counts when the team capability is present. [[Sessions/2026-12-07-lost-reasons]]
+
+`app/admin/intake-leads.server.ts` owns bounded exact intake filtering; `leads.tsx` and `mobile-api.ts` expose the gated workflow. Native `src/NativeWorkspace.tsx`, `src/mobile-api.ts` and `src/lead-triage.ts` carry the filter. `scripts/appwrite-schema.mjs` declares the education profile intake index. [[Sessions/2026-12-07-intake-filter]]

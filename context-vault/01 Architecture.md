@@ -984,3 +984,5 @@ Restricted team-only native sessions refresh their own timezone on foreground us
 REPORT-LOST-REASONS-01 stages a gated aggregate of current Lost enquiries and their structured qualification reason. Scoped lead scans precede bounded profile reads; selected lead scope/stage and manager identity are rechecked. No free-text qualification details are returned. [[Sessions/2026-12-07-lost-reasons]]
 
 Restricted team-only native lost-reason requests use an explicit team mode and separate capability gate. Each report rechecks the restricted manager and team; standard mobile endpoints remain unavailable to team-only sessions. [[Sessions/2026-12-07-lost-reasons]]
+
+CRM-INTAKE-FILTER-01 stages an exact intake query against authoritative education profiles, then applies existing enquiry scope and filters before paging. A shared staff-access lock serializes cooperating profile and access changes during the bounded scan; selected lead access and versions are rechecked. The index and gates are source-only. [[Sessions/2026-12-07-intake-filter]]

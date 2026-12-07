@@ -1,46 +1,49 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-07-lost-reasons",
+  "sessionId": "2026-12-07-intake-filter",
   "sessionStatus": "in_progress",
-  "activeFeature": "REPORT-LOST-REASONS-01",
-  "objective": "Provide a scope-safe current lost-reason management report across web and native.",
+  "activeFeature": "CRM-INTAKE-FILTER-01",
+  "objective": "Filter scoped enquiries by the exact education profile intake across web and mobile.",
   "scope": [
-    "Aggregate current lost enquiries by structured qualification reason, including missing and invalid records",
-    "Enforce management/team scope, bounded scanning, rechecks and explicit partial results",
-    "Provide gated web and native report views"
+    "Exact intake filtering against authoritative education profiles",
+    "Apply existing enquiry scope and compatible filters before pagination",
+    "Default-off web/native capability and source-only Appwrite index"
   ],
   "outOfScope": [
-    "Historical conversion, cohort inference, free-text notes, automatic remediation and production rollout"
+    "Fuzzy search, intake normalization, historical cohort reporting, provisioning and deployment"
   ],
   "acceptance": [
     {
-      "id": "LOST-SCOPE",
-      "description": "Only authorized management can read scoped counts, with current actor and record checks.",
+      "id": "INTAKE-SCOPE",
+      "description": "Intake results enforce current role and enquiry scope without exposing other profiles.",
       "status": "pending",
-      "evidence": "Synthetic global/team/counselor scope, team capability gates, manager scope changes, reassignment during profile read, unavailable provider and no-store API checks pass. Actual Appwrite/team concurrency and browser/device acceptance remain pending."
+      "evidence": "Synthetic counselor/team scope, inactive staff, team reassignment and selected-lead version checks pass; actual target concurrency and authenticated browser/emulator acceptance remain pending."
     },
     {
-      "id": "LOST-COUNTS",
-      "description": "Current-state categories, unknowns and report limits are correctly disclosed.",
+      "id": "INTAKE-QUERY",
+      "description": "Exact intake filtering combines safely with existing supported filters and pagination.",
       "status": "pending",
-      "evidence": "Synthetic structured/missing/invalid categorization and 501-record cap tests pass; current-state and 500/10,000 partial boundaries are disclosed. Actual Appwrite and load acceptance remain pending; results are not a transactional snapshot."
+      "evidence": "Synthetic exact-match pagination, malformed profile, feature gate and 1,001-profile refusal pass. Tag combinations and intake-filtered bulk edits are unavailable; target index/collation/load and live data acceptance remain pending."
     },
     {
-      "id": "LOST-CLIENTS",
-      "description": "Web and native display accessible, capability-gated report with truthful boundaries.",
+      "id": "INTAKE-CLIENTS",
+      "description": "Web and native expose compatible, gated intake filtering.",
       "status": "pending",
-      "evidence": "Gated web, standard native and restricted team-only native views are staged. Synthetic web loader/render and native team-mode checks, CRM verifier and native typecheck/lint/186 tests pass. Real browser/device and rollout remain pending."
+      "evidence": "Web loader/action/render and mobile API compatibility checks pass; CRM verifier and native typecheck/lint/186 tests pass. Expo Go Android opened native sign-in with two EditTexts and no WebView; authenticated intake UI and physical-device checks remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Lost-reason report source paths are staged. Preserve target/load/browser/device acceptance as pending and continue the next approved missing end-to-end source workflow after inspecting plan and ledger.",
+      "action": "Extend intake-filter workflow to safely support compatible tag filtering and bulk actions or explicitly document product limits; verify filtered UI with a synthetic authenticated Android session and target index when available. Do not use live applicant data.",
       "files": [
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
-        "context-vault/Feature Ledger.md",
-        "context-vault/Sessions/2026-12-07-lost-reasons.md"
+        "app/admin/intake-leads.server.ts",
+        "app/admin/tagged-leads.server.ts",
+        "app/admin/leads.tsx",
+        "app/admin/mobile-api.ts",
+        "../Proconsulting-App/src/NativeWorkspace.tsx",
+        "tests/intake-leads.test.mjs"
       ]
     }
   ],
@@ -200,7 +203,9 @@
     "Daily digest scans at most 1,000 candidate tasks per recipient, expires at the Asia/Karachi date boundary, and emails only a generic workspace link. Delivery is staged/off; retention, target query/locks and real provider acceptance remain open.",
     "Staff timezone is currently applied only to the overdue digest preview. Other staff screens may show Karachi or device time, and scheduling/digest office-time rules remain unchanged. New native sessions are needed to receive the capability flag.",
     "STAFF-TIMEZONE-01 source is staged; target/browser/device and real account-switch/storage acceptance remain pending.",
-    "REPORT-LOST-REASONS-01 is default-off and requires qualification plus report flags. Counts scan up to 10,000 scoped enquiries and fetch profiles for at most 500 currently lost records; they are not transactional. Target access/load and browser/device rollout remain pending; team-only native report access is gated and staged."
+    "REPORT-LOST-REASONS-01 is default-off and requires qualification plus report flags. Counts scan up to 10,000 scoped enquiries and fetch profiles for at most 500 currently lost records; they are not transactional. Target access/load and browser/device rollout remain pending; team-only native report access is gated and staged.",
+    "REPORT-LOST-REASONS-01 staged; target/load, actual browser/device and deployment acceptance remain pending.",
+    "CRM-INTAKE-FILTER-01 is default-off, holds the shared staff-access lock during its bounded scan, refuses over 1,000 global matching profiles, and does not combine with tags or allow bulk edits from filtered web results. Source index needs target provisioning and load/collation testing."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -393,31 +398,32 @@
     "overdueDigestDelivery": "Daily digest source, web/native consent and synthetic paging/shutdown/failure isolation checks staged. Native 57b6aeb local only; schema, target, provider, device, OTA and deployment remain unverified.",
     "overdueDigestWorker": "Actual email-worker entry point passed isolated synthetic marker/outbox lost-ack restart and opt-out-before-retry checks. Schema unprovisioned; no real provider, target, device or deployment action.",
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
-    "staffTimezone": "Web/native preference and overdue-preview display staged behind CRM_STAFF_TIMEZONE_ENABLED and CRM_MOBILE_STAFF_TIMEZONE_ENABLED. Native 9da974c local only; staff attribute unprovisioned. Most screens, offline handling, target/browser/device and rollout remain pending."
+    "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
+    "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:39:08.182Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qos8XG/typecheck.log"
+      "checkedAt": "2026-12-07T11:53:06.122Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IR9815/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:39:43.742Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qos8XG/test.log"
+      "checkedAt": "2026-12-07T11:53:40.865Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IR9815/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:39:50.583Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qos8XG/build.log"
+      "checkedAt": "2026-12-07T11:53:47.650Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IR9815/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T11:41:32.688Z",
-  "verifiedSourceFingerprint": "8aa43ab182fe6765c1194596e6e631ede59ced3be210687e2a62d0a1846248ef"
+  "updatedAt": "2026-12-07T11:54:19.804Z",
+  "verifiedSourceFingerprint": "899ad57ce0ac57a376d2ec62bd72b4a02827830c89f16facc4fcda8c6815ce76"
 }
