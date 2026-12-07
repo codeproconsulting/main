@@ -30,13 +30,24 @@ async function assess(candidate,target,batch){
  }
  return {result:'ready',payload};
 }
+// A 409 is a definitive lock conflict; timeouts and other failures are not retried.
+async function acquireWhenAvailable(lock){
+ for(let attempt=0;attempt<5;attempt++){
+  try{await lock.acquire();return true;}catch(error){
+   if(error?.status!==409)throw error;
+   if(attempt===4)return false;
+   await new Promise(resolve=>setTimeout(resolve,100*(attempt+1)));
+  }
+ }
+ return false;
+}
 // Create only. Never retry an uncertain write without operator reconciliation.
 export async function importEspoPlan(plan,target,{apply=false,journal}={}){
  if(plan.summary.blocked||plan.candidates.length!==plan.summary.rows||plan.candidates.some(candidate=>!candidate.lead))throw new Error('The entire plan must be valid before import');
  if(apply&&(!journal||typeof journal.intent!=='function'||typeof journal.confirm!=='function'||typeof journal.assertClear!=='function'||typeof target.lockFor!=='function'))throw new Error('Durable journal and CRM locks required');
  const batch=new Map(plan.candidates.map(candidate=>[candidate.id,candidate]));
  if(batch.size!==plan.candidates.length)throw new Error('Duplicate target identity');
- const results={rows:plan.summary.rows,ready:0,existing:0,conflicts:0,created:0,uncertain:0};
+ const results={rows:plan.summary.rows,ready:0,existing:0,conflicts:0,created:0,uncertain:0,busy:0};
  let next=0;
  async function preflight(){while(next<plan.candidates.length){const candidate=plan.candidates[next++],item=await assess(candidate,target,batch);if(item.result==='ready')results.ready++;else if(item.result==='existing')results.existing++;else results.conflicts++;}}
  await Promise.all(Array.from({length:Math.min(6,plan.candidates.length)},preflight));
@@ -44,7 +55,9 @@ export async function importEspoPlan(plan,target,{apply=false,journal}={}){
  await journal.assertClear();
  for(const candidate of plan.candidates){
   const leadLock=target.lockFor(`lead:${candidate.id}`),staffLock=target.lockFor('staff:access');
-  await leadLock.acquire();await staffLock.acquire();let release=false;
+  if(!await acquireWhenAvailable(leadLock)){results.busy++;break;}
+  if(!await acquireWhenAvailable(staffLock)){await leadLock.release();results.busy++;break;}
+  let release=false;
   try{
    const item=await assess(candidate,target,batch);
    if(item.result==='existing'){release=true;continue;}

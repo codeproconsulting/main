@@ -37,7 +37,7 @@ export function appwriteTarget({endpoint,project,key,database,fetcher=fetch}){
  async function request(path,method='GET',body){
   const response=await fetcher(base+path,{method,body:body===undefined?undefined:JSON.stringify(body),headers:{'X-Appwrite-Project':project,'X-Appwrite-Key':key,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
   if(response.status===404&&method==='GET')return null;
-  if(!response.ok)throw new Error('Target review failed');
+  if(!response.ok){const error=new Error('Target request failed');error.status=response.status;throw error;}
   return response.status===204?null:response.json();
  }
  const document=(collection,id)=>request(`/${collection}/documents/${encodeURIComponent(id)}`);

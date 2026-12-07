@@ -45,3 +45,15 @@ test('uncertain staff lock acquisition retains the lead lock and prevents writes
  store.lockFor=key=>({acquire:async()=>{events.push(`acquire:${key}`);if(key==='staff:access')throw Error('unknown lock outcome');},release:async()=>{events.push(`release:${key}`);}});
  await assert.rejects(()=>importEspoPlan(plan,store,{apply:true,journal:journal()}));assert.equal(store.docs.size,0);assert.equal(events.some(value=>value.startsWith('release:')),false);
 });
+test('definitive busy lock can retry safely; exhausted conflict releases owned locks and stops',async()=>{
+ const one=planEspoCsv('id,name,status,owner\n1,Synthetic,Open,Agent\n',{...mapping,columns:{id:1,name:2,status:3,owner:4}}),store=target();let attempts=0,releases=0;
+ store.lockFor=key=>({acquire:async()=>{if(key==='staff:access'&&attempts++<2){const error=Error('busy');error.status=409;throw error;}},release:async()=>{releases++;}});
+ const first=await importEspoPlan(one,store,{apply:true,journal:journal()});assert.equal(first.created,1);assert.equal(attempts,3);assert.equal(releases,2);
+ const empty=target();let calls=0,leadReleased=0;empty.lockFor=key=>({acquire:async()=>{if(key==='staff:access'){calls++;const error=Error('busy');error.status=409;throw error;}},release:async()=>{if(key.startsWith('lead:'))leadReleased++;}});
+ const busy=await importEspoPlan(one,empty,{apply:true,journal:journal()});assert.equal(busy.busy,1);assert.equal(empty.docs.size,0);assert.equal(calls,5);assert.equal(leadReleased,1);
+});
+test('an exhausted definitive busy conflict releases the import lock for a safe rerun',async()=>{
+ const {coordinatedImport}=await import('../scripts/espo-lead-import.mjs'),one=planEspoCsv('id,name,status,owner\n1,Synthetic,Open,Agent\n',{...mapping,columns:{id:1,name:2,status:3,owner:4}}),store=target();let globalReleased=0;
+ store.lockFor=()=>({acquire:async()=>{const error=Error('busy');error.status=409;throw error;},release:async()=>{throw Error('not owned');}});
+ const result=await coordinatedImport(one,store,journal(),{acquire:async()=>{},release:async()=>{globalReleased++;}});assert.equal(result.busy,1);assert.equal(globalReleased,1);assert.equal(store.docs.size,0);
+});

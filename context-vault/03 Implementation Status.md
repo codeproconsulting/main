@@ -1279,3 +1279,5 @@ Live read-only check reported zero target leads; required lead and lock attribut
 Focused Espo compatibility candidate e6417be is based on the user-reported deployed revision; local typecheck, 194 tests, build and scoped mobile-stage filtering passed. Deployment and import remain unperformed.
 
 Synthetic HTTP tests now verify that a lost import acknowledgement retains source, lead and staff-access locks and the local journal lock; target recovery and import are not verified.
+
+Synthetic tests cover temporary and persistent busy locks, safe release of owned locks, and uncertain failures; live import remains unperformed.

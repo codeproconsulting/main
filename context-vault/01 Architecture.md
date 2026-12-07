@@ -1011,3 +1011,5 @@ Read-only journal inspection validates source and mapping fingerprints and repor
 Migration preflight uses at most six concurrent read workers; individual create operations remain sequential and journaled.
 
 Staged migration writes acquire existing per-lead and shared staff-access target locks in CRM order, in addition to the source import lock. Public intake does not share these locks.
+
+Migration lock acquisition retries only definitive HTTP 409 conflicts with a bounded delay; ambiguous failures retain conservative recovery behavior.

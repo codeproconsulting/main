@@ -1042,3 +1042,5 @@ The Espo handoff requests the actual deployed checkout identity before selecting
 User reports detached live CRM revision 6456c0d with four local documentation changes. Candidate e6417be is based on that revision and avoids changing those paths; preserve all VPS notes. See `docs/ESPO-VPS-HANDOFF.md`.
 
 Interrupted import can retain importer, lead and staff-access locks and block related CRM work. Stop the owner and reconcile target/journal before targeted recovery; no automatic unlock.
+
+A busy migration result can mean a partial confirmed import: reconcile before resuming with a new journal. Uncertain outcomes still retain locks for operator review.

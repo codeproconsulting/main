@@ -32,7 +32,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Read-only target checks: 5,433 mapped source rows, target lead collection empty, necessary lead and lock attributes available, no unready or missing fields. Source duplicate contacts require separate preservation; no transactional snapshot. |
-| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Staged importer coordinates each write with shared lead and staff-access locks, plus source import lock and local journal. Synthetic HTTP lost-ack check retains all three. Target write and recovery remain unverified; no leads imported. |
+| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Importer stages per-lead/staff locks, bounded retries only for definitive 409 lock conflicts, local journal and source import lock; synthetic tests cover busy and uncertain states. Target write, deployment and recovery remain unverified. |
 | ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Read-only aggregate journal inspection and reconciliation pass synthetic success, missing/conflict and changed-mapping checks. Live target, cutover and operator recovery remain unverified. |
 
 ## Exact next actions
@@ -207,9 +207,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T18:32:53.653Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-N6MPu6/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T18:33:28.339Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-N6MPu6/test.log`
-- **passed**: `npm run build` (2026-12-07T18:33:34.999Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-N6MPu6/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T18:44:02.850Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jD8nB9/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T18:44:39.960Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jD8nB9/test.log`
+- **passed**: `npm run build` (2026-12-07T18:44:46.877Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jD8nB9/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

@@ -24,4 +24,4 @@ export async function main(args,env=process.env,targetFactory=appwriteTarget){
  try{return await coordinatedImport(plan,target,journal,target.importLock(mapping.sourceSystem));}
  finally{await journal.close();}
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2)).then(result=>{console.log(JSON.stringify(result));if(result.conflicts||result.uncertain)process.exitCode=1;}).catch(()=>{console.error('Import stopped. Inspect the private journal and retained locks before retrying.');process.exitCode=1;});
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2)).then(result=>{console.log(JSON.stringify(result));if(result.conflicts||result.uncertain||result.busy)process.exitCode=1;}).catch(()=>{console.error('Import stopped. Inspect the private journal and retained locks before retrying.');process.exitCode=1;});

@@ -48,3 +48,6 @@ User supplied deployed detached commit 6456c0d and reported four dirty/untracked
 
 
 Staged per-record use of existing CRM lead and staff-access locks, with synthetic lost-ack coverage. Import remains sequential; public intake does not share these locks and must be coordinated. No live write or release.
+
+
+Added bounded retries for definitive lock conflicts and safe stop on persistent contention; synthetic checks cover transient/persistent busy and unknown failures. Live target and deployment remain pending.

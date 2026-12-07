@@ -930,3 +930,5 @@ Migration records are create-only; modified target leads are reported during rec
 Journal intent binds source data and mapped values. Inspecting an absent target is not proof a delayed write cannot arrive.
 
 Recheck owner scope and create under existing lead and staff-access locks; retain them after uncertain outcomes for operator reconciliation.
+
+Only a definitive HTTP 409 can be treated as a busy lock; never automatically retry timeouts or ambiguous writes.
