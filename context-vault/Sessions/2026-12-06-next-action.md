@@ -79,3 +79,7 @@ Under experimental enforcement, ordinary lead, follow-up and appointment edits n
 ## Review access race — 2026-12-07
 
 A synthetic mid-scan manager role change confirms the review does not return results after management access is lost. Lead assignment and appointment saves now reject assignees with pending access revocation; bulk/routing manager checks also reject pending revocations. CRM typecheck, tests and build passed. This synthetic access test does not establish target cross-process behavior or complete the remaining writer audit.
+
+## Counselor manual enquiry — 2026-12-07
+
+Experimental enforcement now records an initial follow-up date in the creation intent for counselor-owned manual enquiries, reusing it after a lost acknowledgement. Manager-created enquiries remain unassigned. The initial date is not itself a reminder task; if first-contact automation is enabled, its existing pending worker can create one. A delayed retry can return an overdue date. Synthetic retry and manager/counselor checks and CRM typecheck/tests/build passed. Durable task/reminder behavior and target acceptance remain open; flags stay disabled.

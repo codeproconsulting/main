@@ -1198,3 +1198,5 @@ CRM-NEXT-ACTION-01 must add coordinated assignment and initial follow-up: enabli
 CRM-NEXT-ACTION-01 now stages coordinated initial follow-up creation for unassigned routing, claims and manual assignment, superseding the earlier intake deferral finding for tested paths. It remains nontransactional and default-off pending recovery and release acceptance. [[Sessions/2026-12-06-next-action]]
 
 CRM-NEXT-ACTION-01 stages a live bounded review queue for managers on web/native; it does not prove all legacy records are ready and oversized histories need further remediation. [[Sessions/2026-12-06-next-action]]
+
+Experimental next-action handling sets a retry-stable initial date for counselor-created manual enquiries; it does not itself create a reminder task. [[Sessions/2026-12-06-next-action]]

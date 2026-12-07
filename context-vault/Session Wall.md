@@ -37,8 +37,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Continue direct-writer and lock-order audit, delayed/cross-process assignment recovery and actionable 1,000-active-record remediation. Verify target Appwrite query/index and legacy/device/browser acceptance separately; keep flags disabled.
-   Files: `app/admin/next-action.server.ts`, `app/admin/crm.server.ts`, `app/admin/operations.server.ts`, `app/admin/first-contact.server.ts`, `app/admin/team.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+1. Complete assigned manual-enquiry follow-up lifecycle, ensuring durable reminder/task creation and retries across worker enablement and delayed retries. Continue direct-writer/lock audit, oversized active-record remediation, target query/index and device/browser acceptance; keep enforcement disabled.
+   Files: `app/admin/manual-leads.server.ts`, `app/admin/first-contact.server.ts`, `app/admin/next-action.server.ts`, `app/admin/crm.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -178,12 +178,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Next-action scans now query only Open tasks and Booked appointments; combined lead/status/$id query and index behavior are unverified on target Appwrite. A 1,000-active-record limit still requires administrator review.
 - CRM-NEXT-ACTION-01 staged common lead/task/appointment edits now hold the staff-access lock under experimental enforcement; complete writer/worker lock audit, distributed behavior and target acceptance remain open.
 - Synthetic review role-change test and pending staff-revocation checks pass; actual target cross-process access changes and lock behavior remain unverified.
+- Experimental enforcement now creates a retry-stable initial nextFollowUp date for counselor-created manual enquiries; it is not a task or reminder by itself. When first-contact automation is enabled, its existing pending worker may create a task. A delayed retry may return an already-overdue date. Target and worker acceptance remain open.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:13:45.734Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ehoA7t/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:14:15.625Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ehoA7t/test.log`
-- **passed**: `npm run build` (2026-12-07T05:14:21.986Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ehoA7t/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:15:38.694Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcoGYU/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:16:08.700Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcoGYU/test.log`
+- **passed**: `npm run build` (2026-12-07T05:16:15.413Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcoGYU/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

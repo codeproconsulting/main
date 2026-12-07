@@ -1729,3 +1729,8 @@ test('manager review discards results when management access changes mid-scan',a
  process.env.CRM_NEXT_ACTION_ENABLED='true';options.strictQueue=true;
  try{leads.set('lead',{$id:'lead',name:'Synthetic',owner:manager.$id,stage:'New',nextFollowUp:'',version:1});let entered,release;const hit=new Promise(resolve=>entered=resolve),wait=new Promise(resolve=>release=resolve);options.pause={collection:'tasks',method:'GET',enter:entered,wait};const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts'),pending=service.nextActionReviewPage(manager);await hit;profiles.set(manager.$id,{...manager,role:'counselor'});release();await assert.rejects(()=>pending,errorStatus(403));}finally{delete process.env.CRM_NEXT_ACTION_ENABLED;}
 });
+
+test('assigned manual enquiries receive a retry-stable initial date under staged enforcement',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.ENABLE_FIRST_CONTACT_TASKS='true';
+ try{options.loseAck=true;const lead=await manual.createManualLead(counselor,form());assert.equal(lead.owner,counselor.$id);assert.ok(Date.parse(lead.nextFollowUp)>Date.now());assert.equal(lead.firstContactState,'pending');delete options.loseAck;assert.equal((await manual.createManualLead(counselor,form())).nextFollowUp,lead.nextFollowUp);assert.equal(leads.size,1);const managed=await manual.createManualLead(manager,form());assert.equal(managed.owner,'');assert.equal(managed.nextFollowUp,'');assert.equal(managed.firstContactState,'pending');}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.ENABLE_FIRST_CONTACT_TASKS;}
+});
