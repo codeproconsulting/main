@@ -30,13 +30,13 @@
       "id": "CRM-NEXT-ACTION-CLIENTS",
       "description": "Web and native staff can view and resolve missing next actions without breaking public intake or legacy records.",
       "status": "pending",
-      "evidence": "Web/native next-action review and stale appointment/follow-up assignment repair are staged. Synthetic API, version, scope, uncertainty and native interaction checks pass; real browser/device and target acceptance remain open."
+      "evidence": "Web/native next-action and assignment repair are staged. Synthetic API, scope, version, web draft, native background and recurring completion checks pass; browser/device and target acceptance remain open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue next-action direct-writer and delayed cross-process recovery audit; verify follow-up repair background, web draft and delegation/recurrence interactions. Validate target query/index and browser/device behavior separately; keep flags disabled.",
+      "action": "Continue next-action direct-writer and delayed cross-process recovery audit; verify stale delegation cleanup and manager repair concurrency. Validate target query/index and actual browser/device behavior separately; keep flags disabled.",
       "files": [
         "app/admin/next-action.server.ts",
         "app/admin/crm.server.ts",
@@ -384,31 +384,31 @@
     "nextActionOwnerValidation": "Restricted-manager owners are flagged for review and rejected under experimental enforcement in source; target schema and real distributed acceptance remain pending.",
     "nextActionWebRepair": "Web repair preserves drafts and freezes changed or unconfirmed saves in synthetic component checks; actual browser and target acceptance remain pending.",
     "nextActionMobileTaskReview": "Native 3e9c969 is local only. With both next-action flags on and delegation off, scoped mobile enquiry history warns when the current page hides stale task assignments; target/device and release acceptance remain pending.",
-    "nextActionTaskRepair": "Staged web/native global-manager repair requires next-action gates. Native a591e0c local only; target query, recovery, browser/device, deployment and OTA remain unverified."
+    "nextActionTaskRepair": "Staged web/native global-manager repair has synthetic web draft, native background and recurring completion coverage; native 209d2b7 local only. Target query, recovery, browser/device, deployment and OTA remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:17:51.509Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zp1nh6/typecheck.log"
+      "checkedAt": "2026-12-07T06:21:14.454Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xCfC9H/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:18:23.363Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zp1nh6/test.log"
+      "checkedAt": "2026-12-07T06:21:45.506Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xCfC9H/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:18:30.137Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zp1nh6/build.log"
+      "checkedAt": "2026-12-07T06:21:52.050Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xCfC9H/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T06:18:52.923Z",
-  "verifiedSourceFingerprint": "f12a81b8e69f058ad7e42edef2cd653faad687faeb5cb2b94b71870f7b5843e4"
+  "updatedAt": "2026-12-07T06:22:07.576Z",
+  "verifiedSourceFingerprint": "5ec0609b79145a16f30870faca88f84547ca1cc4f36157cfa465d17da68a5f8e"
 }

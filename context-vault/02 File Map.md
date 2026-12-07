@@ -1002,3 +1002,5 @@ Web `app/admin/lead-appointments.tsx` contains the scoped appointment-review and
 Native `src/FollowUpHistory.tsx` displays per-page hidden-assignment guidance from the scoped mobile API; `tests/follow-up-history-assignment.test.mjs` covers its synthetic warning. [[Sessions/2026-12-06-next-action]]
 
 `app/admin/next-action.server.ts` handles stale follow-up assignment repair; `app/admin/tasks.tsx` and `app/admin/mobile-api.ts` expose it, and native `src/TaskRepair.tsx` stages its mobile interface. [[Sessions/2026-12-06-next-action]]
+
+`tests/task-assignment-repair-guard.test.mjs` covers synthetic web repair drafts; native `tests/task-repair-interaction.test.mjs` covers uncertainty and background handling. [[Sessions/2026-12-06-next-action]]
