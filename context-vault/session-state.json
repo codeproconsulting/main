@@ -18,7 +18,7 @@
       "id": "CRM-NEXT-ACTION-POLICY",
       "description": "Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy.",
       "status": "pending",
-      "evidence": "Web/native guidance, manager exception service and experimental checks for common mutation paths are staged; feature remains default-off and incomplete."
+      "evidence": "Web/native guidance, manager exception service and experimental checks for common mutation paths are staged. Synthetic checks reject restricted-manager enquiry ownership; feature remains default-off and incomplete."
     },
     {
       "id": "CRM-NEXT-ACTION-INTEGRITY",
@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue next-action writer/lock and delayed cross-process recovery audit, then address legacy remediation. Validate target query/index and actual browser/device behavior separately; keep flags disabled.",
+      "action": "Continue auditing all next-action direct writers and delayed cross-process recovery, including staff role and appointment ownership changes; address legacy remediation. Validate target query/index and browser/device behavior separately; keep flags disabled.",
       "files": [
         "app/admin/operations.server.ts",
         "app/admin/mobile-api.ts",
@@ -379,31 +379,32 @@
     "reusableChecklists": "Connected source staged; synthetic scope, races, manager web, audit recovery, native background and CRM/native general checks pass. Native fa29fd0 local only; target schema, scanner, device and deployment pending; gates off.",
     "documentFollowUps": "Connected source staged; synthetic status/reassignment races, exact retry, lost task acknowledgement and interrupted-audit checks plus CRM verifier pass. Native 2d6b776 local only; target lock recovery, worker, browser/device and release pending.",
     "inactivityReview": "Connected source staged; isolated built-worker synthetic restart, actor/owner/closure race, degraded health and simulated lock recovery checks plus CRM verifier pass. Native 7178fea local only. Target activity completeness/index/coordination, worker, browser/device and deployment pending; gates off.",
-    "nextActionRepairBackground": "Native e9c678a is local only; simulated background draft preservation and current manager/counselor access checks pass. Target, device and release acceptance remain pending."
+    "nextActionRepairBackground": "Native e9c678a is local only; simulated background draft preservation and current manager/counselor access checks pass. Target, device and release acceptance remain pending.",
+    "nextActionOwnerValidation": "Restricted-manager owners are flagged for review and rejected under experimental enforcement in source; target schema and real distributed acceptance remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:58:03.653Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U2HSv1/typecheck.log"
+      "checkedAt": "2026-12-07T06:01:10.354Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vLC4cW/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:58:35.879Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U2HSv1/test.log"
+      "checkedAt": "2026-12-07T06:01:42.035Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vLC4cW/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:58:43.049Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U2HSv1/build.log"
+      "checkedAt": "2026-12-07T06:01:48.799Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vLC4cW/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:58:56.546Z",
-  "verifiedSourceFingerprint": "b4bae16c2f478892598d1c01deef02fad71fdd37cba4dfe640db0e368edc9ee3"
+  "updatedAt": "2026-12-07T06:02:00.812Z",
+  "verifiedSourceFingerprint": "3ae07feb910ea529c6a08e3f0b6795b8cbd9ceb428c77d5eb823498040195778"
 }

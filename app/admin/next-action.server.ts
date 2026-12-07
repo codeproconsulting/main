@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {AppwriteError,createDocument,getDocument,listDocuments,query,updateDocument} from '~/lib/appwrite.server';
-import {canManage,canUseCRM,type Lead,type Staff,type Task} from './domain';
+import {canManage,canUseCRM,isRestrictedManager,type Lead,type Staff,type Task} from './domain';
 import type {Appointment} from './calendar.server';
 import {allow,audit,dateField,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
 import {nextAction} from './next-action';
@@ -25,7 +25,7 @@ async function records<T extends {$id:string}>(collection:'tasks'|'appointments'
 }
 async function ownerNeedsReview(lead:Lead){
  if(!lead.owner||closedLeadStages.includes(lead.stage))return false;
- try{const owner=await getDocument<Staff>('staff',lead.owner);return !owner.active||Boolean(owner.revocationPending)||!canUseCRM(owner);}catch(error){if(error instanceof AppwriteError&&error.status===404)return true;throw error;}
+ try{const owner=await getDocument<Staff>('staff',lead.owner);return !owner.active||Boolean(owner.revocationPending)||!canUseCRM(owner)||isRestrictedManager(owner);}catch(error){if(error instanceof AppwriteError&&error.status===404)return true;throw error;}
 }
 async function verifiedTasks(tasks:Task[]){
  if(process.env.CRM_TASK_DELEGATION_ENABLED!=='true')return tasks;

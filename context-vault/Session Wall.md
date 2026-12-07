@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Web/native guidance, manager exception service and experimental checks for common mutation paths are staged; feature remains default-off and incomplete. |
+| CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Web/native guidance, manager exception service and experimental checks for common mutation paths are staged. Synthetic checks reject restricted-manager enquiry ownership; feature remains default-off and incomplete. |
 | CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | A manager-only bounded live review queue stages legacy discovery on web/native; it is not a consistent snapshot or release-readiness proof. Direct-writer audit, target lock/query/recovery and legacy remediation remain open. |
 | CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Web/native review and enquiry links are staged; synthetic scope, paging, oversized histories, API, repair background and revoked-access checks pass. Physical browser/device and target acceptance remain open. |
 
 ## Exact next actions
 
-1. Continue next-action writer/lock and delayed cross-process recovery audit, then address legacy remediation. Validate target query/index and actual browser/device behavior separately; keep flags disabled.
+1. Continue auditing all next-action direct writers and delayed cross-process recovery, including staff role and appointment ownership changes; address legacy remediation. Validate target query/index and browser/device behavior separately; keep flags disabled.
    Files: `app/admin/operations.server.ts`, `app/admin/mobile-api.ts`, `app/admin/next-action.server.ts`, `../Proconsulting-App/src/AppointmentRepair.tsx`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
@@ -197,9 +197,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:58:03.653Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U2HSv1/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:58:35.879Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U2HSv1/test.log`
-- **passed**: `npm run build` (2026-12-07T05:58:43.049Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U2HSv1/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T06:01:10.354Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vLC4cW/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T06:01:42.035Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vLC4cW/test.log`
+- **passed**: `npm run build` (2026-12-07T06:01:48.799Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vLC4cW/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -384,5 +384,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **documentFollowUps**: Connected source staged; synthetic status/reassignment races, exact retry, lost task acknowledgement and interrupted-audit checks plus CRM verifier pass. Native 2d6b776 local only; target lock recovery, worker, browser/device and release pending.
 - **inactivityReview**: Connected source staged; isolated built-worker synthetic restart, actor/owner/closure race, degraded health and simulated lock recovery checks plus CRM verifier pass. Native 7178fea local only. Target activity completeness/index/coordination, worker, browser/device and deployment pending; gates off.
 - **nextActionRepairBackground**: Native e9c678a is local only; simulated background draft preservation and current manager/counselor access checks pass. Target, device and release acceptance remain pending.
+- **nextActionOwnerValidation**: Restricted-manager owners are flagged for review and rejected under experimental enforcement in source; target schema and real distributed acceptance remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

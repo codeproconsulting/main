@@ -1206,3 +1206,5 @@ Experimental counselor manual entry now stages a deterministic initial follow-up
 Next-action bounded scans accept positive verified evidence but still flag truncated scans without a verified action. This does not prove a complete readiness review. [[Sessions/2026-12-06-next-action]]
 
 Native appointment repair preserves drafts across background transitions and requires renewed access before display; synthetic interactions and server revocation checks pass. Native `e9c678a` remains local; target and device acceptance are pending. [[Sessions/2026-12-06-next-action]]
+
+Next-action source flags restricted-manager enquiry owners and blocks their assignment under experimental enforcement. Synthetic review and reassignment checks pass; distributed target acceptance is pending. [[Sessions/2026-12-06-next-action]]
