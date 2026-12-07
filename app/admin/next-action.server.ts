@@ -3,7 +3,7 @@ import {canManage,canUseCRM,type Lead,type Staff,type Task} from './domain';
 import type {Appointment} from './calendar.server';
 import {allow,audit,dateField,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
 import {nextAction} from './next-action';
-import {activeTaskAssignee,currentTaskAssignment} from './reminder-policy';
+import {activeTaskAssignee,closedLeadStages,currentTaskAssignment} from './reminder-policy';
 
 type Exception = {leadId:string;reason:string;expiresAt:string;active:boolean;version:number};
 const idPattern=/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/;
@@ -20,6 +20,10 @@ async function records<T extends {$id:string}>(collection:'tasks'|'appointments'
  }
  throw new Response('Too many linked records to verify the next action.',{status:503});
 }
+async function ownerNeedsReview(lead:Lead){
+ if(!lead.owner||closedLeadStages.includes(lead.stage))return false;
+ try{const owner=await getDocument<Staff>('staff',lead.owner);return !owner.active||Boolean(owner.revocationPending)||!canUseCRM(owner);}catch(error){if(error instanceof AppwriteError&&error.status===404)return true;throw error;}
+}
 async function verifiedTasks(tasks:Task[]){
  if(process.env.CRM_TASK_DELEGATION_ENABLED!=='true')return tasks;
  const ids=[...new Set(tasks.filter(task=>task.status==='Open'&&task.delegatedFrom).map(task=>task.owner))];
@@ -30,6 +34,7 @@ async function verifiedTasks(tasks:Task[]){
 // Caller holds the enquiry lock; the enforcement gate must stay off until all writers are covered.
 export async function requireNextAction(lead:Lead,options:{taskId?:string;taskIds?:string[];task?:Task;appointmentId?:string;appointment?:Appointment;previousOwner?:string;exceptionOverride?:Exception|null}={}){
  if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=='true')return;
+ if(await ownerNeedsReview(lead))throw new Response('Reassign this enquiry to an active counselor before saving.',{status:400});
  const [foundTasks,foundAppointments,exception]=await Promise.all([records<Task>('tasks',lead.$id),records<Appointment>('appointments',lead.$id),exceptionFor(lead.$id)]);
  if(exception&&typeof exception.active!=='boolean')throw new Response('Next-action exception needs administrator review.',{status:409});
  const previousOwner=options.previousOwner;
@@ -40,12 +45,13 @@ export async function requireNextAction(lead:Lead,options:{taskId?:string;taskId
  if(options.appointment)appointments.push(options.appointment);
  const selected=options.exceptionOverride===undefined?(exception?.active?exception:null):options.exceptionOverride;
  const result=nextAction(lead,tasks,appointments,selected,Date.now(),process.env.CRM_TASK_DELEGATION_ENABLED==='true');
- if(result.status==='missing'||result.status==='needs-review')throw new Response(result.status==='missing'?'Schedule another follow-up or appointment, or ask a manager for an exception before saving.':'Resolve invalid next-action records before saving.',{status:409});
+ if(result.status==='missing'||result.status==='needs-review')throw new Response(result.status==='missing'?'Schedule another follow-up or appointment, or ask a manager for an exception before saving.':'Resolve invalid next-action records before saving.',{status:400});
 }
 export async function readNextAction(staff:Staff,id:string){
  enabled();if(!idPattern.test(id))throw new Response('Invalid enquiry reference.',{status:400});
  return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
   const actor=await actorFor(staff),lead=await leadFor(actor,id);
+  if(await ownerNeedsReview(lead))return {result:{status:"needs-review" as const},exceptionVersion:(await exceptionFor(id))?.version||0,canManage:canManage(actor)};
   const [tasks,appointments,exception]=await Promise.all([records<Task>('tasks',id),records<Appointment>('appointments',id),exceptionFor(id)]);
   if(exception&&typeof exception.active!=='boolean')throw new Response('Next-action exception needs administrator review.',{status:409});
   return {result:nextAction(lead,await verifiedTasks(tasks),appointments,exception?.active?exception:null,Date.now(),process.env.CRM_TASK_DELEGATION_ENABLED==='true'),exceptionVersion:exception?.version||0,canManage:canManage(actor)};

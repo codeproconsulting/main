@@ -41,3 +41,11 @@ Synthetic checks cover simultaneous task completions, closure and reopening, las
 Experimental checks now cover duplicate task and appointment moves, coordinated application/task moves, duplicate follow-up date reconciliation, restoration and delegation. Recurring completion may count a validated future successor; uncertain successor activation retains existing reconciliation locks. Managers can reach the exception page from an archived duplicate before restoring it. Scoped guidance and enforcement check delegated assignees are currently active; this is a point-in-time check, not a guarantee that a person remains active later.
 
 Synthetic tests cover the listed move/restore, recurrence, inactive delegate and date reconciliation paths; current-source CRM typecheck, repository tests and build passed. The earlier statement that all recurring completions require a separate action is superseded. Direct writers and workers, cross-process races, legacy remediation and browser/device/target acceptance still require audit. Flags remain default-off and unprovisioned.
+
+## Intake and owner audit — 2026-12-07
+
+The team administration service ordinarily prevents CRM-access removal while enquiries remain assigned, but legacy or external changes can still leave an inactive owner. Scoped guidance now marks that situation for review, while a manager may reassign to an active owner. This check is point-in-time; not every mutation currently shares the staff lock.
+
+Policy rejection is a 400 validation response rather than a stale-version 409, so native online editors need not freeze a draft after a known rejection; the native offline queue retains rejected items for review. Synthetic authenticated web-task and mobile API checks verify the actionable message. Actual browser/device interactions remain unverified.
+
+A verified release blocker remains: when enforcement is enabled, routing and claims cannot assign unassigned intake without an existing next action. Synthetic tests show the enquiry remains unassigned and pending, but work is deferred. Implement retry-safe coordinated assignment plus initial follow-up before activation; do not mistake preservation for a complete intake workflow. Target release notes are in `deploy/CRM-DEPLOYMENT.md`. Current-source CRM typecheck, tests and build passed.

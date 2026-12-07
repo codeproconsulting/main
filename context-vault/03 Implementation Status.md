@@ -1192,3 +1192,5 @@ CRM-NEXT-ACTION-01 web/native guidance and manager exceptions are staged; they e
 CRM-NEXT-ACTION-01 adds experimental prospective guards for common mutations and offline retry under a separate default-off flag. The policy is incomplete and must not be activated; see [[Sessions/2026-12-06-next-action]].
 
 CRM-NEXT-ACTION-01 now stages additional duplicate, recurrence and delegation safeguards; direct-writer audit and external acceptance remain open. [[Sessions/2026-12-06-next-action]]
+
+CRM-NEXT-ACTION-01 must add coordinated assignment and initial follow-up: enabling staged enforcement currently defers unassigned intake routing and claims. Owner-status and synthetic web/mobile rejection checks are staged. [[Sessions/2026-12-06-next-action]]

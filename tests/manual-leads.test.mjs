@@ -1565,12 +1565,12 @@ test('staged next-action enforcement protects the last action and offline retrie
  try{
   const lead={$id:'policy-lead',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'',version:1};leads.set(lead.$id,lead);
   const task={$id:'policy-task',leadId:lead.$id,owner:lead.owner,status:'Open',dueAt:'2030-01-01T10:00:00Z',version:1};dependencies.tasks.set(task.$id,task);
-  await assert.rejects(()=>crm.changeTask(counselor,task.$id,'complete','1','Synthetic'),errorStatus(409));assert.equal(dependencies.tasks.get(task.$id).status,'Open');
-  const input={submissionId:token,version:1,intent:'complete',outcome:'Synthetic'};await assert.rejects(()=>offlineFollowUp.applyOfflineFollowUp(counselor,task.$id,input),errorStatus(409));assert.equal(activities.size,0);
+  await assert.rejects(()=>crm.changeTask(counselor,task.$id,'complete','1','Synthetic'),errorStatus(400));assert.equal(dependencies.tasks.get(task.$id).status,'Open');
+  const input={submissionId:token,version:1,intent:'complete',outcome:'Synthetic'};await assert.rejects(()=>offlineFollowUp.applyOfflineFollowUp(counselor,task.$id,input),errorStatus(400));assert.equal(activities.size,0);
   const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');await service.saveNextActionException(manager,lead.$id,{active:true,reason:'Synthetic',expiresAt:'2099-01-01T00:00:00Z',version:0});
   assert.deepEqual(await offlineFollowUp.applyOfflineFollowUp(counselor,task.$id,input),{confirmed:true,version:2});
   assert.deepEqual(await offlineFollowUp.applyOfflineFollowUp(counselor,task.$id,input),{confirmed:true,version:2});
-  await assert.rejects(()=>service.saveNextActionException(manager,lead.$id,{active:false,reason:'',expiresAt:'',version:1}),errorStatus(409));
+  await assert.rejects(()=>service.saveNextActionException(manager,lead.$id,{active:false,reason:'',expiresAt:'',version:1}),errorStatus(400));
   lead.nextFollowUp='2099-01-01T00:00:00Z';await service.saveNextActionException(manager,lead.$id,{active:false,reason:'',expiresAt:'',version:1});
  }finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_NEXT_ACTION_ENABLED;delete process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED;}
 });
@@ -1581,7 +1581,7 @@ test('next-action guard serializes competing completions and permits closing a l
   const lead={$id:'policy-lead',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'',version:1};leads.set(lead.$id,lead);
   for(const id of ['task-one','task-two'])dependencies.tasks.set(id,{$id:id,leadId:lead.$id,owner:lead.owner,status:'Open',dueAt:'2030-01-01T10:00:00Z',version:1});
   const results=await Promise.allSettled(['task-one','task-two'].map(id=>crm.changeTask(counselor,id,'complete','1','Synthetic')));
-  assert.equal(results.filter(result=>result.status==='fulfilled').length,1);assert.equal(results.filter(result=>result.status==='rejected'&&result.reason.status===409).length,1);
+  assert.equal(results.filter(result=>result.status==='fulfilled').length,1);assert.equal(results.filter(result=>result.status==='rejected'&&result.reason.status===400).length,1);
   const fields=form({version:'1',stage:'Lost',priority:'Normal',nextFollowUp:'',reason:'Synthetic closure'});assert.equal((await crm.updateLead(counselor,lead.$id,fields)).stage,'Lost');
  }finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
 });
@@ -1592,8 +1592,8 @@ test('next-action guard checks appointment cancellation and reopening',async()=>
   const lead={$id:'policy-lead',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'',version:1};leads.set(lead.$id,lead);
   dependencies.appointments.set('booking',{$id:'booking',leadId:lead.$id,owner:lead.owner,title:'Synthetic',status:'Booked',startsAt:'2099-01-01T10:00:00Z',endsAt:'2099-01-01T11:00:00Z',location:'',notes:'',version:1});
   const fields=form({id:'booking',leadId:lead.$id,version:'1',title:'Synthetic',status:'Cancelled',startsAt:'2099-01-01T10:00:00Z',endsAt:'2099-01-01T11:00:00Z',reason:'Synthetic'});
-  await assert.rejects(()=>operations.saveAppointment(counselor,fields),errorStatus(409));assert.equal(dependencies.appointments.get('booking').status,'Booked');
-  lead.stage='Lost';dependencies.appointments.get('booking').status='Cancelled';const reopen=form({version:'1',stage:'New',priority:'Normal',nextFollowUp:'',reason:''});await assert.rejects(()=>crm.updateLead(counselor,lead.$id,reopen),errorStatus(409));
+  await assert.rejects(()=>operations.saveAppointment(counselor,fields),errorStatus(400));assert.equal(dependencies.appointments.get('booking').status,'Booked');
+  lead.stage='Lost';dependencies.appointments.get('booking').status='Cancelled';const reopen=form({version:'1',stage:'New',priority:'Normal',nextFollowUp:'',reason:''});await assert.rejects(()=>crm.updateLead(counselor,lead.$id,reopen),errorStatus(400));
   reopen.set('nextFollowUp','2099-01-01T10:00:00Z');assert.equal((await crm.updateLead(counselor,lead.$id,reopen)).stage,'New');
  }finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
 });
@@ -1603,10 +1603,10 @@ test('next-action guards duplicate moves and restoration without losing linked w
  try{
   const base={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id,nextFollowUp:''};leads.set('source',{$id:'source',...base});leads.set('retained',{$id:'retained',...base});
   const task={$id:'task',leadId:'source',owner:counselor.$id,version:1,status:'Open',title:'Synthetic',dueAt:'2099-01-01T10:00:00Z'};dependencies.tasks.set('task',task);
-  const tf=form({retainedEnquiry:'retained',taskId:'task',taskVersion:'1',reason:'Synthetic',version:'1',targetVersion:'1'});await assert.rejects(()=>crm.moveDuplicateTask(manager,'source',tf),errorStatus(409));assert.equal(dependencies.tasks.get('task').leadId,'source');
+  const tf=form({retainedEnquiry:'retained',taskId:'task',taskVersion:'1',reason:'Synthetic',version:'1',targetVersion:'1'});await assert.rejects(()=>crm.moveDuplicateTask(manager,'source',tf),errorStatus(400));assert.equal(dependencies.tasks.get('task').leadId,'source');
   dependencies.tasks.clear();dependencies.appointments.set('booking',{$id:'booking',leadId:'source',owner:counselor.$id,version:1,title:'Synthetic',startsAt:'2099-01-01T10:00:00Z',endsAt:'2099-01-01T11:00:00Z',status:'Booked',location:'',notes:''});
-  const af=form({retainedEnquiry:'retained',appointmentId:'booking',appointmentVersion:'1',reason:'Synthetic',version:'1',targetVersion:'1'});await assert.rejects(()=>crm.moveDuplicateAppointment(manager,'source',af),errorStatus(409));assert.equal(dependencies.appointments.get('booking').leadId,'source');
-  dependencies.appointments.clear();Object.assign(leads.get('source'),{stage:'Archived',duplicateOf:'retained',duplicatePriorStage:'New'});const restore=form({intent:'restore-duplicate',reason:'Synthetic',version:'1'});await assert.rejects(()=>crm.resolveDuplicate(manager,'source',restore),errorStatus(409));leads.get('source').nextFollowUp='2099-01-01T10:00:00Z';assert.equal((await crm.resolveDuplicate(manager,'source',restore)).stage,'New');
+  const af=form({retainedEnquiry:'retained',appointmentId:'booking',appointmentVersion:'1',reason:'Synthetic',version:'1',targetVersion:'1'});await assert.rejects(()=>crm.moveDuplicateAppointment(manager,'source',af),errorStatus(400));assert.equal(dependencies.appointments.get('booking').leadId,'source');
+  dependencies.appointments.clear();Object.assign(leads.get('source'),{stage:'Archived',duplicateOf:'retained',duplicatePriorStage:'New'});const restore=form({intent:'restore-duplicate',reason:'Synthetic',version:'1'});await assert.rejects(()=>crm.resolveDuplicate(manager,'source',restore),errorStatus(400));leads.get('source').nextFollowUp='2099-01-01T10:00:00Z';assert.equal((await crm.resolveDuplicate(manager,'source',restore)).stage,'New');
  }finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_DUPLICATE_APPOINTMENT_MOVE_ENABLED;}
 });
 
@@ -1622,7 +1622,7 @@ test('coordinated application moves cannot move the final open action',async()=>
  process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED='true';process.env.CRM_DUPLICATE_CASE_TASK_MOVE_ENABLED='true';options.strictQueue=true;
  try{
   const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id,nextFollowUp:''};leads.set('source',{$id:'source',...lead});leads.set('retained',{$id:'retained',...lead});dependencies.cases.set('case-one',{$id:'case-one',leadId:'source',owner:counselor.$id,version:1});dependencies.tasks.set('task-one',{$id:'task-one',caseId:'case-one',leadId:'source',owner:counselor.$id,status:'Open',dueAt:'2099-01-01T00:00:00Z',version:1});
-  const fields=form({retainedEnquiry:'retained',applicationId:'case-one',applicationVersion:'1',version:'1',targetVersion:'1',reason:'Synthetic'});await assert.rejects(()=>crm.moveDuplicateApplication(manager,'source',fields),errorStatus(409));assert.equal(dependencies.tasks.get('task-one').leadId,'source');assert.equal(dependencies.cases.get('case-one').leadId,'source');
+  const fields=form({retainedEnquiry:'retained',applicationId:'case-one',applicationVersion:'1',version:'1',targetVersion:'1',reason:'Synthetic'});await assert.rejects(()=>crm.moveDuplicateApplication(manager,'source',fields),errorStatus(400));assert.equal(dependencies.tasks.get('task-one').leadId,'source');assert.equal(dependencies.cases.get('case-one').leadId,'source');
   leads.get('source').nextFollowUp='2099-01-02T00:00:00Z';await crm.moveDuplicateApplication(manager,'source',fields);assert.equal(dependencies.tasks.get('task-one').leadId,'retained');
  }finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED;delete process.env.CRM_DUPLICATE_CASE_TASK_MOVE_ENABLED;}
 });
@@ -1637,5 +1637,15 @@ test('next-action guidance excludes an inactive delegated assignee and allows a 
 
 test('duplicate date reconciliation cannot remove the source enquiry last action',async()=>{
  process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED='true';options.strictQueue=true;
- try{const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};leads.set('source',{$id:'source',...lead,nextFollowUp:'2099-01-01T10:00:00Z'});leads.set('retained',{$id:'retained',...lead,nextFollowUp:'2099-01-02T10:00:00Z'});const fields=form({retainedEnquiry:'retained',version:'1',targetVersion:'1',dateChoice:'source',reason:'Synthetic'});await assert.rejects(()=>crm.reconcileDuplicateFollowUp(manager,'source',fields),errorStatus(409));assert.equal(leads.get('source').nextFollowUp,'2099-01-01T10:00:00Z');dependencies.tasks.set('task',{$id:'task',leadId:'source',owner:counselor.$id,status:'Open',dueAt:'2099-01-01T10:00:00Z',version:1});await crm.reconcileDuplicateFollowUp(manager,'source',fields);assert.equal(leads.get('source').nextFollowUp,'');}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;}
+ try{const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};leads.set('source',{$id:'source',...lead,nextFollowUp:'2099-01-01T10:00:00Z'});leads.set('retained',{$id:'retained',...lead,nextFollowUp:'2099-01-02T10:00:00Z'});const fields=form({retainedEnquiry:'retained',version:'1',targetVersion:'1',dateChoice:'source',reason:'Synthetic'});await assert.rejects(()=>crm.reconcileDuplicateFollowUp(manager,'source',fields),errorStatus(400));assert.equal(leads.get('source').nextFollowUp,'2099-01-01T10:00:00Z');dependencies.tasks.set('task',{$id:'task',leadId:'source',owner:counselor.$id,status:'Open',dueAt:'2099-01-01T10:00:00Z',version:1});await crm.reconcileDuplicateFollowUp(manager,'source',fields);assert.equal(leads.get('source').nextFollowUp,'');}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;}
+});
+
+test('next-action guidance flags inactive owners and allows a managed reassignment',async()=>{
+ process.env.CRM_NEXT_ACTION_ENABLED='true';process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';options.strictQueue=true;
+ try{const lead={$id:'lead',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'2099-01-01T00:00:00Z',version:1};leads.set('lead',lead);const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');profiles.set(counselor.$id,{...counselor,active:false});assert.equal((await service.readNextAction(manager,'lead')).result.status,'needs-review');const fields=form({version:'1',stage:'New',priority:'Normal',owner:manager.$id,nextFollowUp:lead.nextFollowUp,reason:'Synthetic reassignment'});assert.equal((await crm.updateLead(manager,'lead',fields)).owner,manager.$id);}finally{delete process.env.CRM_NEXT_ACTION_ENABLED;delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
+});
+
+test('staged next-action policy preserves unassigned intake when routing has no action',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.CRM_LEAD_CLAIM_ENABLED='true';options.strictQueue=true;
+ try{await routing.saveRoutingSettings(manager,form({counselor:counselor.$id,availability:'available',capacity:'5'}));const lead=await manual.createManualLead(manager,form());leads.set(lead.$id,{...lead,intakeRouting:'pending'});const result=await worker.routeIntakePage(manager.$id);assert.equal(result.deferred,1);assert.equal(leads.get(lead.$id).owner,'');assert.equal(leads.get(lead.$id).intakeRouting,'pending');await assert.rejects(()=>claimService.claimEnquiry(counselor,lead.$id,lead.version),errorStatus(400));assert.equal(leads.get(lead.$id).owner,'');}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_LEAD_CLAIM_ENABLED;}
 });

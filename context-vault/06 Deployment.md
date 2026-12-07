@@ -967,3 +967,5 @@ CRM-NEXT-ACTION-01 has an unprovisioned source-only exception collection and a d
 Mobile next-action endpoints additionally require `CRM_MOBILE_NEXT_ACTION_ENABLED`; neither flag should be enabled until source enforcement, schema and target release acceptance are complete. [[Sessions/2026-12-06-next-action]]
 
 `CRM_NEXT_ACTION_ENFORCE_ENABLED` is an experimental source gate with incomplete writer coverage. Do not enable it; no enforcement configuration or schema has been applied. [[Sessions/2026-12-06-next-action]]
+
+The deployment guide records the next-action intake-assignment blocker and target release gates. No flags or schema have been changed. [[Sessions/2026-12-06-next-action]]
