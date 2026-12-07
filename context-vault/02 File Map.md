@@ -1016,3 +1016,5 @@ Native `src/FollowUpHistory.tsx` displays per-page hidden-assignment guidance fr
 `app/admin/staff-timezone-value.ts` validates stored zones; `app/admin/display-timezone.tsx` supplies per-request web display formatting. Native `src/staff-timezone-context.tsx` supplies account-scoped formatting. The account context also feeds `src/SavedAgenda.tsx`, `src/SavedApplications.tsx`, `src/AppointmentCreate.tsx`, `src/ContactProfile.tsx`, report and article recovery screens. [[Sessions/2026-12-07-staff-timezone]]
 
 Native `src/refresh-session-timezone.ts` validates the optional workspace timezone profile against the active staff ID; `src/NativeWorkspace.tsx` persists it before applying. The team-only session does not call this workspace endpoint. [[Sessions/2026-12-07-staff-timezone]]
+
+Native `src/use-team-timezone-refresh.ts` handles foreground timezone refresh for team-only sessions; `tests/team-timezone-refresh.test.mjs` exercises account changes, background, availability and revocation. [[Sessions/2026-12-07-staff-timezone]]

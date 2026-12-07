@@ -24,25 +24,23 @@
       "id": "TIMEZONE-DISPLAY",
       "description": "Web and native staff date displays use the selected timezone consistently without changing stored instants.",
       "status": "pending",
-      "evidence": "Shared web/native instant displays and standard native refresh use the account timezone. Synthetic SSR isolation, saved-view fallback, account ID rejection and unchanged instant checks pass. Team-only refresh and real account-switch/browser/device acceptance remain pending; month and office-week boundaries retain their semantics."
+      "evidence": "Shared web/native instant displays, standard workspace refresh and restricted team foreground refresh use account timezone. Synthetic SSR, saved-view fallback and team account-switch/background tests pass. Real browser/device and target acceptance remain pending; month and office-week semantics unchanged."
     },
     {
       "id": "TIMEZONE-OPS",
       "description": "Offline behavior, legacy defaults, schema and rollout are documented and tested.",
       "status": "pending",
-      "evidence": "Synthetic encrypted-cache tests preserve session zone and legacy fallback. Standard workspace refresh validates the account and only applies an externally changed zone after saving the updated offline session; old or invalid API profiles preserve the prior zone. Team-only refresh, actual offline/device, schema and release acceptance remain pending."
+      "evidence": "Synthetic encrypted-cache tests preserve zone and legacy fallback. Standard refresh saves before applying; team-only foreground handles stale account, background, unavailable service and revoked access. Real cache failure/account-switch/device, schema and release acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement account-safe timezone refresh for restricted team-only native sessions, which do not load the normal workspace. Test foreground/background, unavailable service, account switch and revoked access; add stronger integration checks for standard workspace refresh and cache write failure. Preserve UTC and scheduling boundaries.",
+      "action": "The timezone source paths are staged; do not mark release acceptance complete. Continue to the next approved missing end-to-end source feature from the implementation plan and ledger, keeping target/device and stronger real storage/account-switch acceptance recorded as deferred. Inspect current code before choosing a feature.",
       "files": [
-        "../Proconsulting-App/src/NativeWorkspace.tsx",
-        "../Proconsulting-App/src/refresh-session-timezone.ts",
-        "../Proconsulting-App/src/TeamCalendar.tsx",
-        "../Proconsulting-App/tests/refresh-session-timezone.test.mjs",
-        "app/admin/mobile-api.ts"
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
+        "context-vault/Feature Ledger.md",
+        "context-vault/Sessions/2026-12-07-staff-timezone.md"
       ]
     }
   ],
@@ -400,24 +398,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:25:23.810Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jb3D5F/typecheck.log"
+      "checkedAt": "2026-12-07T11:28:26.107Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fdsqxb/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:25:58.544Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jb3D5F/test.log"
+      "checkedAt": "2026-12-07T11:28:58.831Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fdsqxb/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:26:05.722Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jb3D5F/build.log"
+      "checkedAt": "2026-12-07T11:29:05.686Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fdsqxb/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T11:26:26.018Z",
+  "updatedAt": "2026-12-07T11:29:39.900Z",
   "verifiedSourceFingerprint": "4cae32042ce6cc058fee09ae5222ac2f00fdd5fc932acb6f6c5c2403cc272449"
 }

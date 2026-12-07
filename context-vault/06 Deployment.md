@@ -999,3 +999,5 @@ STAFF-TIMEZONE-01 remains default-off and source-only: matched web/API/native ve
 STAFF-TIMEZONE-01 must remain gated pending actual additive schema, matching clients and real acceptance; offline saved-view source coverage is synthetic, not physical-device proof. [[Sessions/2026-12-07-staff-timezone]]
 
 The optional workspace timezone profile is returned only when both staff and mobile timezone gates are enabled; old clients ignore it and old servers omit it. Both clients and target schema still need coordinated acceptance before enabling. [[Sessions/2026-12-07-staff-timezone]]
+
+Team-only timezone refresh uses the same default-off staff/mobile feature gates and authenticated endpoint as staff settings. Target schema and real device acceptance remain required before rollout. [[Sessions/2026-12-07-staff-timezone]]

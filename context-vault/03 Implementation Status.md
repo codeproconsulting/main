@@ -1238,3 +1238,5 @@ STAFF-TIMEZONE-01 remains staged and default-off. Shared web formatter screens a
 STAFF-TIMEZONE-01 standalone saved agenda/application, booking confirmation, contact profile, report and article recovery instant displays now use the account preference. Scheduling entry and office-week boundaries still use Karachi, and finance month labels retain month semantics. Cross-device preference refresh and real target/browser/device acceptance remain pending. [[Sessions/2026-12-07-staff-timezone]]
 
 STAFF-TIMEZONE-01 standard mobile workspace refresh now picks up externally changed preference after successful offline save. Restricted team-only sessions, real target/account-switch/device acceptance and deployment remain pending. [[Sessions/2026-12-07-staff-timezone]]
+
+STAFF-TIMEZONE-01 standard and team-only source refresh paths are staged and synthetically tested. Actual target/browser/physical-device, end-to-end account switch and storage failure acceptance remain open; flags remain off. [[Sessions/2026-12-07-staff-timezone]]
