@@ -57,3 +57,8 @@ test('an exhausted definitive busy conflict releases the import lock for a safe 
  store.lockFor=()=>({acquire:async()=>{const error=Error('busy');error.status=409;throw error;},release:async()=>{throw Error('not owned');}});
  const result=await coordinatedImport(one,store,journal(),{acquire:async()=>{},release:async()=>{globalReleased++;}});assert.equal(result.busy,1);assert.equal(globalReleased,1);assert.equal(store.docs.size,0);
 });
+test('progress contains aggregate counts only and excludes unconfirmed writes',async()=>{
+ const plan=planEspoCsv(csv,mapping),store=target(),progress=[];store.createLead=async()=>{throw Error('lost acknowledgement');};
+ const result=await importEspoPlan(plan,store,{apply:true,journal:journal(),onProgress:value=>progress.push(value)});
+ assert.equal(result.uncertain,1);const last=progress.at(-1);assert.equal(last.phase,'import');assert.equal(last.processed,0);assert.equal(last.created,0);assert.equal(last.uncertain,1);assert.ok(!JSON.stringify(progress).includes('Synthetic'));assert.ok(!JSON.stringify(progress).includes('example.invalid'));
+});

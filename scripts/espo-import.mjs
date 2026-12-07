@@ -5,7 +5,7 @@ import {importEspoPlan,coordinatedImport} from './espo-lead-import.mjs';
 import {createImportJournal} from './espo-import-journal.mjs';
 import {appwriteTarget} from './espo-target-review.mjs';
 
-export async function main(args,env=process.env,targetFactory=appwriteTarget){
+export async function main(args,env=process.env,targetFactory=appwriteTarget,onProgress){
  let file='',mappingPath='',journalPath='',delimiter=',',apply=false;
  for(let i=0;i<args.length;i++){
   if(args[i]==='--file'&&args[i+1]&&!file)file=args[++i];
@@ -19,9 +19,9 @@ export async function main(args,env=process.env,targetFactory=appwriteTarget){
  const decoder=new TextDecoder('utf-8',{fatal:true}),[csv,rawMapping]=await Promise.all([readBounded(file,50*1024*1024),readBounded(mappingPath,256*1024)]);
  const mapping=JSON.parse(decoder.decode(rawMapping)),plan=planEspoCsv(decoder.decode(csv),mapping,{delimiter});
  const target=targetFactory({endpoint:env.APPWRITE_ENDPOINT,project:env.APPWRITE_PROJECT_ID,key:env.APPWRITE_API_KEY,database:env.APPWRITE_DATABASE_ID});
- if(!apply)return importEspoPlan(plan,target);
+ if(!apply)return importEspoPlan(plan,target,{onProgress});
  const journal=await createImportJournal(journalPath);
- try{return await coordinatedImport(plan,target,journal,target.importLock(mapping.sourceSystem));}
+ try{return await coordinatedImport(plan,target,journal,target.importLock(mapping.sourceSystem),{onProgress});}
  finally{await journal.close();}
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2)).then(result=>{console.log(JSON.stringify(result));if(result.conflicts||result.uncertain||result.busy)process.exitCode=1;}).catch(()=>{console.error('Import stopped. Inspect the private journal and retained locks before retrying.');process.exitCode=1;});
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2),process.env,appwriteTarget,progress=>process.stderr.write(JSON.stringify(progress)+"\n")).then(result=>{console.log(JSON.stringify(result));if(result.conflicts||result.uncertain||result.busy)process.exitCode=1;}).catch(()=>{console.error('Import stopped. Inspect the private journal and retained locks before retrying.');process.exitCode=1;});

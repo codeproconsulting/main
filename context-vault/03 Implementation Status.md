@@ -1283,3 +1283,5 @@ Synthetic HTTP tests now verify that a lost import acknowledgement retains sourc
 Synthetic tests cover temporary and persistent busy locks, safe release of owned locks, and uncertain failures; live import remains unperformed.
 
 Source-export comparison is staged and tested synthetically; comparing the original export to itself returned 5,433 unchanged rows. No later source export, delta import or cutover is verified.
+
+CRM branches are now crm-workspace and espo-compat; mobile-staff is local. Aggregate import progress is staged; no lead import performed.

@@ -37,3 +37,7 @@ The detailed approved plan lives at `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.m
 ## Privacy boundary
 
 No API keys, passwords, session tokens, `.env` contents, applicant information, or raw Ghost export settings belong here. Store names and purposes of configuration variables only. Record public hostnames and infrastructure verification results without secret-bearing output.
+
+## Branch naming
+
+The user requests project-specific branch names without the `codex/` prefix. The CRM development branch is `crm-workspace`, the focused migration release candidate is `espo-compat`, and the local mobile branch is `mobile-staff`. Preserve historical notes as history. [[09 Git and Background Work]]

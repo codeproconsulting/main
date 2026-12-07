@@ -54,3 +54,6 @@ Added bounded retries for definitive lock conflicts and safe stop on persistent 
 
 
 Added read-only aggregate source-export comparison, with synthetic tests and a self-comparison of the 5,433-row export. A fresh export and any changed-record handling remain pending; no target records changed.
+
+
+The user requested descriptive branch names without the agent prefix. GitHub branches and local checkouts renamed to crm-workspace and espo-compat; the local mobile branch is mobile-staff. Added aggregate-only progress reporting to staged import, with unconfirmed writes excluded. No import or deployment.

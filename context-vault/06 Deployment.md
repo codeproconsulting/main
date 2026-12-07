@@ -366,11 +366,11 @@ The workspace resource accepts the optional agenda=1 query flag. The implementat
 
 ## Native personal reminder inbox — 23 November
 
-Release the CRM mobile reminder endpoints before publishing the mobile update. Existing reminder storage and generator configuration are reused. Verify list, read and linked-record access with a test staff account on a physical phone after rollout. Mobile commit `59a0399` is local to `codex/mobile-staff`, which has no configured remote. The CRM API must reach the VPS before publishing a compatible mobile update. Physical-phone verification, VPS rollout and OTA publication are pending.
+Release the CRM mobile reminder endpoints before publishing the mobile update. Existing reminder storage and generator configuration are reused. Verify list, read and linked-record access with a test staff account on a physical phone after rollout. Mobile commit `59a0399` is local to `mobile-staff`, which has no configured remote. The CRM API must reach the VPS before publishing a compatible mobile update. Physical-phone verification, VPS rollout and OTA publication are pending.
 
 ## Native lead activity — 23 November
 
-Release the CRM first. Its online lead response enables the timeline control in a compatible mobile update. Existing activity storage and indexes are reused. Check an assigned lead and a permission change on a test phone after rollout. Mobile commit `7914a0a` is local to `codex/mobile-staff`, which has no remote. VPS rollout, OTA publication and physical-phone checks remain pending.
+Release the CRM first. Its online lead response enables the timeline control in a compatible mobile update. Existing activity storage and indexes are reused. Check an assigned lead and a permission change on a test phone after rollout. Mobile commit `7914a0a` is local to `mobile-staff`, which has no remote. VPS rollout, OTA publication and physical-phone checks remain pending.
 
 ## Native internal notes
 
@@ -1046,3 +1046,5 @@ Interrupted import can retain importer, lead and staff-access locks and block re
 A busy migration result can mean a partial confirmed import: reconcile before resuming with a new journal. Uncertain outcomes still retain locks for operator review.
 
 Keep the original CRM active and compare a fresh full export before migration reconciliation; changed or removed source records need explicit review.
+
+The focused migration candidate is on espo-compat; CRM development uses crm-workspace. The VPS reported detached state, and deployment remains unverified.

@@ -57,7 +57,7 @@ Use a dedicated checkout so testing cannot overwrite the existing public website
 
 ```bash
 sudo install -d -o "$USER" -g "$(id -gn)" /srv/proconsulting-crm
-git clone --branch codex/crm-workspace git@github.com:codeproconsulting/main.git /srv/proconsulting-crm
+git clone --branch crm-workspace git@github.com:codeproconsulting/main.git /srv/proconsulting-crm
 cd /srv/proconsulting-crm
 git status --short
 git rev-parse HEAD

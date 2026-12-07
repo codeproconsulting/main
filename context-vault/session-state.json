@@ -24,7 +24,7 @@
       "id": "ESPO-IMPORT",
       "description": "Reviewed records import idempotently with source identity, provenance and explicit mappings.",
       "status": "pending",
-      "evidence": "Importer stages per-lead/staff locks, bounded retries only for definitive 409 lock conflicts, local journal and source import lock; synthetic tests cover busy and uncertain states. Target write, deployment and recovery remain unverified."
+      "evidence": "Importer has aggregate-only review and confirmed-write progress, per-lead/staff locks, bounded busy handling and durable journal; synthetic tests pass. Target write, deployment and recovery remain unverified."
     },
     {
       "id": "ESPO-RECONCILE",
@@ -218,9 +218,9 @@
     "productionDeployment": "Operator confirmed base CRM is live. On 20 November public HTTPS login, redirect and anonymous workspace checks passed. Finance routes returned 404; exact deployed revision and authenticated acceptance remain unverified.",
     "workerOnVPS": "not started",
     "ownerPassword": "owner must set via Appwrite Console",
-    "gitBranch": "codex/crm-workspace",
+    "gitBranch": "crm-workspace",
     "integratedUpstream": "origin/main through 0397d6d; TOEFL and service-location pages preserved",
-    "githubCheckpoint": "f907ed3 CRM-04 web/API source pushed on codex/crm-workspace; native227db73 local only (no remote). No main merge or deployment/publication.",
+    "githubCheckpoint": "f907ed3 CRM-04 web/API source pushed on crm-workspace; native227db73 local only (no remote). No main merge or deployment/publication.",
     "mainMergePolicy": "Tested features may be merged after exact release candidate review and creation of a prior-main rollback reference. No integration was performed in REPORT-01.",
     "rollbackReference": "rollback/main-2026-10-29-407977c preserves the existing main baseline for release recovery",
     "scheduleIndex": "posts schedule(status,publishedAt) available; live due query passed read-only with zero due posts",
@@ -294,10 +294,10 @@
     "nativeAppointments": "Locally accepted API and component workflow. Mobile commit 86fa4ef is local only (no remote). No VPS, OTA or device acceptance; existing schema reused.",
     "nativeRescheduling": "Mobile d773f7e local only, CRM changes locally verified. No remote for mobile, VPS deployment, OTA or physical-device acceptance.",
     "blogStudioAuthoring": "Locally verified with a synthetic publisher and in-memory storage. No VPS release or provider cutover. Native publishing UI remains separate.",
-    "nativeBooking": "Mobile commit 6193625 on codex/mobile-staff is local only. Matching API verified on codex/crm-workspace. No VPS release, OTA publication or physical-device acceptance.",
+    "nativeBooking": "Mobile commit 6193625 on mobile-staff is local only. Matching API verified on crm-workspace. No VPS release, OTA publication or physical-device acceptance.",
     "offlineAgenda": "Local acceptance passed. Mobile aa25bfe has no configured remote. No live query, VPS release, OTA or physical-device acceptance.",
-    "nativeReminders": "Mobile commit `59a0399` is local to `codex/mobile-staff`, which has no configured remote. The CRM API must reach the VPS before publishing a compatible mobile update. Physical-phone verification, VPS rollout and OTA publication are pending.",
-    "nativeLeadActivity": "Mobile commit `7914a0a` is local to `codex/mobile-staff`, which has no remote. VPS rollout, OTA publication and physical-phone checks remain pending.",
+    "nativeReminders": "Mobile commit `59a0399` is local to `mobile-staff`, which has no configured remote. The CRM API must reach the VPS before publishing a compatible mobile update. Physical-phone verification, VPS rollout and OTA publication are pending.",
+    "nativeLeadActivity": "Mobile commit `7914a0a` is local to `mobile-staff`, which has no remote. VPS rollout, OTA publication and physical-phone checks remain pending.",
     "nativeLeadNotes": "Mobile commit 29add60 is local. VPS deployment, OTA publication and physical-phone testing remain pending.",
     "nativeApplicationCreation": "Mobile commit d740660 is local and the checkout has no remote. VPS rollout, OTA publication and physical-phone acceptance remain pending.",
     "nativeApplicationEditing": "Mobile commit 7b5d315 is local. Roll out the CRM before publishing the compatible update. Physical-phone verification is pending.",
@@ -316,11 +316,11 @@
     "offlineApplicationDeadlines": "Mobile 187fcab is local. VPS rollout, publication and physical-phone acceptance pending.",
     "offlineDeadlineLifecycle": "Mobile bd85c67 is local. Publication and physical-device checks pending.",
     "offlineApplications": "Mobile e3a9e50 is local. Rollout, publication and physical-phone acceptance pending.",
-    "mobileRedesign": "Mobile 99778a6 committed locally on codex/mobile-staff (no remote). Eleven top-level file routes, persistent shared owner and guarded push/replacement transitions verified: 20 mobile tests, real Expo Router synthetic interactions and both exports passed. Runtime 1.0.4 unchanged; Android device acceptance pending. No OTA, APK or VPS publication.",
+    "mobileRedesign": "Mobile 99778a6 committed locally on mobile-staff (no remote). Eleven top-level file routes, persistent shared owner and guarded push/replacement transitions verified: 20 mobile tests, real Expo Router synthetic interactions and both exports passed. Runtime 1.0.4 unchanged; Android device acceptance pending. No OTA, APK or VPS publication.",
     "mobileDailyWork": "Phase 2 local acceptance complete through mobile dfd8192 (local only, no remote). 21 mobile tests, both exports, dedicated Today and lead-discovery Router browser checks passed. No native tooling, OTA or VPS release; phase 1 native acceptance deferred.",
     "mobileLeadWorkspace": "Local phase 3 acceptance passed for source 3de3ee2; evidence doc committed as dad4483 in mobile checkout (no remote). Native acceptance deferred, no OTA or deployment.",
     "mobileTimeControls": "Phase 4 local acceptance passed for source 435648f; mobile evidence doc 2cc1a2d is local with no remote. Application clearing/reschedule/task round trips verified synthetically; native acceptance and publication deferred.",
-    "mobileAccountUpdates": "Mobile f13c444 local on codex/mobile-staff (no remote). Account/update screen, 24 tests, both exports and mocked update/restart guard checks passed. Runtime 1.0.4 unchanged; no OTA publication, native tooling or real handset delivery.",
+    "mobileAccountUpdates": "Mobile f13c444 local on mobile-staff (no remote). Account/update screen, 24 tests, both exports and mocked update/restart guard checks passed. Runtime 1.0.4 unchanged; no OTA publication, native tooling or real handset delivery.",
     "mobileOfflineAccountReview": "Mobile d1131cd local (no remote) fixes persisted cache status and verifies account identity. 24 tests, both exports and mocked update/busy/cache checks passed. Real native delivery remains deferred; no tooling or publication.",
     "mobileOfflineAccountRecovery": "Mobile e673e4f locally committed. Typecheck/lint, 24 tests, both exports and actual Router synthetic recovery checks passed. No OTA/native tooling/deployment.",
     "mobileRoleWorkflows": "Mobile role source 53c5fcc plus 0847690 cross-form protection checkpoint locally committed. Typecheck/lint, 24 tests, both exports, rendered role/recovery and account regression passed. No native installation, OTA or VPS deployment. Mobile has no remote.",
@@ -402,31 +402,31 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "User reports deployed detached revision 6456c0d with four local documentation changes, preserved. Focused compatibility candidate e6417be based on that revision is pushed; 194 local tests, typecheck and build passed. No deployment or lead import performed."
+    "espoMigration": "Counselor accounts verified. Focused compatibility candidate e6417be is on espo-compat; CRM development branch is crm-workspace. Target import, VPS deployment and cutover remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T19:25:30.048Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Hl6Bah/typecheck.log"
+      "checkedAt": "2026-12-07T19:40:51.432Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UywMi2/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T19:26:08.049Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Hl6Bah/test.log"
+      "checkedAt": "2026-12-07T19:41:29.286Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UywMi2/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T19:26:14.874Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Hl6Bah/build.log"
+      "checkedAt": "2026-12-07T19:41:36.146Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UywMi2/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T19:26:35.560Z",
-  "verifiedSourceFingerprint": "4ad41b5dcf1d16f5e02f0771fff16979b572f2df5617a982310e63bd74309746"
+  "updatedAt": "2026-12-07T19:41:45.356Z",
+  "verifiedSourceFingerprint": "55b1e9b8af2984782a97098eafd82c546082dc2e2cb006fb4b4f561a6a717842"
 }

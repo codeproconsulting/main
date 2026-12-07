@@ -72,3 +72,5 @@ npm run espo:compare-exports -- --before /private/path/first.csv --after /privat
 ```
 
 Use the actual one-based source ID column; for non-comma files specify `--delimiter semicolon` or `--delimiter tab`. Matching requires identical headers, unique nonblank IDs and consistent CSV format. Any change to a field counts as changed, including timestamps; row order does not matter. This is not a snapshot guarantee, a complete audit of Espo history or a delta importer. It does not make target changes. Review added, changed or removed records and take a final controlled export before cutover; no automatic updates or deletions are performed.
+
+During review and import, the command emits aggregate progress to standard error. `processed` counts completed reviews or confirmed, released import steps; an uncertain write is reported separately and is not counted as processed. The final JSON result is printed to standard output. These progress messages do not include lead fields or IDs and do not replace reconciliation.

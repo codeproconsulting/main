@@ -934,3 +934,5 @@ Recheck owner scope and create under existing lead and staff-access locks; retai
 Only a definitive HTTP 409 can be treated as a busy lock; never automatically retry timeouts or ambiguous writes.
 
 Compare a fresh Espo export before cutover and do not infer that unchanged source data or automatic delta migration exists.
+
+User requests descriptive branch names without the agent name, and only necessary branch isolation.

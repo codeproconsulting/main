@@ -1015,3 +1015,5 @@ Staged migration writes acquire existing per-lead and shared staff-access target
 Migration lock acquisition retries only definitive HTTP 409 conflicts with a bounded delay; ambiguous failures retain conservative recovery behavior.
 
 Read-only source-export comparison detects added, removed and changed source IDs by hashing complete rows; it does not apply deltas.
+
+The staged importer emits aggregate review and confirmed-write progress; it does not expose lead data.

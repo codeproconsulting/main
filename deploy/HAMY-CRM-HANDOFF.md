@@ -2,7 +2,7 @@
 
 The VPS operator reports that the ProConsulting repository is already pulled into a folder named `main` and that the application is working through Nginx. Start with the existing checkout and active service. The absolute path, deployed commit, PM2 process layout and hostnames currently served still need to be confirmed on the VPS. The folder name `main` does not identify its Git branch.
 
-The tested CRM application baseline for this handoff is commit `e424fee` on [codex/crm-workspace](https://github.com/codeproconsulting/main/tree/codex/crm-workspace). Typecheck, tests and the production build passed for that commit. The deployed revision may differ. On 20 November, HTTPS login, HTTP redirect and anonymous workspace checks passed. Both Finance API routes returned HTTP 404 instead of their expected anonymous HTTP 401, so the Finance release is not yet evidenced on the served API. Confirm the actual deployed commit before updating.
+The tested CRM application baseline for this handoff is commit `e424fee` on [crm-workspace](https://github.com/codeproconsulting/main/tree/crm-workspace). Typecheck, tests and the production build passed for that commit. The deployed revision may differ. On 20 November, HTTPS login, HTTP redirect and anonymous workspace checks passed. Both Finance API routes returned HTTP 404 instead of their expected anonymous HTTP 401, so the Finance release is not yet evidenced on the served API. Confirm the actual deployed commit before updating.
 
 ## What has been built
 
@@ -36,7 +36,7 @@ git status --short --branch
 git rev-parse --show-toplevel
 git rev-parse HEAD
 git fetch origin
-git log -1 --oneline origin/codex/crm-workspace
+git log -1 --oneline origin/crm-workspace
 pm2 ls
 sudo ss -ltnp '( sport = :80 or sport = :443 or sport = :3000 or sport = :3001 )'
 sudo nginx -t
