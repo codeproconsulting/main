@@ -970,7 +970,10 @@ export async function updateLead(
       };
       const save = () => stage!==lead.stage&&process.env.CRM_CUSTOM_FIELDS_ENABLED==='true' ? serialized('custom-fields:definitions',async()=>{const {requireCustomFieldsForStage}=await import('./custom-fields.server');await requireCustomFieldsForStage(id,stage,lead.stage);return commit();}) : commit();
       if (route) return serialized(appointmentCalendarLock, save);
-      if (!transferring && mode !== "bulk") return save();
+      if (!transferring && mode !== "bulk") {
+        if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true"||isRestrictedManager(staff))return save();
+        return serialized(staffAccessLock,async()=>{const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&!actor.revocationPending&&canAccessLead(actor,lead));return save();});
+      }
       return serialized(staffAccessLock, async () => {
         const currentActor = await getDocument<Staff>("staff", staff.$id);
         allow(currentActor.active && canManage(currentActor));
@@ -1101,7 +1104,7 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
 export async function changeTask(staff: Staff, id: string, intent: string, expectedVersion: string, outcome: string, dueAt = "",classification?:{taskType:unknown;taskPriority:unknown},reminderOffsets?:unknown,expectedCase?:{id:string;version:number}) {
   allow(staff.active && canUseCRM(staff));
   const teamManager = isRestrictedManager(staff);
-  const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true",staffLocked=teamManager||delegation;
+  const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true",staffLocked=teamManager||delegation||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true";
   const readTask = () => getDocument<Task>("tasks", id).catch(error => {
     if (error instanceof AppwriteError && error.status === 404) throw new Response("Follow-up not found", { status: 404 });
     throw error;
@@ -1114,7 +1117,7 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
   if (teamManager) await readTeamLead(initial.leadId);
   return serialized(`lead:${initial.leadId}`, async () => {
     const apply = async () => {
-      if(delegation&&!teamManager){const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canUseCRM(actor)&&!actor.revocationPending&&actor.role===staff.role&&actor.teamId===staff.teamId&&actor.managerScope===staff.managerScope);}
+      if(staffLocked&&!teamManager){const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canUseCRM(actor)&&!actor.revocationPending&&actor.role===staff.role&&actor.teamId===staff.teamId&&actor.managerScope===staff.managerScope);}
       const task = await readTask();
       allow(task.leadId === initial.leadId);
       const lead = teamManager ? await readTeamLead(task.leadId) : await taskLeadFor(staff,task);
@@ -1194,7 +1197,7 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
       };
       return staffLocked?classify():serialized(staffAccessLock,classify);
     };
-    return teamManager ? withCurrentTeamManager(staff, apply) : delegation?serialized(staffAccessLock,apply):apply();
+    return teamManager ? withCurrentTeamManager(staff, apply) : staffLocked?serialized(staffAccessLock,apply):apply();
   });
 }
 export async function completeTask(staff:Staff,id:string,outcome:string,expectedVersion:string){return changeTask(staff,id,"complete",expectedVersion,outcome);}

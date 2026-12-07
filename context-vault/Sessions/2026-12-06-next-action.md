@@ -71,3 +71,7 @@ Synthetic service paging, role checks, oversized-history, authenticated web/mobi
 ## Active-history scanning — 2026-12-07
 
 Next-action discovery and enforcement now query only open follow-ups and booked appointments, so large completed histories alone do not prevent review. Synthetic tests cover 1,000 completed follow-ups and the separate 1,000-open-item limit. CRM typecheck, tests and build passed. The combined lead/status/ID cursor query has not been verified against target Appwrite or its indexes; 1,000 active items still require manual review and all feature flags remain off.
+
+## Staff access locking — 2026-12-07
+
+Under experimental enforcement, ordinary lead, follow-up and appointment edits now hold the staff-access lock while checking next-action state, and recheck current staff access. Existing team-manager and delegation paths retain their lock ordering. Synthetic revoked-staff tests and the CRM typecheck/tests/build pass. This covers these paths only; other writers, distributed locks, delayed requests and target acceptance still require audit. Enforcement remains disabled.

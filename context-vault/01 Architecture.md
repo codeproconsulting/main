@@ -966,3 +966,5 @@ CRM-INACTIVITY-01 stages a separately gated policy and bounded intake-worker ada
 The staged next-action service reads linked tasks and appointments and a private manager exception under enquiry and staff locks. It is currently unconnected to routes and mutations; source presence does not establish an enforced policy. [[Sessions/2026-12-06-next-action]]
 
 The source-staged next-action review scans a bounded live page of enquiries and their linked records for management. It is not a consistent snapshot and does not activate enforcement. [[Sessions/2026-12-06-next-action]]
+
+Experimental next-action checks on ordinary lead, task and appointment edits now run under enquiry and staff-access locks; target and other-writer coverage remain unverified. [[Sessions/2026-12-06-next-action]]

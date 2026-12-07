@@ -178,7 +178,7 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
   if (teamManager) await readLead();
   const reminderEdit=mobileEdit==="reminders"||form.has("reminderOffsets");
   const save = () => serialized(appointmentCalendarLock, async () => {
-    if (mobileEdit||reminderEdit) {
+    if (mobileEdit||reminderEdit||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"&&!teamManager) {
       staff=await getDocument<Staff>("staff",staff.$id);
       allow(staff.active&&canUseCRM(staff)&&!isRestrictedManager(staff)&&!staff.revocationPending);
     }
@@ -253,5 +253,5 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     else await complete;
     return record;
   });
-  return serialized(`lead:${leadId}`, () => teamManager ? withCurrentTeamManager(staff, save) : mobileEdit||reminderEdit ? serialized(staffAccessLock,save) : save());
+  return serialized(`lead:${leadId}`, () => teamManager ? withCurrentTeamManager(staff, save) : mobileEdit||reminderEdit||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true" ? serialized(staffAccessLock,save) : save());
 }

@@ -37,8 +37,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Complete direct-writer/staff-lock audit and delayed cross-process assignment recovery. Verify target Appwrite leadId/status/$id queries and indexes; add actionable handling for 1,000 open tasks/bookings and role-change races. Keep policy disabled pending legacy, device/browser and target acceptance.
-   Files: `app/admin/next-action.server.ts`, `app/admin/crm.server.ts`, `app/admin/first-contact.server.ts`, `app/admin/team.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+1. Continue auditing all next-action writers and lock ordering, delayed/cross-process assignment recovery, 1,000-active-record remediation and live review role-change races. Verify target query/index and legacy/device/browser acceptance separately; keep flags disabled.
+   Files: `app/admin/next-action.server.ts`, `app/admin/crm.server.ts`, `app/admin/operations.server.ts`, `app/admin/first-contact.server.ts`, `app/admin/team.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -176,12 +176,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-NEXT-ACTION-01 claim with an initial task now finalizes its audit; audit failure retains lead/staff locks even after the assignment saved. Synthetic lost-ack coverage does not prove delayed target writes or cross-process recovery.
 - CRM-NEXT-ACTION-01 manager review scans ten live enquiries per page and up to 1,000 linked records per collection, so it is not a snapshot or proof of readiness. Oversized histories are flagged for administrator review; detailed resolution remains incomplete. Target cursor/index/load and device/browser acceptance remain open.
 - Next-action scans now query only Open tasks and Booked appointments; combined lead/status/$id query and index behavior are unverified on target Appwrite. A 1,000-active-record limit still requires administrator review.
+- CRM-NEXT-ACTION-01 staged common lead/task/appointment edits now hold the staff-access lock under experimental enforcement; complete writer/worker lock audit, distributed behavior and target acceptance remain open.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:10:01.220Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LcquFy/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:10:32.999Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LcquFy/test.log`
-- **passed**: `npm run build` (2026-12-07T05:10:39.612Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LcquFy/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:11:57.120Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MQfCPr/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:12:26.879Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MQfCPr/test.log`
+- **passed**: `npm run build` (2026-12-07T05:12:33.282Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MQfCPr/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
