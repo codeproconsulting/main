@@ -975,3 +975,5 @@ Next-action assignment and initial follow-up are source-staged and nontransactio
 The next-action review queue is source-staged and reads live pages, not a readiness snapshot. Target query/load, remediation and coordinated release remain pending; flags remain disabled. [[Sessions/2026-12-06-next-action]]
 
 Next-action task and appointment scans now combine lead ID, active status and ID ordering; verify target Appwrite query and indexes before enabling. The active-record limit remains 1,000 per collection. [[Sessions/2026-12-06-next-action]]
+
+Next-action lead/status indexes are source-defined for tasks and appointments only; verify them and ID cursor behavior on the target before any future activation. Nothing was provisioned. [[Sessions/2026-12-06-next-action]]

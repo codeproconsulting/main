@@ -107,3 +107,7 @@ An inconclusive bounded scan now returns a needs-review status instead of making
 ## Native incomplete-scan guidance — 2026-12-07
 
 Web and native detail now report the configured enforcement gate, and native explains an incomplete active-work scan rather than implying that no action exists. Native synthetic interaction, typecheck, lint and 168 tests passed; native `e8dc122` is local only. CRM typecheck/tests/build and synthetic web rendering pass. The gate remains off; target queries, writer races, recovery and physical device/browser acceptance remain open.
+
+## Source index definitions — 2026-12-07
+
+The Appwrite schema now defines lead/status indexes for task and appointment next-action scans. Synthetic schema assertion and CRM typecheck/tests/build passed. These indexes are not provisioned; target query, ID cursor compatibility and load remain unverified. Flags stay off and no infrastructure changed.
