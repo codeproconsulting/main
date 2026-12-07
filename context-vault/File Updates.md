@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 7, 2026, 9:51 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 7, 2026, 9:54 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,7 +8,9 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
+- `app/admin/crm.server.ts`
+- `app/admin/first-contact.server.ts`
+- `app/admin/lead-claim.server.ts`
 - `app/admin/next-action.server.ts`
 - `deploy/CRM-DEPLOYMENT.md`
 - `tests/manual-leads.test.mjs`
-- `tests/mobile-api.test.mjs`

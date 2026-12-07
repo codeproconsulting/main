@@ -969,3 +969,5 @@ Mobile next-action endpoints additionally require `CRM_MOBILE_NEXT_ACTION_ENABLE
 `CRM_NEXT_ACTION_ENFORCE_ENABLED` is an experimental source gate with incomplete writer coverage. Do not enable it; no enforcement configuration or schema has been applied. [[Sessions/2026-12-06-next-action]]
 
 The deployment guide records the next-action intake-assignment blocker and target release gates. No flags or schema have been changed. [[Sessions/2026-12-06-next-action]]
+
+Next-action assignment and initial follow-up are source-staged and nontransactional; consult the updated deployment guide for partial-write recovery. Flags stay disabled until target failure and release acceptance. [[Sessions/2026-12-06-next-action]]

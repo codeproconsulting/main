@@ -1194,3 +1194,5 @@ CRM-NEXT-ACTION-01 adds experimental prospective guards for common mutations and
 CRM-NEXT-ACTION-01 now stages additional duplicate, recurrence and delegation safeguards; direct-writer audit and external acceptance remain open. [[Sessions/2026-12-06-next-action]]
 
 CRM-NEXT-ACTION-01 must add coordinated assignment and initial follow-up: enabling staged enforcement currently defers unassigned intake routing and claims. Owner-status and synthetic web/mobile rejection checks are staged. [[Sessions/2026-12-06-next-action]]
+
+CRM-NEXT-ACTION-01 now stages coordinated initial follow-up creation for unassigned routing, claims and manual assignment, superseding the earlier intake deferral finding for tested paths. It remains nontransactional and default-off pending recovery and release acceptance. [[Sessions/2026-12-06-next-action]]

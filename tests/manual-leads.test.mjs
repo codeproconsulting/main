@@ -1645,7 +1645,31 @@ test('next-action guidance flags inactive owners and allows a managed reassignme
  try{const lead={$id:'lead',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'2099-01-01T00:00:00Z',version:1};leads.set('lead',lead);const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts');profiles.set(counselor.$id,{...counselor,active:false});assert.equal((await service.readNextAction(manager,'lead')).result.status,'needs-review');const fields=form({version:'1',stage:'New',priority:'Normal',owner:manager.$id,nextFollowUp:lead.nextFollowUp,reason:'Synthetic reassignment'});assert.equal((await crm.updateLead(manager,'lead',fields)).owner,manager.$id);}finally{delete process.env.CRM_NEXT_ACTION_ENABLED;delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
 });
 
-test('staged next-action policy preserves unassigned intake when routing has no action',async()=>{
+test('staged next-action policy assigns intake and claims with one initial follow-up',async()=>{
  process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.CRM_LEAD_CLAIM_ENABLED='true';options.strictQueue=true;
- try{await routing.saveRoutingSettings(manager,form({counselor:counselor.$id,availability:'available',capacity:'5'}));const lead=await manual.createManualLead(manager,form());leads.set(lead.$id,{...lead,intakeRouting:'pending'});const result=await worker.routeIntakePage(manager.$id);assert.equal(result.deferred,1);assert.equal(leads.get(lead.$id).owner,'');assert.equal(leads.get(lead.$id).intakeRouting,'pending');await assert.rejects(()=>claimService.claimEnquiry(counselor,lead.$id,lead.version),errorStatus(400));assert.equal(leads.get(lead.$id).owner,'');}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_LEAD_CLAIM_ENABLED;}
+ try{
+  await routing.saveRoutingSettings(manager,form({counselor:counselor.$id,availability:'available',capacity:'5'}));const lead=await manual.createManualLead(manager,form());leads.set(lead.$id,{...lead,intakeRouting:'pending',firstContactState:'pending'});
+  const result=await worker.routeIntakePage(manager.$id);assert.equal(result.assigned,1);assert.equal(leads.get(lead.$id).owner,counselor.$id);assert.equal(leads.get(lead.$id).firstContactState,'skipped');assert.equal([...dependencies.tasks.values()].filter(task=>task.leadId===lead.$id&&task.status==='Open').length,1);assert.equal((await worker.routeIntakePage(manager.$id)).assigned,0);
+  const second=await manual.createManualLead(manager,form({submissionId:'d21265d0-363f-4a4c-b777-0e67b36930dd'}));leads.set(second.$id,{...second,firstContactState:'pending'});assert.deepEqual(await claimService.claimEnquiry(counselor,second.$id,second.version),{id:second.$id});assert.equal(leads.get(second.$id).firstContactState,'skipped');assert.equal([...dependencies.tasks.values()].filter(task=>task.leadId===second.$id&&task.owner===counselor.$id).length,1);
+ }finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_LEAD_CLAIM_ENABLED;}
+});
+
+test('assignment initial follow-up is confirmed after a lost acknowledgement and not duplicated',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';options.strictQueue=true;
+ try{const lead=await manual.createManualLead(manager,form());const fields=form({version:'1',stage:'New',priority:'Normal',owner:counselor.$id,nextFollowUp:'',reason:'Synthetic'});options.loseTaskCreateAck=true;const saved=await crm.updateLead(manager,lead.$id,fields);assert.equal(saved.owner,counselor.$id);assert.equal([...dependencies.tasks.values()].filter(task=>task.leadId===lead.$id).length,1);await assert.rejects(()=>crm.updateLead(manager,lead.$id,fields),errorStatus(409));assert.equal([...dependencies.tasks.values()].filter(task=>task.leadId===lead.$id).length,1);}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
+});
+
+test('partial assignment keeps locks and records the initial follow-up for reconciliation',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.CRM_LEAD_CLAIM_ENABLED='true';options.strictQueue=true;const lead=await manual.createManualLead(manager,form());dependencies.locks=new Map();process.env.NODE_ENV='production';options.failPatch='leads';options.failPatchStatus=400;
+ try{await assert.rejects(()=>claimService.claimEnquiry(counselor,lead.$id,lead.version),error=>error instanceof crm.UnconfirmedMutation);assert.equal(leads.get(lead.$id).owner,'');const tasks=[...dependencies.tasks.values()].filter(task=>task.leadId===lead.$id);assert.equal(tasks.length,1);assert.equal(tasks[0].owner,counselor.$id);assert.equal(dependencies.locks.size,2);const event=[...activities.values()].find(row=>row.event==='Enquiry claim requested');assert.equal(JSON.parse(event.details).initialTask.$id,tasks[0].$id);}finally{process.env.NODE_ENV='test';delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_LEAD_CLAIM_ENABLED;}
+});
+
+test('claim and automatic routing share one assignment and initial follow-up',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.CRM_LEAD_CLAIM_ENABLED='true';options.strictQueue=true;
+ try{await routing.saveRoutingSettings(manager,form({counselor:counselor.$id,availability:'available',capacity:'5'}));const lead=await manual.createManualLead(manager,form());leads.set(lead.$id,{...lead,intakeRouting:'pending'});await Promise.allSettled([claimService.claimEnquiry(counselor,lead.$id,lead.version),worker.routeIntakePage(manager.$id)]);assert.equal(leads.get(lead.$id).owner,counselor.$id);assert.equal([...dependencies.tasks.values()].filter(task=>task.leadId===lead.$id).length,1);}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_LEAD_CLAIM_ENABLED;}
+});
+
+test('existing first-contact intent blocks automatic replacement for reconciliation',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.CRM_LEAD_CLAIM_ENABLED='true';options.strictQueue=true;
+ try{const lead=await manual.createManualLead(manager,form());leads.set(lead.$id,{...lead,firstContactState:'pending'});const {createHash}=await import('node:crypto');const id=createHash('sha256').update(`first-contact:${lead.$id}`).digest('hex').slice(0,36);activities.set(id,{$id:id,entityId:lead.$id,event:'First-contact task requested'});await assert.rejects(()=>claimService.claimEnquiry(counselor,lead.$id,lead.version),errorStatus(409));assert.equal(leads.get(lead.$id).owner,'');assert.equal(dependencies.tasks.size,0);}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;delete process.env.CRM_LEAD_CLAIM_ENABLED;}
 });

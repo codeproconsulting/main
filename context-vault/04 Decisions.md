@@ -885,3 +885,5 @@ A generated inactivity task cannot be moved independently between duplicate enqu
 For CRM-NEXT-ACTION-01, the staged classifier distinguishes overdue open work from stale past dates, and uses explicit expiring manager exceptions. Missing and malformed legacy records are separate outcomes. Policy enforcement is not connected or enabled; see [[Sessions/2026-12-06-next-action]].
 
 Next-action checks are staged under enquiry locks before writes, with unassigned intake still permitted and completed offline retries acknowledged. Enforcement stays off until every action-removing and reopening path has been checked. [[Sessions/2026-12-06-next-action]]
+
+Initial assignment under experimental next-action enforcement creates an audited deterministic follow-up only when no other valid action exists. Unknown or partial writes retain locks for reconciliation rather than retrying blindly. [[Sessions/2026-12-06-next-action]]

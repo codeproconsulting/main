@@ -7,7 +7,7 @@ import {canManage,canUseCRM,isRestrictedManager,stages,type Activity,type Lead,t
 const title='Contact new enquiry';
 const stableId=(leadId:string)=>createHash('sha256').update(`first-contact:${leadId}`).digest('hex').slice(0,36);
 async function readOptional<T>(collection:string,id:string){try{return await getDocument<T>(collection,id);}catch(error){if(error instanceof AppwriteError&&error.status===404)return null;throw error;}}
-function delayMinutes(){const value=process.env.FIRST_CONTACT_DELAY_MINUTES||'60';if(!/^[1-9][0-9]{0,4}$/.test(value)||Number(value)>10080)throw new Response('Invalid first-contact delay.',{status:503});return Number(value);}
+export function firstContactDelayMinutes(){const value=process.env.FIRST_CONTACT_DELAY_MINUTES||'60';if(!/^[1-9][0-9]{0,4}$/.test(value)||Number(value)>10080)throw new Response('Invalid first-contact delay.',{status:503});return Number(value);}
 
 export async function createFirstContactTask(actorId:string,leadId:string){
  if(process.env.ENABLE_FIRST_CONTACT_TASKS!=='true')throw new Response('First-contact tasks are disabled.',{status:404});
@@ -27,7 +27,7 @@ export async function createFirstContactTask(actorId:string,leadId:string){
   }
   if(!lead.owner)return 'deferred' as const;
   const owner=await getDocument<Staff>('staff',lead.owner);allow(owner.active&&!owner.revocationPending&&canUseCRM(owner)&&!isRestrictedManager(owner));
-  const created=Date.parse(lead.$createdAt),due=created+delayMinutes()*60_000;
+  const created=Date.parse(lead.$createdAt),due=created+firstContactDelayMinutes()*60_000;
   if(!Number.isFinite(created)||!Number.isFinite(due))throw new Response('The enquiry needs first-contact review.',{status:409});
   const dueAt=new Date(due).toISOString();let event=existing;
   if(!event){

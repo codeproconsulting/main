@@ -921,10 +921,13 @@ export async function updateLead(
           allow(assignee.active && canUseCRM(assignee));
         }
         const appointments = transferring ? await appointmentsForHandoff(id, owner) : [];
-        if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){const {requireNextAction}=await import("./next-action.server");await requireNextAction({...lead,...changes},{previousOwner:lead.owner});}
+        const policy=process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"?await import("./next-action.server"):null;
+        const initialTask=policy?await policy.assignmentNextAction(lead,{...lead,...changes}):null;
+        const committedChanges={...changes,...(initialTask&&lead.firstContactState==="pending"?{firstContactState:"skipped"}:{})};
         // Record intent before mutation; an unavailable audit store prevents unaudited writes.
-        const event = await audit(staff, id, "lead", "Lead update requested", { before: { stage: lead.stage, owner: lead.owner, priority: lead.priority, nextFollowUp: lead.nextFollowUp }, after: changes, reason, state: "pending" });
+        const event = await audit(staff, id, "lead", "Lead update requested", { before: { stage: lead.stage, owner: lead.owner, priority: lead.priority, nextFollowUp: lead.nextFollowUp }, after: committedChanges, ...(initialTask?{initialTask}:{}), reason, state: "pending" });
         try {
+          if(initialTask)await policy!.createAssignmentNextAction(initialTask);
           if (transferring||closing) {
             let cursor: string | undefined;
             do {
@@ -947,11 +950,11 @@ export async function updateLead(
           }
           let updated;
           try {
-            updated = await updateDocument<Lead>("leads", id, changes);
+            updated = await updateDocument<Lead>("leads", id, committedChanges);
           } catch (error) {
             if ((!transferring&&!closing) || definitiveWriteRejection(error)) throw error;
             const current = await getDocument<Lead & Partial<RoutingChoice>>("leads", id).catch(() => null);
-            if (!current || Object.entries(changes).some(([key, value]) => current[key as keyof (Lead & RoutingChoice)] !== value)) {
+            if (!current || Object.entries(committedChanges).some(([key, value]) => current[key as keyof (Lead & RoutingChoice)] !== value)) {
               throw new UnconfirmedMutation("The handoff outcome is uncertain. Ask an administrator to reconcile it before retrying.");
             }
             updated = current;

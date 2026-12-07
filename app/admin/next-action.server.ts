@@ -1,9 +1,11 @@
+import {createHash} from 'node:crypto';
 import {AppwriteError,createDocument,getDocument,listDocuments,query,updateDocument} from '~/lib/appwrite.server';
 import {canManage,canUseCRM,type Lead,type Staff,type Task} from './domain';
 import type {Appointment} from './calendar.server';
 import {allow,audit,dateField,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
 import {nextAction} from './next-action';
 import {activeTaskAssignee,closedLeadStages,currentTaskAssignment} from './reminder-policy';
+import {firstContactDelayMinutes} from './first-contact.server';
 
 type Exception = {leadId:string;reason:string;expiresAt:string;active:boolean;version:number};
 const idPattern=/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/;
@@ -31,6 +33,26 @@ async function verifiedTasks(tasks:Task[]){
  for(const id of ids){try{const staff=await getDocument<Staff>('staff',id);if(activeTaskAssignee(staff))valid.add(id);}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}}
  return tasks.map(task=>task.status==='Open'&&task.delegatedFrom&&!valid.has(task.owner)?{...task,version:0}:task);
 }
+export class NextActionMissing extends Response {constructor(){super('Schedule another follow-up or appointment, or ask a manager for an exception before saving.',{status:400});}}
+type AssignmentTask = Task;
+// Caller holds both enquiry and staff locks, and must audit and reconcile partial writes.
+export async function assignmentNextAction(previous:Lead,proposed:Lead):Promise<AssignmentTask|null>{
+ if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=='true')return null;
+ try{await requireNextAction(proposed,{previousOwner:previous.owner});return null;}catch(error){if(!(error instanceof NextActionMissing)||previous.owner||!proposed.owner)throw error;}
+ if(previous.firstContactState==='pending'){
+  const eventId=createHash('sha256').update(`first-contact:${previous.$id}`).digest('hex').slice(0,36);
+  try{await getDocument('activities',eventId);throw new Response('Existing first-contact work needs administrator review before assignment.',{status:409});}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}
+ }
+ const task:AssignmentTask={$id:createHash('sha256').update(`assignment-next-action:${previous.$id}:${previous.version}`).digest('hex').slice(0,36),leadId:previous.$id,owner:proposed.owner,title:'Initial enquiry follow-up',dueAt:new Date(Date.now()+firstContactDelayMinutes()*60000).toISOString(),status:'Open',outcome:'',version:1};
+ await requireNextAction(proposed,{previousOwner:previous.owner,task});return task;
+}
+export async function createAssignmentNextAction(task:AssignmentTask){
+ const {$id,...data}=task;
+ try{return await createDocument('tasks',data,$id);}catch(error){
+  let found:Task|null;try{found=await getDocument<Task>('tasks',$id);}catch(readError){if(definitiveWriteRejection(error)&&readError instanceof AppwriteError&&readError.status===404)throw error;throw new UnconfirmedMutation('Initial follow-up creation needs administrator reconciliation.');}
+  if(!found||Object.entries(data).some(([key,value])=>found![key as keyof Task]!==value))throw new UnconfirmedMutation('Initial follow-up conflicts with an existing record.');return found;
+ }
+}
 // Caller holds the enquiry lock; the enforcement gate must stay off until all writers are covered.
 export async function requireNextAction(lead:Lead,options:{taskId?:string;taskIds?:string[];task?:Task;appointmentId?:string;appointment?:Appointment;previousOwner?:string;exceptionOverride?:Exception|null}={}){
  if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=='true')return;
@@ -45,7 +67,8 @@ export async function requireNextAction(lead:Lead,options:{taskId?:string;taskId
  if(options.appointment)appointments.push(options.appointment);
  const selected=options.exceptionOverride===undefined?(exception?.active?exception:null):options.exceptionOverride;
  const result=nextAction(lead,tasks,appointments,selected,Date.now(),process.env.CRM_TASK_DELEGATION_ENABLED==='true');
- if(result.status==='missing'||result.status==='needs-review')throw new Response(result.status==='missing'?'Schedule another follow-up or appointment, or ask a manager for an exception before saving.':'Resolve invalid next-action records before saving.',{status:400});
+ if(result.status==='missing')throw new NextActionMissing();
+ if(result.status==='needs-review')throw new Response('Resolve invalid next-action records before saving.',{status:400});
 }
 export async function readNextAction(staff:Staff,id:string){
  enabled();if(!idPattern.test(id))throw new Response('Invalid enquiry reference.',{status:400});
