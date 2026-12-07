@@ -76,12 +76,12 @@ export async function readNextAction(staff:Staff,id:string){
  enabled();if(!idPattern.test(id))throw new Response('Invalid enquiry reference.',{status:400});
  return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
   const actor=await actorFor(staff),lead=await leadFor(actor,id);
-  if(await ownerNeedsReview(lead))return {result:{status:"needs-review" as const},exceptionVersion:(await exceptionFor(id))?.version||0,canManage:canManage(actor),scanIncomplete:false};
+  if(await ownerNeedsReview(lead))return {result:{status:"needs-review" as const},exceptionVersion:(await exceptionFor(id))?.version||0,canManage:canManage(actor),scanIncomplete:false,enforced:process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true'};
   const [tasks,appointments,exception]=await Promise.all([records<Task>('tasks',id),records<Appointment>('appointments',id),exceptionFor(id)]);
   if(exception&&typeof exception.active!=='boolean')throw new Response('Next-action exception needs administrator review.',{status:409});
   const result=nextAction(lead,await verifiedTasks(tasks.documents),appointments.documents,exception?.active?exception:null,Date.now(),process.env.CRM_TASK_DELEGATION_ENABLED==='true');
-  if((tasks.truncated||appointments.truncated)&&['missing','needs-review'].includes(result.status))return {result:{status:'needs-review' as const},exceptionVersion:exception?.version||0,canManage:canManage(actor),scanIncomplete:true};
-  return {result,exceptionVersion:exception?.version||0,canManage:canManage(actor),scanIncomplete:false};
+  if((tasks.truncated||appointments.truncated)&&['missing','needs-review'].includes(result.status))return {result:{status:'needs-review' as const},exceptionVersion:exception?.version||0,canManage:canManage(actor),scanIncomplete:true,enforced:process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true'};
+  return {result,exceptionVersion:exception?.version||0,canManage:canManage(actor),scanIncomplete:false,enforced:process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true'};
  }));
 }
 // A bounded live page, not a snapshot or proof that all records are ready.

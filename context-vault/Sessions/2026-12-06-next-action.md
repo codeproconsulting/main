@@ -103,3 +103,7 @@ A scan reaching the active-record bound can now accept a verified valid action o
 ## Oversized scan remediation — 2026-12-07
 
 An inconclusive bounded scan now returns a needs-review status instead of making the enquiry detail unavailable. The web detail explains the scan limit, and a manager can record a reasoned exception; enforcement still fails closed without verified action or exception. Synthetic oversized-scan and manager-exception tests plus CRM typecheck/tests/build passed. Native currently shows the generic needs-review message, and real device/browser, target queries and release acceptance remain open. Flags stay off.
+
+## Native incomplete-scan guidance — 2026-12-07
+
+Web and native detail now report the configured enforcement gate, and native explains an incomplete active-work scan rather than implying that no action exists. Native synthetic interaction, typecheck, lint and 168 tests passed; native `e8dc122` is local only. CRM typecheck/tests/build and synthetic web rendering pass. The gate remains off; target queries, writer races, recovery and physical device/browser acceptance remain open.

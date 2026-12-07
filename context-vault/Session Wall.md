@@ -37,8 +37,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Continue next-action writer/lock audit and delayed cross-process assignment recovery. Add native display of incomplete-scan detail and verify web/mobile manager remediation and target query/index; keep enforcement disabled pending legacy and device/browser acceptance.
-   Files: `app/admin/next-action.server.ts`, `app/admin/lead-next-action.tsx`, `app/admin/manual-leads.server.ts`, `app/admin/crm.server.ts`, `../Proconsulting-App/src/LeadNextAction.tsx`, `deploy/CRM-DEPLOYMENT.md`
+1. Continue next-action direct-writer/lock audit and delayed cross-process assignment recovery. Verify target query/index, legacy remediation and actual browser/device acceptance; keep enforcement disabled.
+   Files: `app/admin/next-action.server.ts`, `app/admin/manual-leads.server.ts`, `app/admin/crm.server.ts`, `app/admin/first-contact.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -183,13 +183,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Manual creation pending intents now bind the original input and policy; pre-existing pending intents created before this source checkpoint may require administrator reconciliation. Target delayed-write and actual worker acceptance remain unverified.
 - Manual-entry retry now verifies a pending initial task before completing its audit; missing or mismatched tasks retain locks for reconciliation. Target delayed-write and real recovery remain unverified.
 - A truncated next-action scan may accept a verified valid action or exception, but cannot establish absence or invalid-only state and still requires administrator review. Target query/index and actual distributed lock behavior remain unverified.
-- Inconclusive oversized next-action scans now expose a needs-review status and allow a justified manager exception; enforcement still fails closed without valid evidence. Native currently shows generic review guidance rather than the explicit scan-limit explanation.
+- Web/native now display incomplete next-action scans and configured policy state. A bounded review is not proof of readiness; target queries, writer races, recovery and browser/device acceptance remain open.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:25:16.420Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AkQSt4/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:25:49.411Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AkQSt4/test.log`
-- **passed**: `npm run build` (2026-12-07T05:25:56.456Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AkQSt4/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:27:25.529Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OivTir/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:27:57.934Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OivTir/test.log`
+- **passed**: `npm run build` (2026-12-07T05:28:04.770Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OivTir/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

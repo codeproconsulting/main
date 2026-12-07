@@ -36,13 +36,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue next-action writer/lock audit and delayed cross-process assignment recovery. Add native display of incomplete-scan detail and verify web/mobile manager remediation and target query/index; keep enforcement disabled pending legacy and device/browser acceptance.",
+      "action": "Continue next-action direct-writer/lock audit and delayed cross-process assignment recovery. Verify target query/index, legacy remediation and actual browser/device acceptance; keep enforcement disabled.",
       "files": [
         "app/admin/next-action.server.ts",
-        "app/admin/lead-next-action.tsx",
         "app/admin/manual-leads.server.ts",
         "app/admin/crm.server.ts",
-        "../Proconsulting-App/src/LeadNextAction.tsx",
+        "app/admin/first-contact.server.ts",
         "deploy/CRM-DEPLOYMENT.md"
       ]
     }
@@ -189,7 +188,7 @@
     "Manual creation pending intents now bind the original input and policy; pre-existing pending intents created before this source checkpoint may require administrator reconciliation. Target delayed-write and actual worker acceptance remain unverified.",
     "Manual-entry retry now verifies a pending initial task before completing its audit; missing or mismatched tasks retain locks for reconciliation. Target delayed-write and real recovery remain unverified.",
     "A truncated next-action scan may accept a verified valid action or exception, but cannot establish absence or invalid-only state and still requires administrator review. Target query/index and actual distributed lock behavior remain unverified.",
-    "Inconclusive oversized next-action scans now expose a needs-review status and allow a justified manager exception; enforcement still fails closed without valid evidence. Native currently shows generic review guidance rather than the explicit scan-limit explanation."
+    "Web/native now display incomplete next-action scans and configured policy state. A bounded review is not proof of readiness; target queries, writer races, recovery and browser/device acceptance remain open."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -376,24 +375,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:25:16.420Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AkQSt4/typecheck.log"
+      "checkedAt": "2026-12-07T05:27:25.529Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OivTir/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:25:49.411Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AkQSt4/test.log"
+      "checkedAt": "2026-12-07T05:27:57.934Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OivTir/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:25:56.456Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AkQSt4/build.log"
+      "checkedAt": "2026-12-07T05:28:04.770Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OivTir/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:26:09.634Z",
-  "verifiedSourceFingerprint": "494395b2621c45d135c00631e1f6004f872cfa06f1eec89b74d77442bac4604d"
+  "updatedAt": "2026-12-07T05:28:19.864Z",
+  "verifiedSourceFingerprint": "a6a7bd84f49878e181f3692d590f6e7eb5f6057535b11e1a9e40bd8fe1050bd1"
 }
