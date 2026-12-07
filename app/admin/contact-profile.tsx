@@ -1,9 +1,9 @@
+import {useStaffDate} from "./display-timezone";
 import { Form,Link, data, useActionData,useLoaderData,useNavigation } from "react-router";
 import type { ActionFunctionArgs,LoaderFunctionArgs } from "react-router";
 import { requireStaff,sameOrigin } from "./auth.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
 import { linkedContactProfile, queuePage } from "./crm.server";
-import { displayDate } from "./domain";
 import { Back, Empty, PageHeading } from "./ui";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -19,7 +19,7 @@ export async function action({request,params}:ActionFunctionArgs){
  catch(error){if(error instanceof Response&&[400,409,503].includes(error.status))return data({success:false,error:await error.text(),reload:error.status!==400},{status:error.status});if(error instanceof Response)throw error;return data({success:false,error:"Contact correction was not confirmed. Reload and inspect before retrying.",reload:true},{status:503});}
 }
 
-export default function ContactProfile() {
+export default function ContactProfile() {const displayDate=useStaffDate();
   const { anchor, total, enquiries, page,masterAvailable,master } = useLoaderData<typeof loader>();
   const result=useActionData<typeof action>(),navigation=useNavigation(),busy=navigation.state!=="idle";
   return <>

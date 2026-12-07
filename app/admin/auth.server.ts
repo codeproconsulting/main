@@ -1,3 +1,4 @@
+import {canonicalStaffTimezone,defaultStaffTimezone} from './staff-timezone-value';
 import { createCookie, redirect } from "react-router";
 import { appwrite, AppwriteError, configurationIssues, getDocument } from "~/lib/appwrite.server";
 import { requireActiveTeam } from "./team-scope.server";
@@ -42,7 +43,7 @@ export async function staffForSession(session: string): Promise<Staff> {
   const staff = await getDocument<Staff>("staff", account.$id);
   if (!staff.active || staff.revocationPending || !roles.includes(staff.role)) throw new Response("Your account does not have active staff access.", { status: 403 });
   if (isRestrictedManager(staff)) await requireActiveTeam(staff);
-  return { $id: account.$id, name: staff.name, role: staff.role, active: staff.active, teamId: staff.teamId, managerScope: staff.managerScope };
+  return { $id: account.$id, name: staff.name, role: staff.role, active: staff.active, teamId: staff.teamId, managerScope: staff.managerScope, ...(process.env.CRM_STAFF_TIMEZONE_ENABLED === "true" ? {displayTimezone: canonicalStaffTimezone(staff.displayTimezone) || defaultStaffTimezone} : {}) };
 }
 
 export async function openStaffSession(email: string, password: string, allowTeamManager = true) {

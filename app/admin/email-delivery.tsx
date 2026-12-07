@@ -1,7 +1,7 @@
+import {useStaffDate} from "./display-timezone";
 import { data, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { requireStaff } from "./auth.server";
-import { displayDate } from "./domain";
 import { emailDeliveryOverview } from "./email-delivery.server";
 import { Back, Badge, Empty, PageHeading } from "./ui";
 
@@ -17,7 +17,7 @@ const labels: Record<string, string> = {
   "email.complained": "Complaint",
 };
 
-export default function EmailDelivery() {
+export default function EmailDelivery() {const displayDate=useStaffDate();
   const { queueCounts, eventCounts, outbox, events } = useLoaderData<typeof loader>();
   return <>
     <Back to="/admin/settings">Workspace setup</Back>

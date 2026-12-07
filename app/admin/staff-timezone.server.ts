@@ -2,11 +2,8 @@ import {getDocument,updateDocument} from '~/lib/appwrite.server';
 import {allow,definitiveWriteRejection,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
 import {roles,type Staff} from './domain';
 type Profile=Staff&{displayTimezone?:string};
-export const defaultStaffTimezone='Asia/Karachi';
-export function canonicalStaffTimezone(value:unknown){
- if(typeof value!=='string'||value.length>64||!(/^(?:UTC|[A-Za-z_+-]+(?:\/[A-Za-z0-9_+.-]+)+)$/.test(value)))return null;
- try{return new Intl.DateTimeFormat('en',{timeZone:value}).resolvedOptions().timeZone;}catch{return null;}
-}
+import {canonicalStaffTimezone,defaultStaffTimezone} from './staff-timezone-value';
+export {canonicalStaffTimezone,defaultStaffTimezone} from './staff-timezone-value';
 function enabled(){if(process.env.CRM_STAFF_TIMEZONE_ENABLED!=='true')throw new Response('Display timezone settings are unavailable.',{status:404});}
 async function current(staff:Staff){const actor=await getDocument<Profile>('staff',staff.$id);allow(actor.$id===staff.$id&&actor.active&&!actor.revocationPending&&roles.includes(actor.role));return actor;}
 export async function staffTimezone(staff:Staff){enabled();const actor=await current(staff),raw=actor.displayTimezone||'';return {timezone:canonicalStaffTimezone(raw)||defaultStaffTimezone,expected:raw,invalidStored:Boolean(raw&&!canonicalStaffTimezone(raw))};}

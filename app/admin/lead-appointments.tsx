@@ -1,13 +1,13 @@
+import {useStaffDate} from "./display-timezone";
 import {useEffect,useRef,useState} from 'react';
 import {Form,Link,data,useActionData,useBlocker,useLoaderData,useNavigation} from 'react-router';
 import type {ActionFunctionArgs,LoaderFunctionArgs} from 'react-router';
 import {requireStaff,sameOrigin} from './auth.server';
 import {leadAppointmentPage,reconcileAppointmentAssignment} from './operations.server';
-import {displayDate} from './domain';
 import {ActionError,Back,PageHeading} from './ui';
 export async function loader({request,params}:LoaderFunctionArgs){const staff=await requireStaff(request,true),after=new URL(request.url).searchParams.get('after')||'';return data({...await leadAppointmentPage(staff,params.id!,after),after},{headers:{'Cache-Control':'private, no-store'}});}
 export async function action({request,params}:ActionFunctionArgs){const staff=await requireStaff(request,true);sameOrigin(request);const form=await request.formData();try{await reconcileAppointmentAssignment(staff,params.id!,{appointmentId:String(form.get('appointmentId')||''),leadVersion:Number(form.get('leadVersion')),appointmentVersion:Number(form.get('appointmentVersion')),reason:String(form.get('reason')||'')});return {error:'',success:true,uncertain:false,appointmentId:String(form.get('appointmentId')||'')};}catch(error){if(error instanceof Response&&[400,409,503].includes(error.status))return data({error:await error.text(),success:false,uncertain:error.status!==400},{status:error.status});if(error instanceof Response)throw error;return data({error:'The repair could not be confirmed. Ask an administrator to reconcile it before retrying.',success:false,uncertain:true},{status:503});}}
-export default function LeadAppointments(){
+export default function LeadAppointments(){const displayDate=useStaffDate();
  const {lead,appointments,stale,hidden,next,after}=useLoaderData<typeof loader>(),result=useActionData<typeof action>(),navigation=useNavigation();
  const [reasons,setReasons]=useState<Record<string,string>>({}),submitting=useRef(false),origin=useRef({leadVersion:lead.version,versions:Object.fromEntries(stale.map(item=>[item.id,item.version]))}),dirty=Object.values(reasons).some(value=>value.trim()),saving=navigation.state!=='idle'&&navigation.formMethod?.toLowerCase()==='post',changed=dirty&&(origin.current.leadVersion!==lead.version||Object.entries(reasons).some(([id,reason])=>reason.trim()&&stale.find(item=>item.id===id)?.version!==origin.current.versions[id])),frozen=Boolean(result?.uncertain)||changed,blocker=useBlocker(()=>dirty&&!submitting.current);
  useEffect(()=>{if(!dirty)origin.current={leadVersion:lead.version,versions:Object.fromEntries(stale.map(item=>[item.id,item.version]))};},[dirty,lead.version,stale]);

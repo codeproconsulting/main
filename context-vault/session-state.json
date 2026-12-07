@@ -18,34 +18,35 @@
       "id": "TIMEZONE-PREFERENCE",
       "description": "Staff can safely view and update their own valid IANA timezone on web and native.",
       "status": "pending",
-      "evidence": "Default-off authenticated web/native settings validate IANA zones, current identity and expected previous value; synthetic API, stale-write and native draft checks pass. Target/browser/device acceptance remains pending."
+      "evidence": "Default-off authenticated settings validate IANA zones, identity and previous values. Native saves update the active session and clear the old offline snapshot. Synthetic preference, draft and account-context checks pass; target/browser/device acceptance remains pending."
     },
     {
       "id": "TIMEZONE-DISPLAY",
       "description": "Web and native staff date displays use the selected timezone consistently without changing stored instants.",
       "status": "pending",
-      "evidence": "Overdue digest preview uses the selected timezone on web/native with synthetic format checks. Most other screens still use Karachi or device timezone; not complete."
+      "evidence": "Shared web formatter views and native workspace, follow-up, appointment, case, team and pending-work views use account-scoped timezone; synthetic SSR isolation and native fallback/rerender checks pass. Standalone web and native date formatters remain unconverted."
     },
     {
       "id": "TIMEZONE-OPS",
       "description": "Offline behavior, legacy defaults, schema and rollout are documented and tested.",
       "status": "pending",
-      "evidence": "Source-only staff attribute and gates are documented. UTC storage, scheduling and digest office time remain unchanged. Offline behavior, target schema and rollout acceptance remain pending."
+      "evidence": "Legacy/invalid native account context falls back to Karachi; saved preference is included in encrypted workspace snapshots, cleared before preference save and rewritten on refresh. External changes require new sign-in. UTC and office-day semantics unchanged; real offline, schema and release acceptance pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Apply the stored timezone consistently to the remaining web and native staff date displays, with account isolation and offline defaults; preserve UTC instants and existing scheduling/office-day rules.",
+      "action": "Convert remaining standalone date/time formatters on web and native to the account preference, including saved offline views and reporting; preserve office-day grouping, scheduling inputs and UTC instants. Add focused account/offline tests and document any intentionally fixed-zone displays.",
       "files": [
-        "app/admin/domain.ts",
-        "app/admin/layout.tsx",
-        "app/admin/lead.tsx",
-        "app/admin/tasks.tsx",
-        "app/admin/work.tsx",
-        "../Proconsulting-App/src/office-date.ts",
-        "../Proconsulting-App/src/NativeWorkspace.tsx",
-        "../Proconsulting-App/src/AppointmentWeek.tsx"
+        "app/admin/article-recovery.tsx",
+        "../Proconsulting-App/src/SavedAgenda.tsx",
+        "../Proconsulting-App/src/SavedApplications.tsx",
+        "../Proconsulting-App/src/AppointmentCreate.tsx",
+        "../Proconsulting-App/src/ContactProfile.tsx",
+        "../Proconsulting-App/src/TaskDeadlineReport.tsx",
+        "../Proconsulting-App/src/AgedEnquiries.tsx",
+        "../Proconsulting-App/src/ArticleRecovery.tsx",
+        "../Proconsulting-App/src/ArticleLibrary.tsx"
       ]
     }
   ],
@@ -403,24 +404,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:07:22.082Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8Cp99a/typecheck.log"
+      "checkedAt": "2026-12-07T11:17:51.841Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YU8ikH/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:07:53.303Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8Cp99a/test.log"
+      "checkedAt": "2026-12-07T11:18:24.599Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YU8ikH/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:07:59.952Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8Cp99a/build.log"
+      "checkedAt": "2026-12-07T11:18:31.478Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YU8ikH/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T11:08:26.854Z",
-  "verifiedSourceFingerprint": "db7eb8589f812ceff4fbe3c192a205ea1b84a18a12d9fbfcf004548171e541fe"
+  "updatedAt": "2026-12-07T11:18:47.554Z",
+  "verifiedSourceFingerprint": "101f0d952e5fe1897a04abe05fb619d78b4f9b30a1c9ae6782dc11b9483d2f64"
 }

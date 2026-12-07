@@ -1,8 +1,8 @@
+import {useStaffDate} from "./display-timezone";
 import { Form, Link, data, useActionData, useLoaderData } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
 import { field, reconcileDuplicatePriority, reconcileDuplicateFollowUp, repointDuplicateReference, moveDuplicateDocument, moveDuplicateAppointment, moveDuplicateApplication, moveDuplicateConsultation, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
-import { displayDate } from "./domain";
 import { ActionError, Back, PageHeading, Submit } from "./ui";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -62,7 +62,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   }
 }
 
-export default function DuplicateReview() {
+export default function DuplicateReview() {const displayDate=useStaffDate();
   const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;

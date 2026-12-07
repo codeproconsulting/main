@@ -1232,3 +1232,5 @@ Digest source adds pre-scan consent and shutdown guards, with synthetic bounded 
 The staged digest email-worker entry point passes isolated synthetic restart, lost acknowledgement and opt-out-before-retry checks. Real Appwrite/Resend and browser/device acceptance remain pending. [[Sessions/2026-12-07-overdue-digest]]
 
 Staff timezone preference is staged on web/native and used by the overdue digest preview only. The rest of the workspace, offline behavior and target/browser/device acceptance remain incomplete. [[Sessions/2026-12-07-staff-timezone]]
+
+STAFF-TIMEZONE-01 remains staged and default-off. Shared web formatter screens and native enquiry, follow-up, appointment, case, team and pending-work views now use account context. Offline snapshots store the signed-in preference; legacy snapshots fall back to Karachi, and saving clears the prior snapshot. Standalone formatters, target schema, browser/device acceptance and release remain open. [[Sessions/2026-12-07-staff-timezone]]

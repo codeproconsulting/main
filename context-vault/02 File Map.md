@@ -1012,3 +1012,5 @@ Native `src/FollowUpHistory.tsx` displays per-page hidden-assignment guidance fr
 `tests/digest-worker-cli.test.mjs` runs the actual digest email worker against isolated synthetic local storage and a fake provider. [[Sessions/2026-12-07-overdue-digest]]
 
 `app/admin/staff-timezone.server.ts` and `app/admin/staff-timezone.tsx` stage account timezone settings; native `src/StaffTimezoneSettings.tsx` stages the mobile control. [[Sessions/2026-12-07-staff-timezone]]
+
+`app/admin/staff-timezone-value.ts` validates stored zones; `app/admin/display-timezone.tsx` supplies per-request web display formatting. Native `src/staff-timezone-context.tsx` supplies account-scoped formatting. Remaining standalone native formatters include `src/SavedAgenda.tsx`, `src/SavedApplications.tsx`, `src/AppointmentCreate.tsx`, `src/ContactProfile.tsx`, report and article screens. [[Sessions/2026-12-07-staff-timezone]]

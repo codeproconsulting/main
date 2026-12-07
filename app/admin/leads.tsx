@@ -1,3 +1,4 @@
+import {useStaffDate} from "./display-timezone";
 import {taggedLeadsFor} from './tagged-leads.server';
 import {leadTeamFilterOptions} from "./lead-team-filter.server";
 import { randomUUID } from "node:crypto";
@@ -7,7 +8,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { Search, ArrowUpRight } from "lucide-react";
 import { leadServices } from "~/lib/lead-contact";
 import { requireStaff, sameOrigin } from "./auth.server";
-import { bulkLeadLimit, canManage, canUseCRM, isRestrictedManager, displayDate, priorities, stages, noFirstContactStage } from "./domain";
+import { bulkLeadLimit, canManage, canUseCRM, isRestrictedManager, priorities, stages, noFirstContactStage } from "./domain";
 import { field, leadsFor, listStaff } from "./crm.server";
 import { bulkUpdateLeads } from "./bulk-leads.server";
 import { saveRoutingSettings } from "./lead-routing.server";
@@ -109,7 +110,7 @@ function NewLeadForm({ submissionId, manager }: { submissionId: string; manager:
   </section>;
 }
 
-export default function Leads() {
+export default function Leads() {const displayDate=useStaffDate();
   const initial = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const { leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter, tagFilter, page } = result?.kind === "search" ? result : result?.kind === "bulk" && result.leads ? { ...result, leads: result.leads } : initial;

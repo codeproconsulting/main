@@ -895,3 +895,5 @@ Overdue preview is explicitly a live paginated view; it does not represent a sen
 Digest email uses a generic workspace link, separate digest consent plus existing reminder consent, a deterministic local-day identity and send-time current-task/suppression checks. It does not include applicant or follow-up details. [[Sessions/2026-12-07-overdue-digest]]
 
 Staff timezone is an account display preference, defaulting to Asia/Karachi; UTC storage, existing scheduling inputs and office-time worker policies do not change. Screen conversion must be explicit and staged. [[Sessions/2026-12-07-staff-timezone]]
+
+Staff timezone propagation is request/account-scoped, never a mutable process-global value. Mobile preference saves clear the old encrypted workspace before submitting; the next successful workspace refresh saves the current session preference. Legacy snapshots and invalid values fall back to Karachi. A preference changed on another device is reflected at next sign-in; an already open mobile session does not automatically refresh it. [[Sessions/2026-12-07-staff-timezone]]

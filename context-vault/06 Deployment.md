@@ -993,3 +993,5 @@ Daily digest source requires a separate opt-in and source-defined staff/outbox f
 Staged digest processing checks consent before scans, observes shutdown and isolates recipient failures. Target performance, query/index, operator recovery and actual provider acceptance remain unverified; delivery stays off. [[Sessions/2026-12-07-overdue-digest]]
 
 Staff timezone preference gates remain disabled and `staff.displayTimezone` is source-only. Only the overdue digest preview consumes it; broader conversion and target/browser/device acceptance remain pending. [[Sessions/2026-12-07-staff-timezone]]
+
+STAFF-TIMEZONE-01 remains default-off and source-only: matched web/API/native versions, the additive staff attribute and target/browser/device acceptance are required before activation. Existing scheduler timezone, UTC instants and week boundaries do not change. No provisioning, OTA publication or production deployment was performed. [[Sessions/2026-12-07-staff-timezone]]
