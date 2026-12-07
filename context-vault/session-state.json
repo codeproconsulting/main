@@ -36,7 +36,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue auditing all next-action writers and lock ordering, delayed/cross-process assignment recovery, 1,000-active-record remediation and live review role-change races. Verify target query/index and legacy/device/browser acceptance separately; keep flags disabled.",
+      "action": "Continue direct-writer and lock-order audit, delayed/cross-process assignment recovery and actionable 1,000-active-record remediation. Verify target Appwrite query/index and legacy/device/browser acceptance separately; keep flags disabled.",
       "files": [
         "app/admin/next-action.server.ts",
         "app/admin/crm.server.ts",
@@ -182,7 +182,8 @@
     "CRM-NEXT-ACTION-01 claim with an initial task now finalizes its audit; audit failure retains lead/staff locks even after the assignment saved. Synthetic lost-ack coverage does not prove delayed target writes or cross-process recovery.",
     "CRM-NEXT-ACTION-01 manager review scans ten live enquiries per page and up to 1,000 linked records per collection, so it is not a snapshot or proof of readiness. Oversized histories are flagged for administrator review; detailed resolution remains incomplete. Target cursor/index/load and device/browser acceptance remain open.",
     "Next-action scans now query only Open tasks and Booked appointments; combined lead/status/$id query and index behavior are unverified on target Appwrite. A 1,000-active-record limit still requires administrator review.",
-    "CRM-NEXT-ACTION-01 staged common lead/task/appointment edits now hold the staff-access lock under experimental enforcement; complete writer/worker lock audit, distributed behavior and target acceptance remain open."
+    "CRM-NEXT-ACTION-01 staged common lead/task/appointment edits now hold the staff-access lock under experimental enforcement; complete writer/worker lock audit, distributed behavior and target acceptance remain open.",
+    "Synthetic review role-change test and pending staff-revocation checks pass; actual target cross-process access changes and lock behavior remain unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -369,24 +370,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:11:57.120Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MQfCPr/typecheck.log"
+      "checkedAt": "2026-12-07T05:13:45.734Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ehoA7t/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:12:26.879Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MQfCPr/test.log"
+      "checkedAt": "2026-12-07T05:14:15.625Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ehoA7t/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:12:33.282Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MQfCPr/build.log"
+      "checkedAt": "2026-12-07T05:14:21.986Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ehoA7t/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:12:49.583Z",
-  "verifiedSourceFingerprint": "3a378b18b968bfa96991a5b33b9dfd8f1b65a1a3a9515507d25d39782d98f3c3"
+  "updatedAt": "2026-12-07T05:14:34.391Z",
+  "verifiedSourceFingerprint": "85f8bfd6919fefba692584b3be3b80bfba8193d4b26b8d207cf40eb740a49b5c"
 }

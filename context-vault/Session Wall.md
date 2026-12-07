@@ -37,7 +37,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Continue auditing all next-action writers and lock ordering, delayed/cross-process assignment recovery, 1,000-active-record remediation and live review role-change races. Verify target query/index and legacy/device/browser acceptance separately; keep flags disabled.
+1. Continue direct-writer and lock-order audit, delayed/cross-process assignment recovery and actionable 1,000-active-record remediation. Verify target Appwrite query/index and legacy/device/browser acceptance separately; keep flags disabled.
    Files: `app/admin/next-action.server.ts`, `app/admin/crm.server.ts`, `app/admin/operations.server.ts`, `app/admin/first-contact.server.ts`, `app/admin/team.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
@@ -177,12 +177,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-NEXT-ACTION-01 manager review scans ten live enquiries per page and up to 1,000 linked records per collection, so it is not a snapshot or proof of readiness. Oversized histories are flagged for administrator review; detailed resolution remains incomplete. Target cursor/index/load and device/browser acceptance remain open.
 - Next-action scans now query only Open tasks and Booked appointments; combined lead/status/$id query and index behavior are unverified on target Appwrite. A 1,000-active-record limit still requires administrator review.
 - CRM-NEXT-ACTION-01 staged common lead/task/appointment edits now hold the staff-access lock under experimental enforcement; complete writer/worker lock audit, distributed behavior and target acceptance remain open.
+- Synthetic review role-change test and pending staff-revocation checks pass; actual target cross-process access changes and lock behavior remain unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:11:57.120Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MQfCPr/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:12:26.879Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MQfCPr/test.log`
-- **passed**: `npm run build` (2026-12-07T05:12:33.282Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MQfCPr/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:13:45.734Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ehoA7t/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:14:15.625Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ehoA7t/test.log`
+- **passed**: `npm run build` (2026-12-07T05:14:21.986Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ehoA7t/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

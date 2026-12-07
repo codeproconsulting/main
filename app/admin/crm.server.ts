@@ -918,7 +918,7 @@ export async function updateLead(
             }
             throw error;
           });
-          allow(assignee.active && canUseCRM(assignee));
+          allow(assignee.active && !assignee.revocationPending && canUseCRM(assignee));
         }
         const appointments = transferring ? await appointmentsForHandoff(id, owner) : [];
         const policy=process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"?await import("./next-action.server"):null;
@@ -976,7 +976,7 @@ export async function updateLead(
       }
       return serialized(staffAccessLock, async () => {
         const currentActor = await getDocument<Staff>("staff", staff.$id);
-        allow(currentActor.active && canManage(currentActor));
+        allow(currentActor.active && !currentActor.revocationPending && canManage(currentActor));
         return transferring ? serialized(appointmentCalendarLock, save) : save();
       });
     };
@@ -987,7 +987,7 @@ export async function updateLead(
     if (!route) return apply();
     return serialized(staffAccessLock, async () => {
       const actor = await getDocument<Staff>("staff", staff.$id);
-      allow(actor.active && canManage(actor));
+      allow(actor.active && !actor.revocationPending && canManage(actor));
       return apply();
     });
   });

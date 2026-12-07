@@ -1717,3 +1717,15 @@ test('next-action mutations reject staff whose access was revoked after loading'
  process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';options.strictQueue=true;
  try{const lead={$id:'lead',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'2099-01-01T00:00:00Z',version:1};leads.set('lead',lead);dependencies.tasks.set('task',{$id:'task',leadId:'lead',owner:counselor.$id,status:'Open',dueAt:'2099-01-01T00:00:00Z',version:1});dependencies.appointments.set('meeting',{$id:'meeting',leadId:'lead',owner:counselor.$id,status:'Booked',title:'Synthetic',startsAt:'2099-01-01T10:00:00Z',endsAt:'2099-01-01T11:00:00Z',location:'',notes:'',version:1});profiles.set(counselor.$id,{...counselor,active:false});await assert.rejects(()=>crm.changeTask(counselor,'task','complete','1','Synthetic'),errorStatus(403));await assert.rejects(()=>crm.updateLead(counselor,'lead',form({version:'1',stage:'New',priority:'High',nextFollowUp:lead.nextFollowUp})),errorStatus(403));await assert.rejects(()=>operations.saveAppointment(counselor,form({id:'meeting',leadId:'lead',version:'1',title:'Synthetic',status:'Cancelled',startsAt:'2099-01-01T10:00:00Z',endsAt:'2099-01-01T11:00:00Z',reason:'Synthetic'})),errorStatus(403));assert.equal(dependencies.tasks.get('task').status,'Open');assert.equal(dependencies.appointments.get('meeting').status,'Booked');}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
 });
+
+test('assignment and appointments reject staff with pending access revocation',async()=>{
+ const lead={$id:'lead',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'',version:1};leads.set('lead',lead);profiles.set(counselor.$id,{...counselor,revocationPending:'pending'});
+ await assert.rejects(()=>crm.updateLead(manager,'lead',form({version:'1',owner:counselor.$id,stage:'New',priority:'Normal',nextFollowUp:'',reason:'Synthetic'})),errorStatus(403));
+ await assert.rejects(()=>operations.saveAppointment(manager,form({leadId:'lead',title:'Synthetic',status:'Booked',startsAt:'2099-01-01T10:00:00Z',endsAt:'2099-01-01T11:00:00Z'})),errorStatus(403));
+ assert.equal(leads.get('lead').version,1);assert.equal(dependencies.appointments.size,0);
+});
+
+test('manager review discards results when management access changes mid-scan',async()=>{
+ process.env.CRM_NEXT_ACTION_ENABLED='true';options.strictQueue=true;
+ try{leads.set('lead',{$id:'lead',name:'Synthetic',owner:manager.$id,stage:'New',nextFollowUp:'',version:1});let entered,release;const hit=new Promise(resolve=>entered=resolve),wait=new Promise(resolve=>release=resolve);options.pause={collection:'tasks',method:'GET',enter:entered,wait};const service=await vite.ssrLoadModule('/app/admin/next-action.server.ts'),pending=service.nextActionReviewPage(manager);await hit;profiles.set(manager.$id,{...manager,role:'counselor'});release();await assert.rejects(()=>pending,errorStatus(403));}finally{delete process.env.CRM_NEXT_ACTION_ENABLED;}
+});

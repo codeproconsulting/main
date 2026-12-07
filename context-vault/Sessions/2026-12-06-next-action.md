@@ -75,3 +75,7 @@ Next-action discovery and enforcement now query only open follow-ups and booked 
 ## Staff access locking — 2026-12-07
 
 Under experimental enforcement, ordinary lead, follow-up and appointment edits now hold the staff-access lock while checking next-action state, and recheck current staff access. Existing team-manager and delegation paths retain their lock ordering. Synthetic revoked-staff tests and the CRM typecheck/tests/build pass. This covers these paths only; other writers, distributed locks, delayed requests and target acceptance still require audit. Enforcement remains disabled.
+
+## Review access race — 2026-12-07
+
+A synthetic mid-scan manager role change confirms the review does not return results after management access is lost. Lead assignment and appointment saves now reject assignees with pending access revocation; bulk/routing manager checks also reject pending revocations. CRM typecheck, tests and build passed. This synthetic access test does not establish target cross-process behavior or complete the remaining writer audit.
