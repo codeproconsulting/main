@@ -37,8 +37,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Add authenticated web action, stale-role/race and retained-lock tests for appointment-assignment repair, plus native remediation if appropriate. Continue next-action writer/lock and cross-process recovery audit; target query/index and browser/device acceptance remain separate. Keep flags disabled.
-   Files: `app/admin/lead-appointments.tsx`, `app/admin/operations.server.ts`, `app/admin/next-action.server.ts`, `tests/mobile-api.test.mjs`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `deploy/CRM-DEPLOYMENT.md`
+1. Continue next-action writer/lock and delayed cross-process recovery audit; add native repair background/revocation tests and validate target query/index, legacy remediation and actual browser/device behavior separately. Keep flags disabled.
+   Files: `app/admin/operations.server.ts`, `app/admin/mobile-api.ts`, `app/admin/next-action.server.ts`, `../Proconsulting-App/src/AppointmentRepair.tsx`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -193,12 +193,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Team-restricted enquiry follow-up review now stages web pagination and complete/cancel actions; reschedule/snooze parity, dedicated web action tests, target cursor and real browser/device checks remain open. Stale assignments are hidden for administrator review.
 - Team enquiry follow-up web review now supports complete, cancel, reschedule and snooze using existing validation; synthetic authenticated action checks pass. Real browser/device and target query/race acceptance remain open.
 - Global managers can stage a stale booked-appointment reassignment to the current owner after version and calendar-conflict checks. Unknown writes/audits retain lead, staff and calendar locks for reconciliation. Dedicated web action, native support, target and browser/device acceptance remain open.
+- Stale appointment repair is staged on native and web for global managers; uncertain writes retain enquiry/staff/calendar locks. Native synthetic draft freeze, API versions and production-mode lock tests pass; actual device/background, target and cross-process recovery remain open.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:47:30.719Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4srZH1/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:48:03.414Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4srZH1/test.log`
-- **passed**: `npm run build` (2026-12-07T05:48:10.329Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4srZH1/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:54:12.823Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LJB6vX/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:54:46.970Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LJB6vX/test.log`
+- **passed**: `npm run build` (2026-12-07T05:54:54.280Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LJB6vX/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

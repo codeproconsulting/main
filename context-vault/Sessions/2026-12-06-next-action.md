@@ -143,3 +143,7 @@ The restricted-team enquiry follow-up page now uses the existing form for comple
 ## Stale appointment assignment repair — 2026-12-07
 
 Global managers can now view minimal stale booked-appointment details and explicitly assign a booking to the enquiry's current active counselor with a reason. The staged service checks enquiry/appointment versions and calendar conflicts under enquiry, staff and calendar locks; unknown write or audit outcomes retain locks for administrator reconciliation. Restricted managers and counselors do not receive stale details. Synthetic service authorization, versions and conflict checks plus CRM typecheck/tests/build passed. Dedicated web action, native support, target lock/query and real browser/device acceptance remain open. Flags stay disabled.
+
+## Native appointment repair — 2026-12-07
+
+Global managers can now review and repair stale booked-appointment assignments in native source through the same scoped, versioned and calendar-checked service as web. The mobile flow preserves a reason and blocks blind retries after uncertainty. Synthetic mobile API version checks, web stale-version action, native uncertain-draft interaction and production-mode lock retention pass. CRM typecheck/tests/build and native typecheck/lint/169 tests passed. Native checkpoint `fe668ac` is local only. Actual device/background and target/cross-process recovery remain open; flags stay disabled.

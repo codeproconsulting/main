@@ -994,3 +994,5 @@ Partner name search spans `app/admin/partners.server.ts`, `app/admin/partners.ts
 - `app/admin/lead-appointments.tsx` stages enquiry-scoped booked appointment review for next-action remediation. [[Sessions/2026-12-06-next-action]]
 
 - `app/admin/team-lead-followups.tsx` stages restricted-team enquiry follow-up review and completion/cancellation. [[Sessions/2026-12-06-next-action]]
+
+- Native `src/AppointmentRepair.tsx` stages manager review and repair of stale appointment assignments. [[Sessions/2026-12-06-next-action]]

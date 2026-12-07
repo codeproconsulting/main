@@ -36,13 +36,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Add authenticated web action, stale-role/race and retained-lock tests for appointment-assignment repair, plus native remediation if appropriate. Continue next-action writer/lock and cross-process recovery audit; target query/index and browser/device acceptance remain separate. Keep flags disabled.",
+      "action": "Continue next-action writer/lock and delayed cross-process recovery audit; add native repair background/revocation tests and validate target query/index, legacy remediation and actual browser/device behavior separately. Keep flags disabled.",
       "files": [
-        "app/admin/lead-appointments.tsx",
         "app/admin/operations.server.ts",
+        "app/admin/mobile-api.ts",
         "app/admin/next-action.server.ts",
-        "tests/mobile-api.test.mjs",
-        "../Proconsulting-App/src/NativeWorkspace.tsx",
+        "../Proconsulting-App/src/AppointmentRepair.tsx",
         "deploy/CRM-DEPLOYMENT.md"
       ]
     }
@@ -198,7 +197,8 @@
     "Team-restricted managers can now review their active team enquiry booked appointments on web; stale assignment details remain hidden with no direct reconciliation. Team follow-up remediation, target cursor/index and actual browser/device checks remain open.",
     "Team-restricted enquiry follow-up review now stages web pagination and complete/cancel actions; reschedule/snooze parity, dedicated web action tests, target cursor and real browser/device checks remain open. Stale assignments are hidden for administrator review.",
     "Team enquiry follow-up web review now supports complete, cancel, reschedule and snooze using existing validation; synthetic authenticated action checks pass. Real browser/device and target query/race acceptance remain open.",
-    "Global managers can stage a stale booked-appointment reassignment to the current owner after version and calendar-conflict checks. Unknown writes/audits retain lead, staff and calendar locks for reconciliation. Dedicated web action, native support, target and browser/device acceptance remain open."
+    "Global managers can stage a stale booked-appointment reassignment to the current owner after version and calendar-conflict checks. Unknown writes/audits retain lead, staff and calendar locks for reconciliation. Dedicated web action, native support, target and browser/device acceptance remain open.",
+    "Stale appointment repair is staged on native and web for global managers; uncertain writes retain enquiry/staff/calendar locks. Native synthetic draft freeze, API versions and production-mode lock tests pass; actual device/background, target and cross-process recovery remain open."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -385,24 +385,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:47:30.719Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4srZH1/typecheck.log"
+      "checkedAt": "2026-12-07T05:54:12.823Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LJB6vX/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:48:03.414Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4srZH1/test.log"
+      "checkedAt": "2026-12-07T05:54:46.970Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LJB6vX/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:48:10.329Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4srZH1/build.log"
+      "checkedAt": "2026-12-07T05:54:54.280Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LJB6vX/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:48:29.953Z",
-  "verifiedSourceFingerprint": "e1c0b04f038b71738cf35e4c14a3638518d85befaff6a9455310386616bd4b2c"
+  "updatedAt": "2026-12-07T05:55:09.892Z",
+  "verifiedSourceFingerprint": "a4c94c82ff966fa9d2826de9084c637f19d916e838905f1a96c1b2151ae47598"
 }

@@ -46,7 +46,7 @@ import {caseFollowUps,teamCaseFollowUp} from './case-followups.server';
 import {appointmentWeekToday,personalAppointmentWeek,teamAppointmentWeek,teamAppointmentDetail} from './appointment-week.server';
 import {saveAppointmentAttendees} from './appointment-attendees.server';
 import {parseStoredAppointmentAttendees} from './appointment-attendees';
-import { appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
+import { leadAppointmentPage,reconcileAppointmentAssignment,appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID, scryptSync } from "node:crypto";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwrite.server";
@@ -240,6 +240,7 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==='next-action-appointment-repair'){if(process.env.CRM_MOBILE_NEXT_ACTION_ENABLED!=='true')return reply({error:'Appointment repair is unavailable.'},404);const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:'Management access required.'},403);return reply(await leadAppointmentPage(staff,recordId(request,'enquiry'),new URL(request.url).searchParams.get('after')||''));}
     if(params.resource==='next-action-review'){if(process.env.CRM_MOBILE_NEXT_ACTION_ENABLED!=='true')return reply({error:'Next-action review is unavailable.'},404);return reply(await nextActionReviewPage(await mobileStaff(request),new URL(request.url).searchParams.get('after')||''));}
     if(params.resource==='next-action'){if(process.env.CRM_MOBILE_NEXT_ACTION_ENABLED!=='true')return reply({error:'Next-action guidance is unavailable.'},404);return reply(await readNextAction(await mobileStaff(request),recordId(request,'enquiry')));}
     if(params.resource==='inactivity-settings'){if(process.env.CRM_MOBILE_INACTIVITY_REVIEW_ENABLED!=='true')return reply({error:'Inactivity review is unavailable.'},404);const staff=await mobileStaff(request);return reply({policy:await inactivityPolicy(staff),health:await inactivityHealth(staff),workerEnabled:process.env.ENABLE_INACTIVITY_REVIEW==='true'});}
@@ -854,6 +855,9 @@ export function action({ request, params }: ActionFunctionArgs) {
       const form=await boundedUploadForm(request,receiptLimit+65536,"Receipt"),file=form.get("receipt"),submissionId=form.get("submissionId");
       if(!(file instanceof File)||typeof submissionId!=="string")return reply({error:"Choose a receipt and current submission."},400);
       await attachExpenseReceipt(staff,id,file,submissionId);return reply({saved:true});
+    }
+    if(params.resource === "next-action-appointment-repair"){
+      if(process.env.CRM_MOBILE_NEXT_ACTION_ENABLED!=="true")return reply({error:"Appointment repair is unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),id=recordId(request,"enquiry");if(!canManage(staff))return reply({error:"Management access required."},403);const body=await(await boundedBody(request,4096,"Appointment repair")).text().then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="appointmentId,appointmentVersion,leadVersion,reason")return reply({error:"Invalid appointment repair."},400);return reply(await reconcileAppointmentAssignment(staff,id,body));
     }
     if(params.resource === "next-action"){
       if(process.env.CRM_MOBILE_NEXT_ACTION_ENABLED!=="true")return reply({error:"Next-action guidance is unavailable."},404);
