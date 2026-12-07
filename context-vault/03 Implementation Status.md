@@ -1228,3 +1228,5 @@ Overdue digest preview is staged on web/native behind default-off gates. Schedul
 Daily overdue digest generation, outbox dispatch and separate web/native consent are staged and synthetically tested. Source-only schema and all delivery gates remain unapplied/off; real target/provider/device acceptance is pending. [[Sessions/2026-12-07-overdue-digest]]
 
 Digest source adds pre-scan consent and shutdown guards, with synthetic bounded paging, failure isolation and uncertain preference checks. Actual worker, target and provider acceptance remain pending. [[Sessions/2026-12-07-overdue-digest]]
+
+The staged digest email-worker entry point passes isolated synthetic restart, lost acknowledgement and opt-out-before-retry checks. Real Appwrite/Resend and browser/device acceptance remain pending. [[Sessions/2026-12-07-overdue-digest]]

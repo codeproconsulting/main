@@ -435,6 +435,7 @@
   "tests/crm-edge.test.mjs": "b533ee8d52493d4cf3b93dd7ee06178224b667cdf46330f48a64d7eca65552d0",
   "tests/custom-fields-web.test.mjs": "d86e555d084e028dc8d0780ffebf8db8f7e86bca880dc2664698e0d9727d3ab6",
   "tests/custom-fields.test.mjs": "d2210057c1b812eed15c4fa85fe1bea88bd04496c80a5ed11e03cd23b705b7c1",
+  "tests/digest-worker-cli.test.mjs": "5a39c423c314cd90e68df67193aff064159d1984ec739e1228d70e4a29047728",
   "tests/documents.test.mjs": "c22327a72a2d5cec38b5e7067db95690c0a966fad19272fa20e14e04f657f57b",
   "tests/education-profile-web.test.mjs": "0e0d6b54961c90b8abf9d9de2ec9e4b17e0e8d8e81d0f0fb1b3063eadeb2a14a",
   "tests/education-profile.test.mjs": "d7968f511b117d0402488ce89fc91eb0a4fa1d3d5de4e9be34a7de41f0384ed2",

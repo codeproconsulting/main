@@ -984,3 +984,5 @@ REMIND-DIGEST-01 begins the approved overdue follow-up digest across web/native 
 REMIND-DIGEST-01 stages a default-off scoped web/native overdue preview. Synthetic privacy/API/account-switch and general checks pass. Native `764cb6e` is local only; actual scheduled digest and consent-controlled Resend delivery remain unimplemented. [[Sessions/2026-12-07-overdue-digest]]
 
 REMIND-DIGEST-01 now stages daily generic-link digest source, web/native consent and synthetic outbox/eligibility checks. Native `57b6aeb` is local; provider, schema, target, device and rollout remain pending. [[Sessions/2026-12-07-overdue-digest]]
+
+REMIND-DIGEST-01 actual worker entry passes isolated synthetic interrupted-write, restart and consent-revocation checks. Keep provider, target, device and release gates pending and disabled while independent approved work continues. [[Sessions/2026-12-07-overdue-digest]]
