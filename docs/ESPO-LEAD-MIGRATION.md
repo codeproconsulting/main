@@ -62,3 +62,13 @@ A disposable local HTTP fixture verifies normal import, same-contact distinct le
 During each staged write the importer also acquires the CRM's existing per-lead lock followed by its shared staff-access lock, rechecks the mapped owner, and retains locks when the outcome is uncertain. This coordinates with CRM operations using those locks, but public intake and other writers that do not participate can still race the import. Recovery may require reviewing three retained target locks (import, lead and staff access), plus the private journal lock. Stop the owner and reconcile the journal and target before any operator removes verified stale locks; no automatic lock clearing is implemented.
 
 A definitive HTTP 409 while acquiring a per-lead or staff-access lock is retried briefly. If the lock remains busy, the run stops with an aggregate `busy` count after releasing only locks it owns; confirmed earlier writes remain intact and require reconciliation before a new journal and rerun. Timeouts, network failures and non-409 responses are not treated as harmless lock conflicts and may retain locks for operator review. Target behavior is still unverified.
+
+## Compare exports before cutover
+
+Export all lead fields again from Espo before final reconciliation, with the same columns and order. Keep both files private. The following read-only command prints only aggregate counts of added, removed, changed and unchanged source IDs:
+
+```sh
+npm run espo:compare-exports -- --before /private/path/first.csv --after /private/path/latest.csv --id-column 1
+```
+
+Use the actual one-based source ID column; for non-comma files specify `--delimiter semicolon` or `--delimiter tab`. Matching requires identical headers, unique nonblank IDs and consistent CSV format. Any change to a field counts as changed, including timestamps; row order does not matter. This is not a snapshot guarantee, a complete audit of Espo history or a delta importer. It does not make target changes. Review added, changed or removed records and take a final controlled export before cutover; no automatic updates or deletions are performed.

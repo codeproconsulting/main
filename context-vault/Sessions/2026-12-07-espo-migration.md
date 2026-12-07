@@ -51,3 +51,6 @@ Staged per-record use of existing CRM lead and staff-access locks, with syntheti
 
 
 Added bounded retries for definitive lock conflicts and safe stop on persistent contention; synthetic checks cover transient/persistent busy and unknown failures. Live target and deployment remain pending.
+
+
+Added read-only aggregate source-export comparison, with synthetic tests and a self-comparison of the 5,433-row export. A fresh export and any changed-record handling remain pending; no target records changed.

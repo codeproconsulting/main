@@ -1047,3 +1047,5 @@ Migration entry points: `scripts/espo-import.mjs` and `scripts/espo-reconcile.mj
 Import recovery inspection: `scripts/espo-inspect-journal.mjs`; local HTTP coverage: `tests/espo-http-integration.test.mjs`.
 
 VPS operator handoff for the Espo migration: `docs/ESPO-VPS-HANDOFF.md`.
+
+Source drift comparison: `scripts/espo-compare-exports.mjs`; synthetic tests: `tests/espo-compare-exports.test.mjs`.

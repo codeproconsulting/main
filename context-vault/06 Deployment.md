@@ -1044,3 +1044,5 @@ User reports detached live CRM revision 6456c0d with four local documentation ch
 Interrupted import can retain importer, lead and staff-access locks and block related CRM work. Stop the owner and reconcile target/journal before targeted recovery; no automatic unlock.
 
 A busy migration result can mean a partial confirmed import: reconcile before resuming with a new journal. Uncertain outcomes still retain locks for operator review.
+
+Keep the original CRM active and compare a fresh full export before migration reconciliation; changed or removed source records need explicit review.

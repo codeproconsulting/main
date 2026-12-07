@@ -33,11 +33,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Read-only target checks: 5,433 mapped source rows, target lead collection empty, necessary lead and lock attributes available, no unready or missing fields. Source duplicate contacts require separate preservation; no transactional snapshot. |
 | ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Importer stages per-lead/staff locks, bounded retries only for definitive 409 lock conflicts, local journal and source import lock; synthetic tests cover busy and uncertain states. Target write, deployment and recovery remain unverified. |
-| ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Read-only aggregate journal inspection and reconciliation pass synthetic success, missing/conflict and changed-mapping checks. Live target, cutover and operator recovery remain unverified. |
+| ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Read-only target reconciliation, journal inspection and source-export comparison are staged and synthetically tested. Self-comparison of the 5,433-row export matched all rows; no later export, delta import or live cutover verified. |
 
 ## Exact next actions
 
-1. Coordinate focused VPS release and validate live status support; perform target acceptance and operator recovery, then run the authorized import and reconcile.
+1. Coordinate focused VPS release and validate live status support; obtain a fresh source export, compare source changes, complete target acceptance and recovery, then import and reconcile.
    Files: `scripts/espo-lead-import.mjs`, `scripts/espo-lead-plan.mjs`, `scripts/espo-target-review.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -207,9 +207,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T18:44:02.850Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jD8nB9/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T18:44:39.960Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jD8nB9/test.log`
-- **passed**: `npm run build` (2026-12-07T18:44:46.877Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jD8nB9/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T19:25:30.048Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Hl6Bah/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T19:26:08.049Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Hl6Bah/test.log`
+- **passed**: `npm run build` (2026-12-07T19:26:14.874Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Hl6Bah/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

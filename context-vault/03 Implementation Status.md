@@ -1281,3 +1281,5 @@ Focused Espo compatibility candidate e6417be is based on the user-reported deplo
 Synthetic HTTP tests now verify that a lost import acknowledgement retains source, lead and staff-access locks and the local journal lock; target recovery and import are not verified.
 
 Synthetic tests cover temporary and persistent busy locks, safe release of owned locks, and uncertain failures; live import remains unperformed.
+
+Source-export comparison is staged and tested synthetically; comparing the original export to itself returned 5,433 unchanged rows. No later source export, delta import or cutover is verified.

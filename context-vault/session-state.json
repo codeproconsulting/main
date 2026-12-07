@@ -30,13 +30,13 @@
       "id": "ESPO-RECONCILE",
       "description": "Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data.",
       "status": "pending",
-      "evidence": "Read-only aggregate journal inspection and reconciliation pass synthetic success, missing/conflict and changed-mapping checks. Live target, cutover and operator recovery remain unverified."
+      "evidence": "Read-only target reconciliation, journal inspection and source-export comparison are staged and synthetically tested. Self-comparison of the 5,433-row export matched all rows; no later export, delta import or live cutover verified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Coordinate focused VPS release and validate live status support; perform target acceptance and operator recovery, then run the authorized import and reconcile.",
+      "action": "Coordinate focused VPS release and validate live status support; obtain a fresh source export, compare source changes, complete target acceptance and recovery, then import and reconcile.",
       "files": [
         "scripts/espo-lead-import.mjs",
         "scripts/espo-lead-plan.mjs",
@@ -409,24 +409,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T18:44:02.850Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jD8nB9/typecheck.log"
+      "checkedAt": "2026-12-07T19:25:30.048Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Hl6Bah/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T18:44:39.960Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jD8nB9/test.log"
+      "checkedAt": "2026-12-07T19:26:08.049Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Hl6Bah/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T18:44:46.877Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jD8nB9/build.log"
+      "checkedAt": "2026-12-07T19:26:14.874Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Hl6Bah/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T18:46:54.782Z",
-  "verifiedSourceFingerprint": "af6f659b89f5213b8744d218a82ed5e42c0b479f220c864ad06fe3e791ab3251"
+  "updatedAt": "2026-12-07T19:26:35.560Z",
+  "verifiedSourceFingerprint": "4ad41b5dcf1d16f5e02f0771fff16979b572f2df5617a982310e63bd74309746"
 }
