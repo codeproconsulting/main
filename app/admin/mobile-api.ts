@@ -1,3 +1,4 @@
+import {staffTimezone,saveStaffTimezone} from './staff-timezone.server';
 import {digestPreference,saveDigestPreference} from './digest-preference.server';
 import {overdueDigestPreview} from './overdue-digest.server';
 import {repairNextActionTask} from './next-action.server';
@@ -390,13 +391,17 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(!canManage(await mobileStaff(request)))return reply({error:"Management access changed."},403);
       return reply({people});
     }
+    if(params.resource === "staff-timezone"){
+      if(process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED!=="true")return reply({error:"Display timezone settings are unavailable."},404);
+      const staff=await staffForSession(sessionFrom(request));return reply(await staffTimezone(staff));
+    }
     if(params.resource === "overdue-digest-preference"){
       if(process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED!=="true")return reply({error:"Digest preference is unavailable."},404);
       return reply(await digestPreference(await mobileStaff(request)));
     }
     if(params.resource === "overdue-digest-preview"){
       if(process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED!=="true")return reply({error:"Overdue digest is unavailable."},404);
-      const staff=await mobileStaff(request),page=queuePage(new URL(request.url).searchParams.get("page"));return reply(await overdueDigestPreview(staff,page));
+      const staff=await mobileStaff(request),page=queuePage(new URL(request.url).searchParams.get("page"));const result=await overdueDigestPreview(staff,page);const timezone=process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?(await staffTimezone(staff)).timezone:undefined;return reply({...result,...(timezone?{timezone}:{})});
     }
     if(params.resource === "task-escalations"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -871,6 +876,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(!(file instanceof File)||typeof submissionId!=="string")return reply({error:"Choose a receipt and current submission."},400);
       await attachExpenseReceipt(staff,id,file,submissionId);return reply({saved:true});
     }
+    if(params.resource === "staff-timezone"){
+      if(process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED!=="true")return reply({error:"Display timezone settings are unavailable."},404);
+      if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const staff=await staffForSession(sessionFrom(request)),body=await(await boundedBody(request,512,"Display timezone")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="expected,timezone")return reply({error:"Invalid timezone preference."},400);
+      return reply(await saveStaffTimezone(staff,body));
+    }
     if(params.resource === "overdue-digest-preference"){
       if(process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED!=="true")return reply({error:"Digest preference is unavailable."},404);
       if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);
@@ -1305,6 +1317,6 @@ export function action({ request, params }: ActionFunctionArgs) {
       await appwrite("/account/sessions/current", { method: "DELETE", session: secret });
       return reply({ error: "Could not establish a staff session." }, 503);
     }
-    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled()}:{}) });
+    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?{timezoneAvailable:true}:{}),...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled()}:{}) });
   });
 }

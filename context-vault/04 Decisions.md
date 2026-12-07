@@ -893,3 +893,5 @@ Stale follow-up repair targets the current enquiry owner and refuses valid activ
 Overdue preview is explicitly a live paginated view; it does not represent a sent digest or prove complete coverage. Scheduled delivery requires separate consent, retry and current-eligibility validation. [[Sessions/2026-12-07-overdue-digest]]
 
 Digest email uses a generic workspace link, separate digest consent plus existing reminder consent, a deterministic local-day identity and send-time current-task/suppression checks. It does not include applicant or follow-up details. [[Sessions/2026-12-07-overdue-digest]]
+
+Staff timezone is an account display preference, defaulting to Asia/Karachi; UTC storage, existing scheduling inputs and office-time worker policies do not change. Screen conversion must be explicit and staged. [[Sessions/2026-12-07-staff-timezone]]

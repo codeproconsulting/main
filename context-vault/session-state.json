@@ -1,49 +1,51 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-07-overdue-digest",
+  "sessionId": "2026-12-07-staff-timezone",
   "sessionStatus": "in_progress",
-  "activeFeature": "REMIND-DIGEST-01",
-  "objective": "Provide a consent-controlled overdue follow-up digest across web, native and the existing Resend outbox.",
+  "activeFeature": "STAFF-TIMEZONE-01",
+  "objective": "Provide a safe per-staff display timezone preference across the web CRM and native app.",
   "scope": [
-    "Scoped overdue follow-up preview and current access checks",
-    "Bounded deterministic digest generation with consent and send-time validation",
-    "Web/native staff access and operational guidance"
+    "Authenticated self-service IANA timezone preference with Asia/Karachi fallback",
+    "Consistent timezone-aware display across staff web and native screens",
+    "UTC storage and explicit existing scheduling semantics"
   ],
   "outOfScope": [
-    "Provider activation, production deployment, physical-device acceptance and client outreach"
+    "Production deployment, schema provisioning, physical-device acceptance and changing working-hour policies"
   ],
   "acceptance": [
     {
-      "id": "DIGEST-SCOPE",
-      "description": "Staff can review only their currently accessible overdue follow-ups on web and native.",
+      "id": "TIMEZONE-PREFERENCE",
+      "description": "Staff can safely view and update their own valid IANA timezone on web and native.",
       "status": "pending",
-      "evidence": "Default-off live web/native preview is staged; synthetic scope, revoked delegation, authenticated API and account-switch checks pass. Target index/query and browser/device acceptance remain pending."
+      "evidence": "Default-off authenticated web/native settings validate IANA zones, current identity and expected previous value; synthetic API, stale-write and native draft checks pass. Target/browser/device acceptance remains pending."
     },
     {
-      "id": "DIGEST-DELIVERY",
-      "description": "Opted-in staff receive at most the intended digest through the existing outbox with current consent and safe retry behavior.",
+      "id": "TIMEZONE-DISPLAY",
+      "description": "Web and native staff date displays use the selected timezone consistently without changing stored instants.",
       "status": "pending",
-      "evidence": "Default-off digest source passes synthetic outbox, consent, pagination and actual worker restart/lost-ack checks. Target/Appwrite/Resend acceptance remains pending."
+      "evidence": "Overdue digest preview uses the selected timezone on web/native with synthetic format checks. Most other screens still use Karachi or device timezone; not complete."
     },
     {
-      "id": "DIGEST-OPS",
-      "description": "Configuration, scheduling, failure and recovery behavior are documented and verified.",
+      "id": "TIMEZONE-OPS",
+      "description": "Offline behavior, legacy defaults, schema and rollout are documented and tested.",
       "status": "pending",
-      "evidence": "Default-off gates and recovery limits are documented; an isolated actual worker entry point passes restart and opt-out-before-retry checks. Target index, lock recovery and provider acceptance remain pending."
+      "evidence": "Source-only staff attribute and gates are documented. UTC storage, scheduling and digest office time remain unchanged. Offline behavior, target schema and rollout acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Keep REMIND-DIGEST-01 staged and disabled with provider, target, browser/device and retention checks pending. Inspect the approved per-user timezone preference backlog and begin its connected web/native source workflow if not already implemented.",
+      "action": "Apply the stored timezone consistently to the remaining web and native staff date displays, with account isolation and offline defaults; preserve UTC instants and existing scheduling/office-day rules.",
       "files": [
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
-        "app/admin/settings.tsx",
         "app/admin/domain.ts",
-        "app/admin/mobile-api.ts",
+        "app/admin/layout.tsx",
+        "app/admin/lead.tsx",
+        "app/admin/tasks.tsx",
+        "app/admin/work.tsx",
         "../Proconsulting-App/src/office-date.ts",
-        "deploy/CRM-DEPLOYMENT.md"
+        "../Proconsulting-App/src/NativeWorkspace.tsx",
+        "../Proconsulting-App/src/AppointmentWeek.tsx"
       ]
     }
   ],
@@ -200,7 +202,8 @@
     "Team enquiry follow-up web review now supports complete, cancel, reschedule and snooze using existing validation; synthetic authenticated action checks pass. Real browser/device and target query/race acceptance remain open.",
     "Global managers can stage a stale booked-appointment reassignment to the current owner after version and calendar-conflict checks. Unknown writes/audits retain lead, staff and calendar locks for reconciliation. Dedicated web action, native support, target and browser/device acceptance remain open.",
     "Stale appointment repair is staged on native and web for global managers; uncertain writes retain enquiry/staff/calendar locks. Native synthetic draft freeze, API versions and production-mode lock tests pass; actual device/background, target and cross-process recovery remain open.",
-    "Daily digest scans at most 1,000 candidate tasks per recipient, expires at the Asia/Karachi date boundary, and emails only a generic workspace link. Delivery is staged/off; retention, target query/locks and real provider acceptance remain open."
+    "Daily digest scans at most 1,000 candidate tasks per recipient, expires at the Asia/Karachi date boundary, and emails only a generic workspace link. Delivery is staged/off; retention, target query/locks and real provider acceptance remain open.",
+    "Staff timezone is currently applied only to the overdue digest preview. Other staff screens may show Karachi or device time, and scheduling/digest office-time rules remain unchanged. New native sessions are needed to receive the capability flag."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -391,31 +394,33 @@
     "nextActionCheckpoint": "CRM-NEXT-ACTION-01 remains staged with acceptance incomplete, enforcement disabled, and writer audit/target/browser/device checks pending; see Sessions/2026-12-06-next-action.",
     "overdueDigestPreview": "Web/native preview source staged behind CRM_OVERDUE_DIGEST_ENABLED and CRM_MOBILE_OVERDUE_DIGEST_ENABLED. Native 764cb6e local only. Index unprovisioned; no scheduled digest, Resend delivery, deployment, OTA or device action.",
     "overdueDigestDelivery": "Daily digest source, web/native consent and synthetic paging/shutdown/failure isolation checks staged. Native 57b6aeb local only; schema, target, provider, device, OTA and deployment remain unverified.",
-    "overdueDigestWorker": "Actual email-worker entry point passed isolated synthetic marker/outbox lost-ack restart and opt-out-before-retry checks. Schema unprovisioned; no real provider, target, device or deployment action."
+    "overdueDigestWorker": "Actual email-worker entry point passed isolated synthetic marker/outbox lost-ack restart and opt-out-before-retry checks. Schema unprovisioned; no real provider, target, device or deployment action.",
+    "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
+    "staffTimezone": "Web/native preference and overdue-preview display staged behind CRM_STAFF_TIMEZONE_ENABLED and CRM_MOBILE_STAFF_TIMEZONE_ENABLED. Native 9da974c local only; staff attribute unprovisioned. Most screens, offline handling, target/browser/device and rollout remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T10:34:32.106Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HUOmOo/typecheck.log"
+      "checkedAt": "2026-12-07T11:07:22.082Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8Cp99a/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T10:35:04.866Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HUOmOo/test.log"
+      "checkedAt": "2026-12-07T11:07:53.303Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8Cp99a/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T10:35:11.682Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HUOmOo/build.log"
+      "checkedAt": "2026-12-07T11:07:59.952Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8Cp99a/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T10:35:30.079Z",
-  "verifiedSourceFingerprint": "0d27c21d59dfa11305ece32732dad6d5de4aadbc311c7eadc1a34a2c357b5c39"
+  "updatedAt": "2026-12-07T11:08:26.854Z",
+  "verifiedSourceFingerprint": "db7eb8589f812ceff4fbe3c192a205ea1b84a18a12d9fbfcf004548171e541fe"
 }

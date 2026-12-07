@@ -22,10 +22,12 @@ export const canPublish = (staff: Staff) => ["owner", "admin", "publisher"].incl
 export const canAccessLead = (staff: Staff, lead: Pick<Lead, "owner" | "teamId">) =>
   staff.active && canUseCRM(staff) && (canManage(staff) ||
     (isRestrictedManager(staff) ? lead.teamId === staff.teamId : lead.owner === staff.$id));
-export function displayDate(value?: string) {
+export function displayDate(value?: string, timezone = "Asia/Karachi") {
   if (!value) return "Not scheduled";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "Invalid date" : new Intl.DateTimeFormat("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" }).format(date);
+  if (Number.isNaN(date.getTime())) return "Invalid date";
+  try { return new Intl.DateTimeFormat("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: timezone }).format(date); }
+  catch { return new Intl.DateTimeFormat("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" }).format(date); }
 }
 
 export const caseStages=["Shortlisted","Documents pending","Submitted","Conditional offer","Unconditional offer","Deposit paid","Visa preparation","Visa submitted","Approved","Refused","Enrolled","Withdrawn"];

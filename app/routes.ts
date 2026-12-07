@@ -79,6 +79,7 @@ export default [
     route("reports/workload/enquiries", "admin/workload-enquiries.tsx"),
     route("leads.csv", "admin/export.ts"),
     route("intake.csv", "admin/intake-export.ts"),
+    route("timezone", "admin/staff-timezone.tsx"),
     route("notifications", "admin/notifications.tsx"),
     route("notifications/overdue-digest", "admin/overdue-digest.tsx"),
     route("partners", "admin/partners.tsx"),

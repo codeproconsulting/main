@@ -1230,3 +1230,5 @@ Daily overdue digest generation, outbox dispatch and separate web/native consent
 Digest source adds pre-scan consent and shutdown guards, with synthetic bounded paging, failure isolation and uncertain preference checks. Actual worker, target and provider acceptance remain pending. [[Sessions/2026-12-07-overdue-digest]]
 
 The staged digest email-worker entry point passes isolated synthetic restart, lost acknowledgement and opt-out-before-retry checks. Real Appwrite/Resend and browser/device acceptance remain pending. [[Sessions/2026-12-07-overdue-digest]]
+
+Staff timezone preference is staged on web/native and used by the overdue digest preview only. The rest of the workspace, offline behavior and target/browser/device acceptance remain incomplete. [[Sessions/2026-12-07-staff-timezone]]

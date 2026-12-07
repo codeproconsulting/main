@@ -1010,3 +1010,5 @@ Native `src/FollowUpHistory.tsx` displays per-page hidden-assignment guidance fr
 `scripts/staff-digest-email.mjs` stages daily digest eligibility and delivery; `app/admin/digest-preference.server.ts` handles self-service consent and native `src/DigestEmailPreference.tsx` provides the mobile control. [[Sessions/2026-12-07-overdue-digest]]
 
 `tests/digest-worker-cli.test.mjs` runs the actual digest email worker against isolated synthetic local storage and a fake provider. [[Sessions/2026-12-07-overdue-digest]]
+
+`app/admin/staff-timezone.server.ts` and `app/admin/staff-timezone.tsx` stage account timezone settings; native `src/StaffTimezoneSettings.tsx` stages the mobile control. [[Sessions/2026-12-07-staff-timezone]]

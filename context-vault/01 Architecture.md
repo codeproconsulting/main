@@ -974,3 +974,5 @@ Next-action guidance stages global-manager repair of stale open follow-up assign
 REMIND-DIGEST-01 stages a default-off live personal overdue preview using scoped task reads and current assignment checks; it does not yet schedule or send email. [[Sessions/2026-12-07-overdue-digest]]
 
 Daily overdue digest source stages deterministic recipient/day runs and a separate outbox reference. Delivery checks current consent and task scope; messages contain a generic workspace link. All provider and worker gates remain disabled. [[Sessions/2026-12-07-overdue-digest]]
+
+Staff display timezone source adds a default-off account-scoped preference. Only the overdue digest preview currently consumes it; timestamps and scheduling semantics remain unchanged. [[Sessions/2026-12-07-staff-timezone]]

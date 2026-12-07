@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-overdue-digest]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-staff-timezone]].
 
 ## Resume here
 
-**Session:** 2026-12-07-overdue-digest
+**Session:** 2026-12-07-staff-timezone
 
-**Active feature:** REMIND-DIGEST-01
+**Active feature:** STAFF-TIMEZONE-01
 
 **State:** in_progress
 
-**Objective:** Provide a consent-controlled overdue follow-up digest across web, native and the existing Resend outbox.
+**Objective:** Provide a safe per-staff display timezone preference across the web CRM and native app.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped overdue follow-up preview and current access checks
-- Bounded deterministic digest generation with consent and send-time validation
-- Web/native staff access and operational guidance
+- Authenticated self-service IANA timezone preference with Asia/Karachi fallback
+- Consistent timezone-aware display across staff web and native screens
+- UTC storage and explicit existing scheduling semantics
 
 ## Out of scope
 
-- Provider activation, production deployment, physical-device acceptance and client outreach
+- Production deployment, schema provisioning, physical-device acceptance and changing working-hour policies
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DIGEST-SCOPE | Staff can review only their currently accessible overdue follow-ups on web and native. | pending | Default-off live web/native preview is staged; synthetic scope, revoked delegation, authenticated API and account-switch checks pass. Target index/query and browser/device acceptance remain pending. |
-| DIGEST-DELIVERY | Opted-in staff receive at most the intended digest through the existing outbox with current consent and safe retry behavior. | pending | Default-off digest source passes synthetic outbox, consent, pagination and actual worker restart/lost-ack checks. Target/Appwrite/Resend acceptance remains pending. |
-| DIGEST-OPS | Configuration, scheduling, failure and recovery behavior are documented and verified. | pending | Default-off gates and recovery limits are documented; an isolated actual worker entry point passes restart and opt-out-before-retry checks. Target index, lock recovery and provider acceptance remain pending. |
+| TIMEZONE-PREFERENCE | Staff can safely view and update their own valid IANA timezone on web and native. | pending | Default-off authenticated web/native settings validate IANA zones, current identity and expected previous value; synthetic API, stale-write and native draft checks pass. Target/browser/device acceptance remains pending. |
+| TIMEZONE-DISPLAY | Web and native staff date displays use the selected timezone consistently without changing stored instants. | pending | Overdue digest preview uses the selected timezone on web/native with synthetic format checks. Most other screens still use Karachi or device timezone; not complete. |
+| TIMEZONE-OPS | Offline behavior, legacy defaults, schema and rollout are documented and tested. | pending | Source-only staff attribute and gates are documented. UTC storage, scheduling and digest office time remain unchanged. Offline behavior, target schema and rollout acceptance remain pending. |
 
 ## Exact next actions
 
-1. Keep REMIND-DIGEST-01 staged and disabled with provider, target, browser/device and retention checks pending. Inspect the approved per-user timezone preference backlog and begin its connected web/native source workflow if not already implemented.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/settings.tsx`, `app/admin/domain.ts`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/office-date.ts`, `deploy/CRM-DEPLOYMENT.md`
+1. Apply the stored timezone consistently to the remaining web and native staff date displays, with account isolation and offline defaults; preserve UTC instants and existing scheduling/office-day rules.
+   Files: `app/admin/domain.ts`, `app/admin/layout.tsx`, `app/admin/lead.tsx`, `app/admin/tasks.tsx`, `app/admin/work.tsx`, `../Proconsulting-App/src/office-date.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/AppointmentWeek.tsx`
 
 ## Known risks and unfinished work
 
@@ -195,12 +195,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Global managers can stage a stale booked-appointment reassignment to the current owner after version and calendar-conflict checks. Unknown writes/audits retain lead, staff and calendar locks for reconciliation. Dedicated web action, native support, target and browser/device acceptance remain open.
 - Stale appointment repair is staged on native and web for global managers; uncertain writes retain enquiry/staff/calendar locks. Native synthetic draft freeze, API versions and production-mode lock tests pass; actual device/background, target and cross-process recovery remain open.
 - Daily digest scans at most 1,000 candidate tasks per recipient, expires at the Asia/Karachi date boundary, and emails only a generic workspace link. Delivery is staged/off; retention, target query/locks and real provider acceptance remain open.
+- Staff timezone is currently applied only to the overdue digest preview. Other staff screens may show Karachi or device time, and scheduling/digest office-time rules remain unchanged. New native sessions are needed to receive the capability flag.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T10:34:32.106Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HUOmOo/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T10:35:04.866Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HUOmOo/test.log`
-- **passed**: `npm run build` (2026-12-07T10:35:11.682Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HUOmOo/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T11:07:22.082Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8Cp99a/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T11:07:53.303Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8Cp99a/test.log`
+- **passed**: `npm run build` (2026-12-07T11:07:59.952Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8Cp99a/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -395,5 +396,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestPreview**: Web/native preview source staged behind CRM_OVERDUE_DIGEST_ENABLED and CRM_MOBILE_OVERDUE_DIGEST_ENABLED. Native 764cb6e local only. Index unprovisioned; no scheduled digest, Resend delivery, deployment, OTA or device action.
 - **overdueDigestDelivery**: Daily digest source, web/native consent and synthetic paging/shutdown/failure isolation checks staged. Native 57b6aeb local only; schema, target, provider, device, OTA and deployment remain unverified.
 - **overdueDigestWorker**: Actual email-worker entry point passed isolated synthetic marker/outbox lost-ack restart and opt-out-before-retry checks. Schema unprovisioned; no real provider, target, device or deployment action.
+- **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
+- **staffTimezone**: Web/native preference and overdue-preview display staged behind CRM_STAFF_TIMEZONE_ENABLED and CRM_MOBILE_STAFF_TIMEZONE_ENABLED. Native 9da974c local only; staff attribute unprovisioned. Most screens, offline handling, target/browser/device and rollout remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -1877,3 +1877,13 @@ test('digest preference rechecks staff and retains its lock on an uncertain writ
  process.env.CRM_OVERDUE_DIGEST_ENABLED='true';process.env.NODE_ENV='production';dependencies.locks=new Map();
  try{const service=await vite.ssrLoadModule('/app/admin/digest-preference.server.ts');profiles.set(counselor.$id,{...counselor,revocationPending:'2030-01-01T00:00:00Z'});await assert.rejects(()=>service.saveDigestPreference(counselor,'enabled'),errorStatus(403));profiles.set(counselor.$id,counselor);options.failPatch='staff';await assert.rejects(()=>service.saveDigestPreference(counselor,'enabled'),error=>error instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,1);assert.equal(profiles.get(counselor.$id).digestEmail,undefined);}finally{process.env.NODE_ENV='test';delete process.env.CRM_OVERDUE_DIGEST_ENABLED;}
 });
+
+test('staff timezone preference validates, scopes and detects stale changes',async()=>{
+ process.env.CRM_STAFF_TIMEZONE_ENABLED='true';
+ try{const service=await vite.ssrLoadModule('/app/admin/staff-timezone.server.ts');assert.equal((await service.staffTimezone(counselor)).timezone,'Asia/Karachi');await assert.rejects(()=>service.saveStaffTimezone(counselor,{timezone:'Not/AZone',expected:''}),errorStatus(400));assert.deepEqual(await service.saveStaffTimezone(counselor,{timezone:'Europe/London',expected:''}),{timezone:'Europe/London'});await assert.rejects(()=>service.saveStaffTimezone(counselor,{timezone:'Europe/Rome',expected:''}),errorStatus(409));assert.equal(profiles.get(manager.$id).displayTimezone,undefined);profiles.set(counselor.$id,{...profiles.get(counselor.$id),revocationPending:'2030-01-01T00:00:00Z'});await assert.rejects(()=>service.staffTimezone(counselor),errorStatus(403));}finally{delete process.env.CRM_STAFF_TIMEZONE_ENABLED;}
+});
+
+test('uncertain timezone preference writes retain the staff lock',async()=>{
+ process.env.CRM_STAFF_TIMEZONE_ENABLED='true';process.env.NODE_ENV='production';dependencies.locks=new Map();
+ try{const service=await vite.ssrLoadModule('/app/admin/staff-timezone.server.ts');options.failPatch='staff';await assert.rejects(()=>service.saveStaffTimezone(counselor,{timezone:'UTC',expected:''}),error=>error instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,1);}finally{process.env.NODE_ENV='test';delete process.env.CRM_STAFF_TIMEZONE_ENABLED;}
+});

@@ -1,0 +1,5 @@
+# Staff display timezone
+
+STAFF-TIMEZONE-01 begins the approved per-user display preference. UTC instants and existing scheduler/office-day semantics stay unchanged. Current web formatters use Asia/Karachi, while some native displays use device local time. Implementation, schema, cross-screen behavior and acceptance are pending. The previous digest remains staged and disabled.
+
+Default-off web/native account settings now validate and save a current staff member’s IANA timezone using a previous-value check and staff lock. The overdue digest preview applies the selected zone on both clients; all other displays remain unconverted and the UI says so. UTC timestamps, appointment input, working-hour policy and digest scheduling stay unchanged. Synthetic role/revocation, stale value, API/web action, formatting and native draft/background checks pass; CRM typecheck/tests/build and native typecheck/lint/180 tests pass. Native `9da974c` is local only. New sessions receive the native capability flag; legacy/offline behavior, target staff attribute, broader screen conversion and real browser/device acceptance remain pending.

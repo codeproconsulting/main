@@ -986,3 +986,7 @@ REMIND-DIGEST-01 stages a default-off scoped web/native overdue preview. Synthet
 REMIND-DIGEST-01 now stages daily generic-link digest source, web/native consent and synthetic outbox/eligibility checks. Native `57b6aeb` is local; provider, schema, target, device and rollout remain pending. [[Sessions/2026-12-07-overdue-digest]]
 
 REMIND-DIGEST-01 actual worker entry passes isolated synthetic interrupted-write, restart and consent-revocation checks. Keep provider, target, device and release gates pending and disabled while independent approved work continues. [[Sessions/2026-12-07-overdue-digest]]
+
+STAFF-TIMEZONE-01 begins the approved per-user timezone preference across web/native. Not yet implemented; UTC storage and scheduling semantics must remain unchanged. [[Sessions/2026-12-07-staff-timezone]]
+
+STAFF-TIMEZONE-01 stages validated web/native account settings and selected-zone display in the overdue digest preview. CRM verifier and native typecheck/lint/180 tests pass; native `9da974c` is local. Remaining date screens, offline behavior, schema and browser/device/release acceptance remain open. [[Sessions/2026-12-07-staff-timezone]]
