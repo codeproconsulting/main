@@ -32,13 +32,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | DIGEST-SCOPE | Staff can review only their currently accessible overdue follow-ups on web and native. | pending | Default-off live web/native preview is staged; synthetic scope, revoked delegation, authenticated API and account-switch checks pass. Target index/query and browser/device acceptance remain pending. |
-| DIGEST-DELIVERY | Opted-in staff receive at most the intended digest through the existing outbox with current consent and safe retry behavior. | pending | Default-off daily digest source uses per-recipient/local-day markers and existing outbox; synthetic dispatch, duplicate, current-task, consent, suppression, address and date-boundary checks pass. Target/Appwrite/Resend and failure-recovery acceptance remain pending. |
+| DIGEST-DELIVERY | Opted-in staff receive at most the intended digest through the existing outbox with current consent and safe retry behavior. | pending | Default-off daily digest source uses recipient/day markers and existing outbox. Synthetic duplicate, pagination/cap, consent, suppression, shutdown and per-recipient failure isolation checks pass; target/Appwrite/Resend acceptance remains pending. |
 | DIGEST-OPS | Configuration, scheduling, failure and recovery behavior are documented and verified. | pending | Deployment notes and default-off gates describe consent, schema, scheduling and limits; target index, lock recovery, provider and operator acceptance remain pending. |
 
 ## Exact next actions
 
-1. Verify digest bounded pagination, staff preference revocation/uncertain writes, worker failure isolation and retry/recovery with synthetic integration; address any source gaps. Keep all gates disabled and target/provider/browser/device acceptance deferred.
-   Files: `scripts/staff-digest-email.mjs`, `scripts/email-outbox.mjs`, `scripts/email-worker.mjs`, `app/admin/digest-preference.server.ts`, `tests/staff-digest-email.test.mjs`, `deploy/CRM-DEPLOYMENT.md`
+1. Verify the actual digest worker entry point and interrupted marker/outbox recovery with isolated synthetic storage; fix source gaps, then continue the approved backlog. Keep all gates disabled and target/provider/browser/device acceptance deferred.
+   Files: `scripts/staff-digest-email.mjs`, `scripts/email-outbox.mjs`, `scripts/email-worker.mjs`, `tests/staff-digest-email.test.mjs`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -198,9 +198,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T10:27:38.798Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8cAugI/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T10:28:10.459Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8cAugI/test.log`
-- **passed**: `npm run build` (2026-12-07T10:28:17.276Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8cAugI/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T10:31:13.361Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3XUI9A/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T10:31:45.291Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3XUI9A/test.log`
+- **passed**: `npm run build` (2026-12-07T10:31:52.118Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3XUI9A/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -393,6 +393,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nextActionStaffRouting**: Under staged enforcement staff access cannot become team-restricted while holding enquiries. Routing skips revocation-pending counselors and rechecks access for settings. Actual target and distributed behavior remain unverified.
 - **nextActionCheckpoint**: CRM-NEXT-ACTION-01 remains staged with acceptance incomplete, enforcement disabled, and writer audit/target/browser/device checks pending; see Sessions/2026-12-06-next-action.
 - **overdueDigestPreview**: Web/native preview source staged behind CRM_OVERDUE_DIGEST_ENABLED and CRM_MOBILE_OVERDUE_DIGEST_ENABLED. Native 764cb6e local only. Index unprovisioned; no scheduled digest, Resend delivery, deployment, OTA or device action.
-- **overdueDigestDelivery**: Daily digest source and separate web/native consent staged behind default-off gates. Native 57b6aeb local only; staff field, outbox field, private collection and task index unprovisioned. No provider delivery, deployment, OTA or device acceptance.
+- **overdueDigestDelivery**: Daily digest source, web/native consent and synthetic paging/shutdown/failure isolation checks staged. Native 57b6aeb local only; schema, target, provider, device, OTA and deployment remain unverified.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

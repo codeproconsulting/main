@@ -1226,3 +1226,5 @@ Next-action ownership checks now cover team-restricted staff changes under exper
 Overdue digest preview is staged on web/native behind default-off gates. Scheduled digest generation and Resend delivery remain unimplemented; target index and device acceptance remain open. [[Sessions/2026-12-07-overdue-digest]]
 
 Daily overdue digest generation, outbox dispatch and separate web/native consent are staged and synthetically tested. Source-only schema and all delivery gates remain unapplied/off; real target/provider/device acceptance is pending. [[Sessions/2026-12-07-overdue-digest]]
+
+Digest source adds pre-scan consent and shutdown guards, with synthetic bounded paging, failure isolation and uncertain preference checks. Actual worker, target and provider acceptance remain pending. [[Sessions/2026-12-07-overdue-digest]]

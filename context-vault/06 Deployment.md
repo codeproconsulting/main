@@ -989,3 +989,5 @@ Next-action enforcement remains disabled: pending appointment and follow-up crea
 Overdue digest preview gates remain off; the source-defined owner/status/due task index is unprovisioned. Scheduled digest and Resend delivery have not been implemented or activated. [[Sessions/2026-12-07-overdue-digest]]
 
 Daily digest source requires a separate opt-in and source-defined staff/outbox fields, private run collection and task index. Leave delivery gates off until target, provider and recovery acceptance; no infrastructure was changed. [[Sessions/2026-12-07-overdue-digest]]
+
+Staged digest processing checks consent before scans, observes shutdown and isolates recipient failures. Target performance, query/index, operator recovery and actual provider acceptance remain unverified; delivery stays off. [[Sessions/2026-12-07-overdue-digest]]

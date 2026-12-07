@@ -24,7 +24,7 @@
       "id": "DIGEST-DELIVERY",
       "description": "Opted-in staff receive at most the intended digest through the existing outbox with current consent and safe retry behavior.",
       "status": "pending",
-      "evidence": "Default-off daily digest source uses per-recipient/local-day markers and existing outbox; synthetic dispatch, duplicate, current-task, consent, suppression, address and date-boundary checks pass. Target/Appwrite/Resend and failure-recovery acceptance remain pending."
+      "evidence": "Default-off daily digest source uses recipient/day markers and existing outbox. Synthetic duplicate, pagination/cap, consent, suppression, shutdown and per-recipient failure isolation checks pass; target/Appwrite/Resend acceptance remains pending."
     },
     {
       "id": "DIGEST-OPS",
@@ -36,12 +36,11 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify digest bounded pagination, staff preference revocation/uncertain writes, worker failure isolation and retry/recovery with synthetic integration; address any source gaps. Keep all gates disabled and target/provider/browser/device acceptance deferred.",
+      "action": "Verify the actual digest worker entry point and interrupted marker/outbox recovery with isolated synthetic storage; fix source gaps, then continue the approved backlog. Keep all gates disabled and target/provider/browser/device acceptance deferred.",
       "files": [
         "scripts/staff-digest-email.mjs",
         "scripts/email-outbox.mjs",
         "scripts/email-worker.mjs",
-        "app/admin/digest-preference.server.ts",
         "tests/staff-digest-email.test.mjs",
         "deploy/CRM-DEPLOYMENT.md"
       ]
@@ -390,31 +389,31 @@
     "nextActionStaffRouting": "Under staged enforcement staff access cannot become team-restricted while holding enquiries. Routing skips revocation-pending counselors and rechecks access for settings. Actual target and distributed behavior remain unverified.",
     "nextActionCheckpoint": "CRM-NEXT-ACTION-01 remains staged with acceptance incomplete, enforcement disabled, and writer audit/target/browser/device checks pending; see Sessions/2026-12-06-next-action.",
     "overdueDigestPreview": "Web/native preview source staged behind CRM_OVERDUE_DIGEST_ENABLED and CRM_MOBILE_OVERDUE_DIGEST_ENABLED. Native 764cb6e local only. Index unprovisioned; no scheduled digest, Resend delivery, deployment, OTA or device action.",
-    "overdueDigestDelivery": "Daily digest source and separate web/native consent staged behind default-off gates. Native 57b6aeb local only; staff field, outbox field, private collection and task index unprovisioned. No provider delivery, deployment, OTA or device acceptance."
+    "overdueDigestDelivery": "Daily digest source, web/native consent and synthetic paging/shutdown/failure isolation checks staged. Native 57b6aeb local only; schema, target, provider, device, OTA and deployment remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T10:27:38.798Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8cAugI/typecheck.log"
+      "checkedAt": "2026-12-07T10:31:13.361Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3XUI9A/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T10:28:10.459Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8cAugI/test.log"
+      "checkedAt": "2026-12-07T10:31:45.291Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3XUI9A/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T10:28:17.276Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8cAugI/build.log"
+      "checkedAt": "2026-12-07T10:31:52.118Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3XUI9A/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T10:28:45.265Z",
-  "verifiedSourceFingerprint": "12dcf06233eb27848db1cdb4f7ef64e36ee78c0db23d23885ace20a0adf8e7bb"
+  "updatedAt": "2026-12-07T10:32:12.280Z",
+  "verifiedSourceFingerprint": "718df65db2a6f86c236aa225fce9f5d0be49efe6adbb778cc9da28260a776607"
 }

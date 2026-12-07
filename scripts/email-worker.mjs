@@ -23,10 +23,10 @@ try {
     onError: () => console.error('Email outbox cycle unavailable. Retrying in 60 seconds.'),
     cycle: async () => {
       let digestResult={eligible:0,failed:0};
-      if(digest&&!controller.signal.aborted)try{digestResult=await digest.enqueueDue();}catch{digestResult.failed++;}
+      if(digest&&!controller.signal.aborted)try{digestResult=await digest.enqueueDue({signal:controller.signal});}catch{digestResult.failed++;}
       const result = await deliverEmailPage({
         api, database: process.env.APPWRITE_DATABASE_ID, signal: controller.signal,
-        send: message => message.digestId ? (digest ? digest.send(message, delivery => sendResend({ ...delivery, key })) : Promise.resolve({suppressed:true})) : reminderEmail.send(message, delivery => sendResend({ ...delivery, key })),
+        send: message => message.digestId ? (digest ? digest.send(message, delivery => sendResend({ ...delivery, key }),{signal:controller.signal}) : Promise.resolve({suppressed:true})) : reminderEmail.send(message, delivery => sendResend({ ...delivery, key })),
       });
       if(digest)result.digest=digestResult;
       console.log(JSON.stringify(result));
