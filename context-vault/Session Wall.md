@@ -37,7 +37,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Coordinate focused VPS release and verify live statuses; accept actual target recovery and writer coordination, obtain a fresh export, import and reconcile.
+1. Poll the active read-only diagnostic command session 90613 if available; then coordinate focused VPS release, verify statuses, obtain a fresh export, complete target acceptance and import/reconcile.
    Files: `scripts/espo-lead-import.mjs`, `scripts/espo-lead-plan.mjs`, `scripts/espo-target-review.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -407,6 +407,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Live workspace still does not advertise Espo statuses. A read-only importer preflight stopped; no production leads were written. A separate diagnostic is running.
+- **espoMigration**: Read-only importer diagnostic session 90613 was confirmed running; a prior full attempt stopped with no writes. Live workspace previously lacked Espo statuses; no deployment or lead import verified.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -66,3 +66,5 @@ Full live read-only importer preflight stopped before completing, without writes
 
 
 Optimized read-only owner/contact checks to run concurrently per lead; write ordering and locks remain unchanged. Synthetic tests pass; the earlier diagnostic uses the prior loaded code and remains in progress.
+
+Read-only full diagnostic command session 90613 was confirmed still running; poll that same handle if available rather than restarting on a timeout. It loaded the earlier importer code. No lead writes performed.
