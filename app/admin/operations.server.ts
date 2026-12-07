@@ -242,14 +242,14 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     } catch (error) {
       if(attendeeSetting&&!current){if(definitiveWriteRejection(error))throw error;const confirmed=await getDocument<Appointment>("appointments",appointmentId).catch(()=>null);if(confirmed&&confirmed.leadId===leadId&&confirmed.owner===lead.owner&&confirmed.version===payload.version&&confirmed.attendees===attendeeSetting.attendees&&confirmed.startsAt===startsAt&&confirmed.endsAt===endsAt&&confirmed.title===title&&confirmed.status===status&&confirmed.location===payload.location&&confirmed.notes===payload.notes&&(!reminderSetting||confirmed.reminderOffsets===reminderSetting.reminderOffsets))record=confirmed;else throw new UnconfirmedMutation('Appointment booking needs reconciliation before retrying.');}
       else if(reminderEdit&&current){const confirmed=await getDocument<Appointment>("appointments",appointmentId).catch(()=>null);if(confirmed&&confirmed.version===payload.version&&confirmed.reminderOffsets===reminderSetting?.reminderOffsets&&confirmed.startsAt===startsAt&&confirmed.endsAt===endsAt&&confirmed.status===status)record=confirmed;else if(definitiveWriteRejection(error))throw error;else throw new UnconfirmedMutation("Appointment reminder settings need reconciliation before retrying.");}
-      else if ((teamManager || mobileEdit) && !definitiveWriteRejection(error)) {
+      else if ((teamManager || mobileEdit || process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true") && !definitiveWriteRejection(error)) {
         throw new UnconfirmedMutation("The appointment change may have saved. Ask an administrator to reconcile it before retrying.");
       }
       else throw error;
     }
     const complete = updateDocument("activities", event.$id, { event: "Appointment saved", details: JSON.stringify({ ...details, state: "completed" }) });
-    if (teamManager) await complete.catch(() => undefined);
-    else if(reminderEdit||attendeeSetting)await complete.catch(()=>{throw new UnconfirmedMutation("Appointment saved but its audit needs reconciliation.");});
+    if (teamManager&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true") await complete.catch(() => undefined);
+    else if(teamManager||reminderEdit||attendeeSetting||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true")await complete.catch(()=>{throw new UnconfirmedMutation("Appointment saved but its audit needs reconciliation.");});
     else await complete;
     return record;
   });

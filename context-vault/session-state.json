@@ -36,12 +36,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue next-action direct-writer/lock and delayed cross-process recovery audit. Verify staged lead/status indexes and cursor behavior against target only when authorized; complete legacy, browser/device and release acceptance with flags off.",
+      "action": "Complete next-action direct-writer/lock audit and delayed cross-process recovery. Verify staged indexes, target query/cursor and legacy remediation; browser/device acceptance and production release remain separate, with flags off.",
       "files": [
-        "app/admin/next-action.server.ts",
         "app/admin/crm.server.ts",
+        "app/admin/operations.server.ts",
+        "app/admin/next-action.server.ts",
         "app/admin/manual-leads.server.ts",
-        "scripts/appwrite-schema.mjs",
         "deploy/CRM-DEPLOYMENT.md"
       ]
     }
@@ -189,7 +189,8 @@
     "Manual-entry retry now verifies a pending initial task before completing its audit; missing or mismatched tasks retain locks for reconciliation. Target delayed-write and real recovery remain unverified.",
     "A truncated next-action scan may accept a verified valid action or exception, but cannot establish absence or invalid-only state and still requires administrator review. Target query/index and actual distributed lock behavior remain unverified.",
     "Web/native now display incomplete next-action scans and configured policy state. A bounded review is not proof of readiness; target queries, writer races, recovery and browser/device acceptance remain open.",
-    "Next-action task/appointment lead-status indexes are defined in source only; target index creation, cursor compatibility and load are unverified."
+    "Next-action task/appointment lead-status indexes are defined in source only; target index creation, cursor compatibility and load are unverified.",
+    "Under staged next-action enforcement, uncertain ordinary lead, task and appointment writes retain locks for administrator reconciliation; some definite failures may also conservatively retain locks. Synthetic production-lock checks do not prove target delayed-write behavior."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -376,24 +377,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:29:25.296Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1SxI5H/typecheck.log"
+      "checkedAt": "2026-12-07T05:31:37.355Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yjQWXn/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:29:57.879Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1SxI5H/test.log"
+      "checkedAt": "2026-12-07T05:32:09.921Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yjQWXn/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:30:04.698Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1SxI5H/build.log"
+      "checkedAt": "2026-12-07T05:32:16.707Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yjQWXn/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:30:18.756Z",
-  "verifiedSourceFingerprint": "e11e424bacfed8190a5c187f509dcd454e02226b5fe6bb373fcce6ec083b86b9"
+  "updatedAt": "2026-12-07T05:32:34.717Z",
+  "verifiedSourceFingerprint": "4bb479fe2a8203db6c1c9d7d2eecc685f2667cf83c7845a4dc46d88c3bcb9b17"
 }

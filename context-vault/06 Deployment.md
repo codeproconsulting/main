@@ -977,3 +977,5 @@ The next-action review queue is source-staged and reads live pages, not a readin
 Next-action task and appointment scans now combine lead ID, active status and ID ordering; verify target Appwrite query and indexes before enabling. The active-record limit remains 1,000 per collection. [[Sessions/2026-12-06-next-action]]
 
 Next-action lead/status indexes are source-defined for tasks and appointments only; verify them and ID cursor behavior on the target before any future activation. Nothing was provisioned. [[Sessions/2026-12-06-next-action]]
+
+When experimental next-action enforcement is eventually accepted, uncertain ordinary lead/task/appointment writes can retain locks and require the existing targeted reconciliation procedure. Some definite failures may conservatively retain locks. Do not enable the feature before target recovery acceptance. [[Sessions/2026-12-06-next-action]]

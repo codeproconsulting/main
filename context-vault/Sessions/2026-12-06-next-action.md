@@ -111,3 +111,7 @@ Web and native detail now report the configured enforcement gate, and native exp
 ## Source index definitions — 2026-12-07
 
 The Appwrite schema now defines lead/status indexes for task and appointment next-action scans. Synthetic schema assertion and CRM typecheck/tests/build passed. These indexes are not provisioned; target query, ID cursor compatibility and load remain unverified. Flags stay off and no infrastructure changed.
+
+## Uncertain ordinary writes — 2026-12-07
+
+Under experimental enforcement, ordinary lead, task and appointment writes now retain held locks when their mutation or final audit outcome is unconfirmed. Some definite failures may conservatively retain locks. Synthetic production-mode tests cover uncertain lead/task/appointment writes, and CRM typecheck/tests/build passed. This does not prove actual delayed target requests or complete the other-writer audit; flags remain off.

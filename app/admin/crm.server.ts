@@ -952,7 +952,7 @@ export async function updateLead(
           try {
             updated = await updateDocument<Lead>("leads", id, committedChanges);
           } catch (error) {
-            if ((!transferring&&!closing) || definitiveWriteRejection(error)) throw error;
+            if ((!transferring&&!closing&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true") || definitiveWriteRejection(error)) throw error;
             const current = await getDocument<Lead & Partial<RoutingChoice>>("leads", id).catch(() => null);
             if (!current || Object.entries(committedChanges).some(([key, value]) => current[key as keyof (Lead & RoutingChoice)] !== value)) {
               throw new UnconfirmedMutation("The handoff outcome is uncertain. Ask an administrator to reconcile it before retrying.");
@@ -962,7 +962,7 @@ export async function updateLead(
           await updateDocument("activities", event.$id, { event: routing ? "Lead assigned by round robin" : "Lead updated" });
           return updated;
         } catch (error) {
-          if ((transferring||closing) && !(error instanceof UnconfirmedMutation)) {
+          if ((transferring||closing||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true") && !(error instanceof UnconfirmedMutation)) {
             throw new UnconfirmedMutation("The lead change may be incomplete. An administrator must reconcile linked tasks before retrying.");
           }
           throw error;
@@ -1172,7 +1172,7 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
        });
        const updated = await updateDocument<Task>("tasks", id, changes).catch(async error => {
          if(task.delegatedFrom||["classify","reminders"].includes(intent)||(intent==="complete"&&"completedAt" in changes)){const current=await getDocument<Task>("tasks",id).catch(()=>null);if(current&&Object.entries(changes).every(([key,value])=>current[key as keyof Task]===value))return current;}
-         if ((teamManager||["classify","reminders"].includes(intent)||Boolean(task.delegatedFrom)) && !definitiveWriteRejection(error)) {
+         if ((teamManager||["classify","reminders"].includes(intent)||Boolean(task.delegatedFrom)||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true") && !definitiveWriteRejection(error)) {
            throw new UnconfirmedMutation("The follow-up change may have saved. Ask an administrator to reconcile it before retrying.");
          }
          throw error;
@@ -1182,7 +1182,7 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
          details: JSON.stringify({ state: "completed", taskId: id, intent, after: changes }),
        };
        try{await updateDocument("activities",event.$id,completion);}catch(error){
-        if(!teamManager&&!expectedCase&&!["classify","reminders"].includes(intent)&&!task.delegatedFrom)throw error;
+        if(!teamManager&&!expectedCase&&!["classify","reminders"].includes(intent)&&!task.delegatedFrom&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true")throw error;
         const current=await getDocument<Activity>("activities",event.$id).catch(()=>null);
         if(current?.event!==completion.event||current.details!==completion.details)throw new UnconfirmedMutation("Task change saved but its audit needs reconciliation.");
        }
