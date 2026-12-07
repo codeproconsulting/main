@@ -1,3 +1,4 @@
+import {savedFilters,type SavedFilters} from "./lead-view-filters";
 import {intakeLeadsFor} from "./intake-leads.server";
 import {useStaffDate} from "./display-timezone";
 import {taggedLeadsFor} from './tagged-leads.server';
@@ -22,6 +23,7 @@ function pageNumber(value: string | null) {
   return Number.isSafeInteger(parsed) ? Math.max(1, Math.min(10_000, parsed)) : 1;
 }
 
+function viewQuery(stage:string,priority:string,filters:SavedFilters){const {owner,receivedFrom,receivedThrough,...rest}=filters;return new URLSearchParams({stage,priority,...rest,...(owner?{assigned:owner}:{}),...(receivedFrom?{from:receivedFrom}:{}),...(receivedThrough?{through:receivedThrough}:{})});}
 export async function loader({ request }: LoaderFunctionArgs) {
   const staff = await requireStaff(request, true);
   const url = new URL(request.url);
@@ -35,10 +37,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const teamFilter=url.searchParams.get("team")??"",tagFilter=url.searchParams.get("tag")??"",intakeFilter=url.searchParams.get("intake")??"";
   const page = pageNumber(url.searchParams.get("page"));
   const [leads, team, views, filterTeams] = await Promise.all([
-    (intakeFilter.trim()?intakeLeadsFor(staff,{intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):tagFilter.trim()?taggedLeadsFor(staff,{search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter,tag:tagFilter}):leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter)), canManage(staff) ? listStaff() : Promise.resolve([staff]), leadViews(staff), canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"?leadTeamFilterOptions(staff):Promise.resolve(null),
+    (intakeFilter.trim()?intakeLeadsFor(staff,{intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):tagFilter.trim()?taggedLeadsFor(staff,{search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter,tag:tagFilter}):leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter)), canManage(staff) ? listStaff() : Promise.resolve([staff]), leadViews(staff,process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==="true"), canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"?leadTeamFilterOptions(staff):Promise.resolve(null),
   ]);
   const create = !isRestrictedManager(staff) && url.searchParams.get("new") === "1";
-  return {intakeFilter,intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true",nextActionReviewAvailable:canManage(staff)&&process.env.CRM_NEXT_ACTION_ENABLED==="true",tagFilter,tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true",tagIndexBackfillAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true",teamFilter,filterTeams,bulkFollowUpsAvailable:process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true",sourceDateAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",sourceFilter,receivedFrom,receivedThrough,extraFiltersAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",serviceFilter,destinationFilter,tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
+  return {expandedViewsAvailable:process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==="true",intakeFilter,intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true",nextActionReviewAvailable:canManage(staff)&&process.env.CRM_NEXT_ACTION_ENABLED==="true",tagFilter,tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true",tagIndexBackfillAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true",teamFilter,filterTeams,bulkFollowUpsAvailable:process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true",sourceDateAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",sourceFilter,receivedFrom,receivedThrough,extraFiltersAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",serviceFilter,destinationFilter,tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -59,8 +61,9 @@ export async function action({ request }: ActionFunctionArgs) {
     if (intent === "save-view" || intent === "remove-view") {
       const stage = field(form, "stage", 50);
       const priority = field(form, "priority", 20);
-      await changeLeadView(staff, intent === "save-view" ? "save" : "remove", stage, priority);
-      return redirect(`/admin/leads?${new URLSearchParams({ stage, priority })}`);
+      const filters=savedFilters({owner:field(form,"assigned",36),team:field(form,"team",36),service:field(form,"service",100),destination:field(form,"destination",150),source:field(form,"source",500),receivedFrom:field(form,"from",10),receivedThrough:field(form,"through",10),tag:field(form,"tag",40),intake:field(form,"intake",200)});
+      await changeLeadView(staff, intent === "save-view" ? "save" : "remove", stage, priority,filters);
+      return redirect(`/admin/leads?${viewQuery(stage,priority,filters)}`);
     }
     if (intent === "search" || intent === "bulk-update") {
       const search = field(form, "q", 254);
@@ -118,7 +121,8 @@ export default function Leads() {const displayDate=useStaffDate();
   const { leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter, tagFilter, intakeFilter="", page } = result?.kind === "search" ? result : result?.kind === "bulk" && result.leads ? { ...result, leads: result.leads } : initial;
 
   const assignees = initial.team.filter(member => member.active && canUseCRM(member));
-  const saved = initial.views?.some(view => view.stage === stage && view.priority === priority);
+  const currentFilters=initial.expandedViewsAvailable?savedFilters({owner:ownerFilter,team:teamFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,tag:tagFilter,intake:intakeFilter}):{};
+  const saved = initial.views?.some(view => view.stage === stage && view.priority === priority && JSON.stringify(view.filters||{})===JSON.stringify(currentFilters));
   return <>
     {initial.nextActionReviewAvailable&&<p><Link to="/admin/next-action-review">Review missing next actions</Link></p>}{initial.manager&&initial.bulkFollowUpsAvailable&&<p><Link to="/admin/lead-bulk-followups">Create bulk follow-ups</Link></p>}{initial.manager&&initial.tagsAvailable&&<p><Link to="/admin/lead-bulk-tags">Bulk tags</Link></p>}{initial.manager&&initial.tagIndexBackfillAvailable&&<p><Link to="/admin/lead-tag-backfill">Prepare tag search</Link></p>}{initial.claimAvailable&&<p><Link to="/admin/claim-queue">Available enquiries</Link></p>}<p><Link to="/admin/pipeline">View pipeline</Link></p><PageHeading eyebrow="LEAD MANAGEMENT" title="Leads & enquiries" description="Find enquiries and manage their next steps.">
       {!initial.create && !initial.teamOnly && <Link className="crm-button" to="?new=1">Add enquiry</Link>}
@@ -153,15 +157,16 @@ export default function Leads() {const displayDate=useStaffDate();
       <h2>My saved views</h2>
       {initial.views.length === 0 ? <p>Apply a stage or priority filter to save your first view.</p> :
         <ul className="flex flex-wrap gap-2">{initial.views.map(view => <li key={view.$id}>
-          <Link className="crm-button secondary" to={`?${new URLSearchParams({ stage: view.stage, priority: view.priority })}`}>
-            {[view.stage===noFirstContactStage?"No first contact":view.stage, view.priority].filter(Boolean).join(" · ")}
+          <Link className="crm-button secondary" to={`?${viewQuery(view.stage,view.priority,view.filters||{})}`}>
+            {[view.stage===noFirstContactStage?"No first contact":view.stage, view.priority,...Object.entries(view.filters||{}).map(([key,value])=>`${key}: ${value}`)].filter(Boolean).join(" · ")}
           </Link>
         </li>)}</ul>}
-      {(stage || priority) && <Form method="post" className="crm-form">
+      {(stage || priority || Object.keys(currentFilters).length>0) && <Form method="post" className="crm-form">
         <input type="hidden" name="intent" value={saved ? "remove-view" : "save-view"}/>
         <input type="hidden" name="stage" value={stage}/>
         <input type="hidden" name="priority" value={priority}/>
-        {(search || ownerFilter || serviceFilter || destinationFilter || sourceFilter || receivedFrom || receivedThrough || teamFilter || tagFilter || intakeFilter) && <p>Saved views include stage and priority only.</p>}
+        {initial.expandedViewsAvailable&&<><input type="hidden" name="assigned" value={ownerFilter}/><input type="hidden" name="team" value={teamFilter}/><input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/><input type="hidden" name="source" value={sourceFilter}/><input type="hidden" name="from" value={receivedFrom}/><input type="hidden" name="through" value={receivedThrough}/><input type="hidden" name="tag" value={tagFilter}/><input type="hidden" name="intake" value={intakeFilter}/></>}
+        {search&&<p>Free-text search is not saved in views.</p>}{!initial.expandedViewsAvailable&&(ownerFilter || serviceFilter || destinationFilter || sourceFilter || receivedFrom || receivedThrough || teamFilter || tagFilter || intakeFilter) && <p>Saved views include stage and priority only.</p>}
         <div><Submit>{saved ? "Remove current view" : "Save current filters"}</Submit></div>
       </Form>}
     </section>}

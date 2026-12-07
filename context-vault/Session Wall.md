@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-intake-filter]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-07-expanded-saved-views]].
 
 ## Resume here
 
-**Session:** 2026-12-07-intake-filter
+**Session:** 2026-12-07-expanded-saved-views
 
-**Active feature:** CRM-INTAKE-FILTER-01
+**Active feature:** CRM-SAVED-VIEWS-02
 
 **State:** in_progress
 
-**Objective:** Filter scoped enquiries by the exact education profile intake across web and mobile.
+**Objective:** Save and restore supported enquiry filters privately across web and mobile while preserving legacy saved views.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Exact intake filtering against authoritative education profiles
-- Apply existing enquiry scope and compatible filters before pagination
-- Default-off web/native capability and source-only Appwrite index
+- Store supported non-search filters with account-scoped deterministic identity
+- Preserve existing stage/priority views and safely handle older clients
+- Expose gated web and native save, remove and apply workflows
 
 ## Out of scope
 
-- Fuzzy search, intake normalization, historical cohort reporting, provisioning and deployment
+- Saving free-text contact search, custom view names, provisioning, deployment and release
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| INTAKE-SCOPE | Intake results enforce current role and enquiry scope without exposing other profiles. | pending | Synthetic counselor/team scope, inactive actor, team reassignment, selected lead versions and tag-index readiness/corruption checks pass. Target concurrent access and authenticated browser/emulator acceptance remain pending. |
-| INTAKE-QUERY | Exact intake filtering combines safely with existing supported filters and pagination. | pending | Synthetic exact intake/tag intersection, pagination, 1,001-profile refusal, tag readiness and changed-intake/tag bulk guard checks pass, including route callback. Target index/collation/load and live acceptance remain pending. |
-| INTAKE-CLIENTS | Web and native expose compatible, gated intake filtering. | pending | Web and native source support combined filters and gated bulk rechecks. CRM verifier and native typecheck/lint/186 tests pass. Android Expo Go sign-in rendered natively; authenticated intake UI and physical-device checks remain pending. |
+| VIEWS-COMPAT | Legacy views and clients remain compatible and private to their staff account. | pending | Synthetic legacy identity/idempotency, private account scope, old-client exclusion and feature-disabled behavior pass. Actual Appwrite schema and old deployed client acceptance remain pending. |
+| VIEWS-FILTERS | Supported criteria are validated, stored, restored and scope-checked without silent omission. | pending | Synthetic allowlist, date range, role check, deterministic structured storage, privacy and feature gate checks pass. Query-time scope remains enforced by lead filters; target index and concurrency acceptance remain pending. |
+| VIEWS-CLIENTS | Web and mobile can save, remove and apply expanded views safely. | pending | Web save/apply rendering, mobile unsupported-server guard and full-filter save tests pass. CRM verifier and native typecheck/lint/188 tests pass. Authenticated browser/Android and release acceptance remain pending. |
 
 ## Exact next actions
 
-1. Intake source paths are staged. Preserve authenticated emulator, target index/collation/load and production acceptance as pending; continue the next approved missing end-to-end source workflow after inspecting the plan and ledger.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-07-intake-filter.md`
+1. Complete focused saved-view acceptance for revocation, stale permissions, per-user capacity and malformed stored records; verify web/mobile apply when filters are disabled or scope changes. Keep target schema/browser/device/deployment deferred.
+   Files: `app/admin/lead-views.server.ts`, `app/admin/lead-view-filters.ts`, `app/admin/leads.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/SavedLeadViews.tsx`, `tests/manual-leads.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -200,12 +200,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - REPORT-LOST-REASONS-01 is default-off and requires qualification plus report flags. Counts scan up to 10,000 scoped enquiries and fetch profiles for at most 500 currently lost records; they are not transactional. Target access/load and browser/device rollout remain pending; team-only native report access is gated and staged.
 - REPORT-LOST-REASONS-01 staged; target/load, actual browser/device and deployment acceptance remain pending.
 - CRM-INTAKE-FILTER-01 is default-off, holds the shared staff-access lock during its bounded scan, refuses over 1,000 global matching profiles, and can combine with a ready tag index; filtered web bulk edits recheck current intake/tag before mutation. Source index needs target provisioning and load/collation testing.
+- CRM-INTAKE-FILTER-01 staged; target index/collation/load, authenticated Android and deployment acceptance remain pending.
+- CRM-SAVED-VIEWS-02 is default-off and needs an optional lead_views attribute. Expanded views are hidden from legacy clients; 45 expanded views per staff account are supported. Turning the gate off temporarily hides expanded views. Target schema, browser/device and release remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T12:00:26.906Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qKfJ2w/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T12:01:02.142Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qKfJ2w/test.log`
-- **passed**: `npm run build` (2026-12-07T12:01:09.059Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qKfJ2w/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T12:10:06.792Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d51F5U/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T12:10:45.659Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d51F5U/test.log`
+- **passed**: `npm run build` (2026-12-07T12:10:53.889Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d51F5U/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

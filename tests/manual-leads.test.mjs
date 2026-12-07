@@ -335,6 +335,20 @@ test('intake-filtered bulk changes recheck profiles and tags before mutating',as
  }finally{delete process.env.CRM_EDUCATION_PROFILE_ENABLED;delete process.env.CRM_INTAKE_FILTER_ENABLED;delete process.env.CRM_LEAD_TAG_FILTER_ENABLED;delete process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED;}
 });
 
+test('expanded saved views stay private and legacy clients never receive partial filters',async()=>{
+ process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED='true';process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED='true';process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED='true';
+ try{
+  const filters={service:'Education',destination:'Germany',source:'Manual',receivedFrom:'2030-01-01',receivedThrough:'2030-01-31'};
+  await views.changeLeadView(manager,'save','New','Normal');await views.changeLeadView(manager,'save','New','Normal',filters);await views.changeLeadView(manager,'save','New','Normal',filters);
+  assert.equal((await views.leadViews(manager)).length,1);const expanded=await views.leadViews(manager,true);assert.equal(expanded.length,2);assert.deepEqual(expanded.find(view=>view.filters.service).filters,filters);assert.equal((await views.leadViews(counselor,true)).length,0);
+  await assert.rejects(()=>views.changeLeadView(counselor,'save','','',{owner:manager.$id}),errorStatus(403));await assert.rejects(()=>views.changeLeadView(manager,'save','','',{source:'x',unknown:'x'}),errorStatus(400));await assert.rejects(()=>views.changeLeadView(manager,'save','','',{receivedFrom:'2030-02-30'}),errorStatus(400));
+  await assert.rejects(()=>views.changeLeadView(manager,'save','','',JSON.parse('{"constructor":"x"}')),errorStatus(400));
+  delete process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED;assert.equal((await views.leadViews(manager,true)).length,1);process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED='true';
+  await views.changeLeadView(manager,'remove','New','Normal',filters);assert.equal((await views.leadViews(manager,true)).length,1);
+  delete process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED;await assert.rejects(()=>views.changeLeadView(manager,'save','','',filters),errorStatus(404));
+ }finally{delete process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED;delete process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED;delete process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED;}
+});
+
 test('bulk changes enforce manager access, bounds and versions and report partial results',async()=>{
  const first=await manual.createManualLead(manager,form());
  const second=await manual.createManualLead(counselor,form());

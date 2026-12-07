@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 7, 2026, 5:00 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 7, 2026, 5:09 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,17 +8,15 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Added
 
-- `app/admin/intake-tag-match.server.ts`
+- `app/admin/lead-view-filters.ts`
 
 ## Modified
 
-- `app/admin/bulk-leads.server.ts`
-- `app/admin/crm.server.ts`
-- `app/admin/intake-leads.server.ts`
-- `app/admin/lead-routing.server.ts`
+- `app/admin/lead-views.server.ts`
 - `app/admin/leads.tsx`
 - `app/admin/mobile-api.ts`
-- `tests/intake-leads.test.mjs`
+- `deploy/env.example`
+- `scripts/appwrite-schema.mjs`
 - `tests/lead-filters-web.test.mjs`
 - `tests/manual-leads.test.mjs`
 - `tests/mobile-api.test.mjs`

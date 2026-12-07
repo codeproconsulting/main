@@ -142,7 +142,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       if(options.method==="DELETE")return new Response(null,{status:savedViews.delete(id)?204:404});
       const filters=url.searchParams.getAll("queries[]").map(JSON.parse);
       assert.ok(filters.some(q=>q.method==="equal"&&q.attribute==="staffId"&&q.values[0]==="staff"));
-      return Response.json({documents:[...savedViews.values()].filter(row=>row.staffId==="staff")});
+      const rows=[...savedViews.values()].filter(row=>row.staffId==="staff");return Response.json({documents:rows,total:rows.length});
     }
     if (url.pathname.includes("/notifications/documents")) {
       if(options.method==="POST"){const {data,documentId}=JSON.parse(options.body);const row={...data,$id:documentId,$createdAt:"2026-12-05T00:00:00.000Z"};notifications.push(row);return Response.json(row);}
@@ -1418,6 +1418,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const privateViews=await(await send("lead-views",auth)).json();assert.deepEqual(privateViews.views,[{stage:"Qualified",priority:"Urgent"}]);
     assert.equal((await viewChange("remove","New","Normal",{staffId:"other"})).status,200);assert.ok(savedViews.has("foreign-view"));
     assert.equal((await viewChange("remove")).status,200);assert.equal((await viewChange("remove")).status,200);assert.deepEqual((await(await send("lead-views",auth)).json()).views,[]);
+    const extraFilters={service:'Education',destination:'Germany'};assert.equal((await viewChange('save','New','',{filters:extraFilters})).status,404);
+    process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED='true';process.env.CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED='true';process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED='true';
+    assert.equal((await viewChange('save','New','',{filters:extraFilters})).status,200);assert.deepEqual((await(await send('lead-views',auth)).json()).views,[]);
+    const expandedViews=await(await send('lead-views?expanded=1',auth)).json();assert.equal(expandedViews.expandedAvailable,true);assert.deepEqual(expandedViews.views,[{stage:'New',priority:'',filters:extraFilters}]);
+    assert.equal((await viewChange('remove','New','',{filters:extraFilters})).status,200);delete process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED;delete process.env.CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED;delete process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED;
     assert.equal((await viewChange("save","","")).status,400);assert.equal((await viewChange("rename")).status,400);assert.equal((await viewChange("save","x".repeat(60))).status,400);assert.equal((await viewChange("save","x".repeat(5000))).status,413);
     assert.equal((await send("lead-views",{...auth,method:"DELETE"})).status,405);
     viewsUnavailable=true;assert.deepEqual((await(await send("lead-views",auth)).json()).views,null);assert.equal((await viewChange("save")).status,503);viewsUnavailable=false;

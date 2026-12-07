@@ -988,3 +988,5 @@ Restricted team-only native lost-reason requests use an explicit team mode and s
 CRM-INTAKE-FILTER-01 stages an exact intake query against authoritative education profiles, then applies existing enquiry scope and filters before paging. A shared staff-access lock serializes cooperating profile and access changes during the bounded scan; selected lead access and versions are rechecked. The index and gates are source-only. [[Sessions/2026-12-07-intake-filter]]
 
 Combined intake/tag filtering intersects scoped profile matches with the ready deterministic tag membership index while holding the shared staff-access lock; index epoch is rechecked before returning. [[Sessions/2026-12-07-intake-filter]]
+
+CRM-SAVED-VIEWS-02 stages account-private structured filter snapshots in the existing lead_views collection. Legacy stage/priority IDs are unchanged; expanded views use a separate deterministic identity and are omitted from old mobile API responses so old clients cannot apply an incomplete view. [[Sessions/2026-12-07-expanded-saved-views]]
