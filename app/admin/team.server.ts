@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { requireActiveTeam } from "./team-scope.server";
 import { AppwriteError, appwrite, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { allow, audit, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation } from "./crm.server";
-import { canUseCRM, roles, type Staff } from "./domain";
+import { canUseCRM, isRestrictedManager, roles, type Staff } from "./domain";
 
 export const canManageStaff = (staff: Staff) => staff.active === true && ["owner", "admin"].includes(staff.role);
 export const canEditStaff = (actor: Staff, target: Staff) =>
@@ -171,7 +171,7 @@ export async function updateStaffAccess(actor: Staff, form: FormData) {
       ]);
       if (owners.total < 2) throw new Response("Keep at least one active owner.", { status: 400 });
     }
-    if (existing && (!active || !canUseCRM({ ...existing, role }))) {
+    if (existing && (!active || !canUseCRM({ ...existing, role }) || (process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED === "true" && isRestrictedManager({ ...existing, role, managerScope })))) {
       const leads = await listDocuments("leads", [query("equal", "owner", [id]), query("limit", undefined, [1]), query("select", undefined, ["$id"])]);
       if (leads.total > 0) throw new Response("Reassign this person's leads before removing their CRM access.", { status: 409 });
     }

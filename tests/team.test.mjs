@@ -309,3 +309,8 @@ test('manager scope requires explicit selection, active team membership, and con
  assert.equal((await auth.staffForSession('existing-synthetic-session')).managerScope,'global');
  assert.ok([...stores.activities.values()].some(row=>row.event==='Staff access updated'&&JSON.parse(row.details).managerScope==='team'));
 });
+
+test('next-action enforcement requires reassignment before restricting an enquiry owner',async()=>{
+ process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';
+ try{stores.crm_teams.set('synthetic-alpha',{$id:'synthetic-alpha',status:'active'});leadForHandoff(counselor);await assert.rejects(()=>edit(counselor,{role:'manager',managerScope:'team',teamId:'synthetic-alpha'},admin),status(409));assert.equal(stores.staff.get(counselor).role,'counselor');stores.leads.get('lead-one').owner=replacement;await edit(counselor,{role:'manager',managerScope:'team',teamId:'synthetic-alpha'},admin);assert.equal(stores.staff.get(counselor).managerScope,'team');}finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
+});

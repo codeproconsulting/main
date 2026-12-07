@@ -1851,3 +1851,14 @@ test('pending follow-up creation retains locks and rejects a changed stored task
  process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';process.env.NODE_ENV='production';options.strictQueue=true;dependencies.locks=new Map();
  try{leads.set('lead',{$id:'lead',owner:counselor.$id,stage:'New',version:1});const fields=form({title:'Synthetic',dueAt:'2099-01-01T10:00:00Z'});options.failPatchEvent='Follow-up created';await assert.rejects(()=>crm.createTask(manager,'lead',fields),error=>error instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);const task=[...dependencies.tasks.values()][0];assert.equal(task.status,'Open');dependencies.locks.clear();delete options.failPatchEvent;task.title='Changed synthetic';await assert.rejects(()=>crm.createTask(manager,'lead',fields),error=>error instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,2);assert.equal([...activities.values()][0].event,'Follow-up creation requested');}finally{process.env.NODE_ENV='test';delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
 });
+
+test('routing skips counselors pending revocation and uses another available counselor',async()=>{
+ const alternate={...counselor,$id:'synthetic-second-counselor'};profiles.set(alternate.$id,alternate);
+ for(const id of [counselor.$id,alternate.$id])await routing.saveRoutingSettings(manager,form({counselor:id,capacity:'10',availability:'available'}));
+ profiles.set(counselor.$id,{...profiles.get(counselor.$id),revocationPending:'2030-01-01T00:00:00Z'});
+ const lead=await manual.createManualLead(manager,form());const fields=form({version:'1',reason:'Synthetic routing'});await routing.routeEnquiry(manager,lead.$id,fields);assert.equal(leads.get(lead.$id).owner,alternate.$id);
+});
+
+test('routing settings recheck revocation status for manager and counselor',async()=>{
+ const settings=form({counselor:counselor.$id,capacity:'10',availability:'available'});profiles.set(manager.$id,{...manager,revocationPending:'2030-01-01T00:00:00Z'});await assert.rejects(()=>routing.saveRoutingSettings(manager,settings),errorStatus(403));profiles.set(manager.$id,manager);profiles.set(counselor.$id,{...counselor,revocationPending:'2030-01-01T00:00:00Z'});await assert.rejects(()=>routing.saveRoutingSettings(manager,settings),errorStatus(400));
+});

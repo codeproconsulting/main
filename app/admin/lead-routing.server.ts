@@ -15,9 +15,9 @@ export async function saveRoutingSettings(staff: Staff, form: FormData) {
   }
   return serialized(staffAccessLock, async () => {
     const actor = await getDocument<Staff>("staff", staff.$id);
-    allow(actor.active && canManage(actor));
+    allow(actor.active && !actor.revocationPending && canManage(actor));
     const counselor = await getDocument<Staff>("staff", counselorId);
-    if (!counselor.active || counselor.role !== "counselor") {
+    if (!counselor.active || counselor.revocationPending || counselor.role !== "counselor") {
       throw new Response("Choose an active counselor.", { status: 400 });
     }
     const changes = { routingAvailability: availability, routingCapacity: capacity };
@@ -52,7 +52,7 @@ export function routeEnquiry(staff: Staff, id: string, form: FormData, automatic
     if (roster.total > 100) throw new Response("Round robin supports up to 100 active counselors.", { status: 503 });
     const last = history.documents[0];
     const candidates = roster.documents
-      .filter(row => row.routingAvailability === "available" && /^(?:[1-9][0-9]?|100)$/.test(row.routingCapacity ?? ""))
+      .filter(row => !row.revocationPending && row.routingAvailability === "available" && /^(?:[1-9][0-9]?|100)$/.test(row.routingCapacity ?? ""))
       .sort((a, b) => a.$id < b.$id ? -1 : a.$id > b.$id ? 1 : 0);
     const start = candidates.findIndex(row => row.$id > (last?.routedCounselor ?? ""));
     const split = Math.max(0, start);

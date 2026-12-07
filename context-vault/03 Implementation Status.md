@@ -1220,3 +1220,5 @@ Web stale follow-up repair drafts are guarded against navigation, changed versio
 Follow-up assignment repair preserves prior delegation details in its audit; synthetic invalid-delegation and same-process concurrency checks pass. Target cross-process recovery remains unverified. [[Sessions/2026-12-06-next-action]]
 
 Next-action enforcement stages pending booking/follow-up recovery checks and lock retention after uncertain creation audit; synthetic tests and CRM verifier pass. Target recovery remains unverified and enforcement stays off. [[Sessions/2026-12-06-next-action]]
+
+Next-action ownership checks now cover team-restricted staff changes under experimental enforcement; round-robin skips revocation-pending counselors. Synthetic checks pass; target and distributed acceptance remain open. [[Sessions/2026-12-06-next-action]]

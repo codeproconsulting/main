@@ -24,7 +24,7 @@
       "id": "CRM-NEXT-ACTION-INTEGRITY",
       "description": "Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy.",
       "status": "pending",
-      "evidence": "Source mapping identified and fixed uncertain appointment/follow-up creation audit gaps; synthetic pending-record and restricted-owner checks pass. Further writer audit and target cross-process recovery remain open."
+      "evidence": "Synthetic ownership, routing, task/appointment writes, repair and uncertainty checks pass. Distributed locks, delayed-write recovery, complete writer coverage and target acceptance remain unproven; enforcement stays off."
     },
     {
       "id": "CRM-NEXT-ACTION-CLIENTS",
@@ -36,13 +36,13 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Finish mapping next-action mutation entry points and their recovery behavior, including worker and staff changes. Preserve the disabled enforcement gate and advance to the next approved source feature once implementable gaps are addressed; target and browser/device gates stay deferred.",
+      "action": "Keep CRM-NEXT-ACTION-01 staged and disabled with its remaining writer audit and external acceptance recorded. Begin the next approved source focus: overdue follow-up digest, reusing existing reminder/outbox and Resend consent controls; do not activate delivery.",
       "files": [
-        "app/admin/appointment-booking.server.ts",
-        "app/admin/crm.server.ts",
-        "app/admin/operations.server.ts",
-        "app/admin/next-action.server.ts",
-        "deploy/CRM-DEPLOYMENT.md"
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
+        "docs/OVERDUE-ESCALATION-PLAN.md",
+        "app/admin/notifications.server.ts",
+        "app/admin/task-escalation.server.ts",
+        "scripts/email-outbox.mjs"
       ]
     }
   ],
@@ -384,31 +384,32 @@
     "nextActionWebRepair": "Web repair preserves drafts and freezes changed or unconfirmed saves in synthetic component checks; actual browser and target acceptance remain pending.",
     "nextActionMobileTaskReview": "Native 3e9c969 is local only. With both next-action flags on and delegation off, scoped mobile enquiry history warns when the current page hides stale task assignments; target/device and release acceptance remain pending.",
     "nextActionTaskRepair": "Staged web/native global-manager repair has synthetic web draft, native background and recurring completion coverage; native 209d2b7 local only. Target query, recovery, browser/device, deployment and OTA remain unverified.",
-    "nextActionPendingCreation": "Appointment and follow-up pending-creation recovery is staged and synthetically tested; enforcement remains off, target delayed-write and operator recovery remain unverified."
+    "nextActionPendingCreation": "Appointment and follow-up pending-creation recovery is staged and synthetically tested; enforcement remains off, target delayed-write and operator recovery remain unverified.",
+    "nextActionStaffRouting": "Under staged enforcement staff access cannot become team-restricted while holding enquiries. Routing skips revocation-pending counselors and rechecks access for settings. Actual target and distributed behavior remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:29:52.021Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M0QVVp/typecheck.log"
+      "checkedAt": "2026-12-07T06:32:43.705Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:30:25.122Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M0QVVp/test.log"
+      "checkedAt": "2026-12-07T06:33:16.580Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T06:30:32.225Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M0QVVp/build.log"
+      "checkedAt": "2026-12-07T06:33:23.654Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T06:30:53.312Z",
-  "verifiedSourceFingerprint": "6a77b65f75efe1d32ac8f4a1b0d5e8fe2b3260670746c3c3219649bd6359000f"
+  "updatedAt": "2026-12-07T06:33:57.226Z",
+  "verifiedSourceFingerprint": "2a48934889e6554d86d5b7f2546d1f6ceedc29e0f8918108a772f35b37db3015"
 }

@@ -32,13 +32,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | CRM-NEXT-ACTION-POLICY | Active enquiries have a verifiable next action or an explicit authorized exception under the configured policy. | pending | Web/native guidance, manager exception service and experimental checks for common mutation paths are staged. Synthetic checks reject restricted-manager enquiry ownership; feature remains default-off and incomplete. |
-| CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | Source mapping identified and fixed uncertain appointment/follow-up creation audit gaps; synthetic pending-record and restricted-owner checks pass. Further writer audit and target cross-process recovery remain open. |
+| CRM-NEXT-ACTION-INTEGRITY | Concurrent task, appointment, stage, assignment and closure changes cannot silently bypass the policy. | pending | Synthetic ownership, routing, task/appointment writes, repair and uncertainty checks pass. Distributed locks, delayed-write recovery, complete writer coverage and target acceptance remain unproven; enforcement stays off. |
 | CRM-NEXT-ACTION-CLIENTS | Web and native staff can view and resolve missing next actions without breaking public intake or legacy records. | pending | Web/native next-action and assignment repair are staged. Synthetic API, scope, version, web draft, native background and recurring completion checks pass; browser/device and target acceptance remain open. |
 
 ## Exact next actions
 
-1. Finish mapping next-action mutation entry points and their recovery behavior, including worker and staff changes. Preserve the disabled enforcement gate and advance to the next approved source feature once implementable gaps are addressed; target and browser/device gates stay deferred.
-   Files: `app/admin/appointment-booking.server.ts`, `app/admin/crm.server.ts`, `app/admin/operations.server.ts`, `app/admin/next-action.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+1. Keep CRM-NEXT-ACTION-01 staged and disabled with its remaining writer audit and external acceptance recorded. Begin the next approved source focus: overdue follow-up digest, reusing existing reminder/outbox and Resend consent controls; do not activate delivery.
+   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `docs/OVERDUE-ESCALATION-PLAN.md`, `app/admin/notifications.server.ts`, `app/admin/task-escalation.server.ts`, `scripts/email-outbox.mjs`
 
 ## Known risks and unfinished work
 
@@ -197,9 +197,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T06:29:52.021Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M0QVVp/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T06:30:25.122Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M0QVVp/test.log`
-- **passed**: `npm run build` (2026-12-07T06:30:32.225Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M0QVVp/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T06:32:43.705Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T06:33:16.580Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/test.log`
+- **passed**: `npm run build` (2026-12-07T06:33:23.654Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-U5L7JV/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -389,5 +389,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **nextActionMobileTaskReview**: Native 3e9c969 is local only. With both next-action flags on and delegation off, scoped mobile enquiry history warns when the current page hides stale task assignments; target/device and release acceptance remain pending.
 - **nextActionTaskRepair**: Staged web/native global-manager repair has synthetic web draft, native background and recurring completion coverage; native 209d2b7 local only. Target query, recovery, browser/device, deployment and OTA remain unverified.
 - **nextActionPendingCreation**: Appointment and follow-up pending-creation recovery is staged and synthetically tested; enforcement remains off, target delayed-write and operator recovery remain unverified.
+- **nextActionStaffRouting**: Under staged enforcement staff access cannot become team-restricted while holding enquiries. Routing skips revocation-pending counselors and rechecks access for settings. Actual target and distributed behavior remain unverified.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
