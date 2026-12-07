@@ -21,6 +21,18 @@ export function matchesCaseDeadline(record: Pick<CaseRecord,"stage"|"deadline">,
  return deadline >= now && deadline < today + (filter === "today" ? 1 : 7) * dayMs;
 }
 
+export async function leadAppointmentPage(staff:Staff,id:string,after=''){
+ if(process.env.CRM_NEXT_ACTION_ENABLED!=="true")throw new Response("Appointment review is unavailable.",{status:404});
+ const valid=(value:string)=>/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(value);
+ if(!valid(id)||after&&!valid(after))throw new Response("Invalid appointment review.",{status:400});
+ return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&!actor.revocationPending&&canUseCRM(actor)&&!isRestrictedManager(actor));
+  const lead=await leadFor(actor,id);
+  const page=await listDocuments<Appointment>("appointments",[query("equal","leadId",[id]),query("equal","status",["Booked"]),query("orderAsc","$id"),query("limit",undefined,[25]),...(after?[query("cursorAfter",undefined,[after])]:[])]);
+  return {lead:{id:lead.$id,name:lead.name},appointments:page.documents.filter(row=>row.owner===lead.owner&&Boolean(lead.owner)).map(row=>({id:row.$id,title:row.title,startsAt:row.startsAt,endsAt:row.endsAt})),hidden:page.documents.some(row=>row.owner!==lead.owner||!lead.owner),next:page.documents.length===25?page.documents.at(-1)!.$id:""};
+ }));
+}
+
 export function scopedRecords<T extends {leadId:string}>(staff: Staff, collection: "cases" | "appointments", page = 1) {
   return scopedQueue<T>(staff, collection, [query("orderDesc", "$createdAt")], page);
 }

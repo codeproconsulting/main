@@ -123,3 +123,7 @@ Under staged enforcement, a definite rejected ordinary non-handoff lead write re
 ## Enquiry follow-up remediation — 2026-12-07
 
 When next-action guidance is enabled, eligible staff can open the existing enquiry-scoped, paginated follow-up list even if task delegation is disabled. Existing enquiry authorization remains in force, and delegation controls stay off unless their own flag is enabled. Synthetic authenticated web access/foreign-enquiry denial and CRM typecheck/tests/build passed. Restricted team managers remain excluded by the existing task-review service; appointment-specific remediation, target queries and actual browser/device acceptance remain open. Flags stay disabled.
+
+## Enquiry appointment review — 2026-12-07
+
+The web enquiry now links to a paginated booked-appointment review when next-action guidance is enabled. The service rechecks staff and enquiry scope under enquiry/staff locks, hides stale-assignment details and flags them for administrator reconciliation. The existing native enquiry appointment list remains separate. Synthetic 26-booking pagination, stale-assignment, access and authenticated web loader checks plus CRM typecheck/tests/build passed. Restricted team-manager support, actionable reconciliation for hidden bookings, target cursor/index and browser/device acceptance remain open. Flags stay off.
