@@ -32,13 +32,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | TIMEZONE-PREFERENCE | Staff can safely view and update their own valid IANA timezone on web and native. | pending | Default-off authenticated settings validate IANA zones, identity and previous values. Native saves update the active session and clear the old offline snapshot. Synthetic preference, draft and account-context checks pass; target/browser/device acceptance remains pending. |
-| TIMEZONE-DISPLAY | Web and native staff date displays use the selected timezone consistently without changing stored instants. | pending | Shared web and native instant displays, including saved agenda/application views, reports, booking confirmations and recovery drafts, use account context. Synthetic SSR isolation, saved-view fallback and unchanged instant checks pass. Cross-device live refresh and real browser/device acceptance remain pending; month and office-week boundaries retain their documented semantics. |
-| TIMEZONE-OPS | Offline behavior, legacy defaults, schema and rollout are documented and tested. | pending | Synthetic encrypted-cache tests preserve the selected session zone and legacy fallback; saved-view render checks pass. Saving clears the prior snapshot. External changes require a new mobile sign-in; actual offline/device, schema and release acceptance remain pending. |
+| TIMEZONE-DISPLAY | Web and native staff date displays use the selected timezone consistently without changing stored instants. | pending | Shared web/native instant displays and standard native refresh use the account timezone. Synthetic SSR isolation, saved-view fallback, account ID rejection and unchanged instant checks pass. Team-only refresh and real account-switch/browser/device acceptance remain pending; month and office-week boundaries retain their semantics. |
+| TIMEZONE-OPS | Offline behavior, legacy defaults, schema and rollout are documented and tested. | pending | Synthetic encrypted-cache tests preserve session zone and legacy fallback. Standard workspace refresh validates the account and only applies an externally changed zone after saving the updated offline session; old or invalid API profiles preserve the prior zone. Team-only refresh, actual offline/device, schema and release acceptance remain pending. |
 
 ## Exact next actions
 
-1. Refresh the native account timezone when the same signed-in user changes it on another device, without leaking between sessions or restoring stale offline data. Inspect workspace API and refresh flow; add synthetic account-switch, unavailable-service, offline-cache and preference-change tests. Preserve scheduling and UTC semantics.
-   Files: `app/admin/mobile-api.ts`, `../Proconsulting-App/src/mobile-api.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/offline-cache.ts`, `../Proconsulting-App/tests/offline-cache.test.mjs`
+1. Implement account-safe timezone refresh for restricted team-only native sessions, which do not load the normal workspace. Test foreground/background, unavailable service, account switch and revoked access; add stronger integration checks for standard workspace refresh and cache write failure. Preserve UTC and scheduling boundaries.
+   Files: `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/refresh-session-timezone.ts`, `../Proconsulting-App/src/TeamCalendar.tsx`, `../Proconsulting-App/tests/refresh-session-timezone.test.mjs`, `app/admin/mobile-api.ts`
 
 ## Known risks and unfinished work
 
@@ -199,9 +199,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T11:21:42.479Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CxzCtQ/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T11:22:17.097Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CxzCtQ/test.log`
-- **passed**: `npm run build` (2026-12-07T11:22:24.075Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CxzCtQ/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T11:25:23.810Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jb3D5F/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T11:25:58.544Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jb3D5F/test.log`
+- **passed**: `npm run build` (2026-12-07T11:26:05.722Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jb3D5F/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

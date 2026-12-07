@@ -24,25 +24,25 @@
       "id": "TIMEZONE-DISPLAY",
       "description": "Web and native staff date displays use the selected timezone consistently without changing stored instants.",
       "status": "pending",
-      "evidence": "Shared web and native instant displays, including saved agenda/application views, reports, booking confirmations and recovery drafts, use account context. Synthetic SSR isolation, saved-view fallback and unchanged instant checks pass. Cross-device live refresh and real browser/device acceptance remain pending; month and office-week boundaries retain their documented semantics."
+      "evidence": "Shared web/native instant displays and standard native refresh use the account timezone. Synthetic SSR isolation, saved-view fallback, account ID rejection and unchanged instant checks pass. Team-only refresh and real account-switch/browser/device acceptance remain pending; month and office-week boundaries retain their semantics."
     },
     {
       "id": "TIMEZONE-OPS",
       "description": "Offline behavior, legacy defaults, schema and rollout are documented and tested.",
       "status": "pending",
-      "evidence": "Synthetic encrypted-cache tests preserve the selected session zone and legacy fallback; saved-view render checks pass. Saving clears the prior snapshot. External changes require a new mobile sign-in; actual offline/device, schema and release acceptance remain pending."
+      "evidence": "Synthetic encrypted-cache tests preserve session zone and legacy fallback. Standard workspace refresh validates the account and only applies an externally changed zone after saving the updated offline session; old or invalid API profiles preserve the prior zone. Team-only refresh, actual offline/device, schema and release acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Refresh the native account timezone when the same signed-in user changes it on another device, without leaking between sessions or restoring stale offline data. Inspect workspace API and refresh flow; add synthetic account-switch, unavailable-service, offline-cache and preference-change tests. Preserve scheduling and UTC semantics.",
+      "action": "Implement account-safe timezone refresh for restricted team-only native sessions, which do not load the normal workspace. Test foreground/background, unavailable service, account switch and revoked access; add stronger integration checks for standard workspace refresh and cache write failure. Preserve UTC and scheduling boundaries.",
       "files": [
-        "app/admin/mobile-api.ts",
-        "../Proconsulting-App/src/mobile-api.ts",
         "../Proconsulting-App/src/NativeWorkspace.tsx",
-        "../Proconsulting-App/src/offline-cache.ts",
-        "../Proconsulting-App/tests/offline-cache.test.mjs"
+        "../Proconsulting-App/src/refresh-session-timezone.ts",
+        "../Proconsulting-App/src/TeamCalendar.tsx",
+        "../Proconsulting-App/tests/refresh-session-timezone.test.mjs",
+        "app/admin/mobile-api.ts"
       ]
     }
   ],
@@ -400,24 +400,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:21:42.479Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CxzCtQ/typecheck.log"
+      "checkedAt": "2026-12-07T11:25:23.810Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jb3D5F/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:22:17.097Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CxzCtQ/test.log"
+      "checkedAt": "2026-12-07T11:25:58.544Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jb3D5F/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T11:22:24.075Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CxzCtQ/build.log"
+      "checkedAt": "2026-12-07T11:26:05.722Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Jb3D5F/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T11:22:45.050Z",
-  "verifiedSourceFingerprint": "289f67fc1ce2ff9d913d2aaefe173ba8a0f3692141d76cd8545fff0c1c91ada3"
+  "updatedAt": "2026-12-07T11:26:26.018Z",
+  "verifiedSourceFingerprint": "4cae32042ce6cc058fee09ae5222ac2f00fdd5fc932acb6f6c5c2403cc272449"
 }

@@ -997,3 +997,5 @@ Staff timezone preference gates remain disabled and `staff.displayTimezone` is s
 STAFF-TIMEZONE-01 remains default-off and source-only: matched web/API/native versions, the additive staff attribute and target/browser/device acceptance are required before activation. Existing scheduler timezone, UTC instants and week boundaries do not change. No provisioning, OTA publication or production deployment was performed. [[Sessions/2026-12-07-staff-timezone]]
 
 STAFF-TIMEZONE-01 must remain gated pending actual additive schema, matching clients and real acceptance; offline saved-view source coverage is synthetic, not physical-device proof. [[Sessions/2026-12-07-staff-timezone]]
+
+The optional workspace timezone profile is returned only when both staff and mobile timezone gates are enabled; old clients ignore it and old servers omit it. Both clients and target schema still need coordinated acceptance before enabling. [[Sessions/2026-12-07-staff-timezone]]
