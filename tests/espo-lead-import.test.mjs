@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {planEspoCsv} from '../scripts/espo-lead-plan.mjs';
 import {importEspoPlan} from '../scripts/espo-lead-import.mjs';
 const csv='id,name,status,owner,email,extra\nA,Synthetic,Open,Agent,a@example.invalid,private source\nB,Synthetic two,Open,Agent,b@example.invalid,extra\n';
-const journal=()=>({assertClear:async()=>{},intent:async()=>{},confirm:async()=>{}});
+const journal=()=>({owner:'00000000-0000-4000-8000-000000000000',assertClear:async()=>{},begin:async()=>{},intent:async()=>{},confirm:async()=>{},finish:async()=>{}});
 const mapping={sourceSystem:'test',columns:{id:1,name:2,status:3,owner:4,email:5},statusMap:{Open:'New'},ownerMap:{Agent:'staff'}};
 function target(){const docs=new Map();return {docs,lockFor:()=>({acquire:async()=>{},release:async()=>{}}),getLead:async id=>docs.get(id),getStaff:async()=>({active:true,role:'counselor'}),findContacts:async()=>[],createLead:async(id,payload)=>docs.set(id,payload)};}
 test('dry run is read-only, create-only import preserves provenance and rerun never overwrites',async()=>{
@@ -22,7 +22,7 @@ test('source duplicates remain separate and uncertain journal entries stop retri
  const source='id,name,status,owner,email\nA,One,Open,Agent,same@example.invalid\nB,Two,Open,Agent,same@example.invalid\n';
  const plan=planEspoCsv(source,mapping),store=target();
  store.findContacts=async(field,key)=>[...store.docs].filter(([,value])=>value[field]===key).map(([id,value])=>({$id:id,...value}));
- let pending=false;const log={assertClear:async()=>{if(pending)throw Error('pending');},intent:async()=>{pending=true;},confirm:async()=>{pending=false;}};
+ let pending=false;const log={owner:'00000000-0000-4000-8000-000000000000',begin:async()=>{},finish:async()=>{},assertClear:async()=>{if(pending)throw Error('pending');},intent:async()=>{pending=true;},confirm:async()=>{pending=false;}};
  const imported=await importEspoPlan(plan,store,{apply:true,journal:log});assert.equal(imported.created,2);assert.equal(store.docs.size,2);
  pending=true;await assert.rejects(()=>importEspoPlan(plan,store,{apply:true,journal:log}));
 });

@@ -1017,3 +1017,5 @@ Migration lock acquisition retries only definitive HTTP 409 conflicts with a bou
 Read-only source-export comparison detects added, removed and changed source IDs by hashing complete rows; it does not apply deltas.
 
 The staged importer emits aggregate review and confirmed-write progress; it does not expose lead data.
+
+A private import journal binds a run owner and per-record begin before target locks; inspection reports lock ownership and pending phase without exposing identities.

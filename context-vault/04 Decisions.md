@@ -936,3 +936,5 @@ Only a definitive HTTP 409 can be treated as a busy lock; never automatically re
 Compare a fresh Espo export before cutover and do not infer that unchanged source data or automatic delta migration exists.
 
 User requests descriptive branch names without the agent name, and only necessary branch isolation.
+
+A pending lock belongs to an import run only when its stored key and opaque owner match the journal; inspection never removes locks or treats absence as proof of no delayed write.

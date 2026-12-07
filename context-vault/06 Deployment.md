@@ -1048,3 +1048,5 @@ A busy migration result can mean a partial confirmed import: reconcile before re
 Keep the original CRM active and compare a fresh full export before migration reconciliation; changed or removed source records need explicit review.
 
 The focused migration candidate is on espo-compat; CRM development uses crm-workspace. The VPS reported detached state, and deployment remains unverified.
+
+Recovery inspection reports run-owned, foreign or absent locks; stop the original process and reconcile before any targeted unlock. No automatic unlock.

@@ -24,19 +24,19 @@
       "id": "ESPO-IMPORT",
       "description": "Reviewed records import idempotently with source identity, provenance and explicit mappings.",
       "status": "pending",
-      "evidence": "Importer has aggregate-only review and confirmed-write progress, per-lead/staff locks, bounded busy handling and durable journal; synthetic tests pass. Target write, deployment and recovery remain unverified."
+      "evidence": "Staged importer journals an opaque owner and per-record begin before lock acquisition; local HTTP lost-ack test verifies retained locks. Production write and recovery remain unverified."
     },
     {
       "id": "ESPO-RECONCILE",
       "description": "Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data.",
       "status": "pending",
-      "evidence": "Read-only target reconciliation, journal inspection and source-export comparison are staged and synthetically tested. Self-comparison of the 5,433-row export matched all rows; no later export, delta import or live cutover verified."
+      "evidence": "Read-only inspection reports pending phase and whether target locks belong to the recorded run; local HTTP and synthetic tests pass. No live import or operator recovery verified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Coordinate focused VPS release and validate live status support; obtain a fresh source export, compare source changes, complete target acceptance and recovery, then import and reconcile.",
+      "action": "Coordinate focused VPS release and verify live statuses; accept actual target recovery and writer coordination, obtain a fresh export, import and reconcile.",
       "files": [
         "scripts/espo-lead-import.mjs",
         "scripts/espo-lead-plan.mjs",
@@ -409,24 +409,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T19:40:51.432Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UywMi2/typecheck.log"
+      "checkedAt": "2026-12-07T20:06:01.668Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MVdLnN/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T19:41:29.286Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UywMi2/test.log"
+      "checkedAt": "2026-12-07T20:06:39.499Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MVdLnN/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T19:41:36.146Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UywMi2/build.log"
+      "checkedAt": "2026-12-07T20:06:46.287Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MVdLnN/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T19:41:45.356Z",
-  "verifiedSourceFingerprint": "55b1e9b8af2984782a97098eafd82c546082dc2e2cb006fb4b4f561a6a717842"
+  "updatedAt": "2026-12-07T20:06:56.863Z",
+  "verifiedSourceFingerprint": "c899924a14a6d22746a753fdcefb77b2cfbe84027e4db115c7d7eee552b799ce"
 }

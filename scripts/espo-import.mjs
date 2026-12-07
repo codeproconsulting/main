@@ -20,8 +20,8 @@ export async function main(args,env=process.env,targetFactory=appwriteTarget,onP
  const mapping=JSON.parse(decoder.decode(rawMapping)),plan=planEspoCsv(decoder.decode(csv),mapping,{delimiter});
  const target=targetFactory({endpoint:env.APPWRITE_ENDPOINT,project:env.APPWRITE_PROJECT_ID,key:env.APPWRITE_API_KEY,database:env.APPWRITE_DATABASE_ID});
  if(!apply)return importEspoPlan(plan,target,{onProgress});
- const journal=await createImportJournal(journalPath);
- try{return await coordinatedImport(plan,target,journal,target.importLock(mapping.sourceSystem),{onProgress});}
+ const journal=await createImportJournal(journalPath,mapping.sourceSystem);
+ try{return await coordinatedImport(plan,target,journal,target.importLock(mapping.sourceSystem,journal.owner),{onProgress});}
  finally{await journal.close();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2),process.env,appwriteTarget,progress=>process.stderr.write(JSON.stringify(progress)+"\n")).then(result=>{console.log(JSON.stringify(result));if(result.conflicts||result.uncertain||result.busy)process.exitCode=1;}).catch(()=>{console.error('Import stopped. Inspect the private journal and retained locks before retrying.');process.exitCode=1;});

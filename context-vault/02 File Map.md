@@ -1049,3 +1049,5 @@ Import recovery inspection: `scripts/espo-inspect-journal.mjs`; local HTTP cover
 VPS operator handoff for the Espo migration: `docs/ESPO-VPS-HANDOFF.md`.
 
 Source drift comparison: `scripts/espo-compare-exports.mjs`; synthetic tests: `tests/espo-compare-exports.test.mjs`.
+
+Journal recovery inspection and lock-owner tests live in `scripts/espo-inspect-journal.mjs` and the `tests/espo-*journal*` and HTTP integration tests.

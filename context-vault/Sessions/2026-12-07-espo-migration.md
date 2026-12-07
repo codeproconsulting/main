@@ -57,3 +57,6 @@ Added read-only aggregate source-export comparison, with synthetic tests and a s
 
 
 The user requested descriptive branch names without the agent prefix. GitHub branches and local checkouts renamed to crm-workspace and espo-compat; the local mobile branch is mobile-staff. Added aggregate-only progress reporting to staged import, with unconfirmed writes excluded. No import or deployment.
+
+
+Interrupted work resumed: journal now records run ownership and per-record begin before acquiring locks. Read-only inspection identifies pending phase and ownership of importer, lead and staff locks; local HTTP lost-ack test passes. No live import or automatic recovery.

@@ -44,7 +44,7 @@ async function acquireWhenAvailable(lock){
 // Create only. Never retry an uncertain write without operator reconciliation.
 export async function importEspoPlan(plan,target,{apply=false,journal,onProgress}={}){
  if(plan.summary.blocked||plan.candidates.length!==plan.summary.rows||plan.candidates.some(candidate=>!candidate.lead))throw new Error('The entire plan must be valid before import');
- if(apply&&(!journal||typeof journal.intent!=='function'||typeof journal.confirm!=='function'||typeof journal.assertClear!=='function'||typeof target.lockFor!=='function'))throw new Error('Durable journal and CRM locks required');
+ if(apply&&(!journal||typeof journal.begin!=='function'||typeof journal.intent!=='function'||typeof journal.confirm!=='function'||typeof journal.finish!=='function'||typeof journal.assertClear!=='function'||typeof journal.owner!=='string'||typeof target.lockFor!=='function'))throw new Error('Durable journal and CRM locks required');
  const batch=new Map(plan.candidates.map(candidate=>[candidate.id,candidate]));
  if(batch.size!==plan.candidates.length)throw new Error('Duplicate target identity');
  const results={rows:plan.summary.rows,ready:0,existing:0,conflicts:0,created:0,uncertain:0,busy:0};
@@ -61,17 +61,18 @@ export async function importEspoPlan(plan,target,{apply=false,journal,onProgress
  await journal.assertClear();
  let processed=0;report('import',processed,true);
  for(const candidate of plan.candidates){
-  const leadLock=target.lockFor(`lead:${candidate.id}`),staffLock=target.lockFor('staff:access');
-  if(!await acquireWhenAvailable(leadLock)){results.busy++;break;}
-  if(!await acquireWhenAvailable(staffLock)){await leadLock.release();results.busy++;break;}
+  const hash=fingerprint(candidate);await journal.begin(candidate.id,hash);
+  const leadLock=target.lockFor(`lead:${candidate.id}`,journal.owner),staffLock=target.lockFor('staff:access',journal.owner);
+  if(!await acquireWhenAvailable(leadLock)){await journal.finish(candidate.id,hash);results.busy++;break;}
+  if(!await acquireWhenAvailable(staffLock)){await leadLock.release();await journal.finish(candidate.id,hash);results.busy++;break;}
   let release=false,stop=false;
   try{
    const item=await assess(candidate,target,batch);
    if(item.result==='existing')release=true;
    else if(item.result!=='ready'){results.conflicts++;release=true;stop=true;}
-   else try{await journal.intent(candidate.id,fingerprint(candidate));await target.createLead(candidate.id,item.payload);await journal.confirm(candidate.id,fingerprint(candidate));results.created++;release=true;}
+   else try{await journal.intent(candidate.id,hash);await target.createLead(candidate.id,item.payload);await journal.confirm(candidate.id,hash);results.created++;release=true;}
    catch{results.uncertain++;stop=true;}
-  }finally{if(release){await staffLock.release();await leadLock.release();}}
+  }finally{if(release){await staffLock.release();await leadLock.release();await journal.finish(candidate.id,hash);}}
   if(stop)break;
   processed++;report('import',processed);
  }

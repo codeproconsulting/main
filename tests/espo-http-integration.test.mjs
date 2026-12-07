@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {main as importMain} from '../scripts/espo-import.mjs';
 import {main as reconcileMain} from '../scripts/espo-reconcile.mjs';
+import {main as inspectMain} from '../scripts/espo-inspect-journal.mjs';
 
 async function fixture(){
  const collections={leads:new Map(),staff:new Map([['staff',{$id:'staff',active:true,role:'counselor'}]]),locks:new Map()};
@@ -55,5 +56,6 @@ test('lost HTTP acknowledgement leaves durable pending intent and target lock',a
   f.drop();const result=await importMain(['--file',input.file,'--mapping',input.mapping,'--apply','--journal',journal],env);
   assert.equal(result.uncertain,1);assert.equal(f.collections.leads.size,1);assert.equal(f.collections.locks.size,3);assert.ok([...f.collections.locks.values()].some(lock=>lock.key==="staff:access"));assert.ok([...f.collections.locks.values()].some(lock=>lock.key.startsWith("lead:")));
   assert.match(await readFile(journal,'utf8'),/"event":"intent"/);assert.doesNotMatch(await readFile(journal,'utf8'),/"event":"confirmed"/);await stat(journal+'.lock');
+  const report=await inspectMain(['--file',input.file,'--mapping',input.mapping,'--journal',journal],env);assert.equal(report.pendingPhase,'intent');assert.equal(report.pendingMatchesTarget,1);assert.equal(report.importLock,'this-run');assert.equal(report.leadLock,'this-run');assert.equal(report.staffLock,'this-run');
  }finally{f.server.close();await rm(input.dir,{recursive:true,force:true});}
 });

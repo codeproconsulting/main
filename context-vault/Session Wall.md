@@ -32,12 +32,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | ESPO-REVIEW | A private, bounded read-only review validates the CSV and reports mapping gaps without exposing lead data. | pending | Read-only target checks: 5,433 mapped source rows, target lead collection empty, necessary lead and lock attributes available, no unready or missing fields. Source duplicate contacts require separate preservation; no transactional snapshot. |
-| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Importer has aggregate-only review and confirmed-write progress, per-lead/staff locks, bounded busy handling and durable journal; synthetic tests pass. Target write, deployment and recovery remain unverified. |
-| ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Read-only target reconciliation, journal inspection and source-export comparison are staged and synthetically tested. Self-comparison of the 5,433-row export matched all rows; no later export, delta import or live cutover verified. |
+| ESPO-IMPORT | Reviewed records import idempotently with source identity, provenance and explicit mappings. | pending | Staged importer journals an opaque owner and per-record begin before lock acquisition; local HTTP lost-ack test verifies retained locks. Production write and recovery remain unverified. |
+| ESPO-RECONCILE | Counts, duplicates, ownership and cutover are reconciled without overwriting post-cutover data. | pending | Read-only inspection reports pending phase and whether target locks belong to the recorded run; local HTTP and synthetic tests pass. No live import or operator recovery verified. |
 
 ## Exact next actions
 
-1. Coordinate focused VPS release and validate live status support; obtain a fresh source export, compare source changes, complete target acceptance and recovery, then import and reconcile.
+1. Coordinate focused VPS release and verify live statuses; accept actual target recovery and writer coordination, obtain a fresh export, import and reconcile.
    Files: `scripts/espo-lead-import.mjs`, `scripts/espo-lead-plan.mjs`, `scripts/espo-target-review.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -207,9 +207,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T19:40:51.432Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UywMi2/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T19:41:29.286Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UywMi2/test.log`
-- **passed**: `npm run build` (2026-12-07T19:41:36.146Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UywMi2/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T20:06:01.668Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MVdLnN/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T20:06:39.499Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MVdLnN/test.log`
+- **passed**: `npm run build` (2026-12-07T20:06:46.287Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MVdLnN/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

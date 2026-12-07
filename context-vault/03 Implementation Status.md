@@ -1285,3 +1285,5 @@ Synthetic tests cover temporary and persistent busy locks, safe release of owned
 Source-export comparison is staged and tested synthetically; comparing the original export to itself returned 5,433 unchanged rows. No later source export, delta import or cutover is verified.
 
 CRM branches are now crm-workspace and espo-compat; mobile-staff is local. Aggregate import progress is staged; no lead import performed.
+
+Run-owned lock inspection and pre-lock journaling are staged and tested against a disposable HTTP fixture. Actual target recovery and lead import remain unverified.
