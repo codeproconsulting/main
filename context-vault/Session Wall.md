@@ -37,8 +37,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Exact next actions
 
-1. Add team-restricted enquiry-scoped follow-up remediation with privacy-safe fields and paging; design safe stale appointment-assignment reconciliation. Continue writer/lock and cross-process recovery audit; target query/index and browser/device acceptance remain separate. Keep flags disabled.
-   Files: `app/admin/tasks.tsx`, `app/admin/crm.server.ts`, `app/admin/lead.tsx`, `app/admin/lead-appointments.tsx`, `app/admin/operations.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+1. Add team follow-up web action and target pagination/race acceptance, consider reschedule/snooze parity, and design safe stale appointment-assignment reconciliation. Continue writer/lock and cross-process recovery audit; target query/index and browser/device acceptance remain separate. Keep flags disabled.
+   Files: `app/admin/team-lead-followups.tsx`, `app/admin/crm.server.ts`, `app/admin/lead-appointments.tsx`, `app/admin/operations.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -190,12 +190,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Enquiry-scoped follow-up review is available with next-action guidance independently of delegation; restricted team managers remain excluded by the existing task-review service. Appointment-specific remediation and target/device acceptance remain open.
 - Web enquiry booked-appointment review is scoped and paged; stale assignment details are hidden and require administrator reconciliation. Restricted team managers are not supported by this page. Target cursor/index and browser/device acceptance remain open.
 - Team-restricted managers can now review their active team enquiry booked appointments on web; stale assignment details remain hidden with no direct reconciliation. Team follow-up remediation, target cursor/index and actual browser/device checks remain open.
+- Team-restricted enquiry follow-up review now stages web pagination and complete/cancel actions; reschedule/snooze parity, dedicated web action tests, target cursor and real browser/device checks remain open. Stale assignments are hidden for administrator review.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T05:40:25.653Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0OUffe/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T05:40:58.633Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0OUffe/test.log`
-- **passed**: `npm run build` (2026-12-07T05:41:05.636Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0OUffe/build.log`
+- **passed**: `npm run typecheck` (2026-12-07T05:42:50.467Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/typecheck.log`
+- **passed**: `npm run test` (2026-12-07T05:43:22.870Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/test.log`
+- **passed**: `npm run build` (2026-12-07T05:43:29.933Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

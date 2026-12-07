@@ -36,11 +36,10 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Add team-restricted enquiry-scoped follow-up remediation with privacy-safe fields and paging; design safe stale appointment-assignment reconciliation. Continue writer/lock and cross-process recovery audit; target query/index and browser/device acceptance remain separate. Keep flags disabled.",
+      "action": "Add team follow-up web action and target pagination/race acceptance, consider reschedule/snooze parity, and design safe stale appointment-assignment reconciliation. Continue writer/lock and cross-process recovery audit; target query/index and browser/device acceptance remain separate. Keep flags disabled.",
       "files": [
-        "app/admin/tasks.tsx",
+        "app/admin/team-lead-followups.tsx",
         "app/admin/crm.server.ts",
-        "app/admin/lead.tsx",
         "app/admin/lead-appointments.tsx",
         "app/admin/operations.server.ts",
         "deploy/CRM-DEPLOYMENT.md"
@@ -195,7 +194,8 @@
     "Ordinary non-handoff lead updates now release locks after a definite rejected write but retain them after an uncertain write or post-save audit failure. Handoffs and closures may conservatively retain locks on definite failures after partial linked changes. Target delayed-write recovery remains unverified.",
     "Enquiry-scoped follow-up review is available with next-action guidance independently of delegation; restricted team managers remain excluded by the existing task-review service. Appointment-specific remediation and target/device acceptance remain open.",
     "Web enquiry booked-appointment review is scoped and paged; stale assignment details are hidden and require administrator reconciliation. Restricted team managers are not supported by this page. Target cursor/index and browser/device acceptance remain open.",
-    "Team-restricted managers can now review their active team enquiry booked appointments on web; stale assignment details remain hidden with no direct reconciliation. Team follow-up remediation, target cursor/index and actual browser/device checks remain open."
+    "Team-restricted managers can now review their active team enquiry booked appointments on web; stale assignment details remain hidden with no direct reconciliation. Team follow-up remediation, target cursor/index and actual browser/device checks remain open.",
+    "Team-restricted enquiry follow-up review now stages web pagination and complete/cancel actions; reschedule/snooze parity, dedicated web action tests, target cursor and real browser/device checks remain open. Stale assignments are hidden for administrator review."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -382,24 +382,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:40:25.653Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0OUffe/typecheck.log"
+      "checkedAt": "2026-12-07T05:42:50.467Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:40:58.633Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0OUffe/test.log"
+      "checkedAt": "2026-12-07T05:43:22.870Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T05:41:05.636Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0OUffe/build.log"
+      "checkedAt": "2026-12-07T05:43:29.933Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6X8QU3/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T05:41:19.335Z",
-  "verifiedSourceFingerprint": "5cff6d17c443866dca04f50371fb999b724ef10e57010339adbc842578e3080e"
+  "updatedAt": "2026-12-07T05:43:52.699Z",
+  "verifiedSourceFingerprint": "35e989c385c71ef3c5206c7a9b3139b2681abc6c57c2b18b26f191b5b1fb5ae5"
 }

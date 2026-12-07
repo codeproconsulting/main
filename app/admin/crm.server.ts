@@ -143,6 +143,18 @@ export async function leadTaskPage(staff:Staff,id:string,status:string,page:numb
  return {records:result.documents,hasMore:page*25<result.total&&page<10000,lead:{id:after.$id,name:after.name}};
 }
 
+export async function teamLeadFollowUps(staff:Staff,id:string,after=''){
+ if(process.env.CRM_NEXT_ACTION_ENABLED!=="true")throw new Response("Follow-up review is unavailable.",{status:404});
+ if(!enquiryIdPattern.test(id)||after&&!enquiryIdPattern.test(after))throw new Response("Invalid follow-up review.",{status:400});
+ allow(isRestrictedManager(staff));
+ return serialized(`lead:${id}`,()=>withCurrentTeamManager(staff,async()=>{
+  const lead=await leadFor(staff,id);
+  const page=await listDocuments<Task>("tasks",[query("equal","leadId",[id]),query("equal","status",["Open"]),query("orderAsc","$id"),query("limit",undefined,[25]),...(after?[query("cursorAfter",undefined,[after])]:[])]);
+  const valid=(task:Task)=>currentTaskAssignment(task,lead,process.env.CRM_TASK_DELEGATION_ENABLED==="true");
+  return {lead:{id:lead.$id,name:lead.name},tasks:page.documents.filter(valid).map(task=>({id:task.$id,title:task.title,dueAt:task.dueAt,version:task.version})),hidden:page.documents.some(task=>!valid(task)),next:page.documents.length===25?page.documents.at(-1)!.$id:""};
+ }));
+}
+
 export function taskPage(staff: Staff, page: number, size = 25) {
   return scopedQueue<Task>(staff, "tasks", [query("equal", "status", ["Open"]), query("orderAsc", "dueAt")], page, size);
 }
@@ -1103,7 +1115,7 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
     return task;
   }));
 }
-export async function changeTask(staff: Staff, id: string, intent: string, expectedVersion: string, outcome: string, dueAt = "",classification?:{taskType:unknown;taskPriority:unknown},reminderOffsets?:unknown,expectedCase?:{id:string;version:number}) {
+export async function changeTask(staff: Staff, id: string, intent: string, expectedVersion: string, outcome: string, dueAt = "",classification?:{taskType:unknown;taskPriority:unknown},reminderOffsets?:unknown,expectedCase?:{id:string;version:number},expectedLeadId?:string) {
   allow(staff.active && canUseCRM(staff));
   const teamManager = isRestrictedManager(staff);
   const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true",staffLocked=teamManager||delegation||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true";
@@ -1116,6 +1128,7 @@ export async function changeTask(staff: Staff, id: string, intent: string, expec
     throw error;
   });
   const initial = await readTask();
+  if(expectedLeadId&&initial.leadId!==expectedLeadId)throw new Response("Follow-up not found.",{status:404});
   if (teamManager) await readTeamLead(initial.leadId);
   return serialized(`lead:${initial.leadId}`, async () => {
     const apply = async () => {

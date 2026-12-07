@@ -52,6 +52,7 @@ export default [
     route("leads/:id/communication", "admin/lead-communication.tsx"),
     route("leads/:id/next-action", "admin/lead-next-action.tsx"),
     route("leads/:id/appointments", "admin/lead-appointments.tsx"),
+    route("leads/:id/team-follow-ups", "admin/team-lead-followups.tsx"),
     route("next-action-review", "admin/next-action-review.tsx"),
     route("leads/:id/custom-fields", "admin/lead-custom-fields.tsx"),
     route("leads/:id/contact", "admin/contact-profile.tsx"),

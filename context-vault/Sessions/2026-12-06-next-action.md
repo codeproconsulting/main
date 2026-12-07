@@ -131,3 +131,7 @@ The web enquiry now links to a paginated booked-appointment review when next-act
 ## Team appointment review — 2026-12-07
 
 Team-restricted managers can now open the enquiry-scoped booked-appointment page for their current active team. The service rechecks role, team and enquiry under locks and returns no private appointment notes. Synthetic team isolation, changed team, inactive team, stale assignment and privacy checks pass; CRM typecheck/tests/build passed. Team follow-up remediation, stale-assignment repair, target query/index and real browser/device acceptance remain open. Flags stay disabled.
+
+## Team enquiry follow-ups — 2026-12-07
+
+Team-restricted managers now have a web enquiry-scoped, paginated open-follow-up review with complete/cancel actions. It rechecks active team and enquiry scope, returns no private outcome fields, hides mismatched assignments, and binds actions to the selected enquiry. Synthetic pagination, team isolation, private-field and cross-enquiry checks plus CRM typecheck/tests/build passed. Dedicated web action, reschedule/snooze parity, target cursor and real browser/device acceptance remain open; flags stay disabled.
