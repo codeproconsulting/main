@@ -30,7 +30,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const search = url.searchParams.get("q")?.slice(0, 254) ?? "";
   const stage = url.searchParams.get("stage") ?? "";
   const priority = url.searchParams.get("priority") ?? "";
-  const ownerFilter = canManage(staff) ? url.searchParams.get("assigned")?.slice(0, 36) ?? "" : "";
+  const ownerFilter = url.searchParams.get("assigned")?.slice(0, 36) ?? "";
+  if(ownerFilter&&!canManage(staff))throw new Response("Management access required for the saved counselor filter.",{status:403});
   const serviceFilter = url.searchParams.get("service") ?? "";
   const destinationFilter = url.searchParams.get("destination") ?? "";
   const sourceFilter=url.searchParams.get("source")??"",receivedFrom=url.searchParams.get("from")??"",receivedThrough=url.searchParams.get("through")??"";
@@ -69,7 +70,8 @@ export async function action({ request }: ActionFunctionArgs) {
       const search = field(form, "q", 254);
       const stage = field(form, "stage", 50);
       const priority = field(form, "priority", 20);
-      const ownerFilter = canManage(staff) ? field(form, "assigned", 36) : "";
+      const ownerFilter = field(form, "assigned", 36);
+      if(ownerFilter&&!canManage(staff))throw new Response("Management access required for the saved counselor filter.",{status:403});
       const serviceFilter=field(form,"service",100),destinationFilter=field(form,"destination",150);
       const sourceFilter=field(form,"source",500),receivedFrom=field(form,"from",10),receivedThrough=field(form,"through",10);
       const teamFilter=field(form,"team",36),tagFilter=field(form,"tag",40),intakeFilter=field(form,"intake",200);

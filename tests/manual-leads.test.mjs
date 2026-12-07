@@ -1918,3 +1918,15 @@ test('uncertain timezone preference writes retain the staff lock',async()=>{
  process.env.CRM_STAFF_TIMEZONE_ENABLED='true';process.env.NODE_ENV='production';dependencies.locks=new Map();
  try{const service=await vite.ssrLoadModule('/app/admin/staff-timezone.server.ts');options.failPatch='staff';await assert.rejects(()=>service.saveStaffTimezone(counselor,{timezone:'UTC',expected:''}),error=>error instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,1);}finally{process.env.NODE_ENV='test';delete process.env.CRM_STAFF_TIMEZONE_ENABLED;}
 });
+
+test('expanded views fail closed on revoked access, corrupt storage and per-user capacity',async()=>{
+ process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED='true';process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED='true';process.env.CRM_LEAD_TEAM_FILTER_ENABLED='true';
+ try{
+  profiles.set(manager.$id,{...manager,role:'counselor'});await assert.rejects(()=>views.changeLeadView(manager,'save','','',{team:'team-a'}),errorStatus(403));
+  profiles.set(manager.$id,{...manager,active:false});await assert.rejects(()=>views.leadViews(manager,true),errorStatus(403));profiles.set(manager.$id,manager);
+  dependencies.lead_views.set('bad',{$id:'bad',staffId:manager.$id,stage:'Invalid',priority:'',filterJson:'{}'});await assert.rejects(()=>views.leadViews(manager,true),errorStatus(503));dependencies.lead_views.delete('bad');
+  dependencies.lead_views.set('bad',{$id:'bad',staffId:manager.$id,stage:'',priority:'',filterJson:'{"unknown":"x"}'});await assert.rejects(()=>views.leadViews(manager,true),errorStatus(503));dependencies.lead_views.delete('bad');
+  for(let i=0;i<45;i++)await views.changeLeadView(manager,'save','','',{source:`Source ${i}`});
+  assert.equal((await views.leadViews(manager,true)).length,45);await views.changeLeadView(manager,'save','','',{source:'Source 0'});await assert.rejects(()=>views.changeLeadView(manager,'save','','',{source:'Source 45'}),errorStatus(400));
+ }finally{delete process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED;delete process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED;delete process.env.CRM_LEAD_TEAM_FILTER_ENABLED;}
+});

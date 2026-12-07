@@ -1028,3 +1028,5 @@ The mobile lost-reason endpoint accepts an explicitly gated team mode; `src/Lost
 `app/admin/intake-tag-match.server.ts` verifies tag membership and current intake for filtered bulk updates; `bulk-leads.server.ts`, `crm.server.ts` and `lead-routing.server.ts` apply the guard inside existing write locks. [[Sessions/2026-12-07-intake-filter]]
 
 `app/admin/lead-view-filters.ts` validates saved criteria; `lead-views.server.ts` handles scoped compatibility and storage; `leads.tsx` and `mobile-api.ts` expose gated support. Native `src/saved-view-filters.ts` and `src/SavedLeadViews.tsx` preserve and apply the supported criteria. [[Sessions/2026-12-07-expanded-saved-views]]
+
+Native `src/SavedLeadViews.tsx` uses short visible actions with descriptive accessibility labels; its isolated Android preview used synthetic data only. [[Sessions/2026-12-07-expanded-saved-views]]

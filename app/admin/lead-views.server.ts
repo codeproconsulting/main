@@ -10,8 +10,10 @@ export async function leadViews(staff: Staff,includeExtended=false) {
   allow(staff.active && canUseCRM(staff));
   try {
     const { documents,total } = await listDocuments<LeadView>("lead_views", [query("equal", "staffId", [staff.$id]),query("limit", undefined, [100])]);
-    if(total>100||documents.length!==total||documents.some(row=>row.staffId!==staff.$id))throw new Response('Saved views need administrator review.',{status:503});
-    return documents.flatMap(row=>{const filters=readFilters(row);return Object.keys(filters).length?(includeExtended&&extendedEnabled()?[{...row,filters}]:[]):[{...row,filters:{}}];});
+    if(total>100||documents.length!==total||documents.some(row=>row.staffId!==staff.$id||typeof row.stage!=='string'||typeof row.priority!=='string'||(row.stage&&row.stage!==noFirstContactStage&&!stages.some(value=>value===row.stage))||(row.priority&&!priorities.some(value=>value===row.priority))))throw new Response('Saved views need administrator review.',{status:503});
+    const result=documents.flatMap(row=>{const filters=readFilters(row);if(!row.stage&&!row.priority&&!Object.keys(filters).length)throw new Response('A saved view needs administrator review.',{status:503});return Object.keys(filters).length?(includeExtended&&extendedEnabled()?[{...row,filters}]:[]):[{...row,filters:{}}];});
+    if(includeExtended&&extendedEnabled()){const current=await getDocument<Staff>('staff',staff.$id);allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&canUseCRM(current));}
+    return result;
   } catch (error) {if (error instanceof AppwriteError && error.status === 404) return null;throw error;}
 }
 export async function changeLeadView(staff: Staff, operation: "save" | "remove", stage: string, priority: string,filterInput?:unknown) {

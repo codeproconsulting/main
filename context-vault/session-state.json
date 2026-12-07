@@ -18,32 +18,30 @@
       "id": "VIEWS-COMPAT",
       "description": "Legacy views and clients remain compatible and private to their staff account.",
       "status": "pending",
-      "evidence": "Synthetic legacy identity/idempotency, private account scope, old-client exclusion and feature-disabled behavior pass. Actual Appwrite schema and old deployed client acceptance remain pending."
+      "evidence": "Synthetic private legacy/expanded identity, old-client exclusion, feature gate, 45-view capacity, revoked actor and malformed stored record checks pass. Actual Appwrite schema and old deployed client acceptance remain pending."
     },
     {
       "id": "VIEWS-FILTERS",
       "description": "Supported criteria are validated, stored, restored and scope-checked without silent omission.",
       "status": "pending",
-      "evidence": "Synthetic allowlist, date range, role check, deterministic structured storage, privacy and feature gate checks pass. Query-time scope remains enforced by lead filters; target index and concurrency acceptance remain pending."
+      "evidence": "Synthetic structured allowlist, date range, role changes, revoked actor and web owner-filter rejection pass. Saved views do not silently discard a manager-only owner filter. Target index and concurrent write acceptance remain pending."
     },
     {
       "id": "VIEWS-CLIENTS",
       "description": "Web and mobile can save, remove and apply expanded views safely.",
       "status": "pending",
-      "evidence": "Web save/apply rendering, mobile unsupported-server guard and full-filter save tests pass. CRM verifier and native typecheck/lint/188 tests pass. Authenticated browser/Android and release acceptance remain pending."
+      "evidence": "Web save/apply rendering, mobile unsupported-server guard and full-filter save checks pass. Synthetic Android Expo Go preview displayed a saved view and Open reached its callback; CRM verifier and native typecheck/lint/188 tests pass. Authenticated browser/Android and release remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete focused saved-view acceptance for revocation, stale permissions, per-user capacity and malformed stored records; verify web/mobile apply when filters are disabled or scope changes. Keep target schema/browser/device/deployment deferred.",
+      "action": "User requests migration of 4,000+ EspoCRM leads as soon as practical. Prioritize the approved existing-lead migration workflow: inspect the source export when provided, build a private dry-run and mapping/import/reconciliation path with stable source IDs, status/owner mapping and safe retries. Do not import real data or cut over before reviewed mappings and verification. Continue independent source work if the export is unavailable.",
       "files": [
-        "app/admin/lead-views.server.ts",
-        "app/admin/lead-view-filters.ts",
-        "app/admin/leads.tsx",
-        "app/admin/mobile-api.ts",
-        "../Proconsulting-App/src/SavedLeadViews.tsx",
-        "tests/manual-leads.test.mjs"
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md",
+        "context-vault/Feature Ledger.md",
+        "scripts",
+        "app/admin/crm.server.ts"
       ]
     }
   ],
@@ -207,7 +205,8 @@
     "REPORT-LOST-REASONS-01 staged; target/load, actual browser/device and deployment acceptance remain pending.",
     "CRM-INTAKE-FILTER-01 is default-off, holds the shared staff-access lock during its bounded scan, refuses over 1,000 global matching profiles, and can combine with a ready tag index; filtered web bulk edits recheck current intake/tag before mutation. Source index needs target provisioning and load/collation testing.",
     "CRM-INTAKE-FILTER-01 staged; target index/collation/load, authenticated Android and deployment acceptance remain pending.",
-    "CRM-SAVED-VIEWS-02 is default-off and needs an optional lead_views attribute. Expanded views are hidden from legacy clients; 45 expanded views per staff account are supported. Turning the gate off temporarily hides expanded views. Target schema, browser/device and release remain pending."
+    "CRM-SAVED-VIEWS-02 is default-off and needs an optional lead_views attribute. Expanded views are hidden from legacy clients; 45 expanded views per staff account are supported. Turning the gate off temporarily hides expanded views. Target schema, browser/device and release remain pending.",
+    "EspoCRM lead migration is a new urgent user priority. No verified Espo importer or actual export was found in this repository. Lead CSV alone may not include related notes, activities, attachments or user mappings; migration and cutover are not yet performed."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -401,31 +400,32 @@
     "overdueDigestWorker": "Actual email-worker entry point passed isolated synthetic marker/outbox lost-ack restart and opt-out-before-retry checks. Schema unprovisioned; no real provider, target, device or deployment action.",
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
-    "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed."
+    "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
+    "espoMigration": "User reports more than 4,000 EspoCRM leads on their VPS. No export, source schema, mapped import or count reconciliation has been verified in this workspace."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:10:06.792Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d51F5U/typecheck.log"
+      "checkedAt": "2026-12-07T12:18:06.734Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qK9dWd/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:10:45.659Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d51F5U/test.log"
+      "checkedAt": "2026-12-07T12:18:41.547Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qK9dWd/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T12:10:53.889Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-d51F5U/build.log"
+      "checkedAt": "2026-12-07T12:18:48.180Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qK9dWd/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T12:11:38.515Z",
-  "verifiedSourceFingerprint": "1f92fb3fffe6a75b4093d74caeae41c2a19e02e18a2933a9e36dba306a427fbd"
+  "updatedAt": "2026-12-07T12:19:18.215Z",
+  "verifiedSourceFingerprint": "8eef90132d6ea9a14ddc83d712e24e3e6f91c13310613092eba42cac51e67a10"
 }
