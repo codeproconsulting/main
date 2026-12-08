@@ -1071,3 +1071,6 @@ Native metadata recovery autosave: `useArticleMetadataRecovery.ts`; server suppo
 
 - `app/admin/communication-review.server.ts`, `communication-review-domain.ts` and `communication-review.tsx`: scoped recorded-permission review and web screen.
 - `/Users/fidaali/Proconsulting-App/src/CommunicationReview.tsx`: online native review and enquiry navigation.
+
+- `app/admin/document-requests.server.ts` and `document-requests.tsx`: scoped manual document request logging and paged web history.
+- `/Users/fidaali/Proconsulting-App/src/DocumentRequests.tsx`: native request form, history and unconfirmed-write recovery.

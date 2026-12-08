@@ -1,51 +1,51 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-08-communication-review",
+  "sessionId": "2026-12-08-document-request-history",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-COMM-REVIEW-01",
-  "objective": "Provide scoped web and native review of recorded communication permissions and contact restrictions.",
+  "activeFeature": "DOC-REQUEST-HISTORY-01",
+  "objective": "Record and review manual document requests across web and native CRM without sending messages.",
   "scope": [
-    "Scan accessible enquiries without assuming missing records imply consent",
-    "Allow staff to filter recorded contact permission or restrictions",
-    "Recheck access and protect pagination without exposing restricted data"
+    "Record category, channel and optional notes with idempotent submission and current lead access",
+    "Provide paged request history on web and native",
+    "Keep manual activity distinct from outbound delivery"
   ],
   "outOfScope": [
-    "Marketing consent, outbound sending, deployment and physical-device acceptance"
+    "Sending customer messages, provider delivery, deployment and physical-device acceptance"
   ],
   "acceptance": [
     {
-      "id": "COMM-REVIEW-SERVICE",
-      "description": "Scoped review distinguishes explicit permission, restriction and unknown values with safe paging.",
+      "id": "DOCUMENT-REQUEST-SERVICE",
+      "description": "Scoped idempotent request logging and history preserve access and error boundaries.",
       "status": "passed",
-      "evidence": "Synthetic scoped service tests cover missing and malformed preferences, do-not-contact precedence, counselor/team access, changed lead, invalid records, sparse multi-page scanning and disabled capability."
+      "evidence": "Three synthetic service tests cover current scope, deterministic duplicate handling, changed payload, ambiguous write/readback and paged activity history; the mobile API and actual web loader/action tests also passed."
     },
     {
-      "id": "COMM-REVIEW-CLIENTS",
-      "description": "Web and mobile expose reviewed filters and accessible enquiry navigation.",
+      "id": "DOCUMENT-REQUEST-CLIENTS",
+      "description": "Web and native support recording and reviewing request history.",
       "status": "passed",
-      "evidence": "Synthetic web render and native interaction checks cover explicit labels, filter, cursor navigation and opening an enquiry; mobile API gate/auth check passed."
+      "evidence": "Web document link and record/history screen plus native document panel are staged; two native interaction checks cover recording and retained unconfirmed drafts after background/recheck."
     },
     {
-      "id": "COMM-REVIEW-CHECKS",
+      "id": "DOCUMENT-REQUEST-CHECKS",
       "description": "Focused and repository checks pass.",
       "status": "passed",
-      "evidence": "CRM session verifier passed typecheck, tests and build; native typecheck/lint and 218 tests passed. An initial native lint/type issue was corrected before the final checks."
+      "evidence": "CRM verifier passed typecheck, tests and build; native typecheck/lint and 220 tests passed. After adding native response validation, typecheck/lint and two focused interactions passed again."
     },
     {
-      "id": "COMM-REVIEW-EXTERNAL",
-      "description": "Verify target query compatibility, actual browser/device behavior and operational lock contention.",
+      "id": "DOCUMENT-REQUEST-EXTERNAL",
+      "description": "Verify target activity paging, recovery and real browser/device use before release.",
       "status": "pending",
-      "evidence": "Target Appwrite, browser/device, deployment and OTA acceptance remain deferred."
+      "evidence": "Target Appwrite query/lock, browser/device, deployment and OTA remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next approved feature while communication review target and device acceptance remains deferred.",
+      "action": "Continue the next approved CRM source feature; retain document request target and device checks as deferred.",
       "files": [
         "context-vault/Feature Ledger.md",
-        "context-vault/Sessions/2026-12-08-communication-review.md"
+        "context-vault/Sessions/2026-12-08-document-request-history.md"
       ]
     },
     {
@@ -224,7 +224,8 @@
     "Detailed lead CSV is a live bounded scan, not a snapshot or complete relational backup; it excludes linked records/files. Web cap 20 MB, mobile share-text cap 5 MB, both 10,000 records; target query and actual share remain unverified.",
     "Detailed export expands valid Espo source columns while retaining the original details JSON; malformed source rows are marked unavailable. Union limited to 256 fields and 32 KB of headers; output remains subject to the existing byte cap.",
     "Offline follow-up creation queues up to five non-recurring items per account and uses the saved enquiry version. Conflicts and lost-access outcomes require review; unconfirmed requests may require operator reconciliation. Actual Router, target and physical-device acceptance remain pending.",
-    "Communication review scans up to 200 scoped records and returns at most 25 matches per request while holding the shared staff lock. Target cursor/ID queries, production contention, real device and release acceptance remain unverified; recorded permission is not marketing consent."
+    "Communication review scans up to 200 scoped records and returns at most 25 matches per request while holding the shared staff lock. Target cursor/ID queries, production contention, real device and release acceptance remain unverified; recorded permission is not marketing consent.",
+    "Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -424,31 +425,32 @@
     "nativeVisualRecovery": "Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.",
     "detailedLeadExport": "Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.",
     "offlineFollowUpCreation": "Native and API source staged default-off; target, real Router/device, deployment and OTA acceptance remain pending. Native commit b3cfc1e is local with no remote.",
-    "communicationReview": "Web/native source staged default-off; target, browser/device, deployment and OTA remain pending. Native commit bb12314 is local with no remote."
+    "communicationReview": "Web/native source staged default-off; target, browser/device, deployment and OTA remain pending. Native commit bb12314 is local with no remote.",
+    "documentRequestHistory": "Web/native manual log and history staged default-off; target, browser/device, deployment and OTA remain pending. Native commit 2a9729c is local with no remote."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T03:13:01.290Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QY0TNx/typecheck.log"
+      "checkedAt": "2026-12-08T07:02:30.266Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qZeZoV/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T03:13:47.959Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QY0TNx/test.log"
+      "checkedAt": "2026-12-08T07:03:10.147Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qZeZoV/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T03:13:55.632Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QY0TNx/build.log"
+      "checkedAt": "2026-12-08T07:03:16.843Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qZeZoV/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T03:14:30.853Z",
-  "verifiedSourceFingerprint": "a36da4e0dfaf9df6abfb389b0314600b6f7b35ac87c0e6ca14b6892e118f3ba7"
+  "updatedAt": "2026-12-08T07:04:29.640Z",
+  "verifiedSourceFingerprint": "da7180430efcb6f9f02a0fc23ed7a8ae21d1be723ab1936273f9647f454570d8"
 }

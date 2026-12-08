@@ -3,43 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-communication-review]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-document-request-history]].
 
 ## Resume here
 
-**Session:** 2026-12-08-communication-review
+**Session:** 2026-12-08-document-request-history
 
-**Active feature:** CRM-COMM-REVIEW-01
+**Active feature:** DOC-REQUEST-HISTORY-01
 
 **State:** in_progress
 
-**Objective:** Provide scoped web and native review of recorded communication permissions and contact restrictions.
+**Objective:** Record and review manual document requests across web and native CRM without sending messages.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scan accessible enquiries without assuming missing records imply consent
-- Allow staff to filter recorded contact permission or restrictions
-- Recheck access and protect pagination without exposing restricted data
+- Record category, channel and optional notes with idempotent submission and current lead access
+- Provide paged request history on web and native
+- Keep manual activity distinct from outbound delivery
 
 ## Out of scope
 
-- Marketing consent, outbound sending, deployment and physical-device acceptance
+- Sending customer messages, provider delivery, deployment and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| COMM-REVIEW-SERVICE | Scoped review distinguishes explicit permission, restriction and unknown values with safe paging. | passed | Synthetic scoped service tests cover missing and malformed preferences, do-not-contact precedence, counselor/team access, changed lead, invalid records, sparse multi-page scanning and disabled capability. |
-| COMM-REVIEW-CLIENTS | Web and mobile expose reviewed filters and accessible enquiry navigation. | passed | Synthetic web render and native interaction checks cover explicit labels, filter, cursor navigation and opening an enquiry; mobile API gate/auth check passed. |
-| COMM-REVIEW-CHECKS | Focused and repository checks pass. | passed | CRM session verifier passed typecheck, tests and build; native typecheck/lint and 218 tests passed. An initial native lint/type issue was corrected before the final checks. |
-| COMM-REVIEW-EXTERNAL | Verify target query compatibility, actual browser/device behavior and operational lock contention. | pending | Target Appwrite, browser/device, deployment and OTA acceptance remain deferred. |
+| DOCUMENT-REQUEST-SERVICE | Scoped idempotent request logging and history preserve access and error boundaries. | passed | Three synthetic service tests cover current scope, deterministic duplicate handling, changed payload, ambiguous write/readback and paged activity history; the mobile API and actual web loader/action tests also passed. |
+| DOCUMENT-REQUEST-CLIENTS | Web and native support recording and reviewing request history. | passed | Web document link and record/history screen plus native document panel are staged; two native interaction checks cover recording and retained unconfirmed drafts after background/recheck. |
+| DOCUMENT-REQUEST-CHECKS | Focused and repository checks pass. | passed | CRM verifier passed typecheck, tests and build; native typecheck/lint and 220 tests passed. After adding native response validation, typecheck/lint and two focused interactions passed again. |
+| DOCUMENT-REQUEST-EXTERNAL | Verify target activity paging, recovery and real browser/device use before release. | pending | Target Appwrite query/lock, browser/device, deployment and OTA remain deferred. |
 
 ## Exact next actions
 
-1. Continue the next approved feature while communication review target and device acceptance remains deferred.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-08-communication-review.md`
+1. Continue the next approved CRM source feature; retain document request target and device checks as deferred.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-08-document-request-history.md`
 
 2. Resume Espo import after focused compatibility release deployment and verification.
    Files: `context-vault/Sessions/2026-12-07-espo-migration.md`, `docs/ESPO-VPS-HANDOFF.md`
@@ -213,12 +213,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Detailed export expands valid Espo source columns while retaining the original details JSON; malformed source rows are marked unavailable. Union limited to 256 fields and 32 KB of headers; output remains subject to the existing byte cap.
 - Offline follow-up creation queues up to five non-recurring items per account and uses the saved enquiry version. Conflicts and lost-access outcomes require review; unconfirmed requests may require operator reconciliation. Actual Router, target and physical-device acceptance remain pending.
 - Communication review scans up to 200 scoped records and returns at most 25 matches per request while holding the shared staff lock. Target cursor/ID queries, production contention, real device and release acceptance remain unverified; recorded permission is not marketing consent.
+- Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T03:13:01.290Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QY0TNx/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T03:13:47.959Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QY0TNx/test.log`
-- **passed**: `npm run build` (2026-12-08T03:13:55.632Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QY0TNx/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T07:02:30.266Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qZeZoV/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T07:03:10.147Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qZeZoV/test.log`
+- **passed**: `npm run build` (2026-12-08T07:03:16.843Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qZeZoV/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -422,5 +423,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.
 - **offlineFollowUpCreation**: Native and API source staged default-off; target, real Router/device, deployment and OTA acceptance remain pending. Native commit b3cfc1e is local with no remote.
 - **communicationReview**: Web/native source staged default-off; target, browser/device, deployment and OTA remain pending. Native commit bb12314 is local with no remote.
+- **documentRequestHistory**: Web/native manual log and history staged default-off; target, browser/device, deployment and OTA remain pending. Native commit 2a9729c is local with no remote.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

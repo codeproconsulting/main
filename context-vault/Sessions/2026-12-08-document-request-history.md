@@ -1,0 +1,5 @@
+# Manual document request history
+
+DOC-REQUEST-HISTORY-01 stages manual logging of document requests in the existing private lead activity collection. Authorized staff choose a document category, contact channel and optional note. The deterministic actor/lead/submission identity permits safe repeated submission; ambiguous writes retain the existing locks for targeted reconciliation. History scans up to 100 activity records at a time with a continuation cursor, checking current enquiry access and version. Team-restricted managers remain excluded, consistent with the existing private activity policy.
+
+Web and native screens state that a log does not send a message or prove delivery, and that contact restrictions still apply. Native drafts and the original submission ID survive a background/recheck during an unconfirmed request. No outbound communication, schema application, live data change, deployment or OTA occurred. Target Appwrite activity ordering/cursor/index behavior, retained-lock recovery, actual browser/device and release acceptance remain pending.

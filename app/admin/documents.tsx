@@ -1,5 +1,5 @@
 import { isRestrictedManager } from "./domain";
-import { Form, data, useActionData, useLoaderData } from "react-router";
+import { Form, Link, data, useActionData, useLoaderData } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
 import { field, leadFor } from "./crm.server";
@@ -14,6 +14,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const teamScoped = isRestrictedManager(staff);
   return data({
     teamScoped,
+    documentRequestsAvailable:!teamScoped&&process.env.CRM_DOCUMENT_REQUEST_HISTORY_ENABLED==="true",
     canUpload: !teamScoped || process.env.ENABLE_TEAM_DOCUMENT_UPLOADS === "true",
     lead: { $id: lead.$id, name: lead.name },
     documents: documents.map(({ $id, name, category, status, expiresAt, scannedAt, reviewVersion, reviewNotes }) =>
@@ -55,12 +56,13 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function Documents() {
-  const { lead, documents, teamScoped, canUpload } = useLoaderData<typeof loader>();
+  const { lead, documents, teamScoped, canUpload, documentRequestsAvailable } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   return <>
     <Back to={`/admin/leads/${lead.$id}`}>Back to {lead.name}</Back>
     <PageHeading eyebrow="PRIVATE CLIENT DOCUMENTS" title={teamScoped ? "Document checklist" : "Documents & review"}
       description={teamScoped ? "Document categories, scan status and expiry for this enquiry." : "Files are scanned before saving. Every download requires access to this lead."} />
+    {documentRequestsAvailable&&<p><Link to={`/admin/leads/${lead.$id}/document-requests`}>Record or review document requests</Link></p>}
     <ActionError error={result?.error} />
     {result?.success && <p className="crm-success" role="status">Document record saved.</p>}
     {canUpload && <section className="crm-panel crm-padded">
