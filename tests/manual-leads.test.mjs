@@ -335,6 +335,15 @@ test('intake-filtered bulk changes recheck profiles and tags before mutating',as
  }finally{delete process.env.CRM_EDUCATION_PROFILE_ENABLED;delete process.env.CRM_INTAKE_FILTER_ENABLED;delete process.env.CRM_LEAD_TAG_FILTER_ENABLED;delete process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED;}
 });
 
+test('permission-filtered bulk changes recheck preference before writing',async()=>{
+ process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED='true';process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED='true';
+ try{const lead=await manual.createManualLead(manager,form()),fields=new FormData();fields.set('bulkPriority','Urgent');fields.set('permission','unknown');fields.append('selected',lead.$id+':1');
+  dependencies.lead_communication.set(lead.$id,{$id:lead.$id,leadId:lead.$id,permission:'withdrawn',doNotContact:false,version:1});
+  assert.equal((await bulk.bulkUpdateLeads(manager,fields))[0].status,'skipped');assert.equal(leads.get(lead.$id).version,1);
+  dependencies.lead_communication.delete(lead.$id);assert.equal((await bulk.bulkUpdateLeads(manager,fields))[0].status,'saved');assert.equal(leads.get(lead.$id).version,2);
+ }finally{delete process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED;delete process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED;}
+});
+
 test('expanded saved views stay private and legacy clients never receive partial filters',async()=>{
  process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED='true';process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED='true';process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED='true';
  try{

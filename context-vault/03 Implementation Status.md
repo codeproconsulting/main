@@ -1347,3 +1347,5 @@ MOB-OFFLINE-LEAD-EDIT-01 stages account-bound encrypted stage/priority edit queu
 Native next-action, assignment-repair and duplicate follow-up review timestamps use the staff display timezone in local source. Target and device acceptance remain pending. [[Sessions/2026-12-08-staff-timezone-continuation]]
 
 Communication-permission filtering of enquiry lists is staged at service level only. Web/native integration, intersections and release acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]
+
+Communication-permission filtering is now staged on web/native with combined tag/intake selection and locked bulk status rechecks. It remains disabled pending target load and real-client acceptance. [[Sessions/2026-12-08-permission-filter]]

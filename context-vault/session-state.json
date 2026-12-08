@@ -16,44 +16,35 @@
     {
       "id": "PERMISSION-FILTER-SERVICE",
       "description": "Scoped current communication statuses combine correctly with existing filters and fail closed on invalid or changed data.",
-      "status": "pending",
-      "evidence": "Default-off service and synthetic counselor pagination, permission-state, invalid record, access and reassignment tests pass. Tag/intake intersections, mutation revalidation and target query/load remain unfinished."
+      "status": "passed",
+      "evidence": "Synthetic service tests cover scoped counselor and restricted-team paging, tag/intake intersection, missing/invalid/restricted preferences and changed access; bulk mutation test rejects a changed preference. Target cursor/index/load remains external."
     },
     {
       "id": "PERMISSION-FILTER-CLIENTS",
       "description": "Web and native expose the filter with coherent pagination and safe bulk actions.",
-      "status": "pending",
-      "evidence": "No web or native integration yet."
+      "status": "passed",
+      "evidence": "Web controls and retained pagination, authenticated web/mobile routes, native capability checks and saved-view safeguards pass synthetic checks. Native typecheck/lint/241 tests passed; native 66d4c37 is local only. Actual browser/device remains external."
     },
     {
       "id": "PERMISSION-FILTER-EXTERNAL",
       "description": "Target query, load and real-client acceptance.",
       "status": "pending",
-      "evidence": "Deferred."
+      "evidence": "Deferred: target Appwrite cursor/index and load, long-held staff lock, actual browser/device, deployment and OTA are not verified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Add validated tag/intake intersections and locked preference rechecks for bulk changes; cover races and unready index.",
+      "action": "Continue the next independent approved feature from the ledger; retain deferred permission-filter release acceptance.",
       "files": [
-        "app/admin/permission-filter.server.ts",
-        "app/admin/lead-bulk.server.ts"
+        "context-vault/Feature Ledger.md"
       ]
     },
     {
       "order": 2,
-      "action": "Connect permission filtering to web and native enquiry lists, pagination and capability gates; verify filters and saved-view compatibility.",
+      "action": "When external acceptance resumes, benchmark representative target query and staff-lock duration, verify real web/mobile clients, and coordinate flags before enabling.",
       "files": [
-        "app/admin/leads.tsx",
-        "app/admin/mobile-api.ts",
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
-      ]
-    },
-    {
-      "order": 3,
-      "action": "Benchmark target cursor/index and staff-lock hold time before activation; verify real clients only when external acceptance resumes.",
-      "files": [
+        "deploy/CRM-DEPLOYMENT.md",
         "context-vault/Sessions/2026-12-08-permission-filter.md"
       ]
     }
@@ -232,7 +223,8 @@
     "Optional availability enforcement and manager overrides require coordinated gates and clients. Overrides cannot bypass missing/invalid schedules or overlapping appointments; ambiguous writes may retain locks for reconciliation. Changes require private staff schema and compatible clients.",
     "Espo detailed reconciliation and target claim inventory are live reads rather than a snapshot; target pagination, report handling and migration release remain unverified. No leads imported.",
     "Offline lead stage/priority edits remain default-off until additive schema, coordinated server/native release and target/device acceptance. Ambiguous multi-record closure or audit writes retain locks for targeted reconciliation.",
-    "CRM-PERMISSION-FILTER-01 is unconnected and default-off; bounded scan holds the staff-access lock across up to 10,000 scoped rows. Target cursor/index compatibility and lock duration are unverified; tag/intake and bulk revalidation remain unfinished."
+    "CRM-PERMISSION-FILTER-01 is unconnected and default-off; bounded scan holds the staff-access lock across up to 10,000 scoped rows. Target cursor/index compatibility and lock duration are unverified; tag/intake and bulk revalidation remain unfinished.",
+    "Communication-permission filtering is default-off: cursor/index compatibility and a scan holding the staff-access lock up to 10,000 candidates need target load checks. Web intake-filtered bulk is blocked and permission is excluded from saved views. Recorded permission is not marketing consent."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -440,31 +432,31 @@
     "counselorAvailability": "Weekly, overnight, days-off and reasoned manager overrides staged behind default-off gates; native e8c41fa local only. Synthetic web/API/native, native typecheck/lint/228 tests and CRM verifier pass; target, real-client and deployment acceptance pending.",
     "espoReconciliation": "Private detailed report and bounded source-claim inventory source tested; no live target access or writes in this session. Import and target acceptance remain pending.",
     "offlineLeadEdits": "Source locally verified; native commit 0bb507c local only. CRM verifier and native typecheck/lint/238 tests passed. Target schema, Router/device, deployment and OTA remain pending.",
-    "permissionFilter": "Initial service source and synthetic tests only; no target schema/query, UI integration, deployment or device acceptance."
+    "permissionFilter": "Web/native source locally verified; native 66d4c37 local only. CRM verifier and native typecheck/lint/241 tests pass. Target, browser/device, deployment and OTA remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T14:38:33.776Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bDr0uy/typecheck.log"
+      "checkedAt": "2026-12-08T17:34:09.124Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0jJSSi/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T14:39:16.539Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bDr0uy/test.log"
+      "checkedAt": "2026-12-08T17:34:54.203Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0jJSSi/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T14:39:23.639Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bDr0uy/build.log"
+      "checkedAt": "2026-12-08T17:35:01.138Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0jJSSi/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T14:40:00.046Z",
-  "verifiedSourceFingerprint": "29fe5cf806362f99082d94131a366e54529cd73ade6e09fcc0636912aa7202ac"
+  "updatedAt": "2026-12-08T17:35:21.661Z",
+  "verifiedSourceFingerprint": "ae21e93a8751a1c76c9fe68064e636c25df50f0d416544a18ac29ede8270fe18"
 }

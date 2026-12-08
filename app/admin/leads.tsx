@@ -1,3 +1,5 @@
+import {permissionFilteredLeads} from './permission-filter.server';
+import {communicationReviewFilters,communicationReviewLabels} from './communication-review-domain';
 import {savedFilters,type SavedFilters} from "./lead-view-filters";
 import {intakeLeadsFor} from "./intake-leads.server";
 import {useStaffDate} from "./display-timezone";
@@ -35,13 +37,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const serviceFilter = url.searchParams.get("service") ?? "";
   const destinationFilter = url.searchParams.get("destination") ?? "";
   const sourceFilter=url.searchParams.get("source")??"",receivedFrom=url.searchParams.get("from")??"",receivedThrough=url.searchParams.get("through")??"";
-  const teamFilter=url.searchParams.get("team")??"",tagFilter=url.searchParams.get("tag")??"",intakeFilter=url.searchParams.get("intake")??"";
+  const teamFilter=url.searchParams.get("team")??"",tagFilter=url.searchParams.get("tag")??"",intakeFilter=url.searchParams.get("intake")??"",permissionFilter=url.searchParams.get("permission")??"";
   const page = pageNumber(url.searchParams.get("page"));
   const [leads, team, views, filterTeams] = await Promise.all([
-    (intakeFilter.trim()?intakeLeadsFor(staff,{intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):tagFilter.trim()?taggedLeadsFor(staff,{search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter,tag:tagFilter}):leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter)), canManage(staff) ? listStaff() : Promise.resolve([staff]), leadViews(staff,process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==="true"), canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"?leadTeamFilterOptions(staff):Promise.resolve(null),
+    (permissionFilter?permissionFilteredLeads(staff,{permission:permissionFilter,intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):intakeFilter.trim()?intakeLeadsFor(staff,{intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):tagFilter.trim()?taggedLeadsFor(staff,{search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter,tag:tagFilter}):leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter)), canManage(staff) ? listStaff() : Promise.resolve([staff]), leadViews(staff,process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==="true"), canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"?leadTeamFilterOptions(staff):Promise.resolve(null),
   ]);
   const create = !isRestrictedManager(staff) && url.searchParams.get("new") === "1";
-  return {communicationReviewAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_REVIEW_ENABLED==="true",expandedViewsAvailable:process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==="true",intakeFilter,intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true",nextActionReviewAvailable:canManage(staff)&&process.env.CRM_NEXT_ACTION_ENABLED==="true",tagFilter,tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true",tagIndexBackfillAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true",teamFilter,filterTeams,bulkFollowUpsAvailable:process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true",sourceDateAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",sourceFilter,receivedFrom,receivedThrough,extraFiltersAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",serviceFilter,destinationFilter,tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
+  return {permissionFilter,permissionFilterAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==="true",communicationReviewAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_REVIEW_ENABLED==="true",expandedViewsAvailable:process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==="true",intakeFilter,intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true",nextActionReviewAvailable:canManage(staff)&&process.env.CRM_NEXT_ACTION_ENABLED==="true",tagFilter,tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true",tagIndexBackfillAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true",teamFilter,filterTeams,bulkFollowUpsAvailable:process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true",sourceDateAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",sourceFilter,receivedFrom,receivedThrough,extraFiltersAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",serviceFilter,destinationFilter,tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -74,17 +76,17 @@ export async function action({ request }: ActionFunctionArgs) {
       if(ownerFilter&&!canManage(staff))throw new Response("Management access required for the saved counselor filter.",{status:403});
       const serviceFilter=field(form,"service",100),destinationFilter=field(form,"destination",150);
       const sourceFilter=field(form,"source",500),receivedFrom=field(form,"from",10),receivedThrough=field(form,"through",10);
-      const teamFilter=field(form,"team",36),tagFilter=field(form,"tag",40),intakeFilter=field(form,"intake",200);
+      const teamFilter=field(form,"team",36),tagFilter=field(form,"tag",40),intakeFilter=field(form,"intake",200),permissionFilter=field(form,"permission",20);
           if(intent==="bulk-update"&&intakeFilter.trim())throw new Response("Clear the intake filter before bulk updates.",{status:400});
       const page = pageNumber(field(form, "page", 6));
       if (search && search.length < 3) throw new Response("Enter at least three characters to search.", { status: 400 });
       if (intent === "bulk-update") {
         const results = await bulkUpdateLeads(staff, form);
-        const leads = await (intakeFilter.trim()?intakeLeadsFor(staff,{intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):tagFilter.trim()?taggedLeadsFor(staff,{search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter,tag:tagFilter}):leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter)).catch(() => null);
-        return { kind: "bulk" as const, batchId: randomUUID(), results, leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter, tagFilter, intakeFilter, page };
+        const leads = await (permissionFilter?permissionFilteredLeads(staff,{permission:permissionFilter,intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):intakeFilter.trim()?intakeLeadsFor(staff,{intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):tagFilter.trim()?taggedLeadsFor(staff,{search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter,tag:tagFilter}):leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter)).catch(() => null);
+        return { kind: "bulk" as const, batchId: randomUUID(), results, leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter, tagFilter, intakeFilter, permissionFilter, page };
       }
-      const leads = await (intakeFilter.trim()?intakeLeadsFor(staff,{intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):tagFilter.trim()?taggedLeadsFor(staff,{search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter,tag:tagFilter}):leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter));
-      return { kind: "search" as const, leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter, tagFilter, intakeFilter, page };
+      const leads = await (permissionFilter?permissionFilteredLeads(staff,{permission:permissionFilter,intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):intakeFilter.trim()?intakeLeadsFor(staff,{intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):tagFilter.trim()?taggedLeadsFor(staff,{search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter,tag:tagFilter}):leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter));
+      return { kind: "search" as const, leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter, tagFilter, intakeFilter, permissionFilter, page };
     }
     throw new Response("Unknown lead action.", { status: 400 });
   } catch (error) {
@@ -120,7 +122,7 @@ function NewLeadForm({ submissionId, manager }: { submissionId: string; manager:
 export default function Leads() {const displayDate=useStaffDate();
   const initial = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
-  const { leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter, tagFilter, intakeFilter="", page } = result?.kind === "search" ? result : result?.kind === "bulk" && result.leads ? { ...result, leads: result.leads } : initial;
+  const { leads, search, stage, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter, tagFilter, intakeFilter="", permissionFilter="", page } = result?.kind === "search" ? result : result?.kind === "bulk" && result.leads ? { ...result, leads: result.leads } : initial;
 
   const assignees = initial.team.filter(member => member.active && canUseCRM(member));
   const currentFilters=initial.expandedViewsAvailable?savedFilters({owner:ownerFilter,team:teamFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,tag:tagFilter,intake:intakeFilter}):{};
@@ -163,17 +165,18 @@ export default function Leads() {const displayDate=useStaffDate();
             {[view.stage===noFirstContactStage?"No first contact":view.stage, view.priority,...Object.entries(view.filters||{}).map(([key,value])=>`${key}: ${value}`)].filter(Boolean).join(" · ")}
           </Link>
         </li>)}</ul>}
-      {(stage || priority || Object.keys(currentFilters).length>0) && <Form method="post" className="crm-form">
+      {permissionFilter&&<p>Clear the communication filter before saving a view; it is not saved.</p>}
+      {!permissionFilter && (stage || priority || Object.keys(currentFilters).length>0) && <Form method="post" className="crm-form">
         <input type="hidden" name="intent" value={saved ? "remove-view" : "save-view"}/>
         <input type="hidden" name="stage" value={stage}/>
         <input type="hidden" name="priority" value={priority}/>
-        {initial.expandedViewsAvailable&&<><input type="hidden" name="assigned" value={ownerFilter}/><input type="hidden" name="team" value={teamFilter}/><input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/><input type="hidden" name="source" value={sourceFilter}/><input type="hidden" name="from" value={receivedFrom}/><input type="hidden" name="through" value={receivedThrough}/><input type="hidden" name="tag" value={tagFilter}/><input type="hidden" name="intake" value={intakeFilter}/></>}
+        {initial.expandedViewsAvailable&&<><input type="hidden" name="assigned" value={ownerFilter}/><input type="hidden" name="team" value={teamFilter}/><input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/><input type="hidden" name="source" value={sourceFilter}/><input type="hidden" name="from" value={receivedFrom}/><input type="hidden" name="through" value={receivedThrough}/><input type="hidden" name="tag" value={tagFilter}/><input type="hidden" name="intake" value={intakeFilter}/><input type="hidden" name="permission" value={permissionFilter}/></>}
         {search&&<p>Free-text search is not saved in views.</p>}{!initial.expandedViewsAvailable&&(ownerFilter || serviceFilter || destinationFilter || sourceFilter || receivedFrom || receivedThrough || teamFilter || tagFilter || intakeFilter) && <p>Saved views include stage and priority only.</p>}
         <div><Submit>{saved ? "Remove current view" : "Save current filters"}</Submit></div>
       </Form>}
     </section>}
     <section className="crm-panel">
-      <Form method="post" className="crm-filters" key={`${search}:${stage}:${priority}:${ownerFilter}:${serviceFilter}:${destinationFilter}:${sourceFilter}:${receivedFrom}:${receivedThrough}:${teamFilter}:${tagFilter}:${intakeFilter}`}>
+      <Form method="post" className="crm-filters" key={`${search}:${stage}:${priority}:${ownerFilter}:${serviceFilter}:${destinationFilter}:${sourceFilter}:${receivedFrom}:${receivedThrough}:${teamFilter}:${tagFilter}:${intakeFilter}:${permissionFilter}`}>
         <input type="hidden" name="intent" value="search" />
         <div className="crm-search"><Search size={18} aria-hidden="true" />
           <input aria-label="Search by name, email, phone or enquiry reference" name="q" defaultValue={search} placeholder="Name, email, phone or ref:reference" minLength={3} maxLength={254} />
@@ -192,9 +195,11 @@ export default function Leads() {const displayDate=useStaffDate();
         {initial.sourceDateAvailable&&<><input aria-label="Filter by source" name="source" defaultValue={sourceFilter} maxLength={500} placeholder="Exact source"/><label>Received from (UTC)<input type="date" name="from" defaultValue={receivedFrom}/></label><label>Received through (UTC)<input type="date" name="through" defaultValue={receivedThrough}/></label></>}
         {initial.filterTeams&&<select aria-label="Filter by team" name="team" defaultValue={teamFilter}><option value="">All teams</option>{initial.filterTeams.teams.map(team=><option key={team.id} value={team.id}>{team.name} · {team.branch}{team.status==='inactive'?' (inactive)':''}</option>)}</select>}
         {initial.intakeFilterAvailable&&<input aria-label="Filter by exact education intake" name="intake" defaultValue={intakeFilter} maxLength={200} placeholder="Exact education intake"/>}
+        {initial.permissionFilterAvailable&&<select aria-label="Filter by recorded communication permission" name="permission" defaultValue={permissionFilter}><option value="">All communication statuses</option>{communicationReviewFilters.filter(value=>value!=="all").map(value=><option key={value} value={value}>{communicationReviewLabels[value]}</option>)}</select>}
         {initial.tagFilterAvailable&&<input aria-label="Filter by tag" name="tag" defaultValue={tagFilter} maxLength={40} placeholder="Exact tag"/>}
         <button className="crm-button secondary">Apply filters</button>
       </Form>
+      {permissionFilter&&<p className="crm-muted crm-padded">Recorded permission is not marketing consent. This filter is not included in saved views.</p>}
       {initial.filterTeams?.limited&&<p className="crm-muted crm-padded">Only the first 100 teams are shown.</p>}
       {initial.intakeFilterAvailable&&<p className="crm-muted crm-padded">Intake matches saved education profiles exactly. Selected records are checked again before bulk updates.</p>}
       {initial.extraFiltersAvailable&&<p className="crm-muted crm-padded">Enter the stored service and destination values; matching depends on database collation.</p>}
@@ -205,7 +210,7 @@ export default function Leads() {const displayDate=useStaffDate();
         <input type="hidden" name="stage" value={stage}/>
         <input type="hidden" name="priority" value={priority}/>
         <input type="hidden" name="assigned" value={ownerFilter}/>
-        <input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/><input type="hidden" name="source" value={sourceFilter}/><input type="hidden" name="from" value={receivedFrom}/><input type="hidden" name="through" value={receivedThrough}/><input type="hidden" name="team" value={teamFilter}/><input type="hidden" name="tag" value={tagFilter}/><input type="hidden" name="intake" value={intakeFilter}/>
+        <input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/><input type="hidden" name="source" value={sourceFilter}/><input type="hidden" name="from" value={receivedFrom}/><input type="hidden" name="through" value={receivedThrough}/><input type="hidden" name="team" value={teamFilter}/><input type="hidden" name="tag" value={tagFilter}/><input type="hidden" name="intake" value={intakeFilter}/><input type="hidden" name="permission" value={permissionFilter}/>
         <input type="hidden" name="page" value={page}/>
         <p>Select up to {bulkLeadLimit} enquiries on this page.</p>
         <div className="crm-two-col">
@@ -222,7 +227,7 @@ export default function Leads() {const displayDate=useStaffDate();
       <div className="crm-table-wrap"><table className="crm-table">
         <thead><tr>{initial.manager && <th scope="col">Select</th>}<th>Contact</th><th>Service & destination</th><th>Stage</th><th>Priority</th><th>Assigned to</th><th>Next follow-up</th><th /></tr></thead>
         <tbody>{leads.documents.map(lead => <tr key={lead.$id}>
-          {initial.manager && <td><input key={`${search}:${stage}:${priority}:${ownerFilter}:${serviceFilter}:${destinationFilter}:${sourceFilter}:${receivedFrom}:${receivedThrough}:${teamFilter}:${page}:${result?.kind === "bulk" ? result.batchId : ""}:${lead.version}`} type="checkbox" form="bulk-leads" name="selected" value={`${lead.$id}:${lead.version}`} aria-label={`Select ${lead.name}`}/></td>}
+          {initial.manager && <td><input key={`${search}:${stage}:${priority}:${ownerFilter}:${serviceFilter}:${destinationFilter}:${sourceFilter}:${receivedFrom}:${receivedThrough}:${teamFilter}:${tagFilter}:${intakeFilter}:${permissionFilter}:${page}:${result?.kind === "bulk" ? result.batchId : ""}:${lead.version}`} type="checkbox" form="bulk-leads" name="selected" value={`${lead.$id}:${lead.version}`} aria-label={`Select ${lead.name}`}/></td>}
           <td><Link to={`/admin/leads/${lead.$id}`}><strong>{lead.name}</strong><small>{lead.email}</small></Link></td>
           <td>{lead.service}<small>{lead.country || "Destination to confirm"}</small></td>
           <td><Badge tone={lead.stage === "New" ? "pink" : "neutral"}>{lead.stage}</Badge></td>
@@ -241,7 +246,7 @@ export default function Leads() {const displayDate=useStaffDate();
           <input type="hidden" name="stage" value={stage} />
           <input type="hidden" name="priority" value={priority} />
           <input type="hidden" name="assigned" value={ownerFilter}/>
-          <input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/><input type="hidden" name="source" value={sourceFilter}/><input type="hidden" name="from" value={receivedFrom}/><input type="hidden" name="through" value={receivedThrough}/><input type="hidden" name="team" value={teamFilter}/><input type="hidden" name="tag" value={tagFilter}/><input type="hidden" name="intake" value={intakeFilter}/>
+          <input type="hidden" name="service" value={serviceFilter}/><input type="hidden" name="destination" value={destinationFilter}/><input type="hidden" name="source" value={sourceFilter}/><input type="hidden" name="from" value={receivedFrom}/><input type="hidden" name="through" value={receivedThrough}/><input type="hidden" name="team" value={teamFilter}/><input type="hidden" name="tag" value={tagFilter}/><input type="hidden" name="intake" value={intakeFilter}/><input type="hidden" name="permission" value={permissionFilter}/>
           {page > 1 && <button name="page" value={page - 1}>← Previous</button>}
           {page < 10_000 && page * 25 < leads.total && <button name="page" value={page + 1}>Next →</button>}
         </Form>

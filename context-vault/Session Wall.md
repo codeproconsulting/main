@@ -30,20 +30,17 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PERMISSION-FILTER-SERVICE | Scoped current communication statuses combine correctly with existing filters and fail closed on invalid or changed data. | pending | Default-off service and synthetic counselor pagination, permission-state, invalid record, access and reassignment tests pass. Tag/intake intersections, mutation revalidation and target query/load remain unfinished. |
-| PERMISSION-FILTER-CLIENTS | Web and native expose the filter with coherent pagination and safe bulk actions. | pending | No web or native integration yet. |
-| PERMISSION-FILTER-EXTERNAL | Target query, load and real-client acceptance. | pending | Deferred. |
+| PERMISSION-FILTER-SERVICE | Scoped current communication statuses combine correctly with existing filters and fail closed on invalid or changed data. | passed | Synthetic service tests cover scoped counselor and restricted-team paging, tag/intake intersection, missing/invalid/restricted preferences and changed access; bulk mutation test rejects a changed preference. Target cursor/index/load remains external. |
+| PERMISSION-FILTER-CLIENTS | Web and native expose the filter with coherent pagination and safe bulk actions. | passed | Web controls and retained pagination, authenticated web/mobile routes, native capability checks and saved-view safeguards pass synthetic checks. Native typecheck/lint/241 tests passed; native 66d4c37 is local only. Actual browser/device remains external. |
+| PERMISSION-FILTER-EXTERNAL | Target query, load and real-client acceptance. | pending | Deferred: target Appwrite cursor/index and load, long-held staff lock, actual browser/device, deployment and OTA are not verified. |
 
 ## Exact next actions
 
-1. Add validated tag/intake intersections and locked preference rechecks for bulk changes; cover races and unready index.
-   Files: `app/admin/permission-filter.server.ts`, `app/admin/lead-bulk.server.ts`
+1. Continue the next independent approved feature from the ledger; retain deferred permission-filter release acceptance.
+   Files: `context-vault/Feature Ledger.md`
 
-2. Connect permission filtering to web and native enquiry lists, pagination and capability gates; verify filters and saved-view compatibility.
-   Files: `app/admin/leads.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
-
-3. Benchmark target cursor/index and staff-lock hold time before activation; verify real clients only when external acceptance resumes.
-   Files: `context-vault/Sessions/2026-12-08-permission-filter.md`
+2. When external acceptance resumes, benchmark representative target query and staff-lock duration, verify real web/mobile clients, and coordinate flags before enabling.
+   Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-08-permission-filter.md`
 
 ## Known risks and unfinished work
 
@@ -221,12 +218,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Espo detailed reconciliation and target claim inventory are live reads rather than a snapshot; target pagination, report handling and migration release remain unverified. No leads imported.
 - Offline lead stage/priority edits remain default-off until additive schema, coordinated server/native release and target/device acceptance. Ambiguous multi-record closure or audit writes retain locks for targeted reconciliation.
 - CRM-PERMISSION-FILTER-01 is unconnected and default-off; bounded scan holds the staff-access lock across up to 10,000 scoped rows. Target cursor/index compatibility and lock duration are unverified; tag/intake and bulk revalidation remain unfinished.
+- Communication-permission filtering is default-off: cursor/index compatibility and a scan holding the staff-access lock up to 10,000 candidates need target load checks. Web intake-filtered bulk is blocked and permission is excluded from saved views. Recorded permission is not marketing consent.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T14:38:33.776Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bDr0uy/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T14:39:16.539Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bDr0uy/test.log`
-- **passed**: `npm run build` (2026-12-08T14:39:23.639Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bDr0uy/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T17:34:09.124Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0jJSSi/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T17:34:54.203Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0jJSSi/test.log`
+- **passed**: `npm run build` (2026-12-08T17:35:01.138Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0jJSSi/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -437,6 +435,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **counselorAvailability**: Weekly, overnight, days-off and reasoned manager overrides staged behind default-off gates; native e8c41fa local only. Synthetic web/API/native, native typecheck/lint/228 tests and CRM verifier pass; target, real-client and deployment acceptance pending.
 - **espoReconciliation**: Private detailed report and bounded source-claim inventory source tested; no live target access or writes in this session. Import and target acceptance remain pending.
 - **offlineLeadEdits**: Source locally verified; native commit 0bb507c local only. CRM verifier and native typecheck/lint/238 tests passed. Target schema, Router/device, deployment and OTA remain pending.
-- **permissionFilter**: Initial service source and synthetic tests only; no target schema/query, UI integration, deployment or device acceptance.
+- **permissionFilter**: Web/native source locally verified; native 66d4c37 local only. CRM verifier and native typecheck/lint/241 tests pass. Target, browser/device, deployment and OTA remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

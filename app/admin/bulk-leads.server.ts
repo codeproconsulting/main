@@ -1,4 +1,6 @@
-import {requireIntakeSelection} from "./intake-tag-match.server";
+import {requirePermissionSelection} from './permission-filter.server';
+import {requireIntakeSelection,hasIntakeTag,intakeTagKey} from "./intake-tag-match.server";
+import {requireReadyTagIndex} from "./lead-tag-index.server";
 import { routeEnquiry } from "./lead-routing.server";
 import { allow, field, updateLead } from "./crm.server";
 import { canManage, bulkLeadLimit, priorities, stages, type Staff } from "./domain";
@@ -6,7 +8,8 @@ import { canManage, bulkLeadLimit, priorities, stages, type Staff } from "./doma
 export async function bulkUpdateLeads(staff: Staff, form: FormData) {
   allow(staff.active && canManage(staff));
   const intake=field(form,"intake",200).trim(),tag=field(form,"tag",40).trim();
-  const guard=intake?async (lead:import("./domain").Lead)=>requireIntakeSelection(lead.$id,intake,tag):undefined;
+  const permission=field(form,"permission",20);
+  const guard=intake||permission?async (lead:import("./domain").Lead)=>{if(intake)await requireIntakeSelection(lead.$id,intake,tag);else if(tag&&permission){await requireReadyTagIndex();if(!await hasIntakeTag(lead.$id,intakeTagKey(tag)))throw new Response('Tag changed. Reload the selection.',{status:409});}if(permission)await requirePermissionSelection(lead.$id,permission);}:undefined;
   const stage = field(form, "bulkStage", 50);
   const priority = field(form, "bulkPriority", 20);
   const assignee = field(form, "bulkOwner", 36);

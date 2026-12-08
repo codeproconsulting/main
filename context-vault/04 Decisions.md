@@ -984,3 +984,5 @@ Availability overrides require a current global manager and a nonempty reason. O
 Detailed Espo reconciliation reports contain ordinals, generated IDs and changed-field names, never raw source values, and must be created outside the repository without overwriting an existing file. Inventory claims are review hints, not proof of deletion.
 
 Offline lead edits apply through the shared online mutation, including closure, custom-field and next-action rules. Stable submission audit and lead markers distinguish acknowledged or uncertain writes; stale changes require review.
+
+Recorded communication permission is a review filter, not marketing consent or permission to send. Keep this status out of saved views until client compatibility can be guaranteed; bulk edits recheck it under existing locks. [[Sessions/2026-12-08-permission-filter]]

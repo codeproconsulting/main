@@ -1098,3 +1098,5 @@ Optional reasoned availability overrides are separately gated for server and mob
 Espo detailed reconciliation is read-only and requires private inputs and an external report path; target inventory is bounded and not a snapshot. See [[../docs/ESPO-LEAD-MIGRATION|Espo migration guide]].
 
 Offline lead edits require a default-off API gate, optional private lead marker attribute and compatible native source. Target schema, actual Router/device, lock recovery and OTA remain pending; see [[../deploy/CRM-DEPLOYMENT|deployment guide]].
+
+The staged communication-permission filter requires both `CRM_COMMUNICATION_PREFERENCES_ENABLED` and `CRM_LEAD_PERMISSION_FILTER_ENABLED`; native also requires `CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED`. Keep filter flags off until target cursor/index, representative scan and lock-load, browser and device acceptance pass. [[Sessions/2026-12-08-permission-filter]]

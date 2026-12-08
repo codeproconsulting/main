@@ -1063,3 +1063,5 @@ Optional global-manager availability overrides require an explicit reason, are r
 Espo reconciliation can optionally write an owner-only report outside the repository with source record ordinals, generated IDs and changed-field names, plus a bounded read-only target source-claim inventory.
 
 Offline lead stage/priority changes use short-lived account-bound saved forms, an encrypted native queue and explicit foreground sync. The shared lead mutation rechecks actor, ownership and version, retains online policy checks and uses a stable audit/lead marker for idempotent confirmation.
+
+The staged communication-permission enquiry filter joins scoped lead pages with current private preference records, supports tag/intake intersections and rechecks selection status for bulk updates. It is default-off; the bounded scan currently holds the shared staff-access lock. [[Sessions/2026-12-08-permission-filter]]
