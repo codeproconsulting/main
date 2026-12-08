@@ -944,3 +944,5 @@ A bounded live scan is advisory, not transactional; retain per-write live checks
 Loading metadata recovery does not publish or change the article until the user saves; a changed session hides the draft until the editor is reopened.
 
 Automatic metadata recovery writes only selected fields and preserves stored body/media; existing unreviewed drafts block autosave.
+
+Visual editor recovery uses the existing private article draft and HTML review path, preserving protected markup and rejecting another body draft rather than silently replacing it. Structural-operation form recovery remains a separate unfinished requirement.

@@ -84,7 +84,7 @@ function markedText(text:string,marks:VisualMark[]|undefined,alreadyLinked:boole
 export function replaceVisualBlocks(body:string,changes:Change[]){
  const parts=visualArticleParts(body),seen=new Set<number>();
  for(const change of changes){
-  if(!Number.isSafeInteger(change.index)||seen.has(change.index)||!parts[change.index]||(parts[change.index].block.kind==='protected'||parts[change.index].block.kind==='image'||parts[change.index].block.kind==='list'||parts[change.index].block.kind==='table'))throw new Response('Invalid or protected article block.',{status:400});seen.add(change.index);const part=parts[change.index];
+  if(!change||typeof change!=='object'||Array.isArray(change)||!Number.isSafeInteger(change.index)||seen.has(change.index)||!parts[change.index]||(parts[change.index].block.kind==='protected'||parts[change.index].block.kind==='image'||parts[change.index].block.kind==='list'||parts[change.index].block.kind==='table'))throw new Response('Invalid or protected article block.',{status:400});seen.add(change.index);const part=parts[change.index];
   if(part.block.kind==='formatted'||part.block.kind==='formatted-list'||part.block.kind==='formatted-table'){
    if(Object.keys(change).length!==2||!Array.isArray(change.runs)||!change.runs.length||change.runs.length>100||!part.offsets)throw new Response('Invalid formatted article block.',{status:400});
    const ids=new Set<number>(),replacements:{start:number;end:number;text:string}[]=[];

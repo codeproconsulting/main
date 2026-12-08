@@ -1027,3 +1027,5 @@ Staged import preflight scans the target once into a bounded in-memory contact i
 Native article recovery can hand reviewed metadata into the existing details editor after fresh article and recovery version checks; publishing remains a separate action.
 
 Native article metadata edits can write versioned private recovery drafts through a separately gated endpoint; the saved body and image fields are preserved.
+
+Native visual text recovery uses the private, actor-bound article recovery record. The server applies validated block changes to the current article version and compares the previously recovered body before advancing its revision; protected markup is retained. Recovery review opens the saved HTML in the existing source editor. Structural-operation forms are outside this staged capability.

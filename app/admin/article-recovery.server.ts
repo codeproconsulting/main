@@ -3,6 +3,7 @@ import {AppwriteError,createDocument,getDocument,updateDocument} from '~/lib/app
 import {canEditContent,canPublish,type Post,type Staff} from './domain';
 import {allow,definitiveWriteRejection,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
 import {protectedPublication} from './content.server';
+import {replaceVisualBlocks} from './mobile-visual-blocks.server';
 
 const fields={title:300,body:500000,excerpt:2000,image:2000,imageAlt:300,metaTitle:300,metaDescription:1000,author:200} as const;
 type Recovery={postId:string;actor:string;postVersion:number;revision:number;payload:string};
@@ -56,4 +57,17 @@ export async function saveArticleRecoveryMetadata(staff:Staff,id:string,postVers
  else{const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));const post=await getDocument<Post>('posts',id);allow(!protectedPublication(post)||canPublish(actor));if(post.version!==postVersion)throw new Response('The article changed. Reload before saving recovery.',{status:409});const {featureImageAlt}=await import('./content.server');content={title:post.title??'',body:post.body??'',excerpt:post.excerpt??'',image:post.image??'',imageAlt:featureImageAlt(post),metaTitle:post.metaTitle??'',metaDescription:post.metaDescription??'',author:post.author??''};}
  for(const key of keys)content[key]=(input as Record<string,string>)[key];
  return saveArticleRecovery(staff,id,postVersion,revision,content,refresh);
+}
+
+export async function saveVisualArticleRecovery(staff:Staff,id:string,postVersion:number,revision:number,changes:unknown,previousChanges:unknown,refresh:()=>Promise<Staff>){
+ if(!Array.isArray(changes)||changes.length>100||!Array.isArray(previousChanges)||previousChanges.length>100)throw new Response('Invalid visual recovery changes.',{status:400});
+ const previous=await readArticleRecovery(staff,id,refresh);
+ if((previous?.revision??0)!==revision||previous?.stale)throw new Response('The recovery draft changed. Review it again.',{status:409});
+ const {actor,post}=await current(staff,id,refresh);
+ if(post.version!==postVersion)throw new Response('The article changed. Reload before saving recovery.',{status:409});
+ const original=post.body??'';
+ const expected=replaceVisualBlocks(original,previousChanges);
+ if(previous?.content&&(previous.content as Record<string,unknown>).body!==expected||!previous?.content&&previousChanges.length)throw new Response('The recovery body contains other edits. Review it before continuing.',{status:409});
+ const body=replaceVisualBlocks(original,changes);
+ return saveArticleRecoveryBody(actor,id,postVersion,revision,body,refresh);
 }

@@ -1055,3 +1055,6 @@ Journal recovery inspection and lock-owner tests live in `scripts/espo-inspect-j
 Native metadata recovery uses ArticleRecovery.tsx, ArticleLibrary.tsx and ArticleMetadataEditor.tsx in the mobile checkout; interaction tests cover loading and stale/session guards.
 
 Native metadata recovery autosave: `useArticleMetadataRecovery.ts`; server support is in `app/admin/article-recovery.server.ts` and `app/admin/mobile-api.ts`.
+
+- `app/admin/article-recovery.server.ts` and `app/admin/mobile-visual-blocks.server.ts`: version-checked private visual recovery and protected-block transformation.
+- `/Users/fidaali/Proconsulting-App/src/useVisualArticleRecovery.ts`: native debounced visual recovery state, used by the block editor.

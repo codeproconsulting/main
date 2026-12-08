@@ -3,43 +3,45 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-native-metadata-recovery]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-visual-recovery]].
 
 ## Resume here
 
-**Session:** 2026-12-08-native-metadata-recovery
+**Session:** 2026-12-08-visual-recovery
 
-**Active feature:** CMS-MOB-01
+**Active feature:** CMS-VISUAL-RECOVERY-01
 
 **State:** in_progress
 
-**Objective:** Complete native recovery of reviewed article metadata without losing concurrent or unsaved edits.
+**Objective:** Protect unsaved native visual article edits with private versioned recovery and explicit review.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Review and transfer private recovery metadata to the native article details editor
-- Revalidate article and recovery revisions before loading; preserve local unsaved work
-- Verify native interactions and shared API compatibility
+- Render visual edits against the original article without changing or publishing it
+- Preserve unrelated recovery content and detect conflicting versions
+- Connect native autosave and recovery review
 
 ## Out of scope
 
-- Ghost cutover, production deployment, physical-device acceptance, publishing content
+- Ghost cutover, VPS deployment, OTA and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| META-REVIEW | Native recovery shows and explicitly transfers reviewed metadata into the editor. | passed | Synthetic native interaction loads reviewed title, excerpt, author and SEO details, then saves through the existing metadata API. |
-| META-SAFETY | Stale or changed recovery and article versions fail closed without overwriting unsaved edits. | passed | Synthetic interaction covers revision mismatch, reconnect with newer edits and hiding a draft after session identity changes. |
-| META-VERIFY | Focused native checks and repository checks pass. | passed | Native typecheck, lint and 192 tests passed; 17 focused interactions passed. CRM session verifier passed typecheck, tests and build. Native checkpoint a543e10 is local only. |
-| META-AUTOSAVE | Native metadata edits have private, versioned automatic recovery without overwriting body or other fields. | passed | Default-off shared API and native autosave pass synthetic authorization, metadata/body race and editor integration checks. Native typecheck/lint and 194 tests plus one additional focused editor test passed; CRM verifier passed. Native d125c93 local only. |
+| VISUAL-SERVICE | Private recovery safely retains visual edits and rejects races or unrelated body changes. | passed | Eleven synthetic recovery tests pass including protected markup, body conflict and version rejection; mobile API capability/role checks pass. |
+| VISUAL-MOBILE | Native block editor saves and can recover edits with explicit review. | pending | Text and formatting autosave and recovery through the existing HTML editor are staged; visual-form restoration and structural-operation form recovery remain unimplemented. |
+| VISUAL-CHECKS | Relevant synthetic and repository checks pass. | passed | CRM session verifier passed typecheck, tests and build; native typecheck, lint and 197 tests passed; eight focused visual interaction and autosave tests passed. Mobile API authorization/capability test passed separately after verifier started. |
 
 ## Exact next actions
 
-1. Continue the approved backlog while target/device/OTA acceptance is deferred; prioritize the Espo migration when the VPS release is available.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-07-espo-migration.md`, `/Users/fidaali/Proconsulting-App/src/useArticleMetadataRecovery.ts`
+1. Complete recovery for unsaved visual structural-operation forms and review restoration; keep current version/conflict checks.
+   Files: `/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx`, `/Users/fidaali/Proconsulting-App/src/useVisualArticleRecovery.ts`, `app/admin/article-recovery.server.ts`
+
+2. Resume Espo import only after focused compatibility release is deployed and verified.
+   Files: `context-vault/Sessions/2026-12-07-espo-migration.md`, `docs/ESPO-VPS-HANDOFF.md`
 
 ## Known risks and unfinished work
 
@@ -205,14 +207,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-SAVED-VIEWS-02 is default-off and needs an optional lead_views attribute. Expanded views are hidden from legacy clients; 45 expanded views per staff account are supported. Turning the gate off temporarily hides expanded views. Target schema, browser/device and release remain pending.
 - EspoCRM lead migration is a new urgent user priority. No verified Espo importer or actual export was found in this repository. Lead CSV alone may not include related notes, activities, attachments or user mappings; migration and cutover are not yet performed.
 - All four exported email/phone opt-out and invalid flags were blank; blank is not proof of consent. Imported source flags are display-only until communication restrictions are explicitly handled.
+- Visual text recovery does not include structural-operation form drafts or restore directly into the block editor. Recovery requires the separately enabled source editor; existing drafts and uncertain writes halt autosave.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T00:50:47.224Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8ZBrhl/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T01:09:00.388Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8ZBrhl/test.log`
-- **passed**: `npm run build` (2026-12-08T01:09:33.411Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8ZBrhl/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T02:28:57.960Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WT9OwO/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T02:29:36.460Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WT9OwO/test.log`
+- **passed**: `npm run build` (2026-12-08T02:29:43.069Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WT9OwO/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -410,5 +413,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
 - **espoMigration**: Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
+- **nativeVisualRecovery**: Text/formatting source staged, default-off. Structural forms, direct visual restoration, target, device, deployment and OTA remain pending. Mobile commit 8286f57 is local; no mobile remote.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
