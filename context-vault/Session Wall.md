@@ -31,16 +31,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| GHOST-FEATURED-SOURCE | New imports preserve recognized featured values and retries retain existing post edits. | passed | 23 focused migration/public rendering tests pass, including synthetic apply/retry; CRM typecheck, tests and build pass. |
+| GHOST-FEATURED-SOURCE | New imports preserve recognized featured values and retries retain existing post edits. | passed | Synthetic new-import, retry, read-only historical comparison and command tests pass; final CRM typecheck, tests and build pass. |
 | GHOST-FEATURED-EXTERNAL | Review previously imported posts and accept the target migration. | pending | No target reconciliation or migration acceptance performed. |
 
 ## Exact next actions
 
-1. Implement a read-only comparison of original Ghost featured values against existing Appwrite editorial state, without changing posts; then plan explicit reviewed reconciliation.
-   Files: `scripts/ghost-featured.mjs`, `scripts/import-ghost.mjs`, `scripts/validate-ghost-import.mjs`
+1. Design and implement featured placement across paginated Appwrite public listings without disturbing chronological results or Ghost fallback; preserve editor changes and audit migration requirements.
+   Files: `app/lib/public-content.server.ts`, `scripts/appwrite-schema.mjs`, `app/admin/content.server.ts`
 
-2. After target migration is explicitly resumed, review historical discrepancies and complete cutover checks.
-   Files: `deploy/CRM-DEPLOYMENT.md`
+2. When target migration resumes, run the read-only comparison and review discrepancies before any reconciliation or provider cutover.
+   Files: `scripts/compare-ghost-featured.mjs`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -216,9 +216,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T11:29:49.630Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T11:30:30.825Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/test.log`
-- **passed**: `npm run build` (2026-12-08T11:30:38.177Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T11:35:24.929Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T11:36:04.330Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/test.log`
+- **passed**: `npm run build` (2026-12-08T11:36:10.658Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

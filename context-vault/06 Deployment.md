@@ -1078,3 +1078,5 @@ Manual document request history is default-off and uses the existing private act
 DOC-VERSION-01 is staged only. Follow [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]] for private schema, coordinated CRM writers and compatible clients, and synthetic target checks before either feature gate is enabled.
 
 New Ghost imports carry valid featured flags in post metadata. Existing posts are intentionally skipped; compare original export with current editorial state before any separate reconciliation. Public Ghost remains active until migration acceptance.
+
+For a read-only historical featured comparison, follow the command and report-handling instructions in [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]]. This does not reconcile records or authorize cutover.

@@ -1044,3 +1044,5 @@ DOC-VERSION-01: source implemented and synthetic web/API/native interaction chec
 CAL-WEEK-01 team queue disclosure is staged for follow-ups, appointments, applications and consultations; the shared queue access-change test passed. Target and browser acceptance remain pending. [[Sessions/2026-12-08-team-queue-disclosure]]
 
 CMS-GHOST-FEATURED-01 stages Ghost featured flag retention for new imports and dry-run inventory with idempotent existing-post preservation. Historical reconciliation, featured ordering across pages and target migration acceptance remain open. [[Sessions/2026-12-08-ghost-featured]]
+
+CMS-GHOST-FEATURED-01 now stages a read-only source/target featured comparison with malformed and duplicate identity detection; synthetic tests pass. Target comparison and reviewed reconciliation remain pending. [[Sessions/2026-12-08-ghost-featured]]

@@ -964,3 +964,5 @@ Document request history records an explicit staff action without initiating or 
 Document replacements retain previous files. An explicit linear link supersedes the earlier record for checklist readiness; individually moving a linked version is refused to preserve its chain. The private chain collection and coordinated writer/client rollout are prerequisites for enabling.
 
 Ghost featured normalization accepts only boolean or numeric 0/1 values. Existing imported posts are not overwritten; source checksum compatibility is preserved, and historical reconciliation needs review.
+
+Historical Ghost featured discrepancies are reported for editorial review; the comparison never writes Appwrite and does not infer that staff edits should be overwritten.

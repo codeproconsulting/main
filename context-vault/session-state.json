@@ -18,7 +18,7 @@
       "id": "GHOST-FEATURED-SOURCE",
       "description": "New imports preserve recognized featured values and retries retain existing post edits.",
       "status": "passed",
-      "evidence": "23 focused migration/public rendering tests pass, including synthetic apply/retry; CRM typecheck, tests and build pass."
+      "evidence": "Synthetic new-import, retry, read-only historical comparison and command tests pass; final CRM typecheck, tests and build pass."
     },
     {
       "id": "GHOST-FEATURED-EXTERNAL",
@@ -30,17 +30,18 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement a read-only comparison of original Ghost featured values against existing Appwrite editorial state, without changing posts; then plan explicit reviewed reconciliation.",
+      "action": "Design and implement featured placement across paginated Appwrite public listings without disturbing chronological results or Ghost fallback; preserve editor changes and audit migration requirements.",
       "files": [
-        "scripts/ghost-featured.mjs",
-        "scripts/import-ghost.mjs",
-        "scripts/validate-ghost-import.mjs"
+        "app/lib/public-content.server.ts",
+        "scripts/appwrite-schema.mjs",
+        "app/admin/content.server.ts"
       ]
     },
     {
       "order": 2,
-      "action": "After target migration is explicitly resumed, review historical discrepancies and complete cutover checks.",
+      "action": "When target migration resumes, run the read-only comparison and review discrepancies before any reconciliation or provider cutover.",
       "files": [
+        "scripts/compare-ghost-featured.mjs",
         "deploy/CRM-DEPLOYMENT.md"
       ]
     }
@@ -425,24 +426,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:29:49.630Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/typecheck.log"
+      "checkedAt": "2026-12-08T11:35:24.929Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:30:30.825Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/test.log"
+      "checkedAt": "2026-12-08T11:36:04.330Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:30:38.177Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/build.log"
+      "checkedAt": "2026-12-08T11:36:10.658Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T11:30:47.572Z",
-  "verifiedSourceFingerprint": "3d5970739a0fff50221119a72a6fc8ccfce784894f001cddc21c587c101a996b"
+  "updatedAt": "2026-12-08T11:36:22.908Z",
+  "verifiedSourceFingerprint": "544364d5db347bfd8d3bdb3d40118aaaaab45966097a2d36945addfd7746363b"
 }

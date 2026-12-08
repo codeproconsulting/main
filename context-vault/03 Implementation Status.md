@@ -1323,3 +1323,5 @@ DOC-VERSION-01 is implemented in source behind default-off gates: scoped, audite
 CAL-WEEK-01 team queue disclosure now exposes incomplete results on web follow-ups, appointments, applications and consultation reporting when a safe cursor is lost. Synthetic access-change test passed; target and browser checks remain pending.
 
 CMS-GHOST-FEATURED-01 stages retention of valid Ghost featured flags for new Appwrite imports and the dry-run report. Existing posts and original source checksums are unchanged; historical reconciliation and target acceptance remain pending.
+
+CMS-GHOST-FEATURED-01 now includes a read-only historical comparison command distinguishing missing, ambiguous, malformed, unset, matching and conflicting records; synthetic command tests pass. No target comparison or automated reconciliation was performed.
