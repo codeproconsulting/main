@@ -7,7 +7,7 @@ import { PageHeading, Empty } from "./ui";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const refresh = () => requireStaff(request, true);
-  return {...await operationalReport(await refresh(), refresh, intakePeriod(new URL(request.url).searchParams.get("months"))),lostReasonReportAvailable:process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_LOST_REASON_REPORT_ENABLED==="true"};
+  return {...await operationalReport(await refresh(), refresh, intakePeriod(new URL(request.url).searchParams.get("months"))),detailedExportAvailable:process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED==="true",lostReasonReportAvailable:process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_LOST_REASON_REPORT_ENABLED==="true"};
 }
 
 export default function Reports() {
@@ -26,6 +26,7 @@ export default function Reports() {
         {!report.truncated && <a className="crm-button" href="/admin/leads.csv">{report.teamScoped ? "Export team leads as CSV" : "Export leads as CSV"}</a>}
       </div>
     </PageHeading>
+    {report.detailedExportAvailable&&!report.teamScoped&&!report.truncated&&<section className="crm-panel crm-padded"><h2>Detailed lead record export</h2><p>Exports all {report.total.toLocaleString("en-GB")} accessible lead records, including their saved source details. Source details are included as JSON in one CSV column. Linked tasks, applications, notes and files are not included. The download is limited to 20 MB and 10,000 records.</p><a className="crm-button secondary" href="/admin/leads.csv?view=detailed">Download detailed lead records</a></section>}
     {report.truncated && <p className="crm-alert" role="status">Counts cover the first 10,000 {report.teamScoped ? "team enquiries" : "leads"} by record ID. CSV export is unavailable above this limit.</p>}
     <div className="crm-stats">
       {counts.map(([label, value]) => <div className="crm-stat" key={label}><p>{label}</p><strong>{value.toLocaleString("en-GB")}</strong></div>)}

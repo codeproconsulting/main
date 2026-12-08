@@ -312,15 +312,21 @@ export async function exportIntake(staff:Staff, refreshStaff:()=>Promise<Staff>,
   return new Response('\uFEFF'+rows.join('\r\n')+'\r\n',{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="proconsulting-intake.csv"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 }
 
-export async function exportLeads(staff: Staff, refreshStaff: () => Promise<Staff>) {
+export async function exportLeads(staff: Staff, refreshStaff: () => Promise<Staff>, detailed = false, maxBytes = 20*1024*1024) {
+  if(detailed&&process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED!=="true")throw new Response("Detailed export is unavailable.",{status:404});
+  if(!Number.isSafeInteger(maxBytes)||maxBytes<1024||maxBytes>20*1024*1024)throw new Response("Invalid export limit.",{status:400});
   const teamScoped = isRestrictedManager(staff);
+  if(detailed)requireReportAccess(staff);
   if (teamScoped) {
     allow(staff.active);
     await requireActiveTeam(staff);
   } else requireReportAccess(staff);
-  const rows = [exportFields.map(csvCell).join(",")];
-  const { count, truncated } = await scanLeads(exportFields, lead => {
-    rows.push(exportFields.map(field => csvCell(lead[field])).join(","));
+  const fields:readonly (keyof Lead)[]=detailed?[...exportFields,"details","version"]:exportFields;
+  const rows = [fields.map(csvCell).join(",")];let bytes=new TextEncoder().encode(rows[0]).length+5;
+  const { count, truncated } = await scanLeads(fields, lead => {
+    const row=fields.map(field => csvCell(lead[field])).join(",");bytes+=new TextEncoder().encode(row).length+2;
+    if(bytes>maxBytes)throw new Response("Export exceeds the download size limit.",{status:413});
+    rows.push(row);
   }, teamScoped ? staff.teamId : undefined);
   if (truncated) throw new Response("Export exceeds 10,000 leads.", { status: 413 });
   const current = await refreshStaff();
@@ -330,15 +336,16 @@ export async function exportLeads(staff: Staff, refreshStaff: () => Promise<Staf
     allow(current.$id === staff.$id);
   }
   await audit(current, current.$id, "export", "Lead export requested", {
-    count, ...(teamScoped ? { scope: "team", teamId: staff.teamId } : {}),
+    count, ...(detailed ? { detailed: true } : {}), ...(teamScoped ? { scope: "team", teamId: staff.teamId } : {}),
   });
-  if (teamScoped) requireSameTeam(staff, await refreshStaff());
+  const afterAudit=await refreshStaff();
+  if(teamScoped)requireSameTeam(staff,afterAudit);else{requireReportAccess(afterAudit);allow(afterAudit.$id===staff.$id);}
   return new Response("\uFEFF" + rows.join("\r\n") + "\r\n", {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": teamScoped
-        ? 'attachment; filename="proconsulting-team-leads.csv"'
-        : 'attachment; filename="proconsulting-leads.csv"',
+        ? `attachment; filename="proconsulting-team-leads${detailed?"-detailed":""}.csv"`
+        : `attachment; filename="proconsulting-leads${detailed?"-detailed":""}.csv"`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },

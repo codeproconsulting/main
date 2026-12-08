@@ -1064,3 +1064,5 @@ Visual text/formatting recovery is default-off and requires matching CRM and nat
 Visual recovery now supports reviewed restoration directly into the block editor after server-side version and HTML consistency checks. Existing default-off and target/device/release gates remain unchanged.
 
 Unfinished native visual structure forms are now staged in the existing private recovery payload; no additional schema or release was applied. Validate supported recovery paths and older-client behavior before enabling the default-off capability.
+
+Detailed lead-record export is source-only and default-off. Before enabling, verify target projection, manager scope, audit failure behavior and download/share limits; see [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-detailed-lead-export]]. No deployment or OTA was performed.

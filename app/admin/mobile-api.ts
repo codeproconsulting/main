@@ -29,7 +29,7 @@ import type {VisualStructureOperation} from "./mobile-visual-blocks.server";
 import {mediaForm,setMobileMediaVisibility,uploadMobileMedia} from "./media.server";
 import {appendMobileContent,createMobilePost,duplicatePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,updateArticleCanonical,updateArticleFeatured,updateArticleImageDetails,updateArticleSocial,updateArticleTags,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
-import {lostReasonReport,agedEnquiries,enquiryAge,exportIntake,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
+import {lostReasonReport,agedEnquiries,enquiryAge,exportIntake,exportLeads,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
 import {firstResponseSettings,saveFirstResponsePolicy} from "./first-response-settings.server";
 import {boundedUploadForm} from "./storage.server";
@@ -536,6 +536,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const refresh=()=>mobileStaff(request);
       return reply(await workloadReport(await refresh(),refresh));
     }
+    if(params.resource==='detailed-lead-export'){
+      if(process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED!=='true'||process.env.CRM_MOBILE_DETAILED_LEAD_EXPORT_ENABLED!=='true')return reply({error:'Detailed export is unavailable.'},404);
+      const refresh=()=>mobileStaff(request),csv=await exportLeads(await refresh(),refresh,true,5*1024*1024);return reply({csv:await csv.text()});
+    }
     if (params.resource === "intake-export") {
       const refresh=()=>mobileStaff(request);
       const csv=await exportIntake(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get("months")));
@@ -544,7 +548,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource === "intake-report") {
       const refresh=()=>mobileStaff(request);
       const report=await operationalReport(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get("months")));
-      return reply({intake:report.intake,total:report.total,truncated:report.truncated});
+      return reply({intake:report.intake,total:report.total,truncated:report.truncated,...(process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED==="true"&&process.env.CRM_MOBILE_DETAILED_LEAD_EXPORT_ENABLED==="true"?{detailedLeadExportAvailable:true}:{})});
     }
     if (params.resource === "lost-reason-report") {
       if(process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED!=="true")return reply({error:"Report unavailable."},404);

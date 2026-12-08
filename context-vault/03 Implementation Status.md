@@ -1307,3 +1307,5 @@ CMS-VISUAL-RECOVERY-01: native visual text and formatting recovery is staged beh
 CMS-VISUAL-RECOVERY-01 now stages direct native block restoration for reviewed text and formatting edits; structural-operation form drafts remain open. No target, device, deployment or OTA acceptance.
 
 CMS-VISUAL-RECOVERY-01 now has locally tested native structure-form recovery and explicit review. A formatting-link input before selection remains memory-only. Real target, device and rollout acceptance remain pending.
+
+CRM-EXPORT-DETAIL-01 is staged behind default-off web/mobile flags. It includes saved source details in a JSON CSV field; associated tasks, notes, applications and files are separate. Target, browser/device and release acceptance remain open. [[Sessions/2026-12-08-detailed-lead-export]]

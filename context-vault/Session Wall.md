@@ -3,44 +3,45 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-visual-recovery]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-detailed-lead-export]].
 
 ## Resume here
 
-**Session:** 2026-12-08-visual-recovery
+**Session:** 2026-12-08-detailed-lead-export
 
-**Active feature:** CMS-VISUAL-RECOVERY-01
+**Active feature:** CRM-EXPORT-DETAIL-01
 
 **State:** in_progress
 
-**Objective:** Protect unsaved native visual article edits with private versioned recovery and explicit review.
+**Objective:** Provide an explicit scoped and audited detailed lead-record CSV export, including original source details, on web and native mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Render visual edits against the original article without changing or publishing it
-- Preserve unrelated recovery content and detect conflicting versions
-- Connect native autosave and recovery review
+- Export accessible lead fields and preserved original source details with formula-safe CSV
+- Make the detailed export explicit in web and native reports
+- Bound size and reject partial, unauthorized or unaudited exports
 
 ## Out of scope
 
-- Ghost cutover, VPS deployment, OTA and physical-device acceptance
+- Linked applications, tasks, notes and files; production deployment and OTA
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| VISUAL-SERVICE | Private recovery safely retains visual edits and rejects races or unrelated body changes. | passed | Thirteen synthetic recovery tests cover protected markup, version/body mismatch, older-client rejection, form preservation and explicit cancellation; CRM verifier and focused API test passed. |
-| VISUAL-MOBILE | Native block editor saves and can recover edits with explicit review. | pending | Native text, formatting and unfinished insert/image/list/nested/table forms autosave and restore after review; synthetic interactions cover each form. Unselected formatting-link input remains memory-only; target and device acceptance are pending. |
-| VISUAL-CHECKS | Relevant synthetic and repository checks pass. | passed | CRM verifier passed typecheck, tests and build; native typecheck, lint and 205 tests passed. Focused form, review and API tests passed after correcting an initial lint error and fixture failures. |
+| EXPORT-SERVICE | Detailed export preserves source details and enforces access, size, completeness and audit checks. | passed | 28 synthetic reporting tests cover preserved details, bounded scan, role/team rejection and post-audit access revocation; focused mobile API gate and role test passed. |
+| EXPORT-CLIENTS | Web and native clients disclose scope and explicitly request the detailed export. | passed | Web exposes a separately described detailed download; native requires explicit share confirmation and hides it on older servers. Two synthetic native interactions passed. |
+| EXPORT-CHECKS | Feature-specific and repository checks pass. | passed | CRM verifier passed typecheck, tests and build. Native typecheck/lint and 209 tests passed; after the export-only timeout change, native typecheck/lint and two focused interactions passed again. |
+| EXPORT-EXTERNAL | Verify target field selection, audit and actual download/share behavior before release. | pending | Target Appwrite, real browser/device, VPS deployment and OTA acceptance remain deferred. |
 
 ## Exact next actions
 
-1. Preserve an unfinished formatting-link input or document its intentional exclusion, then complete feature acceptance without repeating passed checks.
-   Files: `/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx`, `/Users/fidaali/Proconsulting-App/src/visual-form-draft.ts`, `/Users/fidaali/Proconsulting-App/src/useVisualArticleRecovery.ts`
+1. Continue the next approved source feature; retain detailed export target and device acceptance as deferred.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-08-detailed-lead-export.md`
 
-2. Resume Espo import only after focused compatibility release is deployed and verified.
+2. Resume Espo import only after the focused compatibility release is deployed and verified.
    Files: `context-vault/Sessions/2026-12-07-espo-migration.md`, `docs/ESPO-VPS-HANDOFF.md`
 
 ## Known risks and unfinished work
@@ -208,14 +209,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - EspoCRM lead migration is a new urgent user priority. No verified Espo importer or actual export was found in this repository. Lead CSV alone may not include related notes, activities, attachments or user mappings; migration and cutover are not yet performed.
 - All four exported email/phone opt-out and invalid flags were blank; blank is not proof of consent. Imported source flags are display-only until communication restrictions are explicitly handled.
 - Visual recovery includes structural forms but not text entered in a formatting-link input before selecting the action. Older HTML-only drafts require the separately enabled source editor; existing unreviewed drafts and uncertain writes halt autosave.
+- Detailed lead CSV is a live bounded scan, not a snapshot or complete relational backup; it excludes linked records/files. Web cap 20 MB, mobile share-text cap 5 MB, both 10,000 records; target query and actual share remain unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T02:40:42.191Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c6PeA3/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T02:41:23.354Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c6PeA3/test.log`
-- **passed**: `npm run build` (2026-12-08T02:41:35.086Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c6PeA3/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T02:47:43.618Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1elUYf/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T02:48:22.919Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1elUYf/test.log`
+- **passed**: `npm run build` (2026-12-08T02:48:30.567Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1elUYf/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -414,5 +416,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **espoMigration**: Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
+- **detailedLeadExport**: Web/mobile source staged default-off; target, browser/device, deployment and OTA remain pending. Mobile commit c3d0f72 is local with no remote.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -1062,3 +1062,6 @@ Native metadata recovery autosave: `useArticleMetadataRecovery.ts`; server suppo
 - `/Users/fidaali/Proconsulting-App/src/restore-visual-changes.ts`: checks and applies reviewed block changes to the currently loaded native editor view.
 
 - `/Users/fidaali/Proconsulting-App/src/visual-form-draft.ts`: validates recovered insert, image, list, nested-item and table forms against the current blocks.
+
+- `app/admin/reports.server.ts`, `app/admin/export.ts`, `app/admin/reports.tsx` and `app/admin/mobile-api.ts`: audited, bounded detailed lead-record export and web/mobile access.
+- `/Users/fidaali/Proconsulting-App/src/IntakeReport.tsx`: explicit native confirmation and share handoff for the detailed CSV.

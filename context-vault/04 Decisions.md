@@ -950,3 +950,5 @@ Visual editor recovery uses the existing private article draft and HTML review p
 New visual drafts retain block changes with the recovery HTML. Older clients cannot silently replace a draft containing these changes; users must review or discard it. Legacy recovery drafts remain readable.
 
 A structural form is kept with the private visual draft without applying it to the article. Clients that do not carry the form and unrelated HTML replacements must not silently discard it; explicit draft cancellation uses the checked revision.
+
+Detailed lead exports are separately opted into and limited to global management because they contain saved source details. A bounded live scan rejects excess records or bytes; it does not claim a consistent snapshot or include linked records.
