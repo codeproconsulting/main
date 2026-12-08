@@ -5,7 +5,7 @@ import {requireActiveTeam} from './team-scope.server';
 import {communicationReviewFilters} from './communication-review-domain';
 type State=Exclude<typeof communicationReviewFilters[number],'all'>;
 type Preference={$id:string;leadId:string;permission:string;doNotContact:boolean;version:number};
-function state(row:Preference|undefined):State{if(!row)return 'unknown';if(!Number.isSafeInteger(row.version)||row.version<1||typeof row.doNotContact!=='boolean'||!['permitted','withdrawn','unknown'].includes(row.permission))return 'needs-review';return row.doNotContact?'restricted':row.permission as State;}
+export function communicationReviewState(row:Preference|undefined):State{if(!row)return 'unknown';if(!Number.isSafeInteger(row.version)||row.version<1||typeof row.doNotContact!=='boolean'||!['permitted','withdrawn','unknown'].includes(row.permission))return 'needs-review';return row.doNotContact?'restricted':row.permission as State;}
 export async function communicationReview(staff:Staff,filter:string,after:string){
  if(process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED!=='true'||process.env.CRM_COMMUNICATION_REVIEW_ENABLED!=='true')throw new Response('Communication review is unavailable.',{status:404});
  if(!communicationReviewFilters.includes(filter as typeof communicationReviewFilters[number])||typeof after!=='string'||after&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(after))throw new Response('Invalid communication review filter.',{status:400});
@@ -19,7 +19,7 @@ export async function communicationReview(staff:Staff,filter:string,after:string
    const ids:string[]=[];let prior=cursor;for(const lead of rows.documents){if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(lead.$id)||lead.$id<=prior||seen.has(lead.$id)||!canAccessLead(actor,lead)||typeof lead.name!=='string'||typeof lead.stage!=='string'||!Number.isSafeInteger(lead.version)||lead.version<1)throw new Response('Communication review needs retry.',{status:503});prior=lead.$id;ids.push(lead.$id);seen.add(lead.$id);}
    const prefs=await listDocuments<Preference>('lead_communication',[query('select',undefined,['$id','leadId','permission','doNotContact','version']),query('equal','$id',ids),query('limit',undefined,[50])]);if(prefs.documents.length>ids.length)throw new Response('Communication review needs retry.',{status:503});
    const map=new Map<string,Preference>();for(const pref of prefs.documents){if(!ids.includes(pref.$id)||pref.leadId!==pref.$id||map.has(pref.$id))throw new Response('Communication review needs retry.',{status:503});map.set(pref.$id,pref);}
-   for(const lead of rows.documents){const status=state(map.get(lead.$id));scanned++;cursor=lead.$id;if(filter==='all'||filter===status)items.push({id:lead.$id,name:lead.name,stage:lead.stage,state:status,version:lead.version});if(items.length===25)break;}
+   for(const lead of rows.documents){const status=communicationReviewState(map.get(lead.$id));scanned++;cursor=lead.$id;if(filter==='all'||filter===status)items.push({id:lead.$id,name:lead.name,stage:lead.stage,state:status,version:lead.version});if(items.length===25)break;}
    if(items.length===25){next=cursor;break;}if(ids.length<50){next='';break;}next=cursor;
   }
   await Promise.all(items.map(async item=>{const lead=await getDocument<Lead>('leads',item.id);if(lead.$id!==item.id||lead.version!==item.version||!canAccessLead(actor,lead))throw new Response('Enquiries changed. Retry.',{status:409});}));

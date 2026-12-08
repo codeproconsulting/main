@@ -1098,3 +1098,5 @@ Reasoned booking overrides are handled by `app/admin/counselor-availability.serv
 Offline lead edits: `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, native `src/queued-lead-edits.ts`, `src/saved-lead-edit-forms.ts`, `src/SavedLeadEditForm.tsx`, `src/PendingLeadEdits.tsx`, `src/sync-queued-lead-edits.ts` and workspace/cache integration.
 
 Native `src/LeadNextAction.tsx`, `src/AppointmentRepair.tsx`, `src/TaskRepair.tsx`, and `src/DuplicateReview.tsx` consume the shared staff timezone context for displayed operational timestamps. [[Sessions/2026-12-08-staff-timezone-continuation]]
+
+`app/admin/permission-filter.server.ts` stages a default-off scoped communication-permission enquiry scan; it is not connected to client routes. [[Sessions/2026-12-08-permission-filter]]

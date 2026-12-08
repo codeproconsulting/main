@@ -1068,3 +1068,5 @@ MOB-OFFLINE-LEAD-EDIT-01 starts account-bound offline lead stage/priority editin
 MOB-OFFLINE-LEAD-EDIT-01 stages saved-enquiry stage/priority edits in an encrypted account-bound queue, with explicit review/sync and shared policy/idempotency checks. Synthetic tests pass; actual Router/device, schema and release acceptance remain open. [[Sessions/2026-12-08-offline-lead-edits]]
 
 STAFF-TIMEZONE-01 continuation formats native next-action, assignment-repair and duplicate follow-up review timestamps using the account zone. Focused interactions and native typecheck/lint/239-test suite passed; an additional duplicate-review test passed separately. Native `58b928f` is local only; target/device and release remain pending. [[Sessions/2026-12-08-staff-timezone-continuation]]
+
+CRM-PERMISSION-FILTER-01 begins the approved combined enquiry/recorded-communication filter. Scoped bounded service source and synthetic tests are staged; tag/intake intersection, web/native integration, bulk safeguards and target/load acceptance remain unfinished. No production activation. [[Sessions/2026-12-08-permission-filter]]

@@ -1,0 +1,5 @@
+# Enquiry communication-permission filter
+
+The approved enquiry list includes a communication-permission filter alongside other discovery criteria. This is a recorded preference, not marketing consent or authorization to message. The existing standalone review remains available. [[../Feature Ledger]]
+
+Source work in progress: a default-off bounded service scans scoped enquiries in deterministic cursor order, joins current communication records, distinguishes missing/invalid/restricted states and rechecks selected enquiry versions and staff access. Two focused synthetic tests pass, including a multi-page counselor scan, restrictions, invalid records and reassignment. The service is not yet connected to web or native, has not been tested against target Appwrite query/index behavior, and must not be used for bulk writes without locked preference revalidation. Tag/intake intersections, full cross-platform controls, and load/real-client acceptance remain unfinished. The scan holds the staff-access lock and must be benchmarked on the target before activation. [[../06 Deployment]]

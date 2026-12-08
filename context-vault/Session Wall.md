@@ -3,43 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-staff-timezone-continuation]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-permission-filter]].
 
 ## Resume here
 
-**Session:** 2026-12-08-staff-timezone-continuation
+**Session:** 2026-12-08-permission-filter
 
-**Active feature:** STAFF-TIMEZONE-01
+**Active feature:** CRM-PERMISSION-FILTER-01
 
 **State:** in_progress
 
-**Objective:** Apply the staff display timezone consistently to remaining native next-action and reconciliation views.
+**Objective:** Combine recorded communication permission status with enquiry filters on web and native, preserving scope and restrictions.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Use existing staff timezone context for read-only timestamps in next-action, assignment repair and duplicate review.
-- Preserve timestamp inputs, stored instants and scheduling boundaries.
+- Scoped, bounded current-preference filtering with other enquiry filters
+- Web and native discovery, pagination and safe bulk-action handling
 
 ## Out of scope
 
-- Production deployment, OTA, target and physical-device acceptance
+- Marketing consent inference, outbound messaging, target deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| STAFF-TIMEZONE-SCREENS | Remaining identified native operational timestamps use the current staff timezone. | passed | Native typecheck/lint and 239 tests passed; separately added duplicate-review interaction passed. Focused checks exercise formatted timestamps; native 58b928f local only. |
-| STAFF-TIMEZONE-RELEASE | Target and real-device release acceptance. | pending | Target Appwrite, real browser/device and coordinated deployment/OTA remain deferred. |
+| PERMISSION-FILTER-SERVICE | Scoped current communication statuses combine correctly with existing filters and fail closed on invalid or changed data. | pending | Default-off service and synthetic counselor pagination, permission-state, invalid record, access and reassignment tests pass. Tag/intake intersections, mutation revalidation and target query/load remain unfinished. |
+| PERMISSION-FILTER-CLIENTS | Web and native expose the filter with coherent pagination and safe bulk actions. | pending | No web or native integration yet. |
+| PERMISSION-FILTER-EXTERNAL | Target query, load and real-client acceptance. | pending | Deferred. |
 
 ## Exact next actions
 
-1. Continue the next independent approved feature in the ledger; preserve deferred staff timezone release checks.
-   Files: `context-vault/Feature Ledger.md`
+1. Add validated tag/intake intersections and locked preference rechecks for bulk changes; cover races and unready index.
+   Files: `app/admin/permission-filter.server.ts`, `app/admin/lead-bulk.server.ts`
 
-2. When external acceptance resumes, verify staff timezone on real clients and target before release.
-   Files: `context-vault/Sessions/2026-12-07-staff-timezone.md`
+2. Connect permission filtering to web and native enquiry lists, pagination and capability gates; verify filters and saved-view compatibility.
+   Files: `app/admin/leads.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+
+3. Benchmark target cursor/index and staff-lock hold time before activation; verify real clients only when external acceptance resumes.
+   Files: `context-vault/Sessions/2026-12-08-permission-filter.md`
 
 ## Known risks and unfinished work
 
@@ -216,12 +220,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Optional availability enforcement and manager overrides require coordinated gates and clients. Overrides cannot bypass missing/invalid schedules or overlapping appointments; ambiguous writes may retain locks for reconciliation. Changes require private staff schema and compatible clients.
 - Espo detailed reconciliation and target claim inventory are live reads rather than a snapshot; target pagination, report handling and migration release remain unverified. No leads imported.
 - Offline lead stage/priority edits remain default-off until additive schema, coordinated server/native release and target/device acceptance. Ambiguous multi-record closure or audit writes retain locks for targeted reconciliation.
+- CRM-PERMISSION-FILTER-01 is unconnected and default-off; bounded scan holds the staff-access lock across up to 10,000 scoped rows. Target cursor/index compatibility and lock duration are unverified; tag/intake and bulk revalidation remain unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T14:28:23.081Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OTy47N/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T14:29:05.316Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OTy47N/test.log`
-- **passed**: `npm run build` (2026-12-08T14:29:12.314Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OTy47N/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T14:38:33.776Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bDr0uy/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T14:39:16.539Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bDr0uy/test.log`
+- **passed**: `npm run build` (2026-12-08T14:39:23.639Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bDr0uy/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -432,5 +437,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **counselorAvailability**: Weekly, overnight, days-off and reasoned manager overrides staged behind default-off gates; native e8c41fa local only. Synthetic web/API/native, native typecheck/lint/228 tests and CRM verifier pass; target, real-client and deployment acceptance pending.
 - **espoReconciliation**: Private detailed report and bounded source-claim inventory source tested; no live target access or writes in this session. Import and target acceptance remain pending.
 - **offlineLeadEdits**: Source locally verified; native commit 0bb507c local only. CRM verifier and native typecheck/lint/238 tests passed. Target schema, Router/device, deployment and OTA remain pending.
+- **permissionFilter**: Initial service source and synthetic tests only; no target schema/query, UI integration, deployment or device acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
