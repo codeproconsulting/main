@@ -1311,3 +1311,5 @@ CMS-VISUAL-RECOVERY-01 now has locally tested native structure-form recovery and
 CRM-EXPORT-DETAIL-01 is staged behind default-off web/mobile flags. It includes saved source details in a JSON CSV field; associated tasks, notes, applications and files are separate. Target, browser/device and release acceptance remain open. [[Sessions/2026-12-08-detailed-lead-export]]
 
 Detailed CSV now includes individual valid Espo source fields and a source-status indicator as well as the original saved JSON; source, target and release boundaries remain as recorded in [[Sessions/2026-12-08-detailed-lead-export]].
+
+MOB-OFFLINE-CREATE-01 stages offline follow-up creation on native saved enquiries. It is default-off and subject to target, Router/device, deployment and OTA acceptance. See [[Sessions/2026-12-08-offline-followup-create]].

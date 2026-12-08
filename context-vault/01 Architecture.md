@@ -1037,3 +1037,5 @@ Native visual recovery also carries a bounded unfinished structure form alongsid
 The opt-in detailed lead CSV export reuses the scoped reporting scan and exports the lead's saved details JSON alongside basic fields. It is a bounded live scan, not a full relational backup or transactional snapshot. Mobile delivery uses an explicit OS share handoff.
 
 Detailed lead exports expand valid preserved Espo header/row pairs into a bounded union of spreadsheet columns, retaining the original details JSON. Unexpandable source records are identified rather than silently presented as complete columns.
+
+A default-off mobile capability can issue account-bound follow-up creation forms for eligible saved enquiries. Pending creations are stored separately from the offline workspace and synchronized explicitly through the existing version-checked, idempotent audited task service; no task is promised before server confirmation.

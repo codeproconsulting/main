@@ -1068,3 +1068,5 @@ Unfinished native visual structure forms are now staged in the existing private 
 Detailed lead-record export is source-only and default-off. Before enabling, verify target projection, manager scope, audit failure behavior and download/share limits; see [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-detailed-lead-export]]. No deployment or OTA was performed.
 
 Detailed lead exports now expand valid Espo source fields into CSV columns without removing the original JSON. The byte cap includes the expanded output; target and device checks remain pending.
+
+Offline follow-up creation is source-only, default-off and requires matching CRM/native versions. Verify the existing task and activity schema, version/assignment checks, retained-lock recovery and device queue behavior before activation. See [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-offline-followup-create]].

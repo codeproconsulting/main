@@ -954,3 +954,5 @@ A structural form is kept with the private visual draft without applying it to t
 Detailed lead exports are separately opted into and limited to global management because they contain saved source details. A bounded live scan rejects excess records or bytes; it does not claim a consistent snapshot or include linked records.
 
 Espo source fields use distinct prefixed CSV columns and a bounded union across source headers. Invalid legacy source rows remain in the JSON field and are marked unavailable; export never silently treats them as fully expanded.
+
+Offline follow-up creation uses the saved lead version and server-issued submission ID. A changed lead or uncertain write requires explicit review rather than silently creating a task under a different assignment; the existing audited task identity provides retry deduplication.

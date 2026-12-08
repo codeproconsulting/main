@@ -1032,3 +1032,5 @@ CMS-VISUAL-RECOVERY-01 locally stages private recovery and reviewed restoration 
 CRM-EXPORT-DETAIL-01 stages a separate default-off global-management lead record export including saved source-details JSON, with preview text, bounded scans, audited authorization checks and web/mobile delivery. Linked records/files are excluded. Real Appwrite, browser/device and release acceptance remain pending. [[Sessions/2026-12-08-detailed-lead-export]]
 
 CRM-EXPORT-DETAIL-01 now expands valid preserved Espo fields into separate CSV columns as well as retaining full details JSON; malformed source rows are labelled and their JSON remains present. Source headers use a bounded union and output size remains capped. Target and release acceptance remain pending. [[Sessions/2026-12-08-detailed-lead-export]]
+
+MOB-OFFLINE-CREATE-01 stages saved-enquiry follow-up creation with account-bound, versioned forms, an encrypted pending queue and explicit foreground sync. Server access/version and idempotent creation are reused; conflicts require review. Target, actual Router/device and release acceptance remain pending. [[Sessions/2026-12-08-offline-followup-create]]

@@ -1065,3 +1065,6 @@ Native metadata recovery autosave: `useArticleMetadataRecovery.ts`; server suppo
 
 - `app/admin/reports.server.ts`, `app/admin/export.ts`, `app/admin/reports.tsx` and `app/admin/mobile-api.ts`: audited, bounded detailed lead-record export and web/mobile access.
 - `/Users/fidaali/Proconsulting-App/src/IntakeReport.tsx`: explicit native confirmation and share handoff for the detailed CSV.
+
+- `app/admin/mobile-api.ts`: saved-enquiry form issuance and version-checked offline follow-up creation endpoint.
+- `/Users/fidaali/Proconsulting-App/src/queued-followup-creations.ts`, `saved-creation-forms.ts`, `sync-queued-creations.ts`, `SavedCreationForm.tsx` and `PendingCreations.tsx`: account-bound storage, validation, review and explicit sync.
