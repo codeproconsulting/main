@@ -1053,3 +1053,5 @@ Source drift comparison: `scripts/espo-compare-exports.mjs`; synthetic tests: `t
 Journal recovery inspection and lock-owner tests live in `scripts/espo-inspect-journal.mjs` and the `tests/espo-*journal*` and HTTP integration tests.
 
 Native metadata recovery uses ArticleRecovery.tsx, ArticleLibrary.tsx and ArticleMetadataEditor.tsx in the mobile checkout; interaction tests cover loading and stale/session guards.
+
+Native metadata recovery autosave: `useArticleMetadataRecovery.ts`; server support is in `app/admin/article-recovery.server.ts` and `app/admin/mobile-api.ts`.

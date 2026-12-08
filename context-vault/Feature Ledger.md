@@ -1016,3 +1016,9 @@ CMS-MOB-01: native metadata recovery now transfers reviewed title, excerpt, auth
 
 
 Native metadata recovery checkpoint a543e10 passed 192 native tests, typecheck/lint and CRM verifier; live API/device/OTA checks remain deferred. [[Sessions/2026-12-08-native-metadata-recovery]]
+
+
+CMS-MOB-01: native metadata autosave and gated API staged; shared recovery body/media preservation, stale revisions, cross-client races and native editor behavior pass synthetic checks. Target/device/OTA remain pending. [[Sessions/2026-12-08-native-metadata-recovery]]
+
+
+CMS-MOB-01 native metadata recovery autosave checkpoint d125c93 is local only. Shared API capability defaults off; native typecheck/lint, 194 tests plus focused editor integration and CRM verifier pass. Target/device/OTA remain pending. [[Sessions/2026-12-08-native-metadata-recovery]]

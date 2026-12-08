@@ -21,7 +21,7 @@ import {educationProfileFor,saveEducationProfile} from "./education-profile.serv
 import {communicationFor,saveCommunication} from "./communication-preferences.server";
 import {customFieldsFor,setCustomFieldValue} from "./custom-fields.server";
 import {bulkArchiveArticles} from "./article-bulk-archive.server";
-import {readArticleRecovery,discardArticleRecovery,saveArticleRecoveryBody} from "./article-recovery.server";
+import {readArticleRecovery,discardArticleRecovery,saveArticleRecoveryBody,saveArticleRecoveryMetadata} from "./article-recovery.server";
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {mobileArticle,mobileArticles,mobileArticleCanonical,mobileArticleFeatured,mobileArticleImageDetails,mobileArticleSocial,mobileArticleTags,mobileBodySource,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions,mobileVisualBlocks} from "./mobile-content.server";
 import {mobileArticleBlocks} from "./mobile-article-blocks.server";
@@ -749,6 +749,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(key=>!['revisionId','version','restoreEditorial','restoreSocial','restoreCanonical'].includes(key))||typeof body.revisionId!=='string'||!Number.isSafeInteger(body.version)||body.restoreEditorial!==undefined&&typeof body.restoreEditorial!=='boolean'||body.restoreSocial!==undefined&&typeof body.restoreSocial!=='boolean'||body.restoreCanonical!==undefined&&typeof body.restoreCanonical!=='boolean')return reply({error:'Invalid revision fields.'},400);
       return reply(await restoreMobilePost(staff,id,body.revisionId,body.version,refresh,body.restoreEditorial===true,body.restoreSocial===true,body.restoreCanonical===true));
+    }
+    if(params.resource==='article-recovery-metadata'){
+      if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_METADATA_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_METADATA_ENABLED!=='true')return reply({error:'Article recovery is not enabled.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,32768,'Recovery details')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='details,postVersion,revision'||!Number.isSafeInteger(body.postVersion)||!Number.isSafeInteger(body.revision))return reply({error:'Invalid recovery details.'},400);
+      return reply(await saveArticleRecoveryMetadata(staff,id,body.postVersion,body.revision,body.details,refresh));
     }
     if(params.resource==='article-recovery-body'){
       if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true')return reply({error:'Article recovery is not enabled.'},404);

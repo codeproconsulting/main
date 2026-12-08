@@ -942,3 +942,5 @@ A pending lock belongs to an import run only when its stored key and opaque owne
 A bounded live scan is advisory, not transactional; retain per-write live checks and coordinate writers.
 
 Loading metadata recovery does not publish or change the article until the user saves; a changed session hides the draft until the editor is reopened.
+
+Automatic metadata recovery writes only selected fields and preserves stored body/media; existing unreviewed drafts block autosave.

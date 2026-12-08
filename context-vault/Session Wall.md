@@ -34,11 +34,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | META-REVIEW | Native recovery shows and explicitly transfers reviewed metadata into the editor. | passed | Synthetic native interaction loads reviewed title, excerpt, author and SEO details, then saves through the existing metadata API. |
 | META-SAFETY | Stale or changed recovery and article versions fail closed without overwriting unsaved edits. | passed | Synthetic interaction covers revision mismatch, reconnect with newer edits and hiding a draft after session identity changes. |
 | META-VERIFY | Focused native checks and repository checks pass. | passed | Native typecheck, lint and 192 tests passed; 17 focused interactions passed. CRM session verifier passed typecheck, tests and build. Native checkpoint a543e10 is local only. |
+| META-AUTOSAVE | Native metadata edits have private, versioned automatic recovery without overwriting body or other fields. | passed | Default-off shared API and native autosave pass synthetic authorization, metadata/body race and editor integration checks. Native typecheck/lint and 194 tests plus one additional focused editor test passed; CRM verifier passed. Native d125c93 local only. |
 
 ## Exact next actions
 
-1. Resume the approved backlog while device and deployment checks remain deferred; prioritize the Espo migration when the focused VPS release is available.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-07-espo-migration.md`, `/Users/fidaali/Proconsulting-App/src/ArticleMetadataEditor.tsx`
+1. Continue the approved backlog while target/device/OTA acceptance is deferred; prioritize the Espo migration when the VPS release is available.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-07-espo-migration.md`, `/Users/fidaali/Proconsulting-App/src/useArticleMetadataRecovery.ts`
 
 ## Known risks and unfinished work
 
@@ -207,9 +208,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-07T20:29:59.927Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/typecheck.log`
-- **passed**: `npm run test` (2026-12-07T20:41:29.411Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/test.log`
-- **passed**: `npm run build` (2026-12-07T20:42:02.941Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T00:50:47.224Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8ZBrhl/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T01:09:00.388Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8ZBrhl/test.log`
+- **passed**: `npm run build` (2026-12-08T01:09:33.411Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8ZBrhl/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -408,6 +409,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **staffTimezone**: Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
 - **espoMigration**: Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.
-- **nativeMetadataRecovery**: Native a543e10 is local only; actual device, matching API deployment and OTA acceptance remain pending.
+- **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

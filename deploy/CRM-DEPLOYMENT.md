@@ -753,3 +753,7 @@ Digest processing checks consent before scanning and again under the staff lock 
 ### Staged staff timezone preference
 
 Keep `CRM_STAFF_TIMEZONE_ENABLED` and `CRM_MOBILE_STAFF_TIMEZONE_ENABLED` disabled until the source-defined `staff.displayTimezone` attribute, role access and current-value checks are verified on the target. The preference is applied only to the overdue digest preview so far; other screens continue using their stated timezone or device timezone. Existing stored UTC instants, appointment input rules, working-hour policies and digest scheduling are unchanged. Complete the remaining screen conversion and real browser/device acceptance before describing the preference as workspace-wide. No target schema or deployment has been changed.
+
+### Native article metadata recovery
+
+`CRM_MOBILE_ARTICLE_METADATA_RECOVERY_ENABLED` is default-off and also requires `CRM_ARTICLE_RECOVERY_ENABLED`, `CRM_MOBILE_ARTICLE_RECOVERY_ENABLED`, and `CRM_MOBILE_ARTICLE_METADATA_ENABLED`. The matching native source debounces private title, excerpt, author and SEO recovery; it preserves the existing recovered body and image fields. It does not publish or save the article itself. Before enabling, verify the existing private `article_recovery` schema, matched API/native versions, current role and cross-client revision conflicts, unconfirmed-write recovery, and device behavior. An existing unreviewed recovery draft blocks automatic saves. No schema, VPS deployment or OTA publication was performed.

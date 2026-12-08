@@ -1056,3 +1056,5 @@ Live authenticated mobile workspace still showed no Espo-only stage list on the 
 The optimized importer preflight read all 5,433 source rows against the live target without writes or conflicts. Recheck before import and do not infer release or cutover.
 
 Native metadata recovery reuses the existing gated recovery endpoint. No server schema change or production rollout was performed; matched API and native release need acceptance.
+
+CRM_MOBILE_ARTICLE_METADATA_RECOVERY_ENABLED defaults off and requires the existing recovery and metadata gates; see `deploy/CRM-DEPLOYMENT.md`. No rollout occurred.

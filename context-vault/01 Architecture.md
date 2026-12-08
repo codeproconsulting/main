@@ -1025,3 +1025,5 @@ Staged import preflight runs owner and indexed contact reads concurrently per ca
 Staged import preflight scans the target once into a bounded in-memory contact index, including normalized legacy values, and caches staff reads. Every write still rechecks live target state under CRM locks.
 
 Native article recovery can hand reviewed metadata into the existing details editor after fresh article and recovery version checks; publishing remains a separate action.
+
+Native article metadata edits can write versioned private recovery drafts through a separately gated endpoint; the saved body and image fields are preserved.

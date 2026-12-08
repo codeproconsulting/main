@@ -31,16 +31,22 @@
       "description": "Focused native checks and repository checks pass.",
       "status": "passed",
       "evidence": "Native typecheck, lint and 192 tests passed; 17 focused interactions passed. CRM session verifier passed typecheck, tests and build. Native checkpoint a543e10 is local only."
+    },
+    {
+      "id": "META-AUTOSAVE",
+      "description": "Native metadata edits have private, versioned automatic recovery without overwriting body or other fields.",
+      "status": "passed",
+      "evidence": "Default-off shared API and native autosave pass synthetic authorization, metadata/body race and editor integration checks. Native typecheck/lint and 194 tests plus one additional focused editor test passed; CRM verifier passed. Native d125c93 local only."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Resume the approved backlog while device and deployment checks remain deferred; prioritize the Espo migration when the focused VPS release is available.",
+      "action": "Continue the approved backlog while target/device/OTA acceptance is deferred; prioritize the Espo migration when the VPS release is available.",
       "files": [
         "context-vault/Feature Ledger.md",
         "context-vault/Sessions/2026-12-07-espo-migration.md",
-        "/Users/fidaali/Proconsulting-App/src/ArticleMetadataEditor.tsx"
+        "/Users/fidaali/Proconsulting-App/src/useArticleMetadataRecovery.ts"
       ]
     }
   ],
@@ -402,31 +408,31 @@
     "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
     "espoMigration": "Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.",
-    "nativeMetadataRecovery": "Native a543e10 is local only; actual device, matching API deployment and OTA acceptance remain pending."
+    "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:29:59.927Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/typecheck.log"
+      "checkedAt": "2026-12-08T00:50:47.224Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8ZBrhl/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:41:29.411Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/test.log"
+      "checkedAt": "2026-12-08T01:09:00.388Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8ZBrhl/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-07T20:42:02.941Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pk0c33/build.log"
+      "checkedAt": "2026-12-08T01:09:33.411Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8ZBrhl/build.log"
     }
   ],
-  "updatedAt": "2026-12-07T21:01:49.556Z",
-  "verifiedSourceFingerprint": "06965d856251788e591cfc14a4522342675c6bf9b0987242b42df31db1ecc618"
+  "updatedAt": "2026-12-08T01:28:21.671Z",
+  "verifiedSourceFingerprint": "e1e92219dfdeeacb8304e2896213fd9524d0f9737a08ac0ef64311e5f740dd65"
 }

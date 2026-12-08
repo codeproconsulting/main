@@ -1297,3 +1297,7 @@ Both the earlier diagnostic and optimized live read-only preflight completed: 5,
 Native recovery of title, excerpt, author and SEO fields is implemented in source with synthetic interaction coverage. Device, target, OTA and deployment remain unverified. Espo migration remains pending its VPS release.
 
 Native metadata recovery checkpoint a543e10 is local only. Native typecheck, lint and 192 tests and CRM typecheck/tests/build passed; target/device/OTA remain unverified.
+
+Native metadata autosave and scoped API are staged behind a default-off capability. Synthetic race, permissions and editor checks pass; target/device/OTA acceptance is pending.
+
+Native metadata recovery autosave checkpoint d125c93 is local only; API capability is default-off. Native typecheck/lint, 194 tests and a separate focused editor integration test passed; CRM verifier passed.

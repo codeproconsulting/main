@@ -45,3 +45,15 @@ export async function saveArticleRecoveryBody(staff:Staff,id:string,postVersion:
  else{const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));const post=await getDocument<Post>('posts',id);allow(!protectedPublication(post)||canPublish(actor));if(post.version!==postVersion)throw new Response('The article changed. Reload before saving recovery.',{status:409});const {featureImageAlt}=await import('./content.server');content={title:post.title??'',body,excerpt:post.excerpt??'',image:post.image??'',imageAlt:featureImageAlt(post),metaTitle:post.metaTitle??'',metaDescription:post.metaDescription??'',author:post.author??''};}
  return saveArticleRecovery(staff,id,postVersion,revision,content,refresh);
 }
+
+export async function saveArticleRecoveryMetadata(staff:Staff,id:string,postVersion:number,revision:number,input:unknown,refresh:()=>Promise<Staff>){
+ const keys=['title','excerpt','author','metaTitle','metaDescription'] as const;
+ if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).sort().join(',')!==[...keys].sort().join(',')||keys.some(key=>typeof (input as Record<string,unknown>)[key]!=='string'||((input as Record<string,string>)[key]).length>fields[key]))throw new Response('Invalid recovery details.',{status:400});
+ const previous=await readArticleRecovery(staff,id,refresh);
+ if((previous?.revision??0)!==revision||previous?.stale)throw new Response('The recovery draft changed. Review it again.',{status:409});
+ let content:Record<string,unknown>;
+ if(previous?.content)content={...(previous.content as Record<string,unknown>)};
+ else{const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));const post=await getDocument<Post>('posts',id);allow(!protectedPublication(post)||canPublish(actor));if(post.version!==postVersion)throw new Response('The article changed. Reload before saving recovery.',{status:409});const {featureImageAlt}=await import('./content.server');content={title:post.title??'',body:post.body??'',excerpt:post.excerpt??'',image:post.image??'',imageAlt:featureImageAlt(post),metaTitle:post.metaTitle??'',metaDescription:post.metaDescription??'',author:post.author??''};}
+ for(const key of keys)content[key]=(input as Record<string,string>)[key];
+ return saveArticleRecovery(staff,id,postVersion,revision,content,refresh);
+}
