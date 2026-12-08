@@ -1313,3 +1313,5 @@ CRM-EXPORT-DETAIL-01 is staged behind default-off web/mobile flags. It includes 
 Detailed CSV now includes individual valid Espo source fields and a source-status indicator as well as the original saved JSON; source, target and release boundaries remain as recorded in [[Sessions/2026-12-08-detailed-lead-export]].
 
 MOB-OFFLINE-CREATE-01 stages offline follow-up creation on native saved enquiries. It is default-off and subject to target, Router/device, deployment and OTA acceptance. See [[Sessions/2026-12-08-offline-followup-create]].
+
+CRM-COMM-REVIEW-01 is staged behind default-off web/mobile flags. It reviews recorded permissions and restrictions; marketing consent and outbound messaging are separate. Target, browser/device and release acceptance remain pending. [[Sessions/2026-12-08-communication-review]]

@@ -1070,3 +1070,5 @@ Detailed lead-record export is source-only and default-off. Before enabling, ver
 Detailed lead exports now expand valid Espo source fields into CSV columns without removing the original JSON. The byte cap includes the expanded output; target and device checks remain pending.
 
 Offline follow-up creation is source-only, default-off and requires matching CRM/native versions. Verify the existing task and activity schema, version/assignment checks, retained-lock recovery and device queue behavior before activation. See [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-offline-followup-create]].
+
+Communication review is default-off and requires the existing private communication collection. Check target ID equality and cursor queries, lock contention and current team scope before enabling. See [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-communication-review]].

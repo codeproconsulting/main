@@ -986,6 +986,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("workload-enquiries?owner=staff",auth)).status,403);
     assert.equal((await send("workload-report")).status,401);
     assert.equal((await send("workload-report",auth)).status,403);
+    assert.equal((await send('communication-review',auth)).status,404);process.env.CRM_MOBILE_COMMUNICATION_REVIEW_ENABLED='true';assert.equal((await send('communication-review')).status,401);assert.equal((await send('communication-review',auth)).status,404);delete process.env.CRM_MOBILE_COMMUNICATION_REVIEW_ENABLED;
     assert.equal((await send("intake-export")).status,401);
     assert.equal((await send("intake-export",auth)).status,403);
     assert.equal((await send("intake-report")).status,401);

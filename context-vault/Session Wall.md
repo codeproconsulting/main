@@ -3,45 +3,45 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-offline-followup-create]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-communication-review]].
 
 ## Resume here
 
-**Session:** 2026-12-08-offline-followup-create
+**Session:** 2026-12-08-communication-review
 
-**Active feature:** MOB-OFFLINE-CREATE-01
+**Active feature:** CRM-COMM-REVIEW-01
 
 **State:** in_progress
 
-**Objective:** Allow staff to queue a follow-up from a saved enquiry offline and synchronize it safely after reconnecting.
+**Objective:** Provide scoped web and native review of recorded communication permissions and contact restrictions.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Issue account-bound saved forms with lead-version checks
-- Protect and review pending follow-up creations on the device
-- Synchronize idempotently with fresh access and conflict checks
+- Scan accessible enquiries without assuming missing records imply consent
+- Allow staff to filter recorded contact permission or restrictions
+- Recheck access and protect pagination without exposing restricted data
 
 ## Out of scope
 
-- Automatic background synchronization, recurring tasks, VPS deployment, OTA and physical-device acceptance
+- Marketing consent, outbound sending, deployment and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| OFFLINE-CREATE-SERVICE | Server validates current identity, scope, lead version and safe retry. | passed | Synthetic mobile API checks cover capability gate, saved form issuance, stale lead version, idempotent repeat and changed-payload conflict; CRM verifier passed. |
-| OFFLINE-CREATE-MOBILE | Saved-enquiry creation, encrypted queue, review and explicit synchronization work together. | passed | Native source connects saved-enquiry forms, encrypted queue, account review and explicit foreground sync. Focused storage, identity, lost-ack, version-conflict, background, privacy and navigation-guard tests passed. |
-| OFFLINE-CREATE-CHECKS | Relevant synthetic and repository checks pass. | passed | CRM verifier passed typecheck, tests and build; native typecheck/lint and 215 tests passed. After the final header guard change native typecheck/lint and eight focused tests passed. An initial lint issue and test fixture name collision were corrected. |
-| OFFLINE-CREATE-EXTERNAL | Verify actual Router lifecycle, target recovery and device behavior before release. | pending | Actual Router/device, target Appwrite lock and recovery, deployment and OTA remain deferred. |
+| COMM-REVIEW-SERVICE | Scoped review distinguishes explicit permission, restriction and unknown values with safe paging. | passed | Synthetic scoped service tests cover missing and malformed preferences, do-not-contact precedence, counselor/team access, changed lead, invalid records, sparse multi-page scanning and disabled capability. |
+| COMM-REVIEW-CLIENTS | Web and mobile expose reviewed filters and accessible enquiry navigation. | passed | Synthetic web render and native interaction checks cover explicit labels, filter, cursor navigation and opening an enquiry; mobile API gate/auth check passed. |
+| COMM-REVIEW-CHECKS | Focused and repository checks pass. | passed | CRM session verifier passed typecheck, tests and build; native typecheck/lint and 218 tests passed. An initial native lint/type issue was corrected before the final checks. |
+| COMM-REVIEW-EXTERNAL | Verify target query compatibility, actual browser/device behavior and operational lock contention. | pending | Target Appwrite, browser/device, deployment and OTA acceptance remain deferred. |
 
 ## Exact next actions
 
-1. Continue the next approved source feature; retain offline follow-up target and Router/device acceptance as deferred.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-08-offline-followup-create.md`
+1. Continue the next approved feature while communication review target and device acceptance remains deferred.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-08-communication-review.md`
 
-2. Resume Espo import only after focused compatibility release deployment and verification.
+2. Resume Espo import after focused compatibility release deployment and verification.
    Files: `context-vault/Sessions/2026-12-07-espo-migration.md`, `docs/ESPO-VPS-HANDOFF.md`
 
 ## Known risks and unfinished work
@@ -212,14 +212,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Detailed lead CSV is a live bounded scan, not a snapshot or complete relational backup; it excludes linked records/files. Web cap 20 MB, mobile share-text cap 5 MB, both 10,000 records; target query and actual share remain unverified.
 - Detailed export expands valid Espo source columns while retaining the original details JSON; malformed source rows are marked unavailable. Union limited to 256 fields and 32 KB of headers; output remains subject to the existing byte cap.
 - Offline follow-up creation queues up to five non-recurring items per account and uses the saved enquiry version. Conflicts and lost-access outcomes require review; unconfirmed requests may require operator reconciliation. Actual Router, target and physical-device acceptance remain pending.
+- Communication review scans up to 200 scoped records and returns at most 25 matches per request while holding the shared staff lock. Target cursor/ID queries, production contention, real device and release acceptance remain unverified; recorded permission is not marketing consent.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T03:02:13.713Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vgowB8/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T03:02:53.670Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vgowB8/test.log`
-- **passed**: `npm run build` (2026-12-08T03:03:07.456Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vgowB8/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T03:13:01.290Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QY0TNx/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T03:13:47.959Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QY0TNx/test.log`
+- **passed**: `npm run build` (2026-12-08T03:13:55.632Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QY0TNx/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -420,5 +421,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.
 - **offlineFollowUpCreation**: Native and API source staged default-off; target, real Router/device, deployment and OTA acceptance remain pending. Native commit b3cfc1e is local with no remote.
+- **communicationReview**: Web/native source staged default-off; target, browser/device, deployment and OTA remain pending. Native commit bb12314 is local with no remote.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -1039,3 +1039,5 @@ The opt-in detailed lead CSV export reuses the scoped reporting scan and exports
 Detailed lead exports expand valid preserved Espo header/row pairs into a bounded union of spreadsheet columns, retaining the original details JSON. Unexpandable source records are identified rather than silently presented as complete columns.
 
 A default-off mobile capability can issue account-bound follow-up creation forms for eligible saved enquiries. Pending creations are stored separately from the offline workspace and synchronized explicitly through the existing version-checked, idempotent audited task service; no task is promised before server confirmation.
+
+Communication permission review uses a bounded ID-cursor scan of scoped leads and their private preference records under the shared staff access lock. It returns only name, stage and recorded state after version/access rechecks; missing preferences remain unknown and no marketing consent is inferred.

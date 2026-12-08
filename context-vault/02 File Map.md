@@ -1068,3 +1068,6 @@ Native metadata recovery autosave: `useArticleMetadataRecovery.ts`; server suppo
 
 - `app/admin/mobile-api.ts`: saved-enquiry form issuance and version-checked offline follow-up creation endpoint.
 - `/Users/fidaali/Proconsulting-App/src/queued-followup-creations.ts`, `saved-creation-forms.ts`, `sync-queued-creations.ts`, `SavedCreationForm.tsx` and `PendingCreations.tsx`: account-bound storage, validation, review and explicit sync.
+
+- `app/admin/communication-review.server.ts`, `communication-review-domain.ts` and `communication-review.tsx`: scoped recorded-permission review and web screen.
+- `/Users/fidaali/Proconsulting-App/src/CommunicationReview.tsx`: online native review and enquiry navigation.
