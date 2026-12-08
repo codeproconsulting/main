@@ -1,0 +1,7 @@
+# Counselor routing specialties
+
+The approved routing workflow now stages manager-configurable service, destination, team-reference and recorded-language matching. Existing availability, capacity, round robin and assignment locks still apply; no matching counselor leaves the enquiry unassigned. Restricted values require data on the enquiry. Language comes from the saved communication-preference record, which may be absent during initial intake; team matching is not an independent branch rule. [[../Feature Ledger]]
+
+Manager web/native settings use expected stored values, a reason, audit and fail-closed uncertainty. A dedicated manager-only bounded directory selects routing attributes rather than expanding the general staff directory. Focused synthetic matching, stale settings, access, shared routing, API and client interaction checks pass. Optional staff schema, target worker/query behavior, real clients and release remain unverified; flags are default-off. [[../06 Deployment]]
+
+Local checkpoint: CRM typecheck, tests and build passed; native typecheck, lint and 248 tests passed. Synthetic tests cover conjunctive matching, absent language, stale settings, manager access, authenticated web/mobile saves and native lifecycle. Native commit `ef6b2c7` is local only. Target schema, actual worker, device and deployment remain unverified; separate branch matching remains unfinished. [[../06 Deployment]]

@@ -1078,3 +1078,5 @@ CRM-PERMISSION-FILTER-01 now releases the staff-access lock between scan batches
 MOB-BULK-LEADS-01 stages default-off manager mobile bulk stage, priority and counselor updates using the shared lead policy, named confirmation, per-item outcomes and stop-on-uncertainty. Synthetic API/service/native checks pass; target/device and coordinated release remain pending. [[Sessions/2026-12-08-mobile-bulk-leads]]
 
 MOB-BULK-LEADS-01 source checkpoint: searchable manager selection, stage/priority/counselor changes, reason checks, per-item results and stop on uncertain or revoked access. CRM verifier and native checks passed; native `f2a12ba` is local only. Target and device acceptance remain pending. [[Sessions/2026-12-08-mobile-bulk-leads]]
+
+CRM-ROUTING-SPECIALTIES-01 stages shared round-robin eligibility by service, destination, team reference and recorded language, plus manager web/native settings and safe unassigned fallback. Synthetic policy/service/API/client checks pass. Separate branch matching, target schema/worker/load and real-client/release acceptance remain open. [[Sessions/2026-12-08-routing-specialties]]

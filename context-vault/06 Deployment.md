@@ -1102,3 +1102,5 @@ Offline lead edits require a default-off API gate, optional private lead marker 
 The staged communication-permission filter requires both `CRM_COMMUNICATION_PREFERENCES_ENABLED` and `CRM_LEAD_PERMISSION_FILTER_ENABLED`; native also requires `CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED`. Keep filter flags off until target cursor/index, representative scan and lock-load, browser and device acceptance pass. [[Sessions/2026-12-08-permission-filter]]
 
 `CRM_MOBILE_BULK_LEADS_ENABLED` is default-off pending target authorization/recovery, device and coordinated release acceptance. [[Sessions/2026-12-08-mobile-bulk-leads]]
+
+Routing specialties require the optional staff attribute and coordinated worker/web/native acceptance. `CRM_ROUTING_SPECIALTIES_ENABLED` and `CRM_MOBILE_ROUTING_SPECIALTIES_ENABLED` remain default-off. [[Sessions/2026-12-08-routing-specialties]]

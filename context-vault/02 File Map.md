@@ -1102,3 +1102,5 @@ Native `src/LeadNextAction.tsx`, `src/AppointmentRepair.tsx`, `src/TaskRepair.ts
 `app/admin/permission-filter.server.ts` stages a default-off scoped communication-permission enquiry scan; it is not connected to client routes. [[Sessions/2026-12-08-permission-filter]]
 
 Native `src/BulkLeadUpdates.tsx` provides manager bulk selection and confirmation; `app/admin/bulk-leads.server.ts` and `app/admin/mobile-api.ts` share the existing lead update policy. [[Sessions/2026-12-08-mobile-bulk-leads]]
+
+`app/admin/routing-specialties.ts` validates and matches counselor criteria; `lead-routing.server.ts` persists them and applies them to shared routing. Native `src/RoutingSpecialties.tsx` exposes manager settings. [[Sessions/2026-12-08-routing-specialties]]

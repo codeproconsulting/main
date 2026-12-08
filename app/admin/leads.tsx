@@ -1,3 +1,5 @@
+import {parseRoutingSpecialties} from './routing-specialties';
+import {routingStaff,saveRoutingSpecialties} from './lead-routing.server';
 import {permissionFilteredLeads} from './permission-filter.server';
 import {communicationReviewFilters,communicationReviewLabels} from './communication-review-domain';
 import {savedFilters,type SavedFilters} from "./lead-view-filters";
@@ -40,10 +42,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const teamFilter=url.searchParams.get("team")??"",tagFilter=url.searchParams.get("tag")??"",intakeFilter=url.searchParams.get("intake")??"",permissionFilter=url.searchParams.get("permission")??"";
   const page = pageNumber(url.searchParams.get("page"));
   const [leads, team, views, filterTeams] = await Promise.all([
-    (permissionFilter?permissionFilteredLeads(staff,{permission:permissionFilter,intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):intakeFilter.trim()?intakeLeadsFor(staff,{intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):tagFilter.trim()?taggedLeadsFor(staff,{search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter,tag:tagFilter}):leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter)), canManage(staff) ? listStaff() : Promise.resolve([staff]), leadViews(staff,process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==="true"), canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"?leadTeamFilterOptions(staff):Promise.resolve(null),
+    (permissionFilter?permissionFilteredLeads(staff,{permission:permissionFilter,intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):intakeFilter.trim()?intakeLeadsFor(staff,{intake:intakeFilter,tag:tagFilter,search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter}):tagFilter.trim()?taggedLeadsFor(staff,{search,stage,page,priority,owner:ownerFilter,service:serviceFilter,destination:destinationFilter,source:sourceFilter,receivedFrom,receivedThrough,team:teamFilter,tag:tagFilter}):leadsFor(staff, search, stage, page, priority, ownerFilter, serviceFilter, destinationFilter, sourceFilter, receivedFrom, receivedThrough, teamFilter)), (canManage(staff) ? (process.env.CRM_ROUTING_SPECIALTIES_ENABLED==="true"?routingStaff(staff):listStaff()) : Promise.resolve([staff])), leadViews(staff,process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==="true"), canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"?leadTeamFilterOptions(staff):Promise.resolve(null),
   ]);
   const create = !isRestrictedManager(staff) && url.searchParams.get("new") === "1";
-  return {permissionFilter,permissionFilterAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==="true",communicationReviewAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_REVIEW_ENABLED==="true",expandedViewsAvailable:process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==="true",intakeFilter,intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true",nextActionReviewAvailable:canManage(staff)&&process.env.CRM_NEXT_ACTION_ENABLED==="true",tagFilter,tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true",tagIndexBackfillAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true",teamFilter,filterTeams,bulkFollowUpsAvailable:process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true",sourceDateAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",sourceFilter,receivedFrom,receivedThrough,extraFiltersAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",serviceFilter,destinationFilter,tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
+  return {routingSpecialtiesAvailable:process.env.CRM_ROUTING_SPECIALTIES_ENABLED==="true",permissionFilter,permissionFilterAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==="true",communicationReviewAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_REVIEW_ENABLED==="true",expandedViewsAvailable:process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==="true",intakeFilter,intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true",nextActionReviewAvailable:canManage(staff)&&process.env.CRM_NEXT_ACTION_ENABLED==="true",tagFilter,tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true",tagIndexBackfillAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true",teamFilter,filterTeams,bulkFollowUpsAvailable:process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true",sourceDateAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",sourceFilter,receivedFrom,receivedThrough,extraFiltersAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",serviceFilter,destinationFilter,tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",connectedProjectionAvailable:process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",leads, team, views, search, stage, priority, ownerFilter, page, create, submissionId: create ? randomUUID() : "", manager: canManage(staff), teamOnly: isRestrictedManager(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true" };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -52,6 +54,11 @@ export async function action({ request }: ActionFunctionArgs) {
   try {
     const form = await request.formData();
     const intent = field(form, "intent", 20);
+    if(intent==="routing-specialties"){
+      const list=(name:string)=>field(form,name,1100).split(',').map(value=>value.trim()).filter(Boolean);
+      await saveRoutingSpecialties(staff,field(form,"counselor",36),{expected:field(form,"expected",4096),reason:field(form,"reason",1000),value:{services:list('services'),destinations:list('destinations'),teams:list('teams'),languages:list('languages')}});
+      return redirect('/admin/leads');
+    }
     if (intent === "routing-settings") {
       await saveRoutingSettings(staff, form);
       return redirect("/admin/leads");
@@ -119,6 +126,11 @@ function NewLeadForm({ submissionId, manager }: { submissionId: string; manager:
   </section>;
 }
 
+function RoutingSpecialtiesForm({member}:{member:import('./domain').Staff}){
+ let values;try{values=parseRoutingSpecialties(member.routingSpecialties);}catch{return <p>Routing specialties for {member.name} need administrator review before changes.</p>;}
+ return <Form method="post" className="crm-form"><input type="hidden" name="intent" value="routing-specialties"/><input type="hidden" name="counselor" value={member.$id}/><input type="hidden" name="expected" value={member.routingSpecialties||''}/><fieldset className="crm-two-col"><legend>{member.name} · matching</legend>{([['services','Services'],['destinations','Destinations'],['teams','Team references'],['languages','Languages']] as const).map(([key,label])=><label key={key}>{label} (comma separated)<input name={key} defaultValue={values[key].join(', ')} maxLength={1100}/></label>)}</fieldset><label>Reason for change<input name="reason" required maxLength={1000}/></label><Submit>Save matching rules</Submit></Form>;
+}
+
 export default function Leads() {const displayDate=useStaffDate();
   const initial = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
@@ -155,6 +167,7 @@ export default function Leads() {const displayDate=useStaffDate();
         </fieldset>
         <div><Submit>Save routing settings</Submit></div>
       </Form>)}
+      {initial.routingSpecialtiesAvailable&&<><p>Optional exact routing matches. Leave a field empty for any value. Team values are CRM team references; missing enquiry values do not match a restricted field.</p>{assignees.filter(member=>member.role==="counselor").map(member=><RoutingSpecialtiesForm key={member.$id} member={member}/>)}</>}
     </details>}
     {initial.create && <NewLeadForm submissionId={initial.submissionId} manager={initial.manager} />}
     {initial.views && <section className="crm-panel crm-padded">

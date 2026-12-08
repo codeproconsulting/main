@@ -463,6 +463,21 @@ test('round robin persists turn order, respects capacity and pause, and audits a
 });
 
 
+test('routing specialties preserve access, version and all matching criteria',async()=>{
+ process.env.CRM_ROUTING_SPECIALTIES_ENABLED='true';try{
+  const alternate={...counselor,$id:'synthetic-alternate'};profiles.set(alternate.$id,alternate);
+  for(const id of [counselor.$id,alternate.$id])await routing.saveRoutingSettings(manager,form({counselor:id,capacity:'10',availability:'available'}));
+  const first={services:['Education'],destinations:['Italy'],teams:[],languages:[]},second={services:['Education'],destinations:['Germany'],teams:['team-one'],languages:['English']};
+  await assert.rejects(()=>routing.saveRoutingSpecialties(counselor,counselor.$id,{expected:'',value:first,reason:'Synthetic'}),errorStatus(403));
+  await routing.saveRoutingSpecialties(manager,counselor.$id,{expected:'',value:first,reason:'Synthetic'});await routing.saveRoutingSpecialties(manager,alternate.$id,{expected:'',value:second,reason:'Synthetic'});const roster=await routing.routingStaff(manager);assert.equal(JSON.parse(roster.find(row=>row.$id===alternate.$id).routingSpecialties).destinations[0],'Germany');await assert.rejects(()=>routing.routingStaff(counselor),errorStatus(403));
+  await assert.rejects(()=>routing.saveRoutingSpecialties(manager,alternate.$id,{expected:'',value:second,reason:'Synthetic'}),errorStatus(409));
+  const lead=await manual.createManualLead(manager,form({country:'Germany'}));leads.set(lead.$id,{...leads.get(lead.$id),teamId:'team-one'});
+  await assert.rejects(()=>routing.routeEnquiry(manager,lead.$id,form({version:'1',reason:'Synthetic'})),errorStatus(409));
+  dependencies.lead_communication.set(lead.$id,{$id:lead.$id,leadId:lead.$id,language:'English',version:1});
+  await routing.routeEnquiry(manager,lead.$id,form({version:'1',reason:'Synthetic'}));assert.equal(leads.get(lead.$id).owner,alternate.$id);
+ }finally{delete process.env.CRM_ROUTING_SPECIALTIES_ENABLED;}
+});
+
 test('intake worker assigns only queued website enquiries and retries deferred capacity',async()=>{
  await routing.saveRoutingSettings(manager,form({counselor:counselor.$id,availability:'available',capacity:'1'}));
  const manualLead=await manual.createManualLead(manager,form());

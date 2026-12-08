@@ -1067,3 +1067,5 @@ Offline lead stage/priority changes use short-lived account-bound saved forms, a
 The staged communication-permission enquiry filter joins scoped lead pages with current private preference records, supports tag/intake intersections and rechecks selection status for bulk updates. It is default-off; the bounded scan releases the shared staff-access lock between batches and rechecks selected records before returning. [[Sessions/2026-12-08-permission-filter]]
 
 The staged mobile bulk enquiry endpoint delegates each versioned item to the shared CRM lead mutation service and checks current manager access between items; uncertain outcomes stop the batch. [[Sessions/2026-12-08-mobile-bulk-leads]]
+
+Optional routing specialties constrain the shared manual/automatic round-robin selection by service, destination, enquiry team reference and recorded communication language, while preserving existing availability and capacity checks. Missing restricted values leave candidates ineligible; no match leaves the enquiry unassigned. [[Sessions/2026-12-08-routing-specialties]]

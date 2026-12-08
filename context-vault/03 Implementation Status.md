@@ -1351,3 +1351,5 @@ Communication-permission filtering of enquiry lists is staged at service level o
 Communication-permission filtering is now staged on web/native with combined tag/intake selection and locked bulk status rechecks. It remains disabled pending target load and real-client acceptance. [[Sessions/2026-12-08-permission-filter]]
 
 Native manager bulk enquiry updates are staged behind `CRM_MOBILE_BULK_LEADS_ENABLED`; real target and device acceptance are pending. [[Sessions/2026-12-08-mobile-bulk-leads]]
+
+Counselor routing specialty settings and matching are staged on web/native and disabled by default. Target schema, worker and real-client acceptance remain pending. [[Sessions/2026-12-08-routing-specialties]]

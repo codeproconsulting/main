@@ -3,44 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-mobile-bulk-leads]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-routing-specialties]].
 
 ## Resume here
 
-**Session:** 2026-12-08-mobile-bulk-leads
+**Session:** 2026-12-08-routing-specialties
 
-**Active feature:** MOB-BULK-LEADS-01
+**Active feature:** CRM-ROUTING-SPECIALTIES-01
 
 **State:** in_progress
 
-**Objective:** Provide native manager bulk stage, priority and counselor assignment using shared CRM rules and per-record outcomes.
+**Objective:** Route unassigned enquiries to eligible counselors by service, destination, team and language while preserving capacity, availability and safe fallback.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Versioned lead selection and named confirmation on native
-- Authenticated scoped API, current staff checks and shared per-lead mutation rules
+- Versioned manager configuration of counselor routing specialties on web and mobile
+- Shared manual and automatic round-robin eligibility with conservative missing-data handling
 
 ## Out of scope
 
-- Target deployment, physical-device acceptance and OTA
+- Target schema provisioning, production activation and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| MOBILE-BULK-SERVICE | Manager-only API preserves shared lead policies, version checks and safe partial/uncertain results. | passed | Authenticated API tests cover flag and manager scope, search, invalid request, version conflict and successful change; synthetic service test verifies staff loss stops remaining items. Full CRM verifier passed. |
-| MOBILE-BULK-CLIENT | Native staff can review selection, submit changes and see individual outcomes. | passed | Native typecheck/lint and 245 tests passed; subsequent focused confirmation/search/stale/closure-reason checks and typecheck/lint passed. Native f2a12ba is local only. |
-| MOBILE-BULK-RELEASE | Target and physical-device acceptance. | pending | Target authorization/partial-write recovery, real Router/device, deployment and OTA remain deferred. |
+| ROUTING-SPECIALTIES-SERVICE | Validated specialty settings and round-robin matching preserve current access, capacity and concurrency rules. | passed | Synthetic validation, exact/team matching, missing-language fallback, manager authorization, stale settings and shared round-robin tests pass; full CRM verifier passed. Separate branch matching is not implemented. |
+| ROUTING-SPECIALTIES-CLIENTS | Managers can review and edit routing specialties on web and native. | passed | Authenticated web/mobile save and native draft/background checks pass; native typecheck/lint/248 tests passed. Native ef6b2c7 is local only; actual clients remain external. |
+| ROUTING-SPECIALTIES-RELEASE | Target schema, worker and real-client acceptance. | pending | Optional staff attribute, target query/worker load, device/browser, deployment and OTA remain unverified. |
 
 ## Exact next actions
 
-1. Continue the next independent approved source feature from the ledger; retain deferred mobile bulk release acceptance.
-   Files: `context-vault/Feature Ledger.md`
+1. Continue the next independent approved source feature, including separate branch-specific routing where required; retain deferred target acceptance.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
-2. When external acceptance resumes, test manager access, uncertain writes and actual mobile confirmation on target before enabling the flag.
-   Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-08-mobile-bulk-leads.md`
+2. When external acceptance resumes, provision and verify optional staff attribute, worker coordination and real web/mobile behavior before enabling.
+   Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-08-routing-specialties.md`
 
 ## Known risks and unfinished work
 
@@ -220,12 +220,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-PERMISSION-FILTER-01 is connected but default-off; scans release staff-access lock between batches. Target cursor/index, per-batch load, browser/device and release remain unverified.
 - Communication-permission filtering is default-off: cursor/index and per-batch load need target checks; counts are live, web intake-filtered bulk remains blocked, and permission is not saved in views. Recorded permission is not marketing consent.
 - Mobile bulk enquiry changes are default-off; target access, partial-write recovery and device acceptance remain pending. The counselor selector uses the existing bounded staff list; ambiguous batches require individual review.
+- Counselor specialties are default-off; optional staff schema and target worker/access/load acceptance are pending. Language comes from recorded communication preferences, often absent at intake. Team references are matched exactly; separate branch rules remain unimplemented. Unconfirmed settings writes retain the staff lock.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T17:46:33.487Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hAZH3r/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T17:47:20.237Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hAZH3r/test.log`
-- **passed**: `npm run build` (2026-12-08T17:47:27.796Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hAZH3r/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T18:28:58.003Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GMOhEa/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T18:29:44.486Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GMOhEa/test.log`
+- **passed**: `npm run build` (2026-12-08T18:29:51.674Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GMOhEa/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -438,5 +439,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **offlineLeadEdits**: Source locally verified; native commit 0bb507c local only. CRM verifier and native typecheck/lint/238 tests passed. Target schema, Router/device, deployment and OTA remain pending.
 - **permissionFilter**: Connected source with per-batch access locks, final selection revalidation and live-result labels; native 9f5490d local only. CRM verifier and native typecheck/lint pass. Target, browser/device, deployment and OTA pending.
 - **mobileBulkLeads**: Connected source locally verified; CRM verifier passed and native f2a12ba local only. No target, device, deployment or OTA acceptance.
+- **routingSpecialties**: Web/native specialty source and shared routing locally tested; native ef6b2c7 local only. No target schema, worker, device, deployment or OTA action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

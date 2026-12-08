@@ -1,4 +1,5 @@
-import { getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
+import {routingSpecialties,parseRoutingSpecialties,matchesRoutingSpecialties,type RoutingSpecialties} from './routing-specialties';
+import { AppwriteError, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { allow, audit, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation, updateLead } from "./crm.server";
 import { canManage, closureStages, stages, type Lead, type Staff } from "./domain";
 
@@ -31,6 +32,23 @@ export async function saveRoutingSettings(staff: Staff, form: FormData) {
   });
 }
 
+export async function routingStaff(staff:Staff){
+ if(process.env.CRM_ROUTING_SPECIALTIES_ENABLED!=='true')throw new Response('Routing specialties are unavailable.',{status:404});
+ const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.$id===staff.$id&&actor.active&&!actor.revocationPending&&canManage(actor));
+ const roster=await listDocuments<Staff>('staff',[query('select',undefined,['$id','name','role','active','teamId','managerScope','revocationPending','routingAvailability','routingCapacity','routingSpecialties']),query('equal','active',[true]),query('limit',undefined,[100])]);
+ if(roster.total>100)throw new Response('Routing settings support up to 100 active staff.',{status:503});
+ const fresh=await getDocument<Staff>('staff',staff.$id);allow(fresh.$id===actor.$id&&fresh.active&&!fresh.revocationPending&&canManage(fresh));return roster.documents;
+}
+
+export async function saveRoutingSpecialties(staff:Staff,id:string,input:{expected:string;value:RoutingSpecialties;reason:string}) {
+ if(process.env.CRM_ROUTING_SPECIALTIES_ENABLED!=='true')throw new Response('Routing specialties are unavailable.',{status:404});
+ if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(id)||!input||typeof input.expected!=='string'||input.expected.length>4096||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>1000)throw new Response('Enter valid routing specialties and a reason.',{status:400});
+ const value=JSON.stringify(routingSpecialties(input.value));if(value.length>4096)throw new Response('Routing specialties are too long.',{status:400});
+ return serialized(staffAccessLock,async()=>{const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.$id===staff.$id&&actor.active&&!actor.revocationPending&&canManage(actor));const counselor=await getDocument<Staff>('staff',id);if(!counselor.active||counselor.revocationPending||counselor.role!=='counselor')throw new Response('Choose an active counselor.',{status:400});if((counselor.routingSpecialties||'')!==input.expected)throw new Response('Routing specialties changed. Reload.',{status:409});
+  try{await audit(actor,id,'staff','Routing specialties change requested',{reason:input.reason.trim(),before:counselor.routingSpecialties||'',after:value});await updateDocument('staff',id,{routingSpecialties:value});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Routing specialties may have changed. Ask an administrator to reconcile before retrying.');}return {value,expected:value};
+ });
+}
+
 export function routeEnquiry(staff: Staff, id: string, form: FormData, automatic = false,guard?: (lead:Lead)=>Promise<void>) {
   allow(staff.active && canManage(staff));
   return updateLead(staff, id, form, "bulk", async lead => {
@@ -51,8 +69,13 @@ export function routeEnquiry(staff: Staff, id: string, form: FormData, automatic
     ]);
     if (roster.total > 100) throw new Response("Round robin supports up to 100 active counselors.", { status: 503 });
     const last = history.documents[0];
+    let language='';
+    if(process.env.CRM_ROUTING_SPECIALTIES_ENABLED==='true'){
+      const rules=roster.documents.filter(row=>row.active&&!row.revocationPending&&row.routingAvailability==='available'&&/^(?:[1-9][0-9]?|100)$/.test(row.routingCapacity??'')).map(row=>parseRoutingSpecialties(row.routingSpecialties));
+      if(rules.some(rule=>rule.languages.length)){try{const preference=await getDocument<{leadId:string;language:string}>('lead_communication',lead.$id);if(preference.leadId!==lead.$id||typeof preference.language!=='string'||preference.language.length>100)throw new Response('Enquiry language needs review.',{status:503});language=preference.language;}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}}
+    }
     const candidates = roster.documents
-      .filter(row => !row.revocationPending && row.routingAvailability === "available" && /^(?:[1-9][0-9]?|100)$/.test(row.routingCapacity ?? ""))
+      .filter(row => !row.revocationPending && row.routingAvailability === "available" && /^(?:[1-9][0-9]?|100)$/.test(row.routingCapacity ?? "") && (process.env.CRM_ROUTING_SPECIALTIES_ENABLED!=="true"||matchesRoutingSpecialties(parseRoutingSpecialties(row.routingSpecialties),lead,language)))
       .sort((a, b) => a.$id < b.$id ? -1 : a.$id > b.$id ? 1 : 0);
     const start = candidates.findIndex(row => row.$id > (last?.routedCounselor ?? ""));
     const split = Math.max(0, start);
