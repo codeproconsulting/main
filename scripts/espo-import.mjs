@@ -8,20 +8,21 @@ import {createImportJournal} from './espo-import-journal.mjs';
 import {appwriteTarget} from './espo-target-review.mjs';
 
 export async function main(args,env=process.env,targetFactory=appwriteTarget,onProgress){
- let file='',mappingPath='',journalPath='',latestPath='',delimiter=',',apply=false;
+ let file='',mappingPath='',journalPath='',latestPath='',delimiter=',',apply=false,acceptReviewedExport=false;
  for(let i=0;i<args.length;i++){
   if(args[i]==='--file'&&args[i+1]&&!file)file=args[++i];
   else if(args[i]==='--mapping'&&args[i+1]&&!mappingPath)mappingPath=args[++i];
   else if(args[i]==='--latest'&&args[i+1]&&!latestPath)latestPath=args[++i];
   else if(args[i]==='--journal'&&args[i+1]&&!journalPath)journalPath=args[++i];
   else if(args[i]==='--apply'&&!apply)apply=true;
+  else if(args[i]==='--accept-reviewed-export'&&!acceptReviewedExport)acceptReviewedExport=true;
   else if(args[i]==='--delimiter'&&args[i+1]){const value=args[++i];delimiter=value==='comma'?',':value==='semicolon'?';':value==='tab'?'\t':'';if(!delimiter)throw Error('Invalid arguments');}
   else throw Error('Invalid arguments');
  }
- if(!file||!mappingPath||(apply&&(!journalPath||!latestPath||env.CRM_ESPO_IMPORT_ENABLED!=='true'))||(!apply&&(journalPath||latestPath)))throw Error('Import is not enabled or arguments are invalid');
+ if(!file||!mappingPath||(apply&&(!journalPath||Boolean(latestPath)===acceptReviewedExport||env.CRM_ESPO_IMPORT_ENABLED!=='true'))||(!apply&&(journalPath||latestPath||acceptReviewedExport)))throw Error('Import is not enabled or arguments are invalid');
  const decoder=new TextDecoder('utf-8',{fatal:true}),[csv,rawMapping]=await Promise.all([readBounded(file,50*1024*1024),readBounded(mappingPath,256*1024)]);
  const mapping=JSON.parse(decoder.decode(rawMapping)),plan=planEspoCsv(decoder.decode(csv),mapping,{delimiter});
- if(apply){
+ if(apply&&latestPath){
   const [first,latest,latestBytes]=await Promise.all([stat(file),stat(latestPath),readBounded(latestPath,50*1024*1024)]);
   if(first.dev===latest.dev&&first.ino===latest.ino)throw Error('Current export must be a separate file');
   const comparison=compareExports(decoder.decode(csv),decoder.decode(latestBytes),{idColumn:mapping.columns.id,delimiter});

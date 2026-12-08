@@ -30,20 +30,17 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ESPO-SOURCE-GUARD | Apply refuses missing, identical-file, changed or incompatible current exports before target mutation. | passed | Synthetic CLI tests reject missing, same-file/hard-link and changed exports before target creation or journal access; unchanged independent inputs permit staged import. |
-| ESPO-SOURCE-GUARD-RECOVERY | Synthetic CLI and existing importer recovery checks pass; source content remains private. | passed | 23 focused comparison/import/journal/HTTP recovery tests and full CRM typecheck/tests/build passed; output remains aggregate-only. |
-| ESPO-SOURCE-GUARD-EXTERNAL | Fresh source export and coordinated live migration acceptance. | pending | User authorized use of open Espo Chrome tab and lead import. Local browser use is disabled in Work settings; fresh export, current target/release and recovery acceptance remain pending. |
+| ESPO-SOURCE-GUARD | Apply refuses missing, identical-file, changed or incompatible current exports before target mutation. | passed | Synthetic CLI checks cover current-export comparison or explicit user-accepted reviewed-snapshot choice, rejecting inconsistent modes and changed/same-file comparisons. |
+| ESPO-SOURCE-GUARD-RECOVERY | Synthetic CLI and existing importer recovery checks pass; source content remains private. | passed | Focused import, HTTP and recovery checks plus full CRM typecheck/tests/build passed. |
+| ESPO-SOURCE-GUARD-EXTERNAL | Fresh source export and coordinated live migration acceptance. | pending | User authorized direct create-only import of the reviewed snapshot. Current target preflight: 5,433 ready, no conflicts; required lead/lock schema available; isolated lock create/release passed. Live web lacks eleven extra statuses; 4,990 source rows use them, and user was warned not to edit before compatible release. |
 
 ## Exact next actions
 
-1. After local browser access is enabled, obtain a fresh complete Espo export without modifying source records, compare it privately with the reviewed export and inspect aggregate changes.
-   Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-07-espo-migration.md`
+1. Run the user-authorized create-only import of the reviewed snapshot with a private durable journal; monitor aggregate progress and stop on any conflict, uncertain write or lock issue.
+   Files: `scripts/espo-import.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Verify current target, deployed compatibility, source/intake coordination, backup and recovery before executing the user-authorized create-only import; reconcile results before cutover.
-   Files: `docs/ESPO-VPS-HANDOFF.md`, `scripts/espo-import.mjs`
-
-3. Continue independent approved source work while external browser or release conditions remain unavailable.
-   Files: `context-vault/Feature Ledger.md`
+2. Reconcile imported source IDs and mapped fields, then verify live display and help the user deploy the compatible status release before editing imported leads.
+   Files: `scripts/espo-reconcile.mjs`, `docs/ESPO-VPS-HANDOFF.md`
 
 ## Known risks and unfinished work
 
@@ -226,12 +223,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Counselor specialties and branch routing remain default-off; target staff schema, active-team branch data, worker/client coordination and load are unverified. Language may be absent at intake. Existing branch restrictions fail closed if branch routing is disabled; uncertain settings writes retain the staff lock.
 - Optional intake language is stored in original lead details and only initializes preferences when no saved preference exists. Real browser and target worker acceptance remain pending; no historical data was changed.
 - Espo apply requires separate matching source exports but cannot prove freshness or freeze Espo. The user authorized export/import, while Chrome access is disabled in Work settings. Target, concurrent public intake, deployed status support and recovery must be verified before any live writes.
+- User accepted the reviewed Espo snapshot; it may omit later source changes. Live CRM lacks eleven Espo status options: 4,990 imported source rows use them and edits on the old version may reset status. Source remains intact. Create-only import can stop partially and requires journal/lock reconciliation on uncertainty.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T18:47:56.670Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9O2mkP/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T18:48:39.657Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9O2mkP/test.log`
-- **passed**: `npm run build` (2026-12-08T18:48:46.996Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9O2mkP/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T18:56:44.225Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H71wSE/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T18:57:27.783Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H71wSE/test.log`
+- **passed**: `npm run build` (2026-12-08T18:57:35.275Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H71wSE/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -429,7 +427,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: User confirmed Espo open in Chrome and authorized export/import. Browser inventory reports local browser use disabled in Work settings. Last read-only preflight 5,433 ready and zero conflicts; actual import has not occurred.
+- **espoMigration**: User explicitly authorized direct Appwrite import of the reviewed snapshot. Current read-only preflight: 5,433 ready, zero conflicts; schema and isolated lock create/release verified. Live web status options unsupported; user warned not to edit before update. No lead writes yet.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.
