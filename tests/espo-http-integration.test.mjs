@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {once} from 'node:events';
-import {mkdtemp,writeFile,rm,readFile,stat} from 'node:fs/promises';
+import {mkdtemp,writeFile,rm,readFile,stat,copyFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {main as importMain} from '../scripts/espo-import.mjs';
@@ -37,23 +37,24 @@ async function fixture(){
 async function files(){
  const dir=await mkdtemp(path.join(tmpdir(),'espo-http-')),file=path.join(dir,'source.csv'),mapping=path.join(dir,'mapping.json');
  await writeFile(file,'id,name,status,owner,email\n1,Synthetic one,Open,Agent,same@example.invalid\n2,Synthetic two,Open,Agent,same@example.invalid\n');
+ const latest=path.join(dir,'latest.csv');await copyFile(file,latest);
  await writeFile(mapping,JSON.stringify({sourceSystem:'test',columns:{id:1,name:2,status:3,owner:4,email:5},statusMap:{Open:'New'},ownerMap:{Agent:'staff'}}));
- return {dir,file,mapping};
+ return {dir,file,mapping,latest};
 }
 test('HTTP target preserves distinct source leads, reconciles, and leaves edited leads untouched on rerun',async()=>{
  const f=await fixture(),input=await files(),env={APPWRITE_ENDPOINT:f.endpoint,APPWRITE_PROJECT_ID:'test',APPWRITE_API_KEY:'test',APPWRITE_DATABASE_ID:'test',CRM_ESPO_IMPORT_ENABLED:'true'},args=['--file',input.file,'--mapping',input.mapping];
  try{
   assert.equal((await importMain(args,env)).ready,2);assert.equal(f.collections.leads.size,0);
-  const result=await importMain([...args,'--apply','--journal',path.join(input.dir,'first')],env);assert.equal(result.created,2);assert.equal(f.collections.locks.size,0);
+  const result=await importMain([...args,'--latest',input.latest,'--apply','--journal',path.join(input.dir,'first')],env);assert.equal(result.created,2);assert.equal(f.collections.locks.size,0);
   const lead=[...f.collections.leads.values()][0];lead.stage='Contacted';
   const report=await reconcileMain(args,env);assert.equal(report.matched,2);assert.equal(report.stageChanged,1);
-  assert.equal((await importMain([...args,'--apply','--journal',path.join(input.dir,'second')],env)).existing,2);assert.equal(lead.stage,'Contacted');
+  assert.equal((await importMain([...args,'--latest',input.latest,'--apply','--journal',path.join(input.dir,'second')],env)).existing,2);assert.equal(lead.stage,'Contacted');
  }finally{f.server.close();await rm(input.dir,{recursive:true,force:true});}
 });
 test('lost HTTP acknowledgement leaves durable pending intent and target lock',async()=>{
  const f=await fixture(),input=await files(),env={APPWRITE_ENDPOINT:f.endpoint,APPWRITE_PROJECT_ID:'test',APPWRITE_API_KEY:'test',APPWRITE_DATABASE_ID:'test',CRM_ESPO_IMPORT_ENABLED:'true'},journal=path.join(input.dir,'journal');
  try{
-  f.drop();const result=await importMain(['--file',input.file,'--mapping',input.mapping,'--apply','--journal',journal],env);
+  f.drop();const result=await importMain(['--file',input.file,'--mapping',input.mapping,'--latest',input.latest,'--apply','--journal',journal],env);
   assert.equal(result.uncertain,1);assert.equal(f.collections.leads.size,1);assert.equal(f.collections.locks.size,3);assert.ok([...f.collections.locks.values()].some(lock=>lock.key==="staff:access"));assert.ok([...f.collections.locks.values()].some(lock=>lock.key.startsWith("lead:")));
   assert.match(await readFile(journal,'utf8'),/"event":"intent"/);assert.doesNotMatch(await readFile(journal,'utf8'),/"event":"confirmed"/);await stat(journal+'.lock');
   const report=await inspectMain(['--file',input.file,'--mapping',input.mapping,'--journal',journal],env);assert.equal(report.pendingPhase,'intent');assert.equal(report.pendingMatchesTarget,1);assert.equal(report.importLock,'this-run');assert.equal(report.leadLock,'this-run');assert.equal(report.staffLock,'this-run');

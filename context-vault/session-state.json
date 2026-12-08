@@ -1,52 +1,59 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-08-intake-language",
+  "sessionId": "2026-12-08-espo-source-guard",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-INTAKE-LANGUAGE-01",
-  "objective": "Capture optional preferred language on public enquiries and use it safely for initial counselor routing.",
+  "activeFeature": "MIG-ESPO-SOURCE-GUARD-01",
+  "objective": "Prevent an Espo lead import from applying an outdated or mismatched source export.",
   "scope": [
-    "Public enquiry forms and retry-safe allowlisted intake data",
-    "Shared routing fallback with recorded-preference precedence and no schema change"
+    "Compare a separate current source export against the reviewed input before any target write",
+    "Preserve read-only review and create-only, journaled import behavior"
   ],
   "outOfScope": [
-    "Production activation, data backfill, physical-device acceptance and OTA"
+    "Live source export, production writes and deployment"
   ],
   "acceptance": [
     {
-      "id": "INTAKE-LANGUAGE-SERVICE",
-      "description": "Optional intake language is validated and preserves idempotent intake and safe current routing preference precedence.",
+      "id": "ESPO-SOURCE-GUARD",
+      "description": "Apply refuses missing, identical-file, changed or incompatible current exports before target mutation.",
       "status": "passed",
-      "evidence": "Synthetic tests cover optional language validation, retries, no-preference fallback and saved-preference precedence; full CRM verifier passed."
+      "evidence": "Synthetic CLI tests reject missing, same-file/hard-link and changed exports before target creation or journal access; unchanged independent inputs permit staged import."
     },
     {
-      "id": "INTAKE-LANGUAGE-FORMS",
-      "description": "Public enquiry forms offer an optional preferred language and submit it correctly.",
+      "id": "ESPO-SOURCE-GUARD-RECOVERY",
+      "description": "Synthetic CLI and existing importer recovery checks pass; source content remains private.",
       "status": "passed",
-      "evidence": "All four public intake form source paths submit the optional field; typecheck and build pass. Real-browser acceptance remains external."
+      "evidence": "23 focused comparison/import/journal/HTTP recovery tests and full CRM typecheck/tests/build passed; output remains aggregate-only."
     },
     {
-      "id": "INTAKE-LANGUAGE-RELEASE",
-      "description": "Real target and browser acceptance.",
+      "id": "ESPO-SOURCE-GUARD-EXTERNAL",
+      "description": "Fresh source export and coordinated live migration acceptance.",
       "status": "pending",
-      "evidence": "Real public-browser and target worker/deployment acceptance remain deferred."
+      "evidence": "User authorized use of open Espo Chrome tab and lead import. Local browser use is disabled in Work settings; fresh export, current target/release and recovery acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Prioritize the pending Espo lead migration: inspect current import/recovery readiness and safely address remaining source and synthetic acceptance gaps before any live write.",
+      "action": "After local browser access is enabled, obtain a fresh complete Espo export without modifying source records, compare it privately with the reviewed export and inspect aggregate changes.",
       "files": [
         "docs/ESPO-LEAD-MIGRATION.md",
-        "docs/ESPO-VPS-HANDOFF.md",
         "context-vault/Sessions/2026-12-07-espo-migration.md"
       ]
     },
     {
       "order": 2,
-      "action": "When external acceptance resumes, verify public forms and coordinated routing worker on the target.",
+      "action": "Verify current target, deployed compatibility, source/intake coordination, backup and recovery before executing the user-authorized create-only import; reconcile results before cutover.",
       "files": [
-        "context-vault/Sessions/2026-12-08-intake-language.md"
+        "docs/ESPO-VPS-HANDOFF.md",
+        "scripts/espo-import.mjs"
+      ]
+    },
+    {
+      "order": 3,
+      "action": "Continue independent approved source work while external browser or release conditions remain unavailable.",
+      "files": [
+        "context-vault/Feature Ledger.md"
       ]
     }
   ],
@@ -228,7 +235,8 @@
     "Communication-permission filtering is default-off: cursor/index and per-batch load need target checks; counts are live, web intake-filtered bulk remains blocked, and permission is not saved in views. Recorded permission is not marketing consent.",
     "Mobile bulk enquiry changes are default-off; target access, partial-write recovery and device acceptance remain pending. The counselor selector uses the existing bounded staff list; ambiguous batches require individual review.",
     "Counselor specialties and branch routing remain default-off; target staff schema, active-team branch data, worker/client coordination and load are unverified. Language may be absent at intake. Existing branch restrictions fail closed if branch routing is disabled; uncertain settings writes retain the staff lock.",
-    "Optional intake language is stored in original lead details and only initializes preferences when no saved preference exists. Real browser and target worker acceptance remain pending; no historical data was changed."
+    "Optional intake language is stored in original lead details and only initializes preferences when no saved preference exists. Real browser and target worker acceptance remain pending; no historical data was changed.",
+    "Espo apply requires separate matching source exports but cannot prove freshness or freeze Espo. The user authorized export/import, while Chrome access is disabled in Work settings. Target, concurrent public intake, deployed status support and recovery must be verified before any live writes."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -423,7 +431,7 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Last verified full read-only preflight: 5,433 ready, zero conflicts. Actual import, fresh export comparison and coordinated live release remain pending; browser use is disabled in current Work settings.",
+    "espoMigration": "User confirmed Espo open in Chrome and authorized export/import. Browser inventory reports local browser use disabled in Work settings. Last read-only preflight 5,433 ready and zero conflicts; actual import has not occurred.",
     "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.",
     "nativeVisualRecovery": "Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.",
     "detailedLeadExport": "Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.",
@@ -446,24 +454,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T18:43:22.899Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/typecheck.log"
+      "checkedAt": "2026-12-08T18:47:56.670Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9O2mkP/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T18:44:03.956Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/test.log"
+      "checkedAt": "2026-12-08T18:48:39.657Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9O2mkP/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T18:44:10.875Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/build.log"
+      "checkedAt": "2026-12-08T18:48:46.996Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9O2mkP/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T18:44:42.130Z",
-  "verifiedSourceFingerprint": "24018c35ca88b3f934d31f7d148c809404693e05454a04554c342040d1e206f7"
+  "updatedAt": "2026-12-08T18:49:46.581Z",
+  "verifiedSourceFingerprint": "2e9fe862ab8c4bdde9fefe7993f4b33ee8c10fb761ffbd9a8780ccfb320263e6"
 }

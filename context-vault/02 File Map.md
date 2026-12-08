@@ -1106,3 +1106,5 @@ Native `src/BulkLeadUpdates.tsx` provides manager bulk selection and confirmatio
 `app/admin/routing-specialties.ts` validates and matches counselor criteria; `lead-routing.server.ts` persists them and applies them to shared routing. Native `src/RoutingSpecialties.tsx` exposes manager settings. [[Sessions/2026-12-08-routing-specialties]]
 
 `app/admin/intake-language.ts` reads the optional original enquiry language for shared routing and communication preference initialization. [[Sessions/2026-12-08-intake-language]]
+
+`scripts/espo-import.mjs` runs the source comparison before gated apply; `scripts/espo-compare-exports.mjs` compares complete private rows by source identity. [[Sessions/2026-12-08-espo-source-guard]]

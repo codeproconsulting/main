@@ -3,44 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-intake-language]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-espo-source-guard]].
 
 ## Resume here
 
-**Session:** 2026-12-08-intake-language
+**Session:** 2026-12-08-espo-source-guard
 
-**Active feature:** CRM-INTAKE-LANGUAGE-01
+**Active feature:** MIG-ESPO-SOURCE-GUARD-01
 
 **State:** in_progress
 
-**Objective:** Capture optional preferred language on public enquiries and use it safely for initial counselor routing.
+**Objective:** Prevent an Espo lead import from applying an outdated or mismatched source export.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Public enquiry forms and retry-safe allowlisted intake data
-- Shared routing fallback with recorded-preference precedence and no schema change
+- Compare a separate current source export against the reviewed input before any target write
+- Preserve read-only review and create-only, journaled import behavior
 
 ## Out of scope
 
-- Production activation, data backfill, physical-device acceptance and OTA
+- Live source export, production writes and deployment
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| INTAKE-LANGUAGE-SERVICE | Optional intake language is validated and preserves idempotent intake and safe current routing preference precedence. | passed | Synthetic tests cover optional language validation, retries, no-preference fallback and saved-preference precedence; full CRM verifier passed. |
-| INTAKE-LANGUAGE-FORMS | Public enquiry forms offer an optional preferred language and submit it correctly. | passed | All four public intake form source paths submit the optional field; typecheck and build pass. Real-browser acceptance remains external. |
-| INTAKE-LANGUAGE-RELEASE | Real target and browser acceptance. | pending | Real public-browser and target worker/deployment acceptance remain deferred. |
+| ESPO-SOURCE-GUARD | Apply refuses missing, identical-file, changed or incompatible current exports before target mutation. | passed | Synthetic CLI tests reject missing, same-file/hard-link and changed exports before target creation or journal access; unchanged independent inputs permit staged import. |
+| ESPO-SOURCE-GUARD-RECOVERY | Synthetic CLI and existing importer recovery checks pass; source content remains private. | passed | 23 focused comparison/import/journal/HTTP recovery tests and full CRM typecheck/tests/build passed; output remains aggregate-only. |
+| ESPO-SOURCE-GUARD-EXTERNAL | Fresh source export and coordinated live migration acceptance. | pending | User authorized use of open Espo Chrome tab and lead import. Local browser use is disabled in Work settings; fresh export, current target/release and recovery acceptance remain pending. |
 
 ## Exact next actions
 
-1. Prioritize the pending Espo lead migration: inspect current import/recovery readiness and safely address remaining source and synthetic acceptance gaps before any live write.
-   Files: `docs/ESPO-LEAD-MIGRATION.md`, `docs/ESPO-VPS-HANDOFF.md`, `context-vault/Sessions/2026-12-07-espo-migration.md`
+1. After local browser access is enabled, obtain a fresh complete Espo export without modifying source records, compare it privately with the reviewed export and inspect aggregate changes.
+   Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-07-espo-migration.md`
 
-2. When external acceptance resumes, verify public forms and coordinated routing worker on the target.
-   Files: `context-vault/Sessions/2026-12-08-intake-language.md`
+2. Verify current target, deployed compatibility, source/intake coordination, backup and recovery before executing the user-authorized create-only import; reconcile results before cutover.
+   Files: `docs/ESPO-VPS-HANDOFF.md`, `scripts/espo-import.mjs`
+
+3. Continue independent approved source work while external browser or release conditions remain unavailable.
+   Files: `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -222,12 +225,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Mobile bulk enquiry changes are default-off; target access, partial-write recovery and device acceptance remain pending. The counselor selector uses the existing bounded staff list; ambiguous batches require individual review.
 - Counselor specialties and branch routing remain default-off; target staff schema, active-team branch data, worker/client coordination and load are unverified. Language may be absent at intake. Existing branch restrictions fail closed if branch routing is disabled; uncertain settings writes retain the staff lock.
 - Optional intake language is stored in original lead details and only initializes preferences when no saved preference exists. Real browser and target worker acceptance remain pending; no historical data was changed.
+- Espo apply requires separate matching source exports but cannot prove freshness or freeze Espo. The user authorized export/import, while Chrome access is disabled in Work settings. Target, concurrent public intake, deployed status support and recovery must be verified before any live writes.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T18:43:22.899Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T18:44:03.956Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/test.log`
-- **passed**: `npm run build` (2026-12-08T18:44:10.875Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T18:47:56.670Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9O2mkP/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T18:48:39.657Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9O2mkP/test.log`
+- **passed**: `npm run build` (2026-12-08T18:48:46.996Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9O2mkP/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -425,7 +429,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Last verified full read-only preflight: 5,433 ready, zero conflicts. Actual import, fresh export comparison and coordinated live release remain pending; browser use is disabled in current Work settings.
+- **espoMigration**: User confirmed Espo open in Chrome and authorized export/import. Browser inventory reports local browser use disabled in Work settings. Last read-only preflight 5,433 ready and zero conflicts; actual import has not occurred.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

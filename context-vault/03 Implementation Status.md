@@ -1355,3 +1355,5 @@ Native manager bulk enquiry updates are staged behind `CRM_MOBILE_BULK_LEADS_ENA
 Counselor routing specialty settings and matching are staged on web/native and disabled by default. Target schema, worker and real-client acceptance remain pending. [[Sessions/2026-12-08-routing-specialties]]
 
 Optional preferred-language intake and initial routing fallback are staged in source. Target worker and real browser acceptance remain pending. [[Sessions/2026-12-08-intake-language]]
+
+Espo import source consistency checking is staged and synthetically tested. No actual lead import has been performed; fresh source and live release/target acceptance remain pending. [[Sessions/2026-12-08-espo-source-guard]]

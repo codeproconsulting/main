@@ -1108,3 +1108,5 @@ Routing specialties require the optional staff attribute and coordinated worker/
 Branch routing is separately gated by `CRM_ROUTING_BRANCH_ENABLED`; native branch settings additionally require `CRM_MOBILE_ROUTING_BRANCH_ENABLED`. Existing branch rules prevent routing if their gate is later disabled. Target team records, coordinated clients/worker and rollback acceptance remain pending. [[Sessions/2026-12-08-routing-specialties]]
 
 Optional intake language uses existing lead details storage. Routing requires the separately gated counselor-specialty feature and coordinated public/worker deployment; target and real-browser acceptance remain pending. [[Sessions/2026-12-08-intake-language]]
+
+The staged Espo apply command requires a separate current export through `--latest`; target, recovery, source coordination and release checks remain outstanding. [[Sessions/2026-12-08-espo-source-guard]]
