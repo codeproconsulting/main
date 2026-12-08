@@ -16,14 +16,14 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(submissionId)) {
     throw new Response("Reload the enquiry to start a new booking.",{status:400});
   }
-  const title = field(form,"title",300), location = field(form,"location",1000);
+  const title = field(form,"title",300), location = field(form,"location",1000), availabilityOverrideReason=field(form,"availabilityOverrideReason",1000);
   const startsAt = appointmentTime(field(form,"startsAt",40)), endsAt = appointmentTime(field(form,"endsAt",40));
   if (!title || endsAt <= startsAt) throw new Response("Enter a title and an end time after the start.",{status:400});
   const appointmentId = createHash("sha256").update(`booking:${staff.$id}:${leadId}:${submissionId}`).digest("hex").slice(0,36);
   const reminderSetting=form.has("reminderOffsets")?appointmentReminderSetting(field(form,"reminderOffsets",16)):undefined;
   let attendeeSetting:ReturnType<typeof appointmentAttendeeData>|undefined;
   if(form.has('attendees')){let value;try{value=JSON.parse(field(form,'attendees',4000));}catch{throw new Response('Invalid attendee details.',{status:400});}attendeeSetting=appointmentAttendeeData(value);}
-  const fingerprint = createHash("sha256").update(JSON.stringify([title,startsAt,endsAt,location,...(reminderSetting?[reminderSetting.reminderOffsets]:[]),...(attendeeSetting?[attendeeSetting.attendees]:[])])).digest("hex");
+  const fingerprint = createHash("sha256").update(JSON.stringify([title,startsAt,endsAt,location,...(reminderSetting?[reminderSetting.reminderOffsets]:[]),...(attendeeSetting?[attendeeSetting.attendees]:[]),...(availabilityOverrideReason?['availabilityOverride',availabilityOverrideReason]:[])])).digest("hex");
 
   const book = async () => {
     const actor = await getDocument<Staff>("staff",staff.$id);
@@ -36,7 +36,7 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
 
     const intent = await readIfPresent<Activity>("activities",appointmentId);
     let record = await readIfPresent<Appointment>("appointments",appointmentId);
-    const details = {appointmentId,owner:lead.owner,fingerprint,startsAt,endsAt};
+    const details = {appointmentId,owner:lead.owner,fingerprint,startsAt,endsAt,...(availabilityOverrideReason?{availabilityOverrideReason}: {})};
     const matchesPending = (item:Appointment) => item.leadId===leadId&&item.owner===lead.owner&&item.title===title&&item.startsAt===startsAt&&item.endsAt===endsAt&&item.location===location&&item.notes===""&&item.status==="Booked"&&item.version===1&&(!reminderSetting||item.reminderOffsets===reminderSetting.reminderOffsets)&&(!attendeeSetting||item.attendees===attendeeSetting.attendees);
     if (intent) {
       const original = JSON.parse(intent.details);
@@ -54,7 +54,7 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
       throw new Response("The booking history needs reconciliation.",{status:409});
     }
     if (!record) {
-      enforceCounselorAvailability(owner,startsAt,endsAt);
+      enforceCounselorAvailability(owner,startsAt,endsAt,actor,availabilityOverrideReason);
       await assertCalendarAvailable(lead.owner,[{startsAt,endsAt}],new Set());
       if (!intent) {
         await createDocument("activities",{actor:actor.$id,entityId:leadId,entityType:"lead",event:"Appointment booking requested",
@@ -71,7 +71,7 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
       }
     }
     try{await updateDocument("activities",appointmentId,{event:"Appointment booked",details:JSON.stringify({...details,state:"completed"})});}
-    catch(error){if(attendeeSetting||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true')throw new UnconfirmedMutation('Appointment booked but its audit needs reconciliation.');throw error;}
+    catch(error){if(attendeeSetting||availabilityOverrideReason||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true')throw new UnconfirmedMutation('Appointment booked but its audit needs reconciliation.');throw error;}
     return record;
   };
   return serialized(`lead:${leadId}`,()=>serialized(staffAccessLock,()=>serialized(appointmentCalendarLock,book)));

@@ -234,7 +234,7 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     const endsAt = appointmentTime(mobileEdit === "outcome"||mobileEdit === "reminders" ? current!.endsAt : field(form, "endsAt", 40));
     const status = mobileEdit === "reminders"?current!.status:field(form, "status", 30);
     const title = (teamManager || mobileEdit) ? current!.title : field(form, "title", 300);
-    const reason = field(form, "reason", 2000);
+    const reason = field(form, "reason", 2000),availabilityOverrideReason=field(form,"availabilityOverrideReason",1000);
     if(reminderEdit&&!reason)throw new Response("Record a reason for changing reminder times.",{status:400});
     if (!title || endsAt <= startsAt || !["Booked", "Completed", "Cancelled", "No show"].includes(status)) {
       throw new Response("Enter a title, a valid time range and a booking status.", { status: 400 });
@@ -255,7 +255,8 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     if ((moved || (changedStatus && ["Cancelled", "No show"].includes(status))) && !reason) {
       throw new Response("Enter a reason for rescheduling, cancellation or no-show.", { status: 400 });
     }
-    if (status === "Booked" && (!current || moved)) enforceCounselorAvailability(assignee,startsAt,endsAt);
+    if(availabilityOverrideReason&&(status!=="Booked"||current&&!moved))throw new Response("An availability override applies only to a new booking or reschedule.",{status:400});
+    const availabilityOverrideUsed=status === "Booked" && (!current || moved) ? enforceCounselorAvailability(assignee,startsAt,endsAt,staff,availabilityOverrideReason):false;
     if (status === "Booked") await assertCalendarAvailable(lead.owner, [{ startsAt, endsAt }], new Set(id ? [id] : []));
 
     if(form.has('attendeesPresent')&&(current||teamManager||mobileEdit))throw new Response('Use the attendee editor for existing appointments.',{status:400});
@@ -263,7 +264,7 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     const payload = { ...reminderSetting,...attendeeSetting,leadId, owner: lead.owner, title, startsAt, endsAt, status, location: teamManager || mobileEdit ? current!.location : field(form, "location", 1000), notes: teamManager || mobileEdit ? current!.notes : field(form, "notes", 10000), version: (current?.version ?? 0) + 1 };
     const appointmentId = current?.$id ?? randomUUID();
     if(current&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"){const {requireNextAction}=await import("./next-action.server");await requireNextAction(lead,{appointmentId:current.$id,appointment:{$id:appointmentId,...payload}});}
-    const details = { appointmentId, fromVersion: current?.version ?? 0, toVersion: payload.version, status, startsAt, endsAt, reason,...(reminderSetting?{beforeReminderOffsets:current?.reminderOffsets||"60,1440",...reminderSetting}:{}) };
+    const details = { appointmentId, fromVersion: current?.version ?? 0, toVersion: payload.version, status, startsAt, endsAt, reason,...(availabilityOverrideUsed?{availabilityOverrideReason}:{}),...(reminderSetting?{beforeReminderOffsets:current?.reminderOffsets||"60,1440",...reminderSetting}:{}) };
     const event = await audit(staff, leadId, "lead", "Appointment save requested", { ...details, state: "pending" });
     let record;
     try {
@@ -275,14 +276,14 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     } catch (error) {
       if(attendeeSetting&&!current){if(definitiveWriteRejection(error))throw error;const confirmed=await getDocument<Appointment>("appointments",appointmentId).catch(()=>null);if(confirmed&&confirmed.leadId===leadId&&confirmed.owner===lead.owner&&confirmed.version===payload.version&&confirmed.attendees===attendeeSetting.attendees&&confirmed.startsAt===startsAt&&confirmed.endsAt===endsAt&&confirmed.title===title&&confirmed.status===status&&confirmed.location===payload.location&&confirmed.notes===payload.notes&&(!reminderSetting||confirmed.reminderOffsets===reminderSetting.reminderOffsets))record=confirmed;else throw new UnconfirmedMutation('Appointment booking needs reconciliation before retrying.');}
       else if(reminderEdit&&current){const confirmed=await getDocument<Appointment>("appointments",appointmentId).catch(()=>null);if(confirmed&&confirmed.version===payload.version&&confirmed.reminderOffsets===reminderSetting?.reminderOffsets&&confirmed.startsAt===startsAt&&confirmed.endsAt===endsAt&&confirmed.status===status)record=confirmed;else if(definitiveWriteRejection(error))throw error;else throw new UnconfirmedMutation("Appointment reminder settings need reconciliation before retrying.");}
-      else if ((teamManager || mobileEdit || process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true") && !definitiveWriteRejection(error)) {
+      else if ((teamManager || mobileEdit || availabilityOverrideUsed || process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true") && !definitiveWriteRejection(error)) {
         throw new UnconfirmedMutation("The appointment change may have saved. Ask an administrator to reconcile it before retrying.");
       }
       else throw error;
     }
     const complete = updateDocument("activities", event.$id, { event: "Appointment saved", details: JSON.stringify({ ...details, state: "completed" }) });
     if (teamManager&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true") await complete.catch(() => undefined);
-    else if(teamManager||reminderEdit||attendeeSetting||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true")await complete.catch(()=>{throw new UnconfirmedMutation("Appointment saved but its audit needs reconciliation.");});
+    else if(teamManager||reminderEdit||attendeeSetting||availabilityOverrideUsed||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true")await complete.catch(()=>{throw new UnconfirmedMutation("Appointment saved but its audit needs reconciliation.");});
     else await complete;
     return record;
   });

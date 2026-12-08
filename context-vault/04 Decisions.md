@@ -978,3 +978,5 @@ Counselor availability enforcement is separately opt-in and fails closed for mis
 Overnight availability is represented by an end earlier than the start; equal start/end is invalid. A separate gate and client capability protect old clients from silently overwriting overnight hours.
 
 Days off are inclusive local dates with no private reason stored. Disabling leave editing does not bypass stored dates during enabled booking enforcement; malformed stored dates fail closed.
+
+Availability overrides require a current global manager and a nonempty reason. Overrides are only for known outside-hours/day-off slots, are audited, and never bypass appointment conflicts, missing or invalid schedules.

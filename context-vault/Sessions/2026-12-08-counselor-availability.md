@@ -21,3 +21,7 @@ Native overnight checkpoint `e8e8305` is local only. Native typecheck/lint/226 t
 Days-off settings now record up to 30 non-overlapping inclusive local-date ranges without reasons on web/native. Optional booking enforcement respects stored dates even when leave editing is disabled; existing bookings are not modified. Synthetic service, authenticated API/web, native draft and overnight-boundary checks pass. One-off overrides and target/device acceptance remain pending.
 
 Native days-off checkpoint `36b206e` is local only. Native typecheck/lint/228 tests and CRM typecheck/tests/build pass. A reasoned one-off override remains the next source action.
+
+Reasoned one-off overrides now support current global managers on web/native creation and rescheduling behind separate server/mobile gates. They can cover recorded hours or days off, never bypass overlapping appointments or unknown/invalid schedules, and are recorded in audit details and booking retry identity. Synthetic role, web/API, conflict and retry tests pass. Target, browser/device, retained-lock reconciliation and activation remain pending.
+
+Native override checkpoint `e8c41fa` is local only. Native typecheck/lint/228 tests and CRM typecheck/tests/build pass; synthetic override tests cover current manager permissions, conflicting appointments, audit acknowledgement and exact retries. Real target/lock and client acceptance remain pending.

@@ -29,8 +29,8 @@
     {
       "id": "AVAILABILITY-EXCEPTIONS",
       "description": "Support reasoned exceptions, leave and overnight availability.",
-      "status": "pending",
-      "evidence": "Overnight and inclusive leave settings, local-time booking checks and old-client protection pass synthetic web/API/native tests; reasoned overrides remain unimplemented."
+      "status": "passed",
+      "evidence": "Synthetic authenticated web/mobile tests cover manager-only overrides, audit reason, collision denial, lost audit acknowledgement, exact retries and rescheduling; native typecheck/lint/228 tests and CRM verifier pass."
     },
     {
       "id": "AVAILABILITY-EXTERNAL",
@@ -42,18 +42,15 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement a reasoned, explicitly authorized one-off outside-hours booking override with current-owner checks, audit, retry safety and web/native controls.",
+      "action": "Select and implement the next independent approved source feature; preserve target availability acceptance as deferred.",
       "files": [
-        "app/admin/counselor-availability.server.ts",
-        "app/admin/appointment-booking.server.ts",
-        "app/admin/operations.server.ts",
-        "app/admin/work.tsx",
-        "/Users/fidaali/Proconsulting-App/src/AppointmentCreate.tsx"
+        "context-vault/Feature Ledger.md",
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
       ]
     },
     {
       "order": 2,
-      "action": "When deployment resumes, verify private staff fields, coordinated gates, concurrency and real browser/device behavior.",
+      "action": "When release resumes, verify private staff fields, coordinated gates, real Appwrite locks, reconciliation and browser/device workflows before enabling.",
       "files": [
         "deploy/CRM-DEPLOYMENT.md"
       ]
@@ -230,7 +227,7 @@
     "Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.",
     "Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.",
     "Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.",
-    "Optional booking enforcement rejects missing or outside-hours schedules and respects saved leave; one-off overrides remain unsupported and overnight/leave require coordinated gates. Changes require private staff schema and compatible clients."
+    "Optional availability enforcement and manager overrides require coordinated gates and clients. Overrides cannot bypass missing/invalid schedules or overlapping appointments; ambiguous writes may retain locks for reconciliation. Changes require private staff schema and compatible clients."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -435,31 +432,31 @@
     "documentVersions": "Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.",
     "teamQueueDisclosure": "Source only; no production deployment or target acceptance.",
     "ghostFeatured": "Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.",
-    "counselorAvailability": "Days-off settings and local-date enforcement staged; native 36b206e local only. Authenticated and focused tests, native typecheck/lint/228 tests and CRM verifier pass. Overrides, target schema, deployment and device acceptance pending."
+    "counselorAvailability": "Weekly, overnight, days-off and reasoned manager overrides staged behind default-off gates; native e8c41fa local only. Synthetic web/API/native, native typecheck/lint/228 tests and CRM verifier pass; target, real-client and deployment acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:40:29.379Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OBtZxD/typecheck.log"
+      "checkedAt": "2026-12-08T12:50:12.204Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ngIp5G/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:41:10.381Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OBtZxD/test.log"
+      "checkedAt": "2026-12-08T12:50:54.097Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ngIp5G/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:41:17.040Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OBtZxD/build.log"
+      "checkedAt": "2026-12-08T12:51:00.972Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ngIp5G/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T12:41:30.104Z",
-  "verifiedSourceFingerprint": "bf39998e71c318daf274097e7d39c7b9d75fc657fdf02775c0a4e6660d495e91"
+  "updatedAt": "2026-12-08T12:51:22.461Z",
+  "verifiedSourceFingerprint": "d5af05839d9f7890d6ac585f4d8bd7797236857fa1d0bdefa3dd3f3e78d25977"
 }

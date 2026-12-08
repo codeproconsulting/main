@@ -1058,3 +1058,5 @@ CAL-AVAILABILITY-01 stages optional server-side weekly-hours validation for new 
 CAL-AVAILABILITY-01 adds gated overnight and midnight-end schedules with old-client overwrite protection and synthetic cross-midnight tests. Leave, outside-hours overrides and external acceptance remain open. [[Sessions/2026-12-08-counselor-availability]]
 
 CAL-AVAILABILITY-01 stages web/native days-off controls and booking checks for inclusive local dates, with synthetic scope, stale-write and overnight tests. One-off overrides and external acceptance remain open. [[Sessions/2026-12-08-counselor-availability]]
+
+CAL-AVAILABILITY-01 stages reasoned global-manager one-off overrides on web/native booking and rescheduling. Synthetic role, audit, conflict, retry and client checks pass; target/browser/device acceptance remains pending. [[Sessions/2026-12-08-counselor-availability]]

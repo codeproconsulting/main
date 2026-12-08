@@ -1090,3 +1090,5 @@ Counselor availability: `app/admin/counselor-availability.ts`, `.server.ts`, `.t
 Scoped booking availability is implemented in `app/admin/counselor-availability.server.ts`, `app/admin/work.tsx`, `app/admin/mobile-api.ts` and native `src/AppointmentCreate.tsx`.
 
 Days-off settings use `app/admin/counselor-leave.tsx`, shared availability service/domain and mobile API; native controls are in `src/CounselorLeave.tsx`.
+
+Reasoned booking overrides are handled by `app/admin/counselor-availability.server.ts`, appointment booking/operations and web/mobile clients.

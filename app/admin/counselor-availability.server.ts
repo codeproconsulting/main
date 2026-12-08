@@ -1,6 +1,6 @@
 import {getDocument,updateDocument} from '~/lib/appwrite.server';
 import {allow,audit,definitiveWriteRejection,serialized,staffAccessLock,UnconfirmedMutation,writableEnquiry} from './crm.server';
-import {canUseCRM,isRestrictedManager,type Staff} from './domain';
+import {canManage,canUseCRM,isRestrictedManager,type Staff} from './domain';
 import {availabilityContains,parseAvailability,parseLeave,type Availability} from './counselor-availability';
 type Profile=Staff&{availabilitySchedule?:string;availabilityLeave?:string};
 function enabled(){if(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED!=='true')throw new Response('Availability settings are unavailable.',{status:404});}
@@ -18,14 +18,17 @@ export async function leadCounselorAvailability(staff:Staff,leadId:string){
  return serialized(`lead:${leadId}`,()=>serialized(staffAccessLock,async()=>{const actor=await current(staff),lead=await writableEnquiry(actor,leadId);if(!lead.owner)return {leadVersion:lead.version,status:'unassigned' as const,schedule:null,enforced:process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED==='true'};const owner=await getDocument<Profile>('staff',lead.owner);if(!owner.active||owner.revocationPending||!canUseCRM(owner)||isRestrictedManager(owner))return {leadVersion:lead.version,status:'unavailable' as const,schedule:null,enforced:process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED==='true'};const raw=owner.availabilitySchedule||'';if(!raw)return {leadVersion:lead.version,status:'unset' as const,schedule:null,enforced:process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED==='true'};let schedule=null;try{schedule=parseAvailability(JSON.parse(raw));}catch{}const leaveVisible=process.env.CRM_COUNSELOR_AVAILABILITY_LEAVE_ENABLED==='true'||Boolean(owner.availabilityLeave);let leave=null;if(leaveVisible)try{leave=parseLeave(owner.availabilityLeave?JSON.parse(owner.availabilityLeave):[]);}catch{}return {leadVersion:lead.version,status:schedule?'set' as const:'invalid' as const,schedule,...(leaveVisible?{leave,leaveInvalid:leave===null}:{}),enforced:process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED==='true'};}));
 }
 
+export function counselorAvailabilityOverrideAvailable(staff:Staff){return process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED==='true'&&process.env.CRM_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&canManage(staff);}
 // Call while holding the staff access lock, after fetching the current owner.
-export function enforceCounselorAvailability(owner:Profile,startsAt:string,endsAt:string){
- if(process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED!=='true')return;
+export function enforceCounselorAvailability(owner:Profile,startsAt:string,endsAt:string,actor?:Staff,overrideReason=''){
+ if(overrideReason&&(!actor||!counselorAvailabilityOverrideAvailable(actor)))throw new Response('Availability override is unavailable.',{status:403});
+ if(process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED!=='true')return false;
  if(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED!=='true')throw new Response('Counselor availability enforcement is not configured.',{status:503});
  let schedule=null;try{schedule=owner.availabilitySchedule?parseAvailability(JSON.parse(owner.availabilitySchedule)):null;}catch{}
  if(!schedule)throw new Response('The counselor has not set valid availability. Ask them to update it before booking.',{status:409});
  let leave:ReturnType<typeof parseLeave>=[];if(process.env.CRM_COUNSELOR_AVAILABILITY_LEAVE_ENABLED==='true'||owner.availabilityLeave){try{leave=parseLeave(owner.availabilityLeave?JSON.parse(owner.availabilityLeave):[]);}catch{leave=null;}if(!leave)throw new Response('The counselor’s leave calendar needs review before booking.',{status:409});}
- if(!availabilityContains(schedule,startsAt,endsAt,leave))throw new Response('The selected time is outside the counselor’s recorded availability. Choose another time or ask them to update their hours.',{status:400});
+ if(!availabilityContains(schedule,startsAt,endsAt,leave)){if(overrideReason)return true;throw new Response('The selected time is outside the counselor’s recorded availability. Choose another time or ask them to update their hours.',{status:400});}
+ if(overrideReason)throw new Response('This time is within recorded availability; remove the override reason.',{status:400});return false;
 }
 
 function leaveEnabled(){enabled();if(process.env.CRM_COUNSELOR_AVAILABILITY_LEAVE_ENABLED!=='true')throw new Response('Leave settings are unavailable.',{status:404});}

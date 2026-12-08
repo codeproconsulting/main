@@ -1057,3 +1057,5 @@ Optional default-off counselor availability enforcement checks the current owner
 Optional overnight weekly windows wrap to the following local day, including midnight and week boundaries; older clients cannot overwrite existing overnight schedules without capability acknowledgement.
 
 Counselor days off use a separate private staff field and gated web/native settings. Stored inclusive local-date ranges participate in optional booking enforcement even if leave editing is later disabled.
+
+Optional global-manager availability overrides require an explicit reason, are recorded in appointment audit details, and run under the same staff/calendar locks; they never bypass overlapping appointments or invalid schedules.
