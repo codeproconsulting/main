@@ -1,3 +1,4 @@
+import {documentVersionLinks} from './document-version-store.server';
 import { documentCategories, documentLimit, documentStatuses, type ClientDocument } from "./document-domain";
 import { createHash,randomUUID } from "node:crypto";
 import { AppwriteError, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
@@ -26,6 +27,7 @@ export async function documentsFor(staff: Staff, leadId: string, view: "full" | 
   const lead = await leadFor(staff, leadId);
   const teamScoped = isRestrictedManager(staff);
   const documents: ClientDocument[] = [];
+  const history=process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true"?await documentVersionLinks(leadId):null;
   let cursor: string | undefined;
   while (true) {
     const filters = [query("equal", "leadId", [lead.$id]), query("orderDesc", "$createdAt"), query("limit", undefined, [100])];
@@ -35,8 +37,9 @@ export async function documentsFor(staff: Staff, leadId: string, view: "full" | 
     const page = (await listDocuments<ClientDocument>("documents", filters)).documents;
     documents.push(...page);
     if (page.length < 100) {
-      if (teamScoped || view === "checklist") await leadFor(staff, leadId);
-      return { lead, documents };
+      if(history){const byId=new Map(documents.map(doc=>[doc.$id,doc]));if(byId.size!==documents.length)throw new Response("Document version history needs review.",{status:503});for(const link of history.links){const previous=byId.get(link.previous),next=byId.get(link.next);if(!previous||!next||previous.category!==next.category)throw new Response("Document version history needs review.",{status:503});previous.superseded=true;previous.replacedBy=next.$id;next.replaces=previous.$id;}const current=await documentVersionLinks(leadId);if(current.version!==history.version||JSON.stringify(current.links)!==JSON.stringify(history.links))throw new Response("Document versions changed. Reload.",{status:409});}
+      if (teamScoped || view === "checklist" || history) {const fresh=await leadFor(staff, leadId);if(history&&fresh.version!==lead.version)throw new Response("Enquiry changed. Reload.",{status:409});}
+      return { lead, documents, versionLinksVersion:history?.version };
     }
     if (page.at(-1)?.$id === cursor) throw new Response("Could not page documents safely.", {status:503});
     cursor = page.at(-1)!.$id;

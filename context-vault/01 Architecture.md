@@ -1043,3 +1043,5 @@ A default-off mobile capability can issue account-bound follow-up creation forms
 Communication permission review uses a bounded ID-cursor scan of scoped leads and their private preference records under the shared staff access lock. It returns only name, stage and recorded state after version/access rechecks; missing preferences remain unknown and no marketing consent is inferred.
 
 Manual document requests use actor/lead/submission-derived activity IDs under existing enquiry and staff locks. The paged history scans lead activity and rechecks access; recording is distinct from outbound messaging or delivery.
+
+Document replacement links are stored in a private per-enquiry version-chain record; document views derive superseded state and checklist readiness from the chain. Web and native mutations share authorization, lead locks and audit handling. Source is gated and target provisioning remains pending.

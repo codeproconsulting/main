@@ -1,3 +1,4 @@
+import {linkDocumentVersions} from './document-versions.server';
 import {documentRequestHistory,recordDocumentRequest} from './document-requests.server';
 import {communicationReview} from './communication-review.server';
 import {intakeLeadsFor} from "./intake-leads.server";
@@ -498,9 +499,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if(params.resource === "lead-documents"){
       const staff=await mobileStaff(request),id=recordId(request,"lead");
-      const {documents}=await documentsFor(staff,id);
+      const {lead,documents,versionLinksVersion}=await documentsFor(staff,id);
       await leadFor(await mobileStaff(request),id);
-      return reply({leadId:id,documentRequestsAvailable:process.env.CRM_DOCUMENT_REQUEST_HISTORY_ENABLED==="true"&&process.env.CRM_MOBILE_DOCUMENT_REQUEST_HISTORY_ENABLED==="true",statuses:documentStatuses,upload:{submissionId:randomUUID(),categories:documentCategories,maxBytes:documentLimit},documents:documents.map(doc=>({id:doc.$id,name:doc.name||doc.category,category:doc.category,mime:["application/pdf","image/jpeg","image/png","image/webp"].includes(doc.mime)?doc.mime:"",canDownload:Number.isFinite(Date.parse(doc.scannedAt||""))&&["application/pdf","image/jpeg","image/png","image/webp"].includes(doc.mime),status:doc.status,state:documentState(doc),expiryDay:expiryDay(doc.expiresAt),reviewVersion:doc.reviewVersion??0,reviewNotes:doc.reviewNotes??"",canReview:Number.isFinite(Date.parse(doc.scannedAt||""))}))});
+      return reply({leadId:id,...(versionLinksVersion!==undefined&&process.env.CRM_MOBILE_DOCUMENT_VERSIONING_ENABLED==="true"?{documentVersioning:{leadVersion:lead.version,linkVersion:versionLinksVersion}}:{}),documentRequestsAvailable:process.env.CRM_DOCUMENT_REQUEST_HISTORY_ENABLED==="true"&&process.env.CRM_MOBILE_DOCUMENT_REQUEST_HISTORY_ENABLED==="true",statuses:documentStatuses,upload:{submissionId:randomUUID(),categories:documentCategories,maxBytes:documentLimit},documents:documents.map(doc=>({id:doc.$id,name:doc.name||doc.category,category:doc.category,mime:["application/pdf","image/jpeg","image/png","image/webp"].includes(doc.mime)?doc.mime:"",canDownload:Number.isFinite(Date.parse(doc.scannedAt||""))&&["application/pdf","image/jpeg","image/png","image/webp"].includes(doc.mime),status:doc.status,state:documentState(doc),...(versionLinksVersion!==undefined&&process.env.CRM_MOBILE_DOCUMENT_VERSIONING_ENABLED==="true"?{superseded:!!doc.superseded,replaces:doc.replaces||"",replacedBy:doc.replacedBy||""}:{}),expiryDay:expiryDay(doc.expiresAt),reviewVersion:doc.reviewVersion??0,reviewNotes:doc.reviewNotes??"",canReview:Number.isFinite(Date.parse(doc.scannedAt||""))}))});
     }
     if (params.resource === "application-documents") {
       const staff = await mobileStaff(request), id = recordId(request,"application");
@@ -1232,6 +1233,9 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='dueAt,leadVersion,submissionId,title'||!Number.isSafeInteger(body.leadVersion)||body.leadVersion<1||typeof body.submissionId!=='string'||typeof body.title!=='string'||typeof body.dueAt!=='string')return reply({error:'Invalid offline follow-up.'},400);
       const form=new FormData();for(const key of ['submissionId','title','dueAt'])form.set(key,body[key]);
       const task=await createTask(staff,id,form,{expectedLeadVersion:body.leadVersion,managerOnly:false});return reply({id:task.$id,status:task.status,version:task.version});
+    }
+    if(params.resource==='document-versions'){
+      if(process.env.CRM_MOBILE_DOCUMENT_VERSIONING_ENABLED!=='true')return reply({error:'Document versioning is unavailable.'},404);if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const staff=await mobileStaff(request),id=recordId(request,'lead'),raw=await(await boundedBody(request,4096,'Document versions')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='leadVersion,linkVersion,next,nextVersion,previous,previousVersion,reason')return reply({error:'Invalid document version fields.'},400);return reply(await linkDocumentVersions(staff,id,body));
     }
     if(params.resource==='document-requests'){
       if(process.env.CRM_MOBILE_DOCUMENT_REQUEST_HISTORY_ENABLED!=='true')return reply({error:'Document request history is unavailable.'},404);if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const staff=await mobileStaff(request),id=recordId(request,'lead'),raw=await(await boundedBody(request,4096,'Document request')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='category,channel,note,submissionId'||['category','channel','note','submissionId'].some(key=>typeof body[key]!=='string'))return reply({error:'Invalid document request.'},400);await recordDocumentRequest(staff,id,body);return reply({saved:true,nextSubmissionId:randomUUID()});

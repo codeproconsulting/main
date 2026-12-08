@@ -3,46 +3,46 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-document-request-history]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-document-versions]].
 
 ## Resume here
 
-**Session:** 2026-12-08-document-request-history
+**Session:** 2026-12-08-document-versions
 
-**Active feature:** DOC-REQUEST-HISTORY-01
+**Active feature:** DOC-VERSION-01
 
 **State:** in_progress
 
-**Objective:** Record and review manual document requests across web and native CRM without sending messages.
+**Objective:** Link document replacements into auditable version chains and use current versions in checklists across web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Record category, channel and optional notes with idempotent submission and current lead access
-- Provide paged request history on web and native
-- Keep manual activity distinct from outbound delivery
+- Explicitly link same-category private documents with version and access checks
+- Retain old documents and exclude superseded records from checklist readiness
+- Prevent unsafe duplicate moves and support web/native version linking
 
 ## Out of scope
 
-- Sending customer messages, provider delivery, deployment and physical-device acceptance
+- Automatic deletion, deployment, target schema provisioning and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DOCUMENT-REQUEST-SERVICE | Scoped idempotent request logging and history preserve access and error boundaries. | passed | Three synthetic service tests cover current scope, deterministic duplicate handling, changed payload, ambiguous write/readback and paged activity history; the mobile API and actual web loader/action tests also passed. |
-| DOCUMENT-REQUEST-CLIENTS | Web and native support recording and reviewing request history. | passed | Web document link and record/history screen plus native document panel are staged; two native interaction checks cover recording and retained unconfirmed drafts after background/recheck. |
-| DOCUMENT-REQUEST-CHECKS | Focused and repository checks pass. | passed | CRM verifier passed typecheck, tests and build; native typecheck/lint and 220 tests passed. After adding native response validation, typecheck/lint and two focused interactions passed again. |
-| DOCUMENT-REQUEST-EXTERNAL | Verify target activity paging, recovery and real browser/device use before release. | pending | Target Appwrite query/lock, browser/device, deployment and OTA remain deferred. |
+| DOCUMENT-VERSION-SERVICE | Version links are authorized, conflict-safe, auditable and preserve checklist correctness. | passed | 20 focused service and route tests pass; source preserves files, checks authorization and versions, and fails closed on uncertain writes. |
+| DOCUMENT-VERSION-CLIENTS | Web and native can review and link document versions. | passed | Authenticated web/native route test and two native interaction tests pass; native commit 5bc6212 is local. |
+| DOCUMENT-VERSION-CHECKS | Focused and repository checks pass. | passed | CRM session verifier typecheck, tests and build passed; native typecheck, lint and 222 tests passed. |
+| DOCUMENT-VERSION-EXTERNAL | Provision and verify target schema, coordinated rollout and browser/device acceptance. | pending | Deferred; no target provisioning, deployment or device acceptance performed. |
 
 ## Exact next actions
 
-1. Continue the next approved CRM source feature; retain document request target and device checks as deferred.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-08-document-request-history.md`
+1. Continue the next independent approved source feature in the ledger while external document-version acceptance remains deferred.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
-2. Resume Espo import after focused compatibility release deployment and verification.
-   Files: `context-vault/Sessions/2026-12-07-espo-migration.md`, `docs/ESPO-VPS-HANDOFF.md`
+2. When release work is resumed, provision and verify the private chain collection, coordinated writers and compatible clients, then run synthetic target and browser/device checks.
+   Files: `deploy/CRM-DEPLOYMENT.md`, `scripts/appwrite-schema.mjs`
 
 ## Known risks and unfinished work
 
@@ -214,12 +214,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Offline follow-up creation queues up to five non-recurring items per account and uses the saved enquiry version. Conflicts and lost-access outcomes require review; unconfirmed requests may require operator reconciliation. Actual Router, target and physical-device acceptance remain pending.
 - Communication review scans up to 200 scoped records and returns at most 25 matches per request while holding the shared staff lock. Target cursor/ID queries, production contention, real device and release acceptance remain unverified; recorded permission is not marketing consent.
 - Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.
+- Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T07:02:30.266Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qZeZoV/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T07:03:10.147Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qZeZoV/test.log`
-- **passed**: `npm run build` (2026-12-08T07:03:16.843Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qZeZoV/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T11:11:27.151Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tp2yft/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T11:12:06.562Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tp2yft/test.log`
+- **passed**: `npm run build` (2026-12-08T11:12:18.296Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tp2yft/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -424,5 +425,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **offlineFollowUpCreation**: Native and API source staged default-off; target, real Router/device, deployment and OTA acceptance remain pending. Native commit b3cfc1e is local with no remote.
 - **communicationReview**: Web/native source staged default-off; target, browser/device, deployment and OTA remain pending. Native commit bb12314 is local with no remote.
 - **documentRequestHistory**: Web/native manual log and history staged default-off; target, browser/device, deployment and OTA remain pending. Native commit 2a9729c is local with no remote.
+- **documentVersions**: Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

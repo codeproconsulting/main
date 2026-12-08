@@ -628,6 +628,7 @@ export async function moveDuplicateDocument(staff: Staff, sourceId: string, form
     if (!source.owner || source.owner !== retained.owner || (source.teamId || "") !== (retained.teamId || "") || closedLeadStages.includes(retained.stage)) {
       throw new Response("Both enquiries need the same counselor and team, and the retained enquiry must be open.", { status: 409 });
     }
+    if(process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true"){const {documentHasVersionLink}=await import('./document-version-store.server');if(await documentHasVersionLink(sourceId,documentId))throw new Response('Linked document versions must remain together. Review the version history before moving.',{status:409});}
     const changes = { leadId: retainedId, reviewVersion: version + 1 };
     const details = { reason, documentId, before: { leadId: sourceId, reviewVersion: version }, after: changes };
     let event;

@@ -1074,3 +1074,5 @@ Native metadata recovery autosave: `useArticleMetadataRecovery.ts`; server suppo
 
 - `app/admin/document-requests.server.ts` and `document-requests.tsx`: scoped manual document request logging and paged web history.
 - `/Users/fidaali/Proconsulting-App/src/DocumentRequests.tsx`: native request form, history and unconfirmed-write recovery.
+
+Document replacement source: `app/admin/document-version-store.server.ts`, `app/admin/document-versions.server.ts`, document domain/listing and web/mobile API; native `src/DocumentVersions.tsx` and `src/LeadDocuments.tsx`. Focused tests cover service, routes and native interaction.

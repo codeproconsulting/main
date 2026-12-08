@@ -19,6 +19,9 @@ export type ClientDocument = {
   scannedAt?: string;
   reviewVersion?: number;
   reviewNotes?: string;
+  superseded?: boolean;
+  replaces?: string;
+  replacedBy?: string;
 };
 
 export function expiryDay(value: string) {
@@ -33,9 +36,9 @@ export function documentState(doc: Pick<ClientDocument, "status" | "expiresAt" |
   return doc.status;
 }
 
-export function documentChecklist(documents: Pick<ClientDocument, "category" | "status" | "expiresAt" | "scannedAt">[], now = Date.now()) {
+export function documentChecklist(documents: Pick<ClientDocument, "category" | "status" | "expiresAt" | "scannedAt" | "superseded">[], now = Date.now()) {
   return documentCategories.map(category => {
-    const states = documents.filter(doc => doc.category === category).map(doc => documentState(doc, now));
+    const states = documents.filter(doc => doc.category === category && !doc.superseded).map(doc => documentState(doc, now));
     const status = states.includes("Accepted") ? "Ready" : !states.length ? "Not uploaded"
       : states.includes("Pending review") ? "Awaiting review" : "Needs attention";
     return { category, status };

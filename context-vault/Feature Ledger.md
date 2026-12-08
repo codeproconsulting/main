@@ -1038,3 +1038,5 @@ MOB-OFFLINE-CREATE-01 stages saved-enquiry follow-up creation with account-bound
 CRM-COMM-REVIEW-01 stages web/native scoped review by recorded communication permission or do-not-contact state. Missing preferences stay unknown and are not marketing consent. Cursor scanning, authorization, malformed records and UI are synthetically tested; target/query, device and release acceptance remain pending. [[Sessions/2026-12-08-communication-review]]
 
 DOC-REQUEST-HISTORY-01 stages manual document request logging and paged history on web/native using scoped, idempotent private activity records. It does not send messages or prove delivery. Target, real browser/device and release acceptance remain pending. [[Sessions/2026-12-08-document-request-history]]
+
+DOC-VERSION-01: source implemented and synthetic web/API/native interaction checks passed; target provisioning, coordinated rollout and physical-device acceptance remain pending. See [[Sessions/2026-12-08-document-versions]].

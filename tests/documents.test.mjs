@@ -15,7 +15,7 @@ const sample=()=>new File([pdf],'synthetic.pdf',{type:'application/pdf'});
 const reject=status=>error=>error instanceof Response&&error.status===status;
 const json=(value,status=200)=>Response.json(value,{status});
 const leadId='synthetic-lead';
-let vite,workflow,domain,storage,scanner,stores,files,ranges,behavior,scanned,mobile,duplicateReview,auth;
+let vite,workflow,domain,storage,scanner,stores,files,ranges,behavior,scanned,mobile,duplicateReview,auth,documentsPage;
 
 before(async()=>{
  scanner=await documentScanner(bytes=>{scanned=bytes.length;return behavior.verdict;});
@@ -26,13 +26,14 @@ before(async()=>{
  storage=await vite.ssrLoadModule('/app/admin/storage.server.ts');
  mobile=await vite.ssrLoadModule('/app/admin/mobile-api.ts');
  duplicateReview=await vite.ssrLoadModule('/app/admin/duplicate-review.tsx');
+ documentsPage=await vite.ssrLoadModule('/app/admin/documents.tsx');
  auth=await vite.ssrLoadModule('/app/admin/auth.server.ts');
  globalThis.fetch=async(input,options={})=>{
   const url=new URL(input);
   const method=options.method??'GET';
   if(url.pathname.endsWith('/account/sessions/email'))return json({secret:'synthetic-doc-session',expire:new Date(Date.now()+3600000).toISOString()});
   if(url.pathname.endsWith('/account'))return json({$id:behavior.accountId??counselor.$id});
-  const doc=url.pathname.match(/\/collections\/(leads|documents|activities|crm_teams|staff)\/documents(?:\/([^/]+))?$/);
+  const doc=url.pathname.match(/\/collections\/(leads|documents|activities|crm_teams|staff|document_version_chains)\/documents(?:\/([^/]+))?$/);
   if(doc){
    const [,collection,id]=doc;
    const store=collection==='crm_teams'?new Map([['alpha',{status:'active'}]]):stores[collection];
@@ -104,7 +105,7 @@ before(async()=>{
  };
 });
 beforeEach(()=>{
- stores={staff:new Map([[counselor.$id,counselor]]),leads:new Map([[leadId,{$id:leadId,owner:counselor.$id}]]),documents:new Map(),activities:new Map()};
+ stores={staff:new Map([[counselor.$id,counselor]]),leads:new Map([[leadId,{$id:leadId,owner:counselor.$id}]]),documents:new Map(),activities:new Map(),document_version_chains:new Map()};
  files=new Map();
  ranges=[];
  behavior={verdict:'stream: OK\0',downloads:0};
@@ -368,3 +369,5 @@ test('authenticated duplicate document move preserves file and current scoped do
   let release,entered,read;const wait=new Promise(r=>release=r),hit=new Promise(r=>entered=r),initialRead=new Promise(r=>read=r);behavior.pauseDocumentPatch={enter:entered,wait};const moving=move('racing',0);await hit;behavior.onDocumentRead=read;const downloading=workflow.downloadClientDocument(counselor,'racing');await initialRead;release();assert.equal((await moving).success,true);await assert.rejects(()=>downloading,reject(409));assert.equal(behavior.downloads,2);
  } finally{delete process.env.CRM_DUPLICATE_DOCUMENT_MOVE_ENABLED;}
 });
+
+test('web and native link reviewed document versions without deleting files',async()=>{process.env.CRM_DOCUMENT_VERSIONING_ENABLED='true';process.env.CRM_MOBILE_DOCUMENT_VERSIONING_ENABLED='true';try{stores.leads.get(leadId).version=1;const base={leadId,category:'Passport',expiresAt:'',scannedAt:'2030-01-01T00:00:00Z',reviewVersion:1,mime:'application/pdf',reviewNotes:''};stores.documents.set('old',{$id:'old',name:'Old synthetic',...base,status:'Accepted'});stores.documents.set('new',{$id:'new',name:'New synthetic',...base,status:'Pending review'});const send=async(resource,options={})=>{const request=new Request('https://crm.example.invalid/admin/mobile/v1/'+resource,options);return (request.method==='GET'?mobile.loader:mobile.action)({request,params:{resource:resource.split('?')[0]},context:{}});};const login=await send('session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'synthetic@example.invalid',password:'synthetic'})}),{token}=await login.json(),headers={Authorization:`Bearer ${token}`};const before=await(await send('lead-documents?id='+leadId,{headers})).json();assert.equal(before.documentVersioning.linkVersion,0);const payload={leadVersion:1,linkVersion:0,previous:'old',previousVersion:1,next:'new',nextVersion:1,reason:'Synthetic'},linked=await send('document-versions?id='+leadId,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(payload)});assert.equal(linked.status,200);const after=await(await send('lead-documents?id='+leadId,{headers})).json();assert.equal(after.documents.find(row=>row.id==='old').superseded,true);assert.equal(after.documents.find(row=>row.id==='new').replaces,'old');const webLogin=await auth.signIn(new Request('https://crm.example.invalid/admin/login',{headers:{Origin:'https://crm.example.invalid'}}),'synthetic@example.invalid','synthetic'),cookie=webLogin.headers.get('Set-Cookie').split(';')[0],url='https://crm.example.invalid/admin/leads/'+leadId+'/documents',web=await documentsPage.loader({request:new Request(url,{headers:{Cookie:cookie}}),params:{id:leadId}});assert.equal(web.data.versionLinksVersion,1);const form=new URLSearchParams({intent:'link-version',leadVersion:'1',linkVersion:'0',previous:'old:1',next:'new:1',reason:'Synthetic'}),action=await documentsPage.action({request:new Request(url,{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:form}),params:{id:leadId}});assert.equal(action.success,true);assert.equal(stores.documents.size,2);}finally{delete process.env.CRM_DOCUMENT_VERSIONING_ENABLED;delete process.env.CRM_MOBILE_DOCUMENT_VERSIONING_ENABLED;}});

@@ -1317,3 +1317,5 @@ MOB-OFFLINE-CREATE-01 stages offline follow-up creation on native saved enquirie
 CRM-COMM-REVIEW-01 is staged behind default-off web/mobile flags. It reviews recorded permissions and restrictions; marketing consent and outbound messaging are separate. Target, browser/device and release acceptance remain pending. [[Sessions/2026-12-08-communication-review]]
 
 DOC-REQUEST-HISTORY-01 stages manual request records on web/native behind default-off flags. Delivery, target query/recovery and real browser/device acceptance remain separate. [[Sessions/2026-12-08-document-request-history]]
+
+DOC-VERSION-01 is implemented in source behind default-off gates: scoped, audited document replacement links, current-version checklist semantics, duplicate-move guard, and web/native interfaces. Local synthetic acceptance passed; target schema, compatible-client rollout and real-device acceptance remain pending.

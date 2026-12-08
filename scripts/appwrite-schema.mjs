@@ -1,5 +1,6 @@
 // Repeatable setup: creates missing schema and applies explicitly documented safe defaults; never drops records.
 export const schema = {
+ document_version_chains: {fields:{leadId:36,links:30000,version:'integer'},indexes:{}},
  lead_next_action_exceptions: {fields:{leadId:36,reason:1000,expiresAt:40,active:'boolean',version:'integer'},indexes:{}},
  inactivity_review_policy: {fields:{enabled:'boolean',days:'integer',trackingSince:40,version:'integer'},indexes:{}},
  document_checklist_templates: {fields:{name:100,kind:30,country:150,categories:1000,active:'boolean',version:'integer'},indexes:{active:['active']}},
