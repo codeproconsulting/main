@@ -1045,3 +1045,5 @@ Communication permission review uses a bounded ID-cursor scan of scoped leads an
 Manual document requests use actor/lead/submission-derived activity IDs under existing enquiry and staff locks. The paged history scans lead activity and rechecks access; recording is distinct from outbound messaging or delivery.
 
 Document replacement links are stored in a private per-enquiry version-chain record; document views derive superseded state and checklist readiness from the chain. Web and native mutations share authorization, lead locks and audit handling. Source is gated and target provisioning remains pending.
+
+Default-off Appwrite featured ordering scans published article metadata in bounded pages, then loads the selected records; the ordinary chronological listing and Ghost path remain available. Immigration listing now exposes pagination.

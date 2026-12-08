@@ -966,3 +966,5 @@ Document replacements retain previous files. An explicit linear link supersedes 
 Ghost featured normalization accepts only boolean or numeric 0/1 values. Existing imported posts are not overwritten; source checksum compatibility is preserved, and historical reconciliation needs review.
 
 Historical Ghost featured discrepancies are reported for editorial review; the comparison never writes Appwrite and does not infer that staff edits should be overwritten.
+
+Featured ordering is separately gated and scans at most 10,000 published records, failing closed rather than silently omitting articles; a verified index is needed for larger collections or lower request cost. Ghost and chronological feeds retain their ordering.

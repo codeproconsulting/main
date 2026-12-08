@@ -1080,3 +1080,5 @@ DOC-VERSION-01 is staged only. Follow [[../deploy/CRM-DEPLOYMENT|CRM deployment 
 New Ghost imports carry valid featured flags in post metadata. Existing posts are intentionally skipped; compare original export with current editorial state before any separate reconciliation. Public Ghost remains active until migration acceptance.
 
 For a read-only historical featured comparison, follow the command and report-handling instructions in [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]]. This does not reconcile records or authorize cutover.
+
+Appwrite featured-first listing ordering requires explicit flags and target compatibility/load checks; the bounded scan and migration limitations are documented in [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]].

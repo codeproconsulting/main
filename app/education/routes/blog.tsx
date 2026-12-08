@@ -54,7 +54,7 @@ function formatDate(dateStr: string | null | undefined): string {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const page = Math.max(1, Math.min(10000, Number.parseInt(new URL(request.url).searchParams.get("page") || "1", 10) || 1));
-  const [listing, recent] = await Promise.all([loadListing("education", page, POSTS_PER_PAGE), loadListing("education", 1, 3)]);
+  const [listing, recent] = await Promise.all([loadListing("education", page, POSTS_PER_PAGE, true), loadListing("education", 1, 3)]);
   return { ...listing, recentPosts: recent.docs };
 }
 

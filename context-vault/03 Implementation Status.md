@@ -1325,3 +1325,5 @@ CAL-WEEK-01 team queue disclosure now exposes incomplete results on web follow-u
 CMS-GHOST-FEATURED-01 stages retention of valid Ghost featured flags for new Appwrite imports and the dry-run report. Existing posts and original source checksums are unchanged; historical reconciliation and target acceptance remain pending.
 
 CMS-GHOST-FEATURED-01 now includes a read-only historical comparison command distinguishing missing, ambiguous, malformed, unset, matching and conflicting records; synthetic command tests pass. No target comparison or automated reconciliation was performed.
+
+CMS-GHOST-FEATURED-01 stages gated featured-first ordering across Appwrite blog pages and immigration blog pagination. Synthetic tests pass; target query/load, concurrent edits, browser and migration acceptance remain pending.

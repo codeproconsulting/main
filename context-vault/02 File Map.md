@@ -1082,3 +1082,5 @@ Team queue incomplete-result disclosures reach `app/admin/tasks.tsx`, `app/admin
 Ghost featured normalization is in `scripts/ghost-featured.mjs`, used by `scripts/import-ghost.mjs`; synthetic import coverage is in `tests/ghost-featured.test.mjs`.
 
 `scripts/compare-ghost-featured.mjs` produces a private, read-only comparison of source featured flags with imported posts; normalization and comparison live in `scripts/ghost-featured.mjs`.
+
+Featured listing ordering is in `app/lib/public-content.server.ts`, opted into by the education and immigration blog routes. `tests/blog-render.test.mjs` covers synthetic pagination and failure cases.

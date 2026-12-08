@@ -10,9 +10,9 @@ export async function loadArticle(section: string, slug: string | undefined) {
     throw new Response("The blog is temporarily unavailable. Please try again shortly.", { status: 503, headers: { "Retry-After": "60", "Cache-Control": "no-store" } });
   }
 }
-export async function loadListing(section: string, page = 1, limit = 12) {
+export async function loadListing(section: string, page = 1, limit = 12, featuredOrder = false) {
   try {
-    const result = await readPublicContent(section, "", page, limit);
+    const result = await readPublicContent(section, "", page, limit, featuredOrder);
     return { ...result, page, totalPages: Math.ceil(result.totalDocs / limit), hasNextPage: page * limit < result.totalDocs, hasPrevPage: page > 1 };
   } catch {
     throw new Response("The blog is temporarily unavailable. Please try again shortly.", { status: 503, headers: { "Retry-After": "60", "Cache-Control": "no-store" } });

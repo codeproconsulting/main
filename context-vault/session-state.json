@@ -16,33 +16,38 @@
   "acceptance": [
     {
       "id": "GHOST-FEATURED-SOURCE",
-      "description": "New imports preserve recognized featured values and retries retain existing post edits.",
+      "description": "New imports retain valid featured flags and historical discrepancies can be reviewed without writes.",
       "status": "passed",
-      "evidence": "Synthetic new-import, retry, read-only historical comparison and command tests pass; final CRM typecheck, tests and build pass."
+      "evidence": "Synthetic import, retry and read-only comparison tests passed."
+    },
+    {
+      "id": "FEATURED-ORDER-SOURCE",
+      "description": "Public education and immigration lists order featured posts across pages without changing Ghost ordering.",
+      "status": "passed",
+      "evidence": "23 synthetic blog rendering/order/pagination checks and final CRM typecheck, test suite and build passed."
     },
     {
       "id": "GHOST-FEATURED-EXTERNAL",
-      "description": "Review previously imported posts and accept the target migration.",
+      "description": "Review previous imports and verify target queries, performance and migration acceptance.",
       "status": "pending",
-      "evidence": "No target reconciliation or migration acceptance performed."
+      "evidence": "Target comparison, Appwrite ordering/performance, browser and provider cutover not performed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Design and implement featured placement across paginated Appwrite public listings without disturbing chronological results or Ghost fallback; preserve editor changes and audit migration requirements.",
+      "action": "Continue with the next independent approved source feature in the ledger; keep featured migration and target acceptance pending.",
       "files": [
-        "app/lib/public-content.server.ts",
-        "scripts/appwrite-schema.mjs",
-        "app/admin/content.server.ts"
+        "context-vault/Feature Ledger.md",
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
       ]
     },
     {
       "order": 2,
-      "action": "When target migration resumes, run the read-only comparison and review discrepancies before any reconciliation or provider cutover.",
+      "action": "Before enabling featured ordering or cutover, verify target query compatibility, load and concurrent edits; compare and review existing imported featured values.",
       "files": [
-        "scripts/compare-ghost-featured.mjs",
-        "deploy/CRM-DEPLOYMENT.md"
+        "deploy/CRM-DEPLOYMENT.md",
+        "scripts/compare-ghost-featured.mjs"
       ]
     }
   ],
@@ -215,7 +220,8 @@
     "Offline follow-up creation queues up to five non-recurring items per account and uses the saved enquiry version. Conflicts and lost-access outcomes require review; unconfirmed requests may require operator reconciliation. Actual Router, target and physical-device acceptance remain pending.",
     "Communication review scans up to 200 scoped records and returns at most 25 matches per request while holding the shared staff lock. Target cursor/ID queries, production contention, real device and release acceptance remain unverified; recorded permission is not marketing consent.",
     "Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.",
-    "Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually."
+    "Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.",
+    "Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -426,24 +432,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:35:24.929Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/typecheck.log"
+      "checkedAt": "2026-12-08T11:41:18.204Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:36:04.330Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/test.log"
+      "checkedAt": "2026-12-08T11:41:59.170Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:36:10.658Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/build.log"
+      "checkedAt": "2026-12-08T11:42:06.057Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T11:36:22.908Z",
-  "verifiedSourceFingerprint": "544364d5db347bfd8d3bdb3d40118aaaaab45966097a2d36945addfd7746363b"
+  "updatedAt": "2026-12-08T11:42:17.566Z",
+  "verifiedSourceFingerprint": "18b2bda361238d52e972eade99a38bdc3d10d91bebbf195b74bc3db7afa74638"
 }

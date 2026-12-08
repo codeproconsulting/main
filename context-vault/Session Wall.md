@@ -31,16 +31,17 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| GHOST-FEATURED-SOURCE | New imports preserve recognized featured values and retries retain existing post edits. | passed | Synthetic new-import, retry, read-only historical comparison and command tests pass; final CRM typecheck, tests and build pass. |
-| GHOST-FEATURED-EXTERNAL | Review previously imported posts and accept the target migration. | pending | No target reconciliation or migration acceptance performed. |
+| GHOST-FEATURED-SOURCE | New imports retain valid featured flags and historical discrepancies can be reviewed without writes. | passed | Synthetic import, retry and read-only comparison tests passed. |
+| FEATURED-ORDER-SOURCE | Public education and immigration lists order featured posts across pages without changing Ghost ordering. | passed | 23 synthetic blog rendering/order/pagination checks and final CRM typecheck, test suite and build passed. |
+| GHOST-FEATURED-EXTERNAL | Review previous imports and verify target queries, performance and migration acceptance. | pending | Target comparison, Appwrite ordering/performance, browser and provider cutover not performed. |
 
 ## Exact next actions
 
-1. Design and implement featured placement across paginated Appwrite public listings without disturbing chronological results or Ghost fallback; preserve editor changes and audit migration requirements.
-   Files: `app/lib/public-content.server.ts`, `scripts/appwrite-schema.mjs`, `app/admin/content.server.ts`
+1. Continue with the next independent approved source feature in the ledger; keep featured migration and target acceptance pending.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
-2. When target migration resumes, run the read-only comparison and review discrepancies before any reconciliation or provider cutover.
-   Files: `scripts/compare-ghost-featured.mjs`, `deploy/CRM-DEPLOYMENT.md`
+2. Before enabling featured ordering or cutover, verify target query compatibility, load and concurrent edits; compare and review existing imported featured values.
+   Files: `deploy/CRM-DEPLOYMENT.md`, `scripts/compare-ghost-featured.mjs`
 
 ## Known risks and unfinished work
 
@@ -213,12 +214,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Communication review scans up to 200 scoped records and returns at most 25 matches per request while holding the shared staff lock. Target cursor/ID queries, production contention, real device and release acceptance remain unverified; recorded permission is not marketing consent.
 - Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.
 - Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.
+- Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T11:35:24.929Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T11:36:04.330Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/test.log`
-- **passed**: `npm run build` (2026-12-08T11:36:10.658Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Ibvh6K/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T11:41:18.204Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T11:41:59.170Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/test.log`
+- **passed**: `npm run build` (2026-12-08T11:42:06.057Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

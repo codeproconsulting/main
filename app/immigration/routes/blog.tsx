@@ -18,13 +18,14 @@ export function meta() {
   ];
 }
 
-export async function loader() {
-  const result = await loadListing("immigration", 1, 100);
-  return { posts: result.docs.map(normalize) };
+export async function loader({request}: {request:Request}) {
+  const page=Math.max(1,Math.min(10000,Number.parseInt(new URL(request.url).searchParams.get("page")||"1",10)||1));
+  const result = await loadListing("immigration", page, 12, true);
+  return { posts: result.docs.map(normalize), page, totalPages:result.totalPages };
 }
 
 export default function Blog() {
-  const { posts } = useLoaderData<typeof loader>();
+  const { posts, page, totalPages } = useLoaderData<typeof loader>();
 
   return (
     <>
@@ -105,6 +106,7 @@ export default function Blog() {
                 })}
               </div>
             )}
+            {totalPages>1&&<nav aria-label="Blog pagination" className="flex gap-4 mt-8">{page>1&&<Link to={page===2?"/immigration/blog":`?page=${page-1}`}>Previous</Link>}<span>Page {page} of {totalPages}</span>{page<totalPages&&<Link to={`?page=${page+1}`}>Next</Link>}</nav>}
           </div>
         </section>
       </main>
