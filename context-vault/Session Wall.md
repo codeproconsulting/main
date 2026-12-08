@@ -3,46 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-counselor-availability]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-espo-reconciliation]].
 
 ## Resume here
 
-**Session:** 2026-12-08-counselor-availability
+**Session:** 2026-12-08-espo-reconciliation
 
-**Active feature:** CAL-AVAILABILITY-01
+**Active feature:** MIG-ESPO-RECONCILE-02
 
 **State:** in_progress
 
-**Objective:** Let counselors define weekly availability and integrate it into web and native appointment workflows.
+**Objective:** Give operators private, read-only record-level Espo reconciliation and target source-claim inventory.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Store explicitly selected weekly hours and IANA timezone with current access and audit
-- Expose settings on web and native
-- Provide scoped availability review for appointment booking
+- Report source ordinals, generated target identities and changed-field names without source values
+- Optionally inspect bounded target provenance claims without writes
 
 ## Out of scope
 
-- Provider calendar sync, automatic deployment and physical-device acceptance
+- Live import, provisioning, production deployment and automatic record changes
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| AVAILABILITY-SETTINGS | Authorized staff can save explicit recurring hours on web and native with conflict and draft safeguards. | passed | Synthetic timezone, service, authenticated web/mobile API, native background and stale-draft tests pass; CRM verifier and native typecheck/lint/225 tests pass. |
-| AVAILABILITY-BOOKING | Appointment workflows display current counselor availability and handle conflicts safely. | passed | Synthetic authenticated booking/reschedule tests pass missing and outside-hours rejection, appointment conflict and completed retry after hours change; timezone/DST tests and CRM verifier pass. |
-| AVAILABILITY-EXCEPTIONS | Support reasoned exceptions, leave and overnight availability. | passed | Synthetic authenticated web/mobile tests cover manager-only overrides, audit reason, collision denial, lost audit acknowledgement, exact retries and rescheduling; native typecheck/lint/228 tests and CRM verifier pass. |
-| AVAILABILITY-EXTERNAL | Target schema, real browser/device and rollout verification. | pending | Deferred; no target provisioning or deployment. |
+| ESPO-RECONCILE-DETAIL | Private record-level reconciliation and bounded target claim inventory work without exposing source values or writing target data. | passed | 20 focused Espo reconciliation/import and HTTP fixture tests pass; CRM typecheck, tests and build pass. Reports exclude source values, are exclusive owner-only files outside the repository, and no target writes occur. |
+| ESPO-RECONCILE-TARGET | Verify target pagination, permissions and post-import reconciliation against an approved deployment. | pending | No production import, target comparison or deployment performed. |
 
 ## Exact next actions
 
-1. Select and implement the next independent approved source feature; preserve target availability acceptance as deferred.
+1. Continue the next independent approved source workflow while Espo release and import remain deferred.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
-2. When release resumes, verify private staff fields, coordinated gates, real Appwrite locks, reconciliation and browser/device workflows before enabling.
-   Files: `deploy/CRM-DEPLOYMENT.md`
+2. When migration release is resumed, obtain a fresh source export, verify target scan pagination/permissions and review a private reconciliation report before action.
+   Files: `docs/ESPO-LEAD-MIGRATION.md`, `scripts/espo-reconcile.mjs`
 
 ## Known risks and unfinished work
 
@@ -217,12 +214,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.
 - Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.
 - Optional availability enforcement and manager overrides require coordinated gates and clients. Overrides cannot bypass missing/invalid schedules or overlapping appointments; ambiguous writes may retain locks for reconciliation. Changes require private staff schema and compatible clients.
+- Espo detailed reconciliation and target claim inventory are live reads rather than a snapshot; target pagination, report handling and migration release remain unverified. No leads imported.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T12:50:12.204Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ngIp5G/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T12:50:54.097Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ngIp5G/test.log`
-- **passed**: `npm run build` (2026-12-08T12:51:00.972Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ngIp5G/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T12:55:46.970Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T12:56:28.264Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/test.log`
+- **passed**: `npm run build` (2026-12-08T12:56:35.202Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -431,5 +429,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **teamQueueDisclosure**: Source only; no production deployment or target acceptance.
 - **ghostFeatured**: Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.
 - **counselorAvailability**: Weekly, overnight, days-off and reasoned manager overrides staged behind default-off gates; native e8c41fa local only. Synthetic web/API/native, native typecheck/lint/228 tests and CRM verifier pass; target, real-client and deployment acceptance pending.
+- **espoReconciliation**: Private detailed report and bounded source-claim inventory source tested; no live target access or writes in this session. Import and target acceptance remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

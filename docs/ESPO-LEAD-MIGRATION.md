@@ -78,3 +78,15 @@ During review and import, the command emits aggregate progress to standard error
 The current journal records an opaque run owner before target locking and a per-record begin marker before attempting either CRM lock. Read-only inspection reports the pending phase and whether each importer, lead and staff lock belongs to that run, another owner, or is absent. It supports the same delimiter options as the import. It does not prove that a stopped network request cannot complete later, identify a live process, delete locks or resume automatically. Journals from the earlier staged format are rejected for manual review; no production import has used that format.
 
 The staged preflight scans up to 10,000 existing target leads (64 MiB maximum) and indexes both stored and normalized contact fields in memory; it caches owner reads and uses at most six lead workers. It fails closed if pagination or bounds are unsafe. Each actual write repeats live owner and indexed contact checks under the existing locks and journal. The scan is not a transactional snapshot, and public intake and other non-participating writers still require coordination. No source or target records are printed.
+
+## Private detailed reconciliation
+
+For a read-only record-level report, run:
+
+```sh
+npm run espo:reconcile -- --file /private/path/leads.csv --mapping /private/path/mapping.json --report-file /private/path/reconciliation.json --inventory-target
+```
+
+The report path must be absolute, outside the repository and not already exist. The file is created with owner-only permissions. It contains source and mapping checksums, source record ordinals (not physical CSV line numbers), generated target IDs, match status and names of changed fields; it does not contain source names, contact details or field values. Console output stays aggregate-only. Keep the report and source files private. A failed target read produces no report; an interrupted local report write can leave an incomplete file, so use a new path after checking it.
+
+`--inventory-target` performs an additional bounded scan of at most 10,000 target records and 64 MiB. It counts target records with self-consistent provenance claiming this source but absent from the supplied export, and separately flags malformed or inconsistent claims. These are review hints, not proof of deletion or identity; the inventory and record comparison are live reads, not a transaction. Coordinate writers for an exact reconciliation, verify actual Appwrite pagination and permissions, and review discrepancies before any manual action. The command never modifies Appwrite, provisions infrastructure or releases locks.

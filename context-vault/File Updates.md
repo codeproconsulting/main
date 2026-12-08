@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 8, 2026, 5:50 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 8, 2026, 5:55 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,11 +8,6 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `app/admin/appointment-booking.server.ts`
-- `app/admin/counselor-availability.server.ts`
-- `app/admin/mobile-api.ts`
-- `app/admin/operations.server.ts`
-- `app/admin/work.tsx`
-- `deploy/CRM-DEPLOYMENT.md`
-- `tests/counselor-availability.test.mjs`
-- `tests/mobile-api.test.mjs`
+- `docs/ESPO-LEAD-MIGRATION.md`
+- `scripts/espo-reconcile.mjs`
+- `tests/espo-reconcile.test.mjs`

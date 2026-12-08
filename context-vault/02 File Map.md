@@ -1092,3 +1092,5 @@ Scoped booking availability is implemented in `app/admin/counselor-availability.
 Days-off settings use `app/admin/counselor-leave.tsx`, shared availability service/domain and mobile API; native controls are in `src/CounselorLeave.tsx`.
 
 Reasoned booking overrides are handled by `app/admin/counselor-availability.server.ts`, appointment booking/operations and web/mobile clients.
+
+`scripts/espo-reconcile.mjs` supports private detailed reconciliation and optional target claim inventory; tests are in `tests/espo-reconcile.test.mjs` and operator instructions in `docs/ESPO-LEAD-MIGRATION.md`.

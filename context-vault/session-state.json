@@ -1,48 +1,35 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-08-counselor-availability",
+  "sessionId": "2026-12-08-espo-reconciliation",
   "sessionStatus": "in_progress",
-  "activeFeature": "CAL-AVAILABILITY-01",
-  "objective": "Let counselors define weekly availability and integrate it into web and native appointment workflows.",
+  "activeFeature": "MIG-ESPO-RECONCILE-02",
+  "objective": "Give operators private, read-only record-level Espo reconciliation and target source-claim inventory.",
   "scope": [
-    "Store explicitly selected weekly hours and IANA timezone with current access and audit",
-    "Expose settings on web and native",
-    "Provide scoped availability review for appointment booking"
+    "Report source ordinals, generated target identities and changed-field names without source values",
+    "Optionally inspect bounded target provenance claims without writes"
   ],
   "outOfScope": [
-    "Provider calendar sync, automatic deployment and physical-device acceptance"
+    "Live import, provisioning, production deployment and automatic record changes"
   ],
   "acceptance": [
     {
-      "id": "AVAILABILITY-SETTINGS",
-      "description": "Authorized staff can save explicit recurring hours on web and native with conflict and draft safeguards.",
+      "id": "ESPO-RECONCILE-DETAIL",
+      "description": "Private record-level reconciliation and bounded target claim inventory work without exposing source values or writing target data.",
       "status": "passed",
-      "evidence": "Synthetic timezone, service, authenticated web/mobile API, native background and stale-draft tests pass; CRM verifier and native typecheck/lint/225 tests pass."
+      "evidence": "20 focused Espo reconciliation/import and HTTP fixture tests pass; CRM typecheck, tests and build pass. Reports exclude source values, are exclusive owner-only files outside the repository, and no target writes occur."
     },
     {
-      "id": "AVAILABILITY-BOOKING",
-      "description": "Appointment workflows display current counselor availability and handle conflicts safely.",
-      "status": "passed",
-      "evidence": "Synthetic authenticated booking/reschedule tests pass missing and outside-hours rejection, appointment conflict and completed retry after hours change; timezone/DST tests and CRM verifier pass."
-    },
-    {
-      "id": "AVAILABILITY-EXCEPTIONS",
-      "description": "Support reasoned exceptions, leave and overnight availability.",
-      "status": "passed",
-      "evidence": "Synthetic authenticated web/mobile tests cover manager-only overrides, audit reason, collision denial, lost audit acknowledgement, exact retries and rescheduling; native typecheck/lint/228 tests and CRM verifier pass."
-    },
-    {
-      "id": "AVAILABILITY-EXTERNAL",
-      "description": "Target schema, real browser/device and rollout verification.",
+      "id": "ESPO-RECONCILE-TARGET",
+      "description": "Verify target pagination, permissions and post-import reconciliation against an approved deployment.",
       "status": "pending",
-      "evidence": "Deferred; no target provisioning or deployment."
+      "evidence": "No production import, target comparison or deployment performed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Select and implement the next independent approved source feature; preserve target availability acceptance as deferred.",
+      "action": "Continue the next independent approved source workflow while Espo release and import remain deferred.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -50,9 +37,10 @@
     },
     {
       "order": 2,
-      "action": "When release resumes, verify private staff fields, coordinated gates, real Appwrite locks, reconciliation and browser/device workflows before enabling.",
+      "action": "When migration release is resumed, obtain a fresh source export, verify target scan pagination/permissions and review a private reconciliation report before action.",
       "files": [
-        "deploy/CRM-DEPLOYMENT.md"
+        "docs/ESPO-LEAD-MIGRATION.md",
+        "scripts/espo-reconcile.mjs"
       ]
     }
   ],
@@ -227,7 +215,8 @@
     "Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.",
     "Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.",
     "Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.",
-    "Optional availability enforcement and manager overrides require coordinated gates and clients. Overrides cannot bypass missing/invalid schedules or overlapping appointments; ambiguous writes may retain locks for reconciliation. Changes require private staff schema and compatible clients."
+    "Optional availability enforcement and manager overrides require coordinated gates and clients. Overrides cannot bypass missing/invalid schedules or overlapping appointments; ambiguous writes may retain locks for reconciliation. Changes require private staff schema and compatible clients.",
+    "Espo detailed reconciliation and target claim inventory are live reads rather than a snapshot; target pagination, report handling and migration release remain unverified. No leads imported."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -432,31 +421,32 @@
     "documentVersions": "Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.",
     "teamQueueDisclosure": "Source only; no production deployment or target acceptance.",
     "ghostFeatured": "Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.",
-    "counselorAvailability": "Weekly, overnight, days-off and reasoned manager overrides staged behind default-off gates; native e8c41fa local only. Synthetic web/API/native, native typecheck/lint/228 tests and CRM verifier pass; target, real-client and deployment acceptance pending."
+    "counselorAvailability": "Weekly, overnight, days-off and reasoned manager overrides staged behind default-off gates; native e8c41fa local only. Synthetic web/API/native, native typecheck/lint/228 tests and CRM verifier pass; target, real-client and deployment acceptance pending.",
+    "espoReconciliation": "Private detailed report and bounded source-claim inventory source tested; no live target access or writes in this session. Import and target acceptance remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:50:12.204Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ngIp5G/typecheck.log"
+      "checkedAt": "2026-12-08T12:55:46.970Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:50:54.097Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ngIp5G/test.log"
+      "checkedAt": "2026-12-08T12:56:28.264Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:51:00.972Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ngIp5G/build.log"
+      "checkedAt": "2026-12-08T12:56:35.202Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T12:51:22.461Z",
-  "verifiedSourceFingerprint": "d5af05839d9f7890d6ac585f4d8bd7797236857fa1d0bdefa3dd3f3e78d25977"
+  "updatedAt": "2026-12-08T12:56:52.496Z",
+  "verifiedSourceFingerprint": "5c7272fe6193bd89abbc47d86a072ecc18abfcd8b3687acda67a626dc1491b60"
 }

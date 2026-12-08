@@ -1059,3 +1059,5 @@ Optional overnight weekly windows wrap to the following local day, including mid
 Counselor days off use a separate private staff field and gated web/native settings. Stored inclusive local-date ranges participate in optional booking enforcement even if leave editing is later disabled.
 
 Optional global-manager availability overrides require an explicit reason, are recorded in appointment audit details, and run under the same staff/calendar locks; they never bypass overlapping appointments or invalid schedules.
+
+Espo reconciliation can optionally write an owner-only report outside the repository with source record ordinals, generated IDs and changed-field names, plus a bounded read-only target source-claim inventory.

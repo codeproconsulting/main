@@ -1094,3 +1094,5 @@ Overnight availability requires a separate default-off gate and coordinated clie
 Days-off editing requires the separate leave gate and private staff attribute; existing bookings are unchanged. Optional enforcement continues to respect stored days off after editing is disabled. See [[../deploy/CRM-DEPLOYMENT|deployment guide]].
 
 Optional reasoned availability overrides are separately gated for server and mobile; target failure/retry, compatible clients and business activation remain unverified. See [[../deploy/CRM-DEPLOYMENT|deployment guide]].
+
+Espo detailed reconciliation is read-only and requires private inputs and an external report path; target inventory is bounded and not a snapshot. See [[../docs/ESPO-LEAD-MIGRATION|Espo migration guide]].

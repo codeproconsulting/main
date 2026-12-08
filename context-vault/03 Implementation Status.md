@@ -1339,3 +1339,5 @@ CAL-AVAILABILITY-01 stages default-off overnight and midnight-end weekly windows
 CAL-AVAILABILITY-01 stages gated days-off settings and local-time booking checks with synthetic web/API/native, stale data and overnight boundary tests. Existing bookings remain unchanged; reasoned overrides, target and device acceptance remain open.
 
 CAL-AVAILABILITY-01 stages separately gated, reasoned global-manager outside-hours/day-off overrides on web/native creation and rescheduling. Synthetic authorization, conflict, audit, retry and client tests pass; target/browser/device acceptance remains open.
+
+MIG-ESPO-RECONCILE-02 stages private record-level reconciliation and bounded target claim inventory. Synthetic privacy, read-failure and importer regression tests pass; target pagination and post-import acceptance remain pending.

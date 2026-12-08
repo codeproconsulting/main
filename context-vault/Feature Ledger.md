@@ -1060,3 +1060,5 @@ CAL-AVAILABILITY-01 adds gated overnight and midnight-end schedules with old-cli
 CAL-AVAILABILITY-01 stages web/native days-off controls and booking checks for inclusive local dates, with synthetic scope, stale-write and overnight tests. One-off overrides and external acceptance remain open. [[Sessions/2026-12-08-counselor-availability]]
 
 CAL-AVAILABILITY-01 stages reasoned global-manager one-off overrides on web/native booking and rescheduling. Synthetic role, audit, conflict, retry and client checks pass; target/browser/device acceptance remains pending. [[Sessions/2026-12-08-counselor-availability]]
+
+MIG-ESPO-RECONCILE-02 stages private record-level reconciliation and bounded target source-claim inventory. Synthetic privacy and failure tests pass; target and post-import acceptance remain pending. [[Sessions/2026-12-08-espo-reconciliation]]
