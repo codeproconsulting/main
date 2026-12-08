@@ -31,9 +31,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| EXPORT-SERVICE | Detailed export preserves source details and enforces access, size, completeness and audit checks. | passed | 28 synthetic reporting tests cover preserved details, bounded scan, role/team rejection and post-audit access revocation; focused mobile API gate and role test passed. |
-| EXPORT-CLIENTS | Web and native clients disclose scope and explicitly request the detailed export. | passed | Web exposes a separately described detailed download; native requires explicit share confirmation and hides it on older servers. Two synthetic native interactions passed. |
-| EXPORT-CHECKS | Feature-specific and repository checks pass. | passed | CRM verifier passed typecheck, tests and build. Native typecheck/lint and 209 tests passed; after the export-only timeout change, native typecheck/lint and two focused interactions passed again. |
+| EXPORT-SERVICE | Detailed export preserves source details and enforces access, size, completeness and audit checks. | passed | 30 synthetic reporting tests cover source-column union, malformed source, formula escaping, output byte cap, role and audit checks; focused API gate/role checks passed. |
+| EXPORT-CLIENTS | Web and native clients disclose scope and explicitly request the detailed export. | passed | Web and native disclose expanded Espo columns and retained JSON; native confirms the share. Focused synthetic native interactions passed. |
+| EXPORT-CHECKS | Feature-specific and repository checks pass. | passed | CRM session verifier passed typecheck, tests and build; 30 focused reporting tests passed including the later expanded-byte test. Native typecheck/lint and two focused share tests passed. |
 | EXPORT-EXTERNAL | Verify target field selection, audit and actual download/share behavior before release. | pending | Target Appwrite, real browser/device, VPS deployment and OTA acceptance remain deferred. |
 
 ## Exact next actions
@@ -210,12 +210,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - All four exported email/phone opt-out and invalid flags were blank; blank is not proof of consent. Imported source flags are display-only until communication restrictions are explicitly handled.
 - Visual recovery includes structural forms but not text entered in a formatting-link input before selecting the action. Older HTML-only drafts require the separately enabled source editor; existing unreviewed drafts and uncertain writes halt autosave.
 - Detailed lead CSV is a live bounded scan, not a snapshot or complete relational backup; it excludes linked records/files. Web cap 20 MB, mobile share-text cap 5 MB, both 10,000 records; target query and actual share remain unverified.
+- Detailed export expands valid Espo source columns while retaining the original details JSON; malformed source rows are marked unavailable. Union limited to 256 fields and 32 KB of headers; output remains subject to the existing byte cap.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T02:47:43.618Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1elUYf/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T02:48:22.919Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1elUYf/test.log`
-- **passed**: `npm run build` (2026-12-08T02:48:30.567Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1elUYf/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T02:51:17.389Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dl6Pgb/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T02:51:57.361Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dl6Pgb/test.log`
+- **passed**: `npm run build` (2026-12-08T02:52:04.532Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dl6Pgb/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -416,6 +417,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **espoMigration**: Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
-- **detailedLeadExport**: Web/mobile source staged default-off; target, browser/device, deployment and OTA remain pending. Mobile commit c3d0f72 is local with no remote.
+- **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

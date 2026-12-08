@@ -312,6 +312,15 @@ export async function exportIntake(staff:Staff, refreshStaff:()=>Promise<Staff>,
   return new Response('\uFEFF'+rows.join('\r\n')+'\r\n',{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="proconsulting-intake.csv"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 }
 
+function sourceFields(details:unknown):{state:string;fields:Map<string,string>} {
+ let parsed:unknown;try{parsed=JSON.parse(typeof details==='string'?details:'');}catch{return {state:'not available',fields:new Map()};}
+ if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!Object.hasOwn(parsed,'espo'))return {state:'not imported from Espo',fields:new Map()};
+ const espo=(parsed as Record<string,unknown>).espo;if(!espo||typeof espo!=='object'||Array.isArray(espo))return {state:'not available',fields:new Map()};
+ const source=espo as Record<string,unknown>,raw=source.raw;if(source.kind!=='espo-lead-v1'||!raw||typeof raw!=='object'||Array.isArray(raw))return {state:'not available',fields:new Map()};
+ const {header,row}=raw as Record<string,unknown>;if(!Array.isArray(header)||!Array.isArray(row)||header.length!==row.length||header.length>256||header.some(label=>typeof label!=='string'||!label.trim())||row.some(value=>typeof value!=='string')||new Set(header).size!==header.length)return {state:'not available',fields:new Map()};
+ return {state:'available',fields:new Map(header.map((label,index)=>[label,row[index]]))};
+}
+
 export async function exportLeads(staff: Staff, refreshStaff: () => Promise<Staff>, detailed = false, maxBytes = 20*1024*1024) {
   if(detailed&&process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED!=="true")throw new Response("Detailed export is unavailable.",{status:404});
   if(!Number.isSafeInteger(maxBytes)||maxBytes<1024||maxBytes>20*1024*1024)throw new Response("Invalid export limit.",{status:400});
@@ -322,13 +331,20 @@ export async function exportLeads(staff: Staff, refreshStaff: () => Promise<Staf
     await requireActiveTeam(staff);
   } else requireReportAccess(staff);
   const fields:readonly (keyof Lead)[]=detailed?[...exportFields,"details","version"]:exportFields;
-  const rows = [fields.map(csvCell).join(",")];let bytes=new TextEncoder().encode(rows[0]).length+5;
+  const encoder=new TextEncoder(),columns=new Set<string>(),records:{base:string;state:string;source:Map<string,string>}[]=[];
+  let bytes=5;
   const { count, truncated } = await scanLeads(fields, lead => {
-    const row=fields.map(field => csvCell(lead[field])).join(",");bytes+=new TextEncoder().encode(row).length+2;
-    if(bytes>maxBytes)throw new Response("Export exceeds the download size limit.",{status:413});
-    rows.push(row);
+    const base=fields.map(field => csvCell(lead[field])).join(","),source=detailed?sourceFields(lead.details):{state:'',fields:new Map<string,string>()};
+    for(const name of source.fields.keys())columns.add(name);
+    if(columns.size>256||encoder.encode(JSON.stringify([...columns])).length>32768)throw new Response("Export contains too many source columns.",{status:413});
+    bytes+=encoder.encode(base).length+2;if(bytes>maxBytes)throw new Response("Export exceeds the download size limit.",{status:413});
+    records.push({base,state:source.state,source:source.fields});
   }, teamScoped ? staff.teamId : undefined);
   if (truncated) throw new Response("Export exceeds 10,000 leads.", { status: 413 });
+  const sourceColumns=[...columns].sort(),header=[...fields,...(detailed?['Espo source fields',...sourceColumns.map(name=>`Espo: ${name}`)]:[])].map(csvCell).join(',');
+  bytes+=encoder.encode(header).length;const rows=[header];
+  for(const record of records){const suffix=detailed?[record.state,...sourceColumns.map(name=>record.source.get(name)??'')].map(csvCell).join(','):'';const line=record.base+(detailed?','+suffix:'');bytes+=encoder.encode(line).length-encoder.encode(record.base).length;if(bytes>maxBytes)throw new Response("Export exceeds the download size limit.",{status:413});rows.push(line);}
+
   const current = await refreshStaff();
   if (teamScoped) requireSameTeam(staff, current);
   else {

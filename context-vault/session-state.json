@@ -18,19 +18,19 @@
       "id": "EXPORT-SERVICE",
       "description": "Detailed export preserves source details and enforces access, size, completeness and audit checks.",
       "status": "passed",
-      "evidence": "28 synthetic reporting tests cover preserved details, bounded scan, role/team rejection and post-audit access revocation; focused mobile API gate and role test passed."
+      "evidence": "30 synthetic reporting tests cover source-column union, malformed source, formula escaping, output byte cap, role and audit checks; focused API gate/role checks passed."
     },
     {
       "id": "EXPORT-CLIENTS",
       "description": "Web and native clients disclose scope and explicitly request the detailed export.",
       "status": "passed",
-      "evidence": "Web exposes a separately described detailed download; native requires explicit share confirmation and hides it on older servers. Two synthetic native interactions passed."
+      "evidence": "Web and native disclose expanded Espo columns and retained JSON; native confirms the share. Focused synthetic native interactions passed."
     },
     {
       "id": "EXPORT-CHECKS",
       "description": "Feature-specific and repository checks pass.",
       "status": "passed",
-      "evidence": "CRM verifier passed typecheck, tests and build. Native typecheck/lint and 209 tests passed; after the export-only timeout change, native typecheck/lint and two focused interactions passed again."
+      "evidence": "CRM session verifier passed typecheck, tests and build; 30 focused reporting tests passed including the later expanded-byte test. Native typecheck/lint and two focused share tests passed."
     },
     {
       "id": "EXPORT-EXTERNAL",
@@ -221,7 +221,8 @@
     "EspoCRM lead migration is a new urgent user priority. No verified Espo importer or actual export was found in this repository. Lead CSV alone may not include related notes, activities, attachments or user mappings; migration and cutover are not yet performed.",
     "All four exported email/phone opt-out and invalid flags were blank; blank is not proof of consent. Imported source flags are display-only until communication restrictions are explicitly handled.",
     "Visual recovery includes structural forms but not text entered in a formatting-link input before selecting the action. Older HTML-only drafts require the separately enabled source editor; existing unreviewed drafts and uncertain writes halt autosave.",
-    "Detailed lead CSV is a live bounded scan, not a snapshot or complete relational backup; it excludes linked records/files. Web cap 20 MB, mobile share-text cap 5 MB, both 10,000 records; target query and actual share remain unverified."
+    "Detailed lead CSV is a live bounded scan, not a snapshot or complete relational backup; it excludes linked records/files. Web cap 20 MB, mobile share-text cap 5 MB, both 10,000 records; target query and actual share remain unverified.",
+    "Detailed export expands valid Espo source columns while retaining the original details JSON; malformed source rows are marked unavailable. Union limited to 256 fields and 32 KB of headers; output remains subject to the existing byte cap."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -419,31 +420,31 @@
     "espoMigration": "Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.",
     "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.",
     "nativeVisualRecovery": "Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.",
-    "detailedLeadExport": "Web/mobile source staged default-off; target, browser/device, deployment and OTA remain pending. Mobile commit c3d0f72 is local with no remote."
+    "detailedLeadExport": "Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T02:47:43.618Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1elUYf/typecheck.log"
+      "checkedAt": "2026-12-08T02:51:17.389Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dl6Pgb/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T02:48:22.919Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1elUYf/test.log"
+      "checkedAt": "2026-12-08T02:51:57.361Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dl6Pgb/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T02:48:30.567Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-1elUYf/build.log"
+      "checkedAt": "2026-12-08T02:52:04.532Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dl6Pgb/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T02:49:03.489Z",
-  "verifiedSourceFingerprint": "def959ddfddc4ab77f8372adce12880b691d69d50c9ee526becb93c01f1e1213"
+  "updatedAt": "2026-12-08T02:52:30.832Z",
+  "verifiedSourceFingerprint": "0501bf3d9b5e889248312c08dc3990b3b77a23d9f537669e41e6709a6b3427d0"
 }

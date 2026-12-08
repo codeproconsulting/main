@@ -952,3 +952,5 @@ New visual drafts retain block changes with the recovery HTML. Older clients can
 A structural form is kept with the private visual draft without applying it to the article. Clients that do not carry the form and unrelated HTML replacements must not silently discard it; explicit draft cancellation uses the checked revision.
 
 Detailed lead exports are separately opted into and limited to global management because they contain saved source details. A bounded live scan rejects excess records or bytes; it does not claim a consistent snapshot or include linked records.
+
+Espo source fields use distinct prefixed CSV columns and a bounded union across source headers. Invalid legacy source rows remain in the JSON field and are marked unavailable; export never silently treats them as fully expanded.
