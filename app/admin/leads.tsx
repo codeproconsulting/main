@@ -199,7 +199,7 @@ export default function Leads() {const displayDate=useStaffDate();
         {initial.tagFilterAvailable&&<input aria-label="Filter by tag" name="tag" defaultValue={tagFilter} maxLength={40} placeholder="Exact tag"/>}
         <button className="crm-button secondary">Apply filters</button>
       </Form>
-      {permissionFilter&&<p className="crm-muted crm-padded">Recorded permission is not marketing consent. This filter is not included in saved views.</p>}
+      {permissionFilter&&<p className="crm-muted crm-padded">Recorded permission is not marketing consent. Results and counts may change while scanning. This filter is not included in saved views.</p>}
       {initial.filterTeams?.limited&&<p className="crm-muted crm-padded">Only the first 100 teams are shown.</p>}
       {initial.intakeFilterAvailable&&<p className="crm-muted crm-padded">Intake matches saved education profiles exactly. Selected records are checked again before bulk updates.</p>}
       {initial.extraFiltersAvailable&&<p className="crm-muted crm-padded">Enter the stored service and destination values; matching depends on database collation.</p>}

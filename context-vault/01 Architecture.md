@@ -1064,4 +1064,4 @@ Espo reconciliation can optionally write an owner-only report outside the reposi
 
 Offline lead stage/priority changes use short-lived account-bound saved forms, an encrypted native queue and explicit foreground sync. The shared lead mutation rechecks actor, ownership and version, retains online policy checks and uses a stable audit/lead marker for idempotent confirmation.
 
-The staged communication-permission enquiry filter joins scoped lead pages with current private preference records, supports tag/intake intersections and rechecks selection status for bulk updates. It is default-off; the bounded scan currently holds the shared staff-access lock. [[Sessions/2026-12-08-permission-filter]]
+The staged communication-permission enquiry filter joins scoped lead pages with current private preference records, supports tag/intake intersections and rechecks selection status for bulk updates. It is default-off; the bounded scan releases the shared staff-access lock between batches and rechecks selected records before returning. [[Sessions/2026-12-08-permission-filter]]
