@@ -1343,3 +1343,5 @@ CAL-AVAILABILITY-01 stages separately gated, reasoned global-manager outside-hou
 MIG-ESPO-RECONCILE-02 stages private record-level reconciliation and bounded target claim inventory. Synthetic privacy, read-failure and importer regression tests pass; target pagination and post-import acceptance remain pending.
 
 MOB-OFFLINE-LEAD-EDIT-01 stages account-bound encrypted stage/priority edit queue, review and explicit native sync through shared lead rules. Synthetic scope, policy, retry, storage and UI tests pass; target, actual Router/device and release acceptance remain pending.
+
+Native next-action, assignment-repair and duplicate follow-up review timestamps use the staff display timezone in local source. Target and device acceptance remain pending. [[Sessions/2026-12-08-staff-timezone-continuation]]

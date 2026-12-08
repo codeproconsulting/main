@@ -3,44 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-offline-lead-edits]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-staff-timezone-continuation]].
 
 ## Resume here
 
-**Session:** 2026-12-08-offline-lead-edits
+**Session:** 2026-12-08-staff-timezone-continuation
 
-**Active feature:** MOB-OFFLINE-LEAD-EDIT-01
+**Active feature:** STAFF-TIMEZONE-01
 
 **State:** in_progress
 
-**Objective:** Support safely queued offline lead stage and priority changes across native and shared CRM rules.
+**Objective:** Apply the staff display timezone consistently to remaining native next-action and reconciliation views.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Versioned account-bound queued edits with explicit review and synchronization
-- Reuse shared lead update policy, current access and idempotent mutation recovery
+- Use existing staff timezone context for read-only timestamps in next-action, assignment repair and duplicate review.
+- Preserve timestamp inputs, stored instants and scheduling boundaries.
 
 ## Out of scope
 
-- Production deployment, OTA and physical-device acceptance
+- Production deployment, OTA, target and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| OFFLINE-LEAD-SERVICE | Scoped idempotent offline stage and priority updates preserve existing online policies and safe recovery. | passed | Synthetic service and authenticated API tests cover retries, changed access, stale versions, closure rules, delegated tasks, required fields and next actions; CRM typecheck, test and build passed. |
-| OFFLINE-LEAD-NATIVE | Native can queue, review and explicitly synchronize saved-enquiry edits with account and stale-state safeguards. | passed | Native source, encrypted queue, review and foreground sync verified by focused synthetic interaction/storage tests; native typecheck, lint and all 238 tests passed. Real Router/device acceptance remains external. |
-| OFFLINE-LEAD-EXTERNAL | Target schema, real client and release acceptance. | pending | Deferred: target Appwrite schema and lock behavior, real Router/device, coordinated deployment and OTA remain unverified. |
+| STAFF-TIMEZONE-SCREENS | Remaining identified native operational timestamps use the current staff timezone. | passed | Native typecheck/lint and 239 tests passed; separately added duplicate-review interaction passed. Focused checks exercise formatted timestamps; native 58b928f local only. |
+| STAFF-TIMEZONE-RELEASE | Target and real-device release acceptance. | pending | Target Appwrite, real browser/device and coordinated deployment/OTA remain deferred. |
 
 ## Exact next actions
 
-1. Continue the next independent approved source feature from the ledger; preserve this feature’s deferred release acceptance.
+1. Continue the next independent approved feature in the ledger; preserve deferred staff timezone release checks.
    Files: `context-vault/Feature Ledger.md`
 
-2. When external acceptance is resumed, verify additive lead schema, failure recovery, matching server/native versions and real-device Router behavior before enabling the feature.
-   Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-08-offline-lead-edits.md`
+2. When external acceptance resumes, verify staff timezone on real clients and target before release.
+   Files: `context-vault/Sessions/2026-12-07-staff-timezone.md`
 
 ## Known risks and unfinished work
 
@@ -220,9 +219,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T14:21:17.868Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T14:22:07.998Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/test.log`
-- **passed**: `npm run build` (2026-12-08T14:22:15.609Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T14:28:23.081Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OTy47N/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T14:29:05.316Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OTy47N/test.log`
+- **passed**: `npm run build` (2026-12-08T14:29:12.314Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OTy47N/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -418,7 +417,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestDelivery**: Daily digest source, web/native consent and synthetic paging/shutdown/failure isolation checks staged. Native 57b6aeb local only; schema, target, provider, device, OTA and deployment remain unverified.
 - **overdueDigestWorker**: Actual email-worker entry point passed isolated synthetic marker/outbox lost-ack restart and opt-out-before-retry checks. Schema unprovisioned; no real provider, target, device or deployment action.
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
-- **staffTimezone**: Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.
+- **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
 - **espoMigration**: Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.

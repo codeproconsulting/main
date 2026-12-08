@@ -1,51 +1,44 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-08-offline-lead-edits",
+  "sessionId": "2026-12-08-staff-timezone-continuation",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-OFFLINE-LEAD-EDIT-01",
-  "objective": "Support safely queued offline lead stage and priority changes across native and shared CRM rules.",
+  "activeFeature": "STAFF-TIMEZONE-01",
+  "objective": "Apply the staff display timezone consistently to remaining native next-action and reconciliation views.",
   "scope": [
-    "Versioned account-bound queued edits with explicit review and synchronization",
-    "Reuse shared lead update policy, current access and idempotent mutation recovery"
+    "Use existing staff timezone context for read-only timestamps in next-action, assignment repair and duplicate review.",
+    "Preserve timestamp inputs, stored instants and scheduling boundaries."
   ],
   "outOfScope": [
-    "Production deployment, OTA and physical-device acceptance"
+    "Production deployment, OTA, target and physical-device acceptance"
   ],
   "acceptance": [
     {
-      "id": "OFFLINE-LEAD-SERVICE",
-      "description": "Scoped idempotent offline stage and priority updates preserve existing online policies and safe recovery.",
+      "id": "STAFF-TIMEZONE-SCREENS",
+      "description": "Remaining identified native operational timestamps use the current staff timezone.",
       "status": "passed",
-      "evidence": "Synthetic service and authenticated API tests cover retries, changed access, stale versions, closure rules, delegated tasks, required fields and next actions; CRM typecheck, test and build passed."
+      "evidence": "Native typecheck/lint and 239 tests passed; separately added duplicate-review interaction passed. Focused checks exercise formatted timestamps; native 58b928f local only."
     },
     {
-      "id": "OFFLINE-LEAD-NATIVE",
-      "description": "Native can queue, review and explicitly synchronize saved-enquiry edits with account and stale-state safeguards.",
-      "status": "passed",
-      "evidence": "Native source, encrypted queue, review and foreground sync verified by focused synthetic interaction/storage tests; native typecheck, lint and all 238 tests passed. Real Router/device acceptance remains external."
-    },
-    {
-      "id": "OFFLINE-LEAD-EXTERNAL",
-      "description": "Target schema, real client and release acceptance.",
+      "id": "STAFF-TIMEZONE-RELEASE",
+      "description": "Target and real-device release acceptance.",
       "status": "pending",
-      "evidence": "Deferred: target Appwrite schema and lock behavior, real Router/device, coordinated deployment and OTA remain unverified."
+      "evidence": "Target Appwrite, real browser/device and coordinated deployment/OTA remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next independent approved source feature from the ledger; preserve this feature’s deferred release acceptance.",
+      "action": "Continue the next independent approved feature in the ledger; preserve deferred staff timezone release checks.",
       "files": [
         "context-vault/Feature Ledger.md"
       ]
     },
     {
       "order": 2,
-      "action": "When external acceptance is resumed, verify additive lead schema, failure recovery, matching server/native versions and real-device Router behavior before enabling the feature.",
+      "action": "When external acceptance resumes, verify staff timezone on real clients and target before release.",
       "files": [
-        "deploy/CRM-DEPLOYMENT.md",
-        "context-vault/Sessions/2026-12-08-offline-lead-edits.md"
+        "context-vault/Sessions/2026-12-07-staff-timezone.md"
       ]
     }
   ],
@@ -415,7 +408,7 @@
     "overdueDigestDelivery": "Daily digest source, web/native consent and synthetic paging/shutdown/failure isolation checks staged. Native 57b6aeb local only; schema, target, provider, device, OTA and deployment remain unverified.",
     "overdueDigestWorker": "Actual email-worker entry point passed isolated synthetic marker/outbox lost-ack restart and opt-out-before-retry checks. Schema unprovisioned; no real provider, target, device or deployment action.",
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
-    "staffTimezone": "Staff timezone web/native source is staged; target/browser/device acceptance and rollout remain pending. See Sessions/2026-12-07-staff-timezone.",
+    "staffTimezone": "Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
     "espoMigration": "Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.",
     "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.",
@@ -436,24 +429,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T14:21:17.868Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/typecheck.log"
+      "checkedAt": "2026-12-08T14:28:23.081Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OTy47N/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T14:22:07.998Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/test.log"
+      "checkedAt": "2026-12-08T14:29:05.316Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OTy47N/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T14:22:15.609Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/build.log"
+      "checkedAt": "2026-12-08T14:29:12.314Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OTy47N/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T14:25:23.493Z",
+  "updatedAt": "2026-12-08T14:29:38.584Z",
   "verifiedSourceFingerprint": "0f1aa2f65c1a81884708ab382f6bb390d51dc0fc3c3f23dec86ae21fd9946898"
 }

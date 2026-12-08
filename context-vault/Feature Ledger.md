@@ -1066,3 +1066,5 @@ MIG-ESPO-RECONCILE-02 stages private record-level reconciliation and bounded tar
 MOB-OFFLINE-LEAD-EDIT-01 starts account-bound offline lead stage/priority editing using shared CRM validation and idempotent synchronization. Not yet implemented. [[Sessions/2026-12-08-offline-lead-edits]]
 
 MOB-OFFLINE-LEAD-EDIT-01 stages saved-enquiry stage/priority edits in an encrypted account-bound queue, with explicit review/sync and shared policy/idempotency checks. Synthetic tests pass; actual Router/device, schema and release acceptance remain open. [[Sessions/2026-12-08-offline-lead-edits]]
+
+STAFF-TIMEZONE-01 continuation formats native next-action, assignment-repair and duplicate follow-up review timestamps using the account zone. Focused interactions and native typecheck/lint/239-test suite passed; an additional duplicate-review test passed separately. Native `58b928f` is local only; target/device and release remain pending. [[Sessions/2026-12-08-staff-timezone-continuation]]

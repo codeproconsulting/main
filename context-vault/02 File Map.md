@@ -1096,3 +1096,5 @@ Reasoned booking overrides are handled by `app/admin/counselor-availability.serv
 `scripts/espo-reconcile.mjs` supports private detailed reconciliation and optional target claim inventory; tests are in `tests/espo-reconcile.test.mjs` and operator instructions in `docs/ESPO-LEAD-MIGRATION.md`.
 
 Offline lead edits: `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, native `src/queued-lead-edits.ts`, `src/saved-lead-edit-forms.ts`, `src/SavedLeadEditForm.tsx`, `src/PendingLeadEdits.tsx`, `src/sync-queued-lead-edits.ts` and workspace/cache integration.
+
+Native `src/LeadNextAction.tsx`, `src/AppointmentRepair.tsx`, `src/TaskRepair.tsx`, and `src/DuplicateReview.tsx` consume the shared staff timezone context for displayed operational timestamps. [[Sessions/2026-12-08-staff-timezone-continuation]]
