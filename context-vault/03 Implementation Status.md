@@ -1341,3 +1341,5 @@ CAL-AVAILABILITY-01 stages gated days-off settings and local-time booking checks
 CAL-AVAILABILITY-01 stages separately gated, reasoned global-manager outside-hours/day-off overrides on web/native creation and rescheduling. Synthetic authorization, conflict, audit, retry and client tests pass; target/browser/device acceptance remains open.
 
 MIG-ESPO-RECONCILE-02 stages private record-level reconciliation and bounded target claim inventory. Synthetic privacy, read-failure and importer regression tests pass; target pagination and post-import acceptance remain pending.
+
+MOB-OFFLINE-LEAD-EDIT-01 stages account-bound encrypted stage/priority edit queue, review and explicit native sync through shared lead rules. Synthetic scope, policy, retry, storage and UI tests pass; target, actual Router/device and release acceptance remain pending.

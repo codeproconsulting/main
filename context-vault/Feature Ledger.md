@@ -1062,3 +1062,7 @@ CAL-AVAILABILITY-01 stages web/native days-off controls and booking checks for i
 CAL-AVAILABILITY-01 stages reasoned global-manager one-off overrides on web/native booking and rescheduling. Synthetic role, audit, conflict, retry and client checks pass; target/browser/device acceptance remains pending. [[Sessions/2026-12-08-counselor-availability]]
 
 MIG-ESPO-RECONCILE-02 stages private record-level reconciliation and bounded target source-claim inventory. Synthetic privacy and failure tests pass; target and post-import acceptance remain pending. [[Sessions/2026-12-08-espo-reconciliation]]
+
+MOB-OFFLINE-LEAD-EDIT-01 starts account-bound offline lead stage/priority editing using shared CRM validation and idempotent synchronization. Not yet implemented. [[Sessions/2026-12-08-offline-lead-edits]]
+
+MOB-OFFLINE-LEAD-EDIT-01 stages saved-enquiry stage/priority edits in an encrypted account-bound queue, with explicit review/sync and shared policy/idempotency checks. Synthetic tests pass; actual Router/device, schema and release acceptance remain open. [[Sessions/2026-12-08-offline-lead-edits]]

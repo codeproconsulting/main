@@ -1094,3 +1094,5 @@ Days-off settings use `app/admin/counselor-leave.tsx`, shared availability servi
 Reasoned booking overrides are handled by `app/admin/counselor-availability.server.ts`, appointment booking/operations and web/mobile clients.
 
 `scripts/espo-reconcile.mjs` supports private detailed reconciliation and optional target claim inventory; tests are in `tests/espo-reconcile.test.mjs` and operator instructions in `docs/ESPO-LEAD-MIGRATION.md`.
+
+Offline lead edits: `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, native `src/queued-lead-edits.ts`, `src/saved-lead-edit-forms.ts`, `src/SavedLeadEditForm.tsx`, `src/PendingLeadEdits.tsx`, `src/sync-queued-lead-edits.ts` and workspace/cache integration.

@@ -1,46 +1,51 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-08-espo-reconciliation",
+  "sessionId": "2026-12-08-offline-lead-edits",
   "sessionStatus": "in_progress",
-  "activeFeature": "MIG-ESPO-RECONCILE-02",
-  "objective": "Give operators private, read-only record-level Espo reconciliation and target source-claim inventory.",
+  "activeFeature": "MOB-OFFLINE-LEAD-EDIT-01",
+  "objective": "Support safely queued offline lead stage and priority changes across native and shared CRM rules.",
   "scope": [
-    "Report source ordinals, generated target identities and changed-field names without source values",
-    "Optionally inspect bounded target provenance claims without writes"
+    "Versioned account-bound queued edits with explicit review and synchronization",
+    "Reuse shared lead update policy, current access and idempotent mutation recovery"
   ],
   "outOfScope": [
-    "Live import, provisioning, production deployment and automatic record changes"
+    "Production deployment, OTA and physical-device acceptance"
   ],
   "acceptance": [
     {
-      "id": "ESPO-RECONCILE-DETAIL",
-      "description": "Private record-level reconciliation and bounded target claim inventory work without exposing source values or writing target data.",
+      "id": "OFFLINE-LEAD-SERVICE",
+      "description": "Scoped idempotent offline stage and priority updates preserve existing online policies and safe recovery.",
       "status": "passed",
-      "evidence": "20 focused Espo reconciliation/import and HTTP fixture tests pass; CRM typecheck, tests and build pass. Reports exclude source values, are exclusive owner-only files outside the repository, and no target writes occur."
+      "evidence": "Synthetic service and authenticated API tests cover retries, changed access, stale versions, closure rules, delegated tasks, required fields and next actions; CRM typecheck, test and build passed."
     },
     {
-      "id": "ESPO-RECONCILE-TARGET",
-      "description": "Verify target pagination, permissions and post-import reconciliation against an approved deployment.",
+      "id": "OFFLINE-LEAD-NATIVE",
+      "description": "Native can queue, review and explicitly synchronize saved-enquiry edits with account and stale-state safeguards.",
+      "status": "passed",
+      "evidence": "Native source, encrypted queue, review and foreground sync verified by focused synthetic interaction/storage tests; native typecheck, lint and all 238 tests passed. Real Router/device acceptance remains external."
+    },
+    {
+      "id": "OFFLINE-LEAD-EXTERNAL",
+      "description": "Target schema, real client and release acceptance.",
       "status": "pending",
-      "evidence": "No production import, target comparison or deployment performed."
+      "evidence": "Deferred: target Appwrite schema and lock behavior, real Router/device, coordinated deployment and OTA remain unverified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next independent approved source workflow while Espo release and import remain deferred.",
+      "action": "Continue the next independent approved source feature from the ledger; preserve this feature’s deferred release acceptance.",
       "files": [
-        "context-vault/Feature Ledger.md",
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
+        "context-vault/Feature Ledger.md"
       ]
     },
     {
       "order": 2,
-      "action": "When migration release is resumed, obtain a fresh source export, verify target scan pagination/permissions and review a private reconciliation report before action.",
+      "action": "When external acceptance is resumed, verify additive lead schema, failure recovery, matching server/native versions and real-device Router behavior before enabling the feature.",
       "files": [
-        "docs/ESPO-LEAD-MIGRATION.md",
-        "scripts/espo-reconcile.mjs"
+        "deploy/CRM-DEPLOYMENT.md",
+        "context-vault/Sessions/2026-12-08-offline-lead-edits.md"
       ]
     }
   ],
@@ -216,7 +221,8 @@
     "Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.",
     "Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.",
     "Optional availability enforcement and manager overrides require coordinated gates and clients. Overrides cannot bypass missing/invalid schedules or overlapping appointments; ambiguous writes may retain locks for reconciliation. Changes require private staff schema and compatible clients.",
-    "Espo detailed reconciliation and target claim inventory are live reads rather than a snapshot; target pagination, report handling and migration release remain unverified. No leads imported."
+    "Espo detailed reconciliation and target claim inventory are live reads rather than a snapshot; target pagination, report handling and migration release remain unverified. No leads imported.",
+    "Offline lead stage/priority edits remain default-off until additive schema, coordinated server/native release and target/device acceptance. Ambiguous multi-record closure or audit writes retain locks for targeted reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -422,31 +428,32 @@
     "teamQueueDisclosure": "Source only; no production deployment or target acceptance.",
     "ghostFeatured": "Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.",
     "counselorAvailability": "Weekly, overnight, days-off and reasoned manager overrides staged behind default-off gates; native e8c41fa local only. Synthetic web/API/native, native typecheck/lint/228 tests and CRM verifier pass; target, real-client and deployment acceptance pending.",
-    "espoReconciliation": "Private detailed report and bounded source-claim inventory source tested; no live target access or writes in this session. Import and target acceptance remain pending."
+    "espoReconciliation": "Private detailed report and bounded source-claim inventory source tested; no live target access or writes in this session. Import and target acceptance remain pending.",
+    "offlineLeadEdits": "Source locally verified; native commit 0bb507c local only. CRM verifier and native typecheck/lint/238 tests passed. Target schema, Router/device, deployment and OTA remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:55:46.970Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/typecheck.log"
+      "checkedAt": "2026-12-08T14:21:17.868Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:56:28.264Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/test.log"
+      "checkedAt": "2026-12-08T14:22:07.998Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:56:35.202Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/build.log"
+      "checkedAt": "2026-12-08T14:22:15.609Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T12:56:52.496Z",
-  "verifiedSourceFingerprint": "5c7272fe6193bd89abbc47d86a072ecc18abfcd8b3687acda67a626dc1491b60"
+  "updatedAt": "2026-12-08T14:25:23.493Z",
+  "verifiedSourceFingerprint": "0f1aa2f65c1a81884708ab382f6bb390d51dc0fc3c3f23dec86ae21fd9946898"
 }

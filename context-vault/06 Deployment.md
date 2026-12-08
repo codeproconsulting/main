@@ -1096,3 +1096,5 @@ Days-off editing requires the separate leave gate and private staff attribute; e
 Optional reasoned availability overrides are separately gated for server and mobile; target failure/retry, compatible clients and business activation remain unverified. See [[../deploy/CRM-DEPLOYMENT|deployment guide]].
 
 Espo detailed reconciliation is read-only and requires private inputs and an external report path; target inventory is bounded and not a snapshot. See [[../docs/ESPO-LEAD-MIGRATION|Espo migration guide]].
+
+Offline lead edits require a default-off API gate, optional private lead marker attribute and compatible native source. Target schema, actual Router/device, lock recovery and OTA remain pending; see [[../deploy/CRM-DEPLOYMENT|deployment guide]].

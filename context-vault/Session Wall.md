@@ -3,43 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-espo-reconciliation]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-offline-lead-edits]].
 
 ## Resume here
 
-**Session:** 2026-12-08-espo-reconciliation
+**Session:** 2026-12-08-offline-lead-edits
 
-**Active feature:** MIG-ESPO-RECONCILE-02
+**Active feature:** MOB-OFFLINE-LEAD-EDIT-01
 
 **State:** in_progress
 
-**Objective:** Give operators private, read-only record-level Espo reconciliation and target source-claim inventory.
+**Objective:** Support safely queued offline lead stage and priority changes across native and shared CRM rules.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Report source ordinals, generated target identities and changed-field names without source values
-- Optionally inspect bounded target provenance claims without writes
+- Versioned account-bound queued edits with explicit review and synchronization
+- Reuse shared lead update policy, current access and idempotent mutation recovery
 
 ## Out of scope
 
-- Live import, provisioning, production deployment and automatic record changes
+- Production deployment, OTA and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ESPO-RECONCILE-DETAIL | Private record-level reconciliation and bounded target claim inventory work without exposing source values or writing target data. | passed | 20 focused Espo reconciliation/import and HTTP fixture tests pass; CRM typecheck, tests and build pass. Reports exclude source values, are exclusive owner-only files outside the repository, and no target writes occur. |
-| ESPO-RECONCILE-TARGET | Verify target pagination, permissions and post-import reconciliation against an approved deployment. | pending | No production import, target comparison or deployment performed. |
+| OFFLINE-LEAD-SERVICE | Scoped idempotent offline stage and priority updates preserve existing online policies and safe recovery. | passed | Synthetic service and authenticated API tests cover retries, changed access, stale versions, closure rules, delegated tasks, required fields and next actions; CRM typecheck, test and build passed. |
+| OFFLINE-LEAD-NATIVE | Native can queue, review and explicitly synchronize saved-enquiry edits with account and stale-state safeguards. | passed | Native source, encrypted queue, review and foreground sync verified by focused synthetic interaction/storage tests; native typecheck, lint and all 238 tests passed. Real Router/device acceptance remains external. |
+| OFFLINE-LEAD-EXTERNAL | Target schema, real client and release acceptance. | pending | Deferred: target Appwrite schema and lock behavior, real Router/device, coordinated deployment and OTA remain unverified. |
 
 ## Exact next actions
 
-1. Continue the next independent approved source workflow while Espo release and import remain deferred.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Continue the next independent approved source feature from the ledger; preserve this feature’s deferred release acceptance.
+   Files: `context-vault/Feature Ledger.md`
 
-2. When migration release is resumed, obtain a fresh source export, verify target scan pagination/permissions and review a private reconciliation report before action.
-   Files: `docs/ESPO-LEAD-MIGRATION.md`, `scripts/espo-reconcile.mjs`
+2. When external acceptance is resumed, verify additive lead schema, failure recovery, matching server/native versions and real-device Router behavior before enabling the feature.
+   Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-08-offline-lead-edits.md`
 
 ## Known risks and unfinished work
 
@@ -215,12 +216,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.
 - Optional availability enforcement and manager overrides require coordinated gates and clients. Overrides cannot bypass missing/invalid schedules or overlapping appointments; ambiguous writes may retain locks for reconciliation. Changes require private staff schema and compatible clients.
 - Espo detailed reconciliation and target claim inventory are live reads rather than a snapshot; target pagination, report handling and migration release remain unverified. No leads imported.
+- Offline lead stage/priority edits remain default-off until additive schema, coordinated server/native release and target/device acceptance. Ambiguous multi-record closure or audit writes retain locks for targeted reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T12:55:46.970Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T12:56:28.264Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/test.log`
-- **passed**: `npm run build` (2026-12-08T12:56:35.202Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hPoB67/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T14:21:17.868Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T14:22:07.998Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/test.log`
+- **passed**: `npm run build` (2026-12-08T14:22:15.609Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q6St7H/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -430,5 +432,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **ghostFeatured**: Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.
 - **counselorAvailability**: Weekly, overnight, days-off and reasoned manager overrides staged behind default-off gates; native e8c41fa local only. Synthetic web/API/native, native typecheck/lint/228 tests and CRM verifier pass; target, real-client and deployment acceptance pending.
 - **espoReconciliation**: Private detailed report and bounded source-claim inventory source tested; no live target access or writes in this session. Import and target acceptance remain pending.
+- **offlineLeadEdits**: Source locally verified; native commit 0bb507c local only. CRM verifier and native typecheck/lint/238 tests passed. Target schema, Router/device, deployment and OTA remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

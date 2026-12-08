@@ -982,3 +982,5 @@ Days off are inclusive local dates with no private reason stored. Disabling leav
 Availability overrides require a current global manager and a nonempty reason. Overrides are only for known outside-hours/day-off slots, are audited, and never bypass appointment conflicts, missing or invalid schedules.
 
 Detailed Espo reconciliation reports contain ordinals, generated IDs and changed-field names, never raw source values, and must be created outside the repository without overwriting an existing file. Inventory claims are review hints, not proof of deletion.
+
+Offline lead edits apply through the shared online mutation, including closure, custom-field and next-action rules. Stable submission audit and lead markers distinguish acknowledged or uncertain writes; stale changes require review.

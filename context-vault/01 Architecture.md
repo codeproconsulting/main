@@ -1061,3 +1061,5 @@ Counselor days off use a separate private staff field and gated web/native setti
 Optional global-manager availability overrides require an explicit reason, are recorded in appointment audit details, and run under the same staff/calendar locks; they never bypass overlapping appointments or invalid schedules.
 
 Espo reconciliation can optionally write an owner-only report outside the repository with source record ordinals, generated IDs and changed-field names, plus a bounded read-only target source-claim inventory.
+
+Offline lead stage/priority changes use short-lived account-bound saved forms, an encrypted native queue and explicit foreground sync. The shared lead mutation rechecks actor, ownership and version, retains online policy checks and uses a stable audit/lead marker for idempotent confirmation.

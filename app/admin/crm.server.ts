@@ -896,10 +896,28 @@ export async function updateLead(
   staff: Staff, id: string, form: FormData, mode: "full" | "stage-priority" | "bulk" = "full",
   route?: (lead: Lead) => Promise<RoutingChoice>,
   guard?: (lead: Lead) => Promise<void>,
+  offline?: {submissionId:string},
 ) {
+  if(offline&&(process.env.CRM_OFFLINE_LEAD_EDIT_ENABLED!=="true"||mode!=="stage-priority"||route||guard||typeof offline.submissionId!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(offline.submissionId)))throw new Response("Offline lead editing is unavailable or invalid.",{status:400});
+  const offlineId=offline?createHash("sha256").update(`offline-lead:${staff.$id}:${id}:${offline.submissionId.toLowerCase()}`).digest("hex").slice(0,36):"";
+  const offlineRequest=offline?{submissionId:offline.submissionId.toLowerCase(),version:Number(field(form,"version")),stage:field(form,"stage"),priority:field(form,"priority"),reason:field(form,"reason",2000)}:null;
+  if(offlineRequest&&(!Number.isSafeInteger(offlineRequest.version)||offlineRequest.version<1||offlineRequest.version>=Number.MAX_SAFE_INTEGER))throw new Response("Invalid offline lead version.",{status:400});
   return serialized(`lead:${id}`, async () => {
     const apply = async () => {
       const lead = await writableEnquiry(staff, id);
+      if(offlineRequest){
+        allow(!isRestrictedManager(staff)&&lead.owner===staff.$id);
+        let previous:Activity|null=null;try{previous=await getDocument<Activity>("activities",offlineId);}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}
+        if(previous){let details:unknown;try{details=JSON.parse(previous.details);}catch{throw new Response("Offline update needs reconciliation.",{status:409});}
+          if(previous.actor!==staff.$id||previous.entityId!==id||previous.entityType!=="lead"||!["Lead update requested","Lead updated"].includes(previous.event)||!details||typeof details!=="object"||JSON.stringify((details as {offline?:unknown}).offline)!==JSON.stringify(offlineRequest))throw new Response("This submission belongs to another update.",{status:409});
+          if(previous.event==="Lead updated"){
+            if(lead.version<offlineRequest.version+1||(lead.version===offlineRequest.version+1&&(lead.offlineChangeId!==offlineId||lead.stage!==offlineRequest.stage||lead.priority!==offlineRequest.priority)))throw new UnconfirmedMutation("Offline lead update needs administrator reconciliation.");
+            return lead;
+          }
+          if(lead.offlineChangeId!==offlineId||lead.version!==offlineRequest.version+1||lead.stage!==offlineRequest.stage||lead.priority!==offlineRequest.priority)throw new UnconfirmedMutation("Offline lead update needs administrator reconciliation.");
+          try{await updateDocument("activities",offlineId,{event:"Lead updated"});}catch{const observed=await getDocument<Activity>("activities",offlineId).catch(()=>null);if(observed?.event!=="Lead updated"||observed.details!==previous.details)throw new UnconfirmedMutation("Offline lead audit needs reconciliation.");}return lead;
+        }
+      }
       if (Number(field(form, "version")) !== lead.version) throw new Response("This lead changed. Refresh before saving.", { status: 409 });
       const requestedStage = field(form, "stage");
       const requestedPriority = field(form, "priority");
@@ -921,7 +939,7 @@ export async function updateLead(
         if (!reason) throw new Response("A reason is required for closure or reassignment.", { status: 400 });
       }
       const clearQueue = lead.intakeRouting === "pending" && (Boolean(owner) || stage !== "New");
-      const changes = { ...(clearQueue ? { intakeRouting: "" } : {}), stage, owner, priority, nextFollowUp: mode === "full" ? dateField(field(form, "nextFollowUp")) : lead.nextFollowUp, version: lead.version + 1, ...routing };
+      const changes = { ...(clearQueue ? { intakeRouting: "" } : {}), stage, owner, priority, nextFollowUp: mode === "full" ? dateField(field(form, "nextFollowUp")) : lead.nextFollowUp, version: lead.version + 1, ...(offlineRequest?{offlineChangeId:offlineId}:{}), ...routing };
       const transferring = owner !== lead.owner;
       const closing=stage!==lead.stage&&closedLeadStages.includes(stage);
       const commit = async () => {
@@ -939,7 +957,8 @@ export async function updateLead(
         const initialTask=policy?await policy.assignmentNextAction(lead,{...lead,...changes}):null;
         const committedChanges={...changes,...(initialTask&&lead.firstContactState==="pending"?{firstContactState:"skipped"}:{})};
         // Record intent before mutation; an unavailable audit store prevents unaudited writes.
-        const event = await audit(staff, id, "lead", "Lead update requested", { before: { stage: lead.stage, owner: lead.owner, priority: lead.priority, nextFollowUp: lead.nextFollowUp }, after: committedChanges, ...(initialTask?{initialTask}:{}), reason, state: "pending" });
+        const eventDetails={ before: { stage: lead.stage, owner: lead.owner, priority: lead.priority, nextFollowUp: lead.nextFollowUp }, after: committedChanges, ...(initialTask?{initialTask}:{}), reason, state: "pending",...(offlineRequest?{offline:offlineRequest}:{}) };
+        let event:{$id:string};try{event=offlineRequest?await createDocument("activities",{actor:staff.$id,entityId:id,entityType:"lead",event:"Lead update requested",details:JSON.stringify(eventDetails)},offlineId):await audit(staff,id,"lead","Lead update requested",eventDetails);}catch(error){if(!offlineRequest||definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation("Offline lead audit needs reconciliation.");}
         let leadSaved=false;
         try {
           if(initialTask)await policy!.createAssignmentNextAction(initialTask);
@@ -967,7 +986,7 @@ export async function updateLead(
           try {
             updated = await updateDocument<Lead>("leads", id, committedChanges);
           } catch (error) {
-            if ((!transferring&&!closing&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true") || definitiveWriteRejection(error)) throw error;
+            if ((!transferring&&!closing&&!offlineRequest&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true") || definitiveWriteRejection(error)) throw error;
             const current = await getDocument<Lead & Partial<RoutingChoice>>("leads", id).catch(() => null);
             if (!current || Object.entries(committedChanges).some(([key, value]) => current[key as keyof (Lead & RoutingChoice)] !== value)) {
               throw new UnconfirmedMutation("The handoff outcome is uncertain. Ask an administrator to reconcile it before retrying.");
@@ -978,7 +997,7 @@ export async function updateLead(
           await updateDocument("activities", event.$id, { event: routing ? "Lead assigned by round robin" : "Lead updated" });
           return updated;
         } catch (error) {
-          if ((transferring||closing||(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"&&(leadSaved||!definitiveWriteRejection(error)))) && !(error instanceof UnconfirmedMutation)) {
+          if ((transferring||closing||Boolean(offlineRequest)||(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"&&(leadSaved||!definitiveWriteRejection(error)))) && !(error instanceof UnconfirmedMutation)) {
             throw new UnconfirmedMutation("The enquiry change may be incomplete. An administrator must reconcile it before retrying.");
           }
           throw error;
@@ -987,7 +1006,7 @@ export async function updateLead(
       const save = async () => {if(guard)await guard(lead);return stage!==lead.stage&&process.env.CRM_CUSTOM_FIELDS_ENABLED==='true' ? serialized('custom-fields:definitions',async()=>{const {requireCustomFieldsForStage}=await import('./custom-fields.server');await requireCustomFieldsForStage(id,stage,lead.stage);return commit();}) : commit();};
       if (route) return serialized(appointmentCalendarLock, save);
       if (!transferring && mode !== "bulk") {
-        if(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true"||isRestrictedManager(staff))return save();
+        if(offlineRequest||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true"||isRestrictedManager(staff))return save();
         return serialized(staffAccessLock,async()=>{const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&!actor.revocationPending&&canAccessLead(actor,lead));return save();});
       }
       return serialized(staffAccessLock, async () => {
@@ -996,6 +1015,7 @@ export async function updateLead(
         return transferring ? serialized(appointmentCalendarLock, save) : save();
       });
     };
+    if(offlineRequest)return serialized(staffAccessLock,async()=>{const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.$id===staff.$id&&actor.active&&!actor.revocationPending&&canUseCRM(actor)&&!isRestrictedManager(actor));staff=actor;return apply();});
     if (isRestrictedManager(staff)) {
       allow(mode === "stage-priority" && !route);
       return withCurrentTeamManager(staff, apply);
