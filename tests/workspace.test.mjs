@@ -88,6 +88,11 @@ test('retried intake uses one stable document ID',async()=>{
  const req=request('/api/leads',{method:'POST',headers:{Origin:'http://localhost:5173'}});
  const result=await intake.captureLead(req,{name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'22222222-2222-4222-8222-222222222222',source:'main-contact'});assert.equal(result.$id,'22222222-2222-4222-8222-222222222222');
 });
+test('intake language is optional, bounded and preserved across retries',async()=>{
+ let original;globalThis.fetch=async(_url,options)=>{if(options.method==='POST'){const body=JSON.parse(options.body);original??=body.data;return reply({},409);}return reply({$id:'44444444-4444-4444-8444-444444444444',...original});};
+ const req=request('/api/leads',{method:'POST',headers:{Origin:'http://localhost:5173','X-Real-IP':'synthetic-language-test'}}),input={name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'44444444-4444-4444-8444-444444444444',source:'main-contact',preferredLanguage:' Urdu '};
+ const previousEnv=process.env.NODE_ENV;process.env.NODE_ENV='production';try{await intake.captureLead(req,input);assert.equal(JSON.parse(original.details).preferredLanguage,'Urdu');await intake.captureLead(req,input);await assert.rejects(()=>intake.captureLead(req,{...input,preferredLanguage:'English'}),failStatus(409));await assert.rejects(()=>intake.captureLead(req,{...input,preferredLanguage:'x'.repeat(101)}),failStatus(400));await assert.rejects(()=>intake.captureLead(req,{...input,preferredLanguage:'English\nOther'}),failStatus(400));}finally{process.env.NODE_ENV=previousEnv;}
+});
 test('article sanitizer removes executable content and unsafe links',()=>{
  const html=content.safeArticle('<h2 id="safe">Hello</h2><script>alert(1)</script><img src="https://example.invalid/photo.jpg" onerror="alert(2)"><a href="javascript:alert(3)">link</a><iframe src="https://example.invalid"></iframe>');
  assert.ok(html.includes('<h2 id="safe">Hello</h2>'));assert.ok(html.includes('https://example.invalid/photo.jpg'));assert.ok(!html.includes('<script'));assert.ok(!html.includes('onerror'));assert.ok(!html.includes('javascript:'));assert.ok(!html.includes('<iframe'));

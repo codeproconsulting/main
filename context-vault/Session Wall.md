@@ -3,44 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-routing-specialties]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-intake-language]].
 
 ## Resume here
 
-**Session:** 2026-12-08-routing-specialties
+**Session:** 2026-12-08-intake-language
 
-**Active feature:** CRM-ROUTING-SPECIALTIES-01
+**Active feature:** CRM-INTAKE-LANGUAGE-01
 
 **State:** in_progress
 
-**Objective:** Route unassigned enquiries to eligible counselors by service, destination, team and language while preserving capacity, availability and safe fallback.
+**Objective:** Capture optional preferred language on public enquiries and use it safely for initial counselor routing.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Versioned manager configuration of counselor routing specialties on web and mobile
-- Shared manual and automatic round-robin eligibility with conservative missing-data handling
+- Public enquiry forms and retry-safe allowlisted intake data
+- Shared routing fallback with recorded-preference precedence and no schema change
 
 ## Out of scope
 
-- Target schema provisioning, production activation and physical-device acceptance
+- Production activation, data backfill, physical-device acceptance and OTA
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ROUTING-SPECIALTIES-SERVICE | Validated specialty settings and round-robin matching preserve current access, capacity and concurrency rules. | passed | Synthetic service/destination/team/language/active-branch matching, missing/inactive team, old-client downgrade, access and stale-setting checks pass; CRM verifier passed. |
-| ROUTING-SPECIALTIES-CLIENTS | Managers can review and edit routing specialties on web and native. | passed | Web and native branch settings and legacy-client safeguards pass synthetic tests; native typecheck/lint/249 tests passed. Native 2cf0859 is local only; real clients remain external. |
-| ROUTING-SPECIALTIES-RELEASE | Target schema, worker and real-client acceptance. | pending | Optional staff attribute, target active-team/worker coordination and load, browser/device, deployment and OTA remain unverified. |
+| INTAKE-LANGUAGE-SERVICE | Optional intake language is validated and preserves idempotent intake and safe current routing preference precedence. | passed | Synthetic tests cover optional language validation, retries, no-preference fallback and saved-preference precedence; full CRM verifier passed. |
+| INTAKE-LANGUAGE-FORMS | Public enquiry forms offer an optional preferred language and submit it correctly. | passed | All four public intake form source paths submit the optional field; typecheck and build pass. Real-browser acceptance remains external. |
+| INTAKE-LANGUAGE-RELEASE | Real target and browser acceptance. | pending | Real public-browser and target worker/deployment acceptance remain deferred. |
 
 ## Exact next actions
 
-1. Continue the next independent approved source feature from the ledger; retain deferred routing release acceptance.
-   Files: `context-vault/Feature Ledger.md`
+1. Prioritize the pending Espo lead migration: inspect current import/recovery readiness and safely address remaining source and synthetic acceptance gaps before any live write.
+   Files: `docs/ESPO-LEAD-MIGRATION.md`, `docs/ESPO-VPS-HANDOFF.md`, `context-vault/Sessions/2026-12-07-espo-migration.md`
 
-2. When external acceptance resumes, verify schema, active-team branch mapping, worker/client version coordination and rollback before enabling routing flags.
-   Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-08-routing-specialties.md`
+2. When external acceptance resumes, verify public forms and coordinated routing worker on the target.
+   Files: `context-vault/Sessions/2026-12-08-intake-language.md`
 
 ## Known risks and unfinished work
 
@@ -221,12 +221,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Communication-permission filtering is default-off: cursor/index and per-batch load need target checks; counts are live, web intake-filtered bulk remains blocked, and permission is not saved in views. Recorded permission is not marketing consent.
 - Mobile bulk enquiry changes are default-off; target access, partial-write recovery and device acceptance remain pending. The counselor selector uses the existing bounded staff list; ambiguous batches require individual review.
 - Counselor specialties and branch routing remain default-off; target staff schema, active-team branch data, worker/client coordination and load are unverified. Language may be absent at intake. Existing branch restrictions fail closed if branch routing is disabled; uncertain settings writes retain the staff lock.
+- Optional intake language is stored in original lead details and only initializes preferences when no saved preference exists. Real browser and target worker acceptance remain pending; no historical data was changed.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T18:35:20.319Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4NoPc4/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T18:36:05.341Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4NoPc4/test.log`
-- **passed**: `npm run build` (2026-12-08T18:36:13.095Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4NoPc4/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T18:43:22.899Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T18:44:03.956Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/test.log`
+- **passed**: `npm run build` (2026-12-08T18:44:10.875Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -424,7 +425,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.
+- **espoMigration**: Last verified full read-only preflight: 5,433 ready, zero conflicts. Actual import, fresh export comparison and coordinated live release remain pending; browser use is disabled in current Work settings.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.
@@ -440,5 +441,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **permissionFilter**: Connected source with per-batch access locks, final selection revalidation and live-result labels; native 9f5490d local only. CRM verifier and native typecheck/lint pass. Target, browser/device, deployment and OTA pending.
 - **mobileBulkLeads**: Connected source locally verified; CRM verifier passed and native f2a12ba local only. No target, device, deployment or OTA acceptance.
 - **routingSpecialties**: Web/native specialties and active-team branch matching locally tested; native 2cf0859 local only. No target schema, worker, device, deployment or OTA action.
+- **intakeLanguage**: Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

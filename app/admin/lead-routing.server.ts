@@ -1,3 +1,4 @@
+import {preferredIntakeLanguage} from './intake-language';
 import {routingSpecialties,parseRoutingSpecialties,matchesRoutingSpecialties,type RoutingSpecialties} from './routing-specialties';
 import { AppwriteError, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { allow, audit, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation, updateLead } from "./crm.server";
@@ -74,7 +75,7 @@ export function routeEnquiry(staff: Staff, id: string, form: FormData, automatic
     if(process.env.CRM_ROUTING_SPECIALTIES_ENABLED==='true'){
       const rules=roster.documents.filter(row=>row.active&&!row.revocationPending&&row.routingAvailability==='available'&&/^(?:[1-9][0-9]?|100)$/.test(row.routingCapacity??'')).map(row=>parseRoutingSpecialties(row.routingSpecialties));
       if(rules.some(rule=>rule.branches.length)){if(process.env.CRM_ROUTING_BRANCH_ENABLED!=='true')throw new Response('Branch matching must be enabled to use existing rules.',{status:503});if(lead.teamId)try{const team=await getDocument<{status:string;branch:string}>('crm_teams',lead.teamId);if(team.status==='active'&&typeof team.branch==='string'&&team.branch.length<=150)branch=team.branch;}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}}
-      if(rules.some(rule=>rule.languages.length)){try{const preference=await getDocument<{leadId:string;language:string}>('lead_communication',lead.$id);if(preference.leadId!==lead.$id||typeof preference.language!=='string'||preference.language.length>100)throw new Response('Enquiry language needs review.',{status:503});language=preference.language;}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}}
+      if(rules.some(rule=>rule.languages.length)){try{const preference=await getDocument<{leadId:string;language:string}>('lead_communication',lead.$id);if(preference.leadId!==lead.$id||typeof preference.language!=='string'||preference.language.length>100)throw new Response('Enquiry language needs review.',{status:503});language=preference.language;}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;language=preferredIntakeLanguage(lead.details);}}
     }
     const candidates = roster.documents
       .filter(row => !row.revocationPending && row.routingAvailability === "available" && /^(?:[1-9][0-9]?|100)$/.test(row.routingCapacity ?? "") && (process.env.CRM_ROUTING_SPECIALTIES_ENABLED!=="true"||matchesRoutingSpecialties(parseRoutingSpecialties(row.routingSpecialties),lead,language,branch)))

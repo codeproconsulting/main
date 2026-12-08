@@ -98,6 +98,10 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
+                  <label htmlFor="preferredLanguage" className="block text-sm font-medium text-slate-700 mb-1">Preferred language (optional)</label>
+                  <input id="preferredLanguage" name="preferredLanguage" maxLength={100} autoComplete="language" placeholder="e.g. English or Urdu" className="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#FF4D6D] focus:ring-2 focus:ring-[#FF4D6D]/20 outline-none transition" />
+                </div>
+                <div>
                   <label htmlFor="service" className="block text-sm font-medium text-slate-700 mb-1">Service Interested In</label>
                   <select
                     id="service"

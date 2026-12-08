@@ -126,6 +126,7 @@ export default function BlogPost() {
       name: (data.get("name") as string) ?? "",
       email: (data.get("email") as string) ?? "",
       phone: (data.get("phone") as string) ?? "",
+      preferredLanguage: (data.get("preferredLanguage") as string) ?? "",
       interestedCountry: (data.get("interestedCountry") as string) ?? "",
       message: (data.get("message") as string) ?? "",
       date: new Date().toISOString(),
@@ -351,6 +352,10 @@ export default function BlogPost() {
                             className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 outline-none transition"
                             placeholder="+92 3xx xxxxxxx"
                           />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="sidebarLanguage">Preferred language (optional)</label>
+                          <input id="sidebarLanguage" name="preferredLanguage" maxLength={100} autoComplete="language" className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 outline-none transition" placeholder="e.g. English or Urdu" />
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="sidebarCountry">

@@ -992,3 +992,5 @@ Mobile bulk lead changes stop when an item has an uncertain outcome or the manag
 Routing specialties apply conjunctively; missing values never satisfy a configured restriction, and no eligible counselor leaves the enquiry unassigned. Team reference matching does not infer a separate branch. [[Sessions/2026-12-08-routing-specialties]]
 
 When branch routing is enabled, branch comes only from the enquiry's active team directory record. Existing branch restrictions cannot be cleared by older clients or bypassed by disabling branch matching. [[Sessions/2026-12-08-routing-specialties]]
+
+A saved communication-preference record takes precedence over the original intake language even if its language is empty. Original intake data is not treated as marketing consent. [[Sessions/2026-12-08-intake-language]]

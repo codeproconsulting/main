@@ -1,51 +1,52 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-08-routing-specialties",
+  "sessionId": "2026-12-08-intake-language",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-ROUTING-SPECIALTIES-01",
-  "objective": "Route unassigned enquiries to eligible counselors by service, destination, team and language while preserving capacity, availability and safe fallback.",
+  "activeFeature": "CRM-INTAKE-LANGUAGE-01",
+  "objective": "Capture optional preferred language on public enquiries and use it safely for initial counselor routing.",
   "scope": [
-    "Versioned manager configuration of counselor routing specialties on web and mobile",
-    "Shared manual and automatic round-robin eligibility with conservative missing-data handling"
+    "Public enquiry forms and retry-safe allowlisted intake data",
+    "Shared routing fallback with recorded-preference precedence and no schema change"
   ],
   "outOfScope": [
-    "Target schema provisioning, production activation and physical-device acceptance"
+    "Production activation, data backfill, physical-device acceptance and OTA"
   ],
   "acceptance": [
     {
-      "id": "ROUTING-SPECIALTIES-SERVICE",
-      "description": "Validated specialty settings and round-robin matching preserve current access, capacity and concurrency rules.",
+      "id": "INTAKE-LANGUAGE-SERVICE",
+      "description": "Optional intake language is validated and preserves idempotent intake and safe current routing preference precedence.",
       "status": "passed",
-      "evidence": "Synthetic service/destination/team/language/active-branch matching, missing/inactive team, old-client downgrade, access and stale-setting checks pass; CRM verifier passed."
+      "evidence": "Synthetic tests cover optional language validation, retries, no-preference fallback and saved-preference precedence; full CRM verifier passed."
     },
     {
-      "id": "ROUTING-SPECIALTIES-CLIENTS",
-      "description": "Managers can review and edit routing specialties on web and native.",
+      "id": "INTAKE-LANGUAGE-FORMS",
+      "description": "Public enquiry forms offer an optional preferred language and submit it correctly.",
       "status": "passed",
-      "evidence": "Web and native branch settings and legacy-client safeguards pass synthetic tests; native typecheck/lint/249 tests passed. Native 2cf0859 is local only; real clients remain external."
+      "evidence": "All four public intake form source paths submit the optional field; typecheck and build pass. Real-browser acceptance remains external."
     },
     {
-      "id": "ROUTING-SPECIALTIES-RELEASE",
-      "description": "Target schema, worker and real-client acceptance.",
+      "id": "INTAKE-LANGUAGE-RELEASE",
+      "description": "Real target and browser acceptance.",
       "status": "pending",
-      "evidence": "Optional staff attribute, target active-team/worker coordination and load, browser/device, deployment and OTA remain unverified."
+      "evidence": "Real public-browser and target worker/deployment acceptance remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next independent approved source feature from the ledger; retain deferred routing release acceptance.",
+      "action": "Prioritize the pending Espo lead migration: inspect current import/recovery readiness and safely address remaining source and synthetic acceptance gaps before any live write.",
       "files": [
-        "context-vault/Feature Ledger.md"
+        "docs/ESPO-LEAD-MIGRATION.md",
+        "docs/ESPO-VPS-HANDOFF.md",
+        "context-vault/Sessions/2026-12-07-espo-migration.md"
       ]
     },
     {
       "order": 2,
-      "action": "When external acceptance resumes, verify schema, active-team branch mapping, worker/client version coordination and rollback before enabling routing flags.",
+      "action": "When external acceptance resumes, verify public forms and coordinated routing worker on the target.",
       "files": [
-        "deploy/CRM-DEPLOYMENT.md",
-        "context-vault/Sessions/2026-12-08-routing-specialties.md"
+        "context-vault/Sessions/2026-12-08-intake-language.md"
       ]
     }
   ],
@@ -226,7 +227,8 @@
     "CRM-PERMISSION-FILTER-01 is connected but default-off; scans release staff-access lock between batches. Target cursor/index, per-batch load, browser/device and release remain unverified.",
     "Communication-permission filtering is default-off: cursor/index and per-batch load need target checks; counts are live, web intake-filtered bulk remains blocked, and permission is not saved in views. Recorded permission is not marketing consent.",
     "Mobile bulk enquiry changes are default-off; target access, partial-write recovery and device acceptance remain pending. The counselor selector uses the existing bounded staff list; ambiguous batches require individual review.",
-    "Counselor specialties and branch routing remain default-off; target staff schema, active-team branch data, worker/client coordination and load are unverified. Language may be absent at intake. Existing branch restrictions fail closed if branch routing is disabled; uncertain settings writes retain the staff lock."
+    "Counselor specialties and branch routing remain default-off; target staff schema, active-team branch data, worker/client coordination and load are unverified. Language may be absent at intake. Existing branch restrictions fail closed if branch routing is disabled; uncertain settings writes retain the staff lock.",
+    "Optional intake language is stored in original lead details and only initializes preferences when no saved preference exists. Real browser and target worker acceptance remain pending; no historical data was changed."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -421,7 +423,7 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.",
+    "espoMigration": "Last verified full read-only preflight: 5,433 ready, zero conflicts. Actual import, fresh export comparison and coordinated live release remain pending; browser use is disabled in current Work settings.",
     "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.",
     "nativeVisualRecovery": "Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.",
     "detailedLeadExport": "Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.",
@@ -436,31 +438,32 @@
     "offlineLeadEdits": "Source locally verified; native commit 0bb507c local only. CRM verifier and native typecheck/lint/238 tests passed. Target schema, Router/device, deployment and OTA remain pending.",
     "permissionFilter": "Connected source with per-batch access locks, final selection revalidation and live-result labels; native 9f5490d local only. CRM verifier and native typecheck/lint pass. Target, browser/device, deployment and OTA pending.",
     "mobileBulkLeads": "Connected source locally verified; CRM verifier passed and native f2a12ba local only. No target, device, deployment or OTA acceptance.",
-    "routingSpecialties": "Web/native specialties and active-team branch matching locally tested; native 2cf0859 local only. No target schema, worker, device, deployment or OTA action."
+    "routingSpecialties": "Web/native specialties and active-team branch matching locally tested; native 2cf0859 local only. No target schema, worker, device, deployment or OTA action.",
+    "intakeLanguage": "Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T18:35:20.319Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4NoPc4/typecheck.log"
+      "checkedAt": "2026-12-08T18:43:22.899Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T18:36:05.341Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4NoPc4/test.log"
+      "checkedAt": "2026-12-08T18:44:03.956Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T18:36:13.095Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4NoPc4/build.log"
+      "checkedAt": "2026-12-08T18:44:10.875Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jRo6um/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T18:36:37.586Z",
-  "verifiedSourceFingerprint": "b90ad32d1c1e714d50a5b0d54794ad4c58aae74414c0a9172d48375322628c1c"
+  "updatedAt": "2026-12-08T18:44:42.130Z",
+  "verifiedSourceFingerprint": "24018c35ca88b3f934d31f7d148c809404693e05454a04554c342040d1e206f7"
 }

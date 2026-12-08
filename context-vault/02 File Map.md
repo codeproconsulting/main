@@ -1104,3 +1104,5 @@ Native `src/LeadNextAction.tsx`, `src/AppointmentRepair.tsx`, `src/TaskRepair.ts
 Native `src/BulkLeadUpdates.tsx` provides manager bulk selection and confirmation; `app/admin/bulk-leads.server.ts` and `app/admin/mobile-api.ts` share the existing lead update policy. [[Sessions/2026-12-08-mobile-bulk-leads]]
 
 `app/admin/routing-specialties.ts` validates and matches counselor criteria; `lead-routing.server.ts` persists them and applies them to shared routing. Native `src/RoutingSpecialties.tsx` exposes manager settings. [[Sessions/2026-12-08-routing-specialties]]
+
+`app/admin/intake-language.ts` reads the optional original enquiry language for shared routing and communication preference initialization. [[Sessions/2026-12-08-intake-language]]

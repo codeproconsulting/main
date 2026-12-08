@@ -1353,3 +1353,5 @@ Communication-permission filtering is now staged on web/native with combined tag
 Native manager bulk enquiry updates are staged behind `CRM_MOBILE_BULK_LEADS_ENABLED`; real target and device acceptance are pending. [[Sessions/2026-12-08-mobile-bulk-leads]]
 
 Counselor routing specialty settings and matching are staged on web/native and disabled by default. Target schema, worker and real-client acceptance remain pending. [[Sessions/2026-12-08-routing-specialties]]
+
+Optional preferred-language intake and initial routing fallback are staged in source. Target worker and real browser acceptance remain pending. [[Sessions/2026-12-08-intake-language]]

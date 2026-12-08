@@ -24,6 +24,7 @@ type FormState = {
   fullName: string;
   email: string;
   phone: string;
+  preferredLanguage: string;
   countryOfResidence: string;
   destinationCountry: string;
   serviceType: string;
@@ -33,6 +34,7 @@ const initialForm: FormState = {
   fullName: "",
   email: "",
   phone: "",
+  preferredLanguage: "",
   countryOfResidence: "",
   destinationCountry: "",
   serviceType: "",
@@ -164,6 +166,11 @@ export default function Contact() {
                     required
                   />
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="immigrationLanguage" className="text-sm font-bold text-slate-700 ml-1">Preferred language (optional)</label>
+                <input id="immigrationLanguage" value={form.preferredLanguage} onChange={onChange("preferredLanguage")} maxLength={100} autoComplete="language" placeholder="e.g. English or Urdu" className="w-full rounded-2xl border-2 border-slate-100 bg-slate-50/50 px-4 py-3.5 text-slate-900 transition-all focus:border-pink-500 focus:bg-white focus:outline-none" />
               </div>
 
               <div className="grid md:grid-cols-2 gap-6">

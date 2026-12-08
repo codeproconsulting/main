@@ -1069,3 +1069,5 @@ The staged communication-permission enquiry filter joins scoped lead pages with 
 The staged mobile bulk enquiry endpoint delegates each versioned item to the shared CRM lead mutation service and checks current manager access between items; uncertain outcomes stop the batch. [[Sessions/2026-12-08-mobile-bulk-leads]]
 
 Optional routing specialties constrain the shared manual/automatic round-robin selection by service, destination, enquiry team reference, active team branch and recorded communication language, while preserving existing availability and capacity checks. Missing restricted values leave candidates ineligible; no match leaves the enquiry unassigned. [[Sessions/2026-12-08-routing-specialties]]
+
+Public intake can include an optional preferred language in allowlisted original enquiry details. If no communication-preference record exists, initial routing and preference display use it; a saved preference record takes precedence. [[Sessions/2026-12-08-intake-language]]

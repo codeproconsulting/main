@@ -107,6 +107,7 @@ export async function action({ request }: ActionFunctionArgs) {
       fullName: (formData.get("fullName") as string) || "",
       email: (formData.get("email") as string) || "",
       phone: (formData.get("phone") as string) || "",
+      preferredLanguage: (formData.get("preferredLanguage") as string) || "",
       city: (formData.get("city") as string) || "",
       currentEducation: (formData.get("currentEducation") as string) || "",
       majorSubject: (formData.get("majorSubject") as string) || "",
@@ -295,6 +296,7 @@ export default function Contact() {
     fullName: "",
     email: "",
     phone: "",
+    preferredLanguage: "",
     city: "Islamabad",
     // Step 2: Academic
     currentEducation: "Bachelor's Degree (4-Year BS)",
@@ -862,6 +864,11 @@ export default function Contact() {
                           <p className="text-[11px] text-slate-400 mt-1">
                             Our counselor will connect with you directly on this WhatsApp number.
                           </p>
+                        </div>
+
+                        <div>
+                          <label htmlFor="educationPreferredLanguage" className="block text-sm font-semibold text-slate-700 mb-1.5">Preferred language (optional)</label>
+                          <input id="educationPreferredLanguage" name="preferredLanguage" value={form.preferredLanguage} onChange={handleChange} maxLength={100} autoComplete="language" placeholder="e.g. English or Urdu" className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-900 focus:outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 text-sm transition" />
                         </div>
 
                         <div>

@@ -473,7 +473,8 @@ test('routing specialties preserve access, version and all matching criteria',as
   await assert.rejects(()=>routing.saveRoutingSpecialties(manager,alternate.$id,{expected:'',value:second,reason:'Synthetic'}),errorStatus(409));
   const lead=await manual.createManualLead(manager,form({country:'Germany'}));leads.set(lead.$id,{...leads.get(lead.$id),teamId:'team-one'});
   await assert.rejects(()=>routing.routeEnquiry(manager,lead.$id,form({version:'1',reason:'Synthetic'})),errorStatus(409));
-  dependencies.lead_communication.set(lead.$id,{$id:lead.$id,leadId:lead.$id,language:'English',version:1});
+  leads.set(lead.$id,{...leads.get(lead.$id),details:JSON.stringify({preferredLanguage:'English'})});
+  dependencies.lead_communication.set(lead.$id,{$id:lead.$id,leadId:lead.$id,language:'',version:1});await assert.rejects(()=>routing.routeEnquiry(manager,lead.$id,form({version:'1',reason:'Synthetic'})),errorStatus(409));dependencies.lead_communication.delete(lead.$id);
   await routing.routeEnquiry(manager,lead.$id,form({version:'1',reason:'Synthetic'}));assert.equal(leads.get(lead.$id).owner,alternate.$id);
  }finally{delete process.env.CRM_ROUTING_SPECIALTIES_ENABLED;}
 });
