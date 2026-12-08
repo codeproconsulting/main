@@ -478,6 +478,17 @@ test('routing specialties preserve access, version and all matching criteria',as
  }finally{delete process.env.CRM_ROUTING_SPECIALTIES_ENABLED;}
 });
 
+test('branch routing uses the active team and blocks old-client loss of branch rules',async()=>{
+ process.env.CRM_ROUTING_SPECIALTIES_ENABLED='true';process.env.CRM_ROUTING_BRANCH_ENABLED='true';try{
+  await routing.saveRoutingSettings(manager,form({counselor:counselor.$id,capacity:'10',availability:'available'}));
+  const rules={services:[],destinations:[],teams:[],languages:[],branches:['London']};await routing.saveRoutingSpecialties(manager,counselor.$id,{expected:'',value:rules,reason:'Synthetic'});
+  const expected=profiles.get(counselor.$id).routingSpecialties;await assert.rejects(()=>routing.saveRoutingSpecialties(manager,counselor.$id,{expected,value:{services:[],destinations:[],teams:[],languages:[]},reason:'Synthetic'}),errorStatus(409));
+  const lead=await manual.createManualLead(manager,form());leads.set(lead.$id,{...leads.get(lead.$id),teamId:'team-one'});
+  delete process.env.CRM_ROUTING_BRANCH_ENABLED;await assert.rejects(()=>routing.routeEnquiry(manager,lead.$id,form({version:'1',reason:'Synthetic'})),errorStatus(503));process.env.CRM_ROUTING_BRANCH_ENABLED='true';
+  await assert.rejects(()=>routing.routeEnquiry(manager,lead.$id,form({version:'1',reason:'Synthetic'})),errorStatus(409));dependencies.crm_teams.set('team-one',{$id:'team-one',status:'inactive',branch:'London'});await assert.rejects(()=>routing.routeEnquiry(manager,lead.$id,form({version:'1',reason:'Synthetic'})),errorStatus(409));dependencies.crm_teams.set('team-one',{$id:'team-one',status:'active',branch:'London'});await routing.routeEnquiry(manager,lead.$id,form({version:'1',reason:'Synthetic'}));assert.equal(leads.get(lead.$id).owner,counselor.$id);
+ }finally{delete process.env.CRM_ROUTING_SPECIALTIES_ENABLED;delete process.env.CRM_ROUTING_BRANCH_ENABLED;}
+});
+
 test('intake worker assigns only queued website enquiries and retries deferred capacity',async()=>{
  await routing.saveRoutingSettings(manager,form({counselor:counselor.$id,availability:'available',capacity:'1'}));
  const manualLead=await manual.createManualLead(manager,form());

@@ -1104,3 +1104,5 @@ The staged communication-permission filter requires both `CRM_COMMUNICATION_PREF
 `CRM_MOBILE_BULK_LEADS_ENABLED` is default-off pending target authorization/recovery, device and coordinated release acceptance. [[Sessions/2026-12-08-mobile-bulk-leads]]
 
 Routing specialties require the optional staff attribute and coordinated worker/web/native acceptance. `CRM_ROUTING_SPECIALTIES_ENABLED` and `CRM_MOBILE_ROUTING_SPECIALTIES_ENABLED` remain default-off. [[Sessions/2026-12-08-routing-specialties]]
+
+Branch routing is separately gated by `CRM_ROUTING_BRANCH_ENABLED`; native branch settings additionally require `CRM_MOBILE_ROUTING_BRANCH_ENABLED`. Existing branch rules prevent routing if their gate is later disabled. Target team records, coordinated clients/worker and rollback acceptance remain pending. [[Sessions/2026-12-08-routing-specialties]]

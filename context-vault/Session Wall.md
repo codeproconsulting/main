@@ -30,16 +30,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ROUTING-SPECIALTIES-SERVICE | Validated specialty settings and round-robin matching preserve current access, capacity and concurrency rules. | passed | Synthetic validation, exact/team matching, missing-language fallback, manager authorization, stale settings and shared round-robin tests pass; full CRM verifier passed. Separate branch matching is not implemented. |
-| ROUTING-SPECIALTIES-CLIENTS | Managers can review and edit routing specialties on web and native. | passed | Authenticated web/mobile save and native draft/background checks pass; native typecheck/lint/248 tests passed. Native ef6b2c7 is local only; actual clients remain external. |
-| ROUTING-SPECIALTIES-RELEASE | Target schema, worker and real-client acceptance. | pending | Optional staff attribute, target query/worker load, device/browser, deployment and OTA remain unverified. |
+| ROUTING-SPECIALTIES-SERVICE | Validated specialty settings and round-robin matching preserve current access, capacity and concurrency rules. | passed | Synthetic service/destination/team/language/active-branch matching, missing/inactive team, old-client downgrade, access and stale-setting checks pass; CRM verifier passed. |
+| ROUTING-SPECIALTIES-CLIENTS | Managers can review and edit routing specialties on web and native. | passed | Web and native branch settings and legacy-client safeguards pass synthetic tests; native typecheck/lint/249 tests passed. Native 2cf0859 is local only; real clients remain external. |
+| ROUTING-SPECIALTIES-RELEASE | Target schema, worker and real-client acceptance. | pending | Optional staff attribute, target active-team/worker coordination and load, browser/device, deployment and OTA remain unverified. |
 
 ## Exact next actions
 
-1. Continue the next independent approved source feature, including separate branch-specific routing where required; retain deferred target acceptance.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Continue the next independent approved source feature from the ledger; retain deferred routing release acceptance.
+   Files: `context-vault/Feature Ledger.md`
 
-2. When external acceptance resumes, provision and verify optional staff attribute, worker coordination and real web/mobile behavior before enabling.
+2. When external acceptance resumes, verify schema, active-team branch mapping, worker/client version coordination and rollback before enabling routing flags.
    Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-08-routing-specialties.md`
 
 ## Known risks and unfinished work
@@ -220,13 +220,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-PERMISSION-FILTER-01 is connected but default-off; scans release staff-access lock between batches. Target cursor/index, per-batch load, browser/device and release remain unverified.
 - Communication-permission filtering is default-off: cursor/index and per-batch load need target checks; counts are live, web intake-filtered bulk remains blocked, and permission is not saved in views. Recorded permission is not marketing consent.
 - Mobile bulk enquiry changes are default-off; target access, partial-write recovery and device acceptance remain pending. The counselor selector uses the existing bounded staff list; ambiguous batches require individual review.
-- Counselor specialties are default-off; optional staff schema and target worker/access/load acceptance are pending. Language comes from recorded communication preferences, often absent at intake. Team references are matched exactly; separate branch rules remain unimplemented. Unconfirmed settings writes retain the staff lock.
+- Counselor specialties and branch routing remain default-off; target staff schema, active-team branch data, worker/client coordination and load are unverified. Language may be absent at intake. Existing branch restrictions fail closed if branch routing is disabled; uncertain settings writes retain the staff lock.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T18:28:58.003Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GMOhEa/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T18:29:44.486Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GMOhEa/test.log`
-- **passed**: `npm run build` (2026-12-08T18:29:51.674Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-GMOhEa/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T18:35:20.319Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4NoPc4/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T18:36:05.341Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4NoPc4/test.log`
+- **passed**: `npm run build` (2026-12-08T18:36:13.095Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-4NoPc4/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -439,6 +439,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **offlineLeadEdits**: Source locally verified; native commit 0bb507c local only. CRM verifier and native typecheck/lint/238 tests passed. Target schema, Router/device, deployment and OTA remain pending.
 - **permissionFilter**: Connected source with per-batch access locks, final selection revalidation and live-result labels; native 9f5490d local only. CRM verifier and native typecheck/lint pass. Target, browser/device, deployment and OTA pending.
 - **mobileBulkLeads**: Connected source locally verified; CRM verifier passed and native f2a12ba local only. No target, device, deployment or OTA acceptance.
-- **routingSpecialties**: Web/native specialty source and shared routing locally tested; native ef6b2c7 local only. No target schema, worker, device, deployment or OTA action.
+- **routingSpecialties**: Web/native specialties and active-team branch matching locally tested; native 2cf0859 local only. No target schema, worker, device, deployment or OTA action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
