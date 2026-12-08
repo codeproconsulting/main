@@ -1048,3 +1048,5 @@ CMS-GHOST-FEATURED-01 stages Ghost featured flag retention for new imports and d
 CMS-GHOST-FEATURED-01 now stages a read-only source/target featured comparison with malformed and duplicate identity detection; synthetic tests pass. Target comparison and reviewed reconciliation remain pending. [[Sessions/2026-12-08-ghost-featured]]
 
 CMS-GHOST-FEATURED-01 stages default-off Appwrite featured-first ordering across pages and immigration pagination; synthetic ordering, visibility and scan failure tests pass. Target Appwrite/load/browser and historical reconciliation remain open. [[Sessions/2026-12-08-ghost-featured]]
+
+CAL-AVAILABILITY-01 stages gated weekly counselor availability settings on web/native with timezone and conflict safeguards. Booking review, leave/overnight support, target and device acceptance remain open. [[Sessions/2026-12-08-counselor-availability]]

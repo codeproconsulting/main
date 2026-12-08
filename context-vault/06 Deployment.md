@@ -1082,3 +1082,5 @@ New Ghost imports carry valid featured flags in post metadata. Existing posts ar
 For a read-only historical featured comparison, follow the command and report-handling instructions in [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]]. This does not reconcile records or authorize cutover.
 
 Appwrite featured-first listing ordering requires explicit flags and target compatibility/load checks; the bounded scan and migration limitations are documented in [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]].
+
+Counselor availability is staged only and requires a private staff attribute and coordinated web/mobile gates. Booking does not yet use the settings; see [[../deploy/CRM-DEPLOYMENT|deployment guide]].

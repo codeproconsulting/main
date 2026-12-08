@@ -1327,3 +1327,5 @@ CMS-GHOST-FEATURED-01 stages retention of valid Ghost featured flags for new App
 CMS-GHOST-FEATURED-01 now includes a read-only historical comparison command distinguishing missing, ambiguous, malformed, unset, matching and conflicting records; synthetic command tests pass. No target comparison or automated reconciliation was performed.
 
 CMS-GHOST-FEATURED-01 stages gated featured-first ordering across Appwrite blog pages and immigration blog pagination. Synthetic tests pass; target query/load, concurrent edits, browser and migration acceptance remain pending.
+
+CAL-AVAILABILITY-01 stages explicit weekly availability settings on web/native and mobile API; synthetic timezone, save and native draft tests pass. Booking review, leave/overnight support, target and real client acceptance remain pending.

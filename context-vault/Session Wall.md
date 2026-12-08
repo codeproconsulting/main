@@ -3,45 +3,48 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-ghost-featured]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-counselor-availability]].
 
 ## Resume here
 
-**Session:** 2026-12-08-ghost-featured
+**Session:** 2026-12-08-counselor-availability
 
-**Active feature:** CMS-GHOST-FEATURED-01
+**Active feature:** CAL-AVAILABILITY-01
 
 **State:** in_progress
 
-**Objective:** Preserve Ghost featured metadata for newly imported blog posts without overwriting existing edits.
+**Objective:** Let counselors define weekly availability and integrate it into web and native appointment workflows.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Retain recognized Ghost featured values in new Appwrite post metadata and dry-run report
-- Preserve existing source checksums and avoid rewriting existing posts
+- Store explicitly selected weekly hours and IANA timezone with current access and audit
+- Expose settings on web and native
+- Provide scoped availability review for appointment booking
 
 ## Out of scope
 
-- Automatic changes to previously imported posts
-- Public provider cutover, production deployment and device acceptance
+- Provider calendar sync, automatic deployment and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| GHOST-FEATURED-SOURCE | New imports retain valid featured flags and historical discrepancies can be reviewed without writes. | passed | Synthetic import, retry and read-only comparison tests passed. |
-| FEATURED-ORDER-SOURCE | Public education and immigration lists order featured posts across pages without changing Ghost ordering. | passed | 23 synthetic blog rendering/order/pagination checks and final CRM typecheck, test suite and build passed. |
-| GHOST-FEATURED-EXTERNAL | Review previous imports and verify target queries, performance and migration acceptance. | pending | Target comparison, Appwrite ordering/performance, browser and provider cutover not performed. |
+| AVAILABILITY-SETTINGS | Authorized staff can save explicit recurring hours on web and native with conflict and draft safeguards. | pending | Synthetic schedule/service tests and two native interaction tests passed; native typecheck/lint/224 tests and CRM typecheck/tests/build passed. Dedicated authenticated web action and mobile API checks still required. |
+| AVAILABILITY-BOOKING | Appointment workflows display current counselor availability and handle conflicts safely. | pending | Not yet connected; booking currently checks appointment conflicts only. |
+| AVAILABILITY-EXTERNAL | Target schema, real browser/device and rollout verification. | pending | Deferred; no target provisioning or deployment. |
 
 ## Exact next actions
 
-1. Continue with the next independent approved source feature in the ledger; keep featured migration and target acceptance pending.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Test authenticated web settings action and mobile API gates/role changes and correct any findings.
+   Files: `app/admin/counselor-availability.tsx`, `app/admin/mobile-api.ts`, `tests/counselor-availability.test.mjs`
 
-2. Before enabling featured ordering or cutover, verify target query compatibility, load and concurrent edits; compare and review existing imported featured values.
-   Files: `deploy/CRM-DEPLOYMENT.md`, `scripts/compare-ghost-featured.mjs`
+2. Add scoped lead/owner availability review to web and native appointment booking, including unknown schedules, changed ownership and timezone boundaries.
+   Files: `app/admin/counselor-availability.server.ts`, `app/admin/work.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+
+3. Complete exception and overnight design; when deployment is resumed, provision the staff attribute and verify real target and clients.
+   Files: `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -215,12 +218,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.
 - Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.
 - Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.
+- Availability settings are not yet consulted by appointment booking; no leave/overnight windows or midnight end support. Changes require private staff schema and compatible clients.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T11:41:18.204Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T11:41:59.170Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/test.log`
-- **passed**: `npm run build` (2026-12-08T11:42:06.057Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T11:50:21.052Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WbwzGo/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T11:50:59.997Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WbwzGo/test.log`
+- **passed**: `npm run build` (2026-12-08T11:51:06.986Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WbwzGo/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -428,5 +432,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **documentVersions**: Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.
 - **teamQueueDisclosure**: Source only; no production deployment or target acceptance.
 - **ghostFeatured**: Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.
+- **counselorAvailability**: Settings source staged; native a30a411 local only; synthetic service/native interaction, native typecheck/lint/224 tests and CRM verifier pass. Web/API authentication tests, booking integration, target schema, deployment and device acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

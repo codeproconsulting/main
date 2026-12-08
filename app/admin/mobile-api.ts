@@ -1,3 +1,4 @@
+import {counselorAvailability,saveCounselorAvailability} from './counselor-availability.server';
 import {linkDocumentVersions} from './document-versions.server';
 import {documentRequestHistory,recordDocumentRequest} from './document-requests.server';
 import {communicationReview} from './communication-review.server';
@@ -404,6 +405,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const people=await firstResponseSettings(staff);if(!people)return reply({error:"First-response settings unavailable."},404);
       if(!canManage(await mobileStaff(request)))return reply({error:"Management access changed."},403);
       return reply({people});
+    }
+    if(params.resource === "counselor-availability"){
+      if(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED!=="true")return reply({error:"Availability settings are unavailable."},404);
+      return reply(await counselorAvailability(await mobileStaff(request)));
     }
     if(params.resource === "staff-timezone"){
       if(process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED!=="true")return reply({error:"Display timezone settings are unavailable."},404);
@@ -921,6 +926,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(!(file instanceof File)||typeof submissionId!=="string")return reply({error:"Choose a receipt and current submission."},400);
       await attachExpenseReceipt(staff,id,file,submissionId);return reply({saved:true});
     }
+    if(params.resource === "counselor-availability"){
+      if(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED!=="true")return reply({error:"Availability settings are unavailable."},404);
+      if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const staff=await mobileStaff(request),body=await(await boundedBody(request,4096,"Availability")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="expected,schedule")return reply({error:"Invalid availability."},400);
+      return reply(await saveCounselorAvailability(staff,body));
+    }
     if(params.resource === "staff-timezone"){
       if(process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED!=="true")return reply({error:"Display timezone settings are unavailable."},404);
       if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);
@@ -1379,6 +1391,6 @@ export function action({ request, params }: ActionFunctionArgs) {
       await appwrite("/account/sessions/current", { method: "DELETE", session: secret });
       return reply({ error: "Could not establish a staff session." }, 503);
     }
-    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?{timezoneAvailable:true,displayTimezone:staff.displayTimezone||"Asia/Karachi"}:{}),...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamLostReasonReportAvailable:teamLostReasonReportEnabled(),teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled()}:{}) });
+    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED==='true'&&!isRestrictedManager(staff)&&canUseCRM(staff)?{counselorAvailabilityAvailable:true}:{}),...(process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?{timezoneAvailable:true,displayTimezone:staff.displayTimezone||"Asia/Karachi"}:{}),...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamLostReasonReportAvailable:teamLostReasonReportEnabled(),teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled()}:{}) });
   });
 }

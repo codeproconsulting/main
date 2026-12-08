@@ -1,53 +1,63 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-08-ghost-featured",
+  "sessionId": "2026-12-08-counselor-availability",
   "sessionStatus": "in_progress",
-  "activeFeature": "CMS-GHOST-FEATURED-01",
-  "objective": "Preserve Ghost featured metadata for newly imported blog posts without overwriting existing edits.",
+  "activeFeature": "CAL-AVAILABILITY-01",
+  "objective": "Let counselors define weekly availability and integrate it into web and native appointment workflows.",
   "scope": [
-    "Retain recognized Ghost featured values in new Appwrite post metadata and dry-run report",
-    "Preserve existing source checksums and avoid rewriting existing posts"
+    "Store explicitly selected weekly hours and IANA timezone with current access and audit",
+    "Expose settings on web and native",
+    "Provide scoped availability review for appointment booking"
   ],
   "outOfScope": [
-    "Automatic changes to previously imported posts",
-    "Public provider cutover, production deployment and device acceptance"
+    "Provider calendar sync, automatic deployment and physical-device acceptance"
   ],
   "acceptance": [
     {
-      "id": "GHOST-FEATURED-SOURCE",
-      "description": "New imports retain valid featured flags and historical discrepancies can be reviewed without writes.",
-      "status": "passed",
-      "evidence": "Synthetic import, retry and read-only comparison tests passed."
-    },
-    {
-      "id": "FEATURED-ORDER-SOURCE",
-      "description": "Public education and immigration lists order featured posts across pages without changing Ghost ordering.",
-      "status": "passed",
-      "evidence": "23 synthetic blog rendering/order/pagination checks and final CRM typecheck, test suite and build passed."
-    },
-    {
-      "id": "GHOST-FEATURED-EXTERNAL",
-      "description": "Review previous imports and verify target queries, performance and migration acceptance.",
+      "id": "AVAILABILITY-SETTINGS",
+      "description": "Authorized staff can save explicit recurring hours on web and native with conflict and draft safeguards.",
       "status": "pending",
-      "evidence": "Target comparison, Appwrite ordering/performance, browser and provider cutover not performed."
+      "evidence": "Synthetic schedule/service tests and two native interaction tests passed; native typecheck/lint/224 tests and CRM typecheck/tests/build passed. Dedicated authenticated web action and mobile API checks still required."
+    },
+    {
+      "id": "AVAILABILITY-BOOKING",
+      "description": "Appointment workflows display current counselor availability and handle conflicts safely.",
+      "status": "pending",
+      "evidence": "Not yet connected; booking currently checks appointment conflicts only."
+    },
+    {
+      "id": "AVAILABILITY-EXTERNAL",
+      "description": "Target schema, real browser/device and rollout verification.",
+      "status": "pending",
+      "evidence": "Deferred; no target provisioning or deployment."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue with the next independent approved source feature in the ledger; keep featured migration and target acceptance pending.",
+      "action": "Test authenticated web settings action and mobile API gates/role changes and correct any findings.",
       "files": [
-        "context-vault/Feature Ledger.md",
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
+        "app/admin/counselor-availability.tsx",
+        "app/admin/mobile-api.ts",
+        "tests/counselor-availability.test.mjs"
       ]
     },
     {
       "order": 2,
-      "action": "Before enabling featured ordering or cutover, verify target query compatibility, load and concurrent edits; compare and review existing imported featured values.",
+      "action": "Add scoped lead/owner availability review to web and native appointment booking, including unknown schedules, changed ownership and timezone boundaries.",
       "files": [
-        "deploy/CRM-DEPLOYMENT.md",
-        "scripts/compare-ghost-featured.mjs"
+        "app/admin/counselor-availability.server.ts",
+        "app/admin/work.tsx",
+        "app/admin/mobile-api.ts",
+        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
+      ]
+    },
+    {
+      "order": 3,
+      "action": "Complete exception and overnight design; when deployment is resumed, provision the staff attribute and verify real target and clients.",
+      "files": [
+        "deploy/CRM-DEPLOYMENT.md"
       ]
     }
   ],
@@ -221,7 +231,8 @@
     "Communication review scans up to 200 scoped records and returns at most 25 matches per request while holding the shared staff lock. Target cursor/ID queries, production contention, real device and release acceptance remain unverified; recorded permission is not marketing consent.",
     "Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.",
     "Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.",
-    "Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change."
+    "Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.",
+    "Availability settings are not yet consulted by appointment booking; no leave/overnight windows or midnight end support. Changes require private staff schema and compatible clients."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -425,31 +436,32 @@
     "documentRequestHistory": "Web/native manual log and history staged default-off; target, browser/device, deployment and OTA remain pending. Native commit 2a9729c is local with no remote.",
     "documentVersions": "Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.",
     "teamQueueDisclosure": "Source only; no production deployment or target acceptance.",
-    "ghostFeatured": "Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance."
+    "ghostFeatured": "Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.",
+    "counselorAvailability": "Settings source staged; native a30a411 local only; synthetic service/native interaction, native typecheck/lint/224 tests and CRM verifier pass. Web/API authentication tests, booking integration, target schema, deployment and device acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:41:18.204Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/typecheck.log"
+      "checkedAt": "2026-12-08T11:50:21.052Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WbwzGo/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:41:59.170Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/test.log"
+      "checkedAt": "2026-12-08T11:50:59.997Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WbwzGo/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:42:06.057Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nqcT0K/build.log"
+      "checkedAt": "2026-12-08T11:51:06.986Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WbwzGo/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T11:42:17.566Z",
-  "verifiedSourceFingerprint": "18b2bda361238d52e972eade99a38bdc3d10d91bebbf195b74bc3db7afa74638"
+  "updatedAt": "2026-12-08T11:51:21.036Z",
+  "verifiedSourceFingerprint": "f5ee3fa37f42a0df70109aedf7e71ebe4b0e392ebfdbd099781dedc5138a430b"
 }

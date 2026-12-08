@@ -1084,3 +1084,5 @@ Ghost featured normalization is in `scripts/ghost-featured.mjs`, used by `script
 `scripts/compare-ghost-featured.mjs` produces a private, read-only comparison of source featured flags with imported posts; normalization and comparison live in `scripts/ghost-featured.mjs`.
 
 Featured listing ordering is in `app/lib/public-content.server.ts`, opted into by the education and immigration blog routes. `tests/blog-render.test.mjs` covers synthetic pagination and failure cases.
+
+Counselor availability: `app/admin/counselor-availability.ts`, `.server.ts`, `.tsx`, mobile API and native `src/CounselorAvailability.tsx`; `tests/counselor-availability.test.mjs` covers source validation and save.
