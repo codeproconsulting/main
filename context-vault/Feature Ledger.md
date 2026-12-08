@@ -1042,3 +1042,5 @@ DOC-REQUEST-HISTORY-01 stages manual document request logging and paged history 
 DOC-VERSION-01: source implemented and synthetic web/API/native interaction checks passed; target provisioning, coordinated rollout and physical-device acceptance remain pending. See [[Sessions/2026-12-08-document-versions]].
 
 CAL-WEEK-01 team queue disclosure is staged for follow-ups, appointments, applications and consultations; the shared queue access-change test passed. Target and browser acceptance remain pending. [[Sessions/2026-12-08-team-queue-disclosure]]
+
+CMS-GHOST-FEATURED-01 stages Ghost featured flag retention for new imports and dry-run inventory with idempotent existing-post preservation. Historical reconciliation, featured ordering across pages and target migration acceptance remain open. [[Sessions/2026-12-08-ghost-featured]]

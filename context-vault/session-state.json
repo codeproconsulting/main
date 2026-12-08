@@ -1,44 +1,47 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-08-team-queue-disclosure",
+  "sessionId": "2026-12-08-ghost-featured",
   "sessionStatus": "in_progress",
-  "activeFeature": "CAL-WEEK-01-TEAM-QUEUES",
-  "objective": "Disclose incomplete team-scoped queues when access changes during pagination.",
+  "activeFeature": "CMS-GHOST-FEATURED-01",
+  "objective": "Preserve Ghost featured metadata for newly imported blog posts without overwriting existing edits.",
   "scope": [
-    "Propagate incomplete team queue state to follow-ups, appointments, applications and consultations"
+    "Retain recognized Ghost featured values in new Appwrite post metadata and dry-run report",
+    "Preserve existing source checksums and avoid rewriting existing posts"
   ],
   "outOfScope": [
-    "Target deployment and device acceptance"
+    "Automatic changes to previously imported posts",
+    "Public provider cutover, production deployment and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "TEAM-QUEUE-DISCLOSURE-SOURCE",
-      "description": "Affected team queue views disclose lost cursor or incomplete results.",
+      "id": "GHOST-FEATURED-SOURCE",
+      "description": "New imports preserve recognized featured values and retries retain existing post edits.",
       "status": "passed",
-      "evidence": "Synthetic team access-change test and CRM typecheck, tests and build passed."
+      "evidence": "23 focused migration/public rendering tests pass, including synthetic apply/retry; CRM typecheck, tests and build pass."
     },
     {
-      "id": "TEAM-QUEUE-DISCLOSURE-TARGET",
-      "description": "Verify actual target and browser behavior.",
+      "id": "GHOST-FEATURED-EXTERNAL",
+      "description": "Review previously imported posts and accept the target migration.",
       "status": "pending",
-      "evidence": "Deferred; no production deployment or real browser verification."
+      "evidence": "No target reconciliation or migration acceptance performed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Choose the next independent approved source feature from the ledger; retain external team queue acceptance as deferred.",
+      "action": "Implement a read-only comparison of original Ghost featured values against existing Appwrite editorial state, without changing posts; then plan explicit reviewed reconciliation.",
       "files": [
-        "context-vault/Feature Ledger.md",
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
+        "scripts/ghost-featured.mjs",
+        "scripts/import-ghost.mjs",
+        "scripts/validate-ghost-import.mjs"
       ]
     },
     {
       "order": 2,
-      "action": "When target work resumes, verify team queue pagination and access changes in a browser against synthetic records.",
+      "action": "After target migration is explicitly resumed, review historical discrepancies and complete cutover checks.",
       "files": [
-        "app/admin/team-queues.server.ts"
+        "deploy/CRM-DEPLOYMENT.md"
       ]
     }
   ],
@@ -414,31 +417,32 @@
     "communicationReview": "Web/native source staged default-off; target, browser/device, deployment and OTA remain pending. Native commit bb12314 is local with no remote.",
     "documentRequestHistory": "Web/native manual log and history staged default-off; target, browser/device, deployment and OTA remain pending. Native commit 2a9729c is local with no remote.",
     "documentVersions": "Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.",
-    "teamQueueDisclosure": "Source only; no production deployment or target acceptance."
+    "teamQueueDisclosure": "Source only; no production deployment or target acceptance.",
+    "ghostFeatured": "Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:26:46.825Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/typecheck.log"
+      "checkedAt": "2026-12-08T11:29:49.630Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:27:26.615Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/test.log"
+      "checkedAt": "2026-12-08T11:30:30.825Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:27:33.375Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/build.log"
+      "checkedAt": "2026-12-08T11:30:38.177Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T11:27:48.293Z",
-  "verifiedSourceFingerprint": "3cc0838bf2487a0048a3daa39a77e39cd1c2d450f046f83570081e33f07b77e7"
+  "updatedAt": "2026-12-08T11:30:47.572Z",
+  "verifiedSourceFingerprint": "3d5970739a0fff50221119a72a6fc8ccfce784894f001cddc21c587c101a996b"
 }

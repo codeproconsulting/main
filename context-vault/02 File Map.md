@@ -1078,3 +1078,5 @@ Native metadata recovery autosave: `useArticleMetadataRecovery.ts`; server suppo
 Document replacement source: `app/admin/document-version-store.server.ts`, `app/admin/document-versions.server.ts`, document domain/listing and web/mobile API; native `src/DocumentVersions.tsx` and `src/LeadDocuments.tsx`. Focused tests cover service, routes and native interaction.
 
 Team queue incomplete-result disclosures reach `app/admin/tasks.tsx`, `app/admin/work.tsx`, and `app/admin/consultation-report.tsx`; the underlying bounded pagination is in `app/admin/team-queues.server.ts`.
+
+Ghost featured normalization is in `scripts/ghost-featured.mjs`, used by `scripts/import-ghost.mjs`; synthetic import coverage is in `tests/ghost-featured.test.mjs`.

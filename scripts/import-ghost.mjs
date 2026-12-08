@@ -2,6 +2,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {api,loadEnvironment} from './appwrite-client.mjs';
 import {safeArticle} from '../app/lib/article-html.ts';
+import {ghostFeatured,withGhostFeatured} from './ghost-featured.mjs';
 loadEnvironment();
 const args=process.argv.slice(2),source=args.find(a=>!a.startsWith('--'));
 if(!source)throw new Error('Usage: node scripts/import-ghost.mjs EXPORT.json [--apply] [--publish]');
@@ -43,10 +44,11 @@ for(const p of data.posts){
  for(const match of html.matchAll(/<img[^>]+src=['"]([^'"]+)/g))report.images.push({slug:p.slug,kind:'inline',url:match[1]});
  const featureImage=resolve(p.feature_image);
  if(featureImage)report.images.push({slug:p.slug,kind:'feature',url:featureImage});
- const entry={id:p.id,slug:p.slug,section,status:publish&&p.status==='published'&&p.visibility==='public'?'published':'draft',path:section==='general'?null:`/${section}/blog/${p.slug}`,checksum};
+ const featured=ghostFeatured(p.featured);
+ const entry={id:p.id,slug:p.slug,section,...(featured===undefined?{}:{featured}),status:publish&&p.status==='published'&&p.visibility==='public'?'published':'draft',path:section==='general'?null:`/${section}/blog/${p.slug}`,checksum};
  if(p.type==='page'){report.pages.push({id:p.id,slug:p.slug,decision:'Preserved privately; existing company pages are not overwritten'});report.counts.pages++;}
  else{report.posts.push(entry);report.counts.posts++;}
- const post={title:p.title,slug:p.slug,section,status:entry.status,body:html,excerpt:p.custom_excerpt||p.plaintext?.slice(0,240)||'',image:featureImage,publishedAt:p.published_at||'',metaTitle:meta.meta_title||'',metaDescription:meta.meta_description||'',author:postAuthors.map(a=>a.name).join(', ')||'ProConsulting',legacyId:p.id,metadata:JSON.stringify(metadata),version:1};
+ const post={title:p.title,slug:p.slug,section,status:entry.status,body:html,excerpt:p.custom_excerpt||p.plaintext?.slice(0,240)||'',image:featureImage,publishedAt:p.published_at||'',metaTitle:meta.meta_title||'',metaDescription:meta.meta_description||'',author:postAuthors.map(a=>a.name).join(', ')||'ProConsulting',legacyId:p.id,metadata:JSON.stringify(withGhostFeatured(metadata,p.featured)),version:1};
  plans.push({id:p.id,kind:p.type,payload,checksum,post});
 }
 if(apply){

@@ -3,42 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-team-queue-disclosure]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-ghost-featured]].
 
 ## Resume here
 
-**Session:** 2026-12-08-team-queue-disclosure
+**Session:** 2026-12-08-ghost-featured
 
-**Active feature:** CAL-WEEK-01-TEAM-QUEUES
+**Active feature:** CMS-GHOST-FEATURED-01
 
 **State:** in_progress
 
-**Objective:** Disclose incomplete team-scoped queues when access changes during pagination.
+**Objective:** Preserve Ghost featured metadata for newly imported blog posts without overwriting existing edits.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Propagate incomplete team queue state to follow-ups, appointments, applications and consultations
+- Retain recognized Ghost featured values in new Appwrite post metadata and dry-run report
+- Preserve existing source checksums and avoid rewriting existing posts
 
 ## Out of scope
 
-- Target deployment and device acceptance
+- Automatic changes to previously imported posts
+- Public provider cutover, production deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TEAM-QUEUE-DISCLOSURE-SOURCE | Affected team queue views disclose lost cursor or incomplete results. | passed | Synthetic team access-change test and CRM typecheck, tests and build passed. |
-| TEAM-QUEUE-DISCLOSURE-TARGET | Verify actual target and browser behavior. | pending | Deferred; no production deployment or real browser verification. |
+| GHOST-FEATURED-SOURCE | New imports preserve recognized featured values and retries retain existing post edits. | passed | 23 focused migration/public rendering tests pass, including synthetic apply/retry; CRM typecheck, tests and build pass. |
+| GHOST-FEATURED-EXTERNAL | Review previously imported posts and accept the target migration. | pending | No target reconciliation or migration acceptance performed. |
 
 ## Exact next actions
 
-1. Choose the next independent approved source feature from the ledger; retain external team queue acceptance as deferred.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Implement a read-only comparison of original Ghost featured values against existing Appwrite editorial state, without changing posts; then plan explicit reviewed reconciliation.
+   Files: `scripts/ghost-featured.mjs`, `scripts/import-ghost.mjs`, `scripts/validate-ghost-import.mjs`
 
-2. When target work resumes, verify team queue pagination and access changes in a browser against synthetic records.
-   Files: `app/admin/team-queues.server.ts`
+2. After target migration is explicitly resumed, review historical discrepancies and complete cutover checks.
+   Files: `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -214,9 +216,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T11:26:46.825Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T11:27:26.615Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/test.log`
-- **passed**: `npm run build` (2026-12-08T11:27:33.375Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T11:29:49.630Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T11:30:30.825Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/test.log`
+- **passed**: `npm run build` (2026-12-08T11:30:38.177Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CQba8R/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -423,5 +425,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **documentRequestHistory**: Web/native manual log and history staged default-off; target, browser/device, deployment and OTA remain pending. Native commit 2a9729c is local with no remote.
 - **documentVersions**: Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.
 - **teamQueueDisclosure**: Source only; no production deployment or target acceptance.
+- **ghostFeatured**: Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

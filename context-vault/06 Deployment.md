@@ -1076,3 +1076,5 @@ Communication review is default-off and requires the existing private communicat
 Manual document request history is default-off and uses the existing private activity collection. Verify target ordering/index/cursor, lock recovery and matched mobile support before activation. See [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-document-request-history]].
 
 DOC-VERSION-01 is staged only. Follow [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]] for private schema, coordinated CRM writers and compatible clients, and synthetic target checks before either feature gate is enabled.
+
+New Ghost imports carry valid featured flags in post metadata. Existing posts are intentionally skipped; compare original export with current editorial state before any separate reconciliation. Public Ghost remains active until migration acceptance.

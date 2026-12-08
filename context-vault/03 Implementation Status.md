@@ -1321,3 +1321,5 @@ DOC-REQUEST-HISTORY-01 stages manual request records on web/native behind defaul
 DOC-VERSION-01 is implemented in source behind default-off gates: scoped, audited document replacement links, current-version checklist semantics, duplicate-move guard, and web/native interfaces. Local synthetic acceptance passed; target schema, compatible-client rollout and real-device acceptance remain pending.
 
 CAL-WEEK-01 team queue disclosure now exposes incomplete results on web follow-ups, appointments, applications and consultation reporting when a safe cursor is lost. Synthetic access-change test passed; target and browser checks remain pending.
+
+CMS-GHOST-FEATURED-01 stages retention of valid Ghost featured flags for new Appwrite imports and the dry-run report. Existing posts and original source checksums are unchanged; historical reconciliation and target acceptance remain pending.
