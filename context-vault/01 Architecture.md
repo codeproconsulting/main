@@ -1053,3 +1053,5 @@ Counselor availability uses a private staff schedule with explicit weekly local-
 Booking views now load the current assigned counselor’s availability under enquiry and staff locks, exposing only a scoped weekly schedule and explicit missing/invalid states. It is informational; appointment conflict checking remains separate.
 
 Optional default-off counselor availability enforcement checks the current owner schedule inside the staff/calendar lock before new appointments and reschedules; existing completed retries and non-time edits are not revalidated.
+
+Optional overnight weekly windows wrap to the following local day, including midnight and week boundaries; older clients cannot overwrite existing overnight schedules without capability acknowledgement.

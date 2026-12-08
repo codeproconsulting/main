@@ -30,7 +30,7 @@
       "id": "AVAILABILITY-EXCEPTIONS",
       "description": "Support reasoned exceptions, leave and overnight availability.",
       "status": "pending",
-      "evidence": "Not implemented; enforcement stays off until these limits are accepted or addressed."
+      "evidence": "Overnight and midnight-end support, older-client protection and synthetic web/mobile/API tests passed; reasoned overrides and leave remain unimplemented."
     },
     {
       "id": "AVAILABILITY-EXTERNAL",
@@ -42,9 +42,8 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement explicit leave and reasoned outside-hours exceptions, then support overnight and midnight-end windows with timezone/DST handling across web and native.",
+      "action": "Implement explicit leave and reasoned outside-hours exceptions with web/native controls, audit and current-owner rechecks; preserve safe retries.",
       "files": [
-        "app/admin/counselor-availability.ts",
         "app/admin/counselor-availability.server.ts",
         "app/admin/appointment-booking.server.ts",
         "app/admin/operations.server.ts",
@@ -53,7 +52,7 @@
     },
     {
       "order": 2,
-      "action": "When deployment is resumed, provision and verify private staff schema, coordinated flags, concurrency and real browser/device behavior.",
+      "action": "When deployment resumes, verify private schema, coordinated client gates, query and concurrency behavior on target and real devices.",
       "files": [
         "deploy/CRM-DEPLOYMENT.md"
       ]
@@ -230,7 +229,7 @@
     "Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.",
     "Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.",
     "Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.",
-    "Optional booking enforcement rejects missing or outside-hours schedules but has no override, leave, overnight windows or midnight-end support. Changes require private staff schema and compatible clients."
+    "Optional booking enforcement rejects missing or outside-hours schedules but has no override or leave support; overnight support requires coordinated clients and a separate gate. Changes require private staff schema and compatible clients."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -435,31 +434,31 @@
     "documentVersions": "Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.",
     "teamQueueDisclosure": "Source only; no production deployment or target acceptance.",
     "ghostFeatured": "Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.",
-    "counselorAvailability": "Optional weekly-hours enforcement staged and default off; native 603f8bb local only. Synthetic booking/reschedule, DST and retry tests; native typecheck/lint/225 tests and CRM verifier pass. Overrides, leave, overnight, target schema, deployment and device acceptance pending."
+    "counselorAvailability": "Overnight weekly hours staged behind a separate default-off gate; native e8e8305 local only. Synthetic compatibility and cross-midnight checks, native typecheck/lint/226 tests and CRM verifier pass. Overrides, leave, target schema, deployment and device acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:28:22.943Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KyaW7f/typecheck.log"
+      "checkedAt": "2026-12-08T12:33:36.438Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CH893k/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:29:02.345Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KyaW7f/test.log"
+      "checkedAt": "2026-12-08T12:34:15.370Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CH893k/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T12:29:09.149Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KyaW7f/build.log"
+      "checkedAt": "2026-12-08T12:34:22.032Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CH893k/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T12:29:27.505Z",
-  "verifiedSourceFingerprint": "a6277e732f5a2ccbd99af9c71d89fd74b650ecb462aa93268322a901fdb19f9c"
+  "updatedAt": "2026-12-08T12:34:37.479Z",
+  "verifiedSourceFingerprint": "29b126633c35ae300c430216a56511267c7b1ca4a91cf0f5b0f41475e65576f0"
 }

@@ -13,3 +13,7 @@ Native booking display checkpoint `b9afb14` is local only; native typecheck/lint
 Optional enforcement now checks current weekly hours under existing locks before new bookings or reschedules. Missing/invalid schedules and outside-hours slots are rejected; a completed booking retry remains valid if hours subsequently change. Synthetic mobile API, reschedule and DST checks pass. The gate defaults off, with no override, leave or overnight support; target and device acceptance remain pending.
 
 Enforcement checkpoint: native `603f8bb` is local only; native typecheck/lint/225 tests and CRM typecheck/tests/build pass. Continue with leave, reasoned exceptions and overnight windows before considering enforcement activation.
+
+Overnight and midnight-end weekly windows are staged behind a separate gate, with next-day labels and older-client overwrite protection. Synthetic boundary, web action, mobile API and native interaction tests pass. Leave and reasoned overrides remain unfinished.
+
+Native overnight checkpoint `e8e8305` is local only. Native typecheck/lint/226 tests and CRM typecheck/tests/build pass. Leave and reasoned overrides remain next.

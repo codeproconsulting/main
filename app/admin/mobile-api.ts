@@ -934,7 +934,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED!=="true")return reply({error:"Availability settings are unavailable."},404);
       if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);
       const staff=await mobileStaff(request),body=await(await boundedBody(request,4096,"Availability")).text().then(JSON.parse).catch(()=>null);
-      if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="expected,schedule")return reply({error:"Invalid availability."},400);
+      if(!body||typeof body!=="object"||Array.isArray(body)||!["expected,schedule","expected,overnightSupported,schedule"].includes(Object.keys(body).sort().join(',')))return reply({error:"Invalid availability."},400);
       return reply(await saveCounselorAvailability(staff,body));
     }
     if(params.resource === "staff-timezone"){

@@ -1088,3 +1088,5 @@ Counselor availability is staged only and requires a private staff attribute and
 Scoped counselor hours are visible in booking views when both applicable availability gates are enabled; hours are informational until proposed-slot checks and exceptions are built. See [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]].
 
 Optional counselor-hours enforcement remains off; it rejects missing schedules and outside-hours bookings, and has no override or leave support. Review [[../deploy/CRM-DEPLOYMENT|deployment instructions]] before considering activation.
+
+Overnight availability requires a separate default-off gate and coordinated clients; older clients cannot save over overnight schedules. Leave/overrides and target checks remain pending; see [[../deploy/CRM-DEPLOYMENT|deployment guide]].

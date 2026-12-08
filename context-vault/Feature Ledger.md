@@ -1054,3 +1054,5 @@ CAL-AVAILABILITY-01 stages gated weekly counselor availability settings on web/n
 CAL-AVAILABILITY-01 adds scoped weekly-hours display in web/native appointment booking, with synthetic access and stale-state checks. Proposed-slot evaluation, leave/overnight and external acceptance remain open. [[Sessions/2026-12-08-counselor-availability]]
 
 CAL-AVAILABILITY-01 stages optional server-side weekly-hours validation for new bookings and reschedules under current staff/calendar locks. Synthetic DST, missing schedule, outside-hours and retry checks pass; overrides, leave, overnight and target/device acceptance remain open. [[Sessions/2026-12-08-counselor-availability]]
+
+CAL-AVAILABILITY-01 adds gated overnight and midnight-end schedules with old-client overwrite protection and synthetic cross-midnight tests. Leave, outside-hours overrides and external acceptance remain open. [[Sessions/2026-12-08-counselor-availability]]
