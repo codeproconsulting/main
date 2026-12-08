@@ -1031,3 +1031,5 @@ Native article metadata edits can write versioned private recovery drafts throug
 Native visual text recovery uses the private, actor-bound article recovery record. The server applies validated block changes to the current article version and compares the previously recovered body before advancing its revision; protected markup is retained. Recovery review opens the saved HTML in the existing source editor. Structural-operation forms are outside this staged capability.
 
 Reviewed visual recovery can restore its saved block changes directly when the server confirms their output matches the recovered HTML and the current article version. Previous HTML-only drafts remain supported.
+
+Native visual recovery also carries a bounded unfinished structure form alongside the rendered recovery body. The editor validates its type and referenced blocks before restoring; saving the draft never applies the operation. Legacy array-only recovery is still readable.

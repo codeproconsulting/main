@@ -760,8 +760,8 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_VISUAL_RECOVERY_ENABLED!=='true')return reply({error:'Visual recovery is not enabled.'},404);
       if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
       const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,2*1024*1024,'Visual recovery')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
-      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='changes,postVersion,previousChanges,revision'||!Number.isSafeInteger(body.postVersion)||!Number.isSafeInteger(body.revision))return reply({error:'Invalid visual recovery.'},400);
-      return reply(await saveVisualArticleRecovery(staff,id,body.postVersion,body.revision,body.changes,body.previousChanges,refresh));
+      if(!body||typeof body!=='object'||Array.isArray(body)||!['changes,postVersion,previousChanges,revision','changes,form,postVersion,previousChanges,revision'].includes(Object.keys(body).sort().join(','))||!Number.isSafeInteger(body.postVersion)||!Number.isSafeInteger(body.revision))return reply({error:'Invalid visual recovery.'},400);
+      return reply(await saveVisualArticleRecovery(staff,id,body.postVersion,body.revision,body.changes,body.previousChanges,refresh,body.form));
     }
     if(params.resource==='article-recovery-metadata'){
       if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_METADATA_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_METADATA_ENABLED!=='true')return reply({error:'Article recovery is not enabled.'},404);

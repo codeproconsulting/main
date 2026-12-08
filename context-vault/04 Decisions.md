@@ -948,3 +948,5 @@ Automatic metadata recovery writes only selected fields and preserves stored bod
 Visual editor recovery uses the existing private article draft and HTML review path, preserving protected markup and rejecting another body draft rather than silently replacing it. Structural-operation form recovery remains a separate unfinished requirement.
 
 New visual drafts retain block changes with the recovery HTML. Older clients cannot silently replace a draft containing these changes; users must review or discard it. Legacy recovery drafts remain readable.
+
+A structural form is kept with the private visual draft without applying it to the article. Clients that do not carry the form and unrelated HTML replacements must not silently discard it; explicit draft cancellation uses the checked revision.

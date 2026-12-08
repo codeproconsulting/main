@@ -18,29 +18,29 @@
       "id": "VISUAL-SERVICE",
       "description": "Private recovery safely retains visual edits and rejects races or unrelated body changes.",
       "status": "passed",
-      "evidence": "Twelve synthetic recovery tests cover protected markup, version/body mismatch, restoration and older-client overwrite rejection; CRM verifier passes."
+      "evidence": "Thirteen synthetic recovery tests cover protected markup, version/body mismatch, older-client rejection, form preservation and explicit cancellation; CRM verifier and focused API test passed."
     },
     {
       "id": "VISUAL-MOBILE",
       "description": "Native block editor saves and can recover edits with explicit review.",
       "status": "pending",
-      "evidence": "Text and formatting autosave can be explicitly reviewed and reopened in native blocks or HTML; native interaction and revision-continuation tests pass. Structural-operation form recovery remains unimplemented."
+      "evidence": "Native text, formatting and unfinished insert/image/list/nested/table forms autosave and restore after review; synthetic interactions cover each form. Unselected formatting-link input remains memory-only; target and device acceptance are pending."
     },
     {
       "id": "VISUAL-CHECKS",
       "description": "Relevant synthetic and repository checks pass.",
       "status": "passed",
-      "evidence": "CRM session verifier passed typecheck, tests and build; native typecheck/lint and 200 tests passed, plus five focused recovery-view checks. Initial focused fixture failure was fixed and rerun successfully."
+      "evidence": "CRM verifier passed typecheck, tests and build; native typecheck, lint and 205 tests passed. Focused form, review and API tests passed after correcting an initial lint error and fixture failures."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement recovery for unsaved insert, image, list and table operation forms; keep current version and conflict checks.",
+      "action": "Preserve an unfinished formatting-link input or document its intentional exclusion, then complete feature acceptance without repeating passed checks.",
       "files": [
         "/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx",
-        "/Users/fidaali/Proconsulting-App/src/useVisualArticleRecovery.ts",
-        "app/admin/article-recovery.server.ts"
+        "/Users/fidaali/Proconsulting-App/src/visual-form-draft.ts",
+        "/Users/fidaali/Proconsulting-App/src/useVisualArticleRecovery.ts"
       ]
     },
     {
@@ -215,7 +215,7 @@
     "CRM-SAVED-VIEWS-02 is default-off and needs an optional lead_views attribute. Expanded views are hidden from legacy clients; 45 expanded views per staff account are supported. Turning the gate off temporarily hides expanded views. Target schema, browser/device and release remain pending.",
     "EspoCRM lead migration is a new urgent user priority. No verified Espo importer or actual export was found in this repository. Lead CSV alone may not include related notes, activities, attachments or user mappings; migration and cutover are not yet performed.",
     "All four exported email/phone opt-out and invalid flags were blank; blank is not proof of consent. Imported source flags are display-only until communication restrictions are explicitly handled.",
-    "Visual recovery does not include structural-operation form drafts. Older HTML-only drafts require the separately enabled source editor; existing unreviewed drafts and uncertain writes halt autosave."
+    "Visual recovery includes structural forms but not text entered in a formatting-link input before selecting the action. Older HTML-only drafts require the separately enabled source editor; existing unreviewed drafts and uncertain writes halt autosave."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -412,31 +412,31 @@
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
     "espoMigration": "Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.",
     "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.",
-    "nativeVisualRecovery": "Text/formatting recovery and reviewed block restoration staged, default-off. Structural form recovery, target, device, deployment and OTA remain pending. Native commit d66cdad is local with no remote."
+    "nativeVisualRecovery": "Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T02:35:02.506Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sifF4L/typecheck.log"
+      "checkedAt": "2026-12-08T02:40:42.191Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c6PeA3/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T02:35:43.277Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sifF4L/test.log"
+      "checkedAt": "2026-12-08T02:41:23.354Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c6PeA3/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T02:35:49.927Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sifF4L/build.log"
+      "checkedAt": "2026-12-08T02:41:35.086Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c6PeA3/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T02:36:26.014Z",
-  "verifiedSourceFingerprint": "d9f67495ce68bf2571a55607a6c09c4e746ac41c774764e51d1601358b0efb85"
+  "updatedAt": "2026-12-08T02:42:50.860Z",
+  "verifiedSourceFingerprint": "2e7c8b3723e4b9a0c31e3a75d06f5c9c2e7847cab2a9ff72a8231fd27c549f38"
 }

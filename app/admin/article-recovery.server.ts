@@ -42,6 +42,7 @@ export async function saveArticleRecoveryBody(staff:Staff,id:string,postVersion:
  if(typeof body!=='string'||body.length>500000)throw new Response('Invalid recovery content.',{status:400});
  const previous=await readArticleRecovery(staff,id,refresh);
  if((previous?.revision??0)!==revision||previous?.stale)throw new Response('The recovery draft changed. Review it again.',{status:409});
+ if(previous?.content){const saved=previous.content as Record<string,unknown>;let visual:unknown;try{visual=JSON.parse(String(saved.visual));}catch{}if(visual&&typeof visual==='object'&&!Array.isArray(visual)&&(visual as Record<string,unknown>).form!=null&&saved.body!==body)throw new Response('Review the recovered form before replacing its article content.',{status:409});}
  let content:Record<string,unknown>;
  if(previous?.content){content={...(previous.content as Record<string,unknown>),body};}
  else{const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));const post=await getDocument<Post>('posts',id);allow(!protectedPublication(post)||canPublish(actor));if(post.version!==postVersion)throw new Response('The article changed. Reload before saving recovery.',{status:409});const {featureImageAlt}=await import('./content.server');content={title:post.title??'',body,excerpt:post.excerpt??'',image:post.image??'',imageAlt:featureImageAlt(post),metaTitle:post.metaTitle??'',metaDescription:post.metaDescription??'',author:post.author??''};}
@@ -60,10 +61,12 @@ export async function saveArticleRecoveryMetadata(staff:Staff,id:string,postVers
  return saveArticleRecovery(staff,id,postVersion,revision,content,refresh);
 }
 
-export async function saveVisualArticleRecovery(staff:Staff,id:string,postVersion:number,revision:number,changes:unknown,previousChanges:unknown,refresh:()=>Promise<Staff>){
+export async function saveVisualArticleRecovery(staff:Staff,id:string,postVersion:number,revision:number,changes:unknown,previousChanges:unknown,refresh:()=>Promise<Staff>,form?:unknown){
  if(!Array.isArray(changes)||changes.length>100||!Array.isArray(previousChanges)||previousChanges.length>100)throw new Response('Invalid visual recovery changes.',{status:400});
+ if(form!==undefined&&form!==null&&(!form||typeof form!=='object'||Array.isArray(form)||JSON.stringify(form).length>30000))throw new Response('Invalid visual form recovery.',{status:400});
  const previous=await readArticleRecovery(staff,id,refresh);
  if((previous?.revision??0)!==revision||previous?.stale)throw new Response('The recovery draft changed. Review it again.',{status:409});
+ if(form===undefined&&previous?.content){let visual:unknown;try{visual=JSON.parse(String((previous.content as Record<string,unknown>).visual));}catch{}if(visual&&typeof visual==='object'&&!Array.isArray(visual)&&(visual as Record<string,unknown>).form!=null)throw new Response('Review the recovered form before replacing it.',{status:409});}
  const {actor,post}=await current(staff,id,refresh);
  if(post.version!==postVersion)throw new Response('The article changed. Reload before saving recovery.',{status:409});
  const original=post.body??'';
@@ -72,7 +75,7 @@ export async function saveVisualArticleRecovery(staff:Staff,id:string,postVersio
  const body=replaceVisualBlocks(original,changes);
  const {featureImageAlt}=await import('./content.server');
  const content:Record<string,unknown>=previous?.content?{...(previous.content as Record<string,unknown>)}:{title:post.title??'',body:original,excerpt:post.excerpt??'',image:post.image??'',imageAlt:featureImageAlt(post),metaTitle:post.metaTitle??'',metaDescription:post.metaDescription??'',author:post.author??''};
- content.body=body;content.visual=JSON.stringify(changes);
+ content.body=body;content.visual=JSON.stringify(form===undefined?changes:{changes,form});
  return saveArticleRecovery(actor,id,postVersion,revision,content,refresh);
 }
 
@@ -80,7 +83,8 @@ export async function readVisualArticleRecovery(staff:Staff,id:string,postVersio
  const draft=await readArticleRecovery(staff,id,refresh);
  if(!draft?.content||draft.stale||draft.revision!==revision||draft.postVersion!==postVersion)throw new Response('The recovery draft changed. Review it again.',{status:409});
  const content=draft.content as Record<string,unknown>;let changes:unknown;try{changes=JSON.parse(String(content.visual));}catch{throw new Response('Visual recovery is unavailable. Review the HTML draft.',{status:409});}
+ let form:unknown=null;if(changes&&typeof changes==='object'&&!Array.isArray(changes)){const visual=changes as Record<string,unknown>;if(Object.keys(visual).sort().join(',')!=='changes,form'||visual.form!==null&&(!visual.form||typeof visual.form!=='object'||Array.isArray(visual.form)||JSON.stringify(visual.form).length>30000))throw new Response('Visual recovery needs review.',{status:409});form=visual.form;changes=visual.changes;}
  if(!Array.isArray(changes)||changes.length>100)throw new Response('Visual recovery needs review.',{status:409});
  const {post}=await current(staff,id,refresh);if(post.version!==postVersion||replaceVisualBlocks(post.body??'',changes)!==content.body)throw new Response('Visual recovery no longer matches the article. Review the HTML draft.',{status:409});
- return {changes};
+ return {changes,form};
 }

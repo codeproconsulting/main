@@ -1062,3 +1062,5 @@ CRM_MOBILE_ARTICLE_METADATA_RECOVERY_ENABLED defaults off and requires the exist
 Visual text/formatting recovery is default-off and requires matching CRM and native releases and the existing recovery storage. See [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-visual-recovery]]; no rollout or OTA was performed.
 
 Visual recovery now supports reviewed restoration directly into the block editor after server-side version and HTML consistency checks. Existing default-off and target/device/release gates remain unchanged.
+
+Unfinished native visual structure forms are now staged in the existing private recovery payload; no additional schema or release was applied. Validate supported recovery paths and older-client behavior before enabling the default-off capability.

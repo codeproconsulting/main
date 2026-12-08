@@ -1305,3 +1305,5 @@ Native metadata recovery autosave checkpoint d125c93 is local only; API capabili
 CMS-VISUAL-RECOVERY-01: native visual text and formatting recovery is staged behind a default-off capability. Structural-operation form drafts and direct visual-form restoration are not implemented. Target storage, real-device and release checks are pending; see [[Sessions/2026-12-08-visual-recovery]].
 
 CMS-VISUAL-RECOVERY-01 now stages direct native block restoration for reviewed text and formatting edits; structural-operation form drafts remain open. No target, device, deployment or OTA acceptance.
+
+CMS-VISUAL-RECOVERY-01 now has locally tested native structure-form recovery and explicit review. A formatting-link input before selection remains memory-only. Real target, device and rollout acceptance remain pending.
