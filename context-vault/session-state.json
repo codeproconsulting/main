@@ -1,48 +1,34 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-08-document-versions",
+  "sessionId": "2026-12-08-team-queue-disclosure",
   "sessionStatus": "in_progress",
-  "activeFeature": "DOC-VERSION-01",
-  "objective": "Link document replacements into auditable version chains and use current versions in checklists across web and native.",
+  "activeFeature": "CAL-WEEK-01-TEAM-QUEUES",
+  "objective": "Disclose incomplete team-scoped queues when access changes during pagination.",
   "scope": [
-    "Explicitly link same-category private documents with version and access checks",
-    "Retain old documents and exclude superseded records from checklist readiness",
-    "Prevent unsafe duplicate moves and support web/native version linking"
+    "Propagate incomplete team queue state to follow-ups, appointments, applications and consultations"
   ],
   "outOfScope": [
-    "Automatic deletion, deployment, target schema provisioning and physical-device acceptance"
+    "Target deployment and device acceptance"
   ],
   "acceptance": [
     {
-      "id": "DOCUMENT-VERSION-SERVICE",
-      "description": "Version links are authorized, conflict-safe, auditable and preserve checklist correctness.",
+      "id": "TEAM-QUEUE-DISCLOSURE-SOURCE",
+      "description": "Affected team queue views disclose lost cursor or incomplete results.",
       "status": "passed",
-      "evidence": "20 focused service and route tests pass; source preserves files, checks authorization and versions, and fails closed on uncertain writes."
+      "evidence": "Synthetic team access-change test and CRM typecheck, tests and build passed."
     },
     {
-      "id": "DOCUMENT-VERSION-CLIENTS",
-      "description": "Web and native can review and link document versions.",
-      "status": "passed",
-      "evidence": "Authenticated web/native route test and two native interaction tests pass; native commit 5bc6212 is local."
-    },
-    {
-      "id": "DOCUMENT-VERSION-CHECKS",
-      "description": "Focused and repository checks pass.",
-      "status": "passed",
-      "evidence": "CRM session verifier typecheck, tests and build passed; native typecheck, lint and 222 tests passed."
-    },
-    {
-      "id": "DOCUMENT-VERSION-EXTERNAL",
-      "description": "Provision and verify target schema, coordinated rollout and browser/device acceptance.",
+      "id": "TEAM-QUEUE-DISCLOSURE-TARGET",
+      "description": "Verify actual target and browser behavior.",
       "status": "pending",
-      "evidence": "Deferred; no target provisioning, deployment or device acceptance performed."
+      "evidence": "Deferred; no production deployment or real browser verification."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next independent approved source feature in the ledger while external document-version acceptance remains deferred.",
+      "action": "Choose the next independent approved source feature from the ledger; retain external team queue acceptance as deferred.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -50,10 +36,9 @@
     },
     {
       "order": 2,
-      "action": "When release work is resumed, provision and verify the private chain collection, coordinated writers and compatible clients, then run synthetic target and browser/device checks.",
+      "action": "When target work resumes, verify team queue pagination and access changes in a browser against synthetic records.",
       "files": [
-        "deploy/CRM-DEPLOYMENT.md",
-        "scripts/appwrite-schema.mjs"
+        "app/admin/team-queues.server.ts"
       ]
     }
   ],
@@ -428,31 +413,32 @@
     "offlineFollowUpCreation": "Native and API source staged default-off; target, real Router/device, deployment and OTA acceptance remain pending. Native commit b3cfc1e is local with no remote.",
     "communicationReview": "Web/native source staged default-off; target, browser/device, deployment and OTA remain pending. Native commit bb12314 is local with no remote.",
     "documentRequestHistory": "Web/native manual log and history staged default-off; target, browser/device, deployment and OTA remain pending. Native commit 2a9729c is local with no remote.",
-    "documentVersions": "Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending."
+    "documentVersions": "Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.",
+    "teamQueueDisclosure": "Source only; no production deployment or target acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:11:27.151Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tp2yft/typecheck.log"
+      "checkedAt": "2026-12-08T11:26:46.825Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:12:06.562Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tp2yft/test.log"
+      "checkedAt": "2026-12-08T11:27:26.615Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:12:18.296Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tp2yft/build.log"
+      "checkedAt": "2026-12-08T11:27:33.375Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T11:12:37.185Z",
-  "verifiedSourceFingerprint": "fe64e9439c1e6b418ec8fa900d1b98262dcc71e84ccc60701323e7836209936b"
+  "updatedAt": "2026-12-08T11:27:48.293Z",
+  "verifiedSourceFingerprint": "3cc0838bf2487a0048a3daa39a77e39cd1c2d450f046f83570081e33f07b77e7"
 }

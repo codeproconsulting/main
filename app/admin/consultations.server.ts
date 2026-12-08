@@ -168,6 +168,7 @@ export async function consultationReport(staff: Staff, params: URLSearchParams) 
     history: visible.map(row => ({ ...row, leadName: names.get(row.leadId) })),
     total: history.total, page, destination, counselor, from, through, teamScoped, after,
     next: scoped?.next === visible.at(-1)?.$id ? scoped?.next ?? "" : "",
+    incomplete: Boolean(scoped?.incomplete || (scoped?.next && scoped.next !== visible.at(-1)?.$id)),
     people: people.map(person => ({ id: person.$id, name: person.name })),
   };
 }

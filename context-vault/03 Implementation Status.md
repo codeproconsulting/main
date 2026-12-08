@@ -1319,3 +1319,5 @@ CRM-COMM-REVIEW-01 is staged behind default-off web/mobile flags. It reviews rec
 DOC-REQUEST-HISTORY-01 stages manual request records on web/native behind default-off flags. Delivery, target query/recovery and real browser/device acceptance remain separate. [[Sessions/2026-12-08-document-request-history]]
 
 DOC-VERSION-01 is implemented in source behind default-off gates: scoped, audited document replacement links, current-version checklist semantics, duplicate-move guard, and web/native interfaces. Local synthetic acceptance passed; target schema, compatible-client rollout and real-device acceptance remain pending.
+
+CAL-WEEK-01 team queue disclosure now exposes incomplete results on web follow-ups, appointments, applications and consultation reporting when a safe cursor is lost. Synthetic access-change test passed; target and browser checks remain pending.

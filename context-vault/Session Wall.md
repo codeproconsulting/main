@@ -3,46 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-document-versions]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-team-queue-disclosure]].
 
 ## Resume here
 
-**Session:** 2026-12-08-document-versions
+**Session:** 2026-12-08-team-queue-disclosure
 
-**Active feature:** DOC-VERSION-01
+**Active feature:** CAL-WEEK-01-TEAM-QUEUES
 
 **State:** in_progress
 
-**Objective:** Link document replacements into auditable version chains and use current versions in checklists across web and native.
+**Objective:** Disclose incomplete team-scoped queues when access changes during pagination.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Explicitly link same-category private documents with version and access checks
-- Retain old documents and exclude superseded records from checklist readiness
-- Prevent unsafe duplicate moves and support web/native version linking
+- Propagate incomplete team queue state to follow-ups, appointments, applications and consultations
 
 ## Out of scope
 
-- Automatic deletion, deployment, target schema provisioning and physical-device acceptance
+- Target deployment and device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DOCUMENT-VERSION-SERVICE | Version links are authorized, conflict-safe, auditable and preserve checklist correctness. | passed | 20 focused service and route tests pass; source preserves files, checks authorization and versions, and fails closed on uncertain writes. |
-| DOCUMENT-VERSION-CLIENTS | Web and native can review and link document versions. | passed | Authenticated web/native route test and two native interaction tests pass; native commit 5bc6212 is local. |
-| DOCUMENT-VERSION-CHECKS | Focused and repository checks pass. | passed | CRM session verifier typecheck, tests and build passed; native typecheck, lint and 222 tests passed. |
-| DOCUMENT-VERSION-EXTERNAL | Provision and verify target schema, coordinated rollout and browser/device acceptance. | pending | Deferred; no target provisioning, deployment or device acceptance performed. |
+| TEAM-QUEUE-DISCLOSURE-SOURCE | Affected team queue views disclose lost cursor or incomplete results. | passed | Synthetic team access-change test and CRM typecheck, tests and build passed. |
+| TEAM-QUEUE-DISCLOSURE-TARGET | Verify actual target and browser behavior. | pending | Deferred; no production deployment or real browser verification. |
 
 ## Exact next actions
 
-1. Continue the next independent approved source feature in the ledger while external document-version acceptance remains deferred.
+1. Choose the next independent approved source feature from the ledger; retain external team queue acceptance as deferred.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
-2. When release work is resumed, provision and verify the private chain collection, coordinated writers and compatible clients, then run synthetic target and browser/device checks.
-   Files: `deploy/CRM-DEPLOYMENT.md`, `scripts/appwrite-schema.mjs`
+2. When target work resumes, verify team queue pagination and access changes in a browser against synthetic records.
+   Files: `app/admin/team-queues.server.ts`
 
 ## Known risks and unfinished work
 
@@ -218,9 +214,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T11:11:27.151Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tp2yft/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T11:12:06.562Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tp2yft/test.log`
-- **passed**: `npm run build` (2026-12-08T11:12:18.296Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Tp2yft/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T11:26:46.825Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T11:27:26.615Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/test.log`
+- **passed**: `npm run build` (2026-12-08T11:27:33.375Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0Hu0QL/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -426,5 +422,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **communicationReview**: Web/native source staged default-off; target, browser/device, deployment and OTA remain pending. Native commit bb12314 is local with no remote.
 - **documentRequestHistory**: Web/native manual log and history staged default-off; target, browser/device, deployment and OTA remain pending. Native commit 2a9729c is local with no remote.
 - **documentVersions**: Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.
+- **teamQueueDisclosure**: Source only; no production deployment or target acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

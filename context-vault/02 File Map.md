@@ -1076,3 +1076,5 @@ Native metadata recovery autosave: `useArticleMetadataRecovery.ts`; server suppo
 - `/Users/fidaali/Proconsulting-App/src/DocumentRequests.tsx`: native request form, history and unconfirmed-write recovery.
 
 Document replacement source: `app/admin/document-version-store.server.ts`, `app/admin/document-versions.server.ts`, document domain/listing and web/mobile API; native `src/DocumentVersions.tsx` and `src/LeadDocuments.tsx`. Focused tests cover service, routes and native interaction.
+
+Team queue incomplete-result disclosures reach `app/admin/tasks.tsx`, `app/admin/work.tsx`, and `app/admin/consultation-report.tsx`; the underlying bounded pagination is in `app/admin/team-queues.server.ts`.

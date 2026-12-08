@@ -12,9 +12,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function ConsultationReport() {
-  const { history, total, page, destination, counselor, people, pageSize, from, through, teamScoped, after, next } = useLoaderData<typeof loader>();
+  const { history, total, page, destination, counselor, people, pageSize, from, through, teamScoped, after, next, incomplete } = useLoaderData<typeof loader>();
   const pageUrl = (more: Record<string,string>) => `?${new URLSearchParams({ destination, counselor, from, through, ...more })}`;
-  return <>
+  return <>{incomplete&&<p className="crm-alert">Some team results may be missing because access changed while loading. Refresh to check again.</p>}
     <Back to="/admin/reports">Operational reports</Back>
     <PageHeading eyebrow="COMPLETED CONSULTATIONS" title="Consultation tracking" description="Find who consulted with each customer and which destination they discussed." />
     <section className="crm-panel">

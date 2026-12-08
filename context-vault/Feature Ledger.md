@@ -1040,3 +1040,5 @@ CRM-COMM-REVIEW-01 stages web/native scoped review by recorded communication per
 DOC-REQUEST-HISTORY-01 stages manual document request logging and paged history on web/native using scoped, idempotent private activity records. It does not send messages or prove delivery. Target, real browser/device and release acceptance remain pending. [[Sessions/2026-12-08-document-request-history]]
 
 DOC-VERSION-01: source implemented and synthetic web/API/native interaction checks passed; target provisioning, coordinated rollout and physical-device acceptance remain pending. See [[Sessions/2026-12-08-document-versions]].
+
+CAL-WEEK-01 team queue disclosure is staged for follow-ups, appointments, applications and consultations; the shared queue access-change test passed. Target and browser acceptance remain pending. [[Sessions/2026-12-08-team-queue-disclosure]]
