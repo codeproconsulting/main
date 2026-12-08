@@ -970,3 +970,5 @@ Historical Ghost featured discrepancies are reported for editorial review; the c
 Featured ordering is separately gated and scans at most 10,000 published records, failing closed rather than silently omitting articles; a verified index is needed for larger collections or lower request cost. Ghost and chronological feeds retain their ordering.
 
 Availability is explicitly selected rather than inferred from an empty calendar. Weekly windows are informational until booking integration is implemented; no leave or overnight support yet.
+
+Displaying counselor hours does not imply an appointment slot is free or prevent outside-hours bookings. Existing server-side appointment conflict checks remain authoritative.

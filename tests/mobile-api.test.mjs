@@ -23,7 +23,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   let active = true;
   let role = "counselor";
   let managerScope = "";
-  let overdueHours="0",firstResponsePolicy="",digestEmail="",displayTimezone="";
+  let overdueHours="0",firstResponsePolicy="",digestEmail="",displayTimezone="",availabilitySchedule="";
   const events = [];
   const activities = new Map();
   const additionalStaff = [];
@@ -124,8 +124,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     if(url.pathname.endsWith("/staff/documents/mention-target"))return Response.json({$id:"mention-target",role:"admin",active:true,name:"Synthetic manager"});
     if(url.pathname.endsWith("/staff/documents/assignment-target"))return Response.json({$id:"assignment-target",role:"counselor",active:true,revocationPending:targetRevocation,name:"Synthetic target"});
     if (url.pathname.endsWith("/staff/documents/staff")) {
-      if(options.method==="PATCH"){const {data}=JSON.parse(options.body);if("overdueHours" in data)overdueHours=data.overdueHours;else if("firstResponsePolicy" in data)firstResponsePolicy=data.firstResponsePolicy;else if("digestEmail" in data)digestEmail=data.digestEmail;else if("displayTimezone" in data)displayTimezone=data.displayTimezone;else assert.fail("Unexpected staff update");}
-      return Response.json({ overdueHours,firstResponsePolicy,digestEmail,displayTimezone,$id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
+      if(options.method==="PATCH"){const {data}=JSON.parse(options.body);if("overdueHours" in data)overdueHours=data.overdueHours;else if("firstResponsePolicy" in data)firstResponsePolicy=data.firstResponsePolicy;else if("digestEmail" in data)digestEmail=data.digestEmail;else if("displayTimezone" in data)displayTimezone=data.displayTimezone;else if("availabilitySchedule" in data)availabilitySchedule=data.availabilitySchedule;else assert.fail("Unexpected staff update");}
+      return Response.json({ overdueHours,firstResponsePolicy,digestEmail,displayTimezone,availabilitySchedule,$id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
     }
     if (url.pathname.endsWith("/staff/documents")) return Response.json({documents:[
       {$id:"staff",role,managerScope,overdueHours,firstResponsePolicy,name:"Synthetic counselor",active},
@@ -469,6 +469,15 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const zoneWorkspace=await send('workspace',auth);assert.match(zoneWorkspace.headers.get('Cache-Control'),/no-store/);assert.deepEqual((await zoneWorkspace.json()).timezoneProfile,{staffId:'staff',timezone:'Europe/Rome'});
     delete process.env.CRM_STAFF_TIMEZONE_ENABLED;delete process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED;displayTimezone='';
     assert.equal((await(await send('workspace',auth)).json()).timezoneProfile,undefined);
+
+    assert.equal((await send('counselor-availability',auth)).status,404);
+    process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED='true';process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED='true';
+    const availabilityGet=await send('counselor-availability',auth);assert.equal(availabilityGet.status,200);assert.match(availabilityGet.headers.get('Cache-Control'),/no-store/);assert.equal((await availabilityGet.json()).schedule,null);
+    const availabilitySave=body=>send('counselor-availability',{...auth,method:'PATCH',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const schedule={timezone:'Europe/London',windows:[{day:1,start:540,end:1020}]};assert.equal((await availabilitySave({expected:'',schedule,staffId:'other'})).status,400);assert.equal((await availabilitySave({expected:'',schedule})).status,200);assert.equal((await availabilitySave({expected:'',schedule})).status,409);
+    const preview=await send('lead-counselor-availability?id=owned',auth);assert.equal(preview.status,200);assert.equal((await preview.json()).schedule.timezone,'Europe/London');assert.equal((await send('lead-counselor-availability?id=foreign',auth)).status,403);
+    const availabilityWeb=await vite.ssrLoadModule('/app/admin/counselor-availability.tsx'),availabilityForm=new FormData();availabilityForm.set('expected',availabilitySchedule);availabilityForm.set('timezone','UTC');availabilityForm.set('day2','on');availabilityForm.set('start2','10:00');availabilityForm.set('end2','16:00');const availabilityResult=await availabilityWeb.action({request:new Request('https://crm.example.invalid/admin/availability',{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:availabilityForm})});assert.equal(availabilityResult.saved,true);assert.equal((await(await send('counselor-availability',auth)).json()).schedule.timezone,'UTC');
+    for(const [id,row] of activities)if(row.entityType==='staff')activities.delete(id);events.splice(0,events.length,...events.filter(row=>row.entityType!=='staff'));availabilitySchedule='';delete process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED;delete process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED;
 
     assert.equal((await send('overdue-digest-preview?page=1',auth)).status,404);
     process.env.CRM_OVERDUE_DIGEST_ENABLED='true';process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED='true';process.env.CRM_STAFF_TIMEZONE_ENABLED='true';process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED='true';displayTimezone='Europe/London';

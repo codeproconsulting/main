@@ -5,3 +5,7 @@ Source stages explicit weekly local-time availability and timezone settings for 
 Booking does not yet use this schedule. Scoped lead/owner review, scheduling races, exceptions/leave, overnight windows, an end at midnight, target schema and real clients remain open. The feature is default off and has not been deployed. [[../Feature Ledger]]
 
 Native checkpoint `a30a411` is local only. Native typecheck, lint and 224 tests pass; CRM typecheck, tests and build pass. Dedicated authenticated web action and mobile API tests are still required before settings acceptance.
+
+Booking views now display the assigned counselor’s scoped weekly schedule or an explicit unavailable state. Authenticated web action and mobile API checks cover saves, stale versions and foreign enquiry denial; native tests cover display and stale enquiry state. Hours are informational: proposed-slot evaluation and leave exceptions remain unfinished.
+
+Native booking display checkpoint `b9afb14` is local only; native typecheck/lint and 225 tests plus the CRM verifier pass. Proposed-slot evaluation remains the next source action.

@@ -1049,3 +1049,5 @@ Document replacement links are stored in a private per-enquiry version-chain rec
 Default-off Appwrite featured ordering scans published article metadata in bounded pages, then loads the selected records; the ordinary chronological listing and Ghost path remain available. Immigration listing now exposes pagination.
 
 Counselor availability uses a private staff schedule with explicit weekly local-time windows and IANA timezone, a scoped audited service and default-off web/mobile settings. Booking integration is unfinished.
+
+Booking views now load the current assigned counselor’s availability under enquiry and staff locks, exposing only a scoped weekly schedule and explicit missing/invalid states. It is informational; appointment conflict checking remains separate.

@@ -1086,3 +1086,5 @@ Ghost featured normalization is in `scripts/ghost-featured.mjs`, used by `script
 Featured listing ordering is in `app/lib/public-content.server.ts`, opted into by the education and immigration blog routes. `tests/blog-render.test.mjs` covers synthetic pagination and failure cases.
 
 Counselor availability: `app/admin/counselor-availability.ts`, `.server.ts`, `.tsx`, mobile API and native `src/CounselorAvailability.tsx`; `tests/counselor-availability.test.mjs` covers source validation and save.
+
+Scoped booking availability is implemented in `app/admin/counselor-availability.server.ts`, `app/admin/work.tsx`, `app/admin/mobile-api.ts` and native `src/AppointmentCreate.tsx`.

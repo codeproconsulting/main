@@ -17,14 +17,14 @@
     {
       "id": "AVAILABILITY-SETTINGS",
       "description": "Authorized staff can save explicit recurring hours on web and native with conflict and draft safeguards.",
-      "status": "pending",
-      "evidence": "Synthetic schedule/service tests and two native interaction tests passed; native typecheck/lint/224 tests and CRM typecheck/tests/build passed. Dedicated authenticated web action and mobile API checks still required."
+      "status": "passed",
+      "evidence": "Synthetic timezone, service, authenticated web/mobile API, native background and stale-draft tests pass; CRM verifier and native typecheck/lint/225 tests pass."
     },
     {
       "id": "AVAILABILITY-BOOKING",
       "description": "Appointment workflows display current counselor availability and handle conflicts safely.",
       "status": "pending",
-      "evidence": "Not yet connected; booking currently checks appointment conflicts only."
+      "evidence": "Scoped weekly hours displayed on web/native with current enquiry and actor checks; synthetic access and stale-lead tests pass. Proposed-slot evaluation, exceptions and overnight schedules remain unimplemented."
     },
     {
       "id": "AVAILABILITY-EXTERNAL",
@@ -36,26 +36,26 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Test authenticated web settings action and mobile API gates/role changes and correct any findings.",
+      "action": "Evaluate proposed appointment times against current weekly availability with a clear outside-hours or unknown result on web and native; recheck lead owner and schedule when booking.",
       "files": [
-        "app/admin/counselor-availability.tsx",
-        "app/admin/mobile-api.ts",
-        "tests/counselor-availability.test.mjs"
+        "app/admin/counselor-availability.server.ts",
+        "app/admin/appointment-booking.server.ts",
+        "app/admin/operations.server.ts",
+        "app/admin/work.tsx",
+        "/Users/fidaali/Proconsulting-App/src/AppointmentCreate.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Add scoped lead/owner availability review to web and native appointment booking, including unknown schedules, changed ownership and timezone boundaries.",
+      "action": "Add leave/exception and overnight availability with explicit timezone and daylight-saving behavior; test relevant races.",
       "files": [
-        "app/admin/counselor-availability.server.ts",
-        "app/admin/work.tsx",
-        "app/admin/mobile-api.ts",
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
+        "app/admin/counselor-availability.ts",
+        "scripts/appwrite-schema.mjs"
       ]
     },
     {
       "order": 3,
-      "action": "Complete exception and overnight design; when deployment is resumed, provision the staff attribute and verify real target and clients.",
+      "action": "When release resumes, provision and verify private schema and target browser/device behavior.",
       "files": [
         "deploy/CRM-DEPLOYMENT.md"
       ]
@@ -232,7 +232,7 @@
     "Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.",
     "Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.",
     "Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.",
-    "Availability settings are not yet consulted by appointment booking; no leave/overnight windows or midnight end support. Changes require private staff schema and compatible clients."
+    "Booking displays availability but does not yet check selected times; no leave/overnight windows or midnight end support. Changes require private staff schema and compatible clients."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -437,31 +437,31 @@
     "documentVersions": "Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.",
     "teamQueueDisclosure": "Source only; no production deployment or target acceptance.",
     "ghostFeatured": "Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.",
-    "counselorAvailability": "Settings source staged; native a30a411 local only; synthetic service/native interaction, native typecheck/lint/224 tests and CRM verifier pass. Web/API authentication tests, booking integration, target schema, deployment and device acceptance pending."
+    "counselorAvailability": "Settings and scoped booking-hours display staged; native b9afb14 local only. Authenticated synthetic tests, native typecheck/lint/225 tests and CRM verifier pass. Slot evaluation, exceptions, target schema, deployment and device acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:50:21.052Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WbwzGo/typecheck.log"
+      "checkedAt": "2026-12-08T12:04:57.852Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7vs9hD/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:50:59.997Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WbwzGo/test.log"
+      "checkedAt": "2026-12-08T12:05:39.469Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7vs9hD/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-08T11:51:06.986Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WbwzGo/build.log"
+      "checkedAt": "2026-12-08T12:05:46.899Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7vs9hD/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T11:51:21.036Z",
-  "verifiedSourceFingerprint": "f5ee3fa37f42a0df70109aedf7e71ebe4b0e392ebfdbd099781dedc5138a430b"
+  "updatedAt": "2026-12-08T12:06:16.292Z",
+  "verifiedSourceFingerprint": "e69a1b0d537846965408b3184482b55f3c07afbd6a581a51da5f2504ffdaaad6"
 }
