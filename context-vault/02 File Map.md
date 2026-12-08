@@ -1100,3 +1100,5 @@ Offline lead edits: `app/admin/crm.server.ts`, `app/admin/mobile-api.ts`, native
 Native `src/LeadNextAction.tsx`, `src/AppointmentRepair.tsx`, `src/TaskRepair.tsx`, and `src/DuplicateReview.tsx` consume the shared staff timezone context for displayed operational timestamps. [[Sessions/2026-12-08-staff-timezone-continuation]]
 
 `app/admin/permission-filter.server.ts` stages a default-off scoped communication-permission enquiry scan; it is not connected to client routes. [[Sessions/2026-12-08-permission-filter]]
+
+Native `src/BulkLeadUpdates.tsx` provides manager bulk selection and confirmation; `app/admin/bulk-leads.server.ts` and `app/admin/mobile-api.ts` share the existing lead update policy. [[Sessions/2026-12-08-mobile-bulk-leads]]

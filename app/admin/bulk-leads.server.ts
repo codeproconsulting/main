@@ -5,7 +5,7 @@ import { routeEnquiry } from "./lead-routing.server";
 import { allow, field, updateLead } from "./crm.server";
 import { canManage, bulkLeadLimit, priorities, stages, type Staff } from "./domain";
 
-export async function bulkUpdateLeads(staff: Staff, form: FormData) {
+export async function bulkUpdateLeads(staff: Staff, form: FormData, options?: {refresh:()=>Promise<Staff>}) {
   allow(staff.active && canManage(staff));
   const intake=field(form,"intake",200).trim(),tag=field(form,"tag",40).trim();
   const permission=field(form,"permission",20);
@@ -37,16 +37,21 @@ export async function bulkUpdateLeads(staff: Staff, form: FormData) {
   }
 
   const results = [];
+  let stopped=false;
   for (const [id, version] of entries) {
+    if(stopped){results.push({id,status:"not-attempted" as const,message:"Not attempted"});continue;}
     const change = new FormData();
     for (const [key, value] of Object.entries({ stage, priority, reason, version })) change.set(key, value);
     if (assignee && !roundRobin) change.set("owner", assignee);
     try {
-      if (roundRobin) await routeEnquiry(staff, id, change, false, guard);
-      else await updateLead(staff, id, change, "bulk", undefined, guard);
+      const actor=options?await options.refresh():staff;
+      allow(actor.$id===staff.$id&&actor.active&&!actor.revocationPending&&canManage(actor));
+      if (roundRobin) await routeEnquiry(actor, id, change, false, guard);
+      else await updateLead(actor, id, change, "bulk", undefined, guard);
       results.push({ id, status: "saved" as const, message: "Saved" });
     } catch (error) {
       const skipped = error instanceof Response && [400, 403, 404, 409].includes(error.status);
+      if(options&&(!skipped||(error instanceof Response&&[403,404].includes(error.status))))stopped=true;
       results.push({
         id, status: skipped ? "skipped" as const : "review" as const,
         message: skipped ? await error.text() : "Check the enquiry before retrying. The update could not be confirmed.",

@@ -1533,6 +1533,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await(await contact(2)).json()).enquiries.length,2);
     changeContactDuringRead=true;assert.equal((await contact(1)).status,409);changeContactDuringRead=false;leads[0].contactGroup="";assert.equal((await contact(1)).status,404);
     role="counselor";assert.equal((await contact(1)).status,403);
+    assert.equal((await send('leads-bulk',auth)).status,404);process.env.CRM_MOBILE_BULK_LEADS_ENABLED='true';assert.equal((await send('leads-bulk',auth)).status,403);role='manager';
+    assert.equal((await(await send('workspace',auth)).json()).bulkLeadsAvailable,true);const bulkPage=await send('leads-bulk?page=1',auth);assert.equal(bulkPage.status,200);assert.ok((await bulkPage.json()).leads.every(row=>!('email' in row)));
+    assert.equal((await send('leads-bulk?q=ab',auth)).status,400);const bulkSearch=await(await send('leads-bulk?q='+encodeURIComponent('ref:'+managed.id),auth)).json();assert.deepEqual(bulkSearch.leads.map(row=>row.id),[managed.id]);
+    const selectedLead=leads.find(row=>row.$id===managed.id),bulkBody={entries:[{id:selectedLead.$id,leadVersion:selectedLead.version}],stage:'',priority:'Urgent',owner:'',reason:''};const bulkLeadUpdateRequest=body=>send('leads-bulk',{...auth,method:'POST',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    assert.equal((await bulkLeadUpdateRequest({...bulkBody,extra:true})).status,400);const bulkResult=await bulkLeadUpdateRequest(bulkBody);assert.equal(bulkResult.status,200);assert.equal((await bulkResult.json()).results[0].status,'saved');assert.equal(selectedLead.priority,'Urgent');assert.equal((await(await bulkLeadUpdateRequest(bulkBody)).json()).results[0].status,'skipped');
+    delete process.env.CRM_MOBILE_BULK_LEADS_ENABLED;role='counselor';
     active = false;
     assert.equal((await send("manual-lead",auth)).status,403);
     assert.equal((await manualCreate(manualDraft)).status,403);

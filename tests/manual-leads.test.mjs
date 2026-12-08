@@ -335,6 +335,12 @@ test('intake-filtered bulk changes recheck profiles and tags before mutating',as
  }finally{delete process.env.CRM_EDUCATION_PROFILE_ENABLED;delete process.env.CRM_INTAKE_FILTER_ENABLED;delete process.env.CRM_LEAD_TAG_FILTER_ENABLED;delete process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED;}
 });
 
+test('mobile bulk changes stop after staff access changes and leave remaining enquiries untouched',async()=>{
+ const records=[];for(let i=0;i<3;i++)records.push(await manual.createManualLead(manager,form({submissionId:`00000000-0000-4000-8000-00000000000${i}`})));const fields=new FormData();fields.set('bulkPriority','Urgent');for(const row of records)fields.append('selected',row.$id+':1');let checks=0;
+ const result=await bulk.bulkUpdateLeads(manager,fields,{refresh:async()=>++checks===1?manager:{...manager,active:false}});
+ assert.deepEqual(result.map(row=>row.status),['saved','skipped','not-attempted']);assert.deepEqual(records.map(row=>leads.get(row.$id).version),[2,1,1]);
+});
+
 test('permission-filtered bulk changes recheck preference before writing',async()=>{
  process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED='true';process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED='true';
  try{const lead=await manual.createManualLead(manager,form()),fields=new FormData();fields.set('bulkPriority','Urgent');fields.set('permission','unknown');fields.append('selected',lead.$id+':1');

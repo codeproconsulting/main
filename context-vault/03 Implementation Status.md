@@ -1349,3 +1349,5 @@ Native next-action, assignment-repair and duplicate follow-up review timestamps 
 Communication-permission filtering of enquiry lists is staged at service level only. Web/native integration, intersections and release acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]
 
 Communication-permission filtering is now staged on web/native with combined tag/intake selection and locked bulk status rechecks. It remains disabled pending target load and real-client acceptance. [[Sessions/2026-12-08-permission-filter]]
+
+Native manager bulk enquiry updates are staged behind `CRM_MOBILE_BULK_LEADS_ENABLED`; real target and device acceptance are pending. [[Sessions/2026-12-08-mobile-bulk-leads]]

@@ -3,44 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-permission-filter]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-mobile-bulk-leads]].
 
 ## Resume here
 
-**Session:** 2026-12-08-permission-filter
+**Session:** 2026-12-08-mobile-bulk-leads
 
-**Active feature:** CRM-PERMISSION-FILTER-01
+**Active feature:** MOB-BULK-LEADS-01
 
 **State:** in_progress
 
-**Objective:** Combine recorded communication permission status with enquiry filters on web and native, preserving scope and restrictions.
+**Objective:** Provide native manager bulk stage, priority and counselor assignment using shared CRM rules and per-record outcomes.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped, bounded current-preference filtering with other enquiry filters
-- Web and native discovery, pagination and safe bulk-action handling
+- Versioned lead selection and named confirmation on native
+- Authenticated scoped API, current staff checks and shared per-lead mutation rules
 
 ## Out of scope
 
-- Marketing consent inference, outbound messaging, target deployment and device acceptance
+- Target deployment, physical-device acceptance and OTA
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PERMISSION-FILTER-SERVICE | Scoped current communication statuses combine correctly with existing filters and fail closed on invalid or changed data. | passed | Synthetic scoped counselor/team, tag/intake, stale lead and preference, bulk recheck, and between-batch lock interleaving tests pass; current-page matches are revalidated. Target cursor/index/load remains external. |
-| PERMISSION-FILTER-CLIENTS | Web and native expose the filter with coherent pagination and safe bulk actions. | passed | Web and native label results and counts as live; authenticated routes, web rendering, native typecheck/lint and prior 241-test suite pass. Native 9f5490d local only; actual browser/device remains external. |
-| PERMISSION-FILTER-EXTERNAL | Target query, load and real-client acceptance. | pending | Deferred: target Appwrite cursor/index and per-batch lock duration, real browser/device, deployment and OTA remain unverified. |
+| MOBILE-BULK-SERVICE | Manager-only API preserves shared lead policies, version checks and safe partial/uncertain results. | passed | Authenticated API tests cover flag and manager scope, search, invalid request, version conflict and successful change; synthetic service test verifies staff loss stops remaining items. Full CRM verifier passed. |
+| MOBILE-BULK-CLIENT | Native staff can review selection, submit changes and see individual outcomes. | passed | Native typecheck/lint and 245 tests passed; subsequent focused confirmation/search/stale/closure-reason checks and typecheck/lint passed. Native f2a12ba is local only. |
+| MOBILE-BULK-RELEASE | Target and physical-device acceptance. | pending | Target authorization/partial-write recovery, real Router/device, deployment and OTA remain deferred. |
 
 ## Exact next actions
 
-1. Continue the next independent approved feature from the ledger; retain deferred permission-filter release acceptance.
+1. Continue the next independent approved source feature from the ledger; retain deferred mobile bulk release acceptance.
    Files: `context-vault/Feature Ledger.md`
 
-2. When external acceptance resumes, benchmark representative target query and staff-lock duration, verify real web/mobile clients, and coordinate flags before enabling.
-   Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-08-permission-filter.md`
+2. When external acceptance resumes, test manager access, uncertain writes and actual mobile confirmation on target before enabling the flag.
+   Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-08-mobile-bulk-leads.md`
 
 ## Known risks and unfinished work
 
@@ -219,12 +219,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Offline lead stage/priority edits remain default-off until additive schema, coordinated server/native release and target/device acceptance. Ambiguous multi-record closure or audit writes retain locks for targeted reconciliation.
 - CRM-PERMISSION-FILTER-01 is connected but default-off; scans release staff-access lock between batches. Target cursor/index, per-batch load, browser/device and release remain unverified.
 - Communication-permission filtering is default-off: cursor/index and per-batch load need target checks; counts are live, web intake-filtered bulk remains blocked, and permission is not saved in views. Recorded permission is not marketing consent.
+- Mobile bulk enquiry changes are default-off; target access, partial-write recovery and device acceptance remain pending. The counselor selector uses the existing bounded staff list; ambiguous batches require individual review.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T17:37:20.021Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VAvUIw/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T17:38:03.112Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VAvUIw/test.log`
-- **passed**: `npm run build` (2026-12-08T17:38:10.688Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VAvUIw/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T17:46:33.487Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hAZH3r/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T17:47:20.237Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hAZH3r/test.log`
+- **passed**: `npm run build` (2026-12-08T17:47:27.796Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hAZH3r/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -436,5 +437,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **espoReconciliation**: Private detailed report and bounded source-claim inventory source tested; no live target access or writes in this session. Import and target acceptance remain pending.
 - **offlineLeadEdits**: Source locally verified; native commit 0bb507c local only. CRM verifier and native typecheck/lint/238 tests passed. Target schema, Router/device, deployment and OTA remain pending.
 - **permissionFilter**: Connected source with per-batch access locks, final selection revalidation and live-result labels; native 9f5490d local only. CRM verifier and native typecheck/lint pass. Target, browser/device, deployment and OTA pending.
+- **mobileBulkLeads**: Connected source locally verified; CRM verifier passed and native f2a12ba local only. No target, device, deployment or OTA acceptance.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
