@@ -17,3 +17,7 @@ Enforcement checkpoint: native `603f8bb` is local only; native typecheck/lint/22
 Overnight and midnight-end weekly windows are staged behind a separate gate, with next-day labels and older-client overwrite protection. Synthetic boundary, web action, mobile API and native interaction tests pass. Leave and reasoned overrides remain unfinished.
 
 Native overnight checkpoint `e8e8305` is local only. Native typecheck/lint/226 tests and CRM typecheck/tests/build pass. Leave and reasoned overrides remain next.
+
+Days-off settings now record up to 30 non-overlapping inclusive local-date ranges without reasons on web/native. Optional booking enforcement respects stored dates even when leave editing is disabled; existing bookings are not modified. Synthetic service, authenticated API/web, native draft and overnight-boundary checks pass. One-off overrides and target/device acceptance remain pending.
+
+Native days-off checkpoint `36b206e` is local only. Native typecheck/lint/228 tests and CRM typecheck/tests/build pass. A reasoned one-off override remains the next source action.

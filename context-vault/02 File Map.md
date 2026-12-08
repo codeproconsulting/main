@@ -1088,3 +1088,5 @@ Featured listing ordering is in `app/lib/public-content.server.ts`, opted into b
 Counselor availability: `app/admin/counselor-availability.ts`, `.server.ts`, `.tsx`, mobile API and native `src/CounselorAvailability.tsx`; `tests/counselor-availability.test.mjs` covers source validation and save.
 
 Scoped booking availability is implemented in `app/admin/counselor-availability.server.ts`, `app/admin/work.tsx`, `app/admin/mobile-api.ts` and native `src/AppointmentCreate.tsx`.
+
+Days-off settings use `app/admin/counselor-leave.tsx`, shared availability service/domain and mobile API; native controls are in `src/CounselorLeave.tsx`.

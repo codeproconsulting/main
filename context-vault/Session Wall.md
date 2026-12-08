@@ -33,15 +33,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | AVAILABILITY-SETTINGS | Authorized staff can save explicit recurring hours on web and native with conflict and draft safeguards. | passed | Synthetic timezone, service, authenticated web/mobile API, native background and stale-draft tests pass; CRM verifier and native typecheck/lint/225 tests pass. |
 | AVAILABILITY-BOOKING | Appointment workflows display current counselor availability and handle conflicts safely. | passed | Synthetic authenticated booking/reschedule tests pass missing and outside-hours rejection, appointment conflict and completed retry after hours change; timezone/DST tests and CRM verifier pass. |
-| AVAILABILITY-EXCEPTIONS | Support reasoned exceptions, leave and overnight availability. | pending | Overnight and midnight-end support, older-client protection and synthetic web/mobile/API tests passed; reasoned overrides and leave remain unimplemented. |
+| AVAILABILITY-EXCEPTIONS | Support reasoned exceptions, leave and overnight availability. | pending | Overnight and inclusive leave settings, local-time booking checks and old-client protection pass synthetic web/API/native tests; reasoned overrides remain unimplemented. |
 | AVAILABILITY-EXTERNAL | Target schema, real browser/device and rollout verification. | pending | Deferred; no target provisioning or deployment. |
 
 ## Exact next actions
 
-1. Implement explicit leave and reasoned outside-hours exceptions with web/native controls, audit and current-owner rechecks; preserve safe retries.
-   Files: `app/admin/counselor-availability.server.ts`, `app/admin/appointment-booking.server.ts`, `app/admin/operations.server.ts`, `/Users/fidaali/Proconsulting-App/src/CounselorAvailability.tsx`
+1. Implement a reasoned, explicitly authorized one-off outside-hours booking override with current-owner checks, audit, retry safety and web/native controls.
+   Files: `app/admin/counselor-availability.server.ts`, `app/admin/appointment-booking.server.ts`, `app/admin/operations.server.ts`, `app/admin/work.tsx`, `/Users/fidaali/Proconsulting-App/src/AppointmentCreate.tsx`
 
-2. When deployment resumes, verify private schema, coordinated client gates, query and concurrency behavior on target and real devices.
+2. When deployment resumes, verify private staff fields, coordinated gates, concurrency and real browser/device behavior.
    Files: `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
@@ -216,13 +216,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.
 - Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.
 - Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.
-- Optional booking enforcement rejects missing or outside-hours schedules but has no override or leave support; overnight support requires coordinated clients and a separate gate. Changes require private staff schema and compatible clients.
+- Optional booking enforcement rejects missing or outside-hours schedules and respects saved leave; one-off overrides remain unsupported and overnight/leave require coordinated gates. Changes require private staff schema and compatible clients.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T12:33:36.438Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CH893k/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T12:34:15.370Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CH893k/test.log`
-- **passed**: `npm run build` (2026-12-08T12:34:22.032Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CH893k/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T12:40:29.379Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OBtZxD/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T12:41:10.381Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OBtZxD/test.log`
+- **passed**: `npm run build` (2026-12-08T12:41:17.040Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OBtZxD/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -430,6 +430,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **documentVersions**: Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.
 - **teamQueueDisclosure**: Source only; no production deployment or target acceptance.
 - **ghostFeatured**: Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.
-- **counselorAvailability**: Overnight weekly hours staged behind a separate default-off gate; native e8e8305 local only. Synthetic compatibility and cross-midnight checks, native typecheck/lint/226 tests and CRM verifier pass. Overrides, leave, target schema, deployment and device acceptance pending.
+- **counselorAvailability**: Days-off settings and local-date enforcement staged; native 36b206e local only. Authenticated and focused tests, native typecheck/lint/228 tests and CRM verifier pass. Overrides, target schema, deployment and device acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

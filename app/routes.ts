@@ -84,6 +84,7 @@ export default [
     route("intake.csv", "admin/intake-export.ts"),
     route("timezone", "admin/staff-timezone.tsx"),
     route("availability", "admin/counselor-availability.tsx"),
+    route("availability/leave", "admin/counselor-leave.tsx"),
     route("notifications", "admin/notifications.tsx"),
     route("notifications/overdue-digest", "admin/overdue-digest.tsx"),
     route("partners", "admin/partners.tsx"),

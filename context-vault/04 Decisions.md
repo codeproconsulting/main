@@ -976,3 +976,5 @@ Displaying counselor hours does not imply an appointment slot is free or prevent
 Counselor availability enforcement is separately opt-in and fails closed for missing or invalid schedules; previously completed idempotent bookings and non-time edits remain available. No override or leave model exists yet.
 
 Overnight availability is represented by an end earlier than the start; equal start/end is invalid. A separate gate and client capability protect old clients from silently overwriting overnight hours.
+
+Days off are inclusive local dates with no private reason stored. Disabling leave editing does not bypass stored dates during enabled booking enforcement; malformed stored dates fail closed.

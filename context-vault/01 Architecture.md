@@ -1055,3 +1055,5 @@ Booking views now load the current assigned counselor’s availability under enq
 Optional default-off counselor availability enforcement checks the current owner schedule inside the staff/calendar lock before new appointments and reschedules; existing completed retries and non-time edits are not revalidated.
 
 Optional overnight weekly windows wrap to the following local day, including midnight and week boundaries; older clients cannot overwrite existing overnight schedules without capability acknowledgement.
+
+Counselor days off use a separate private staff field and gated web/native settings. Stored inclusive local-date ranges participate in optional booking enforcement even if leave editing is later disabled.

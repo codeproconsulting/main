@@ -1090,3 +1090,5 @@ Scoped counselor hours are visible in booking views when both applicable availab
 Optional counselor-hours enforcement remains off; it rejects missing schedules and outside-hours bookings, and has no override or leave support. Review [[../deploy/CRM-DEPLOYMENT|deployment instructions]] before considering activation.
 
 Overnight availability requires a separate default-off gate and coordinated clients; older clients cannot save over overnight schedules. Leave/overrides and target checks remain pending; see [[../deploy/CRM-DEPLOYMENT|deployment guide]].
+
+Days-off editing requires the separate leave gate and private staff attribute; existing bookings are unchanged. Optional enforcement continues to respect stored days off after editing is disabled. See [[../deploy/CRM-DEPLOYMENT|deployment guide]].

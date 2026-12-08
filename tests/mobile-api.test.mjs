@@ -23,7 +23,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   let active = true;
   let role = "counselor";
   let managerScope = "";
-  let overdueHours="0",firstResponsePolicy="",digestEmail="",displayTimezone="",availabilitySchedule="";
+  let overdueHours="0",firstResponsePolicy="",digestEmail="",displayTimezone="",availabilitySchedule="",availabilityLeave="";
   const events = [];
   const activities = new Map();
   const additionalStaff = [];
@@ -124,8 +124,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     if(url.pathname.endsWith("/staff/documents/mention-target"))return Response.json({$id:"mention-target",role:"admin",active:true,name:"Synthetic manager"});
     if(url.pathname.endsWith("/staff/documents/assignment-target"))return Response.json({$id:"assignment-target",role:"counselor",active:true,revocationPending:targetRevocation,name:"Synthetic target"});
     if (url.pathname.endsWith("/staff/documents/staff")) {
-      if(options.method==="PATCH"){const {data}=JSON.parse(options.body);if("overdueHours" in data)overdueHours=data.overdueHours;else if("firstResponsePolicy" in data)firstResponsePolicy=data.firstResponsePolicy;else if("digestEmail" in data)digestEmail=data.digestEmail;else if("displayTimezone" in data)displayTimezone=data.displayTimezone;else if("availabilitySchedule" in data)availabilitySchedule=data.availabilitySchedule;else assert.fail("Unexpected staff update");}
-      return Response.json({ overdueHours,firstResponsePolicy,digestEmail,displayTimezone,availabilitySchedule,$id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
+      if(options.method==="PATCH"){const {data}=JSON.parse(options.body);if("overdueHours" in data)overdueHours=data.overdueHours;else if("firstResponsePolicy" in data)firstResponsePolicy=data.firstResponsePolicy;else if("digestEmail" in data)digestEmail=data.digestEmail;else if("displayTimezone" in data)displayTimezone=data.displayTimezone;else if("availabilitySchedule" in data)availabilitySchedule=data.availabilitySchedule;else if("availabilityLeave" in data)availabilityLeave=data.availabilityLeave;else assert.fail("Unexpected staff update");}
+      return Response.json({ overdueHours,firstResponsePolicy,digestEmail,displayTimezone,availabilitySchedule,availabilityLeave,$id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
     }
     if (url.pathname.endsWith("/staff/documents")) return Response.json({documents:[
       {$id:"staff",role,managerScope,overdueHours,firstResponsePolicy,name:"Synthetic counselor",active},
@@ -479,6 +479,9 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const availabilityWeb=await vite.ssrLoadModule('/app/admin/counselor-availability.tsx'),availabilityForm=new FormData();availabilityForm.set('expected',availabilitySchedule);availabilityForm.set('timezone','UTC');availabilityForm.set('day2','on');availabilityForm.set('start2','10:00');availabilityForm.set('end2','16:00');const availabilityResult=await availabilityWeb.action({request:new Request('https://crm.example.invalid/admin/availability',{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:availabilityForm})});assert.equal(availabilityResult.saved,true);assert.equal((await(await send('counselor-availability',auth)).json()).schedule.timezone,'UTC');
     process.env.CRM_COUNSELOR_AVAILABILITY_OVERNIGHT_ENABLED='true';availabilityForm.set('expected',availabilitySchedule);availabilityForm.set('start2','22:00');availabilityForm.set('end2','00:00');availabilityForm.set('overnightSupported','true');assert.equal((await availabilityWeb.action({request:new Request('https://crm.example.invalid/admin/availability',{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:availabilityForm})})).saved,true);
     const overnight={timezone:'UTC',windows:[{day:2,start:1320,end:0}]};assert.equal((await availabilitySave({expected:availabilitySchedule,schedule:overnight})).status,409);assert.equal((await availabilitySave({expected:availabilitySchedule,schedule:overnight,overnightSupported:true})).status,200);delete process.env.CRM_COUNSELOR_AVAILABILITY_OVERNIGHT_ENABLED;
+    assert.equal((await send('counselor-leave',auth)).status,404);process.env.CRM_COUNSELOR_AVAILABILITY_LEAVE_ENABLED='true';
+    const leaveSave=body=>send('counselor-leave',{...auth,method:'PATCH',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});const leave=[{start:'2036-01-01',end:'2036-01-02'}];assert.equal((await leaveSave({expected:'',ranges:leave,reason:'private'})).status,400);assert.equal((await leaveSave({expected:'',ranges:leave})).status,200);assert.equal((await leaveSave({expected:'',ranges:[]})).status,409);assert.deepEqual((await(await send('lead-counselor-availability?id=owned',auth)).json()).leave,leave);assert.equal((await send('lead-counselor-availability?id=foreign',auth)).status,403);
+    const leaveWeb=await vite.ssrLoadModule('/app/admin/counselor-leave.tsx'),leaveForm=new FormData();leaveForm.set('expected',availabilityLeave);leaveForm.set('ranges','[]');assert.equal((await leaveWeb.action({request:new Request('https://crm.example.invalid/admin/availability/leave',{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:leaveForm})})).saved,true);availabilityLeave='';delete process.env.CRM_COUNSELOR_AVAILABILITY_LEAVE_ENABLED;
     for(const [id,row] of activities)if(row.entityType==='staff')activities.delete(id);events.splice(0,events.length,...events.filter(row=>row.entityType!=='staff'));availabilitySchedule='';delete process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED;delete process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED;
 
     assert.equal((await send('overdue-digest-preview?page=1',auth)).status,404);
@@ -1331,6 +1334,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await book(booking)).status,409);
     const bookingDay=new Date('2036-01-01T05:00:00Z').getUTCDay();availabilitySchedule=JSON.stringify({timezone:'UTC',windows:[{day:bookingDay,start:315,end:360}]});assert.equal((await book(booking)).status,400);
     availabilitySchedule=JSON.stringify({timezone:'UTC',windows:[{day:bookingDay,start:300,end:360}]});
+    availabilityLeave=JSON.stringify([{start:'2036-01-01',end:'2036-01-01'}]);assert.equal((await book(booking)).status,400);availabilityLeave='malformed';assert.equal((await book(booking)).status,409);availabilityLeave='';
     appointments.push({...originalBooking,$id:"occupied",status:"Booked",startsAt:"2036-01-01T05:00Z",endsAt:"2036-01-01T05:15Z"});
     assert.equal((await book(booking)).status,409);
     appointments.pop();

@@ -1335,3 +1335,5 @@ CAL-AVAILABILITY-01 now displays scoped counselor hours in web/native appointmen
 CAL-AVAILABILITY-01 stages separately gated, lock-protected weekly-hours enforcement on new bookings/reschedules, with synthetic outside-hours, missing-schedule, DST and idempotent retry tests. Leave, overnight, overrides, target and real-client acceptance remain pending.
 
 CAL-AVAILABILITY-01 stages default-off overnight and midnight-end weekly windows across web/native and booking enforcement. Synthetic week-boundary, midnight, compatibility and authenticated web/mobile tests pass; leave, overrides and target/device acceptance remain open.
+
+CAL-AVAILABILITY-01 stages gated days-off settings and local-time booking checks with synthetic web/API/native, stale data and overnight boundary tests. Existing bookings remain unchanged; reasoned overrides, target and device acceptance remain open.
