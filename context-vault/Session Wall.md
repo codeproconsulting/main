@@ -32,18 +32,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | AVAILABILITY-SETTINGS | Authorized staff can save explicit recurring hours on web and native with conflict and draft safeguards. | passed | Synthetic timezone, service, authenticated web/mobile API, native background and stale-draft tests pass; CRM verifier and native typecheck/lint/225 tests pass. |
-| AVAILABILITY-BOOKING | Appointment workflows display current counselor availability and handle conflicts safely. | pending | Scoped weekly hours displayed on web/native with current enquiry and actor checks; synthetic access and stale-lead tests pass. Proposed-slot evaluation, exceptions and overnight schedules remain unimplemented. |
+| AVAILABILITY-BOOKING | Appointment workflows display current counselor availability and handle conflicts safely. | passed | Synthetic authenticated booking/reschedule tests pass missing and outside-hours rejection, appointment conflict and completed retry after hours change; timezone/DST tests and CRM verifier pass. |
+| AVAILABILITY-EXCEPTIONS | Support reasoned exceptions, leave and overnight availability. | pending | Not implemented; enforcement stays off until these limits are accepted or addressed. |
 | AVAILABILITY-EXTERNAL | Target schema, real browser/device and rollout verification. | pending | Deferred; no target provisioning or deployment. |
 
 ## Exact next actions
 
-1. Evaluate proposed appointment times against current weekly availability with a clear outside-hours or unknown result on web and native; recheck lead owner and schedule when booking.
-   Files: `app/admin/counselor-availability.server.ts`, `app/admin/appointment-booking.server.ts`, `app/admin/operations.server.ts`, `app/admin/work.tsx`, `/Users/fidaali/Proconsulting-App/src/AppointmentCreate.tsx`
+1. Implement explicit leave and reasoned outside-hours exceptions, then support overnight and midnight-end windows with timezone/DST handling across web and native.
+   Files: `app/admin/counselor-availability.ts`, `app/admin/counselor-availability.server.ts`, `app/admin/appointment-booking.server.ts`, `app/admin/operations.server.ts`, `/Users/fidaali/Proconsulting-App/src/CounselorAvailability.tsx`
 
-2. Add leave/exception and overnight availability with explicit timezone and daylight-saving behavior; test relevant races.
-   Files: `app/admin/counselor-availability.ts`, `scripts/appwrite-schema.mjs`
-
-3. When release resumes, provision and verify private schema and target browser/device behavior.
+2. When deployment is resumed, provision and verify private staff schema, coordinated flags, concurrency and real browser/device behavior.
    Files: `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
@@ -218,13 +216,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Manual document request logs do not send messages or prove delivery. History scans 100 activity records per page; Appwrite ordering/index and retained-lock recovery are unverified on target. Team-restricted managers follow existing private activity restrictions.
 - Document version chains require private target schema and coordinated writers; older clients may display superseded files without identifying them. Linked documents cannot be moved individually.
 - Optional featured ordering scans published metadata per listing request, fails above 10,000 articles, and requires target Appwrite compatibility/load validation; ordering can shift across requests as posts change.
-- Booking displays availability but does not yet check selected times; no leave/overnight windows or midnight end support. Changes require private staff schema and compatible clients.
+- Optional booking enforcement rejects missing or outside-hours schedules but has no override, leave, overnight windows or midnight-end support. Changes require private staff schema and compatible clients.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T12:04:57.852Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7vs9hD/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T12:05:39.469Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7vs9hD/test.log`
-- **passed**: `npm run build` (2026-12-08T12:05:46.899Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7vs9hD/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T12:28:22.943Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KyaW7f/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T12:29:02.345Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KyaW7f/test.log`
+- **passed**: `npm run build` (2026-12-08T12:29:09.149Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KyaW7f/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -432,6 +430,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **documentVersions**: Source staged and default off; 20 focused CRM tests, native typecheck/lint/222 tests and CRM verifier passed. Native 5bc6212 local only; target schema, deployment and device checks pending.
 - **teamQueueDisclosure**: Source only; no production deployment or target acceptance.
 - **ghostFeatured**: Source-only import improvement; previous imports are skipped and require reviewed reconciliation. Ghost remains the public provider until migration acceptance.
-- **counselorAvailability**: Settings and scoped booking-hours display staged; native b9afb14 local only. Authenticated synthetic tests, native typecheck/lint/225 tests and CRM verifier pass. Slot evaluation, exceptions, target schema, deployment and device acceptance pending.
+- **counselorAvailability**: Optional weekly-hours enforcement staged and default off; native 603f8bb local only. Synthetic booking/reschedule, DST and retry tests; native typecheck/lint/225 tests and CRM verifier pass. Overrides, leave, overnight, target schema, deployment and device acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

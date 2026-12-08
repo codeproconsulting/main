@@ -1,3 +1,4 @@
+import {enforceCounselorAvailability} from './counselor-availability.server';
 import {closedCaseStages} from "./reminder-policy";
 import {requireActiveTeam} from "./team-scope.server";
 import {createHash,randomUUID} from "node:crypto";
@@ -209,7 +210,7 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
   if (teamManager) await readLead();
   const reminderEdit=mobileEdit==="reminders"||form.has("reminderOffsets");
   const save = () => serialized(appointmentCalendarLock, async () => {
-    if (mobileEdit||reminderEdit||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"&&!teamManager) {
+    if (mobileEdit||reminderEdit||!teamManager&&(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"||process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED==="true")) {
       staff=await getDocument<Staff>("staff",staff.$id);
       allow(staff.active&&canUseCRM(staff)&&!isRestrictedManager(staff)&&!staff.revocationPending);
     }
@@ -254,6 +255,7 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     if ((moved || (changedStatus && ["Cancelled", "No show"].includes(status))) && !reason) {
       throw new Response("Enter a reason for rescheduling, cancellation or no-show.", { status: 400 });
     }
+    if (status === "Booked" && (!current || moved)) enforceCounselorAvailability(assignee,startsAt,endsAt);
     if (status === "Booked") await assertCalendarAvailable(lead.owner, [{ startsAt, endsAt }], new Set(id ? [id] : []));
 
     if(form.has('attendeesPresent')&&(current||teamManager||mobileEdit))throw new Response('Use the attendee editor for existing appointments.',{status:400});
@@ -284,5 +286,5 @@ export async function saveAppointment(staff: Staff, form: FormData, teamRecordId
     else await complete;
     return record;
   });
-  return serialized(`lead:${leadId}`, () => teamManager ? withCurrentTeamManager(staff, save) : mobileEdit||reminderEdit||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true" ? serialized(staffAccessLock,save) : save());
+  return serialized(`lead:${leadId}`, () => teamManager ? withCurrentTeamManager(staff, save) : mobileEdit||reminderEdit||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"||process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED==="true" ? serialized(staffAccessLock,save) : save());
 }

@@ -9,3 +9,7 @@ Native checkpoint `a30a411` is local only. Native typecheck, lint and 224 tests 
 Booking views now display the assigned counselor’s scoped weekly schedule or an explicit unavailable state. Authenticated web action and mobile API checks cover saves, stale versions and foreign enquiry denial; native tests cover display and stale enquiry state. Hours are informational: proposed-slot evaluation and leave exceptions remain unfinished.
 
 Native booking display checkpoint `b9afb14` is local only; native typecheck/lint and 225 tests plus the CRM verifier pass. Proposed-slot evaluation remains the next source action.
+
+Optional enforcement now checks current weekly hours under existing locks before new bookings or reschedules. Missing/invalid schedules and outside-hours slots are rejected; a completed booking retry remains valid if hours subsequently change. Synthetic mobile API, reschedule and DST checks pass. The gate defaults off, with no override, leave or overnight support; target and device acceptance remain pending.
+
+Enforcement checkpoint: native `603f8bb` is local only; native typecheck/lint/225 tests and CRM typecheck/tests/build pass. Continue with leave, reasoned exceptions and overnight windows before considering enforcement activation.

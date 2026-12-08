@@ -1051,3 +1051,5 @@ Default-off Appwrite featured ordering scans published article metadata in bound
 Counselor availability uses a private staff schedule with explicit weekly local-time windows and IANA timezone, a scoped audited service and default-off web/mobile settings. Booking integration is unfinished.
 
 Booking views now load the current assigned counselor’s availability under enquiry and staff locks, exposing only a scoped weekly schedule and explicit missing/invalid states. It is informational; appointment conflict checking remains separate.
+
+Optional default-off counselor availability enforcement checks the current owner schedule inside the staff/calendar lock before new appointments and reschedules; existing completed retries and non-time edits are not revalidated.

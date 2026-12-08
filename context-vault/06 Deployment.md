@@ -1086,3 +1086,5 @@ Appwrite featured-first listing ordering requires explicit flags and target comp
 Counselor availability is staged only and requires a private staff attribute and coordinated web/mobile gates. Booking does not yet use the settings; see [[../deploy/CRM-DEPLOYMENT|deployment guide]].
 
 Scoped counselor hours are visible in booking views when both applicable availability gates are enabled; hours are informational until proposed-slot checks and exceptions are built. See [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]].
+
+Optional counselor-hours enforcement remains off; it rejects missing schedules and outside-hours bookings, and has no override or leave support. Review [[../deploy/CRM-DEPLOYMENT|deployment instructions]] before considering activation.

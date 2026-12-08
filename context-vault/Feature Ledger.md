@@ -1052,3 +1052,5 @@ CMS-GHOST-FEATURED-01 stages default-off Appwrite featured-first ordering across
 CAL-AVAILABILITY-01 stages gated weekly counselor availability settings on web/native with timezone and conflict safeguards. Booking review, leave/overnight support, target and device acceptance remain open. [[Sessions/2026-12-08-counselor-availability]]
 
 CAL-AVAILABILITY-01 adds scoped weekly-hours display in web/native appointment booking, with synthetic access and stale-state checks. Proposed-slot evaluation, leave/overnight and external acceptance remain open. [[Sessions/2026-12-08-counselor-availability]]
+
+CAL-AVAILABILITY-01 stages optional server-side weekly-hours validation for new bookings and reschedules under current staff/calendar locks. Synthetic DST, missing schedule, outside-hours and retry checks pass; overrides, leave, overnight and target/device acceptance remain open. [[Sessions/2026-12-08-counselor-availability]]

@@ -1285,12 +1285,15 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     leads[0].owner="other";
     assert.equal((await outcome(move)).status,403);
     leads[0].owner="staff";
+    process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED='true';process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED='true';assert.equal((await outcome(move)).status,409);
+    const moveDay=new Date('2035-02-01T05:00:00Z').getUTCDay();availabilitySchedule=JSON.stringify({timezone:'UTC',windows:[{day:moveDay,start:360,end:420}]});assert.equal((await outcome(move)).status,400);
+    availabilitySchedule=JSON.stringify({timezone:'UTC',windows:[{day:moveDay,start:300,end:360}]});
     appointments.push({...originalBooking,$id:"busy-slot",startsAt:"2035-02-01T05:30Z",endsAt:"2035-02-01T06:30Z"});
     assert.equal((await outcome(move)).status,409);
     assert.deepEqual(appointments[0],originalBooking);
     appointments[1].startsAt="2035-02-01T06:00Z";
     const moved=await outcome({...move,notes:"ignored",title:"ignored",location:"ignored",leadId:"ignored",owner:"ignored"});
-    assert.equal(moved.status,200);
+    assert.equal(moved.status,200);availabilitySchedule='';delete process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED;delete process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED;
     const newSlot={startsAt:"2035-02-01T05:00:00.000Z",endsAt:"2035-02-01T06:00:00.000Z",version:2};
     assert.deepEqual(appointments[0],{...originalBooking,...newSlot});
     assert.equal((await moved.json()).notes,undefined);
@@ -1322,6 +1325,10 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     for(const invalid of [{title:" "},{submissionId:"bad"},{endsAt:booking.startsAt},{startsAt:"2036-01-01T10:00"}]) {
       assert.equal((await book({...booking,...invalid})).status,400);
     }
+    process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED='true';process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED='true';
+    assert.equal((await book(booking)).status,409);
+    const bookingDay=new Date('2036-01-01T05:00:00Z').getUTCDay();availabilitySchedule=JSON.stringify({timezone:'UTC',windows:[{day:bookingDay,start:315,end:360}]});assert.equal((await book(booking)).status,400);
+    availabilitySchedule=JSON.stringify({timezone:'UTC',windows:[{day:bookingDay,start:300,end:360}]});
     appointments.push({...originalBooking,$id:"occupied",status:"Booked",startsAt:"2036-01-01T05:00Z",endsAt:"2036-01-01T05:15Z"});
     assert.equal((await book(booking)).status,409);
     appointments.pop();
@@ -1332,6 +1339,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal(appointments.length,count+1);
     const replay=await book(booking);
     assert.equal(replay.status,200);
+    availabilitySchedule=JSON.stringify({timezone:'UTC',windows:[]});assert.equal((await book(booking)).status,200);
+    availabilitySchedule='';delete process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED;delete process.env.CRM_COUNSELOR_AVAILABILITY_ENFORCE_ENABLED;
     const booked=await replay.json();
     assert.equal(booked.startsAt,"2036-01-01T05:00:00.000Z");
     assert.equal(booked.status,"Booked");assert.equal(booked.notes,undefined);assert.equal(appointments.at(-1).owner,"staff");

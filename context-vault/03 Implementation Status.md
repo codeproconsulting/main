@@ -1331,3 +1331,5 @@ CMS-GHOST-FEATURED-01 stages gated featured-first ordering across Appwrite blog 
 CAL-AVAILABILITY-01 stages explicit weekly availability settings on web/native and mobile API; synthetic timezone, save and native draft tests pass. Booking review, leave/overnight support, target and real client acceptance remain pending.
 
 CAL-AVAILABILITY-01 now displays scoped counselor hours in web/native appointment creation and web appointment views. Synthetic current-access, missing/invalid, web action, mobile API and native stale-lead checks pass. The selected time is not yet checked against hours; leave, overnight, target and device acceptance remain pending.
+
+CAL-AVAILABILITY-01 stages separately gated, lock-protected weekly-hours enforcement on new bookings/reschedules, with synthetic outside-hours, missing-schedule, DST and idempotent retry tests. Leave, overnight, overrides, target and real-client acceptance remain pending.

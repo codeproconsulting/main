@@ -1,3 +1,4 @@
+import {enforceCounselorAvailability} from './counselor-availability.server';
 import { createHash } from "node:crypto";
 import { AppwriteError, createDocument, getDocument, updateDocument } from "~/lib/appwrite.server";
 import { appointmentReminderSetting, appointmentCalendarLock, appointmentTime, assertCalendarAvailable, type Appointment } from "./calendar.server";
@@ -53,6 +54,7 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
       throw new Response("The booking history needs reconciliation.",{status:409});
     }
     if (!record) {
+      enforceCounselorAvailability(owner,startsAt,endsAt);
       await assertCalendarAvailable(lead.owner,[{startsAt,endsAt}],new Set());
       if (!intent) {
         await createDocument("activities",{actor:actor.$id,entityId:leadId,entityType:"lead",event:"Appointment booking requested",
