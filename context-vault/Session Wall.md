@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| VISUAL-SERVICE | Private recovery safely retains visual edits and rejects races or unrelated body changes. | passed | Eleven synthetic recovery tests pass including protected markup, body conflict and version rejection; mobile API capability/role checks pass. |
-| VISUAL-MOBILE | Native block editor saves and can recover edits with explicit review. | pending | Text and formatting autosave and recovery through the existing HTML editor are staged; visual-form restoration and structural-operation form recovery remain unimplemented. |
-| VISUAL-CHECKS | Relevant synthetic and repository checks pass. | passed | CRM session verifier passed typecheck, tests and build; native typecheck, lint and 197 tests passed; eight focused visual interaction and autosave tests passed. Mobile API authorization/capability test passed separately after verifier started. |
+| VISUAL-SERVICE | Private recovery safely retains visual edits and rejects races or unrelated body changes. | passed | Twelve synthetic recovery tests cover protected markup, version/body mismatch, restoration and older-client overwrite rejection; CRM verifier passes. |
+| VISUAL-MOBILE | Native block editor saves and can recover edits with explicit review. | pending | Text and formatting autosave can be explicitly reviewed and reopened in native blocks or HTML; native interaction and revision-continuation tests pass. Structural-operation form recovery remains unimplemented. |
+| VISUAL-CHECKS | Relevant synthetic and repository checks pass. | passed | CRM session verifier passed typecheck, tests and build; native typecheck/lint and 200 tests passed, plus five focused recovery-view checks. Initial focused fixture failure was fixed and rerun successfully. |
 
 ## Exact next actions
 
-1. Complete recovery for unsaved visual structural-operation forms and review restoration; keep current version/conflict checks.
+1. Implement recovery for unsaved insert, image, list and table operation forms; keep current version and conflict checks.
    Files: `/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx`, `/Users/fidaali/Proconsulting-App/src/useVisualArticleRecovery.ts`, `app/admin/article-recovery.server.ts`
 
 2. Resume Espo import only after focused compatibility release is deployed and verified.
@@ -207,15 +207,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CRM-SAVED-VIEWS-02 is default-off and needs an optional lead_views attribute. Expanded views are hidden from legacy clients; 45 expanded views per staff account are supported. Turning the gate off temporarily hides expanded views. Target schema, browser/device and release remain pending.
 - EspoCRM lead migration is a new urgent user priority. No verified Espo importer or actual export was found in this repository. Lead CSV alone may not include related notes, activities, attachments or user mappings; migration and cutover are not yet performed.
 - All four exported email/phone opt-out and invalid flags were blank; blank is not proof of consent. Imported source flags are display-only until communication restrictions are explicitly handled.
-- Visual text recovery does not include structural-operation form drafts or restore directly into the block editor. Recovery requires the separately enabled source editor; existing drafts and uncertain writes halt autosave.
+- Visual recovery does not include structural-operation form drafts. Older HTML-only drafts require the separately enabled source editor; existing unreviewed drafts and uncertain writes halt autosave.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T02:28:57.960Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WT9OwO/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T02:29:36.460Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WT9OwO/test.log`
-- **passed**: `npm run build` (2026-12-08T02:29:43.069Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WT9OwO/build.log`
+- **passed**: `npm run typecheck` (2026-12-08T02:35:02.506Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sifF4L/typecheck.log`
+- **passed**: `npm run test` (2026-12-08T02:35:43.277Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sifF4L/test.log`
+- **passed**: `npm run build` (2026-12-08T02:35:49.927Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-sifF4L/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -413,6 +413,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
 - **espoMigration**: Full read-only preflight completed for 5,433 leads with zero conflicts; VPS status release and actual import remain pending. See Sessions/2026-12-07-espo-migration.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
-- **nativeVisualRecovery**: Text/formatting source staged, default-off. Structural forms, direct visual restoration, target, device, deployment and OTA remain pending. Mobile commit 8286f57 is local; no mobile remote.
+- **nativeVisualRecovery**: Text/formatting recovery and reviewed block restoration staged, default-off. Structural form recovery, target, device, deployment and OTA remain pending. Native commit d66cdad is local with no remote.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

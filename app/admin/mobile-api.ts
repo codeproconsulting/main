@@ -21,7 +21,7 @@ import {educationProfileFor,saveEducationProfile} from "./education-profile.serv
 import {communicationFor,saveCommunication} from "./communication-preferences.server";
 import {customFieldsFor,setCustomFieldValue} from "./custom-fields.server";
 import {bulkArchiveArticles} from "./article-bulk-archive.server";
-import {readArticleRecovery,discardArticleRecovery,saveArticleRecoveryBody,saveArticleRecoveryMetadata,saveVisualArticleRecovery} from "./article-recovery.server";
+import {readArticleRecovery,discardArticleRecovery,saveArticleRecoveryBody,saveArticleRecoveryMetadata,saveVisualArticleRecovery,readVisualArticleRecovery} from "./article-recovery.server";
 import {contactChannels,contactOutcomes} from "./contact-attempt";
 import {mobileArticle,mobileArticles,mobileArticleCanonical,mobileArticleFeatured,mobileArticleImageDetails,mobileArticleSocial,mobileArticleTags,mobileBodySource,mobileMediaLibrary,mobileMediaPreview,mobilePublicMedia,mobileRevision,mobileRevisions,mobileVisualBlocks} from "./mobile-content.server";
 import {mobileArticleBlocks} from "./mobile-article-blocks.server";
@@ -257,6 +257,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource==='article-visual-blocks'){
       if(process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true')return reply({error:'Visual editing is not enabled.'},404);
       const refresh=()=>mobileStaff(request);return reply(await mobileVisualBlocks(await refresh(),refresh,recordId(request,'article')));
+    }
+    if(params.resource==='article-recovery-visual'){
+      if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_VISUAL_RECOVERY_ENABLED!=='true')return reply({error:'Visual recovery is not enabled.'},404);
+      const refresh=()=>mobileStaff(request),id=recordId(request,'article'),url=new URL(request.url),version=Number(url.searchParams.get('version')),revision=Number(url.searchParams.get('revision'));
+      if(!Number.isSafeInteger(version)||version<1||!Number.isSafeInteger(revision)||revision<1)return reply({error:'Invalid visual recovery version.'},400);
+      return reply(await readVisualArticleRecovery(await refresh(),id,version,revision,refresh));
     }
     if(params.resource==='article-recovery'){
       if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true')return reply({error:'Article recovery is not enabled.'},404);

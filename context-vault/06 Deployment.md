@@ -1060,3 +1060,5 @@ Native metadata recovery reuses the existing gated recovery endpoint. No server 
 CRM_MOBILE_ARTICLE_METADATA_RECOVERY_ENABLED defaults off and requires the existing recovery and metadata gates; see `deploy/CRM-DEPLOYMENT.md`. No rollout occurred.
 
 Visual text/formatting recovery is default-off and requires matching CRM and native releases and the existing recovery storage. See [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-visual-recovery]]; no rollout or OTA was performed.
+
+Visual recovery now supports reviewed restoration directly into the block editor after server-side version and HTML consistency checks. Existing default-off and target/device/release gates remain unchanged.

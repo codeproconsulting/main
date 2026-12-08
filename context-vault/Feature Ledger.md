@@ -1024,3 +1024,5 @@ CMS-MOB-01: native metadata autosave and gated API staged; shared recovery body/
 CMS-MOB-01 native metadata recovery autosave checkpoint d125c93 is local only. Shared API capability defaults off; native typecheck/lint, 194 tests plus focused editor integration and CRM verifier pass. Target/device/OTA remain pending. [[Sessions/2026-12-08-native-metadata-recovery]]
 
 CMS-VISUAL-RECOVERY-01 stages private native recovery for pending text and formatting edits in the visual block editor, with protected markup retained and revision/body conflict checks. Recovery is reviewed through the existing draft screen and loaded into the HTML editor. Structural-operation form drafts are not recovered. Default-off; target, real device, deployment and OTA acceptance remain pending. [[Sessions/2026-12-08-visual-recovery]]
+
+CMS-VISUAL-RECOVERY-01 continuation adds reviewed restoration of text/formatting edits into native blocks, including version and HTML consistency checks. Legacy HTML-only drafts stay source-only. Structural-operation form drafts remain unimplemented; target/device/release acceptance stays pending. [[Sessions/2026-12-08-visual-recovery]]

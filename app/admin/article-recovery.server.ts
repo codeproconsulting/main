@@ -12,7 +12,8 @@ function draftId(actor:string,postId:string){return createHash('sha256').update(
 function enabled(){if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true')throw new Response('Article recovery is unavailable.',{status:404});}
 function validate(input:unknown){
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Response('Invalid recovery draft.',{status:400});
- const obj=input as Record<string,unknown>,keys=Object.keys(fields);if(Object.keys(obj).length!==keys.length||keys.some(key=>typeof obj[key]!=='string'||(obj[key] as string).length>fields[key as keyof typeof fields]))throw new Response('Invalid recovery draft.',{status:400});
+ const obj=input as Record<string,unknown>,keys=Object.keys(fields);if(Object.keys(obj).some(key=>!keys.includes(key)&&key!=='visual')||keys.some(key=>typeof obj[key]!=='string'||(obj[key] as string).length>fields[key as keyof typeof fields]))throw new Response('Invalid recovery draft.',{status:400});
+ if(obj.visual!==undefined&&(typeof obj.visual!=='string'||obj.visual.length>500000))throw new Response('Invalid visual recovery.',{status:400});
  const payload=JSON.stringify(obj);if(payload.length>600000)throw new Response('Recovery draft is too large.',{status:400});return payload;
 }
 async function current(staff:Staff,id:string,refresh:()=>Promise<Staff>){
@@ -29,7 +30,7 @@ export async function readArticleRecovery(staff:Staff,id:string,refresh:()=>Prom
 }
 export async function saveArticleRecovery(staff:Staff,id:string,postVersion:number,revision:number,input:unknown,refresh:()=>Promise<Staff>){
  enabled();if(!validId(id)||!validId(staff.$id)||!Number.isSafeInteger(postVersion)||postVersion<1||!Number.isSafeInteger(revision)||revision<0)throw new Response('Invalid recovery version.',{status:400});const payload=validate(input);
- return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{const {actor,post}=await current(staff,id,refresh);if(post.version!==postVersion)throw new Response('The article changed. Review before saving recovery.',{status:409});const previous=await read(actor.$id,id);if((previous?.revision??0)!==revision)throw new Response('The recovery draft changed in another session.',{status:409});const data={postId:id,actor:actor.$id,postVersion,revision:revision+1,payload};try{if(previous)await updateDocument('article_recovery',draftId(actor.$id,id),data);else await createDocument('article_recovery',data,draftId(actor.$id,id));}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Recovery save could not be confirmed. Review it before retrying.');}return {revision:data.revision};}));
+ return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{const {actor,post}=await current(staff,id,refresh);if(post.version!==postVersion)throw new Response('The article changed. Review before saving recovery.',{status:409});const previous=await read(actor.$id,id);if((previous?.revision??0)!==revision)throw new Response('The recovery draft changed in another session.',{status:409});if(previous?.payload){let existing:Record<string,unknown>;try{existing=JSON.parse(previous.payload);validate(existing);}catch{throw new Response('Recovery draft needs review.',{status:409});}if(existing.visual!==undefined&&(input as Record<string,unknown>).visual===undefined)throw new Response('Review the visual recovery before replacing it.',{status:409});}const data={postId:id,actor:actor.$id,postVersion,revision:revision+1,payload};try{if(previous)await updateDocument('article_recovery',draftId(actor.$id,id),data);else await createDocument('article_recovery',data,draftId(actor.$id,id));}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Recovery save could not be confirmed. Review it before retrying.');}return {revision:data.revision};}));
 }
 
 export async function discardArticleRecovery(staff:Staff,id:string,revision:number,refresh:()=>Promise<Staff>){
@@ -69,5 +70,17 @@ export async function saveVisualArticleRecovery(staff:Staff,id:string,postVersio
  const expected=replaceVisualBlocks(original,previousChanges);
  if(previous?.content&&(previous.content as Record<string,unknown>).body!==expected||!previous?.content&&previousChanges.length)throw new Response('The recovery body contains other edits. Review it before continuing.',{status:409});
  const body=replaceVisualBlocks(original,changes);
- return saveArticleRecoveryBody(actor,id,postVersion,revision,body,refresh);
+ const {featureImageAlt}=await import('./content.server');
+ const content:Record<string,unknown>=previous?.content?{...(previous.content as Record<string,unknown>)}:{title:post.title??'',body:original,excerpt:post.excerpt??'',image:post.image??'',imageAlt:featureImageAlt(post),metaTitle:post.metaTitle??'',metaDescription:post.metaDescription??'',author:post.author??''};
+ content.body=body;content.visual=JSON.stringify(changes);
+ return saveArticleRecovery(actor,id,postVersion,revision,content,refresh);
+}
+
+export async function readVisualArticleRecovery(staff:Staff,id:string,postVersion:number,revision:number,refresh:()=>Promise<Staff>){
+ const draft=await readArticleRecovery(staff,id,refresh);
+ if(!draft?.content||draft.stale||draft.revision!==revision||draft.postVersion!==postVersion)throw new Response('The recovery draft changed. Review it again.',{status:409});
+ const content=draft.content as Record<string,unknown>;let changes:unknown;try{changes=JSON.parse(String(content.visual));}catch{throw new Response('Visual recovery is unavailable. Review the HTML draft.',{status:409});}
+ if(!Array.isArray(changes)||changes.length>100)throw new Response('Visual recovery needs review.',{status:409});
+ const {post}=await current(staff,id,refresh);if(post.version!==postVersion||replaceVisualBlocks(post.body??'',changes)!==content.body)throw new Response('Visual recovery no longer matches the article. Review the HTML draft.',{status:409});
+ return {changes};
 }

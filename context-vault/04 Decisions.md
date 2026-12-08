@@ -946,3 +946,5 @@ Loading metadata recovery does not publish or change the article until the user 
 Automatic metadata recovery writes only selected fields and preserves stored body/media; existing unreviewed drafts block autosave.
 
 Visual editor recovery uses the existing private article draft and HTML review path, preserving protected markup and rejecting another body draft rather than silently replacing it. Structural-operation form recovery remains a separate unfinished requirement.
+
+New visual drafts retain block changes with the recovery HTML. Older clients cannot silently replace a draft containing these changes; users must review or discard it. Legacy recovery drafts remain readable.

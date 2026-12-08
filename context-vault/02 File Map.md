@@ -1058,3 +1058,5 @@ Native metadata recovery autosave: `useArticleMetadataRecovery.ts`; server suppo
 
 - `app/admin/article-recovery.server.ts` and `app/admin/mobile-visual-blocks.server.ts`: version-checked private visual recovery and protected-block transformation.
 - `/Users/fidaali/Proconsulting-App/src/useVisualArticleRecovery.ts`: native debounced visual recovery state, used by the block editor.
+
+- `/Users/fidaali/Proconsulting-App/src/restore-visual-changes.ts`: checks and applies reviewed block changes to the currently loaded native editor view.
