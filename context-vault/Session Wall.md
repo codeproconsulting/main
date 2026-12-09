@@ -32,8 +32,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-REVIEW-SOURCE | Admin can validate a private CSV and download/share a mapping without changing records. | passed | CSV workflow, inspection and supervised retention recovery have focused authorization and web/native interaction checks; CRM verifier passed typecheck/tests/build; native typecheck/lint/273 tests passed. Native 8dd0cf0 local only. |
-| CSV-IMPORT-SOURCE | Durable self-service preflight, apply, progress, recovery and reconciliation work end to end. | pending | Gated web/native CSV workflow and operator-only confirmed-write recovery source are implemented and synthetic-tested. Recovery requires independently verified stopped/drained requests, exclusive maintenance and disposable-target acceptance; general interrupted-write recovery and multi-host acceptance remain open. |
+| CSV-REVIEW-SOURCE | Admin can validate a private CSV and download/share a mapping without changing records. | passed | CSV workflow and recovery inspection have focused web/native interaction checks; CRM verifier passed typecheck/tests/build; native typecheck/lint/273 tests plus updated focused interaction passed. Native 22dfbc9 local only. |
+| CSV-IMPORT-SOURCE | Durable self-service preflight, apply, progress, recovery and reconciliation work end to end. | pending | Gated CSV workflow and supervised confirmed/unconfirmed recovery source implemented with synthetic coverage. Disposable-target, quiescence, exclusive-maintenance, multi-host and production acceptance remain outstanding. |
 | CSV-IMPORT-EXTERNAL | Verify real target, device, proxy, recovery and deployment before enabling. | pending | Not provisioned, deployed or tested against target. |
 
 ## Exact next actions
@@ -41,8 +41,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 1. Obtain VPS/Appwrite evidence that delayed requests from the stopped import cannot complete and exclusive maintenance can be guaranteed; validate the operator recovery command on a disposable target before any live lock release. Full read-only comparison matched 4611, missing 822; do not start another importer yet.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Validate and extend supervised import recovery for other journal phases and complete end-to-end target/device acceptance when authorized. Do not automatically release locks or retry uncertain writes.
-   Files: `scripts/espo-recover-confirmed.mjs`, `scripts/espo-inspect-journal.mjs`, `scripts/espo-target-review.mjs`, `scripts/csv-import-worker.mjs`
+2. Validate supervised recovery on a disposable target, then complete remaining source workflows from the feature ledger while keeping actual Espo locks untouched until VPS-side quiescence and exclusive maintenance are independently verified.
+   Files: `scripts/espo-recover-confirmed.mjs`, `scripts/espo-inspect-journal.mjs`, `scripts/csv-import-inspection.mjs`, `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -230,11 +230,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T07:07:43.781Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wbd3tw/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T07:08:37.333Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wbd3tw/test.log`
-- **passed**: `npm run build` (2026-12-09T07:08:45.247Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wbd3tw/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T07:11:59.582Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T07:12:47.899Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/test.log`
+- **passed**: `npm run build` (2026-12-09T07:12:55.604Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

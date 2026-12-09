@@ -1109,3 +1109,5 @@ The gated completed-job retention operation rechecks the journal and live target
 Interrupted CSV source retirement uses owned local lock tokens and hash-bound intent evidence. A separately gated supervised recovery checks remaining inputs and the completed journal before continuing; explicit operator quiescence confirmation is required.
 
 A gated operator-only confirmed-write recovery command reuses journal/target inspection, releases only the recorded run’s exact target locks and writes a private durable audit. It requires separately verified quiescence and exclusive maintenance; target lock deletion is not conditional.
+
+Supervised import recovery also supports acknowledged pending begin/intent phases when the target record is either absent or exactly matching. Web/native inspection describes the evidence but does not release locks.

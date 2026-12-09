@@ -1136,3 +1136,5 @@ CSV review target assessment reuses `scripts/espo-lead-import.mjs` and `scripts/
 `scripts/csv-import-retention.mjs` also inspects and supervises recovery of interrupted source retirement using ownership tokens; `tests/csv-import-retention.test.mjs` covers missing, changed and legacy evidence.
 
 `scripts/espo-recover-confirmed.mjs` implements narrow supervised confirmed-write lock recovery; `tests/espo-recover-confirmed.test.mjs` covers eligibility, ownership changes, audit failure, ambiguous deletion and confirmation gates.
+
+The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly acknowledged unconfirmed phases as well as confirmed writes; its original confirmed-only behavior remains the default.

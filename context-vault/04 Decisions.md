@@ -1034,3 +1034,5 @@ Completed-job retirement requires creator confirmation, current admin access, co
 Retention lock ownership tokens bind recovery to the saved intent. Explicit human confirmation of stopped operations and requests is required because lock state alone cannot establish quiescence; legacy/changed evidence fails closed.
 
 Confirmed-write recovery never retries an import or deletes a foreign lock. Because Appwrite lock deletion lacks compare-and-delete, an operator must verify stopped requests and exclusive maintenance independently; ambiguous responses require stopping and inspecting the audit.
+
+Unconfirmed write recovery requires a separate acknowledgement beyond stopped/drained and exclusive-maintenance attestations. An absent target record is not proof that a delayed request cannot still finish.

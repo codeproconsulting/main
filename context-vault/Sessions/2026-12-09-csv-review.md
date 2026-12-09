@@ -47,3 +47,7 @@ Tokenized retention recovery verification: synthetic successful supervised recov
 Added default-off operator tooling for the narrow confirmed-and-matching pending-write case. It requires explicit stopped/drained and exclusive-maintenance attestations, rechecks lock ownership, and records private audit events; it does not restart import. No live locks were touched. Lock deletion is not conditional; target acceptance and proof of quiescence remain outstanding.
 
 Confirmed-write recovery verification: synthetic matching pending record, foreign lock, mismatched target, audit failure, ambiguous deletion, confirmation gates and private exclusive audit checks passed. CRM session verifier passed typecheck, tests and build. No live recovery or lock deletion was performed.
+
+Extended the default-off operator recovery command to eligible begin/intent phases only with a separate explicit acknowledgement; confirmed-only remains the default. Added clear web/native evidence assessment. The original live import remains stopped and no locks were touched.
+
+Unconfirmed recovery verification: synthetic begin/intent matching/absent targets, required extra acknowledgement, confirmed-absent refusal, foreign locks and web/native assessment checks passed. CRM verifier passed typecheck, tests and build; native typecheck, lint, 273 tests and updated focused interaction passed. Mobile `22dfbc9` local only. No live recovery or lock deletion performed.

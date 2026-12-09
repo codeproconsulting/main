@@ -1399,3 +1399,5 @@ Source implements gated, explicitly confirmed completed-job source retirement on
 Gated supervised recovery for newly tokenized interrupted CSV retention is implemented in web/native source. Legacy locks without tokens, interrupted imports, multi-host and real target acceptance remain manual/pending.
 
 An operator-only confirmed-write recovery tool is staged and synthetic-tested, default off. It has not been run on the interrupted live import. Server-side delayed-request and exclusive-maintenance evidence, disposable-target acceptance and manual supervision remain pending.
+
+Source supports additional explicitly acknowledged unconfirmed import recovery phases, with aggregate evidence shown on web/native. Quiescence, exclusive maintenance, disposable target, device and deployment acceptance remain pending.

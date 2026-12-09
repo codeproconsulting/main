@@ -19,13 +19,13 @@
       "id": "CSV-REVIEW-SOURCE",
       "description": "Admin can validate a private CSV and download/share a mapping without changing records.",
       "status": "passed",
-      "evidence": "CSV workflow, inspection and supervised retention recovery have focused authorization and web/native interaction checks; CRM verifier passed typecheck/tests/build; native typecheck/lint/273 tests passed. Native 8dd0cf0 local only."
+      "evidence": "CSV workflow and recovery inspection have focused web/native interaction checks; CRM verifier passed typecheck/tests/build; native typecheck/lint/273 tests plus updated focused interaction passed. Native 22dfbc9 local only."
     },
     {
       "id": "CSV-IMPORT-SOURCE",
       "description": "Durable self-service preflight, apply, progress, recovery and reconciliation work end to end.",
       "status": "pending",
-      "evidence": "Gated web/native CSV workflow and operator-only confirmed-write recovery source are implemented and synthetic-tested. Recovery requires independently verified stopped/drained requests, exclusive maintenance and disposable-target acceptance; general interrupted-write recovery and multi-host acceptance remain open."
+      "evidence": "Gated CSV workflow and supervised confirmed/unconfirmed recovery source implemented with synthetic coverage. Disposable-target, quiescence, exclusive-maintenance, multi-host and production acceptance remain outstanding."
     },
     {
       "id": "CSV-IMPORT-EXTERNAL",
@@ -45,12 +45,12 @@
     },
     {
       "order": 2,
-      "action": "Validate and extend supervised import recovery for other journal phases and complete end-to-end target/device acceptance when authorized. Do not automatically release locks or retry uncertain writes.",
+      "action": "Validate supervised recovery on a disposable target, then complete remaining source workflows from the feature ledger while keeping actual Espo locks untouched until VPS-side quiescence and exclusive maintenance are independently verified.",
       "files": [
         "scripts/espo-recover-confirmed.mjs",
         "scripts/espo-inspect-journal.mjs",
-        "scripts/espo-target-review.mjs",
-        "scripts/csv-import-worker.mjs"
+        "scripts/csv-import-inspection.mjs",
+        "context-vault/Feature Ledger.md"
       ]
     }
   ],
@@ -453,24 +453,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T07:07:43.781Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wbd3tw/typecheck.log"
+      "checkedAt": "2026-12-09T07:11:59.582Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T07:08:37.333Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wbd3tw/test.log"
+      "checkedAt": "2026-12-09T07:12:47.899Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T07:08:45.247Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Wbd3tw/build.log"
+      "checkedAt": "2026-12-09T07:12:55.604Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T07:09:04.573Z",
-  "verifiedSourceFingerprint": "038dd79c14542cd8c654c3c1f3060eb7ff378bd20a996f149df591c725a9c6b0"
+  "updatedAt": "2026-12-09T07:13:18.479Z",
+  "verifiedSourceFingerprint": "5f560d3ff431220c3bc0796999fe80379741256391cf45f785b62c36b6621b4e"
 }

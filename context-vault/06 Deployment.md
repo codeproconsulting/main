@@ -1148,3 +1148,5 @@ Completed-job source retirement defaults off. It coordinates only processes usin
 CSV retention recovery defaults off and applies only to new tokenized retention intents. Verify no original operation or delayed requests can continue, single-host operation, backups and recovery on disposable data before enabling; malformed or legacy evidence requires manual inspection.
 
 Confirmed Espo recovery is separately disabled by default. It requires explicit stopped-and-drained and exclusive-maintenance confirmations, a private new audit outside the checkout, disposable-target acceptance and human supervision. It does not establish those preconditions.
+
+The optional `--acknowledge-unconfirmed-write` flag extends the operator recovery command to eligible begin/intent journal phases. It is not a substitute for verified quiescence or a conditional lock delete.
