@@ -1,5 +1,9 @@
 "use client";
 
+import { IntakeAttributionChoice } from "~/components/IntakeAttributionChoice";
+import { intakeAttribution } from "~/lib/intake-attribution";
+
+
 import { useState, useRef } from "react";
 import { Navbar } from "../components/ui/Navbar";
 import { Footer } from "../components/ui/Footer";
@@ -41,7 +45,7 @@ export default function ContactPage() {
     e.preventDefault(); setSubmitting(true); setError("");
     const form = new FormData(e.currentTarget);
     try {
-      await submitLead({ ...Object.fromEntries(form), source: "main-contact" }, submissionId.current);
+      await submitLead({ ...Object.fromEntries(form), ...intakeAttribution(form, window.location.search), source: "main-contact" }, submissionId.current);
       setSubmitted(true);
       if (typeof window !== "undefined" && (window as any).fbq) (window as any).fbq('track', 'Lead');
     } catch (error) { setError(error instanceof Error ? error.message : "Please retry shortly."); }
@@ -124,6 +128,7 @@ export default function ContactPage() {
                     className="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 focus:border-[#FF4D6D] focus:ring-2 focus:ring-[#FF4D6D]/20 outline-none transition resize-y"
                   />
                 </div>
+                <IntakeAttributionChoice />
                 <button
                   type="submit" disabled={submitting}
                   className="w-full sm:w-auto rounded-full px-8 py-3 text-base font-semibold text-white transition duration-200 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FF4D6D]/50"

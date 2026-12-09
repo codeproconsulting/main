@@ -1,3 +1,5 @@
+import { IntakeAttributionChoice } from "~/components/IntakeAttributionChoice";
+import { intakeAttribution } from "~/lib/intake-attribution";
 import { BlogRouteError } from "~/components/ui/BlogRouteError";
 "use client";
 
@@ -120,6 +122,7 @@ export default function BlogPost() {
     const data = new FormData(form);
 
     const payload = {
+      ...intakeAttribution(data, window.location.search),
       source: "blog-sidebar",
       blogSlug: post!.slug,
       blogTitle: post!.title,
@@ -387,6 +390,7 @@ export default function BlogPost() {
                           </p>
                         )}
 
+                        <IntakeAttributionChoice />
                         <button
                           type="submit"
                           disabled={leadSubmitting}

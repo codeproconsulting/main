@@ -1,40 +1,38 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-document-readiness",
+  "sessionId": "2026-12-09-intake-attribution",
   "sessionStatus": "in_progress",
-  "activeFeature": "REPORT-DOCUMENT-READINESS-01",
-  "objective": "Build a scoped current application document-readiness report on web and native.",
+  "activeFeature": "CRM-INTAKE-ATTRIBUTION-01",
+  "objective": "Capture optional campaign attribution on public enquiries and display it in scoped CRM detail.",
   "scope": [
-    "Bounded current application pages using applied checklists and scanned document state",
-    "Team-scoped web and manager native views with current access rechecks",
-    "Synthetic permission, history and incomplete-data verification"
+    "Four public enquiry forms with explicit optional attribution choice",
+    "Validated scoped web and native enquiry detail display"
   ],
   "outOfScope": [
-    "Inferring requirements when no checklist is applied",
-    "Deployment, production data changes and original import lock recovery"
+    "Cross-page tracking, campaign reports, production activation, import recovery"
   ],
   "acceptance": [
     {
-      "id": "DOCUMENT-READINESS-SOURCE",
-      "description": "Scoped web/native report shows applied-checklist readiness without inventing missing requirements.",
+      "id": "ATTRIBUTION-SOURCE",
+      "description": "Opt-in current-page attribution is validated, retained and shown on scoped web/native enquiry detail.",
       "status": "passed",
-      "evidence": "Synthetic missing checklist, oversized inventory, scan/expiry, superseded document, changed inventory, team/access, audited formula-safe page export, web interaction and authenticated mobile API/export checks passed. CRM verifier passed typecheck/tests/build. Native typecheck/lint/278 tests plus updated focused interaction passed; mobile 19c5f5f local only."
+      "evidence": "Focused workspace suite passed 27 tests for consent, validation, retry conflict and scoped mobile projection. Repository session verifier passed typecheck, tests and build."
     },
     {
-      "id": "DOCUMENT-READINESS-EXTERNAL",
-      "description": "Verify target document version schema, query/index/load, browser/device and rollout before enabling.",
+      "id": "ATTRIBUTION-EXTERNAL",
+      "description": "Browser and target acceptance before rollout.",
       "status": "pending",
-      "evidence": "Not provisioned or deployed."
+      "evidence": "Not deployed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Document readiness source is locally verified; defer target schema/index/load and browser/device acceptance. Select the next approved unfinished source feature from the ledger without activating this report.",
+      "action": "Build campaign attribution reporting and perform browser/native/target acceptance before rollout.",
       "files": [
-        "context-vault/Feature Ledger.md",
-        "context-vault/Sessions/2026-12-09-document-readiness.md"
+        "context-vault/Sessions/2026-12-09-intake-attribution.md",
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
       ]
     },
     {
@@ -445,24 +443,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T07:59:18.973Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXXGma/typecheck.log"
+      "checkedAt": "2026-12-09T08:06:41.252Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:00:14.171Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXXGma/test.log"
+      "checkedAt": "2026-12-09T08:07:28.804Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:00:21.417Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXXGma/build.log"
+      "checkedAt": "2026-12-09T08:07:36.120Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T08:00:46.720Z",
-  "verifiedSourceFingerprint": "90c55fe818bb686a9d1af75662195332205f22adfcea197eb5464e2374992a4c"
+  "updatedAt": "2026-12-09T08:07:53.133Z",
+  "verifiedSourceFingerprint": "254f6f3dd55591b9916d26f47019dce1cf4ed8742b531d5852b558fc93b1f08d"
 }

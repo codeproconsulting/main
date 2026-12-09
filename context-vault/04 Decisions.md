@@ -1044,3 +1044,5 @@ Cohort denominator is unmarked enquiries in a UTC creation month, including clos
 Application cohort denominators use unmarked current enquiries by UTC creation month. Each enquiry counts once if it has any current case and once if it has a current education case marked Enrolled. Invalid case type/stage makes enrolled state unknown unless another valid enrolled case exists; unknowns are excluded from that rate. These are not historical milestones or verified enrollment.
 
 Document readiness uses only applied checklist categories and the existing scanned, expiry and supersession rules. No applied checklist is unknown, not complete. Documents are shared by enquiry across cases; page CSV includes case references and institutions and is audited.
+
+Campaign intake uses an optional per-enquiry choice and current-page labels only; aggregate reporting and any cross-page attribution remain separate work. See [[Sessions/2026-12-09-intake-attribution]].

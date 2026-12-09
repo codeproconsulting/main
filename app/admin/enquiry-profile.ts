@@ -2,7 +2,7 @@ const fields = [
  "city","currentEducation","majorSubject","gradeScore","passingYear","targetDegree","targetIntake",
  "budgetRange","needScholarship","englishTest","hasRefusal","studyGap","notes","message",
  "countryOfResidence","serviceType","blogSlug","blogTitle","enquiringAs","destination",
- "originPath","serviceContext",
+ "originPath","serviceContext","campaignSource","campaignMedium","campaignName","campaignConsent",
 ];
 
 export function enquiryFields(raw: string) {

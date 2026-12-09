@@ -221,3 +221,19 @@ test('first-contact intake marker is default-off and never silently dropped on s
  try{process.env.NODE_ENV='production';delete process.env.ENABLE_FIRST_CONTACT_TASKS;process.env.ENABLE_INTAKE_ROUTING='false';globalThis.fetch=async(_url,options)=>{saved=JSON.parse(options.body).data;return reply({...saved,$id:input.submissionId},201);};await intake.captureLead(req,input);assert.equal(saved.firstContactState,undefined);process.env.ENABLE_FIRST_CONTACT_TASKS='true';await intake.captureLead(req,input);assert.equal(saved.firstContactState,'pending');globalThis.fetch=async()=>reply({},400);await assert.rejects(()=>intake.captureLead(req,input),e=>e.status===400);}
  finally{process.env.NODE_ENV='test';if(previous===undefined)delete process.env.ENABLE_FIRST_CONTACT_TASKS;else process.env.ENABLE_FIRST_CONTACT_TASKS=previous;if(routing===undefined)delete process.env.ENABLE_INTAKE_ROUTING;else process.env.ENABLE_INTAKE_ROUTING=routing;}
 });
+
+test('campaign attribution requires opt-in, validates labels and remains stable across retries',async()=>{
+ const {intakeAttribution}=await server.ssrLoadModule('/app/lib/intake-attribution.ts');
+ const {enquiryFields}=await server.ssrLoadModule('/app/admin/enquiry-profile.ts');
+ const choice=new FormData(),query='?utm_source=search&utm_medium=paid&utm_campaign=Autumn-2030&utm_content=ignored';
+ assert.deepEqual(intakeAttribution(choice,query),{});
+ choice.set('shareCampaign','yes');const campaign=intakeAttribution(choice,query);
+ assert.deepEqual(campaign,{shareCampaign:'yes',campaignSource:'search',campaignMedium:'paid',campaignName:'Autumn-2030'});
+ assert.deepEqual(intakeAttribution(choice,'?utm_source=person%40example.invalid&utm_campaign='+('x'.repeat(101))),{});
+ let stored;globalThis.fetch=async(_url,options)=>{if(options.method==='POST'){stored??=JSON.parse(options.body).data;return reply({},409);}return reply({$id:'55555555-5555-4555-8555-555555555555',...stored});};
+ process.env.NODE_ENV='production';
+ const req=request('/api/leads',{method:'POST',headers:{Origin:'http://localhost:5173','X-Real-IP':'synthetic-campaign-test'}}),input={name:'Synthetic Contact',email:'synthetic@example.invalid',phone:'+441234567890',submissionId:'55555555-5555-4555-8555-555555555555',source:'main-contact',...campaign};
+ await intake.captureLead(req,input);await intake.captureLead(req,input);assert.equal(JSON.parse(stored.details).campaignName,'Autumn-2030');assert.ok(enquiryFields(stored.details).some(field=>field.key==='campaignName'));await assert.rejects(()=>intake.captureLead(req,{...input,campaignName:'Different'}),failStatus(409));await assert.rejects(()=>intake.captureLead(req,{...input,campaignName:'bad\nlabel'}),failStatus(400));
+ stored=undefined;await intake.captureLead(req,{...input,shareCampaign:'no'});assert.equal(JSON.parse(stored.details).campaignName,undefined);
+ process.env.NODE_ENV='test';
+});

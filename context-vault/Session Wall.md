@@ -3,42 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-document-readiness]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-intake-attribution]].
 
 ## Resume here
 
-**Session:** 2026-12-09-document-readiness
+**Session:** 2026-12-09-intake-attribution
 
-**Active feature:** REPORT-DOCUMENT-READINESS-01
+**Active feature:** CRM-INTAKE-ATTRIBUTION-01
 
 **State:** in_progress
 
-**Objective:** Build a scoped current application document-readiness report on web and native.
+**Objective:** Capture optional campaign attribution on public enquiries and display it in scoped CRM detail.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Bounded current application pages using applied checklists and scanned document state
-- Team-scoped web and manager native views with current access rechecks
-- Synthetic permission, history and incomplete-data verification
+- Four public enquiry forms with explicit optional attribution choice
+- Validated scoped web and native enquiry detail display
 
 ## Out of scope
 
-- Inferring requirements when no checklist is applied
-- Deployment, production data changes and original import lock recovery
+- Cross-page tracking, campaign reports, production activation, import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DOCUMENT-READINESS-SOURCE | Scoped web/native report shows applied-checklist readiness without inventing missing requirements. | passed | Synthetic missing checklist, oversized inventory, scan/expiry, superseded document, changed inventory, team/access, audited formula-safe page export, web interaction and authenticated mobile API/export checks passed. CRM verifier passed typecheck/tests/build. Native typecheck/lint/278 tests plus updated focused interaction passed; mobile 19c5f5f local only. |
-| DOCUMENT-READINESS-EXTERNAL | Verify target document version schema, query/index/load, browser/device and rollout before enabling. | pending | Not provisioned or deployed. |
+| ATTRIBUTION-SOURCE | Opt-in current-page attribution is validated, retained and shown on scoped web/native enquiry detail. | passed | Focused workspace suite passed 27 tests for consent, validation, retry conflict and scoped mobile projection. Repository session verifier passed typecheck, tests and build. |
+| ATTRIBUTION-EXTERNAL | Browser and target acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Document readiness source is locally verified; defer target schema/index/load and browser/device acceptance. Select the next approved unfinished source feature from the ledger without activating this report.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-document-readiness.md`
+1. Build campaign attribution reporting and perform browser/native/target acceptance before rollout.
+   Files: `context-vault/Sessions/2026-12-09-intake-attribution.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 2. Keep original Espo import stopped and locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
@@ -229,11 +227,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T07:59:18.973Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXXGma/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T08:00:14.171Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXXGma/test.log`
-- **passed**: `npm run build` (2026-12-09T08:00:21.417Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXXGma/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T08:06:41.252Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T08:07:28.804Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/test.log`
+- **passed**: `npm run build` (2026-12-09T08:07:36.120Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

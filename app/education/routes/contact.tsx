@@ -1,5 +1,9 @@
 "use client";
 
+import { IntakeAttributionChoice } from "~/components/IntakeAttributionChoice";
+import { intakeAttribution } from "~/lib/intake-attribution";
+
+
 import { useState, useRef } from "react";
 import { Link, useFetcher, useLocation } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
@@ -108,6 +112,10 @@ export async function action({ request }: ActionFunctionArgs) {
       email: (formData.get("email") as string) || "",
       phone: (formData.get("phone") as string) || "",
       preferredLanguage: (formData.get("preferredLanguage") as string) || "",
+      shareCampaign: formData.get("shareCampaign"),
+      campaignSource: formData.get("campaignSource") || "",
+      campaignMedium: formData.get("campaignMedium") || "",
+      campaignName: formData.get("campaignName") || "",
       city: (formData.get("city") as string) || "",
       currentEducation: (formData.get("currentEducation") as string) || "",
       majorSubject: (formData.get("majorSubject") as string) || "",
@@ -493,6 +501,8 @@ export default function Contact() {
     // Submit to React Router Action
     const fd = new FormData();
     Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+    const choice = new FormData(e.currentTarget as HTMLFormElement);
+    for (const [key, value] of Object.entries(intakeAttribution(choice, window.location.search))) fd.set(key, value);
     fd.append("submissionId", submissionId.current);
     fetcher.submit(fd, { method: "post" });
 
@@ -1410,6 +1420,7 @@ export default function Contact() {
                         </div>
                       </div>
 
+                      <IntakeAttributionChoice />
                       <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                         <Button
                           type="button"

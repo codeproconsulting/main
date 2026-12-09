@@ -1146,3 +1146,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 `app/admin/application-cohorts.server.ts`, `application-cohorts.tsx` and `application-cohorts-export.ts` implement scoped case cohort calculations and audited aggregate export; native `ApplicationCohorts.tsx` uses the mobile API.
 
 `app/admin/document-readiness.server.ts`, `document-readiness.tsx` and `document-readiness-export.ts` implement scoped checklist readiness and audited page export. Native `DocumentReadiness.tsx` uses the mobile API.
+
+- `app/lib/intake-attribution.ts` and `app/components/IntakeAttributionChoice.tsx` implement the optional current-page campaign choice used by public enquiry forms. [[Sessions/2026-12-09-intake-attribution]]

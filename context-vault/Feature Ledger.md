@@ -1142,3 +1142,5 @@ REPORT-APPLICATION-COHORT-01 stages scoped web/native current linked-case and en
 REPORT-DOCUMENT-READINESS-01 begins scoped current application checklist readiness on web/native. [[Sessions/2026-12-09-document-readiness]]
 
 REPORT-DOCUMENT-READINESS-01 stages scoped web/native applied-checklist readiness and audited current-page CSV. Missing checklists and document inventories above 100 stay unknown; target/schema/load, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-document-readiness]]
+
+CRM-INTAKE-ATTRIBUTION-01 stages optional current-page campaign labels on four public enquiry forms, with validation and scoped web/native detail display. No cross-page persistence or historical campaign reporting; external browser and target acceptance remain pending. [[Sessions/2026-12-09-intake-attribution]]

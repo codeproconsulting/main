@@ -1409,3 +1409,5 @@ Current Converted-stage creation cohorts are staged on web/native behind default
 Current linked-case and enrolled-case creation cohorts are staged on web/native behind default-off gates. Invalid case states are unknown for enrolled rates; incomplete lead/case scans suppress rates and export. Target/index/load, browser/device and rollout acceptance remain pending.
 
 Document checklist readiness is staged on web/native behind default-off gates and requires checklist and document-versioning features. Missing checklists and inventories above 100 documents remain unknown; no client files are exposed. Target schema/index/load, browser/device and rollout acceptance remain pending.
+
+CRM-INTAKE-ATTRIBUTION-01: source stages optional current-page campaign label capture and scoped enquiry-detail display; reporting, target and browser/native acceptance remain pending. See [[Sessions/2026-12-09-intake-attribution]].

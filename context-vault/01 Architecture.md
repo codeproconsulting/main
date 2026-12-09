@@ -1119,3 +1119,5 @@ Gated current-conversion cohort reporting uses the bounded scoped lead scan, gro
 The gated application-cohort report scans bounded current enquiries and linked cases, counting each enquiry once per measure. Team access rechecks each included lead and case after scanning; the live scan is not transactional.
 
 Gated document readiness pages use applied case checklist snapshots and bounded lead-document inventories, rechecking case/lead scope, document versions and inventory before returning. Web/native offer audited current-page CSV; this is not an overall completion guarantee.
+
+Public enquiry forms may include explicitly opted-in campaign labels from their current URL; the intake endpoint validates and stores them in the existing enquiry details, which are exposed only through scoped lead details. No cross-page campaign tracking is introduced. See [[Sessions/2026-12-09-intake-attribution]].

@@ -1,5 +1,9 @@
 "use client";
 
+import { IntakeAttributionChoice } from "~/components/IntakeAttributionChoice";
+import { intakeAttribution } from "~/lib/intake-attribution";
+
+
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, CheckCircle2, ArrowRight, Loader2, Globe, Send } from "lucide-react";
@@ -63,7 +67,7 @@ export default function Contact() {
 
     setSubmitting(true);
     try {
-      await submitLead({ source: "immigration-contact", service: "Immigration", ...form }, submissionId.current);
+      await submitLead({ source: "immigration-contact", service: "Immigration", ...form, ...intakeAttribution(new FormData(e.currentTarget as HTMLFormElement), window.location.search) }, submissionId.current);
       submissionId.current = crypto.randomUUID();
 
       setSuccess("Thank you! Your request has been sent successfully. We will get back to you shortly.");
@@ -224,6 +228,7 @@ export default function Contact() {
                 </motion.div>
               )}
 
+              <IntakeAttributionChoice />
               <button
                 type="submit"
                 disabled={submitting}
