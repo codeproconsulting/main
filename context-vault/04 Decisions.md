@@ -1000,3 +1000,5 @@ Espo apply requires a separate matching current export before opening the target
 A cooperative import pause is checked only between fully handled records and is not a substitute for uncertain-write or crash reconciliation. It applies only to runs started with the explicit option. [[Sessions/2026-12-08-espo-source-guard]]
 
 Permission-filter views use a separate namespace and explicit mobile capability to prevent old releases from silently dropping the filter; activation requires mixed-version acceptance. [[Sessions/2026-12-08-permission-filter]]
+
+Reserve an offline manual enquiry token before draft storage to prevent reuse. If the subsequent draft write fails, require an online refresh instead of risking duplicate submission. [[Sessions/2026-12-09-offline-manual-enquiry]]

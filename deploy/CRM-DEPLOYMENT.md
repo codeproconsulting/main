@@ -795,3 +795,7 @@ Before enabling, provision and verify the optional lead attribute, deploy compat
 ### Communication-filter saved views (source only)
 
 `CRM_LEAD_PERMISSION_SAVED_VIEWS_ENABLED` defaults off and additionally requires expanded saved views, communication preferences and permission filtering. Mobile also requires its expanded-view and permission-filter gates. These views use a separate hashed staff namespace in the existing `lead_views` collection so older clients and older server releases do not receive a partial view. Keep the filter index and `filterJson` attribute provisioned and verify target permissions, query behavior, mixed-version clients and rollback before enabling. Saved filters describe recorded preferences, not marketing consent. No deployment or target acceptance is implied.
+
+### Offline manual enquiry drafts (source only)
+
+`CRM_OFFLINE_MANUAL_LEAD_ENABLED` defaults off. When explicitly requested by the native client, the workspace can issue one account-bound form identifier for an encrypted offline draft. The device reserves the identifier once and still requires an online, authenticated submission; it is not an automatic background upload. A crash between reservation and saving may consume that form without creating a draft, requiring an online refresh. Existing manual enquiry validation and duplicate safeguards apply on submission. Validate secure-storage failures, actual device lifecycle, role changes and compatible API/native releases before enabling. No target or release acceptance is implied.

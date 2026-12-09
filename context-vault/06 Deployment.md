@@ -1114,3 +1114,5 @@ The staged Espo apply command requires a separate current export through `--late
 Future staged Espo importer runs can opt into `--pause-file` with a private marker path; the currently running importer predates it and must not be treated as paused by that marker. [[Sessions/2026-12-08-espo-source-guard]]
 
 Communication saved views remain default-off and require expanded views, communication and permission-filter gates; see the mixed-version acceptance procedure in `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-08-permission-filter]]
+
+`CRM_OFFLINE_MANUAL_LEAD_ENABLED` is default off; enable only after coordinated native/API release and device/storage-failure acceptance. [[Sessions/2026-12-09-offline-manual-enquiry]]

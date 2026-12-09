@@ -1090,3 +1090,5 @@ MIG-ESPO-SOURCE-GUARD-01 stages a required separate current-export comparison be
 CRM-PERMISSION-FILTER-01 web intake-filtered bulk and tag-only membership revalidation are staged; 206 focused synthetic tests pass. Target/browser/device and release acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]
 
 CRM-PERMISSION-FILTER-01 stages private communication-filter saved views across web/native, isolated from older clients; target query and release acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]
+
+MOB-MANUAL-DRAFT-01 stages one prepared offline manual-enquiry draft and explicit online submission; broader checks and target/device acceptance remain pending. [[Sessions/2026-12-09-offline-manual-enquiry]]

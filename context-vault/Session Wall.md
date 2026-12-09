@@ -3,44 +3,45 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-permission-filter]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-offline-manual-enquiry]].
 
 ## Resume here
 
-**Session:** 2026-12-08-permission-filter
+**Session:** 2026-12-09-offline-manual-enquiry
 
-**Active feature:** CRM-PERMISSION-FILTER-01
+**Active feature:** MOB-MANUAL-DRAFT-01
 
 **State:** in_progress
 
-**Objective:** Complete permission-filter saved views across web and native while preserving old-client behavior.
+**Objective:** Allow staff to start one encrypted manual enquiry draft from a prepared offline workspace and submit it explicitly when online.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Isolate permission saved views from old clients and old releases
-- Support private save, reopen and remove on web and native with explicit capability checks
+- Issue an account-bound one-use form in an opt-in workspace response
+- Reserve its identifier safely and restore drafts in native encrypted storage
+- Preserve server validation and explicit online submission
 
 ## Out of scope
 
-- Production deployment and target acceptance
-- Changes to the active Espo import
+- Background submission or multiple queued new enquiries
+- Target provisioning, deployment and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PERMISSION-VIEWS-SOURCE | Web and native retain communication filters and older clients do not receive incomplete views. | passed | Focused synthetic server, web, API and native checks passed; CRM typecheck, tests and build passed; native typecheck, lint and 250 tests passed. Native commit 8b93662 remains local. |
-| PERMISSION-VIEWS-EXTERNAL | Verify target queries, mixed-version clients, rollback and real clients before enabling. | pending | Not provisioned, enabled or deployed; target and real-client checks remain open. |
+| OFFLINE-MANUAL-SOURCE | Prepared offline forms can start one private draft, with account and expiry checks and no duplicate token reuse. | passed | Focused synthetic server, encrypted cache, reservation failure and native form checks pass; CRM verifier passed typecheck/tests/build, native typecheck/lint/254 tests passed. Native commit cbbdf2e is local. |
+| OFFLINE-MANUAL-EXTERNAL | Verify real device lifecycle, target authorization and coordinated release. | pending | Target and physical-device testing are not performed. |
 
 ## Exact next actions
 
-1. Poll active Espo import exec session 15117; do not start a second importer. Reconcile after completion.
+1. Poll existing import exec session 15117; do not start another importer. Reconcile after completion.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Verify target query isolation and mixed-version behavior before enabling permission saved views; continue independent approved features meanwhile.
-   Files: `app/admin/lead-views.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+2. Verify prepared offline manual drafts on target and real device before activation; continue independent approved source features.
+   Files: `app/admin/mobile-api.ts`, `../Proconsulting-App/src/manual-enquiry-draft.ts`, `../Proconsulting-App/src/ManualLeadCreate.tsx`
 
 ## Known risks and unfinished work
 
@@ -228,9 +229,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T01:47:21.990Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JG82XS/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T01:48:06.107Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JG82XS/test.log`
-- **passed**: `npm run build` (2026-12-09T01:48:13.394Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JG82XS/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T01:54:05.934Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p8cf8m/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T01:54:50.451Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p8cf8m/test.log`
+- **passed**: `npm run build` (2026-12-09T01:54:58.114Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p8cf8m/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -428,7 +429,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 855/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 1093/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

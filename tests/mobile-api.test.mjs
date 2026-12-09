@@ -1500,6 +1500,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal(leads[0].owner,"assignment-target");assert.equal(linkedTask.owner,"assignment-target");assert.equal(linkedCase.owner,"assignment-target");assert.equal(linkedAppointment.owner,"assignment-target");
     role="counselor";assert.equal((await assign({version:leads[0].version,owner:"",reason:"Denied"})).status,403);
     // Native manual entry must use the same assignment and replay rules as web entry.
+    assert.equal((await(await send('workspace?offlineManualLead=1',auth)).json()).offlineManualLead,undefined);
+    process.env.CRM_OFFLINE_MANUAL_LEAD_ENABLED='true';assert.equal((await(await send('workspace',auth)).json()).offlineManualLead,undefined);const offlineManual=(await(await send('workspace?offlineManualLead=1',auth)).json()).offlineManualLead;assert.equal(offlineManual.staffId,'staff');assert.equal(offlineManual.assignment,'self');assert.ok(offlineManual.services.length);assert.match(offlineManual.submissionId,/^[a-f0-9-]{36}$/);role='manager';assert.equal((await(await send('workspace?offlineManualLead=1',auth)).json()).offlineManualLead.assignment,'unassigned');role='counselor';delete process.env.CRM_OFFLINE_MANUAL_LEAD_ENABLED;
     assert.equal((await send("manual-lead")).status,401);
     const manualForm=await send("manual-lead",auth);
     assert.equal(manualForm.status,200);assert.match(manualForm.headers.get("Cache-Control"),/no-store/);

@@ -1363,3 +1363,5 @@ A clean between-record pause is staged for future Espo import runs. The current 
 Intake-filtered web bulk updates now use the locked selection guard, and tag-only bulk updates recheck current membership. Synthetic checks pass; target and real-client acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]
 
 Communication-filter saved views are implemented in source behind a default-off gate with separate old-client-safe storage. Target and device acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]
+
+Prepared offline manual enquiry drafts are source-only behind a default-off gate; target and device acceptance are pending. [[Sessions/2026-12-09-offline-manual-enquiry]]
