@@ -1172,3 +1172,5 @@ MOB-PIPELINE-01 reuses the existing mobile lead-list API and introduces no new s
 CRM-ACTIVITY-HISTORY-01 is default off. Verify its combined activity query/index, cursor behavior and scoped target load before activation; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-activity-history]]
 
 REPORT-LOST-EXPORT-01 is default-off; verify the existing qualification/report queries, team access, audit and load before enabling, as described in `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-lost-reason-export]]
+
+MIG-CSV-JOB-SAFETY-01 is source-only and depends on the existing disabled CSV job gates and operator recovery procedure. No import or lock recovery is implied. [[Sessions/2026-12-09-csv-job-safety]]

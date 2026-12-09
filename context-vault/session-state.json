@@ -1,27 +1,28 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-lost-reason-export",
+  "sessionId": "2026-12-09-csv-job-safety",
   "sessionStatus": "in_progress",
-  "activeFeature": "REPORT-LOST-EXPORT-01",
-  "objective": "Add scoped audited aggregate lost-reason export on web and native.",
+  "activeFeature": "MIG-CSV-JOB-SAFETY-01",
+  "objective": "Prevent stale confirmations and uncertain retry actions in the staged CSV job workflow on web and native.",
   "scope": [
-    "Complete current-state report export with no applicant details",
-    "Team/global access and audit rechecks"
+    "Clear previous job evidence when staging a different job",
+    "Require fresh job status after uncertain requests or job actions",
+    "Correct user guidance without starting an import"
   ],
   "outOfScope": [
-    "Historical lost reasons, production deployment and import recovery"
+    "Live Espo import, lock release, deployment and provider setup"
   ],
   "acceptance": [
     {
-      "id": "LOST-EXPORT-SOURCE",
-      "description": "Web and native export complete scoped aggregate lost-reason counts with audit and revalidation.",
+      "id": "CSV-JOB-SAFETY-SOURCE",
+      "description": "Web and native discard stale evidence and prevent blind retries after uncertain job actions.",
       "status": "passed",
-      "evidence": "36 focused report tests, web rendering, authenticated team API and native sharing passed; final CRM verifier passed typecheck/tests/build, and native typecheck/lint/284 tests passed. Native cf2eeeb local only."
+      "evidence": "Focused web/native uncertain-request and reconfirmation interactions passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/285 tests passed. Native eb02759 local only."
     },
     {
-      "id": "LOST-EXPORT-EXTERNAL",
-      "description": "Target query/load, browser/device and release acceptance.",
+      "id": "CSV-JOB-SAFETY-EXTERNAL",
+      "description": "Target worker and browser/device acceptance before rollout.",
       "status": "pending",
       "evidence": "Not deployed."
     }
@@ -29,11 +30,10 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Select next approved unfinished source feature; verify export target scan, audit, browser and device before enabling.",
+      "action": "Select next approved unfinished feature; verify CSV job state transitions with target worker and browser/native device before release.",
       "files": [
         "context-vault/Feature Ledger.md",
-        "context-vault/Sessions/2026-12-09-lost-reason-export.md",
-        "deploy/CRM-DEPLOYMENT.md"
+        "context-vault/Sessions/2026-12-09-csv-job-safety.md"
       ]
     },
     {
@@ -444,24 +444,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:39:39.222Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qB74O/typecheck.log"
+      "checkedAt": "2026-12-09T08:43:56.583Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bVEWxB/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:40:27.918Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qB74O/test.log"
+      "checkedAt": "2026-12-09T08:44:44.849Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bVEWxB/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:40:35.113Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qB74O/build.log"
+      "checkedAt": "2026-12-09T08:44:51.986Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bVEWxB/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T08:40:49.109Z",
-  "verifiedSourceFingerprint": "ee56bbc5b9800665f0abfe52398cf10b0d35e1c3a4a1469433ebb759f69d9e87"
+  "updatedAt": "2026-12-09T08:45:08.411Z",
+  "verifiedSourceFingerprint": "103fbf0e0dad5a26f441df3e1ff2318267a74cec937711fc9ed31fa52816238c"
 }

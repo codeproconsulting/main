@@ -1158,3 +1158,5 @@ MOB-PIPELINE-01 now stages an explicitly partial offline pipeline over the encry
 CRM-ACTIVITY-HISTORY-01 stages default-off scoped cursor-paged enquiry history on web/native beyond the recent 100 entries. Synthetic API access/pagination and native interaction checks pass; target cursor/index/load, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-activity-history]]
 
 REPORT-LOST-EXPORT-01 stages default-off audited aggregate lost-reason CSV export on web/native, with partial/changed-scan refusal and current global/team access checks. Synthetic service, team API and native interaction tests pass; target/browser/device acceptance remains pending. [[Sessions/2026-12-09-lost-reason-export]]
+
+MIG-CSV-JOB-SAFETY-01 stages clearing of stale job evidence and confirmation on web/native job switches, status checks and uncertain actions; focused retry-safety interactions pass. Worker, target, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-csv-job-safety]]
