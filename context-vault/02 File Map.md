@@ -1172,3 +1172,5 @@ CSV deletion recovery is in `scripts/csv-import-jobs.mjs`, `app/admin/csv-review
 `app/admin/blog-edit.tsx` and native `src/ArticleFeatured.tsx` expose the current version and explicit featured choice for reviewed reconciliation. [[Sessions/2026-12-08-ghost-featured]]
 
 Native `src/ArticleVisualEditor.tsx` and `src/visual-form-draft.ts` hold and validate unfinished link addresses within private visual recovery. [[Sessions/2026-12-08-visual-recovery]]
+
+CSV staging-intent inspection/recovery lives in `scripts/csv-import-jobs.mjs`, CSV review service/API and web/native review clients; synthetic checks include `tests/csv-stage-intent-recovery.test.mjs`. [[Sessions/2026-12-09-csv-stage-recovery]]

@@ -1176,3 +1176,5 @@ CMS-GHOST-FEATURED-REVIEW-01 adds validated target article IDs and versions to t
 CMS-GHOST-FEATURED-REVIEW-01 now stages supervised individual comparison-to-editor reconciliation on web/native, including direct unset-to-false and visible article version. Synthetic comparison, CMS service and rendered/native interaction checks pass. Disposable-target/browser/device acceptance remains pending; no automatic writes or cutover. [[Sessions/2026-12-08-ghost-featured]]
 
 CMS-VISUAL-LINK-RECOVERY-01 stages bounded unfinished mobile link-address recovery within the private visual draft, with validated field references and save/structure safeguards. Synthetic component and validation checks pass; target/device and compatibility acceptance remain pending. [[Sessions/2026-12-08-visual-recovery]]
+
+MIG-CSV-INTENT-RECOVERY-01 stages supervised recovery of intact jobs left with staging intents on web/native. Synthetic evidence, ownership, confirmation, failure and job-switch tests pass; partial jobs require operator review and crash/target/device acceptance remains pending. [[Sessions/2026-12-09-csv-stage-recovery]]

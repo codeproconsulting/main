@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {realpath} from 'node:fs/promises';
 import {isAbsolute,relative} from 'node:path';
-import {stageCsvJob,csvJobProgress,csvJobOwner,discoverCsvJobs,inspectCsvDeletion,recoverCsvDeletion,loadCsvJob,requestCsvJob,deleteStagedCsvJob} from '../../scripts/csv-import-jobs.mjs';
+import {stageCsvJob,csvJobProgress,csvJobOwner,discoverCsvJobs,inspectCsvDeletion,recoverCsvDeletion,inspectCsvStageRecovery,recoverCsvStage,loadCsvJob,requestCsvJob,deleteStagedCsvJob} from '../../scripts/csv-import-jobs.mjs';
 import {boundedBody} from '~/lib/request-body.server';
 import {parseCsv} from '../../scripts/espo-lead-review.mjs';
 import {planEspoCsv} from '../../scripts/espo-lead-plan.mjs';
@@ -43,6 +43,10 @@ export async function recoverDeletion(staff:Staff,id:string,accepted:boolean,ref
  deletionRecoveryEnabled(staff);if(!accepted)throw new Response('Confirm that the original operation and requests stopped and exclusive maintenance is in effect.',{status:400});
  const revalidate=async()=>{try{const current=await refresh();deletionRecoveryEnabled(current);return current.$id===staff.$id;}catch{return false;}};try{return await recoverCsvDeletion(process.env.CRM_CSV_JOB_DIRECTORY||'',id,staff.$id,true,revalidate);}catch{throw new Response('Deletion recovery could not be confirmed. Preserve the evidence and ask an operator.',{status:409});}
 }
+
+function stageIntentRecoveryEnabled(staff:Staff){enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true'||process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED!=='true'||process.env.CRM_CSV_STAGE_INTENT_RECOVERY_ENABLED!=='true')throw new Response('Staging recovery is unavailable.',{status:404});}
+export async function inspectStageIntent(staff:Staff,id:string,refresh:()=>Promise<Staff>){stageIntentRecoveryEnabled(staff);let evidence:Awaited<ReturnType<typeof inspectCsvStageRecovery>>;try{evidence=await inspectCsvStageRecovery(process.env.CRM_CSV_JOB_DIRECTORY||'',id,staff.$id);}catch{throw new Response('Staging evidence is unavailable.',{status:409});}const current=await refresh();stageIntentRecoveryEnabled(current);allow(current.$id===staff.$id);return evidence;}
+export async function recoverStageIntent(staff:Staff,id:string,accepted:boolean,refresh:()=>Promise<Staff>){stageIntentRecoveryEnabled(staff);if(!accepted)throw new Response('Confirm that the original operation and requests stopped and exclusive maintenance is in effect.',{status:400});const revalidate=async()=>{try{const current=await refresh();stageIntentRecoveryEnabled(current);return current.$id===staff.$id;}catch{return false;}};try{return await recoverCsvStage(process.env.CRM_CSV_JOB_DIRECTORY||'',id,staff.$id,true,revalidate);}catch{throw new Response('Staging recovery could not be confirmed. Preserve the evidence and ask an operator.',{status:409});}}
 
 export async function csvProgress(staff:Staff,id:string,refresh:()=>Promise<Staff>){enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true')throw new Response('CSV jobs are unavailable.',{status:404});let result:Awaited<ReturnType<typeof csvJobProgress>>;try{const root=process.env.CRM_CSV_JOB_DIRECTORY||'';if(await csvJobOwner(root,id)!==staff.$id)throw Error('Not found');result=await csvJobProgress(root,id);}catch{throw new Response('CSV job unavailable.',{status:404});}const latest=await refresh();enabled(latest);allow(latest.$id===staff.$id);return result;}
 

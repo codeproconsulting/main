@@ -1066,3 +1066,5 @@ Interrupted private CSV deletion must require explicit supervision, evidence che
 Ghost featured reconciliation requires explicit review and current article authorization/version checks; the comparison report itself performs no writes. [[Sessions/2026-12-08-ghost-featured]]
 
 Unfinished visual link addresses must be resolved or explicitly cleared before saving or changing article structure; the private draft does not apply them automatically. [[Sessions/2026-12-08-visual-recovery]]
+
+Interrupted CSV staging may only be resolved when the full immutable job matches its retained intent and an operator independently confirms all writers and requests are stopped under exclusive maintenance. [[Sessions/2026-12-09-csv-stage-recovery]]

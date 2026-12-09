@@ -3,44 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-visual-link-recovery]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-espo-resumption]].
 
 ## Resume here
 
-**Session:** 2026-12-09-visual-link-recovery
+**Session:** 2026-12-09-espo-resumption
 
-**Active feature:** CMS-VISUAL-LINK-RECOVERY-01
+**Active feature:** MIG-ESPO-RESUMPTION-01
 
 **State:** in_progress
 
-**Objective:** Preserve unfinished mobile visual-editor link address input in private recovery without losing concurrent edits.
+**Objective:** Safely reconcile and complete the explicitly requested interrupted Espo lead import.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Account-scoped private recovery of unfinished link inputs
-- Compatibility with existing visual edits and structural forms
-- Explicit review and safe restoration
+- Read-only journal and target reconciliation
+- Independent quiescence and exclusive-maintenance evidence
+- Supervised recovery and completion
 
 ## Out of scope
 
-- Automatic publication, offline server writes, production deployment
+- Unverified lock removal or a second importer
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| VISUAL-LINK-RECOVERY-SOURCE | Unfinished link inputs survive reviewed private recovery without overwriting other drafts or changes. | pending | Native typecheck and lint pass; 294 native tests passed before final ref/lint adjustment and 16 focused tests passed afterward, including a simulated older validator and stale confirmation. Actual older-client behavior remains unverified. |
-| VISUAL-LINK-RECOVERY-EXTERNAL | Verify target recovery and mobile device lifecycle before rollout. | pending | Not performed. |
+| ESPO-RECOVERY | Verify original writer and requests drained, reconcile journal, safely recover retained locks, and complete the remaining reviewed snapshot. | pending | Fresh read-only check: 4,611 matched, 822 missing, zero detected conflicts; one confirmed pending journal item matches the target. Hermes request-drain and exclusive-maintenance verification remains outstanding. |
 
 ## Exact next actions
 
-1. Verify recovery using an actual previous client and target; source is staged. Select the next approved source feature while external acceptance remains pending.
-   Files: `/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx`, `/Users/fidaali/Proconsulting-App/src/visual-form-draft.ts`, `app/admin/article-recovery.server.ts`
+1. Await Hermes verification of stopped/drained writers and exclusive maintenance; then use the documented supervised recovery and reconcile before resuming. No target locks removed.
+   Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-08-espo-source-guard.md`
 
-2. Preserve the stopped Espo import and its retained locks until independent quiescence and exclusive maintenance are verified.
-   Files: `docs/ESPO-LEAD-MIGRATION.md`
+2. Preserve unfinished CSV intent-recovery source and tests; resume only after the import task.
+   Files: `scripts/csv-import-jobs.mjs`, `tests/csv-stage-intent-recovery.test.mjs`
 
 ## Known risks and unfinished work
 
@@ -230,9 +229,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T17:16:32.323Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AgVBvv/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T17:17:31.582Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AgVBvv/test.log`
-- **passed**: `npm run build` (2026-12-09T17:17:38.876Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AgVBvv/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T17:33:39.308Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CD6Z8W/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T17:34:32.992Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CD6Z8W/test.log`
+- **passed**: `npm run build` (2026-12-09T17:34:40.256Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CD6Z8W/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

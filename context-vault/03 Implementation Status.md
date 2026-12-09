@@ -1443,3 +1443,5 @@ Ghost featured comparison has source-level target identity/version evidence; the
 Individual reviewed Ghost featured reconciliation is staged through private comparison references and the existing authorized web/native article editors; target acceptance and cutover remain pending. [[Sessions/2026-12-08-ghost-featured]]
 
 Native visual recovery now stages unfinished link-address drafts. The new form type needs coordinated client rollout and target/device acceptance. [[Sessions/2026-12-08-visual-recovery]]
+
+Supervised intact CSV staging-intent recovery is staged behind a default-off gate. Actual crash, target and device acceptance remain pending; this does not recover the stopped Espo import. [[Sessions/2026-12-09-csv-stage-recovery]]

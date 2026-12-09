@@ -1190,3 +1190,5 @@ Ghost featured comparison reports are private and read-only. Target identity/ver
 The private Ghost featured report supplies editor paths and target versions; editors must review current identity/version and ambiguity before each individual change. Target acceptance remains pending; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-08-ghost-featured]]
 
 The new native visual link-recovery form is not understood by older clients; require coordinated client rollout and target/device validation. Private recovery and visual-editor gates remain unchanged. [[Sessions/2026-12-08-visual-recovery]]
+
+Intact CSV staging-intent recovery is default-off and depends on independently verified writer quiescence, exclusive maintenance and disposable-target acceptance; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-csv-stage-recovery]]

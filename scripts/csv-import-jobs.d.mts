@@ -10,3 +10,5 @@ export function discoverCsvJobs(root:string,actor:string,after?:string):Promise<
 
 export function inspectCsvDeletion(root:string,id:string,actor:string):Promise<{id:string;location:'original'|'tomb'|'absent';source:'matching'|'absent';mapping:'matching'|'absent';unattributed:boolean}>;
 export function recoverCsvDeletion(root:string,id:string,actor:string,confirmed:boolean,revalidate:()=>Promise<boolean>):Promise<{id:string;phase:string}>;
+export function inspectCsvStageRecovery(root:string,id:string,actor:string):Promise<{id:string;rows:number}>;
+export function recoverCsvStage(root:string,id:string,actor:string,confirmed:boolean,revalidate:()=>Promise<boolean>):Promise<{id:string;phase:string;rows:number}>;
