@@ -996,3 +996,5 @@ When branch routing is enabled, branch comes only from the enquiry's active team
 A saved communication-preference record takes precedence over the original intake language even if its language is empty. Original intake data is not treated as marketing consent. [[Sessions/2026-12-08-intake-language]]
 
 Espo apply requires a separate matching current export before opening the target or journal. A file comparison cannot prove source freshness or stop concurrent source changes. [[Sessions/2026-12-08-espo-source-guard]]
+
+A cooperative import pause is checked only between fully handled records and is not a substitute for uncertain-write or crash reconciliation. It applies only to runs started with the explicit option. [[Sessions/2026-12-08-espo-source-guard]]

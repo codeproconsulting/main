@@ -1073,3 +1073,5 @@ Optional routing specialties constrain the shared manual/automatic round-robin s
 Public intake can include an optional preferred language in allowlisted original enquiry details. If no communication-preference record exists, initial routing and preference display use it; a saved preference record takes precedence. [[Sessions/2026-12-08-intake-language]]
 
 The staged Espo apply CLI compares a separate current export to the reviewed export before target access or journal creation. It does not prove the export is fresh or freeze the source. [[Sessions/2026-12-08-espo-source-guard]]
+
+Future Espo import runs can opt into a private cooperative-pause marker checked between records; successful pausing finishes the journal item and releases owned locks. The already-running process predates this mechanism. [[Sessions/2026-12-08-espo-source-guard]]

@@ -32,7 +32,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | ESPO-SOURCE-GUARD | Apply refuses missing, identical-file, changed or incompatible current exports before target mutation. | passed | Synthetic CLI checks cover current-export comparison or explicit user-accepted reviewed-snapshot choice, rejecting inconsistent modes and changed/same-file comparisons. |
 | ESPO-SOURCE-GUARD-RECOVERY | Synthetic CLI and existing importer recovery checks pass; source content remains private. | passed | Focused import, HTTP and recovery checks plus full CRM typecheck/tests/build passed. |
-| ESPO-SOURCE-GUARD-EXTERNAL | Fresh source export and coordinated live migration acceptance. | pending | User explicitly resumed the original process after journal inspection. Exec session 15117 last reported 241/5,433 created, no conflicts/uncertainty. Compatible live status release and final reconciliation remain pending. |
+| ESPO-SOURCE-GUARD-EXTERNAL | Fresh source export and coordinated live migration acceptance. | pending | The original import is running in exec session 15117; last observed 418/5,433 created with no conflicts or uncertain writes. Final reconciliation and compatible live status release remain pending. |
 
 ## Exact next actions
 
@@ -228,11 +228,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-08T18:56:44.225Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H71wSE/typecheck.log`
-- **passed**: `npm run test` (2026-12-08T18:57:27.783Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H71wSE/test.log`
-- **passed**: `npm run build` (2026-12-08T18:57:35.275Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H71wSE/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T01:34:05.288Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ftoMsH/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T01:34:50.469Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ftoMsH/test.log`
+- **passed**: `npm run build` (2026-12-09T01:34:58.976Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ftoMsH/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -428,7 +428,7 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: User explicitly resumed the original import after journal/lock inspection; exec session 15117 last reported 241/5,433 created and no conflict or uncertainty. Live status release remains pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 418/5,433 created, no conflicts or uncertain writes. The old live CRM does not support the imported statuses; compatible release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

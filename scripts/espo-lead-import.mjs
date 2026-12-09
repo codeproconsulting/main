@@ -68,7 +68,7 @@ async function acquireWhenAvailable(lock){
  return false;
 }
 // Create only. Never retry an uncertain write without operator reconciliation.
-export async function importEspoPlan(plan,target,{apply=false,journal,onProgress}={}){
+export async function importEspoPlan(plan,target,{apply=false,journal,onProgress,shouldPause}={}){
  if(plan.summary.blocked||plan.candidates.length!==plan.summary.rows||plan.candidates.some(candidate=>!candidate.lead))throw new Error('The entire plan must be valid before import');
  if(apply&&(!journal||typeof journal.begin!=='function'||typeof journal.intent!=='function'||typeof journal.confirm!=='function'||typeof journal.finish!=='function'||typeof journal.assertClear!=='function'||typeof journal.owner!=='string'||typeof target.lockFor!=='function'))throw new Error('Durable journal and CRM locks required');
  const batch=new Map(plan.candidates.map(candidate=>[candidate.id,candidate]));
@@ -88,6 +88,7 @@ export async function importEspoPlan(plan,target,{apply=false,journal,onProgress
  await journal.assertClear();
  let processed=0;report('import',processed,true);
  for(const candidate of plan.candidates){
+  if(shouldPause&&await shouldPause()){results.paused=true;break;}
   const hash=fingerprint(candidate);await journal.begin(candidate.id,hash);
   const leadLock=target.lockFor(`lead:${candidate.id}`,journal.owner),staffLock=target.lockFor('staff:access',journal.owner);
   if(!await acquireWhenAvailable(leadLock)){await journal.finish(candidate.id,hash);results.busy++;break;}
@@ -103,17 +104,17 @@ export async function importEspoPlan(plan,target,{apply=false,journal,onProgress
   if(stop)break;
   processed++;report('import',processed);
  }
- report('import',processed,true);
+ report(results.paused?'paused':'import',processed,true);
 
  return results;
 }
 
 // A retained target lock signals that an operator must reconcile an interrupted import.
-export async function coordinatedImport(plan,target,journal,lock,{onProgress}={}){
+export async function coordinatedImport(plan,target,journal,lock,{onProgress,shouldPause}={}){
  await lock.acquire();
  let release=false;
  try{
-  const result=await importEspoPlan(plan,target,{apply:true,journal,onProgress});
+  const result=await importEspoPlan(plan,target,{apply:true,journal,onProgress,shouldPause});
   release=result.conflicts===0&&result.uncertain===0;
   return result;
  }finally{if(release)await lock.release();}

@@ -1110,3 +1110,5 @@ Branch routing is separately gated by `CRM_ROUTING_BRANCH_ENABLED`; native branc
 Optional intake language uses existing lead details storage. Routing requires the separately gated counselor-specialty feature and coordinated public/worker deployment; target and real-browser acceptance remain pending. [[Sessions/2026-12-08-intake-language]]
 
 The staged Espo apply command requires a separate current export through `--latest`; target, recovery, source coordination and release checks remain outstanding. [[Sessions/2026-12-08-espo-source-guard]]
+
+Future staged Espo importer runs can opt into `--pause-file` with a private marker path; the currently running importer predates it and must not be treated as paused by that marker. [[Sessions/2026-12-08-espo-source-guard]]

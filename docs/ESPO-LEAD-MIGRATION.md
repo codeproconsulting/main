@@ -67,6 +67,12 @@ A definitive HTTP 409 while acquiring a per-lead or staff-access lock is retried
 
 The preferred gated apply command uses `--latest` pointing to a separate current export with the same header and source IDs as the reviewed `--file`. Before opening the journal, connecting to the target or writing records, it compares complete rows and stops if any were added, removed or changed. The same file, including a hard link, is rejected. Files remain private and only aggregate or generic failure information is printed. A copied old export can still pass; the operator must obtain a fresh export and coordinate source changes. The check is not a source snapshot, backup, production authorization or substitute for target, recovery and release acceptance. The user has explicitly accepted importing the previously reviewed export without another export. For that choice, use `--accept-reviewed-export` instead of `--latest`; it does not check for changes in Espo and must never be described as a fresh comparison. The options are mutually exclusive.
 
+## Cooperative pause for future runs
+
+A newly started import may opt in with `--pause-file /absolute/private/path/pause.request`, using an initially nonexistent path separate from all inputs and the journal. To request a pause, create that marker file. The importer checks only between records: it completes the current record, its journal entry and owned lead/staff locks, releases the importer lock, and returns aggregate output with `paused: true`. Wait for that result and inspect the journal before starting a new run with a new private journal and pause path. Source reconciliation and target rechecks still apply; creating a marker is not proof the process has stopped. Uncertain writes, I/O failures or process crashes still require manual reconciliation and can retain locks.
+
+**The import already running in exec session `15117` started before this option existed and does not observe pause markers.** Do not create a marker and assume that run has stopped, and do not start another importer while it runs. Use the recorded live-run recovery procedure if that process must be paused or stops unexpectedly.
+
 ## Compare exports before cutover
 
 Export all lead fields again from Espo before final reconciliation, with the same columns and order. Keep both files private. The following read-only command prints only aggregate counts of added, removed, changed and unchanged source IDs:
