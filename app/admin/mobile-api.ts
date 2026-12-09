@@ -71,7 +71,7 @@ import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwr
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
 import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
-import {allow,previewDuplicate, resolveDuplicate, moveDuplicateTask, reconcileDuplicatePriority, reconcileDuplicateFollowUp, moveDuplicateConsultation, moveDuplicateApplication, moveDuplicateAppointment, moveDuplicateDocument, repointDuplicateReference, recoverRecurringTask, linkedContactProfile, addNote, activityFor, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
+import {allow,previewDuplicate, resolveDuplicate, moveDuplicateTask, reconcileDuplicatePriority, reconcileDuplicateFollowUp, moveDuplicateConsultation, moveDuplicateApplication, moveDuplicateAppointment, moveDuplicateDocument, repointDuplicateReference, recoverRecurringTask, linkedContactProfile, addNote, activityFor, activityHistoryPage, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 import {unassignedClaimQueue,claimEnquiry} from "./lead-claim.server";
 import {noteHistory,correctNote} from "./note-revisions.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
@@ -652,6 +652,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const month = new URL(request.url).searchParams.get("month") || new Date().toISOString().slice(0, 7);
       return reply({ ...await expenseMonth(staff, month),receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
     }
+    if(params.resource==="lead-activity-history"){
+      const staff=await mobileStaff(request),result=await activityHistoryPage(staff,recordId(request),new URL(request.url).searchParams.get("after")||""),team=canManage(staff)?await listStaff():[],fresh=await mobileStaff(request);allow(fresh.$id===staff.$id&&(!canManage(staff)||canManage(fresh)));await leadFor(fresh,recordId(request));const names=new Map(team.map(person=>[person.$id,person.name]));
+      return reply({next:result.next,activities:result.activities.map(({actor,...entry})=>({...entry,...(entry.changes?{changes:entry.changes.map(change=>change.field==="owner"?{...change,from:change.from?(change.from===staff.$id?"You":names.get(change.from)||"Team member"):"Unassigned",to:change.to?(change.to===staff.$id?"You":names.get(change.to)||"Team member"):"Unassigned"}:change)}:{}),author:actor===staff.$id?"You":names.get(actor)||"Team member"}))});
+    }
     if (params.resource === "lead-activity") {
       const staff = await mobileStaff(request);
       const lead = await leadFor(staff, recordId(request));
@@ -659,7 +663,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         activityFor(staff, lead), canManage(staff) ? listStaff() : [],
       ]);
       const names = new Map(team.map(person => [person.$id, person.name]));
-      return reply({ noteCorrectionsAvailable:true, activities: activities.map(({actor, ...entry}) => ({
+      return reply({ noteCorrectionsAvailable:true, ...(process.env.CRM_ACTIVITY_HISTORY_ENABLED==="true"?{historyAvailable:true}:{}), activities: activities.map(({actor, ...entry}) => ({
         ...entry, ...(entry.changes?{changes:entry.changes.map(change=>change.field==="owner"?{...change,from:change.from?(change.from===staff.$id?"You":names.get(change.from)||"Team member"):"Unassigned",to:change.to?(change.to===staff.$id?"You":names.get(change.to)||"Team member"):"Unassigned"}:change)}:{}), author: actor === staff.$id ? "You" : names.get(actor) || "Team member",
       })) });
     }

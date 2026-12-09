@@ -1154,3 +1154,5 @@ CRM-LEAD-TIMELINE-CHANGES-01 stages scoped completed assignment, stage and prior
 MOB-PIPELINE-01 stages native scoped stage browsing, independently paged results and enquiry navigation using the existing lead-list API. Focused interaction/route tests pass; target load, device and release acceptance remain pending. [[Sessions/2026-12-09-mobile-pipeline]]
 
 MOB-PIPELINE-01 now stages an explicitly partial offline pipeline over the encrypted workspace, with eligible saved edit, note and follow-up forms. Focused synthetic interactions pass; process-death, device and target acceptance remain pending. [[Sessions/2026-12-09-mobile-pipeline]]
+
+CRM-ACTIVITY-HISTORY-01 stages default-off scoped cursor-paged enquiry history on web/native beyond the recent 100 entries. Synthetic API access/pagination and native interaction checks pass; target cursor/index/load, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-activity-history]]

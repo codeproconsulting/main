@@ -187,10 +187,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
         const leadId = filters.find(f => f.method === "equal" && f.attribute === "entityId").values[0];
         if(filters.some(f=>f.method==="limit"&&f.values[0]===1)){const rows=[...activities.values()].filter(row=>row.entityId===leadId);return Response.json({documents:rows.slice(0,1),total:rows.length});}
         assert.ok(filters.some(f => f.method === "orderDesc" && f.attribute === "$createdAt"));
-        assert.ok(filters.some(f => f.method === "limit" && [51,100].includes(f.values[0])));
-        const rows = [...activities.values()].filter(row => row.entityId === leadId)
-          .sort((a,b) => b.$createdAt.localeCompare(a.$createdAt));
-        return Response.json({documents: rows.slice(0,filters.find(f=>f.method==="limit").values[0]), total: rows.length});
+        assert.ok(filters.some(f => f.method === "limit" && [26,51,100].includes(f.values[0])));
+        const limit=filters.find(f=>f.method==="limit").values[0];
+        const rows = [...activities.values()].filter(row => row.entityId === leadId && (!filters.some(f=>f.method==='equal'&&f.attribute==='entityType')||row.entityType==='lead'))
+          .sort((a,b) => b.$createdAt.localeCompare(a.$createdAt)||(limit===26?b.$id.localeCompare(a.$id):0));
+        const cursor=filters.find(f=>f.method==='cursorAfter')?.values[0],start=cursor?rows.findIndex(row=>row.$id===cursor)+1:0;
+        return Response.json({documents: rows.slice(start,start+limit), total: rows.length});
       }
       return activities.has(id)?Response.json(activities.get(id)):Response.json({}, {status:404});
     }
@@ -318,6 +320,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const contactBody={submissionId:"d21265d0-363f-4a4c-b777-0e67b36930da",channel:"Phone",outcome:"No answer",note:"Synthetic outcome"};
     const submitContactAttempt=body=>send("contact-attempt?id=owned",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
     assert.equal((await submitContactAttempt(contactBody)).status,200);assert.equal((await submitContactAttempt(contactBody)).status,200);assert.equal((await submitContactAttempt({...contactBody,outcome:"Connected"})).status,409);assert.equal((await submitContactAttempt({...contactBody,channel:"Invalid"})).status,400);
+    process.env.CRM_ACTIVITY_HISTORY_ENABLED='true';for(let i=0;i<30;i++){const id=`history-${String(i).padStart(2,'0')}`;activities.set(id,{$id:id,$createdAt:`2026-01-${String(i%28+1).padStart(2,'0')}T00:00:00Z`,actor:'counselor-a',entityId:'owned',entityType:'lead',event:'Note added',details:JSON.stringify({note:'Synthetic history'})});}
+    const historyFirst=await send('lead-activity-history?id=owned',auth);assert.equal(historyFirst.status,200);const historyPage=await historyFirst.json();assert.equal(historyPage.activities.length,25);assert.ok(historyPage.next);const historySecond=await(await send(`lead-activity-history?id=owned&after=${historyPage.next}`,auth)).json();assert.ok(historySecond.activities.length>=5);assert.ok(historySecond.activities.every(row=>!historyPage.activities.some(first=>first.id===row.id)));assert.equal((await send('lead-activity-history?id=foreign',auth)).status,403);assert.equal((await send('lead-activity-history?id=owned&after=bad%2Fid',auth)).status,400);for(const id of [...activities.keys()])if(id.startsWith('history-'))activities.delete(id);delete process.env.CRM_ACTIVITY_HISTORY_ENABLED;
     const contactTimeline=await(await send("lead-activity?id=owned",auth)).json();const contactLogged=contactTimeline.activities.find(row=>row.event==="Contact attempt logged");assert.equal(contactLogged.channel,"Phone");assert.equal(contactLogged.outcome,"No answer");assert.equal(contactLogged.note,"Synthetic outcome");
     activities.delete(contactLogged.id);events.length=0;delete process.env.CRM_CONTACT_LOG_ENABLED;
     const taskDue=tasks[0].dueAt;

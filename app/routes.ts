@@ -41,6 +41,7 @@ export default [
     route("pipeline", "admin/pipeline.tsx"),
     route("claim-queue", "admin/claim-queue.tsx"),
     route("leads/:id/duplicate-review", "admin/duplicate-review.tsx"),
+    route("leads/:id/activity", "admin/activity-history.tsx"),
     route("leads/:id/notes/:noteId", "admin/note-history.tsx"),
     route("lead-bulk-followups", "admin/lead-bulk-followups.tsx"),
     route("lead-bulk-tags", "admin/lead-bulk-tags.tsx"),

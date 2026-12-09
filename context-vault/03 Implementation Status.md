@@ -1421,3 +1421,5 @@ CRM-LEAD-TIMELINE-CHANGES-01 stages completed owner, stage and priority change h
 MOB-PIPELINE-01: native scoped pipeline source is staged; live target, Android/iOS and release acceptance remain pending. [[Sessions/2026-12-09-mobile-pipeline]]
 
 MOB-PIPELINE-01 offline continuation stages partial saved-stage browsing and existing account-bound queued forms; target/device/process-death acceptance remains pending. [[Sessions/2026-12-09-mobile-pipeline]]
+
+CRM-ACTIVITY-HISTORY-01 stages paginated web/native enquiry history behind a default-off flag; real target, browser/device and deployment acceptance remain pending. [[Sessions/2026-12-09-activity-history]]

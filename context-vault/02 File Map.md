@@ -1154,3 +1154,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 - Native `src/Pipeline.tsx` and `src/app/pipeline.tsx` implement the mobile stage pipeline using the existing lead list API. [[Sessions/2026-12-09-mobile-pipeline]]
 
 - Native `src/OfflinePipeline.tsx` renders the saved subset and delegates eligible actions to existing encrypted offline forms. [[Sessions/2026-12-09-mobile-pipeline]]
+
+- `app/admin/activity-history.tsx` and native `src/ActivityHistory.tsx` provide scoped older activity browsing through the shared history service. [[Sessions/2026-12-09-activity-history]]

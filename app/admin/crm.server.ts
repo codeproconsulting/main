@@ -1245,6 +1245,10 @@ export async function activityFor(staff: Staff, lead: Lead) {
   const { documents } = await listDocuments<Activity>("activities", [
     query("equal", "entityId", [lead.$id]), query("orderDesc", "$createdAt"), query("limit", undefined, [100]),
   ]);
+  return projectActivities(staff,documents);
+}
+
+function projectActivities(staff:Staff, documents:Activity[]) {
   return documents.filter(row => row.entityType === "lead" && (canManage(staff) ||
     !["Contact link change requested", "Duplicate decision requested"].includes(row.event))).map(row => {
     let detail;
@@ -1260,6 +1264,20 @@ export async function activityFor(staff: Staff, lead: Lead) {
       dueAt: typeof detail?.dueAt === "string" ? detail.dueAt : "",
     };
   });
+}
+
+
+export async function activityHistoryPage(staff:Staff,id:string,cursor:string){
+ if(process.env.CRM_ACTIVITY_HISTORY_ENABLED!=="true")throw new Response("Activity history is unavailable.",{status:404});
+ if(cursor&&!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(cursor))throw new Response("Invalid history cursor.",{status:400});
+ return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.$id===staff.$id&&actor.active&&!actor.revocationPending&&canUseCRM(actor)&&!isRestrictedManager(actor));
+  const lead=await leadFor(actor,id);
+  const {documents}=await listDocuments<Activity>("activities",[query("equal","entityId",[lead.$id]),query("equal","entityType",["lead"]),query("orderDesc","$createdAt"),query("orderDesc","$id"),query("limit",undefined,[26]),...(cursor?[query("cursorAfter",undefined,[cursor])]:[])]);
+  if(documents.length>26||documents.some(row=>row.entityId!==id||row.entityType!=="lead"||!(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/).test(row.$id)))throw new Response("Activity history could not be scoped safely.",{status:503});
+  const page=documents.slice(0,25),next=documents.length>25?page.at(-1)!.$id:"";
+  return {activities:projectActivities(actor,page),next};
+ }));
 }
 
 export async function recoverRecurringTask(staff:Staff,id:string,expectedVersion:number){

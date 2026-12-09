@@ -1046,3 +1046,5 @@ Application cohort denominators use unmarked current enquiries by UTC creation m
 Document readiness uses only applied checklist categories and the existing scanned, expiry and supersession rules. No applied checklist is unknown, not complete. Documents are shared by enquiry across cases; page CSV includes case references and institutions and is audited.
 
 Campaign intake uses an optional per-enquiry choice and current-page labels only; aggregate reporting and any cross-page attribution remain separate work. See [[Sessions/2026-12-09-intake-attribution]].
+
+Historical activity pages revalidate current access instead of relying on earlier page authorization, and explicitly disclose that live changes can move records between pages. [[Sessions/2026-12-09-activity-history]]

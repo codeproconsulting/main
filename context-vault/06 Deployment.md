@@ -1168,3 +1168,5 @@ Current case-stage distributions use the existing default-off application cohort
 Timeline change projection requires no new Appwrite schema. Source is not deployed; verify existing audit records and scoped clients on the target before rollout. [[Sessions/2026-12-09-lead-timeline-changes]]
 
 MOB-PIPELINE-01 reuses the existing mobile lead-list API and introduces no new server schema. Verify stage-filtered pagination and target query load before native release. [[Sessions/2026-12-09-mobile-pipeline]]
+
+CRM-ACTIVITY-HISTORY-01 is default off. Verify its combined activity query/index, cursor behavior and scoped target load before activation; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-activity-history]]

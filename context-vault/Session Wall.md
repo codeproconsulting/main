@@ -3,40 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-mobile-pipeline]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-activity-history]].
 
 ## Resume here
 
-**Session:** 2026-12-09-mobile-pipeline
+**Session:** 2026-12-09-activity-history
 
-**Active feature:** MOB-PIPELINE-01
+**Active feature:** CRM-ACTIVITY-HISTORY-01
 
 **State:** in_progress
 
-**Objective:** Extend the native pipeline with encrypted offline saved-enquiry browsing and existing queued actions.
+**Objective:** Provide paginated enquiry activity history on web and mobile beyond the recent 100 events.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Partial saved pipeline grouped by stage with clearly labeled offline data
-- Account-bound saved note, edit and follow-up forms through existing offline queue
+- Scoped bounded cursor paging for historical enquiry activity
+- Web and native navigation with access checks on every page
 
 ## Out of scope
 
-- Drag-and-drop mutation, production deployment and import recovery
+- Production deployment, historical workload analytics and import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| MOBILE-PIPELINE-OFFLINE-SOURCE | Offline pipeline displays only saved enquiries and exposes only eligible queued actions without network access. | passed | Focused offline stage and action eligibility interaction passed; native typecheck/lint/281 tests passed after busy guard; CRM verifier passed typecheck/tests/build. Native 56c3ce0 and 39f38f2 local only. |
-| MOBILE-PIPELINE-EXTERNAL | Device, target and release acceptance. | pending | Not deployed. |
+| ACTIVITY-HISTORY-SOURCE | Scoped web/native history pages older events without exposing other enquiries. | passed | Synthetic authenticated API pagination, scope and invalid-cursor checks, web render and native interaction checks passed. CRM verifier passed typecheck/tests/build; native typecheck/lint/283 tests passed. Native 7553c4f local only. |
+| ACTIVITY-HISTORY-EXTERNAL | Target cursor/index, browser and device acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Select next approved unfinished source feature; verify saved pipeline on device, process-death and target before release.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-mobile-pipeline.md`
+1. Select next approved unfinished source feature; verify activity history target query/index, browser and device before enabling.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-activity-history.md`, `deploy/CRM-DEPLOYMENT.md`
 
 2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
@@ -227,11 +227,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T08:26:28.407Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y0M1kz/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T08:27:17.479Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y0M1kz/test.log`
-- **passed**: `npm run build` (2026-12-09T08:27:24.828Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y0M1kz/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T08:33:02.153Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2ExiK2/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T08:33:51.004Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2ExiK2/test.log`
+- **passed**: `npm run build` (2026-12-09T08:33:58.627Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2ExiK2/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
