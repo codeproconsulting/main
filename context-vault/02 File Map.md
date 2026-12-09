@@ -1148,3 +1148,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 `app/admin/document-readiness.server.ts`, `document-readiness.tsx` and `document-readiness-export.ts` implement scoped checklist readiness and audited page export. Native `DocumentReadiness.tsx` uses the mobile API.
 
 - `app/lib/intake-attribution.ts` and `app/components/IntakeAttributionChoice.tsx` implement the optional current-page campaign choice used by public enquiry forms. [[Sessions/2026-12-09-intake-attribution]]
+
+- `app/admin/activity-change.ts` validates the completed lead audit differences displayed in scoped enquiry timelines. [[Sessions/2026-12-09-lead-timeline-changes]]

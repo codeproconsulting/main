@@ -3,40 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-case-stage-cohorts]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-lead-timeline-changes]].
 
 ## Resume here
 
-**Session:** 2026-12-09-case-stage-cohorts
+**Session:** 2026-12-09-lead-timeline-changes
 
-**Active feature:** REPORT-CASE-STAGE-COHORTS-01
+**Active feature:** CRM-LEAD-TIMELINE-CHANGES-01
 
 **State:** in_progress
 
-**Objective:** Show current application case stage distribution by enquiry creation cohort on web and native.
+**Objective:** Show completed enquiry assignment, stage and priority changes in scoped web/native timelines.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped bounded case stage counts by current case type and stage
-- Web/native display and audited aggregate export
+- Project recorded before/after changes from completed lead audit events
+- Show safe staff labels and change history in web/native
 
 ## Out of scope
 
-- Historical decisions, production deployment, import recovery
+- Historical workload analytics, production deployment, import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CASE-STAGE-REPORT-SOURCE | Scoped web/native cohort and CSV show current case-stage counts without treating them as historical outcomes. | passed | Seven focused service/web tests, CRM verifier typecheck/tests/build, and native typecheck/lint/278 tests passed. Native 7c254bc local only. |
-| CASE-STAGE-REPORT-EXTERNAL | Target load and browser/device acceptance before rollout. | pending | Not deployed. |
+| TIMELINE-CHANGES-SOURCE | Scoped web/native timeline shows only validated before/after values from completed lead change events. | passed | Focused audit projection and authenticated mobile API tests passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/278 tests passed, mobile f287c9b local only. |
+| TIMELINE-CHANGES-EXTERNAL | Target/browser/device acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Select next approved unfinished feature; perform target load, browser and native-device acceptance for the case-stage report before rollout.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-case-stage-cohorts.md`
+1. Select next approved unfinished source feature; verify timeline history on target and browser/native device before rollout.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-lead-timeline-changes.md`
 
 2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
@@ -227,9 +227,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T08:13:03.734Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xBH1vk/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T08:13:56.277Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xBH1vk/test.log`
-- **passed**: `npm run build` (2026-12-09T08:14:03.833Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xBH1vk/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T08:18:08.377Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HyDl6m/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T08:18:56.582Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HyDl6m/test.log`
+- **passed**: `npm run build` (2026-12-09T08:19:03.772Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HyDl6m/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

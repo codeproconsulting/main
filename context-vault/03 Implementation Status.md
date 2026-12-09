@@ -1415,3 +1415,5 @@ CRM-INTAKE-ATTRIBUTION-01: source stages optional current-page campaign label ca
 CRM-INTAKE-ATTRIBUTION-01: campaign cohort breakdown and aggregate CSV are locally staged on web/native; missing attribution is explicit and no historic conversion is inferred. [[Sessions/2026-12-09-intake-attribution]]
 
 REPORT-CASE-STAGE-COHORTS-01 stages current case-stage distributions in the web/native application cohort report and aggregate export; external acceptance remains pending. [[Sessions/2026-12-09-case-stage-cohorts]]
+
+CRM-LEAD-TIMELINE-CHANGES-01 stages completed owner, stage and priority change history on web/native. Older and pending events do not gain invented history; external acceptance remains pending. [[Sessions/2026-12-09-lead-timeline-changes]]

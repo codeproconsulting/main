@@ -1164,3 +1164,5 @@ CRM-INTAKE-ATTRIBUTION-01 uses the existing lead details field and needs no new 
 Campaign cohort reporting extends the existing default-off cohort report gates; target query and load checks remain necessary before rollout. [[Sessions/2026-12-09-intake-attribution]]
 
 Current case-stage distributions use the existing default-off application cohort reporting gates; target query/load and browser/device acceptance remain pending. [[Sessions/2026-12-09-case-stage-cohorts]]
+
+Timeline change projection requires no new Appwrite schema. Source is not deployed; verify existing audit records and scoped clients on the target before rollout. [[Sessions/2026-12-09-lead-timeline-changes]]

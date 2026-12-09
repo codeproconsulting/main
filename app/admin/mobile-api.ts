@@ -660,7 +660,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       ]);
       const names = new Map(team.map(person => [person.$id, person.name]));
       return reply({ noteCorrectionsAvailable:true, activities: activities.map(({actor, ...entry}) => ({
-        ...entry, author: actor === staff.$id ? "You" : names.get(actor) || "Team member",
+        ...entry, ...(entry.changes?{changes:entry.changes.map(change=>change.field==="owner"?{...change,from:change.from?(change.from===staff.$id?"You":names.get(change.from)||"Team member"):"Unassigned",to:change.to?(change.to===staff.$id?"You":names.get(change.to)||"Team member"):"Unassigned"}:change)}:{}), author: actor === staff.$id ? "You" : names.get(actor) || "Team member",
       })) });
     }
     if (params.resource === "lead") {

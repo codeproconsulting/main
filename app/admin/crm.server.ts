@@ -1,3 +1,4 @@
+import {activityChanges} from "./activity-change";
 import {prepareRecurringSuccessor,activateRecurringSuccessor} from "./task-recurrence.server";
 import {nextRecurringDue,pendingRecurrenceStatus} from "./task-recurrence";
 import {snoozedDue} from "./task-snooze";
@@ -1248,8 +1249,10 @@ export async function activityFor(staff: Staff, lead: Lead) {
     !["Contact link change requested", "Duplicate decision requested"].includes(row.event))).map(row => {
     let detail;
     try { detail = JSON.parse(row.details); } catch { /* Older entries can lack structured details. */ }
+    const changes=activityChanges(row.event,detail);
     return {
       id: row.$id, at: row.$createdAt, event: row.event, actor: row.actor,
+      ...(changes.length?{changes}:{}),
       note: row.event === "Offline follow-up changed" && typeof detail?.outcome === "string" ? detail.outcome : typeof detail?.note === "string" ? detail.note : "",
       ...(row.event === "Contact attempt logged" ? {channel:typeof detail?.channel === "string" ? detail.channel : "",outcome:typeof detail?.outcome === "string" ? detail.outcome : ""} : {}),
       reason: typeof detail?.reason === "string" ? detail.reason : "",

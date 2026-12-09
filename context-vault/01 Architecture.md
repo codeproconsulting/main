@@ -1125,3 +1125,5 @@ Public enquiry forms may include explicitly opted-in campaign labels from their 
 The scoped cohort report aggregates opted-in campaign names from lead details within its existing bounded live scan and audited export; unspecified or invalid attribution is grouped separately. [[Sessions/2026-12-09-intake-attribution]]
 
 Application cohort scans also aggregate current linked case stages by type; cases are counted separately from enquiries, and no historical decisions are inferred. [[Sessions/2026-12-09-case-stage-cohorts]]
+
+Enquiry timelines may project validated assignment, stage and priority differences from completed lead-change audit records. Mobile resolves staff labels server-side, using a generic label when the existing directory cannot resolve an identity. [[Sessions/2026-12-09-lead-timeline-changes]]
