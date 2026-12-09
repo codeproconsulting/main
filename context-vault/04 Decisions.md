@@ -1014,3 +1014,5 @@ Personal consultation history is restricted to currently assigned enquiries; his
 Offline manual enquiries freeze before transfer and retry the same ID; uncertain storage/network outcomes are reviewed instead of generating a replacement. [[Sessions/2026-12-09-offline-manual-queue]]
 
 CSV review is explicitly non-mutating; a reviewed mapping is not approval or a substitute for target preflight, coordination and recovery. [[Sessions/2026-12-09-csv-review]]
+
+CSV target preflight reuses the create-only importer assessment instead of separate duplicate rules. Its bounded live scan is advisory, and no result authorizes a later write.

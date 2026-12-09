@@ -1116,3 +1116,5 @@ Personal consultation list: `app/admin/my-consultations.tsx`, shared `app/admin/
 Offline manual queue: native `src/queued-manual-enquiries.ts`, `src/sync-queued-manual-enquiries.ts`, `src/PendingManualEnquiries.tsx`; server `app/admin/manual-leads.server.ts` and `app/admin/mobile-api.ts`. [[Sessions/2026-12-09-offline-manual-queue]]
 
 CSV mapping review: `app/admin/csv-review.server.ts`, `app/admin/csv-review.tsx`, `app/admin/csv-review-api.ts`, and native `src/CsvReview.tsx` / `src/csv-review-file.ts`. [[Sessions/2026-12-09-csv-review]]
+
+CSV review target assessment reuses `scripts/espo-lead-import.mjs` and `scripts/espo-target-review.mjs`; their `.d.mts` declarations describe the server-side interfaces.

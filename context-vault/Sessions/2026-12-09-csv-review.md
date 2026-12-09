@@ -5,3 +5,7 @@ MIG-CSV-SELF-SERVICE-01 begins the requested later CSV import workflow. Source s
 This is not a self-service import yet. Remaining implementation includes durable private source and journal storage, explicit target preflight, coordinated create-only execution, progress, role revalidation, uncertain-write recovery and final reconciliation. The current active import remains a separate operator process; do not start another. Target, proxy/load, device and release acceptance remain pending. [[../Feature Ledger]]
 
 Source verification: CRM session verifier passed typecheck, tests and build; native typecheck, lint and 271 tests passed. Mobile commit `61e6b8c` is local only. Browser/device, target and deployment acceptance remain pending. The live import last reported 3,454 of 5,433 created without conflicts or uncertain writes.
+
+Added optional default-off read-only target preflight through the existing import assessment, with aggregate counts in web/native. It is a live advisory scan, not a target snapshot or authorization to import. Target capacity, client and deployment acceptance remain pending.
+
+Preflight verification: synthetic gated target read and web/native interaction checks passed; CRM session verifier passed typecheck, tests and build; native typecheck, lint, 271 tests and updated focused interaction passed. Native commit `faa2eca` remains local. Import last observed 3,600 of 5,433 created with no conflicts or uncertain writes.

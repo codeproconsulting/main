@@ -32,7 +32,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-REVIEW-SOURCE | Admin can validate a private CSV and download/share a mapping without changing records. | passed | Web resource/service and synthetic interaction checks passed; CRM session verifier passed typecheck, tests and build. Native typecheck, lint and 271 tests passed; mobile commit 61e6b8c is local only. |
+| CSV-REVIEW-SOURCE | Admin can validate a private CSV and download/share a mapping without changing records. | passed | CSV review and gated read-only target preflight: focused service and web/native interaction tests pass; CRM session verifier passed typecheck/tests/build; native typecheck/lint/271 tests plus updated focused interaction pass. Native faa2eca is local only. |
 | CSV-IMPORT-SOURCE | Durable self-service preflight, apply, progress, recovery and reconciliation work end to end. | pending | Not implemented. Current screen is explicitly review-only; existing operator CLI remains separate. |
 | CSV-IMPORT-EXTERNAL | Verify real target, device, proxy, recovery and deployment before enabling. | pending | Not provisioned, deployed or tested against target. |
 
@@ -41,7 +41,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 1. Poll active Espo import exec session 15117; do not start another importer. Reconcile after completion.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Finish CSV review verification and checkpoint, then implement private durable import job, preflight, progress and safe recovery using existing importer without concurrent runs.
+2. Implement private durable import job, confirmed target preflight, progress and safe recovery using existing importer without concurrent runs; keep target preflight and all writes disabled until operational acceptance.
    Files: `app/admin/csv-review.server.ts`, `scripts/espo-import.mjs`, `scripts/espo-import-journal.mjs`, `../Proconsulting-App/src/CsvReview.tsx`
 
 ## Known risks and unfinished work
@@ -230,9 +230,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T03:05:11.145Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wwcO/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T03:05:52.757Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wwcO/test.log`
-- **passed**: `npm run build` (2026-12-09T03:05:59.642Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wwcO/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T03:09:15.132Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QtF4NZ/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T03:09:56.398Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QtF4NZ/test.log`
+- **passed**: `npm run build` (2026-12-09T03:10:03.093Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QtF4NZ/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -430,7 +430,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 3454/5433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 3600/5433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

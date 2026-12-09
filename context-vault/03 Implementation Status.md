@@ -1379,3 +1379,5 @@ Counselor personal consultations are source-only and default off; target and dev
 Five-item offline manual enquiry queue is source-only behind default-off gates; target and real-device acceptance remain pending. [[Sessions/2026-12-09-offline-manual-queue]]
 
 Administrator CSV mapping review is staged on web/native behind default-off gates. Durable self-service import and target/device acceptance remain unimplemented. [[Sessions/2026-12-09-csv-review]]
+
+CSV target preflight is implemented in web and native source behind a separate default-off gate. It performs no writes. Durable self-service jobs, actual target verification, deployment and device acceptance remain pending.

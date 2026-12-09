@@ -1089,3 +1089,5 @@ Optional personal consultation history joins credited consultations to currently
 Optional offline manual enquiry queue uses account-bound encrypted device storage and a dedicated idempotent server endpoint; no background upload. [[Sessions/2026-12-09-offline-manual-queue]]
 
 CSV mapping review is an authenticated, bounded, in-memory server operation with a temporary mobile picker copy; it does not execute an import. [[Sessions/2026-12-09-csv-review]]
+
+The gated CSV review can run the existing importer target assessment in read-only mode. It returns aggregate ready, existing and conflict counts; the live scan is advisory and is rechecked by the eventual importer.

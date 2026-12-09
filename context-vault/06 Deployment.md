@@ -1128,3 +1128,5 @@ Consultation summary CSV is audited and bounded; mobile sends text to a user-sel
 `CRM_OFFLINE_MANUAL_LEAD_QUEUE_ENABLED` defaults off and requires the offline manual form gate and coordinated device/API acceptance. [[Sessions/2026-12-09-offline-manual-queue]]
 
 CSV review gates default off; proxy body buffering, temporary-file cleanup and bounded-memory behavior require target verification. [[Sessions/2026-12-09-csv-review]]
+
+`CRM_CSV_PREFLIGHT_ENABLED` defaults off. Enable only with review gates after target access, scan limits, request timeout, load, proxy and authorized client acceptance; results can become stale.
