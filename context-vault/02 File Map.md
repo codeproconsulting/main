@@ -1132,3 +1132,5 @@ CSV review target assessment reuses `scripts/espo-lead-import.mjs` and `scripts/
 `scripts/espo-recovery-evidence.mjs` creates a private, hash-bound aggregate inspection/reconciliation report; `tests/espo-recovery-evidence.test.mjs` covers confidentiality and exclusive file creation.
 
 `scripts/csv-import-retention.mjs` implements explicit completed-job source retirement; `tests/csv-import-retention.test.mjs` exercises access, target changes, locks and interrupted removal.
+
+`scripts/csv-import-retention.mjs` also inspects and supervises recovery of interrupted source retirement using ownership tokens; `tests/csv-import-retention.test.mjs` covers missing, changed and legacy evidence.

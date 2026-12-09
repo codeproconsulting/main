@@ -19,13 +19,13 @@
       "id": "CSV-REVIEW-SOURCE",
       "description": "Admin can validate a private CSV and download/share a mapping without changing records.",
       "status": "passed",
-      "evidence": "CSV workflow, inspection and completed-job retirement have focused authorization and web/native interaction checks; CRM verifier passed typecheck/tests/build; native typecheck/lint/272 tests passed. Native 487a178 local only."
+      "evidence": "CSV workflow, inspection and supervised retention recovery have focused authorization and web/native interaction checks; CRM verifier passed typecheck/tests/build; native typecheck/lint/273 tests passed. Native 8dd0cf0 local only."
     },
     {
       "id": "CSV-IMPORT-SOURCE",
       "description": "Durable self-service preflight, apply, progress, recovery and reconciliation work end to end.",
       "status": "pending",
-      "evidence": "Gated web/native requests, worker, read-only inspection, reconciliation and explicit completed-job source retirement implemented. Interrupted-job lock and partial-retirement recovery, multi-host and target acceptance remain outstanding."
+      "evidence": "Gated web/native requests, worker, read-only inspection, reconciliation, completed-job retirement and supervised tokenized retention recovery implemented. Interrupted lead-import lock recovery, legacy retention evidence, multi-host and target acceptance remain outstanding."
     },
     {
       "id": "CSV-IMPORT-EXTERNAL",
@@ -45,12 +45,12 @@
     },
     {
       "order": 2,
-      "action": "Implement supervised recovery for interrupted jobs and partial retention, preserving immutable audit evidence and preventing automatic retries; retain the original stopped import locks until delayed requests are ruled out.",
+      "action": "Implement supervised interrupted lead-import recovery with exact ownership evidence and no automatic replay; keep legacy/mismatched locks manual and do not touch the original stopped import until delayed requests are ruled out.",
       "files": [
-        "scripts/csv-import-retention.mjs",
-        "scripts/csv-import-jobs.mjs",
         "scripts/espo-recovery-evidence.mjs",
-        "scripts/espo-import-journal.mjs"
+        "scripts/espo-inspect-journal.mjs",
+        "scripts/csv-import-worker.mjs",
+        "scripts/csv-import-inspection.mjs"
       ]
     }
   ],
@@ -453,24 +453,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T04:57:35.592Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6mBTiH/typecheck.log"
+      "checkedAt": "2026-12-09T05:03:00.688Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QgQQAx/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T04:58:19.812Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6mBTiH/test.log"
+      "checkedAt": "2026-12-09T05:03:45.907Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QgQQAx/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T04:58:27.157Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6mBTiH/build.log"
+      "checkedAt": "2026-12-09T05:03:53.101Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QgQQAx/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T04:58:39.086Z",
-  "verifiedSourceFingerprint": "5ebd3ab3b9a16934e5503376be6215316823db15e9a483de7200f0cbb3791a39"
+  "updatedAt": "2026-12-09T05:04:07.266Z",
+  "verifiedSourceFingerprint": "ea9f68fe671d930d8346db8cb8e261a60a18fe99d47a4834c6fa649b70057e4f"
 }

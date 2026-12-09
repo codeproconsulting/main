@@ -5,7 +5,7 @@ import {stageCsvJob,csvJobProgress,loadCsvJob,requestCsvJob,deleteStagedCsvJob} 
 import {boundedBody} from '~/lib/request-body.server';
 import {parseCsv} from '../../scripts/espo-lead-review.mjs';
 import {planEspoCsv} from '../../scripts/espo-lead-plan.mjs';
-import {retireCompletedCsvJob} from '../../scripts/csv-import-retention.mjs';
+import {retireCompletedCsvJob,inspectRetention,recoverRetention} from '../../scripts/csv-import-retention.mjs';
 import {inspectCsvJob} from '../../scripts/csv-import-inspection.mjs';
 import {reconcileEspoPlan} from '../../scripts/espo-reconcile.mjs';
 import {importEspoPlan} from '../../scripts/espo-lead-import.mjs';
@@ -50,4 +50,11 @@ export async function inspectCsvRecovery(staff:Staff,id:string,refresh:()=>Promi
 
 export async function retireCsvJob(staff:Staff,id:string,confirmed:boolean,refresh:()=>Promise<Staff>){
  enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true'||process.env.CRM_CSV_RETENTION_ENABLED!=='true')throw new Response('CSV retention is unavailable.',{status:404});if(confirmed!==true)throw new Response('Confirm removal of the private source first.',{status:400});const root=process.env.CRM_CSV_JOB_DIRECTORY||'';let job:Awaited<ReturnType<typeof loadCsvJob>>;try{job=await loadCsvJob(root,id);}catch{throw new Response('CSV job unavailable.',{status:404});}allow(job.manifest.actor===staff.$id);try{return await retireCompletedCsvJob(root,id,staff.$id,appwriteTarget({endpoint:process.env.APPWRITE_ENDPOINT,project:process.env.APPWRITE_PROJECT_ID,key:process.env.APPWRITE_API_KEY,database:process.env.APPWRITE_DATABASE_ID}),async()=>{const current=await refresh();return current.$id===staff.$id&&current.active&&!current.revocationPending&&['owner','admin'].includes(current.role);});}catch{throw new Response('Retirement could not be confirmed. Check status and recovery evidence before retrying.',{status:409});}
+}
+
+export async function inspectCsvRetention(staff:Staff,id:string,refresh:()=>Promise<Staff>){
+ enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true'||process.env.CRM_CSV_RETENTION_RECOVERY_ENABLED!=='true')throw new Response('Retention recovery is unavailable.',{status:404});let evidence:Awaited<ReturnType<typeof inspectRetention>>;try{evidence=await inspectRetention(process.env.CRM_CSV_JOB_DIRECTORY||'',id);}catch{throw new Response('Retention evidence is unavailable; use supervised manual inspection.',{status:409});}allow(evidence.actor===staff.$id);const current=await refresh();enabled(current);allow(current.$id===staff.$id);const {actor,...safe}=evidence;return safe;
+}
+export async function recoverCsvRetention(staff:Staff,id:string,confirmed:boolean,refresh:()=>Promise<Staff>){
+ enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true'||process.env.CRM_CSV_RETENTION_RECOVERY_ENABLED!=='true')throw new Response('Retention recovery is unavailable.',{status:404});if(!confirmed)throw new Response('Confirm worker and requests have stopped.',{status:400});try{return await recoverRetention(process.env.CRM_CSV_JOB_DIRECTORY||'',id,staff.$id,true,async()=>{const current=await refresh();return current.$id===staff.$id&&current.active&&!current.revocationPending&&['owner','admin'].includes(current.role);});}catch{throw new Response('Recovery could not be confirmed. Stop and inspect the retained evidence.',{status:409});}
 }

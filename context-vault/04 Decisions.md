@@ -1030,3 +1030,5 @@ Recovery inspection reports journal/target evidence without asserting worker sto
 Recovery reports must not equate matching records or lock state with a stopped worker or exhausted network requests. Lock release and retries remain supervised.
 
 Completed-job retirement requires creator confirmation, current admin access, complete journal, no retained source lock and an all-matched unchanged live comparison. It preserves audit evidence and fails closed on interrupted deletion.
+
+Retention lock ownership tokens bind recovery to the saved intent. Explicit human confirmation of stopped operations and requests is required because lock state alone cannot establish quiescence; legacy/changed evidence fails closed.
