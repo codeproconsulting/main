@@ -1022,3 +1022,5 @@ CSV job inputs use a private external service-owned directory with immutable inp
 A worker uses a durable local single-worker lock and existing source/lead/staff target locks; ambiguous writes retain locks for supervised reconciliation. Replaying a previously started job is refused.
 
 CSV execution requires explicit approval from the job creator and a fresh preflight. Atomic, hash-bound request markers are mandatory; started jobs are never automatically retried.
+
+Never delete requested or started job evidence through the CRM. Unrequested deletion shares an exclusive per-job operation lock with request publication and requires explicit creator confirmation.

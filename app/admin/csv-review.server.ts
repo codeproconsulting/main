@@ -1,10 +1,11 @@
 import {createHash} from 'node:crypto';
 import {realpath} from 'node:fs/promises';
 import {isAbsolute,relative} from 'node:path';
-import {stageCsvJob,csvJobProgress,loadCsvJob,requestCsvJob} from '../../scripts/csv-import-jobs.mjs';
+import {stageCsvJob,csvJobProgress,loadCsvJob,requestCsvJob,deleteStagedCsvJob} from '../../scripts/csv-import-jobs.mjs';
 import {boundedBody} from '~/lib/request-body.server';
 import {parseCsv} from '../../scripts/espo-lead-review.mjs';
 import {planEspoCsv} from '../../scripts/espo-lead-plan.mjs';
+import {reconcileEspoPlan} from '../../scripts/espo-reconcile.mjs';
 import {importEspoPlan} from '../../scripts/espo-lead-import.mjs';
 import {appwriteTarget} from '../../scripts/espo-target-review.mjs';
 import {allow} from './crm.server';
@@ -32,4 +33,11 @@ export async function requestCsvExecution(staff:Staff,id:string,accepted:boolean
  const root=process.env.CRM_CSV_JOB_DIRECTORY||'';let job:Awaited<ReturnType<typeof loadCsvJob>>,progress:Awaited<ReturnType<typeof csvJobProgress>>;try{job=await loadCsvJob(root,id);progress=await csvJobProgress(root,id);}catch{throw new Response('CSV job unavailable.',{status:404});}allow(job.manifest.actor===staff.$id);if(progress.phase!=='staged')throw new Response('This job has already been requested or started.',{status:409});
  let result:Awaited<ReturnType<typeof importEspoPlan>>;try{result=await importEspoPlan(job.plan,appwriteTarget({endpoint:process.env.APPWRITE_ENDPOINT,project:process.env.APPWRITE_PROJECT_ID,key:process.env.APPWRITE_API_KEY,database:process.env.APPWRITE_DATABASE_ID}));}catch{throw new Response('Target preflight failed; no request was queued.',{status:503});}if(result.conflicts||result.uncertain||result.busy)throw new Response('Resolve target conflicts before requesting the import.',{status:409});
  const latest=await refresh();enabled(latest);allow(latest.$id===staff.$id);try{return await requestCsvJob(root,id,staff.$id);}catch{throw new Response('The request could not be confirmed. Check job status before retrying.',{status:503});}
+}
+
+export async function reconcileCsvJob(staff:Staff,id:string,refresh:()=>Promise<Staff>){
+ enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true'||process.env.CRM_CSV_RECONCILE_ENABLED!=='true')throw new Response('CSV reconciliation is unavailable.',{status:404});let job:Awaited<ReturnType<typeof loadCsvJob>>;try{job=await loadCsvJob(process.env.CRM_CSV_JOB_DIRECTORY||'',id);}catch{throw new Response('CSV job unavailable.',{status:404});}allow(job.manifest.actor===staff.$id);let summary:Awaited<ReturnType<typeof reconcileEspoPlan>>;try{summary=await reconcileEspoPlan(job.plan,appwriteTarget({endpoint:process.env.APPWRITE_ENDPOINT,project:process.env.APPWRITE_PROJECT_ID,key:process.env.APPWRITE_API_KEY,database:process.env.APPWRITE_DATABASE_ID}));}catch{throw new Response('Reconciliation failed; no records were changed.',{status:503});}const latest=await refresh();enabled(latest);allow(latest.$id===staff.$id);return summary;
+}
+export async function deleteCsvJob(staff:Staff,id:string,confirmed:boolean,refresh:()=>Promise<Staff>){
+ enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true'||process.env.CRM_CSV_DELETE_ENABLED!=='true')throw new Response('CSV deletion is unavailable.',{status:404});if(confirmed!==true)throw new Response('Confirm deletion first.',{status:400});const latest=await refresh();enabled(latest);allow(latest.$id===staff.$id);try{return await deleteStagedCsvJob(process.env.CRM_CSV_JOB_DIRECTORY||'',id,staff.$id);}catch{throw new Response('Job could not be deleted. Only your unrequested staged jobs can be removed.',{status:409});}
 }

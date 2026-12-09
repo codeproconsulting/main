@@ -21,3 +21,7 @@ Worker verification: synthetic complete, uncertain write, denied/revoked adminis
 Connected explicit web/native creator approval to a hash-bound request after fresh preflight; the disabled operator scheduler processes one queued job per cycle and will not retry started jobs. No scheduler or new importer was activated. Recovery tooling, retention, multi-host coordination and external acceptance remain outstanding.
 
 Request/queue verification: synthetic confirmation, role denial, target preflight, marker integrity, concurrent workers, single-run and web/native interactions passed. CRM verifier passed typecheck, tests and build; native typecheck, lint, 271 tests and updated focused interaction passed. Mobile `77e9010` local only. Import last observed 4,236 of 5,433 created without conflicts or uncertain writes.
+
+Added gated creator-only aggregate target comparison and confirmed deletion of never-requested jobs. Request publication and deletion share an exclusive operation lock; requested/started evidence cannot be deleted. Automatic recovery, completed-job retention and real target/device acceptance remain pending.
+
+Recovery/cleanup verification: synthetic complete import and reconciliation, authorization, partial/tampered state, request/deletion races and web/native interaction checks passed. CRM verifier passed typecheck, tests and build; native typecheck, lint, 271 tests and updated focused interaction passed. Mobile `e5e10a0` local only. Import last observed 4,436 of 5,433 created without conflicts or uncertain writes.

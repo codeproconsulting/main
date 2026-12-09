@@ -2,3 +2,4 @@ export function stageCsvJob(root:string,input:{csv:Buffer;mapping:unknown;delimi
 export function csvJobProgress(root:string,id:string):Promise<{id:string;phase:string;total:number;processed?:number;created?:number;existing?:number;conflicts?:number;uncertain?:number;busy?:number}>;
 export function loadCsvJob(root:string,id:string):Promise<{manifest:{id:string;actor:string;rows:number;sourceHash:string;mappingHash:string};plan:unknown}>;
 export function requestCsvJob(root:string,id:string,actor:string):Promise<{id:string;phase:string}>;
+export function deleteStagedCsvJob(root:string,id:string,actor:string):Promise<{id:string;deleted:boolean}>;

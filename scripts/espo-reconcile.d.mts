@@ -1,0 +1,1 @@
+export function reconcileEspoPlan(plan:unknown,target:unknown,options?:{includeRows?:boolean;inventory?:boolean}):Promise<{rows:number;matched:number;missing:number;identityConflict:number;ownerChanged:number;stageChanged:number;otherChanges:number}>;

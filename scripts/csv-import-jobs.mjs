@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {constants} from 'node:fs';
-import {link,mkdir,open,realpath,rm,stat,unlink} from 'node:fs/promises';
+import {link,lstat,mkdir,open,realpath,rename,rm,stat,unlink} from 'node:fs/promises';
 import {isAbsolute,join,resolve} from 'node:path';
 import {planEspoCsv} from './espo-lead-plan.mjs';
 import {readBounded} from './espo-lead-review.mjs';
@@ -47,10 +47,17 @@ export async function csvJobProgress(root,id){
 // Publish an explicit, hash-bound request atomically; a partial marker never starts a worker.
 export async function requestCsvJob(root,id,actor){
  const {manifest}=await loadCsvJob(root,id);if(actor!==manifest.actor)throw Error('Only the job owner can request execution');const dir=join(root,id),tmp=join(dir,`request-${randomUUID()}.tmp`),path=join(dir,'request.json');
- const request={version:1,id,actor,sourceHash:manifest.sourceHash,mappingHash:manifest.mappingHash,accepted:true};
- try{await writePrivate(tmp,JSON.stringify(request));try{await link(tmp,path);await syncDirectory(dir);}catch(error){if(error?.code!=='EEXIST')throw error;await loadCsvJobRequest(root,id,manifest);}}finally{await unlink(tmp).catch(()=>{});}return {id,phase:'queued'};
+ const request={version:1,id,actor,sourceHash:manifest.sourceHash,mappingHash:manifest.mappingHash,accepted:true},operation=await open(join(dir,'operation.lock'),constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);
+ try{await writePrivate(tmp,JSON.stringify(request));try{await link(tmp,path);await syncDirectory(dir);}catch(error){if(error?.code!=='EEXIST')throw error;await loadCsvJobRequest(root,id,manifest);}}finally{await unlink(tmp).catch(()=>{});await operation.close();await unlink(join(dir,'operation.lock'));}return {id,phase:'queued'};
 }
 export async function loadCsvJobRequest(root,id,knownManifest){
  const manifest=knownManifest||(await loadCsvJob(root,id)).manifest,raw=await readBounded(join(root,id,'request.json'),8192),request=JSON.parse(raw.toString('utf8'));
  if(request.version!==1||request.id!==id||request.actor!==manifest.actor||request.accepted!==true||request.sourceHash!==manifest.sourceHash||request.mappingHash!==manifest.mappingHash)throw Error('Job request integrity check failed');return request;
+}
+
+// Only never-requested jobs may be deleted; execution evidence is retained for recovery.
+export async function deleteStagedCsvJob(root,id,actor){
+ const {manifest}=await loadCsvJob(root,id);if(actor!==manifest.actor)throw Error('Only the job owner can delete it');const dir=join(root,id),lock=await open(join(dir,'operation.lock'),constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);let moved=false;const tomb=join(root,`.deleted-${randomUUID()}`);
+ try{for(const name of ['request.json','progress.jsonl','journal.jsonl','journal.jsonl.lock']){try{await lstat(join(dir,name));throw Error('Only an unrequested job can be deleted');}catch(error){if(error?.code!=='ENOENT')throw error;}}await rename(dir,tomb);moved=true;await syncDirectory(root);await rm(tomb,{recursive:true,force:true});await syncDirectory(root);return {id,deleted:true};}
+ finally{await lock.close();if(!moved)await unlink(join(dir,'operation.lock'));}
 }

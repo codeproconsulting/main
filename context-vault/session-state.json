@@ -19,13 +19,13 @@
       "id": "CSV-REVIEW-SOURCE",
       "description": "Admin can validate a private CSV and download/share a mapping without changing records.",
       "status": "passed",
-      "evidence": "CSV review, preflight, staging, request and progress have focused authorization and web/native interaction tests; CRM verifier passed typecheck/tests/build; native typecheck/lint/271 tests plus updated focused interaction passed. Native 77e9010 local only."
+      "evidence": "CSV review, staging, request, progress, reconciliation and unrequested deletion have focused authorization and web/native tests; CRM verifier passed typecheck/tests/build; native typecheck/lint/271 tests and updated focused interaction passed. Native e5e10a0 local only."
     },
     {
       "id": "CSV-IMPORT-SOURCE",
       "description": "Durable self-service preflight, apply, progress, recovery and reconciliation work end to end.",
       "status": "pending",
-      "evidence": "Gated web/native requests and single-cycle worker implemented. Automated safe recovery, retention and reconciliation controls remain outstanding; no deployment or real-target acceptance."
+      "evidence": "Gated web/native requests, single-cycle worker, read-only reconciliation and safe deletion of unrequested jobs are implemented. Interrupted-job lock recovery, completed-job retention and real target acceptance remain outstanding."
     },
     {
       "id": "CSV-IMPORT-EXTERNAL",
@@ -45,13 +45,13 @@
     },
     {
       "order": 2,
-      "action": "Implement safe operator reconciliation and retention/deletion controls for staged and interrupted jobs. Preserve request/journal evidence and never retry ambiguous writes automatically; do not start another importer.",
+      "action": "Implement safe operator inspection and recovery for interrupted or uncertain jobs, with explicit proof of worker stoppage, target checks, audit evidence and no automatic retries; address completed-job retention separately.",
       "files": [
         "scripts/csv-import-worker.mjs",
         "scripts/csv-import-jobs.mjs",
         "scripts/espo-import-journal.mjs",
-        "app/admin/csv-review.server.ts",
-        "../Proconsulting-App/src/CsvReview.tsx"
+        "scripts/espo-reconcile.mjs",
+        "app/admin/csv-review.server.ts"
       ]
     }
   ],
@@ -431,7 +431,7 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Original import running in exec session 15117; last observed 4236/5433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.",
+    "espoMigration": "Original import running in exec session 15117; last observed 4436/5433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.",
     "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.",
     "nativeVisualRecovery": "Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.",
     "detailedLeadExport": "Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.",
@@ -454,24 +454,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T03:27:21.379Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3LFey2/typecheck.log"
+      "checkedAt": "2026-12-09T03:32:43.617Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2MFrmL/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T03:28:02.846Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3LFey2/test.log"
+      "checkedAt": "2026-12-09T03:33:27.634Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2MFrmL/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T03:28:09.666Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3LFey2/build.log"
+      "checkedAt": "2026-12-09T03:33:34.789Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2MFrmL/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T03:28:21.925Z",
-  "verifiedSourceFingerprint": "a4d41e7d5e1415466e139fbe54c55ae4106e67cfa1820e3e3179465caeef13d0"
+  "updatedAt": "2026-12-09T03:33:49.770Z",
+  "verifiedSourceFingerprint": "338df75fe1f2aa7f31950ced4ab72899b6447e717c187ff5b02f8816d60ac166"
 }

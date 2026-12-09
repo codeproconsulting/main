@@ -1136,3 +1136,5 @@ CSV staging defaults off and requires a pre-existing service-owned mode 0700 dir
 CSV execution remains disabled behind `CRM_CSV_EXECUTION_ENABLED` and the existing importer gate. The single-worker lock is local to the configured job directory, so multi-host coordination and operator runbook validation are required before activation. Last recorded progress is not worker liveness.
 
 A separately configured single-host scheduler may invoke the worker once with `--next` per cycle after all target, single-writer, backup, recovery and retention acceptance. The execution gate remains disabled until then.
+
+CSV reconciliation and never-requested job deletion have independent default-off gates. The comparison is a live scan; failed/uncertain job recovery and completed-job retention still require supervised procedures.

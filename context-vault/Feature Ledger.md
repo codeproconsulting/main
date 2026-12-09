@@ -1112,3 +1112,5 @@ MIG-CSV-SELF-SERVICE-01 stages private hash-checked jobs after a fresh target pr
 MIG-CSV-SELF-SERVICE-01 now includes source for a gated operator worker and last-recorded web/native job progress. User-initiated execution, recovery, retention and external acceptance remain open. [[Sessions/2026-12-09-csv-review]]
 
 MIG-CSV-SELF-SERVICE-01 adds gated web/native execution requests and a single-job worker cycle. Recovery, retention, production/target/device acceptance remain open. [[Sessions/2026-12-09-csv-review]]
+
+MIG-CSV-SELF-SERVICE-01 stages read-only aggregate reconciliation and safe deletion of never-requested jobs. Failed-job lock recovery and completed-job retention remain open. [[Sessions/2026-12-09-csv-review]]

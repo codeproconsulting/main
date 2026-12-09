@@ -1387,3 +1387,5 @@ CSV job staging is implemented in source behind a default-off gate, including fr
 CSV job source now has private staging, read-only preflight, operator-only worker and web/native last-recorded progress. Web/mobile execution, safe recovery tooling, retention and real target/device acceptance remain pending; all execution is disabled by default.
 
 CSV execution requests and a one-job scheduler are implemented in source, default off. Real target, worker scheduling, backup/recovery, retention, deployment and browser/device acceptance remain pending.
+
+CSV source includes gated aggregate reconciliation and deletion of never-requested staged jobs. Recovery/lock release, completed-job retention, actual target, browser/device and deployment acceptance remain pending.
