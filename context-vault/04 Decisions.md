@@ -1026,3 +1026,5 @@ CSV execution requires explicit approval from the job creator and a fresh prefli
 Never delete requested or started job evidence through the CRM. Unrequested deletion shares an exclusive per-job operation lock with request publication and requires explicit creator confirmation.
 
 Recovery inspection reports journal/target evidence without asserting worker stoppage or releasing locks. A shared local worker lock may belong to another job.
+
+Recovery reports must not equate matching records or lock state with a stopped worker or exhausted network requests. Lock release and retries remain supervised.

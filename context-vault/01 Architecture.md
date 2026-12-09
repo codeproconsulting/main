@@ -1101,3 +1101,5 @@ A gated administrator request binds explicit reviewed-export acceptance to the s
 Gated CSV reconciliation compares staged candidates to target records and returns aggregate counts only; it is a live scan. Explicit deletion is restricted to never-requested jobs and serialized with request publication.
 
 Gated CSV recovery inspection reuses the existing journal verifier and target lock reads. Web/native show aggregate pending-state evidence and local lock presence; no lock is released and liveness cannot be inferred.
+
+Operator recovery evidence combines the existing journal inspection and live target reconciliation into an aggregate private report; it cannot establish process or network quiescence and never releases locks.

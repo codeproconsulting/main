@@ -1140,3 +1140,5 @@ A separately configured single-host scheduler may invoke the worker once with `-
 CSV reconciliation and never-requested job deletion have independent default-off gates. The comparison is a live scan; failed/uncertain job recovery and completed-job retention still require supervised procedures.
 
 CSV recovery inspection has its own default-off gate. A retained or absent lock is not evidence a worker or in-flight request has stopped; use supervised recovery procedures.
+
+A recovery evidence report is private, created outside the checkout and contains only checksums and aggregate results. It is a live comparison and cannot independently confirm network or worker quiescence.

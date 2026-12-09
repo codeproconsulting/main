@@ -1391,3 +1391,5 @@ CSV execution requests and a one-job scheduler are implemented in source, defaul
 CSV source includes gated aggregate reconciliation and deletion of never-requested staged jobs. Recovery/lock release, completed-job retention, actual target, browser/device and deployment acceptance remain pending.
 
 CSV source provides gated read-only interrupted-job inspection. Automatic lock recovery, completed-job retention and real target/device acceptance remain pending.
+
+Read-only operator recovery evidence is implemented and tested with synthetic data. Automated lock recovery and target/deployment acceptance remain pending. The paused-then-resumed live Espo run stopped; full comparison matched 4,611 of 5,433 with 822 missing and no identity or recorded-field differences.

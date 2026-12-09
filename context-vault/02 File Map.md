@@ -1128,3 +1128,5 @@ CSV review target assessment reuses `scripts/espo-lead-import.mjs` and `scripts/
 `scripts/csv-import-jobs.mjs` serializes job request and unrequested-job deletion; `scripts/espo-reconcile.mjs` supplies the read-only aggregate comparison exposed to authorized web/native clients.
 
 `scripts/csv-import-inspection.mjs` adapts the existing Espo journal inspector to staged CSV jobs and checks local lock presence; tests include uncertain writes and incomplete journals.
+
+`scripts/espo-recovery-evidence.mjs` creates a private, hash-bound aggregate inspection/reconciliation report; `tests/espo-recovery-evidence.test.mjs` covers confidentiality and exclusive file creation.
