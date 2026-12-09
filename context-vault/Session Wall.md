@@ -3,44 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-espo-source-guard]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-08-permission-filter]].
 
 ## Resume here
 
-**Session:** 2026-12-08-espo-source-guard
+**Session:** 2026-12-08-permission-filter
 
-**Active feature:** MIG-ESPO-SOURCE-GUARD-01
+**Active feature:** CRM-PERMISSION-FILTER-01
 
 **State:** in_progress
 
-**Objective:** Prevent an Espo lead import from applying an outdated or mismatched source export.
+**Objective:** Complete safe filtered bulk updates for enquiry discovery.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Compare a separate current source export against the reviewed input before any target write
-- Preserve read-only review and create-only, journaled import behavior
+- Connect intake-filtered web bulk changes to existing locked selection checks
+- Recheck tag-only membership under mutation locks
 
 ## Out of scope
 
-- Live source export, production writes and deployment
+- Production deployment and target acceptance
+- Changes to the active Espo import
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ESPO-SOURCE-GUARD | Apply refuses missing, identical-file, changed or incompatible current exports before target mutation. | passed | Synthetic CLI checks cover current-export comparison or explicit user-accepted reviewed-snapshot choice, rejecting inconsistent modes and changed/same-file comparisons. |
-| ESPO-SOURCE-GUARD-RECOVERY | Synthetic CLI and existing importer recovery checks pass; source content remains private. | passed | Focused import, HTTP and recovery checks plus full CRM typecheck/tests/build passed. |
-| ESPO-SOURCE-GUARD-EXTERNAL | Fresh source export and coordinated live migration acceptance. | pending | The original import is running in exec session 15117; last observed 471/5,433 created with no conflicts or uncertain writes. Final reconciliation and compatible live status release remain pending. |
+| FILTER-BULK-SOURCE | Web intake-filtered bulk actions reach shared guarded writes; tag-only changes recheck membership. | passed | 206 focused synthetic tests passed, including actual web action validation and shared service stale intake/tag checks. |
+| FILTER-BULK-EXTERNAL | Verify filtered bulk operations on the target with an authenticated real client. | pending | Target, browser/device and release acceptance not performed. |
 
 ## Exact next actions
 
-1. Poll the existing active import exec session 15117. Never start a second importer; on uncertainty inspect its private journal and retained locks before recovery.
+1. Poll the existing Espo import exec session 15117; do not start a second importer. Reconcile only after it completes.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. After successful import, reconcile source records and assignments; coordinate the focused status release before staff edit imported leads.
-   Files: `scripts/espo-reconcile.mjs`, `docs/HERMES-ESPO-RELEASE-PROMPT.md`
+2. Continue independent approved CRM/mobile features; retain target/browser/device acceptance for this filtered bulk workflow.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-08-permission-filter.md`
 
 ## Known risks and unfinished work
 
@@ -228,11 +228,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T01:34:05.288Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ftoMsH/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T01:34:50.469Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ftoMsH/test.log`
-- **passed**: `npm run build` (2026-12-09T01:34:58.976Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ftoMsH/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T01:40:03.372Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OVARuE/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T01:40:45.432Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OVARuE/test.log`
+- **passed**: `npm run build` (2026-12-09T01:40:53.107Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OVARuE/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -428,7 +428,7 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 471/5,433 created, no conflicts or uncertain writes. The old live CRM does not support imported statuses; compatible release and reconciliation remain pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 586/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

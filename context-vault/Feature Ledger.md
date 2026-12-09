@@ -1086,3 +1086,5 @@ CRM-ROUTING-SPECIALTIES-01 now stages branch matching via active enquiry-team di
 CRM-INTAKE-LANGUAGE-01 stages optional language capture across four public enquiry forms. Initial counselor routing and unsaved communication settings use the intake value only when no preference record exists; existing preferences take precedence. Synthetic validation, retry and routing checks pass; browser/target/release acceptance remains pending. [[Sessions/2026-12-08-intake-language]]
 
 MIG-ESPO-SOURCE-GUARD-01 stages a required separate current-export comparison before any importer target connection or journal creation. Synthetic unchanged/changed/same-file and HTTP recovery checks pass; freshness is an operator requirement and actual migration remains pending. [[Sessions/2026-12-08-espo-source-guard]]
+
+CRM-PERMISSION-FILTER-01 web intake-filtered bulk and tag-only membership revalidation are staged; 206 focused synthetic tests pass. Target/browser/device and release acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]

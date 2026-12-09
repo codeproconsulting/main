@@ -9,7 +9,7 @@ export async function bulkUpdateLeads(staff: Staff, form: FormData, options?: {r
   allow(staff.active && canManage(staff));
   const intake=field(form,"intake",200).trim(),tag=field(form,"tag",40).trim();
   const permission=field(form,"permission",20);
-  const guard=intake||permission?async (lead:import("./domain").Lead)=>{if(intake)await requireIntakeSelection(lead.$id,intake,tag);else if(tag&&permission){await requireReadyTagIndex();if(!await hasIntakeTag(lead.$id,intakeTagKey(tag)))throw new Response('Tag changed. Reload the selection.',{status:409});}if(permission)await requirePermissionSelection(lead.$id,permission);}:undefined;
+  const guard=intake||tag||permission?async (lead:import("./domain").Lead)=>{if(intake)await requireIntakeSelection(lead.$id,intake,tag);else if(tag){await requireReadyTagIndex();if(!await hasIntakeTag(lead.$id,intakeTagKey(tag)))throw new Response('Tag changed. Reload the selection.',{status:409});}if(permission)await requirePermissionSelection(lead.$id,permission);}:undefined;
   const stage = field(form, "bulkStage", 50);
   const priority = field(form, "bulkPriority", 20);
   const assignee = field(form, "bulkOwner", 36);

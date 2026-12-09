@@ -1359,3 +1359,5 @@ Optional preferred-language intake and initial routing fallback are staged in so
 Espo import source consistency checking is staged and synthetically tested. No actual lead import has been performed; fresh source and live release/target acceptance remain pending. [[Sessions/2026-12-08-espo-source-guard]]
 
 A clean between-record pause is staged for future Espo import runs. The current live process was started without this capability; its status and recovery remain governed by the existing session and journal. [[Sessions/2026-12-08-espo-source-guard]]
+
+Intake-filtered web bulk updates now use the locked selection guard, and tag-only bulk updates recheck current membership. Synthetic checks pass; target and real-client acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]

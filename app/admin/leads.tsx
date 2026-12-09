@@ -84,7 +84,6 @@ export async function action({ request }: ActionFunctionArgs) {
       const serviceFilter=field(form,"service",100),destinationFilter=field(form,"destination",150);
       const sourceFilter=field(form,"source",500),receivedFrom=field(form,"from",10),receivedThrough=field(form,"through",10);
       const teamFilter=field(form,"team",36),tagFilter=field(form,"tag",40),intakeFilter=field(form,"intake",200),permissionFilter=field(form,"permission",20);
-          if(intent==="bulk-update"&&intakeFilter.trim())throw new Response("Clear the intake filter before bulk updates.",{status:400});
       const page = pageNumber(field(form, "page", 6));
       if (search && search.length < 3) throw new Response("Enter at least three characters to search.", { status: 400 });
       if (intent === "bulk-update") {
