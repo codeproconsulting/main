@@ -1146,3 +1146,5 @@ A recovery evidence report is private, created outside the checkout and contains
 Completed-job source retirement defaults off. It coordinates only processes using the same local worker directory; verify single-host operation, live target access, retention policy, backup and interrupted-removal recovery before enabling. Reconciliation is not transactional.
 
 CSV retention recovery defaults off and applies only to new tokenized retention intents. Verify no original operation or delayed requests can continue, single-host operation, backups and recovery on disposable data before enabling; malformed or legacy evidence requires manual inspection.
+
+Confirmed Espo recovery is separately disabled by default. It requires explicit stopped-and-drained and exclusive-maintenance confirmations, a private new audit outside the checkout, disposable-target acceptance and human supervision. It does not establish those preconditions.

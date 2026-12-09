@@ -1397,3 +1397,5 @@ Read-only operator recovery evidence is implemented and tested with synthetic da
 Source implements gated, explicitly confirmed completed-job source retirement on web/native after exact live reconciliation; journal and progress remain. Interrupted-retention recovery, real target, multi-host and deployment acceptance remain pending.
 
 Gated supervised recovery for newly tokenized interrupted CSV retention is implemented in web/native source. Legacy locks without tokens, interrupted imports, multi-host and real target acceptance remain manual/pending.
+
+An operator-only confirmed-write recovery tool is staged and synthetic-tested, default off. It has not been run on the interrupted live import. Server-side delayed-request and exclusive-maintenance evidence, disposable-target acceptance and manual supervision remain pending.

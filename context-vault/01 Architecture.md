@@ -1107,3 +1107,5 @@ Operator recovery evidence combines the existing journal inspection and live tar
 The gated completed-job retention operation rechecks the journal and live target, serializes against the local worker and job operations, removes only staged CSV/mapping, and retains journal, progress and hash-bound evidence. Interrupted removal remains locked for review.
 
 Interrupted CSV source retirement uses owned local lock tokens and hash-bound intent evidence. A separately gated supervised recovery checks remaining inputs and the completed journal before continuing; explicit operator quiescence confirmation is required.
+
+A gated operator-only confirmed-write recovery command reuses journal/target inspection, releases only the recorded run’s exact target locks and writes a private durable audit. It requires separately verified quiescence and exclusive maintenance; target lock deletion is not conditional.

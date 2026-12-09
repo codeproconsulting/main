@@ -47,6 +47,13 @@ export function appwriteTarget({endpoint,project,key,database,fetcher=fetch}){
    if(typeof lockKey!=='string'||!lockKey||lockKey.length>256)throw new Error('Invalid lock key');
    return document('locks',createHash('sha256').update(lockKey).digest('hex').slice(0,32));
   },
+  // Recovery requires an independently verified stopped owner and exclusive maintenance.
+  async releaseOwnedLock(lockKey,lockOwner){
+   if(typeof lockOwner!=='string'||!/^[a-f0-9-]{36}$/i.test(lockOwner)||typeof lockKey!=='string'||!lockKey||lockKey.length>256)throw new Error('Invalid lock identity');
+   const id=createHash('sha256').update(lockKey).digest('hex').slice(0,32),current=await document('locks',id);
+   if(!current)return 'absent';if(current.key!==lockKey||current.owner!==lockOwner)throw new Error('Lock ownership changed');
+   await request(`/locks/documents/${id}`,'DELETE');return 'released';
+  },
   lockFor(lockKey,lockOwner=randomUUID()){
    if(typeof lockOwner!=='string'||!/^[a-f0-9-]{36}$/i.test(lockOwner)||typeof lockKey!=='string'||!lockKey||lockKey.length>256)throw new Error('Invalid lock key');
    const id=createHash('sha256').update(lockKey).digest('hex').slice(0,32),owner=lockOwner;let held=false;

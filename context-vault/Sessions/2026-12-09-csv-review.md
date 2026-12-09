@@ -43,3 +43,7 @@ Completed-job retention verification: synthetic completed import, full target re
 Added default-off web/native inspection and explicitly attested recovery for new tokenized interrupted retention. It verifies journal, remaining file hashes and both lock owners, retains audit evidence and refuses legacy or changed evidence. It cannot establish process/network quiescence; no original Espo locks were modified.
 
 Tokenized retention recovery verification: synthetic successful supervised recovery, refusal of missing/changed/legacy evidence and revoked access, plus web/native confirmation interactions passed. CRM verifier passed typecheck, tests and build; native typecheck, lint and 273 tests passed. Mobile `8dd0cf0` local only. The original stopped Espo import and its locks were not changed.
+
+Added default-off operator tooling for the narrow confirmed-and-matching pending-write case. It requires explicit stopped/drained and exclusive-maintenance attestations, rechecks lock ownership, and records private audit events; it does not restart import. No live locks were touched. Lock deletion is not conditional; target acceptance and proof of quiescence remain outstanding.
+
+Confirmed-write recovery verification: synthetic matching pending record, foreign lock, mismatched target, audit failure, ambiguous deletion, confirmation gates and private exclusive audit checks passed. CRM session verifier passed typecheck, tests and build. No live recovery or lock deletion was performed.

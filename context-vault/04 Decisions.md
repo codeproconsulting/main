@@ -1032,3 +1032,5 @@ Recovery reports must not equate matching records or lock state with a stopped w
 Completed-job retirement requires creator confirmation, current admin access, complete journal, no retained source lock and an all-matched unchanged live comparison. It preserves audit evidence and fails closed on interrupted deletion.
 
 Retention lock ownership tokens bind recovery to the saved intent. Explicit human confirmation of stopped operations and requests is required because lock state alone cannot establish quiescence; legacy/changed evidence fails closed.
+
+Confirmed-write recovery never retries an import or deletes a foreign lock. Because Appwrite lock deletion lacks compare-and-delete, an operator must verify stopped requests and exclusive maintenance independently; ambiguous responses require stopping and inspecting the audit.

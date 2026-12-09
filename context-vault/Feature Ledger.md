@@ -1122,3 +1122,5 @@ MIG-CSV-SELF-SERVICE-01 adds a read-only private recovery evidence report; autom
 MIG-CSV-SELF-SERVICE-01 adds gated completed-job source retirement with retained journal and progress; interrupted-removal recovery, real target and deployment acceptance remain open. [[Sessions/2026-12-09-csv-review]]
 
 MIG-CSV-SELF-SERVICE-01 stages supervised recovery for tokenized interrupted retention; legacy locks, interrupted imports and external acceptance remain open. [[Sessions/2026-12-09-csv-review]]
+
+MIG-CSV-SELF-SERVICE-01 adds a narrowly gated operator command for confirmed-write lock recovery. Target acceptance, quiescence evidence and general interrupted-import recovery remain open. [[Sessions/2026-12-09-csv-review]]

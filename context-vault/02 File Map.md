@@ -1134,3 +1134,5 @@ CSV review target assessment reuses `scripts/espo-lead-import.mjs` and `scripts/
 `scripts/csv-import-retention.mjs` implements explicit completed-job source retirement; `tests/csv-import-retention.test.mjs` exercises access, target changes, locks and interrupted removal.
 
 `scripts/csv-import-retention.mjs` also inspects and supervises recovery of interrupted source retirement using ownership tokens; `tests/csv-import-retention.test.mjs` covers missing, changed and legacy evidence.
+
+`scripts/espo-recover-confirmed.mjs` implements narrow supervised confirmed-write lock recovery; `tests/espo-recover-confirmed.test.mjs` covers eligibility, ownership changes, audit failure, ambiguous deletion and confirmation gates.
