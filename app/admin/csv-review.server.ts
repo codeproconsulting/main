@@ -5,6 +5,7 @@ import {stageCsvJob,csvJobProgress,loadCsvJob,requestCsvJob,deleteStagedCsvJob} 
 import {boundedBody} from '~/lib/request-body.server';
 import {parseCsv} from '../../scripts/espo-lead-review.mjs';
 import {planEspoCsv} from '../../scripts/espo-lead-plan.mjs';
+import {inspectCsvJob} from '../../scripts/csv-import-inspection.mjs';
 import {reconcileEspoPlan} from '../../scripts/espo-reconcile.mjs';
 import {importEspoPlan} from '../../scripts/espo-lead-import.mjs';
 import {appwriteTarget} from '../../scripts/espo-target-review.mjs';
@@ -40,4 +41,8 @@ export async function reconcileCsvJob(staff:Staff,id:string,refresh:()=>Promise<
 }
 export async function deleteCsvJob(staff:Staff,id:string,confirmed:boolean,refresh:()=>Promise<Staff>){
  enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true'||process.env.CRM_CSV_DELETE_ENABLED!=='true')throw new Response('CSV deletion is unavailable.',{status:404});if(confirmed!==true)throw new Response('Confirm deletion first.',{status:400});const latest=await refresh();enabled(latest);allow(latest.$id===staff.$id);try{return await deleteStagedCsvJob(process.env.CRM_CSV_JOB_DIRECTORY||'',id,staff.$id);}catch{throw new Response('Job could not be deleted. Only your unrequested staged jobs can be removed.',{status:409});}
+}
+
+export async function inspectCsvRecovery(staff:Staff,id:string,refresh:()=>Promise<Staff>){
+ enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true'||process.env.CRM_CSV_INSPECT_ENABLED!=='true')throw new Response('CSV recovery inspection is unavailable.',{status:404});const root=process.env.CRM_CSV_JOB_DIRECTORY||'';let job:Awaited<ReturnType<typeof loadCsvJob>>;try{job=await loadCsvJob(root,id);}catch{throw new Response('CSV job unavailable.',{status:404});}allow(job.manifest.actor===staff.$id);let result:Awaited<ReturnType<typeof inspectCsvJob>>;try{result=await inspectCsvJob(root,id,appwriteTarget({endpoint:process.env.APPWRITE_ENDPOINT,project:process.env.APPWRITE_PROJECT_ID,key:process.env.APPWRITE_API_KEY,database:process.env.APPWRITE_DATABASE_ID}));}catch{throw new Response('Recovery inspection is unavailable. Verify the worker is stopped and inspect the private journal.',{status:503});}const latest=await refresh();enabled(latest);allow(latest.$id===staff.$id);return result;
 }

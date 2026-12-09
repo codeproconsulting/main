@@ -1126,3 +1126,5 @@ CSV review target assessment reuses `scripts/espo-lead-import.mjs` and `scripts/
 `app/admin/csv-job-api.ts` handles authenticated same-origin execution requests; the mobile API shares the same service. `scripts/csv-import-worker.mjs --next` processes at most one valid queued job per invocation.
 
 `scripts/csv-import-jobs.mjs` serializes job request and unrequested-job deletion; `scripts/espo-reconcile.mjs` supplies the read-only aggregate comparison exposed to authorized web/native clients.
+
+`scripts/csv-import-inspection.mjs` adapts the existing Espo journal inspector to staged CSV jobs and checks local lock presence; tests include uncertain writes and incomplete journals.

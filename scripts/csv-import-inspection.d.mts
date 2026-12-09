@@ -1,0 +1,1 @@
+export function inspectCsvJob(root:string,id:string,target:unknown):Promise<{sourceRows:number;confirmed:number;pending:number;pendingPhase:string;pendingMatchesTarget:number;pendingAbsent:number;pendingConflict:number;importLock:string;leadLock:string;staffLock:string;workerLock:boolean;journalLock:boolean;operationLock:boolean}>;

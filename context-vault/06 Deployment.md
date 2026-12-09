@@ -1138,3 +1138,5 @@ CSV execution remains disabled behind `CRM_CSV_EXECUTION_ENABLED` and the existi
 A separately configured single-host scheduler may invoke the worker once with `--next` per cycle after all target, single-writer, backup, recovery and retention acceptance. The execution gate remains disabled until then.
 
 CSV reconciliation and never-requested job deletion have independent default-off gates. The comparison is a live scan; failed/uncertain job recovery and completed-job retention still require supervised procedures.
+
+CSV recovery inspection has its own default-off gate. A retained or absent lock is not evidence a worker or in-flight request has stopped; use supervised recovery procedures.

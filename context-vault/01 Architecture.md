@@ -1099,3 +1099,5 @@ A disabled operator-only CSV job worker uses the existing importer and per-recor
 A gated administrator request binds explicit reviewed-export acceptance to the staged hashes. A separate operator-scheduled worker processes requested jobs once, using exclusive local and target locks; web/native show last recorded progress.
 
 Gated CSV reconciliation compares staged candidates to target records and returns aggregate counts only; it is a live scan. Explicit deletion is restricted to never-requested jobs and serialized with request publication.
+
+Gated CSV recovery inspection reuses the existing journal verifier and target lock reads. Web/native show aggregate pending-state evidence and local lock presence; no lock is released and liveness cannot be inferred.

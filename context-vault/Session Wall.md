@@ -32,16 +32,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-REVIEW-SOURCE | Admin can validate a private CSV and download/share a mapping without changing records. | passed | CSV review, staging, request, progress, reconciliation and unrequested deletion have focused authorization and web/native tests; CRM verifier passed typecheck/tests/build; native typecheck/lint/271 tests and updated focused interaction passed. Native e5e10a0 local only. |
-| CSV-IMPORT-SOURCE | Durable self-service preflight, apply, progress, recovery and reconciliation work end to end. | pending | Gated web/native requests, single-cycle worker, read-only reconciliation and safe deletion of unrequested jobs are implemented. Interrupted-job lock recovery, completed-job retention and real target acceptance remain outstanding. |
+| CSV-REVIEW-SOURCE | Admin can validate a private CSV and download/share a mapping without changing records. | passed | CSV review, staging, request, reconciliation and recovery inspection: CRM verifier passed typecheck/tests/build; native typecheck/lint/271 tests and focused interaction passed. Native 65d517f local only. |
+| CSV-IMPORT-SOURCE | Durable self-service preflight, apply, progress, recovery and reconciliation work end to end. | pending | Gated web/native workflow, worker and read-only recovery inspection implemented. Interrupted-job lock recovery, completed-job retention and real target acceptance remain outstanding. |
 | CSV-IMPORT-EXTERNAL | Verify real target, device, proxy, recovery and deployment before enabling. | pending | Not provisioned, deployed or tested against target. |
 
 ## Exact next actions
 
-1. Poll active Espo import exec session 15117; do not start another importer. Reconcile after completion.
+1. Import paused by user: PID 60216 suspended with SIGSTOP, exec session 15117. Do not resume until explicitly requested; then resume the same process and inspect its outcome and journal, particularly any in-flight request. Do not start another importer.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Implement safe operator inspection and recovery for interrupted or uncertain jobs, with explicit proof of worker stoppage, target checks, audit evidence and no automatic retries; address completed-job retention separately.
+2. Implement supervised recovery evidence and completed-job retention, without releasing locks or retrying uncertain writes automatically. Keep user-paused import stopped.
    Files: `scripts/csv-import-worker.mjs`, `scripts/csv-import-jobs.mjs`, `scripts/espo-import-journal.mjs`, `scripts/espo-reconcile.mjs`, `app/admin/csv-review.server.ts`
 
 ## Known risks and unfinished work
@@ -230,9 +230,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T03:32:43.617Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2MFrmL/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T03:33:27.634Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2MFrmL/test.log`
-- **passed**: `npm run build` (2026-12-09T03:33:34.789Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2MFrmL/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T03:36:58.772Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BoaR7i/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T03:37:43.236Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BoaR7i/test.log`
+- **passed**: `npm run build` (2026-12-09T03:37:55.796Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-BoaR7i/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -430,7 +430,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 4436/5433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
+- **espoMigration**: User paused the live import. PID 60216 is suspended (SIGSTOP; exec session 15117); last progress reported 4600/5433 created, no conflicts or uncertain writes as of that report. The run had no record-boundary pause marker, so an in-flight request may require reconciliation. Do not resume until the user explicitly instructs; then resume the same process and monitor its journal and result, never start a duplicate importer.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.
