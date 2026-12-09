@@ -1172,3 +1172,5 @@ MIG-CSV-STAGE-RECOVERY-01 stages durable deleted-ID reservations and completion 
 MIG-CSV-DELETION-RECOVERY-01 stages default-off supervised creator-scoped interrupted staging deletion inspection and recovery on web/native. Synthetic checks cover confirmation, ownership, changed evidence, locks and job switching. Actual crash, target and device acceptance remain pending; original Espo import locks are untouched. [[Sessions/2026-12-09-csv-deletion-recovery]]
 
 CMS-GHOST-FEATURED-REVIEW-01 adds validated target article IDs and versions to the private read-only comparison. Four synthetic tests pass. Supervised reconciliation and target acceptance remain unfinished; no content changed. [[Sessions/2026-12-08-ghost-featured]]
+
+CMS-GHOST-FEATURED-REVIEW-01 now stages supervised individual comparison-to-editor reconciliation on web/native, including direct unset-to-false and visible article version. Synthetic comparison, CMS service and rendered/native interaction checks pass. Disposable-target/browser/device acceptance remains pending; no automatic writes or cutover. [[Sessions/2026-12-08-ghost-featured]]

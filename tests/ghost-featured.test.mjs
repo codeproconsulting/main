@@ -28,7 +28,7 @@ test('historical comparison distinguishes mismatches, missing and ambiguous reco
  const targets=[{legacyId:'same',metadata:'{"featured":true}',version:1},{$id:'article-changed',legacyId:'changed',metadata:'{"featured":true}',version:2},{legacyId:'unset',metadata:'{}',version:1},{legacyId:'bad',metadata:'broken',version:1},{legacyId:'many',metadata:'{}'},{legacyId:'many',metadata:'{}'}];
  const snapshot=JSON.stringify(targets),rows=compareGhostFeatured(source,targets);
  assert.deepEqual(rows.map(row=>row.result),['match','different','unset-target','invalid-target','missing-target','unknown-source','ambiguous-source','ambiguous-source','ambiguous-target']);
- assert.equal(rows[1].edited,true);assert.equal(rows[1].targetId,'article-changed');assert.equal(rows[1].targetVersion,2);assert.equal(JSON.stringify(targets),snapshot);
+ assert.equal(rows[1].edited,true);assert.equal(rows[1].targetId,'article-changed');assert.equal(rows[1].editorPath,'/admin/blogs/article-changed/edit');assert.equal(rows[1].targetVersion,2);assert.equal(JSON.stringify(targets),snapshot);
 });
 
 test('comparison command only reads Appwrite and writes a private local report',async()=>{

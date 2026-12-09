@@ -1168,3 +1168,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 CSV deletion recovery is in `scripts/csv-import-jobs.mjs`, `app/admin/csv-review.server.ts`, the CSV job API and web/mobile CSV review screens; synthetic recovery tests are in `tests/csv-deletion-recovery.test.mjs`. [[Sessions/2026-12-09-csv-deletion-recovery]]
 
 `scripts/ghost-featured.mjs` builds the private historical featured comparison; valid unique target matches include a target article ID and version for manual review. [[Sessions/2026-12-08-ghost-featured]]
+
+`app/admin/blog-edit.tsx` and native `src/ArticleFeatured.tsx` expose the current version and explicit featured choice for reviewed reconciliation. [[Sessions/2026-12-08-ghost-featured]]

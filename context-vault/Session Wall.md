@@ -30,12 +30,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| GHOST-FEATURED-REVIEW-SOURCE | Reviewers can identify target articles and safely reconcile discrepancies through authorized editorial workflows. | pending | Private read-only comparison now includes valid target IDs and versions; four synthetic tests pass. Review workflow remains to be built. |
+| GHOST-FEATURED-REVIEW-SOURCE | Reviewers can identify target articles and safely reconcile discrepancies through authorized editorial workflows. | passed | Synthetic comparison, 89 CMS service tests, nine rendered web editor tests and two native interaction tests passed. Existing version, access, revision and audit checks remain in force. |
 | GHOST-FEATURED-REVIEW-EXTERNAL | Validate reconciliation on a disposable target and verify migration acceptance before cutover. | pending | Not performed; no production content modified. |
 
 ## Exact next actions
 
-1. Build a reviewed reconciliation workflow using current article version and authorization checks; preserve editorial changes and refuse ambiguous records.
+1. Finish general verification and checkpoint; select the next approved source feature. Disposable-target, browser and device reconciliation acceptance remain pending.
    Files: `scripts/ghost-featured.mjs`, `app/admin/content.server.ts`, `tests/ghost-featured.test.mjs`
 
 2. Keep original Espo import stopped and retained locks intact until independent quiescence and exclusive maintenance evidence exists.
@@ -228,9 +228,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T17:13:21.806Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T17:14:16.171Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/test.log`
-- **passed**: `npm run build` (2026-12-09T17:14:23.448Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T17:16:32.323Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AgVBvv/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T17:17:31.582Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AgVBvv/test.log`
+- **passed**: `npm run build` (2026-12-09T17:17:38.876Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AgVBvv/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

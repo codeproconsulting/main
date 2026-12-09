@@ -16,8 +16,8 @@
     {
       "id": "GHOST-FEATURED-REVIEW-SOURCE",
       "description": "Reviewers can identify target articles and safely reconcile discrepancies through authorized editorial workflows.",
-      "status": "pending",
-      "evidence": "Private read-only comparison now includes valid target IDs and versions; four synthetic tests pass. Review workflow remains to be built."
+      "status": "passed",
+      "evidence": "Synthetic comparison, 89 CMS service tests, nine rendered web editor tests and two native interaction tests passed. Existing version, access, revision and audit checks remain in force."
     },
     {
       "id": "GHOST-FEATURED-REVIEW-EXTERNAL",
@@ -29,7 +29,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Build a reviewed reconciliation workflow using current article version and authorization checks; preserve editorial changes and refuse ambiguous records.",
+      "action": "Finish general verification and checkpoint; select the next approved source feature. Disposable-target, browser and device reconciliation acceptance remain pending.",
       "files": [
         "scripts/ghost-featured.mjs",
         "app/admin/content.server.ts",
@@ -444,24 +444,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T17:13:21.806Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/typecheck.log"
+      "checkedAt": "2026-12-09T17:16:32.323Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AgVBvv/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T17:14:16.171Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/test.log"
+      "checkedAt": "2026-12-09T17:17:31.582Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AgVBvv/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T17:14:23.448Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/build.log"
+      "checkedAt": "2026-12-09T17:17:38.876Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AgVBvv/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T17:14:27.144Z",
-  "verifiedSourceFingerprint": "2406c6537560a27ca30eefa04ea0846ed2135cfbdcf757fed6ecccfb7c7520c2"
+  "updatedAt": "2026-12-09T17:17:44.871Z",
+  "verifiedSourceFingerprint": "9d06e02ff2c886631a368f4e304403f22b1966307d236f69e37ae9c3c7ed0ab1"
 }

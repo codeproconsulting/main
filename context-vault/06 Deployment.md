@@ -1186,3 +1186,5 @@ CSV deleted-ID reservation source is staged but requires coordinated writers, ta
 Supervised CSV deletion recovery is default-off and requires coordinated writers, independent quiescence and disposable-target crash validation. It is separate from the stopped Espo import. See `deploy/CRM-DEPLOYMENT.md` and [[Sessions/2026-12-09-csv-deletion-recovery]].
 
 Ghost featured comparison reports are private and read-only. Target identity/version evidence is not approval to apply changes or switch the public provider. [[Sessions/2026-12-08-ghost-featured]]
+
+The private Ghost featured report supplies editor paths and target versions; editors must review current identity/version and ambiguity before each individual change. Target acceptance remains pending; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-08-ghost-featured]]

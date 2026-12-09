@@ -1147,3 +1147,5 @@ CSV recoverable staging publishes a private intent before creating the job direc
 Deletion of an unrequested CSV job writes a private ID reservation before removing staged files and records completion afterwards. Mixed-version writers and interrupted filesystem operations require operator review. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 Private CSV staging deletion recovery uses creator-bound reservation evidence, bounded private-directory inspection and explicit supervised recovery; it does not establish process quiescence. [[Sessions/2026-12-09-csv-deletion-recovery]]
+
+Ghost featured reconciliation remains a manual per-article action through the existing authorized and versioned editorial service; the comparison report is private and read-only. [[Sessions/2026-12-08-ghost-featured]]
