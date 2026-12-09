@@ -1092,3 +1092,5 @@ CRM-PERMISSION-FILTER-01 web intake-filtered bulk and tag-only membership revali
 CRM-PERMISSION-FILTER-01 stages private communication-filter saved views across web/native, isolated from older clients; target query and release acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]
 
 MOB-MANUAL-DRAFT-01 stages one prepared offline manual-enquiry draft and explicit online submission; broader checks and target/device acceptance remain pending. [[Sessions/2026-12-09-offline-manual-enquiry]]
+
+CRM-ROUTING-AVAILABILITY-01 stages optional working-hours and leave checks for manual/automatic round robin, with deferred intake and web/native disclosure. Target/device and release acceptance remain pending. [[Sessions/2026-12-09-routing-availability]]

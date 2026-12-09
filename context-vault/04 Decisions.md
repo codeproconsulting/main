@@ -1002,3 +1002,5 @@ A cooperative import pause is checked only between fully handled records and is 
 Permission-filter views use a separate namespace and explicit mobile capability to prevent old releases from silently dropping the filter; activation requires mixed-version acceptance. [[Sessions/2026-12-08-permission-filter]]
 
 Reserve an offline manual enquiry token before draft storage to prevent reuse. If the subsequent draft write fails, require an online refresh instead of risking duplicate submission. [[Sessions/2026-12-09-offline-manual-enquiry]]
+
+When availability-aware routing is enabled, missing or invalid schedules and leave exclude a counselor; do not silently treat missing availability as available. [[Sessions/2026-12-09-routing-availability]]

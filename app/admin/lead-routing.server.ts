@@ -1,3 +1,4 @@
+import {availabilityContains,parseAvailability,parseLeave} from './counselor-availability';
 import {preferredIntakeLanguage} from './intake-language';
 import {routingSpecialties,parseRoutingSpecialties,matchesRoutingSpecialties,type RoutingSpecialties} from './routing-specialties';
 import { AppwriteError, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
@@ -51,6 +52,11 @@ export async function saveRoutingSpecialties(staff:Staff,id:string,input:{expect
  });
 }
 
+function currentlyAvailable(row:Staff,now:number){
+ const profile=row as Staff&{availabilitySchedule?:string;availabilityLeave?:string};
+ try{const schedule=profile.availabilitySchedule?parseAvailability(JSON.parse(profile.availabilitySchedule)):null,leave=parseLeave(profile.availabilityLeave?JSON.parse(profile.availabilityLeave):[]);return !!schedule&&!!leave&&availabilityContains(schedule,new Date(now).toISOString(),new Date(now+1).toISOString(),leave);}catch{return false;}
+}
+
 export function routeEnquiry(staff: Staff, id: string, form: FormData, automatic = false,guard?: (lead:Lead)=>Promise<void>) {
   allow(staff.active && canManage(staff));
   return updateLead(staff, id, form, "bulk", async lead => {
@@ -77,8 +83,10 @@ export function routeEnquiry(staff: Staff, id: string, form: FormData, automatic
       if(rules.some(rule=>rule.branches.length)){if(process.env.CRM_ROUTING_BRANCH_ENABLED!=='true')throw new Response('Branch matching must be enabled to use existing rules.',{status:503});if(lead.teamId)try{const team=await getDocument<{status:string;branch:string}>('crm_teams',lead.teamId);if(team.status==='active'&&typeof team.branch==='string'&&team.branch.length<=150)branch=team.branch;}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;}}
       if(rules.some(rule=>rule.languages.length)){try{const preference=await getDocument<{leadId:string;language:string}>('lead_communication',lead.$id);if(preference.leadId!==lead.$id||typeof preference.language!=='string'||preference.language.length>100)throw new Response('Enquiry language needs review.',{status:503});language=preference.language;}catch(error){if(!(error instanceof AppwriteError&&error.status===404))throw error;language=preferredIntakeLanguage(lead.details);}}
     }
+    if(process.env.CRM_ROUTING_AVAILABILITY_ENABLED==="true"&&process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED!=="true")throw new Response("Counselor availability routing is not configured.",{status:503});
+    const now=Date.now();
     const candidates = roster.documents
-      .filter(row => !row.revocationPending && row.routingAvailability === "available" && /^(?:[1-9][0-9]?|100)$/.test(row.routingCapacity ?? "") && (process.env.CRM_ROUTING_SPECIALTIES_ENABLED!=="true"||matchesRoutingSpecialties(parseRoutingSpecialties(row.routingSpecialties),lead,language,branch)))
+      .filter(row => !row.revocationPending && (process.env.CRM_ROUTING_AVAILABILITY_ENABLED!=="true"||currentlyAvailable(row,now)) && row.routingAvailability === "available" && /^(?:[1-9][0-9]?|100)$/.test(row.routingCapacity ?? "") && (process.env.CRM_ROUTING_SPECIALTIES_ENABLED!=="true"||matchesRoutingSpecialties(parseRoutingSpecialties(row.routingSpecialties),lead,language,branch)))
       .sort((a, b) => a.$id < b.$id ? -1 : a.$id > b.$id ? 1 : 0);
     const start = candidates.findIndex(row => row.$id > (last?.routedCounselor ?? ""));
     const split = Math.max(0, start);
@@ -88,7 +96,7 @@ export function routeEnquiry(staff: Staff, id: string, form: FormData, automatic
       const workloads = await Promise.all(chunk.map(counselor => listDocuments("leads", [
         query("equal", "owner", [counselor.$id]), query("equal", "stage", [...activeStages]), query("limit", undefined, [1]),
       ])));
-      const next = chunk.find((counselor, index) => workloads[index].total < Number(counselor.routingCapacity));
+      const next = chunk.find((counselor, index) => workloads[index].total < Number(counselor.routingCapacity) && (process.env.CRM_ROUTING_AVAILABILITY_ENABLED!=="true"||currentlyAvailable(counselor,Date.now())));
       if (next) {
         const nextTime = Math.max(Date.now(), (Date.parse(last?.routedAt ?? "") || 0) + 1);
         return { routedCounselor: next.$id, routedAt: new Date(nextTime).toISOString() };

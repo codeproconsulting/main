@@ -470,6 +470,16 @@ test('round robin persists turn order, respects capacity and pause, and audits a
 });
 
 
+test('round robin respects configured working hours and leave without assigning unavailable counselors',async()=>{
+ const originalNow=Date.now;Date.now=()=>Date.parse('2030-01-07T12:00:00Z');process.env.CRM_ROUTING_AVAILABILITY_ENABLED='true';process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED='true';
+ try{const alternate={...counselor,$id:'synthetic-alternate'};profiles.set(alternate.$id,alternate);for(const id of [counselor.$id,alternate.$id])await routing.saveRoutingSettings(manager,form({counselor:id,capacity:'10',availability:'available'}));
+  const schedule=JSON.stringify({timezone:'UTC',windows:[{day:1,start:540,end:1020}]});profiles.set(counselor.$id,{...profiles.get(counselor.$id),availabilitySchedule:schedule,availabilityLeave:JSON.stringify([{start:'2030-01-07',end:'2030-01-07'}])});profiles.set(alternate.$id,{...profiles.get(alternate.$id),availabilitySchedule:schedule});
+  const lead=await manual.createManualLead(manager,form());await routing.routeEnquiry(manager,lead.$id,form({version:'1',reason:'Synthetic routing'}));assert.equal(leads.get(lead.$id).owner,alternate.$id);
+  profiles.set(alternate.$id,{...profiles.get(alternate.$id),availabilitySchedule:'invalid'});const deferred=await manual.createManualLead(manager,form({submissionId:'00000000-0000-4000-8000-000000000099'}));await assert.rejects(()=>routing.routeEnquiry(manager,deferred.$id,form({version:'1',reason:'Synthetic routing'})),errorStatus(409));assert.equal(leads.get(deferred.$id).owner,'');
+  delete process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED;await assert.rejects(()=>routing.routeEnquiry(manager,deferred.$id,form({version:'1',reason:'Synthetic routing'})),errorStatus(503));
+ }finally{Date.now=originalNow;delete process.env.CRM_ROUTING_AVAILABILITY_ENABLED;delete process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED;}
+});
+
 test('routing specialties preserve access, version and all matching criteria',async()=>{
  process.env.CRM_ROUTING_SPECIALTIES_ENABLED='true';try{
   const alternate={...counselor,$id:'synthetic-alternate'};profiles.set(alternate.$id,alternate);
@@ -517,6 +527,10 @@ test('intake worker assigns only queued website enquiries and retries deferred c
  assert.equal((await worker.routeIntakePage(manager.$id)).assigned,0);
 });
 
+
+test('intake routing defers outside working hours and retries when a counselor becomes available',async()=>{
+ const originalNow=Date.now;Date.now=()=>Date.parse('2030-01-07T12:00:00Z');process.env.CRM_ROUTING_AVAILABILITY_ENABLED='true';process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED='true';try{await routing.saveRoutingSettings(manager,form({counselor:counselor.$id,availability:'available',capacity:'5'}));const lead=await manual.createManualLead(manager,form());leads.set(lead.$id,{...lead,intakeRouting:'pending'});const first=await worker.routeIntakePage(manager.$id);assert.equal(first.deferred,1);assert.equal(leads.get(lead.$id).owner,'');profiles.set(counselor.$id,{...profiles.get(counselor.$id),availabilitySchedule:JSON.stringify({timezone:'UTC',windows:[{day:1,start:540,end:1020}]})});const second=await worker.routeIntakePage(manager.$id);assert.equal(second.assigned,1);assert.equal(leads.get(lead.$id).owner,counselor.$id);}finally{Date.now=originalNow;delete process.env.CRM_ROUTING_AVAILABILITY_ENABLED;delete process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED;}
+});
 
 test('restricted managers see and change only team enquiries and fail closed after team changes',async()=>{
  const unclassified=await manual.createManualLead(manager,form());

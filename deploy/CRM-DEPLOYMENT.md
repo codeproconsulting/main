@@ -799,3 +799,7 @@ Before enabling, provision and verify the optional lead attribute, deploy compat
 ### Offline manual enquiry drafts (source only)
 
 `CRM_OFFLINE_MANUAL_LEAD_ENABLED` defaults off. When explicitly requested by the native client, the workspace can issue one account-bound form identifier for an encrypted offline draft. The device reserves the identifier once and still requires an online, authenticated submission; it is not an automatic background upload. A crash between reservation and saving may consume that form without creating a draft, requiring an online refresh. Existing manual enquiry validation and duplicate safeguards apply on submission. Validate secure-storage failures, actual device lifecycle, role changes and compatible API/native releases before enabling. No target or release acceptance is implied.
+
+### Availability-aware round robin (source only)
+
+`CRM_ROUTING_AVAILABILITY_ENABLED` defaults off and requires `CRM_COUNSELOR_AVAILABILITY_ENABLED`. When enabled, both manual and automatic round robin consider the current local working-hours schedule and recorded days off. Counselors with missing or invalid schedules or invalid leave are ineligible; an unavailable roster leaves the enquiry unassigned and the automatic worker defers it. Manual assignment and appointment rules remain separate. Configure staff schedules before enabling, then verify target staff fields, distributed lock behavior, timezones, load and user-facing behavior. No production activation or target acceptance is implied.

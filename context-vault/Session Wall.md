@@ -3,45 +3,45 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-offline-manual-enquiry]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-routing-availability]].
 
 ## Resume here
 
-**Session:** 2026-12-09-offline-manual-enquiry
+**Session:** 2026-12-09-routing-availability
 
-**Active feature:** MOB-MANUAL-DRAFT-01
+**Active feature:** CRM-ROUTING-AVAILABILITY-01
 
 **State:** in_progress
 
-**Objective:** Allow staff to start one encrypted manual enquiry draft from a prepared offline workspace and submit it explicitly when online.
+**Objective:** Use recorded counselor working hours and days off in manual and automatic round-robin assignment.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Issue an account-bound one-use form in an opt-in workspace response
-- Reserve its identifier safely and restore drafts in native encrypted storage
-- Preserve server validation and explicit online submission
+- Evaluate current counselor schedule and leave under existing routing locks
+- Defer unassigned intake until an eligible counselor is available
+- Disclose routing behavior on web and native availability screens
 
 ## Out of scope
 
-- Background submission or multiple queued new enquiries
-- Target provisioning, deployment and physical-device acceptance
+- Changes to manual assignment or appointment booking
+- Production rollout and target verification
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| OFFLINE-MANUAL-SOURCE | Prepared offline forms can start one private draft, with account and expiry checks and no duplicate token reuse. | passed | Focused synthetic server, encrypted cache, reservation failure and native form checks pass; CRM verifier passed typecheck/tests/build, native typecheck/lint/254 tests passed. Native commit cbbdf2e is local. |
-| OFFLINE-MANUAL-EXTERNAL | Verify real device lifecycle, target authorization and coordinated release. | pending | Target and physical-device testing are not performed. |
+| ROUTING-AVAIL-SOURCE | Round-robin filters unavailable counselors and safely defers automatic intake. | passed | Focused synthetic service, worker and API checks pass; CRM typecheck/tests/build and native typecheck/lint/255 tests pass. Native commit 43931dc remains local. |
+| ROUTING-AVAIL-EXTERNAL | Verify target schema, timezone/lock behavior, load and real clients before activation. | pending | Not deployed or tested against target. |
 
 ## Exact next actions
 
-1. Poll existing import exec session 15117; do not start another importer. Reconcile after completion.
+1. Poll active Espo import exec session 15117; do not start another importer. Reconcile after completion.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Verify prepared offline manual drafts on target and real device before activation; continue independent approved source features.
-   Files: `app/admin/mobile-api.ts`, `../Proconsulting-App/src/manual-enquiry-draft.ts`, `../Proconsulting-App/src/ManualLeadCreate.tsx`
+2. Verify target schema, timezone/lock behavior, load and real clients before activation; continue independent approved source features.
+   Files: `app/admin/lead-routing.server.ts`, `../Proconsulting-App/src/CounselorAvailability.tsx`
 
 ## Known risks and unfinished work
 
@@ -229,9 +229,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T01:54:05.934Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p8cf8m/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T01:54:50.451Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p8cf8m/test.log`
-- **passed**: `npm run build` (2026-12-09T01:54:58.114Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p8cf8m/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T01:59:37.505Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KhMs6X/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T02:00:19.622Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KhMs6X/test.log`
+- **passed**: `npm run build` (2026-12-09T02:00:26.909Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KhMs6X/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -429,7 +429,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 1093/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 1277/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

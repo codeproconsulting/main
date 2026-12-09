@@ -476,7 +476,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
 
     assert.equal((await send('counselor-availability',auth)).status,404);
     process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED='true';process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED='true';
-    const availabilityGet=await send('counselor-availability',auth);assert.equal(availabilityGet.status,200);assert.match(availabilityGet.headers.get('Cache-Control'),/no-store/);assert.equal((await availabilityGet.json()).schedule,null);
+    const availabilityGet=await send('counselor-availability',auth);assert.equal(availabilityGet.status,200);assert.match(availabilityGet.headers.get('Cache-Control'),/no-store/);assert.equal((await availabilityGet.json()).schedule,null);process.env.CRM_ROUTING_AVAILABILITY_ENABLED='true';assert.equal((await(await send('counselor-availability',auth)).json()).routingEnforced,true);delete process.env.CRM_ROUTING_AVAILABILITY_ENABLED;
     const availabilitySave=body=>send('counselor-availability',{...auth,method:'PATCH',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
     const schedule={timezone:'Europe/London',windows:[{day:1,start:540,end:1020}]};assert.equal((await availabilitySave({expected:'',schedule,staffId:'other'})).status,400);assert.equal((await availabilitySave({expected:'',schedule})).status,200);assert.equal((await availabilitySave({expected:'',schedule})).status,409);
     const preview=await send('lead-counselor-availability?id=owned',auth);assert.equal(preview.status,200);assert.equal((await preview.json()).schedule.timezone,'Europe/London');assert.equal((await send('lead-counselor-availability?id=foreign',auth)).status,403);

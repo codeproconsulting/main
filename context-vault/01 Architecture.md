@@ -1079,3 +1079,5 @@ Future Espo import runs can opt into a private cooperative-pause marker checked 
 Communication-filter saved views use a separate hashed staff namespace within private `lead_views`, allowing older clients to see only views they can apply. This is source-only until target query and mixed-version acceptance. [[Sessions/2026-12-08-permission-filter]]
 
 An opt-in mobile workspace can provide a single account-bound manual enquiry form identifier for encrypted offline draft preparation; writes remain explicit and online. [[Sessions/2026-12-09-offline-manual-enquiry]]
+
+Optional round-robin availability routing reads counselor working hours and leave under the existing staff-access lock; unassignable intake stays queued. [[Sessions/2026-12-09-routing-availability]]
