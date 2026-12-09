@@ -41,6 +41,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 2. Preserve unfinished CSV intent-recovery source and tests; resume only after the import task.
    Files: `scripts/csv-import-jobs.mjs`, `tests/csv-stage-intent-recovery.test.mjs`
 
+3. Native custom-field settings source is staged and locally checked; validate target/device separately. Continue approved source work while awaiting Hermes import evidence.
+   Files: `app/admin/custom-fields.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+
 ## Known risks and unfinished work
 
 - Appointment/case reminder adapters remain separately gated; external provider delivery is not configured.
@@ -229,9 +232,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T17:33:39.308Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CD6Z8W/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T17:34:32.992Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CD6Z8W/test.log`
-- **passed**: `npm run build` (2026-12-09T17:34:40.256Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CD6Z8W/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T17:45:20.187Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJIH4s/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T17:46:10.095Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJIH4s/test.log`
+- **passed**: `npm run build` (2026-12-09T17:46:17.736Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJIH4s/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

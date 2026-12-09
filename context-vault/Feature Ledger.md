@@ -1178,3 +1178,5 @@ CMS-GHOST-FEATURED-REVIEW-01 now stages supervised individual comparison-to-edit
 CMS-VISUAL-LINK-RECOVERY-01 stages bounded unfinished mobile link-address recovery within the private visual draft, with validated field references and save/structure safeguards. Synthetic component and validation checks pass; target/device and compatibility acceptance remain pending. [[Sessions/2026-12-08-visual-recovery]]
 
 MIG-CSV-INTENT-RECOVERY-01 stages supervised recovery of intact jobs left with staging intents on web/native. Synthetic evidence, ownership, confirmation, failure and job-switch tests pass; partial jobs require operator review and crash/target/device acceptance remains pending. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+MOB-CUSTOM-FIELD-SETTINGS-01 stages manager custom-field definition management on native using the existing web service. Synthetic mobile API role/gate and native edit tests pass; target/device and release acceptance remain pending. [[Sessions/2026-12-09-mobile-custom-field-settings]]

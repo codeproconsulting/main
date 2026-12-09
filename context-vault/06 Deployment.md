@@ -1192,3 +1192,5 @@ The private Ghost featured report supplies editor paths and target versions; edi
 The new native visual link-recovery form is not understood by older clients; require coordinated client rollout and target/device validation. Private recovery and visual-editor gates remain unchanged. [[Sessions/2026-12-08-visual-recovery]]
 
 Intact CSV staging-intent recovery is default-off and depends on independently verified writer quiescence, exclusive maintenance and disposable-target acceptance; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+Native custom-field settings require the existing custom-field schema and gate plus the separately default-off mobile settings gate; test roles, stale writes and device behavior before rollout. [[Sessions/2026-12-09-mobile-custom-field-settings]]

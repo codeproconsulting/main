@@ -37,6 +37,15 @@
         "scripts/csv-import-jobs.mjs",
         "tests/csv-stage-intent-recovery.test.mjs"
       ]
+    },
+    {
+      "order": 3,
+      "action": "Native custom-field settings source is staged and locally checked; validate target/device separately. Continue approved source work while awaiting Hermes import evidence.",
+      "files": [
+        "app/admin/custom-fields.server.ts",
+        "app/admin/mobile-api.ts",
+        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
+      ]
     }
   ],
   "knownRisks": [
@@ -440,24 +449,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T17:33:39.308Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CD6Z8W/typecheck.log"
+      "checkedAt": "2026-12-09T17:45:20.187Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJIH4s/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T17:34:32.992Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CD6Z8W/test.log"
+      "checkedAt": "2026-12-09T17:46:10.095Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJIH4s/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T17:34:40.256Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CD6Z8W/build.log"
+      "checkedAt": "2026-12-09T17:46:17.736Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJIH4s/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T17:34:51.255Z",
-  "verifiedSourceFingerprint": "6fd9f0e62b989d421be74fdcb00f2f87b90bb4c6bf0d3451ed25af68227cc482"
+  "updatedAt": "2026-12-09T17:46:27.109Z",
+  "verifiedSourceFingerprint": "117b9a76c61d54789072a776e63c3f29278704a10f3180cbba5a804ff598f551"
 }

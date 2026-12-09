@@ -1445,3 +1445,5 @@ Individual reviewed Ghost featured reconciliation is staged through private comp
 Native visual recovery now stages unfinished link-address drafts. The new form type needs coordinated client rollout and target/device acceptance. [[Sessions/2026-12-08-visual-recovery]]
 
 Supervised intact CSV staging-intent recovery is staged behind a default-off gate. Actual crash, target and device acceptance remain pending; this does not recover the stopped Espo import. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+Native manager custom-field settings are staged behind a separate default-off gate; target/device and release acceptance remain pending. [[Sessions/2026-12-09-mobile-custom-field-settings]]

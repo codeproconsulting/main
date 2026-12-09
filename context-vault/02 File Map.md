@@ -1174,3 +1174,5 @@ CSV deletion recovery is in `scripts/csv-import-jobs.mjs`, `app/admin/csv-review
 Native `src/ArticleVisualEditor.tsx` and `src/visual-form-draft.ts` hold and validate unfinished link addresses within private visual recovery. [[Sessions/2026-12-08-visual-recovery]]
 
 CSV staging-intent inspection/recovery lives in `scripts/csv-import-jobs.mjs`, CSV review service/API and web/native review clients; synthetic checks include `tests/csv-stage-intent-recovery.test.mjs`. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+`src/CustomFieldSettings.tsx` in the mobile checkout and the `custom-field-settings` mobile API expose existing versioned custom-field definition management. [[Sessions/2026-12-09-mobile-custom-field-settings]]
