@@ -1152,3 +1152,5 @@ REPORT-CASE-STAGE-COHORTS-01 stages current linked case counts by type and stage
 CRM-LEAD-TIMELINE-CHANGES-01 stages scoped completed assignment, stage and priority before/after history on web/native from existing audit records. Synthetic projection and authenticated API checks pass; target/browser/device and release acceptance remain pending. [[Sessions/2026-12-09-lead-timeline-changes]]
 
 MOB-PIPELINE-01 stages native scoped stage browsing, independently paged results and enquiry navigation using the existing lead-list API. Focused interaction/route tests pass; target load, device and release acceptance remain pending. [[Sessions/2026-12-09-mobile-pipeline]]
+
+MOB-PIPELINE-01 now stages an explicitly partial offline pipeline over the encrypted workspace, with eligible saved edit, note and follow-up forms. Focused synthetic interactions pass; process-death, device and target acceptance remain pending. [[Sessions/2026-12-09-mobile-pipeline]]

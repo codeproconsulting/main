@@ -13,14 +13,14 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **State:** in_progress
 
-**Objective:** Add a native scoped stage pipeline using existing server paging and enquiry access.
+**Objective:** Extend the native pipeline with encrypted offline saved-enquiry browsing and existing queued actions.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Mobile stage selection, paged scoped cards and enquiry navigation
-- Fail-closed filtering and background access refresh
+- Partial saved pipeline grouped by stage with clearly labeled offline data
+- Account-bound saved note, edit and follow-up forms through existing offline queue
 
 ## Out of scope
 
@@ -30,12 +30,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| MOBILE-PIPELINE-SOURCE | Native staff can browse and open stage-filtered enquiries with scoped server paging. | passed | Focused native stage/paging/navigation/denial and route tests passed; native typecheck/lint/280 tests and CRM verifier typecheck/tests/build passed. Native da82a65 local only. |
-| MOBILE-PIPELINE-EXTERNAL | Target index/load and actual device acceptance before rollout. | pending | Not deployed. |
+| MOBILE-PIPELINE-OFFLINE-SOURCE | Offline pipeline displays only saved enquiries and exposes only eligible queued actions without network access. | passed | Focused offline stage and action eligibility interaction passed; native typecheck/lint/281 tests passed after busy guard; CRM verifier passed typecheck/tests/build. Native 56c3ce0 and 39f38f2 local only. |
+| MOBILE-PIPELINE-EXTERNAL | Device, target and release acceptance. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Select next approved unfinished source feature; verify pipeline pagination, device UI and target query load before release.
+1. Select next approved unfinished source feature; verify saved pipeline on device, process-death and target before release.
    Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-mobile-pipeline.md`
 
 2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
@@ -227,9 +227,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T08:22:50.542Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dawh9z/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T08:23:39.896Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dawh9z/test.log`
-- **passed**: `npm run build` (2026-12-09T08:23:47.416Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dawh9z/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T08:26:28.407Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y0M1kz/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T08:27:17.479Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y0M1kz/test.log`
+- **passed**: `npm run build` (2026-12-09T08:27:24.828Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y0M1kz/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

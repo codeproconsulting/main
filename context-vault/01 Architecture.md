@@ -1129,3 +1129,5 @@ Application cohort scans also aggregate current linked case stages by type; case
 Enquiry timelines may project validated assignment, stage and priority differences from completed lead-change audit records. Mobile resolves staff labels server-side, using a generic label when the existing directory cannot resolve an identity. [[Sessions/2026-12-09-lead-timeline-changes]]
 
 The native pipeline browses one selected stage per paged, scoped lead API request and opens the existing enquiry workspace; it does not cache pipeline pages or change stages directly. [[Sessions/2026-12-09-mobile-pipeline]]
+
+When offline, native pipeline reads only the existing account-bound encrypted workspace and offers eligible existing offline queues; it does not fetch or claim complete counts. [[Sessions/2026-12-09-mobile-pipeline]]

@@ -1152,3 +1152,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 - `app/admin/activity-change.ts` validates the completed lead audit differences displayed in scoped enquiry timelines. [[Sessions/2026-12-09-lead-timeline-changes]]
 
 - Native `src/Pipeline.tsx` and `src/app/pipeline.tsx` implement the mobile stage pipeline using the existing lead list API. [[Sessions/2026-12-09-mobile-pipeline]]
+
+- Native `src/OfflinePipeline.tsx` renders the saved subset and delegates eligible actions to existing encrypted offline forms. [[Sessions/2026-12-09-mobile-pipeline]]

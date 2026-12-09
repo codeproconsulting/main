@@ -4,24 +4,24 @@
   "sessionId": "2026-12-09-mobile-pipeline",
   "sessionStatus": "in_progress",
   "activeFeature": "MOB-PIPELINE-01",
-  "objective": "Add a native scoped stage pipeline using existing server paging and enquiry access.",
+  "objective": "Extend the native pipeline with encrypted offline saved-enquiry browsing and existing queued actions.",
   "scope": [
-    "Mobile stage selection, paged scoped cards and enquiry navigation",
-    "Fail-closed filtering and background access refresh"
+    "Partial saved pipeline grouped by stage with clearly labeled offline data",
+    "Account-bound saved note, edit and follow-up forms through existing offline queue"
   ],
   "outOfScope": [
     "Drag-and-drop mutation, production deployment and import recovery"
   ],
   "acceptance": [
     {
-      "id": "MOBILE-PIPELINE-SOURCE",
-      "description": "Native staff can browse and open stage-filtered enquiries with scoped server paging.",
+      "id": "MOBILE-PIPELINE-OFFLINE-SOURCE",
+      "description": "Offline pipeline displays only saved enquiries and exposes only eligible queued actions without network access.",
       "status": "passed",
-      "evidence": "Focused native stage/paging/navigation/denial and route tests passed; native typecheck/lint/280 tests and CRM verifier typecheck/tests/build passed. Native da82a65 local only."
+      "evidence": "Focused offline stage and action eligibility interaction passed; native typecheck/lint/281 tests passed after busy guard; CRM verifier passed typecheck/tests/build. Native 56c3ce0 and 39f38f2 local only."
     },
     {
       "id": "MOBILE-PIPELINE-EXTERNAL",
-      "description": "Target index/load and actual device acceptance before rollout.",
+      "description": "Device, target and release acceptance.",
       "status": "pending",
       "evidence": "Not deployed."
     }
@@ -29,7 +29,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Select next approved unfinished source feature; verify pipeline pagination, device UI and target query load before release.",
+      "action": "Select next approved unfinished source feature; verify saved pipeline on device, process-death and target before release.",
       "files": [
         "context-vault/Feature Ledger.md",
         "context-vault/Sessions/2026-12-09-mobile-pipeline.md"
@@ -443,24 +443,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:22:50.542Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dawh9z/typecheck.log"
+      "checkedAt": "2026-12-09T08:26:28.407Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y0M1kz/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:23:39.896Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dawh9z/test.log"
+      "checkedAt": "2026-12-09T08:27:17.479Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y0M1kz/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:23:47.416Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dawh9z/build.log"
+      "checkedAt": "2026-12-09T08:27:24.828Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y0M1kz/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T08:24:02.450Z",
+  "updatedAt": "2026-12-09T08:28:00.057Z",
   "verifiedSourceFingerprint": "7ffd2ab3912f1bf9647a71b25f7f989939b6298a8c974d5f02395779e544ca1a"
 }
