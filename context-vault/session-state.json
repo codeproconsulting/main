@@ -19,13 +19,13 @@
       "id": "CSV-REVIEW-SOURCE",
       "description": "Admin can validate a private CSV and download/share a mapping without changing records.",
       "status": "passed",
-      "evidence": "CSV review, staging, request, reconciliation and recovery inspection: CRM verifier passed typecheck/tests/build; native typecheck/lint/271 tests and focused interaction passed. Native 65d517f local only."
+      "evidence": "CSV workflow, inspection and completed-job retirement have focused authorization and web/native interaction checks; CRM verifier passed typecheck/tests/build; native typecheck/lint/272 tests passed. Native 487a178 local only."
     },
     {
       "id": "CSV-IMPORT-SOURCE",
       "description": "Durable self-service preflight, apply, progress, recovery and reconciliation work end to end.",
       "status": "pending",
-      "evidence": "Gated web/native workflow, single-cycle worker, read-only journal inspection and private recovery evidence report are implemented. Supervised lock recovery, completed-job retention and actual target acceptance remain outstanding."
+      "evidence": "Gated web/native requests, worker, read-only inspection, reconciliation and explicit completed-job source retirement implemented. Interrupted-job lock and partial-retirement recovery, multi-host and target acceptance remain outstanding."
     },
     {
       "id": "CSV-IMPORT-EXTERNAL",
@@ -45,12 +45,12 @@
     },
     {
       "order": 2,
-      "action": "Implement completed-job retention and supervised recovery support without deleting audit evidence or automatically retrying ambiguous writes; preserve retained live import locks.",
+      "action": "Implement supervised recovery for interrupted jobs and partial retention, preserving immutable audit evidence and preventing automatic retries; retain the original stopped import locks until delayed requests are ruled out.",
       "files": [
-        "scripts/espo-recovery-evidence.mjs",
+        "scripts/csv-import-retention.mjs",
         "scripts/csv-import-jobs.mjs",
-        "scripts/csv-import-worker.mjs",
-        "app/admin/csv-review.server.ts"
+        "scripts/espo-recovery-evidence.mjs",
+        "scripts/espo-import-journal.mjs"
       ]
     }
   ],
@@ -453,24 +453,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T04:51:50.595Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SABWBk/typecheck.log"
+      "checkedAt": "2026-12-09T04:57:35.592Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6mBTiH/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T04:52:35.212Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SABWBk/test.log"
+      "checkedAt": "2026-12-09T04:58:19.812Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6mBTiH/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T04:52:42.542Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SABWBk/build.log"
+      "checkedAt": "2026-12-09T04:58:27.157Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6mBTiH/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T04:53:04.348Z",
-  "verifiedSourceFingerprint": "abb75b326d89b4707eabfbbc2efbe477caef8734c5016f10ec56d17843f7968e"
+  "updatedAt": "2026-12-09T04:58:39.086Z",
+  "verifiedSourceFingerprint": "5ebd3ab3b9a16934e5503376be6215316823db15e9a483de7200f0cbb3791a39"
 }

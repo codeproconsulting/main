@@ -1118,3 +1118,5 @@ MIG-CSV-SELF-SERVICE-01 stages read-only aggregate reconciliation and safe delet
 MIG-CSV-SELF-SERVICE-01 adds gated web/native read-only journal and lock inspection. Safe lock recovery, completed-job retention and target/device acceptance remain open. [[Sessions/2026-12-09-csv-review]]
 
 MIG-CSV-SELF-SERVICE-01 adds a read-only private recovery evidence report; automated lock recovery and completed-job retention remain open. [[Sessions/2026-12-09-csv-review]]
+
+MIG-CSV-SELF-SERVICE-01 adds gated completed-job source retirement with retained journal and progress; interrupted-removal recovery, real target and deployment acceptance remain open. [[Sessions/2026-12-09-csv-review]]

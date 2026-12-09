@@ -1028,3 +1028,5 @@ Never delete requested or started job evidence through the CRM. Unrequested dele
 Recovery inspection reports journal/target evidence without asserting worker stoppage or releasing locks. A shared local worker lock may belong to another job.
 
 Recovery reports must not equate matching records or lock state with a stopped worker or exhausted network requests. Lock release and retries remain supervised.
+
+Completed-job retirement requires creator confirmation, current admin access, complete journal, no retained source lock and an all-matched unchanged live comparison. It preserves audit evidence and fails closed on interrupted deletion.

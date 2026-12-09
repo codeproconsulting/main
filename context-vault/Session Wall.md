@@ -32,8 +32,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-REVIEW-SOURCE | Admin can validate a private CSV and download/share a mapping without changing records. | passed | CSV review, staging, request, reconciliation and recovery inspection: CRM verifier passed typecheck/tests/build; native typecheck/lint/271 tests and focused interaction passed. Native 65d517f local only. |
-| CSV-IMPORT-SOURCE | Durable self-service preflight, apply, progress, recovery and reconciliation work end to end. | pending | Gated web/native workflow, single-cycle worker, read-only journal inspection and private recovery evidence report are implemented. Supervised lock recovery, completed-job retention and actual target acceptance remain outstanding. |
+| CSV-REVIEW-SOURCE | Admin can validate a private CSV and download/share a mapping without changing records. | passed | CSV workflow, inspection and completed-job retirement have focused authorization and web/native interaction checks; CRM verifier passed typecheck/tests/build; native typecheck/lint/272 tests passed. Native 487a178 local only. |
+| CSV-IMPORT-SOURCE | Durable self-service preflight, apply, progress, recovery and reconciliation work end to end. | pending | Gated web/native requests, worker, read-only inspection, reconciliation and explicit completed-job source retirement implemented. Interrupted-job lock and partial-retirement recovery, multi-host and target acceptance remain outstanding. |
 | CSV-IMPORT-EXTERNAL | Verify real target, device, proxy, recovery and deployment before enabling. | pending | Not provisioned, deployed or tested against target. |
 
 ## Exact next actions
@@ -41,8 +41,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 1. Obtain VPS/Appwrite evidence that delayed requests from the stopped import cannot complete; then supervise reconciliation and exact owned-lock recovery before resuming with a new journal. Full read-only comparison matched 4611, missing 822; do not start another importer yet.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Implement completed-job retention and supervised recovery support without deleting audit evidence or automatically retrying ambiguous writes; preserve retained live import locks.
-   Files: `scripts/espo-recovery-evidence.mjs`, `scripts/csv-import-jobs.mjs`, `scripts/csv-import-worker.mjs`, `app/admin/csv-review.server.ts`
+2. Implement supervised recovery for interrupted jobs and partial retention, preserving immutable audit evidence and preventing automatic retries; retain the original stopped import locks until delayed requests are ruled out.
+   Files: `scripts/csv-import-retention.mjs`, `scripts/csv-import-jobs.mjs`, `scripts/espo-recovery-evidence.mjs`, `scripts/espo-import-journal.mjs`
 
 ## Known risks and unfinished work
 
@@ -230,9 +230,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T04:51:50.595Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SABWBk/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T04:52:35.212Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SABWBk/test.log`
-- **passed**: `npm run build` (2026-12-09T04:52:42.542Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SABWBk/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T04:57:35.592Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6mBTiH/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T04:58:19.812Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6mBTiH/test.log`
+- **passed**: `npm run build` (2026-12-09T04:58:27.157Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6mBTiH/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

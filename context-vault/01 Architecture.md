@@ -1103,3 +1103,5 @@ Gated CSV reconciliation compares staged candidates to target records and return
 Gated CSV recovery inspection reuses the existing journal verifier and target lock reads. Web/native show aggregate pending-state evidence and local lock presence; no lock is released and liveness cannot be inferred.
 
 Operator recovery evidence combines the existing journal inspection and live target reconciliation into an aggregate private report; it cannot establish process or network quiescence and never releases locks.
+
+The gated completed-job retention operation rechecks the journal and live target, serializes against the local worker and job operations, removes only staged CSV/mapping, and retains journal, progress and hash-bound evidence. Interrupted removal remains locked for review.

@@ -1142,3 +1142,5 @@ CSV reconciliation and never-requested job deletion have independent default-off
 CSV recovery inspection has its own default-off gate. A retained or absent lock is not evidence a worker or in-flight request has stopped; use supervised recovery procedures.
 
 A recovery evidence report is private, created outside the checkout and contains only checksums and aggregate results. It is a live comparison and cannot independently confirm network or worker quiescence.
+
+Completed-job source retirement defaults off. It coordinates only processes using the same local worker directory; verify single-host operation, live target access, retention policy, backup and interrupted-removal recovery before enabling. Reconciliation is not transactional.

@@ -1393,3 +1393,5 @@ CSV source includes gated aggregate reconciliation and deletion of never-request
 CSV source provides gated read-only interrupted-job inspection. Automatic lock recovery, completed-job retention and real target/device acceptance remain pending.
 
 Read-only operator recovery evidence is implemented and tested with synthetic data. Automated lock recovery and target/deployment acceptance remain pending. The paused-then-resumed live Espo run stopped; full comparison matched 4,611 of 5,433 with 822 missing and no identity or recorded-field differences.
+
+Source implements gated, explicitly confirmed completed-job source retirement on web/native after exact live reconciliation; journal and progress remain. Interrupted-retention recovery, real target, multi-host and deployment acceptance remain pending.
