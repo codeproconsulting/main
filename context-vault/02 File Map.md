@@ -1122,3 +1122,5 @@ CSV review target assessment reuses `scripts/espo-lead-import.mjs` and `scripts/
 `scripts/csv-import-jobs.mjs` stages and reloads private hash-checked CSV job inputs; `tests/csv-import-jobs.test.mjs` covers persistence, permissions, invalid input and tampering.
 
 `scripts/csv-import-worker.mjs` implements the disabled operator worker; `tests/csv-import-worker.test.mjs` covers single-run execution, revocation, uncertain writes and progress parsing.
+
+`app/admin/csv-job-api.ts` handles authenticated same-origin execution requests; the mobile API shares the same service. `scripts/csv-import-worker.mjs --next` processes at most one valid queued job per invocation.

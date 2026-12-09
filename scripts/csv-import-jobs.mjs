@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {constants} from 'node:fs';
-import {mkdir,open,realpath,rm,stat} from 'node:fs/promises';
+import {link,mkdir,open,realpath,rm,stat,unlink} from 'node:fs/promises';
 import {isAbsolute,join,resolve} from 'node:path';
 import {planEspoCsv} from './espo-lead-plan.mjs';
 import {readBounded} from './espo-lead-review.mjs';
@@ -39,7 +39,18 @@ export async function loadCsvJob(root,id){
 
 // Progress contains aggregate counts only; incomplete or malformed logs fail closed.
 export async function csvJobProgress(root,id){
- const {manifest}=await loadCsvJob(root,id);let data;try{data=await readBounded(join(root,id,'progress.jsonl'),2*1024*1024);}catch(error){if(error?.code==='ENOENT')return {id,phase:'staged',total:manifest.rows};throw error;}
+ const {manifest}=await loadCsvJob(root,id);let data;try{data=await readBounded(join(root,id,'progress.jsonl'),2*1024*1024);}catch(error){if(error?.code==='ENOENT'){try{await loadCsvJobRequest(root,id,manifest);return {id,phase:'queued',total:manifest.rows};}catch(requestError){if(requestError?.code==='ENOENT')return {id,phase:'staged',total:manifest.rows};return {id,phase:'unknown',total:manifest.rows};}}throw error;}
  const lines=data.toString('utf8').split('\n');if(lines.pop()!=='')return {id,phase:'unknown',total:manifest.rows};let last;try{for(const line of lines){const item=JSON.parse(line);if(!['starting','review','import','paused','access-revoked','complete','uncertain','conflict','busy'].includes(item.phase))throw Error('Invalid progress');last=item;}}catch{return {id,phase:'unknown',total:manifest.rows};}
  if(!last)return {id,phase:'unknown',total:manifest.rows};const result={id,phase:last.phase,total:manifest.rows};for(const key of ['processed','created','existing','conflicts','uncertain','busy'])if(last[key]!==undefined){if(!Number.isSafeInteger(last[key])||last[key]<0||last[key]>manifest.rows)return {id,phase:'unknown',total:manifest.rows};result[key]=last[key];}return result;
+}
+
+// Publish an explicit, hash-bound request atomically; a partial marker never starts a worker.
+export async function requestCsvJob(root,id,actor){
+ const {manifest}=await loadCsvJob(root,id);if(actor!==manifest.actor)throw Error('Only the job owner can request execution');const dir=join(root,id),tmp=join(dir,`request-${randomUUID()}.tmp`),path=join(dir,'request.json');
+ const request={version:1,id,actor,sourceHash:manifest.sourceHash,mappingHash:manifest.mappingHash,accepted:true};
+ try{await writePrivate(tmp,JSON.stringify(request));try{await link(tmp,path);await syncDirectory(dir);}catch(error){if(error?.code!=='EEXIST')throw error;await loadCsvJobRequest(root,id,manifest);}}finally{await unlink(tmp).catch(()=>{});}return {id,phase:'queued'};
+}
+export async function loadCsvJobRequest(root,id,knownManifest){
+ const manifest=knownManifest||(await loadCsvJob(root,id)).manifest,raw=await readBounded(join(root,id,'request.json'),8192),request=JSON.parse(raw.toString('utf8'));
+ if(request.version!==1||request.id!==id||request.actor!==manifest.actor||request.accepted!==true||request.sourceHash!==manifest.sourceHash||request.mappingHash!==manifest.mappingHash)throw Error('Job request integrity check failed');return request;
 }

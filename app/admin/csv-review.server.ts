@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {realpath} from 'node:fs/promises';
 import {isAbsolute,relative} from 'node:path';
-import {stageCsvJob,csvJobProgress} from '../../scripts/csv-import-jobs.mjs';
+import {stageCsvJob,csvJobProgress,loadCsvJob,requestCsvJob} from '../../scripts/csv-import-jobs.mjs';
 import {boundedBody} from '~/lib/request-body.server';
 import {parseCsv} from '../../scripts/espo-lead-review.mjs';
 import {planEspoCsv} from '../../scripts/espo-lead-plan.mjs';
@@ -26,3 +26,10 @@ export async function csvReviewRequest(staff:Staff,request:Request,refresh:()=>P
 }
 
 export async function csvProgress(staff:Staff,id:string,refresh:()=>Promise<Staff>){enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true')throw new Response('CSV jobs are unavailable.',{status:404});let result:Awaited<ReturnType<typeof csvJobProgress>>;try{result=await csvJobProgress(process.env.CRM_CSV_JOB_DIRECTORY||'',id);}catch{throw new Response('CSV job unavailable.',{status:404});}const latest=await refresh();enabled(latest);allow(latest.$id===staff.$id);return result;}
+
+export async function requestCsvExecution(staff:Staff,id:string,accepted:boolean,refresh:()=>Promise<Staff>){
+ enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true'||process.env.CRM_CSV_PREFLIGHT_ENABLED!=='true'||process.env.CRM_CSV_EXECUTION_ENABLED!=='true'||process.env.CRM_ESPO_IMPORT_ENABLED!=='true')throw new Response('CSV job execution is unavailable.',{status:404});if(accepted!==true)throw new Response('Confirm that this export is ready to import.',{status:400});
+ const root=process.env.CRM_CSV_JOB_DIRECTORY||'';let job:Awaited<ReturnType<typeof loadCsvJob>>,progress:Awaited<ReturnType<typeof csvJobProgress>>;try{job=await loadCsvJob(root,id);progress=await csvJobProgress(root,id);}catch{throw new Response('CSV job unavailable.',{status:404});}allow(job.manifest.actor===staff.$id);if(progress.phase!=='staged')throw new Response('This job has already been requested or started.',{status:409});
+ let result:Awaited<ReturnType<typeof importEspoPlan>>;try{result=await importEspoPlan(job.plan,appwriteTarget({endpoint:process.env.APPWRITE_ENDPOINT,project:process.env.APPWRITE_PROJECT_ID,key:process.env.APPWRITE_API_KEY,database:process.env.APPWRITE_DATABASE_ID}));}catch{throw new Response('Target preflight failed; no request was queued.',{status:503});}if(result.conflicts||result.uncertain||result.busy)throw new Response('Resolve target conflicts before requesting the import.',{status:409});
+ const latest=await refresh();enabled(latest);allow(latest.$id===staff.$id);try{return await requestCsvJob(root,id,staff.$id);}catch{throw new Response('The request could not be confirmed. Check job status before retrying.',{status:503});}
+}

@@ -1385,3 +1385,5 @@ CSV target preflight is implemented in web and native source behind a separate d
 CSV job staging is implemented in source behind a default-off gate, including fresh target preflight and web/native status. Job execution, progress, recovery, deletion and retention enforcement remain unimplemented.
 
 CSV job source now has private staging, read-only preflight, operator-only worker and web/native last-recorded progress. Web/mobile execution, safe recovery tooling, retention and real target/device acceptance remain pending; all execution is disabled by default.
+
+CSV execution requests and a one-job scheduler are implemented in source, default off. Real target, worker scheduling, backup/recovery, retention, deployment and browser/device acceptance remain pending.

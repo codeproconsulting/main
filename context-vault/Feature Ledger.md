@@ -1110,3 +1110,5 @@ MIG-CSV-SELF-SERVICE-01 now includes gated read-only target preflight in web/nat
 MIG-CSV-SELF-SERVICE-01 stages private hash-checked jobs after a fresh target preflight; execution, progress, recovery, retention and target acceptance are not implemented. [[Sessions/2026-12-09-csv-review]]
 
 MIG-CSV-SELF-SERVICE-01 now includes source for a gated operator worker and last-recorded web/native job progress. User-initiated execution, recovery, retention and external acceptance remain open. [[Sessions/2026-12-09-csv-review]]
+
+MIG-CSV-SELF-SERVICE-01 adds gated web/native execution requests and a single-job worker cycle. Recovery, retention, production/target/device acceptance remain open. [[Sessions/2026-12-09-csv-review]]

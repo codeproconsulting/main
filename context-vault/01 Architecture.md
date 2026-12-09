@@ -1095,3 +1095,5 @@ The gated CSV review can run the existing importer target assessment in read-onl
 The separately gated CSV staging endpoint reruns target preflight and saves the validated CSV and mapping in an owner-only external directory with a hash-checked manifest. It does not execute imports.
 
 A disabled operator-only CSV job worker uses the existing importer and per-record journal, rechecks administrator access, and writes private aggregate progress. Web/native can retrieve last recorded progress; it is not proof a worker is alive.
+
+A gated administrator request binds explicit reviewed-export acceptance to the staged hashes. A separate operator-scheduled worker processes requested jobs once, using exclusive local and target locks; web/native show last recorded progress.
