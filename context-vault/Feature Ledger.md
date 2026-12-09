@@ -1126,3 +1126,7 @@ MIG-CSV-SELF-SERVICE-01 stages supervised recovery for tokenized interrupted ret
 MIG-CSV-SELF-SERVICE-01 adds a narrowly gated operator command for confirmed-write lock recovery. Target acceptance, quiescence evidence and general interrupted-import recovery remain open. [[Sessions/2026-12-09-csv-review]]
 
 MIG-CSV-SELF-SERVICE-01 adds supervised acknowledged recovery for eligible unconfirmed journal phases and web/native assessment labels. Live quiescence and disposable-target acceptance remain outstanding. [[Sessions/2026-12-09-csv-review]]
+
+REPORT-STAGE-AGE-01 begins the approved current-stage age report on web/native, with unknown history shown explicitly. [[Sessions/2026-12-09-stage-age]]
+
+REPORT-STAGE-AGE-01 stages scoped web/native current-stage age reporting based on completed recorded transitions; incomplete, imported, offline-recovered and ambiguous histories remain unknown. Target/index, browser/device and release acceptance are pending. [[Sessions/2026-12-09-stage-age]]

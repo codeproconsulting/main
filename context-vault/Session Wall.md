@@ -3,46 +3,45 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-csv-review]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-stage-age]].
 
 ## Resume here
 
-**Session:** 2026-12-09-csv-review
+**Session:** 2026-12-09-stage-age
 
-**Active feature:** MIG-CSV-SELF-SERVICE-01
+**Active feature:** REPORT-STAGE-AGE-01
 
 **State:** in_progress
 
-**Objective:** Build safe administrator CSV review and a durable, controlled self-service import workflow.
+**Objective:** Provide scoped web and native current-stage age reporting based on verified recorded stage transitions.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Review source columns, statuses and counselors on web/native without writing records
-- Preserve complete source fields and provide a reviewed mapping
-- Implement durable target preflight, controlled apply, recovery and reconciliation in subsequent work
+- Bounded current-stage evidence lookup with explicit unknowns
+- Scoped web and native report with pagination
+- Synthetic authorization, history and interaction verification
 
 ## Out of scope
 
-- Altering or restarting the active Espo import
-- Production activation before target and release acceptance
+- Historical migration inference
+- Deployment, production data changes and original import lock recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-REVIEW-SOURCE | Admin can validate a private CSV and download/share a mapping without changing records. | passed | CSV workflow and recovery inspection have focused web/native interaction checks; CRM verifier passed typecheck/tests/build; native typecheck/lint/273 tests plus updated focused interaction passed. Native 22dfbc9 local only. |
-| CSV-IMPORT-SOURCE | Durable self-service preflight, apply, progress, recovery and reconciliation work end to end. | pending | Gated CSV workflow and supervised confirmed/unconfirmed recovery source implemented with synthetic coverage. Disposable-target, quiescence, exclusive-maintenance, multi-host and production acceptance remain outstanding. |
-| CSV-IMPORT-EXTERNAL | Verify real target, device, proxy, recovery and deployment before enabling. | pending | Not provisioned, deployed or tested against target. |
+| STAGE-AGE-SOURCE | Web and native report safely show recorded current-stage duration or unknown for bounded scoped leads. | passed | Synthetic stage transition, unknown/ambiguous/offline history, team scope, actor revocation, lead move, web rendering and authenticated mobile API checks passed. CRM verifier passed typecheck/tests/build. Native typecheck/lint/275 tests passed; mobile e9a4437 local only. |
+| STAGE-AGE-EXTERNAL | Verify target indexes, live history quality and actual browser/device behavior before activation. | pending | Not provisioned or deployed. |
 
 ## Exact next actions
 
-1. Obtain VPS/Appwrite evidence that delayed requests from the stopped import cannot complete and exclusive maintenance can be guaranteed; validate the operator recovery command on a disposable target before any live lock release. Full read-only comparison matched 4611, missing 822; do not start another importer yet.
-   Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
+1. Stage-age source is locally verified; defer target/index/load and browser/device acceptance. Select the next approved unfinished source feature from the ledger without activating this report.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-stage-age.md`
 
-2. Validate supervised recovery on a disposable target, then complete remaining source workflows from the feature ledger while keeping actual Espo locks untouched until VPS-side quiescence and exclusive maintenance are independently verified.
-   Files: `scripts/espo-recover-confirmed.mjs`, `scripts/espo-inspect-journal.mjs`, `scripts/csv-import-inspection.mjs`, `context-vault/Feature Ledger.md`
+2. Keep original Espo import stopped and locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
+   Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
 
 ## Known risks and unfinished work
 
@@ -230,11 +229,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T07:11:59.582Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T07:12:47.899Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/test.log`
-- **passed**: `npm run build` (2026-12-09T07:12:55.604Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T07:25:25.014Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HLLlug/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T07:26:14.385Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HLLlug/test.log`
+- **passed**: `npm run build` (2026-12-09T07:26:22.093Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HLLlug/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

@@ -7,7 +7,7 @@ import { PageHeading, Empty } from "./ui";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const refresh = () => requireStaff(request, true);
-  return {...await operationalReport(await refresh(), refresh, intakePeriod(new URL(request.url).searchParams.get("months"))),detailedExportAvailable:process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED==="true",lostReasonReportAvailable:process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_LOST_REASON_REPORT_ENABLED==="true"};
+  return {stageAgeAvailable:process.env.CRM_STAGE_AGE_REPORT_ENABLED==='true',...await operationalReport(await refresh(), refresh, intakePeriod(new URL(request.url).searchParams.get("months"))),detailedExportAvailable:process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED==="true",lostReasonReportAvailable:process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_LOST_REASON_REPORT_ENABLED==="true"};
 }
 
 export default function Reports() {
@@ -21,6 +21,7 @@ export default function Reports() {
         {report.lostReasonReportAvailable&&<Link className="crm-button secondary" to="/admin/reports/lost-reasons">Lost reasons</Link>}
         <Link className="crm-button secondary" to="/admin/reports/consultations">Consultation tracking</Link>
         <Link className="crm-button secondary" to="/admin/reports/workload">Enquiry workload</Link>
+        {report.stageAgeAvailable&&<Link className="crm-button secondary" to="/admin/reports/stage-age">Time in current stage</Link>}
         <Link className="crm-button secondary" to="/admin/reports/aged-enquiries">Enquiries not updated recently</Link>
         {!report.teamScoped&&<Link className="crm-button secondary" to="/admin/reports/follow-up-deadlines">Follow-up deadlines</Link>}
         {!report.truncated && <a className="crm-button" href="/admin/leads.csv">{report.teamScoped ? "Export team leads as CSV" : "Export leads as CSV"}</a>}

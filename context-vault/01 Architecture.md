@@ -1111,3 +1111,5 @@ Interrupted CSV source retirement uses owned local lock tokens and hash-bound in
 A gated operator-only confirmed-write recovery command reuses journal/target inspection, releases only the recorded run’s exact target locks and writes a private durable audit. It requires separately verified quiescence and exclusive maintenance; target lock deletion is not conditional.
 
 Supervised import recovery also supports acknowledged pending begin/intent phases when the target record is either absent or exactly matching. Web/native inspection describes the evidence but does not release locks.
+
+The gated current-stage age report reads a bounded page of current enquiries and up to 51 recent activity records per enquiry. It reports only completed recorded stage transitions, rechecks lead and staff/team scope and leaves unsupported or ambiguous history unknown.

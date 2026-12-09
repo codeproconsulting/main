@@ -1036,3 +1036,5 @@ Retention lock ownership tokens bind recovery to the saved intent. Explicit huma
 Confirmed-write recovery never retries an import or deletes a foreign lock. Because Appwrite lock deletion lacks compare-and-delete, an operator must verify stopped requests and exclusive maintenance independently; ambiguous responses require stopping and inspecting the audit.
 
 Unconfirmed write recovery requires a separate acknowledgement beyond stopped/drained and exclusive-maintenance attestations. An absent target record is not proof that a delayed request cannot still finish.
+
+Current-stage age is the elapsed time since the latest consistent completed stage-change audit, never inferred from lead record updates. Audit timestamps may precede saves; the report is live, reference-ordered and limited to 10,000 browsable records.

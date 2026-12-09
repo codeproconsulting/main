@@ -1150,3 +1150,5 @@ CSV retention recovery defaults off and applies only to new tokenized retention 
 Confirmed Espo recovery is separately disabled by default. It requires explicit stopped-and-drained and exclusive-maintenance confirmations, a private new audit outside the checkout, disposable-target acceptance and human supervision. It does not establish those preconditions.
 
 The optional `--acknowledge-unconfirmed-write` flag extends the operator recovery command to eligible begin/intent journal phases. It is not a substitute for verified quiescence or a conditional lock delete.
+
+Stage age reporting is disabled by default on web and mobile. Verify activity entity/date query and lead scope/index performance, history quality, maximum paging and browser/device behavior before activation.

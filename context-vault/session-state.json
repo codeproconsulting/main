@@ -1,56 +1,48 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-csv-review",
+  "sessionId": "2026-12-09-stage-age",
   "sessionStatus": "in_progress",
-  "activeFeature": "MIG-CSV-SELF-SERVICE-01",
-  "objective": "Build safe administrator CSV review and a durable, controlled self-service import workflow.",
+  "activeFeature": "REPORT-STAGE-AGE-01",
+  "objective": "Provide scoped web and native current-stage age reporting based on verified recorded stage transitions.",
   "scope": [
-    "Review source columns, statuses and counselors on web/native without writing records",
-    "Preserve complete source fields and provide a reviewed mapping",
-    "Implement durable target preflight, controlled apply, recovery and reconciliation in subsequent work"
+    "Bounded current-stage evidence lookup with explicit unknowns",
+    "Scoped web and native report with pagination",
+    "Synthetic authorization, history and interaction verification"
   ],
   "outOfScope": [
-    "Altering or restarting the active Espo import",
-    "Production activation before target and release acceptance"
+    "Historical migration inference",
+    "Deployment, production data changes and original import lock recovery"
   ],
   "acceptance": [
     {
-      "id": "CSV-REVIEW-SOURCE",
-      "description": "Admin can validate a private CSV and download/share a mapping without changing records.",
+      "id": "STAGE-AGE-SOURCE",
+      "description": "Web and native report safely show recorded current-stage duration or unknown for bounded scoped leads.",
       "status": "passed",
-      "evidence": "CSV workflow and recovery inspection have focused web/native interaction checks; CRM verifier passed typecheck/tests/build; native typecheck/lint/273 tests plus updated focused interaction passed. Native 22dfbc9 local only."
+      "evidence": "Synthetic stage transition, unknown/ambiguous/offline history, team scope, actor revocation, lead move, web rendering and authenticated mobile API checks passed. CRM verifier passed typecheck/tests/build. Native typecheck/lint/275 tests passed; mobile e9a4437 local only."
     },
     {
-      "id": "CSV-IMPORT-SOURCE",
-      "description": "Durable self-service preflight, apply, progress, recovery and reconciliation work end to end.",
+      "id": "STAGE-AGE-EXTERNAL",
+      "description": "Verify target indexes, live history quality and actual browser/device behavior before activation.",
       "status": "pending",
-      "evidence": "Gated CSV workflow and supervised confirmed/unconfirmed recovery source implemented with synthetic coverage. Disposable-target, quiescence, exclusive-maintenance, multi-host and production acceptance remain outstanding."
-    },
-    {
-      "id": "CSV-IMPORT-EXTERNAL",
-      "description": "Verify real target, device, proxy, recovery and deployment before enabling.",
-      "status": "pending",
-      "evidence": "Not provisioned, deployed or tested against target."
+      "evidence": "Not provisioned or deployed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Obtain VPS/Appwrite evidence that delayed requests from the stopped import cannot complete and exclusive maintenance can be guaranteed; validate the operator recovery command on a disposable target before any live lock release. Full read-only comparison matched 4611, missing 822; do not start another importer yet.",
+      "action": "Stage-age source is locally verified; defer target/index/load and browser/device acceptance. Select the next approved unfinished source feature from the ledger without activating this report.",
       "files": [
-        "context-vault/Sessions/2026-12-08-espo-source-guard.md",
-        "docs/ESPO-LEAD-MIGRATION.md"
+        "context-vault/Feature Ledger.md",
+        "context-vault/Sessions/2026-12-09-stage-age.md"
       ]
     },
     {
       "order": 2,
-      "action": "Validate supervised recovery on a disposable target, then complete remaining source workflows from the feature ledger while keeping actual Espo locks untouched until VPS-side quiescence and exclusive maintenance are independently verified.",
+      "action": "Keep original Espo import stopped and locks intact until delayed-request quiescence and exclusive maintenance are independently verified.",
       "files": [
-        "scripts/espo-recover-confirmed.mjs",
-        "scripts/espo-inspect-journal.mjs",
-        "scripts/csv-import-inspection.mjs",
-        "context-vault/Feature Ledger.md"
+        "docs/ESPO-LEAD-MIGRATION.md",
+        "context-vault/Sessions/2026-12-09-csv-review.md"
       ]
     }
   ],
@@ -453,24 +445,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T07:11:59.582Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/typecheck.log"
+      "checkedAt": "2026-12-09T07:25:25.014Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HLLlug/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T07:12:47.899Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/test.log"
+      "checkedAt": "2026-12-09T07:26:14.385Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HLLlug/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T07:12:55.604Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bNQf17/build.log"
+      "checkedAt": "2026-12-09T07:26:22.093Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HLLlug/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T07:13:18.479Z",
-  "verifiedSourceFingerprint": "5f560d3ff431220c3bc0796999fe80379741256391cf45f785b62c36b6621b4e"
+  "updatedAt": "2026-12-09T07:26:35.551Z",
+  "verifiedSourceFingerprint": "5d27e528a77f70d6b2e34f3e7af759e7b87aac4f731c20da6d017624cf67d50b"
 }

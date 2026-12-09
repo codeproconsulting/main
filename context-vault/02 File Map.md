@@ -1138,3 +1138,5 @@ CSV review target assessment reuses `scripts/espo-lead-import.mjs` and `scripts/
 `scripts/espo-recover-confirmed.mjs` implements narrow supervised confirmed-write lock recovery; `tests/espo-recover-confirmed.test.mjs` covers eligibility, ownership changes, audit failure, ambiguous deletion and confirmation gates.
 
 The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly acknowledged unconfirmed phases as well as confirmed writes; its original confirmed-only behavior remains the default.
+
+`app/admin/stage-age.ts`, `stage-age.server.ts` and `stage-age-report.tsx` implement recorded stage entry analysis and scoped web reporting. The native `StageAgeReport.tsx` uses the authenticated mobile API.

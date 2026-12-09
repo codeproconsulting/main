@@ -1401,3 +1401,5 @@ Gated supervised recovery for newly tokenized interrupted CSV retention is imple
 An operator-only confirmed-write recovery tool is staged and synthetic-tested, default off. It has not been run on the interrupted live import. Server-side delayed-request and exclusive-maintenance evidence, disposable-target acceptance and manual supervision remain pending.
 
 Source supports additional explicitly acknowledged unconfirmed import recovery phases, with aggregate evidence shown on web/native. Quiescence, exclusive maintenance, disposable target, device and deployment acceptance remain pending.
+
+Current-stage age reporting is staged on web and native behind default-off gates. Dates reflect audit creation, which may precede a save; missing, imported, ambiguous and offline-recovered history stays unknown. Target query/index/load, browser/device and deployment acceptance remain pending.
