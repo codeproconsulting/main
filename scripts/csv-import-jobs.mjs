@@ -101,3 +101,36 @@ export async function deleteStagedCsvJob(root,id,actor){
  try{for(const name of ['request.json','progress.jsonl','journal.jsonl','journal.jsonl.lock']){try{await lstat(join(dir,name));throw Error('Only an unrequested job can be deleted');}catch(error){if(error?.code!=='ENOENT')throw error;}}const reservation={version:1,id,actor,sourceHash:manifest.sourceHash,mappingHash:manifest.mappingHash},reservationPath=join(root,`.stage-deleted-${id}.json`);await writePrivate(reservationPath,JSON.stringify(reservation));await syncDirectory(root);await rename(dir,tomb);moved=true;await syncDirectory(root);await rm(tomb,{recursive:true,force:true});await syncDirectory(root);await writePrivate(join(root,`.stage-deleted-${id}.done`),JSON.stringify(reservation));await syncDirectory(root);return {id,deleted:true};}
  finally{await lock.close();if(!moved)await unlink(join(dir,'operation.lock'));}
 }
+
+// Inspection cannot prove that any process or delayed request has stopped.
+async function deletionEvidence(root,id,actor){
+ await privateDirectory(root);if(!idPattern.test(id)||typeof actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(actor))throw Error('Invalid deletion review');
+ const reservation=JSON.parse((await readBounded(join(root,`.stage-deleted-${id}.json`),8192)).toString('utf8'));
+ if(reservation.version!==1||reservation.id!==id||reservation.actor!==actor||!/^[a-f0-9]{64}$/.test(reservation.sourceHash)||!/^[a-f0-9]{64}$/.test(reservation.mappingHash))throw Error('Deletion evidence unavailable');
+ try{await lstat(join(root,`.stage-deleted-${id}.done`));throw Error('Deletion already completed');}catch(error){if(error?.code!=='ENOENT')throw error;}
+ try{await lstat(join(root,`.stage-intent-${id}.json`));throw Error('Staging intent requires review');}catch(error){if(error?.code!=='ENOENT')throw error;}
+ const names=[];for await(const entry of await opendir(root)){names.push(entry.name);if(names.length>10000)throw Error('Job directory exceeds inspection limit');}
+ const candidates=[];let unattributed=false;
+ for(const name of names){if(name!==id&&!/^\.deleted-[0-9a-f-]{36}$/.test(name))continue;const dir=join(root,name);await privateDirectory(dir);let manifest;try{manifest=JSON.parse((await readBounded(join(dir,'manifest.json'),8192)).toString('utf8'));}catch{unattributed=true;continue;}if(manifest.id!==id){if(name===id)throw Error('Deletion identity changed');continue;}if(manifest.version!==1||manifest.actor!==actor||manifest.sourceHash!==reservation.sourceHash||manifest.mappingHash!==reservation.mappingHash)throw Error('Deletion identity changed');
+  const files=await readdirPrivate(dir);if(files.some(file=>!['source.csv','mapping.json','manifest.json','operation.lock'].includes(file)))throw Error('Deletion directory contains unexpected evidence');
+  const state=async(file,expected,max)=>{try{return hash(await readBounded(join(dir,file),max))===expected?'matching':'mismatch';}catch(error){if(error?.code==='ENOENT')return 'absent';throw error;}};
+  const source=await state('source.csv',reservation.sourceHash,20*1024*1024),mapping=await state('mapping.json',reservation.mappingHash,65536);if(source==='mismatch'||mapping==='mismatch')throw Error('Deletion file changed');candidates.push({name,source,mapping});
+ }
+ if(candidates.length>1)throw Error('Multiple deletion directories require review');return {id,location:candidates[0]?(candidates[0].name===id?'original':'tomb'):'absent',source:candidates[0]?.source||'absent',mapping:candidates[0]?.mapping||'absent',unattributed,fingerprint:hash(JSON.stringify({reservation,candidate:candidates[0]?.name||''}))};
+}
+export async function inspectCsvDeletion(root,id,actor){const {fingerprint,...evidence}=await deletionEvidence(root,id,actor);return evidence;}
+async function readdirPrivate(dir,limit=20){const names=[];for await(const entry of await opendir(dir)){names.push(entry.name);if(names.length>limit)throw Error('Deletion directory needs review');}return names;}
+async function releaseOwnedLock(handle,path){
+ try{const held=await handle.stat(),current=await lstat(path);if(held.dev!==current.dev||held.ino!==current.ino)throw Error('Recovery lock ownership changed');await handle.close();await unlink(path);}catch(error){await handle.close().catch(()=>{});throw error;}
+}
+export async function recoverCsvDeletion(root,id,actor,confirmed,revalidate){
+ if(confirmed!==true)throw Error('Explicit operator confirmation required');const initial=await deletionEvidence(root,id,actor);if(initial.unattributed)throw Error('Unattributed deletion directories need review');
+ const guardPath=join(root,`.deletion-recovery-${id}.lock`),guard=await open(guardPath,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);let worker,release=true;
+ try{await guard.writeFile(JSON.stringify({version:1,id,actor}));await guard.sync();await syncDirectory(root);worker=await open(join(root,'worker.lock'),constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);await worker.writeFile(JSON.stringify({kind:'csv-deletion-recovery',id,actor}));await worker.sync();await syncDirectory(root);
+  const current=await deletionEvidence(root,id,actor);if(current.unattributed||JSON.stringify(current)!==JSON.stringify(initial))throw Error('Deletion evidence changed');if(typeof revalidate!=='function'||!await revalidate())throw Error('Administrator access changed');
+  const reservation=JSON.parse((await readBounded(join(root,`.stage-deleted-${id}.json`),8192)).toString('utf8'));await writePrivate(join(root,`.stage-deleted-${id}.recovery`),JSON.stringify({version:1,id,actor,confirmedStoppedAndExclusive:true,location:current.location}));release=false;await syncDirectory(root);
+  const final=await deletionEvidence(root,id,actor);if(final.unattributed||JSON.stringify(final)!==JSON.stringify(current)||!await revalidate())throw Error('Deletion evidence or access changed');
+  if(current.location!=='absent'){const names=await readdirPrivate(root,10000);let target;if(current.location==='original')target=join(root,id);else{for(const name of names){if(!/^\.deleted-[0-9a-f-]{36}$/.test(name))continue;try{const manifest=JSON.parse((await readBounded(join(root,name,'manifest.json'),8192)).toString('utf8'));if(manifest.id===id){if(target)throw Error('Deletion directory changed');target=join(root,name);}}catch{throw Error('Deletion directory changed');}}if(!target)throw Error('Deletion directory changed');}await rm(target,{recursive:true,force:true});await syncDirectory(root);}
+  await writePrivate(join(root,`.stage-deleted-${id}.done`),JSON.stringify(reservation));await syncDirectory(root);release=true;return {id,phase:'deleted'};
+ }finally{try{if(worker){if(release)await releaseOwnedLock(worker,join(root,'worker.lock'));else await worker.close();}}catch(error){release=false;throw error;}finally{if(release)await releaseOwnedLock(guard,guardPath);else await guard.close();if(release)await syncDirectory(root);}}
+}

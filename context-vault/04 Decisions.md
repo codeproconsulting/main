@@ -1060,3 +1060,5 @@ CSV staging persists only opaque IDs locally before sending; forgetting a refere
 A retained CSV staging intent takes precedence over a manifest and is shown as uncertain; it never authorizes a retry, deletion or inference that a writer stopped. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 Deleted unrequested CSV job IDs remain reserved rather than being recycled. An incomplete or contradictory deletion remains uncertain; retention of reservation metadata needs a separate safe policy. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+Interrupted private CSV deletion must require explicit supervision, evidence checks and independently established writer quiescence; automated cleanup is not authorized. [[Sessions/2026-12-09-csv-deletion-recovery]]

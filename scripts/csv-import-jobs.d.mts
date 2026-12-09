@@ -7,3 +7,6 @@ export function deleteStagedCsvJob(root:string,id:string,actor:string):Promise<{
 export function csvJobOwner(root:string,id:string):Promise<string>;
 
 export function discoverCsvJobs(root:string,actor:string,after?:string):Promise<{references:{id:string;state:'available'|'staging-uncertain'|'deletion-uncertain'|'deleted'}[];next:string;unavailable:boolean}>;
+
+export function inspectCsvDeletion(root:string,id:string,actor:string):Promise<{id:string;location:'original'|'tomb'|'absent';source:'matching'|'absent';mapping:'matching'|'absent';unattributed:boolean}>;
+export function recoverCsvDeletion(root:string,id:string,actor:string,confirmed:boolean,revalidate:()=>Promise<boolean>):Promise<{id:string;phase:string}>;

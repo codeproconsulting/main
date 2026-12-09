@@ -1145,3 +1145,5 @@ CSV staging clients persist only opaque job references before sending: account-s
 CSV recoverable staging publishes a private intent before creating the job directory; gated creator-only discovery returns opaque references and treats retained intents as uncertain. This does not establish process quiescence. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 Deletion of an unrequested CSV job writes a private ID reservation before removing staged files and records completion afterwards. Mixed-version writers and interrupted filesystem operations require operator review. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+Private CSV staging deletion recovery uses creator-bound reservation evidence, bounded private-directory inspection and explicit supervised recovery; it does not establish process quiescence. [[Sessions/2026-12-09-csv-deletion-recovery]]

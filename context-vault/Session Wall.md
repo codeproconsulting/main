@@ -3,40 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-csv-stage-recovery]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-csv-deletion-recovery]].
 
 ## Resume here
 
-**Session:** 2026-12-09-csv-stage-recovery
+**Session:** 2026-12-09-csv-deletion-recovery
 
-**Active feature:** MIG-CSV-STAGE-RECOVERY-01
+**Active feature:** MIG-CSV-DELETION-RECOVERY-01
 
 **State:** in_progress
 
-**Objective:** Reserve deleted CSV staging identities against delayed requests and expose deletion status safely.
+**Objective:** Add supervised recovery for interrupted deletion of private CSV staging jobs.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Durable non-reusable deletion tombstones with fail-closed interruption handling
-- Creator-scoped discovery status on web and native
+- Creator-scoped read-only deletion inspection
+- Explicit supervised completion with fail-closed evidence checks
+- Web and native recovery controls
 
 ## Out of scope
 
-- Live Espo import, lock release and deployment
+- Original Espo import recovery, automatic lock clearing and production deployment
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-DELETE-RESERVATION-SOURCE | Deleted staging identities cannot be recreated by delayed or repeated requests, including interrupted deletion. | passed | Synthetic deletion reservation, interrupted/contradictory state, concurrent retry, authenticated API and web/native interactions passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/290 tests passed. Native d72d837 local only. |
-| CSV-DELETE-RESERVATION-EXTERNAL | Filesystem crash, target worker and browser/device acceptance before rollout. | pending | Not deployed. |
+| CSV-DELETION-RECOVERY-SOURCE | A creator can inspect and explicitly complete eligible interrupted deletion without touching other jobs. | passed | Synthetic service and filesystem tests and web/native job-switch interactions passed. CRM session verifier passed typecheck, tests and build; native typecheck, lint and 291 tests passed. |
+| CSV-DELETION-RECOVERY-EXTERNAL | Disposable target filesystem crash tests and browser/device acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Select the next approved unfinished source workflow; test reservation retention, filesystem crashes, mixed writers and actual browser/device before release.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-csv-stage-recovery.md`, `deploy/CRM-DEPLOYMENT.md`
+1. Checkpoint verified source and select the next approved source feature; leave target crash and device acceptance pending.
+   Files: `scripts/csv-import-jobs.mjs`, `app/admin/csv-review.server.ts`, `app/admin/csv-review.tsx`, `/Users/fidaali/Proconsulting-App/src/CsvReview.tsx`
 
 2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
@@ -224,12 +225,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Espo apply requires separate matching source exports but cannot prove freshness or freeze Espo. The user authorized export/import, while Chrome access is disabled in Work settings. Target, concurrent public intake, deployed status support and recovery must be verified before any live writes.
 - User accepted the reviewed Espo snapshot; it may omit later source changes. Live CRM lacks eleven Espo status options: 4,990 imported source rows use them and edits on the old version may reset status. Source remains intact. Create-only import can stop partially and requires journal/lock reconciliation on uncertainty.
 - The user explicitly resumed the previously paused Espo process. Do not start a second importer; a missing process or uncertain write requires journal/lock reconciliation.
+- CSV deletion recovery remains default-off pending actual crash and coordinated writer acceptance; operator must independently verify quiescence and exclusive maintenance.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T12:07:36.084Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T12:08:33.333Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/test.log`
-- **passed**: `npm run build` (2026-12-09T12:08:41.225Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T17:10:24.482Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T17:11:15.243Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/test.log`
+- **passed**: `npm run build` (2026-12-09T17:11:23.224Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

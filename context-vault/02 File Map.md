@@ -1164,3 +1164,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 - `app/admin/csv-stage-references.ts` and native `src/csv-stage-references.ts` manage local account-bound opaque staging IDs, without CSV content. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 - `app/admin/csv-discovery-api.ts` exposes gated, creator-scoped server job-reference discovery. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+CSV deletion recovery is in `scripts/csv-import-jobs.mjs`, `app/admin/csv-review.server.ts`, the CSV job API and web/mobile CSV review screens; synthetic recovery tests are in `tests/csv-deletion-recovery.test.mjs`. [[Sessions/2026-12-09-csv-deletion-recovery]]

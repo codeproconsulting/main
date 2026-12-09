@@ -1,27 +1,28 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-csv-stage-recovery",
+  "sessionId": "2026-12-09-csv-deletion-recovery",
   "sessionStatus": "in_progress",
-  "activeFeature": "MIG-CSV-STAGE-RECOVERY-01",
-  "objective": "Reserve deleted CSV staging identities against delayed requests and expose deletion status safely.",
+  "activeFeature": "MIG-CSV-DELETION-RECOVERY-01",
+  "objective": "Add supervised recovery for interrupted deletion of private CSV staging jobs.",
   "scope": [
-    "Durable non-reusable deletion tombstones with fail-closed interruption handling",
-    "Creator-scoped discovery status on web and native"
+    "Creator-scoped read-only deletion inspection",
+    "Explicit supervised completion with fail-closed evidence checks",
+    "Web and native recovery controls"
   ],
   "outOfScope": [
-    "Live Espo import, lock release and deployment"
+    "Original Espo import recovery, automatic lock clearing and production deployment"
   ],
   "acceptance": [
     {
-      "id": "CSV-DELETE-RESERVATION-SOURCE",
-      "description": "Deleted staging identities cannot be recreated by delayed or repeated requests, including interrupted deletion.",
+      "id": "CSV-DELETION-RECOVERY-SOURCE",
+      "description": "A creator can inspect and explicitly complete eligible interrupted deletion without touching other jobs.",
       "status": "passed",
-      "evidence": "Synthetic deletion reservation, interrupted/contradictory state, concurrent retry, authenticated API and web/native interactions passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/290 tests passed. Native d72d837 local only."
+      "evidence": "Synthetic service and filesystem tests and web/native job-switch interactions passed. CRM session verifier passed typecheck, tests and build; native typecheck, lint and 291 tests passed."
     },
     {
-      "id": "CSV-DELETE-RESERVATION-EXTERNAL",
-      "description": "Filesystem crash, target worker and browser/device acceptance before rollout.",
+      "id": "CSV-DELETION-RECOVERY-EXTERNAL",
+      "description": "Disposable target filesystem crash tests and browser/device acceptance before rollout.",
       "status": "pending",
       "evidence": "Not deployed."
     }
@@ -29,11 +30,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Select the next approved unfinished source workflow; test reservation retention, filesystem crashes, mixed writers and actual browser/device before release.",
+      "action": "Checkpoint verified source and select the next approved source feature; leave target crash and device acceptance pending.",
       "files": [
-        "context-vault/Feature Ledger.md",
-        "context-vault/Sessions/2026-12-09-csv-stage-recovery.md",
-        "deploy/CRM-DEPLOYMENT.md"
+        "scripts/csv-import-jobs.mjs",
+        "app/admin/csv-review.server.ts",
+        "app/admin/csv-review.tsx",
+        "/Users/fidaali/Proconsulting-App/src/CsvReview.tsx"
       ]
     },
     {
@@ -226,7 +228,8 @@
     "Optional intake language is stored in original lead details and only initializes preferences when no saved preference exists. Real browser and target worker acceptance remain pending; no historical data was changed.",
     "Espo apply requires separate matching source exports but cannot prove freshness or freeze Espo. The user authorized export/import, while Chrome access is disabled in Work settings. Target, concurrent public intake, deployed status support and recovery must be verified before any live writes.",
     "User accepted the reviewed Espo snapshot; it may omit later source changes. Live CRM lacks eleven Espo status options: 4,990 imported source rows use them and edits on the old version may reset status. Source remains intact. Create-only import can stop partially and requires journal/lock reconciliation on uncertainty.",
-    "The user explicitly resumed the previously paused Espo process. Do not start a second importer; a missing process or uncertain write requires journal/lock reconciliation."
+    "The user explicitly resumed the previously paused Espo process. Do not start a second importer; a missing process or uncertain write requires journal/lock reconciliation.",
+    "CSV deletion recovery remains default-off pending actual crash and coordinated writer acceptance; operator must independently verify quiescence and exclusive maintenance."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -444,24 +447,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T12:07:36.084Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/typecheck.log"
+      "checkedAt": "2026-12-09T17:10:24.482Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T12:08:33.333Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/test.log"
+      "checkedAt": "2026-12-09T17:11:15.243Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T12:08:41.225Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/build.log"
+      "checkedAt": "2026-12-09T17:11:23.224Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T12:09:07.914Z",
-  "verifiedSourceFingerprint": "0a83ecae46a3def07a0a5adbc189a7b3f72cf17380c34bf4d81cc3fbaa15d2f0"
+  "updatedAt": "2026-12-09T17:11:55.497Z",
+  "verifiedSourceFingerprint": "55b39017342eaf0e237fc8b88ffd68882fde4ab41074d9ecd4371b38dab4add9"
 }

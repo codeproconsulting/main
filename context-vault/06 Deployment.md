@@ -1182,3 +1182,5 @@ Recoverable CSV staging now stages browser/device reference persistence; validat
 CSV server discovery and pre-directory intent are default off and require actual filesystem/crash and coordinated client verification. Deleted-ID reservation remains unresolved; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 CSV deleted-ID reservation source is staged but requires coordinated writers, target crash tests and a long-term metadata retention plan; no activation is implied. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+Supervised CSV deletion recovery is default-off and requires coordinated writers, independent quiescence and disposable-target crash validation. It is separate from the stopped Espo import. See `deploy/CRM-DEPLOYMENT.md` and [[Sessions/2026-12-09-csv-deletion-recovery]].
