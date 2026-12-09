@@ -1170,3 +1170,5 @@ CSV deletion recovery is in `scripts/csv-import-jobs.mjs`, `app/admin/csv-review
 `scripts/ghost-featured.mjs` builds the private historical featured comparison; valid unique target matches include a target article ID and version for manual review. [[Sessions/2026-12-08-ghost-featured]]
 
 `app/admin/blog-edit.tsx` and native `src/ArticleFeatured.tsx` expose the current version and explicit featured choice for reviewed reconciliation. [[Sessions/2026-12-08-ghost-featured]]
+
+Native `src/ArticleVisualEditor.tsx` and `src/visual-form-draft.ts` hold and validate unfinished link addresses within private visual recovery. [[Sessions/2026-12-08-visual-recovery]]

@@ -1441,3 +1441,5 @@ CSV interrupted staging deletion recovery is implemented in source behind a sepa
 Ghost featured comparison has source-level target identity/version evidence; the reviewed reconciliation workflow and migration cutover are still pending. [[Sessions/2026-12-08-ghost-featured]]
 
 Individual reviewed Ghost featured reconciliation is staged through private comparison references and the existing authorized web/native article editors; target acceptance and cutover remain pending. [[Sessions/2026-12-08-ghost-featured]]
+
+Native visual recovery now stages unfinished link-address drafts. The new form type needs coordinated client rollout and target/device acceptance. [[Sessions/2026-12-08-visual-recovery]]

@@ -1064,3 +1064,5 @@ Deleted unrequested CSV job IDs remain reserved rather than being recycled. An i
 Interrupted private CSV deletion must require explicit supervision, evidence checks and independently established writer quiescence; automated cleanup is not authorized. [[Sessions/2026-12-09-csv-deletion-recovery]]
 
 Ghost featured reconciliation requires explicit review and current article authorization/version checks; the comparison report itself performs no writes. [[Sessions/2026-12-08-ghost-featured]]
+
+Unfinished visual link addresses must be resolved or explicitly cleared before saving or changing article structure; the private draft does not apply them automatically. [[Sessions/2026-12-08-visual-recovery]]

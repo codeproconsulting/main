@@ -3,42 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-ghost-featured-review]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-visual-link-recovery]].
 
 ## Resume here
 
-**Session:** 2026-12-09-ghost-featured-review
+**Session:** 2026-12-09-visual-link-recovery
 
-**Active feature:** CMS-GHOST-FEATURED-REVIEW-01
+**Active feature:** CMS-VISUAL-LINK-RECOVERY-01
 
 **State:** in_progress
 
-**Objective:** Make historical Ghost featured discrepancies actionable for supervised editorial reconciliation.
+**Objective:** Preserve unfinished mobile visual-editor link address input in private recovery without losing concurrent edits.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Private comparison evidence and exact target identity
-- Review and preserve editorial changes
+- Account-scoped private recovery of unfinished link inputs
+- Compatibility with existing visual edits and structural forms
+- Explicit review and safe restoration
 
 ## Out of scope
 
-- Automatic production writes or Ghost cutover
+- Automatic publication, offline server writes, production deployment
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| GHOST-FEATURED-REVIEW-SOURCE | Reviewers can identify target articles and safely reconcile discrepancies through authorized editorial workflows. | passed | Synthetic comparison, 89 CMS service tests, nine rendered web editor tests and two native interaction tests passed. Existing version, access, revision and audit checks remain in force. |
-| GHOST-FEATURED-REVIEW-EXTERNAL | Validate reconciliation on a disposable target and verify migration acceptance before cutover. | pending | Not performed; no production content modified. |
+| VISUAL-LINK-RECOVERY-SOURCE | Unfinished link inputs survive reviewed private recovery without overwriting other drafts or changes. | pending | Native typecheck and lint pass; 294 native tests passed before final ref/lint adjustment and 16 focused tests passed afterward, including a simulated older validator and stale confirmation. Actual older-client behavior remains unverified. |
+| VISUAL-LINK-RECOVERY-EXTERNAL | Verify target recovery and mobile device lifecycle before rollout. | pending | Not performed. |
 
 ## Exact next actions
 
-1. Finish general verification and checkpoint; select the next approved source feature. Disposable-target, browser and device reconciliation acceptance remain pending.
-   Files: `scripts/ghost-featured.mjs`, `app/admin/content.server.ts`, `tests/ghost-featured.test.mjs`
+1. Verify recovery using an actual previous client and target; source is staged. Select the next approved source feature while external acceptance remains pending.
+   Files: `/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx`, `/Users/fidaali/Proconsulting-App/src/visual-form-draft.ts`, `app/admin/article-recovery.server.ts`
 
-2. Keep original Espo import stopped and retained locks intact until independent quiescence and exclusive maintenance evidence exists.
+2. Preserve the stopped Espo import and its retained locks until independent quiescence and exclusive maintenance are verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -225,6 +226,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - User accepted the reviewed Espo snapshot; it may omit later source changes. Live CRM lacks eleven Espo status options: 4,990 imported source rows use them and edits on the old version may reset status. Source remains intact. Create-only import can stop partially and requires journal/lock reconciliation on uncertainty.
 - The user explicitly resumed the previously paused Espo process. Do not start a second importer; a missing process or uncertain write requires journal/lock reconciliation.
 - CSV deletion recovery remains default-off pending actual crash and coordinated writer acceptance; operator must independently verify quiescence and exclusive maintenance.
+- Unfinished link recovery uses the existing delayed online autosave, supports at most ten addresses and needs actual old-client, device and target validation.
 
 ## Verification
 
