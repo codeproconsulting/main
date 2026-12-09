@@ -1094,3 +1094,5 @@ CRM-PERMISSION-FILTER-01 stages private communication-filter saved views across 
 MOB-MANUAL-DRAFT-01 stages one prepared offline manual-enquiry draft and explicit online submission; broader checks and target/device acceptance remain pending. [[Sessions/2026-12-09-offline-manual-enquiry]]
 
 CRM-ROUTING-AVAILABILITY-01 stages optional working-hours and leave checks for manual/automatic round robin, with deferred intake and web/native disclosure. Target/device and release acceptance remain pending. [[Sessions/2026-12-09-routing-availability]]
+
+CONSULT-SUMMARY-01 stages a filtered counselor/destination consultation grouping on web/native. Scoped synthetic tests pass; target, performance and release acceptance remain pending. [[Sessions/2026-12-09-consultation-summary]]

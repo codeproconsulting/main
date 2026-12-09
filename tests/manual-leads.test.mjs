@@ -756,6 +756,14 @@ test('team appointment edits preserve hidden fields and use shared calendar and 
 });
 
 
+test('consultation summary groups filtered counts, enforces team scope and rechecks access',async()=>{
+ process.env.CRM_CONSULTATION_SUMMARY_ENABLED='true';options.strictQueue=true;try{const actor={...manager,managerScope:'team',teamId:'team-alpha'};dependencies.crm_teams.set('team-alpha',{$id:'team-alpha',status:'active'});leads.set('alpha',{$id:'alpha',teamId:'team-alpha'});leads.set('beta',{$id:'beta',teamId:'team-beta'});const row={leadId:'alpha',counselor:counselor.$id,counselorName:'Synthetic counselor',destination:'Italy',destinationKey:'italy',heldOn:'2026-11-01'};for(const [id,changes] of [['one',{}],['two',{destination:'ITALY'}],['outside',{leadId:'beta'}],['germany',{destination:'Germany',destinationKey:'germany'}]])dependencies.consultations.set(id,{$id:id,...row,...changes});const params=new URLSearchParams({destination:'Italy'}),report=await consultations.consultationSummary(actor,params,async()=>actor);assert.equal(report.matched,2);assert.ok(!('scanned' in report));assert.deepEqual(report.rows,[{counselor:'Synthetic counselor',destination:'Italy',count:2}]);await assert.rejects(()=>consultations.consultationSummary(actor,params,async()=>({...actor,teamId:'team-beta'})),errorStatus(403));await assert.rejects(()=>consultations.consultationSummary(counselor,params,async()=>counselor),errorStatus(403));delete process.env.CRM_CONSULTATION_SUMMARY_ENABLED;await assert.rejects(()=>consultations.consultationSummary(actor,params,async()=>actor),errorStatus(404));}finally{delete process.env.CRM_CONSULTATION_SUMMARY_ENABLED;}
+});
+
+test('consultation summary pages the full filtered set and fails closed on revoked access',async()=>{
+ process.env.CRM_CONSULTATION_SUMMARY_ENABLED='true';options.strictQueue=true;try{for(let i=0;i<101;i++){const id='consult-'+String(i).padStart(3,'0');dependencies.consultations.set(id,{$id:id,leadId:'lead',counselor:'counselor',counselorName:'Synthetic counselor',destination:'Germany',destinationKey:'germany'});}const report=await consultations.consultationSummary(manager,new URLSearchParams(),async()=>manager);assert.equal(report.matched,101);assert.equal(report.rows[0].count,101);assert.equal(report.truncated,false);let reads=0;await assert.rejects(()=>consultations.consultationSummary(manager,new URLSearchParams(),async()=>++reads>=3?{...manager,active:false}:manager),errorStatus(403));}finally{delete process.env.CRM_CONSULTATION_SUMMARY_ENABLED;}
+});
+
 test('team consultations filter date, counselor and destination without returning outside records',async()=>{
  options.strictQueue=true;
  const actor={...manager,managerScope:'team',teamId:'team-alpha'};

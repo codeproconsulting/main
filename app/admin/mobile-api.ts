@@ -72,7 +72,7 @@ import {noteHistory,correctNote} from "./note-revisions.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
 import {nativeExpenseReceipt,attachExpenseReceipt,downloadExpenseReceipt,receiptLimit} from "./expense-receipts.server";
 
-import { consultationReport, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
+import { consultationReport, consultationSummary, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
 
 import { canUseCRM, canManage, canEditContent, caseStages, caseStagesFor, isRestrictedManager, closureStages, priorities, stages, type Staff, type Lead, type Task } from "./domain";
 
@@ -596,8 +596,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       return reply({connection:report.connection,total:report.total,truncated:report.truncated});
     }
     if (params.resource === "consultation-report") {
-      const result = await consultationReport(await mobileStaff(request), new URL(request.url).searchParams);
-      return reply({
+      const params=new URL(request.url).searchParams,refresh=()=>mobileStaff(request),staff=await refresh();
+      if(params.get("summary")==="1")return reply(await consultationSummary(staff,params,refresh));
+      const result = await consultationReport(staff, params);
+      return reply({summaryAvailable:process.env.CRM_CONSULTATION_SUMMARY_ENABLED==="true",
         history: result.history.map(({ $id, leadId, leadName, destination, counselorName, heldOn }) =>
           ({ id: $id, leadId, leadName, destination, counselorName, heldOn })),
         people: result.people, total: result.total, page: result.page,

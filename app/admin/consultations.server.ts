@@ -125,9 +125,7 @@ export async function recordConsultation(staff: Staff, leadId: string, form: For
   }));
 }
 
-export async function consultationReport(staff: Staff, params: URLSearchParams) {
-  const teamScoped = isRestrictedManager(staff);
-  allow(staff.active && (canManage(staff) || teamScoped));
+function consultationFilters(params:URLSearchParams){
   const destination = (params.get("destination") ?? "").trim().slice(0, 100);
   const key = destinationKey(destination);
   const counselor = params.get("counselor") ?? "";
@@ -137,7 +135,6 @@ export async function consultationReport(staff: Staff, params: URLSearchParams) 
   const filters: string[] = [];
   if (key) filters.push(query("equal", "destinationKey", [key]));
   if (counselor) filters.push(query("equal", "counselor", [counselor]));
-  const page = consultationPage(params);
   const from = params.get("from") ?? "";
   const through = params.get("through") ?? "";
   for (const value of [from, through]) {
@@ -150,6 +147,14 @@ export async function consultationReport(staff: Staff, params: URLSearchParams) 
   if (from && through && from > through) throw new Response("Invalid consultation date range.", { status: 400 });
   if (from) filters.push(query("greaterThanEqual", "heldOn", [from]));
   if (through) filters.push(query("lessThanEqual", "heldOn", [through]));
+  return {destination,counselor,from,through,filters};
+}
+
+export async function consultationReport(staff: Staff, params: URLSearchParams) {
+  const teamScoped = isRestrictedManager(staff);
+  allow(staff.active && (canManage(staff) || teamScoped));
+  const {destination,counselor,from,through,filters}=consultationFilters(params);
+  const page=consultationPage(params);
   const after = teamScoped ? params.get("after") ?? "" : "";
   const scoped = teamScoped ? await teamQueue<Consultation>(staff, collection, after, filters) : null;
   const history = scoped ? { documents: scoped.records, total: scoped.records.length } : await listConsultations(filters, page);
@@ -171,4 +176,18 @@ export async function consultationReport(staff: Staff, params: URLSearchParams) 
     incomplete: Boolean(scoped?.incomplete || (scoped?.next && scoped.next !== visible.at(-1)?.$id)),
     people: people.map(person => ({ id: person.$id, name: person.name })),
   };
+}
+
+// Bounded, live aggregate: matching records may change while pages are read.
+export async function consultationSummary(staff:Staff,params:URLSearchParams,refresh:()=>Promise<Staff>){
+ if(process.env.CRM_CONSULTATION_SUMMARY_ENABLED!=='true')throw new Response('Consultation summary is unavailable.',{status:404});
+ const teamScoped=isRestrictedManager(staff);allow(staff.active&&(canManage(staff)||teamScoped));const {filters}=consultationFilters(params);
+ const check=async()=>{const current=await refresh();allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&(teamScoped?isRestrictedManager(current)&&current.teamId===staff.teamId:canManage(current)));if(teamScoped)await requireActiveTeam(current);};
+ const counts=new Map<string,{counselor:string;destination:string;count:number}>();let cursor='',scanned=0,matched=0,truncated=false;
+ while(true){await check();const limit=Math.min(100,10001-scanned),page=await listDocuments<Consultation>(collection,[...filters,query('select',undefined,['$id','leadId','counselor','counselorName','destination','destinationKey']),query('orderAsc','$id'),query('limit',undefined,[limit]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);if(page.documents.length>limit)throw new Response('Consultation summary could not be paged safely.',{status:503});
+  const eligible=teamScoped&&page.documents.length?await listDocuments<Pick<Lead,'$id'|'teamId'>>('leads',[query('select',undefined,['$id','teamId']),query('equal','teamId',[staff.teamId]),query('equal','$id',[...new Set(page.documents.map(row=>row.leadId))]),query('limit',undefined,[100])]):null;const allowed=eligible?new Set(eligible.documents.filter(row=>row.teamId===staff.teamId).map(row=>row.$id)):null;
+  for(const row of page.documents){if(typeof row.$id!=='string'||!row.$id||cursor&&row.$id<=cursor||typeof row.leadId!=='string'||typeof row.counselor!=='string'||typeof row.counselorName!=='string'||typeof row.destination!=='string'||typeof row.destinationKey!=='string'||row.destinationKey!==destinationKey(row.destination)||row.counselorName.length>200||row.destination.length>100)throw new Response('Consultation summary needs review.',{status:503});cursor=row.$id;if(scanned===10000){truncated=true;break;}scanned++;if(allowed&&!allowed.has(row.leadId))continue;const key=JSON.stringify([row.counselor,row.destinationKey]);const current=counts.get(key);if(current)current.count++;else counts.set(key,{counselor:row.counselorName,destination:row.destination,count:1});matched++;}
+  await check();if(truncated||page.documents.length<limit)break;
+ }
+ const groups=[...counts.values()].sort((a,b)=>b.count-a.count||a.counselor.localeCompare(b.counselor)||a.destination.localeCompare(b.destination));return {matched,...(!teamScoped?{scanned}:{}),truncated,rows:groups.slice(0,100),otherGroups:Math.max(0,groups.length-100)};
 }

@@ -1004,3 +1004,5 @@ Permission-filter views use a separate namespace and explicit mobile capability 
 Reserve an offline manual enquiry token before draft storage to prevent reuse. If the subsequent draft write fails, require an online refresh instead of risking duplicate submission. [[Sessions/2026-12-09-offline-manual-enquiry]]
 
 When availability-aware routing is enabled, missing or invalid schedules and leave exclude a counselor; do not silently treat missing availability as available. [[Sessions/2026-12-09-routing-availability]]
+
+Consultation summaries are requested explicitly and disclose bounded scans; team counts are scoped by current lead team. [[Sessions/2026-12-09-consultation-summary]]

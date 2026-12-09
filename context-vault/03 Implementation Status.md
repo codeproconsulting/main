@@ -1367,3 +1367,5 @@ Communication-filter saved views are implemented in source behind a default-off 
 Prepared offline manual enquiry drafts are source-only behind a default-off gate; target and device acceptance are pending. [[Sessions/2026-12-09-offline-manual-enquiry]]
 
 Availability-aware round-robin routing is source-only and default off; target and device acceptance remain pending. [[Sessions/2026-12-09-routing-availability]]
+
+Counselor/destination consultation summary is source-only behind a default-off gate; target and device acceptance remain pending. [[Sessions/2026-12-09-consultation-summary]]

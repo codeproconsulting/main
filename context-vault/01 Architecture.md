@@ -1081,3 +1081,5 @@ Communication-filter saved views use a separate hashed staff namespace within pr
 An opt-in mobile workspace can provide a single account-bound manual enquiry form identifier for encrypted offline draft preparation; writes remain explicit and online. [[Sessions/2026-12-09-offline-manual-enquiry]]
 
 Optional round-robin availability routing reads counselor working hours and leave under the existing staff-access lock; unassignable intake stays queued. [[Sessions/2026-12-09-routing-availability]]
+
+An optional consultation summary uses a bounded live scan, current staff checks and team lead checks; it does not create a database snapshot. [[Sessions/2026-12-09-consultation-summary]]

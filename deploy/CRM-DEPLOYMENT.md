@@ -803,3 +803,7 @@ Before enabling, provision and verify the optional lead attribute, deploy compat
 ### Availability-aware round robin (source only)
 
 `CRM_ROUTING_AVAILABILITY_ENABLED` defaults off and requires `CRM_COUNSELOR_AVAILABILITY_ENABLED`. When enabled, both manual and automatic round robin consider the current local working-hours schedule and recorded days off. Counselors with missing or invalid schedules or invalid leave are ineligible; an unavailable roster leaves the enquiry unassigned and the automatic worker defers it. Manual assignment and appointment rules remain separate. Configure staff schedules before enabling, then verify target staff fields, distributed lock behavior, timezones, load and user-facing behavior. No production activation or target acceptance is implied.
+
+### Consultation summary (source only)
+
+`CRM_CONSULTATION_SUMMARY_ENABLED` defaults off. The web report and native manager report can request a live, filtered grouping by counselor and destination; the scan is bounded to 10,000 records and the display to 100 groups. Counts are not a snapshot. Team managers see counts only for their current team; the team scan can still reach the global scan limit and report incomplete results. Verify actual Appwrite pagination, date/filter indexes, team reassignment, representative load and proxy/mobile timeout before enabling. No target or production acceptance is implied.

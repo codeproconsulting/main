@@ -1118,3 +1118,5 @@ Communication saved views remain default-off and require expanded views, communi
 `CRM_OFFLINE_MANUAL_LEAD_ENABLED` is default off; enable only after coordinated native/API release and device/storage-failure acceptance. [[Sessions/2026-12-09-offline-manual-enquiry]]
 
 `CRM_ROUTING_AVAILABILITY_ENABLED` defaults off and requires availability settings and target/timezone/lock acceptance. [[Sessions/2026-12-09-routing-availability]]
+
+`CRM_CONSULTATION_SUMMARY_ENABLED` defaults off until target pagination, scope, load and real-client checks pass. [[Sessions/2026-12-09-consultation-summary]]

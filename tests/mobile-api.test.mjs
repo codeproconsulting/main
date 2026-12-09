@@ -1055,6 +1055,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal(report.history[0].destination,"Italy");
     assert.deepEqual(Object.keys(report.history[0]).sort(),["counselorName","destination","heldOn","id","leadId","leadName"]);
     assert.equal(report.people.length,2);
+    assert.equal((await send("consultation-report?summary=1&destination=Italy",auth)).status,404);process.env.CRM_CONSULTATION_SUMMARY_ENABLED='true';const summaryResponse=await send("consultation-report?summary=1&destination=Italy",auth);assert.equal(summaryResponse.status,200);assert.match(summaryResponse.headers.get('Cache-Control'),/private, no-store/);const consultationSummaryData=await summaryResponse.json();assert.equal(consultationSummaryData.matched,1);assert.equal(consultationSummaryData.rows[0].destination,'Italy');assert.ok(!JSON.stringify(consultationSummaryData).includes('Other lead'));delete process.env.CRM_CONSULTATION_SUMMARY_ENABLED;
     for (const excludes of ["destination=Italy&counselor=staff", "destination=Italy&from=2026-02-02", "destination=Germany&through=2025-12-31"]) {
       assert.equal((await (await send("consultation-report?"+excludes,auth)).json()).total,0);
     }

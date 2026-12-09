@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 9, 2026, 6:59 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 9, 2026, 7:08 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,9 +8,9 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `app/admin/counselor-availability.server.ts`
-- `app/admin/counselor-availability.tsx`
-- `app/admin/lead-routing.server.ts`
+- `app/admin/consultation-report.tsx`
+- `app/admin/consultations.server.ts`
+- `app/admin/mobile-api.ts`
 - `deploy/CRM-DEPLOYMENT.md`
 - `deploy/env.example`
 - `tests/manual-leads.test.mjs`

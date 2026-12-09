@@ -1,29 +1,28 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-routing-availability",
+  "sessionId": "2026-12-09-consultation-summary",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-ROUTING-AVAILABILITY-01",
-  "objective": "Use recorded counselor working hours and days off in manual and automatic round-robin assignment.",
+  "activeFeature": "CONSULT-SUMMARY-01",
+  "objective": "Show consultation totals grouped by counselor and destination on web and mobile.",
   "scope": [
-    "Evaluate current counselor schedule and leave under existing routing locks",
-    "Defer unassigned intake until an eligible counselor is available",
-    "Disclose routing behavior on web and native availability screens"
+    "Aggregate filtered consultations with bounded scans and current manager/team access",
+    "Expose an explicit report action on web and native"
   ],
   "outOfScope": [
-    "Changes to manual assignment or appointment booking",
-    "Production rollout and target verification"
+    "Production deployment and target provisioning",
+    "Historical migration of consultation records"
   ],
   "acceptance": [
     {
-      "id": "ROUTING-AVAIL-SOURCE",
-      "description": "Round-robin filters unavailable counselors and safely defers automatic intake.",
+      "id": "CONSULT-SUMMARY-SOURCE",
+      "description": "Filtered, scoped counselor/destination summaries work across web and native.",
       "status": "passed",
-      "evidence": "Focused synthetic service, worker and API checks pass; CRM typecheck/tests/build and native typecheck/lint/255 tests pass. Native commit 43931dc remains local."
+      "evidence": "Synthetic service, team scope, paging, access revocation, API and native interaction checks pass; CRM typecheck/tests/build and native typecheck/lint/256 tests passed. Native commit 8ab0b57 remains local."
     },
     {
-      "id": "ROUTING-AVAIL-EXTERNAL",
-      "description": "Verify target schema, timezone/lock behavior, load and real clients before activation.",
+      "id": "CONSULT-SUMMARY-EXTERNAL",
+      "description": "Verify target queries, scope changes, load and real clients before enabling.",
       "status": "pending",
       "evidence": "Not deployed or tested against target."
     }
@@ -39,10 +38,10 @@
     },
     {
       "order": 2,
-      "action": "Verify target schema, timezone/lock behavior, load and real clients before activation; continue independent approved source features.",
+      "action": "Verify target pagination, reassignment races, load and real clients before activation; continue independent approved source features.",
       "files": [
-        "app/admin/lead-routing.server.ts",
-        "../Proconsulting-App/src/CounselorAvailability.tsx"
+        "app/admin/consultations.server.ts",
+        "../Proconsulting-App/src/ConsultationReport.tsx"
       ]
     }
   ],
@@ -422,7 +421,7 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Original import running in exec session 15117; last observed 1277/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.",
+    "espoMigration": "Original import running in exec session 15117; last observed 1637/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.",
     "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.",
     "nativeVisualRecovery": "Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.",
     "detailedLeadExport": "Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.",
@@ -445,24 +444,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T01:59:37.505Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KhMs6X/typecheck.log"
+      "checkedAt": "2026-12-09T02:08:58.459Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hUGo9l/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T02:00:19.622Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KhMs6X/test.log"
+      "checkedAt": "2026-12-09T02:09:42.386Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hUGo9l/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T02:00:26.909Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KhMs6X/build.log"
+      "checkedAt": "2026-12-09T02:09:49.214Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hUGo9l/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T02:00:38.440Z",
-  "verifiedSourceFingerprint": "29d3c06c44bf8c4551cb703ad1b0d204a09a030d07da2e2504012f1f88ccbe8e"
+  "updatedAt": "2026-12-09T02:10:59.676Z",
+  "verifiedSourceFingerprint": "5afe0f16b93f85c5c9e0d60db73a72202ff694405759a46468e13a6f2acf5c64"
 }
