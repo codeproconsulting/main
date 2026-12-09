@@ -13,15 +13,15 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **State:** in_progress
 
-**Objective:** Prevent duplicate staged CSV jobs after lost responses and restrict job status to its creator.
+**Objective:** Persist creator-bound CSV staging references across client restarts without storing lead data.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Client-known stable staging identity with fail-closed retry
-- Creator-scoped status including retired jobs
-- Web and native recovery controls
+- Store opaque staging IDs before sending on web and native
+- Recover and explicitly forget local references after restart
+- Fail closed when reference persistence is unavailable
 
 ## Out of scope
 
@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-STAGE-RECOVERY-SOURCE | A staged job can be identified after a lost response without duplicating it, and its status is creator-scoped. | passed | 15 focused filesystem/service/web tests, actual multipart and lost-response interactions, native focused tests, CRM verifier typecheck/tests/build, and native typecheck/lint/285 tests passed. Native 0000046 local only. |
+| CSV-STAGE-DURABILITY-SOURCE | Web/native preserve account-bound job references before staging and recover them after restart. | passed | Focused account isolation, storage failure, no-send-before-save, unresolved reference, explicit forgetting and reopen interactions passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/288 tests passed. Native c887868 local only. |
 | CSV-STAGE-RECOVERY-EXTERNAL | Target filesystem/crash, browser/device and worker acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Verify coordinated staging gate, filesystem crash/partial recovery and real browser/device behavior before release; client-known ID is held in the open screen, not durable across process death.
+1. Verify process-death, real browser/device storage, cross-tab/operator coordination and target filesystem recovery before enabling recoverable staging.
    Files: `context-vault/Sessions/2026-12-09-csv-stage-recovery.md`, `deploy/CRM-DEPLOYMENT.md`
 
 2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
@@ -228,9 +228,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T08:51:58.468Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T08:52:45.441Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/test.log`
-- **passed**: `npm run build` (2026-12-09T08:52:52.672Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T09:02:00.294Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mOwpVZ/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T09:02:46.653Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mOwpVZ/test.log`
+- **passed**: `npm run build` (2026-12-09T09:02:53.489Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mOwpVZ/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

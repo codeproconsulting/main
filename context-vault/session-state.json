@@ -4,21 +4,21 @@
   "sessionId": "2026-12-09-csv-stage-recovery",
   "sessionStatus": "in_progress",
   "activeFeature": "MIG-CSV-STAGE-RECOVERY-01",
-  "objective": "Prevent duplicate staged CSV jobs after lost responses and restrict job status to its creator.",
+  "objective": "Persist creator-bound CSV staging references across client restarts without storing lead data.",
   "scope": [
-    "Client-known stable staging identity with fail-closed retry",
-    "Creator-scoped status including retired jobs",
-    "Web and native recovery controls"
+    "Store opaque staging IDs before sending on web and native",
+    "Recover and explicitly forget local references after restart",
+    "Fail closed when reference persistence is unavailable"
   ],
   "outOfScope": [
     "Live Espo import, lock release and deployment"
   ],
   "acceptance": [
     {
-      "id": "CSV-STAGE-RECOVERY-SOURCE",
-      "description": "A staged job can be identified after a lost response without duplicating it, and its status is creator-scoped.",
+      "id": "CSV-STAGE-DURABILITY-SOURCE",
+      "description": "Web/native preserve account-bound job references before staging and recover them after restart.",
       "status": "passed",
-      "evidence": "15 focused filesystem/service/web tests, actual multipart and lost-response interactions, native focused tests, CRM verifier typecheck/tests/build, and native typecheck/lint/285 tests passed. Native 0000046 local only."
+      "evidence": "Focused account isolation, storage failure, no-send-before-save, unresolved reference, explicit forgetting and reopen interactions passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/288 tests passed. Native c887868 local only."
     },
     {
       "id": "CSV-STAGE-RECOVERY-EXTERNAL",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify coordinated staging gate, filesystem crash/partial recovery and real browser/device behavior before release; client-known ID is held in the open screen, not durable across process death.",
+      "action": "Verify process-death, real browser/device storage, cross-tab/operator coordination and target filesystem recovery before enabling recoverable staging.",
       "files": [
         "context-vault/Sessions/2026-12-09-csv-stage-recovery.md",
         "deploy/CRM-DEPLOYMENT.md"
@@ -444,24 +444,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:51:58.468Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/typecheck.log"
+      "checkedAt": "2026-12-09T09:02:00.294Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mOwpVZ/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:52:45.441Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/test.log"
+      "checkedAt": "2026-12-09T09:02:46.653Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mOwpVZ/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:52:52.672Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/build.log"
+      "checkedAt": "2026-12-09T09:02:53.489Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mOwpVZ/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T08:53:14.657Z",
-  "verifiedSourceFingerprint": "73464ff955668c2a51ce5bf712c74b132f7f6d08d2373d1555d00d9a64fd64df"
+  "updatedAt": "2026-12-09T09:03:09.915Z",
+  "verifiedSourceFingerprint": "3481d9bc1a5f5e05f663badba12a2b3a50261bf22d7d6ca6756ea1fdf8f160b4"
 }

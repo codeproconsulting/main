@@ -1162,3 +1162,5 @@ REPORT-LOST-EXPORT-01 stages default-off audited aggregate lost-reason CSV expor
 MIG-CSV-JOB-SAFETY-01 stages clearing of stale job evidence and confirmation on web/native job switches, status checks and uncertain actions; focused retry-safety interactions pass. Worker, target, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-csv-job-safety]]
 
 MIG-CSV-STAGE-RECOVERY-01 stages creator-scoped job status and default-off stable staging IDs across web/native, including same-input retry and incomplete-directory refusal. Synthetic tests pass; actual filesystem crash, target worker, browser/device and rollout acceptance remain pending. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+MIG-CSV-STAGE-RECOVERY-01 now stages persistent account-scoped opaque job references on web and encrypted device storage on native, saved before sending and explicitly removable without deleting jobs. Synthetic account/storage/failure checks pass; actual process-death and target acceptance remain pending. [[Sessions/2026-12-09-csv-stage-recovery]]

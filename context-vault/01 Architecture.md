@@ -1139,3 +1139,5 @@ The optional lost-reason export recalculates the scoped aggregate, refuses incom
 CSV review clients discard job-specific evidence after a job switch or uncertain action and require a new status check before presenting request controls again. Server-side job and recovery gates remain authoritative. [[Sessions/2026-12-09-csv-job-safety]]
 
 Recoverable CSV staging uses a client-known UUID and creator-bound immutable private files. Identical retries resolve to the same job; incomplete directories fail closed. Status reads are creator-scoped. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+CSV staging clients persist only opaque job references before sending: account-scoped browser storage on web and account-bound SecureStore on native. Staging is refused when reference persistence fails; server job ownership remains authoritative. [[Sessions/2026-12-09-csv-stage-recovery]]

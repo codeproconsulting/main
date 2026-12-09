@@ -1160,3 +1160,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 - `app/admin/lost-reason-export.ts` exposes the audited aggregate lost-reason CSV service to the web report. [[Sessions/2026-12-09-lost-reason-export]]
 
 - `scripts/csv-import-jobs.mjs` provides creator-scoped job ownership and optional stable staging identities used by the web/native CSV review workflow. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+- `app/admin/csv-stage-references.ts` and native `src/csv-stage-references.ts` manage local account-bound opaque staging IDs, without CSV content. [[Sessions/2026-12-09-csv-stage-recovery]]

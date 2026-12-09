@@ -1176,3 +1176,5 @@ REPORT-LOST-EXPORT-01 is default-off; verify the existing qualification/report q
 MIG-CSV-JOB-SAFETY-01 is source-only and depends on the existing disabled CSV job gates and operator recovery procedure. No import or lock recovery is implied. [[Sessions/2026-12-09-csv-job-safety]]
 
 MIG-CSV-STAGE-RECOVERY-01 requires coordinated compatible clients/servers and the default-off recoverable-staging gate. See `deploy/CRM-DEPLOYMENT.md`; no original import recovery or activation is implied. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+Recoverable CSV staging now stages browser/device reference persistence; validate account changes, storage unavailability and process restarts as well as the target filesystem before enabling. [[Sessions/2026-12-09-csv-stage-recovery]]
