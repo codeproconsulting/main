@@ -13,32 +13,32 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **State:** in_progress
 
-**Objective:** Capture optional campaign attribution on public enquiries and display it in scoped CRM detail.
+**Objective:** Add campaign attribution to scoped web and native conversion-cohort reporting.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Four public enquiry forms with explicit optional attribution choice
-- Validated scoped web and native enquiry detail display
+- Aggregate opt-in campaign labels by UTC enquiry creation month
+- Web and native report display and audited aggregate export
 
 ## Out of scope
 
-- Cross-page tracking, campaign reports, production activation, import recovery
+- Cross-page tracking, deployment, production data changes and Espo recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ATTRIBUTION-SOURCE | Opt-in current-page attribution is validated, retained and shown on scoped web/native enquiry detail. | passed | Focused workspace suite passed 27 tests for consent, validation, retry conflict and scoped mobile projection. Repository session verifier passed typecheck, tests and build. |
-| ATTRIBUTION-EXTERNAL | Browser and target acceptance before rollout. | pending | Not deployed. |
+| ATTRIBUTION-REPORT-SOURCE | Scoped web and native cohort reports and aggregate export show campaign labels and unknown attribution without leaking lead details. | passed | 36 focused report and web tests passed; CRM verifier passed typecheck, tests and build; native typecheck, lint, 278 tests and updated campaign interaction passed; mobile 3eb6e51 local only. |
+| ATTRIBUTION-REPORT-EXTERNAL | Target load, browser and native-device acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Build campaign attribution reporting and perform browser/native/target acceptance before rollout.
-   Files: `context-vault/Sessions/2026-12-09-intake-attribution.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Perform target scan/load, browser and native-device acceptance before enabling cohort campaign reporting; select next approved unfinished source feature in the ledger.
+   Files: `context-vault/Sessions/2026-12-09-intake-attribution.md`, `context-vault/Feature Ledger.md`
 
-2. Keep original Espo import stopped and locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
+2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
 
 ## Known risks and unfinished work
@@ -227,9 +227,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T08:06:41.252Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T08:07:28.804Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/test.log`
-- **passed**: `npm run build` (2026-12-09T08:07:36.120Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T08:09:40.109Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T08:10:27.677Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/test.log`
+- **passed**: `npm run build` (2026-12-09T08:10:34.976Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

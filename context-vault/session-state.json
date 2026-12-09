@@ -4,24 +4,24 @@
   "sessionId": "2026-12-09-intake-attribution",
   "sessionStatus": "in_progress",
   "activeFeature": "CRM-INTAKE-ATTRIBUTION-01",
-  "objective": "Capture optional campaign attribution on public enquiries and display it in scoped CRM detail.",
+  "objective": "Add campaign attribution to scoped web and native conversion-cohort reporting.",
   "scope": [
-    "Four public enquiry forms with explicit optional attribution choice",
-    "Validated scoped web and native enquiry detail display"
+    "Aggregate opt-in campaign labels by UTC enquiry creation month",
+    "Web and native report display and audited aggregate export"
   ],
   "outOfScope": [
-    "Cross-page tracking, campaign reports, production activation, import recovery"
+    "Cross-page tracking, deployment, production data changes and Espo recovery"
   ],
   "acceptance": [
     {
-      "id": "ATTRIBUTION-SOURCE",
-      "description": "Opt-in current-page attribution is validated, retained and shown on scoped web/native enquiry detail.",
+      "id": "ATTRIBUTION-REPORT-SOURCE",
+      "description": "Scoped web and native cohort reports and aggregate export show campaign labels and unknown attribution without leaking lead details.",
       "status": "passed",
-      "evidence": "Focused workspace suite passed 27 tests for consent, validation, retry conflict and scoped mobile projection. Repository session verifier passed typecheck, tests and build."
+      "evidence": "36 focused report and web tests passed; CRM verifier passed typecheck, tests and build; native typecheck, lint, 278 tests and updated campaign interaction passed; mobile 3eb6e51 local only."
     },
     {
-      "id": "ATTRIBUTION-EXTERNAL",
-      "description": "Browser and target acceptance before rollout.",
+      "id": "ATTRIBUTION-REPORT-EXTERNAL",
+      "description": "Target load, browser and native-device acceptance before rollout.",
       "status": "pending",
       "evidence": "Not deployed."
     }
@@ -29,15 +29,15 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Build campaign attribution reporting and perform browser/native/target acceptance before rollout.",
+      "action": "Perform target scan/load, browser and native-device acceptance before enabling cohort campaign reporting; select next approved unfinished source feature in the ledger.",
       "files": [
         "context-vault/Sessions/2026-12-09-intake-attribution.md",
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
+        "context-vault/Feature Ledger.md"
       ]
     },
     {
       "order": 2,
-      "action": "Keep original Espo import stopped and locks intact until delayed-request quiescence and exclusive maintenance are independently verified.",
+      "action": "Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.",
       "files": [
         "docs/ESPO-LEAD-MIGRATION.md",
         "context-vault/Sessions/2026-12-09-csv-review.md"
@@ -443,24 +443,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:06:41.252Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/typecheck.log"
+      "checkedAt": "2026-12-09T08:09:40.109Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:07:28.804Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/test.log"
+      "checkedAt": "2026-12-09T08:10:27.677Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:07:36.120Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Fcw52L/build.log"
+      "checkedAt": "2026-12-09T08:10:34.976Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T08:07:53.133Z",
-  "verifiedSourceFingerprint": "254f6f3dd55591b9916d26f47019dce1cf4ed8742b531d5852b558fc93b1f08d"
+  "updatedAt": "2026-12-09T08:10:53.361Z",
+  "verifiedSourceFingerprint": "fc288092c811eaaa99bb8f16df356ec930e94ce7bc01650f8dfc7064ea17ea69"
 }

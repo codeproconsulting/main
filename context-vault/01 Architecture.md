@@ -1121,3 +1121,5 @@ The gated application-cohort report scans bounded current enquiries and linked c
 Gated document readiness pages use applied case checklist snapshots and bounded lead-document inventories, rechecking case/lead scope, document versions and inventory before returning. Web/native offer audited current-page CSV; this is not an overall completion guarantee.
 
 Public enquiry forms may include explicitly opted-in campaign labels from their current URL; the intake endpoint validates and stores them in the existing enquiry details, which are exposed only through scoped lead details. No cross-page campaign tracking is introduced. See [[Sessions/2026-12-09-intake-attribution]].
+
+The scoped cohort report aggregates opted-in campaign names from lead details within its existing bounded live scan and audited export; unspecified or invalid attribution is grouped separately. [[Sessions/2026-12-09-intake-attribution]]

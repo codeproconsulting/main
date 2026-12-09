@@ -1160,3 +1160,5 @@ Application cohort reporting is disabled by default. Verify lead/case query/inde
 Document readiness reporting is disabled by default and requires checklist and document-versioning gates and their target collections. Verify team queue limits, document and case queries, scan/version data, audit permissions, load and browser/device export before activation.
 
 CRM-INTAKE-ATTRIBUTION-01 uses the existing lead details field and needs no new Appwrite attribute. Source changes have not been deployed; verify all four forms and scoped web/native detail on the target before rollout. [[Sessions/2026-12-09-intake-attribution]]
+
+Campaign cohort reporting extends the existing default-off cohort report gates; target query and load checks remain necessary before rollout. [[Sessions/2026-12-09-intake-attribution]]
