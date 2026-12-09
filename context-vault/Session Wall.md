@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-csv-job-safety]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-csv-stage-recovery]].
 
 ## Resume here
 
-**Session:** 2026-12-09-csv-job-safety
+**Session:** 2026-12-09-csv-stage-recovery
 
-**Active feature:** MIG-CSV-JOB-SAFETY-01
+**Active feature:** MIG-CSV-STAGE-RECOVERY-01
 
 **State:** in_progress
 
-**Objective:** Prevent stale confirmations and uncertain retry actions in the staged CSV job workflow on web and native.
+**Objective:** Prevent duplicate staged CSV jobs after lost responses and restrict job status to its creator.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Clear previous job evidence when staging a different job
-- Require fresh job status after uncertain requests or job actions
-- Correct user guidance without starting an import
+- Client-known stable staging identity with fail-closed retry
+- Creator-scoped status including retired jobs
+- Web and native recovery controls
 
 ## Out of scope
 
-- Live Espo import, lock release, deployment and provider setup
+- Live Espo import, lock release and deployment
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-JOB-SAFETY-SOURCE | Web and native discard stale evidence and prevent blind retries after uncertain job actions. | passed | Focused web/native uncertain-request and reconfirmation interactions passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/285 tests passed. Native eb02759 local only. |
-| CSV-JOB-SAFETY-EXTERNAL | Target worker and browser/device acceptance before rollout. | pending | Not deployed. |
+| CSV-STAGE-RECOVERY-SOURCE | A staged job can be identified after a lost response without duplicating it, and its status is creator-scoped. | passed | 15 focused filesystem/service/web tests, actual multipart and lost-response interactions, native focused tests, CRM verifier typecheck/tests/build, and native typecheck/lint/285 tests passed. Native 0000046 local only. |
+| CSV-STAGE-RECOVERY-EXTERNAL | Target filesystem/crash, browser/device and worker acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Select next approved unfinished feature; verify CSV job state transitions with target worker and browser/native device before release.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-csv-job-safety.md`
+1. Verify coordinated staging gate, filesystem crash/partial recovery and real browser/device behavior before release; client-known ID is held in the open screen, not durable across process death.
+   Files: `context-vault/Sessions/2026-12-09-csv-stage-recovery.md`, `deploy/CRM-DEPLOYMENT.md`
 
 2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
@@ -228,9 +228,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T08:43:56.583Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bVEWxB/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T08:44:44.849Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bVEWxB/test.log`
-- **passed**: `npm run build` (2026-12-09T08:44:51.986Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bVEWxB/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T08:51:58.468Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T08:52:45.441Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/test.log`
+- **passed**: `npm run build` (2026-12-09T08:52:52.672Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

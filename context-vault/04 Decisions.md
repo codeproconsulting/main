@@ -1052,3 +1052,5 @@ Historical activity pages revalidate current access instead of relying on earlie
 Lost-reason CSV requests re-run and reject incomplete or changed live scans rather than export an apparently complete stale result. [[Sessions/2026-12-09-lost-reason-export]]
 
 CSV job clients clear previous confirmations and evidence after uncertain actions; a new status read is required before another request. This does not establish that any worker or network request has stopped. [[Sessions/2026-12-09-csv-job-safety]]
+
+CSV staging uses a stable client-known job identity only with a coordinated default-off capability. A partial private directory is preserved for operator review rather than assumed safe to overwrite. [[Sessions/2026-12-09-csv-stage-recovery]]

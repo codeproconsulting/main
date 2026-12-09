@@ -1137,3 +1137,5 @@ Enquiry activity history can be paged under the current lead/staff access locks 
 The optional lost-reason export recalculates the scoped aggregate, refuses incomplete or changed scans and checks current access around its audit; it does not export free-text notes. [[Sessions/2026-12-09-lost-reason-export]]
 
 CSV review clients discard job-specific evidence after a job switch or uncertain action and require a new status check before presenting request controls again. Server-side job and recovery gates remain authoritative. [[Sessions/2026-12-09-csv-job-safety]]
+
+Recoverable CSV staging uses a client-known UUID and creator-bound immutable private files. Identical retries resolve to the same job; incomplete directories fail closed. Status reads are creator-scoped. [[Sessions/2026-12-09-csv-stage-recovery]]

@@ -1,28 +1,28 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-csv-job-safety",
+  "sessionId": "2026-12-09-csv-stage-recovery",
   "sessionStatus": "in_progress",
-  "activeFeature": "MIG-CSV-JOB-SAFETY-01",
-  "objective": "Prevent stale confirmations and uncertain retry actions in the staged CSV job workflow on web and native.",
+  "activeFeature": "MIG-CSV-STAGE-RECOVERY-01",
+  "objective": "Prevent duplicate staged CSV jobs after lost responses and restrict job status to its creator.",
   "scope": [
-    "Clear previous job evidence when staging a different job",
-    "Require fresh job status after uncertain requests or job actions",
-    "Correct user guidance without starting an import"
+    "Client-known stable staging identity with fail-closed retry",
+    "Creator-scoped status including retired jobs",
+    "Web and native recovery controls"
   ],
   "outOfScope": [
-    "Live Espo import, lock release, deployment and provider setup"
+    "Live Espo import, lock release and deployment"
   ],
   "acceptance": [
     {
-      "id": "CSV-JOB-SAFETY-SOURCE",
-      "description": "Web and native discard stale evidence and prevent blind retries after uncertain job actions.",
+      "id": "CSV-STAGE-RECOVERY-SOURCE",
+      "description": "A staged job can be identified after a lost response without duplicating it, and its status is creator-scoped.",
       "status": "passed",
-      "evidence": "Focused web/native uncertain-request and reconfirmation interactions passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/285 tests passed. Native eb02759 local only."
+      "evidence": "15 focused filesystem/service/web tests, actual multipart and lost-response interactions, native focused tests, CRM verifier typecheck/tests/build, and native typecheck/lint/285 tests passed. Native 0000046 local only."
     },
     {
-      "id": "CSV-JOB-SAFETY-EXTERNAL",
-      "description": "Target worker and browser/device acceptance before rollout.",
+      "id": "CSV-STAGE-RECOVERY-EXTERNAL",
+      "description": "Target filesystem/crash, browser/device and worker acceptance before rollout.",
       "status": "pending",
       "evidence": "Not deployed."
     }
@@ -30,10 +30,10 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Select next approved unfinished feature; verify CSV job state transitions with target worker and browser/native device before release.",
+      "action": "Verify coordinated staging gate, filesystem crash/partial recovery and real browser/device behavior before release; client-known ID is held in the open screen, not durable across process death.",
       "files": [
-        "context-vault/Feature Ledger.md",
-        "context-vault/Sessions/2026-12-09-csv-job-safety.md"
+        "context-vault/Sessions/2026-12-09-csv-stage-recovery.md",
+        "deploy/CRM-DEPLOYMENT.md"
       ]
     },
     {
@@ -444,24 +444,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:43:56.583Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bVEWxB/typecheck.log"
+      "checkedAt": "2026-12-09T08:51:58.468Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:44:44.849Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bVEWxB/test.log"
+      "checkedAt": "2026-12-09T08:52:45.441Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:44:51.986Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bVEWxB/build.log"
+      "checkedAt": "2026-12-09T08:52:52.672Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XMTVLX/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T08:45:08.411Z",
-  "verifiedSourceFingerprint": "103fbf0e0dad5a26f441df3e1ff2318267a74cec937711fc9ed31fa52816238c"
+  "updatedAt": "2026-12-09T08:53:14.657Z",
+  "verifiedSourceFingerprint": "73464ff955668c2a51ce5bf712c74b132f7f6d08d2373d1555d00d9a64fd64df"
 }

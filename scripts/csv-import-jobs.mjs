@@ -15,12 +15,13 @@ async function writePrivate(path,value){const file=await open(path,constants.O_W
 async function syncDirectory(path){const dir=await open(path,constants.O_RDONLY);try{await dir.sync();}finally{await dir.close();}}
 
 // A staged job does not connect to Appwrite or start an import.
-export async function stageCsvJob(root,{csv,mapping,delimiter,actor}){
+export async function stageCsvJob(root,{csv,mapping,delimiter,actor,stageId}){
  await privateDirectory(root);
  if(!Buffer.isBuffer(csv)||!csv.length||csv.length>20*1024*1024||typeof actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(actor)||![',',';','\t'].includes(delimiter))throw Error('Invalid job input');
  const mappingBytes=Buffer.from(JSON.stringify(mapping));if(mappingBytes.length>65536)throw Error('Mapping too large');
  const plan=planEspoCsv(new TextDecoder('utf-8',{fatal:true}).decode(csv),mapping,{delimiter});if(plan.summary.blocked||!plan.summary.ready)throw Error('CSV must have a complete valid mapping');
- const id=randomUUID(),dir=join(root,id);await mkdir(dir,{mode:0o700});
+ const id=stageId??randomUUID();if(!idPattern.test(id))throw Error('Invalid staging identifier');const dir=join(root,id);
+ try{await mkdir(dir,{mode:0o700});}catch(error){if(error?.code!=='EEXIST'||stageId===undefined)throw error;const existing=await loadCsvJob(root,id);if(existing.manifest.actor!==actor||existing.manifest.delimiter!==delimiter||existing.manifest.sourceHash!==hash(csv)||existing.manifest.mappingHash!==hash(mappingBytes))throw Error('Staging identity conflicts');return {id,rows:existing.manifest.rows,sourceHash:existing.manifest.sourceHash};}
  try{
   await writePrivate(join(dir,'source.csv'),csv);await writePrivate(join(dir,'mapping.json'),mappingBytes);
   const manifest={version:1,id,actor,createdAt:new Date().toISOString(),delimiter,sourceHash:hash(csv),mappingHash:hash(mappingBytes),rows:plan.summary.rows};
@@ -35,6 +36,13 @@ export async function loadCsvJob(root,id){
  const manifest=JSON.parse(metadata.toString('utf8'));if(manifest.version!==1||manifest.id!==id||manifest.sourceHash!==hash(csv)||manifest.mappingHash!==hash(mappingBytes)||!Number.isSafeInteger(manifest.rows)||manifest.rows<1||![',',';','\t'].includes(manifest.delimiter)||typeof manifest.actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(manifest.actor))throw Error('Staged job integrity check failed');
  const mapping=JSON.parse(mappingBytes.toString('utf8')),plan=planEspoCsv(new TextDecoder('utf-8',{fatal:true}).decode(csv),mapping,{delimiter:manifest.delimiter});if(plan.summary.blocked||plan.summary.rows!==manifest.rows)throw Error('Staged job integrity check failed');
  return {manifest,plan};
+}
+
+// The manifest remains after source retirement and is kept in the private job directory.
+export async function csvJobOwner(root,id){
+ if(!idPattern.test(id))throw Error('Invalid job identifier');await privateDirectory(root);const dir=join(root,id);await privateDirectory(dir);
+ const manifest=JSON.parse((await readBounded(join(dir,'manifest.json'),8192)).toString('utf8'));
+ if(manifest.version!==1||manifest.id!==id||typeof manifest.actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(manifest.actor))throw Error('Invalid job owner');return manifest.actor;
 }
 
 // Progress contains aggregate counts only; incomplete or malformed logs fail closed.

@@ -856,3 +856,9 @@ Document checklist readiness is disabled by default and requires checklist and d
 ### Lost reason aggregate export
 
 `CRM_LOST_REASON_EXPORT_ENABLED` defaults off and depends on the existing lost-reason and qualification report flags. Web and authorized mobile team/global managers can request an audited aggregate CSV. Export re-runs the live report and refuses truncated, capped or changed scans; it excludes free-text and applicant records. Verify target permissions, representative scan/load and audit behavior, and browser/device access before enabling. The report is not a transactional snapshot or historical conversion analysis.
+
+### Recoverable CSV staging
+
+`CRM_CSV_STAGE_IDEMPOTENCY_ENABLED` defaults off. With the matching web and native clients and this gate enabled, a client supplies a job identifier before staging. An identical retry resolves to the existing private job; a different owner or changed source/mapping is rejected. An incomplete directory is left for operator review, not automatically removed. Status lookup is restricted to the creating administrator, including after source retirement. New clients hide staging when recoverable staging is unavailable. Older clients and servers require coordinated rollout: legacy clients cannot safely use the new gate, and old servers must not receive the new clients' requests. Verify the shared private filesystem, interrupted writes, ownership, retry and target preflight using synthetic data before enabling. This does not start the worker, prove request quiescence or authorize recovery of the stopped Espo import.
+
+The client-known staging ID is currently held in the open review screen; it is not durable across a browser/app process death. A process crash may therefore leave an orphan that requires private operator inspection. Do not assume a missing client ID means no job exists.
