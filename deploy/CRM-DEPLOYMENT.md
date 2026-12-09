@@ -824,3 +824,5 @@ Consultation summary CSV export performs a new scoped live scan, rejects scans e
 
 
 CSV target preflight is separately controlled by `CRM_CSV_PREFLIGHT_ENABLED` and is off by default. It reads the target using the existing bounded importer assessment and reports aggregate counts only. Results can change before import; verify target access, server memory, request/proxy timeouts and load before enabling. This does not start or authorize an import.
+
+CSV job staging is separately disabled by default. Before enabling, an operator must provision a service-owned 0700 directory outside the repository, set its path through the service environment, and establish encryption, backups, retention and supervised cleanup. Staged files contain applicant data. There is no job execution, deletion UI or automatic retention yet; a staged job does not import records.

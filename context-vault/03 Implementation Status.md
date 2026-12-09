@@ -1381,3 +1381,5 @@ Five-item offline manual enquiry queue is source-only behind default-off gates; 
 Administrator CSV mapping review is staged on web/native behind default-off gates. Durable self-service import and target/device acceptance remain unimplemented. [[Sessions/2026-12-09-csv-review]]
 
 CSV target preflight is implemented in web and native source behind a separate default-off gate. It performs no writes. Durable self-service jobs, actual target verification, deployment and device acceptance remain pending.
+
+CSV job staging is implemented in source behind a default-off gate, including fresh target preflight and web/native status. Job execution, progress, recovery, deletion and retention enforcement remain unimplemented.

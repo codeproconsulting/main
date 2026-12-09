@@ -19,13 +19,13 @@
       "id": "CSV-REVIEW-SOURCE",
       "description": "Admin can validate a private CSV and download/share a mapping without changing records.",
       "status": "passed",
-      "evidence": "CSV review and gated read-only target preflight: focused service and web/native interaction tests pass; CRM session verifier passed typecheck/tests/build; native typecheck/lint/271 tests plus updated focused interaction pass. Native faa2eca is local only."
+      "evidence": "CSV review, target preflight and private staging: focused service and web/native interaction tests pass; CRM session verifier passed typecheck/tests/build; native typecheck/lint/271 tests plus updated focused interaction pass. Native 7a3e770 local only."
     },
     {
       "id": "CSV-IMPORT-SOURCE",
       "description": "Durable self-service preflight, apply, progress, recovery and reconciliation work end to end.",
       "status": "pending",
-      "evidence": "Not implemented. Current screen is explicitly review-only; existing operator CLI remains separate."
+      "evidence": "Private input staging implemented; job execution, progress, recovery, deletion and retention enforcement not implemented."
     },
     {
       "id": "CSV-IMPORT-EXTERNAL",
@@ -45,11 +45,12 @@
     },
     {
       "order": 2,
-      "action": "Implement private durable import job, confirmed target preflight, progress and safe recovery using existing importer without concurrent runs; keep target preflight and all writes disabled until operational acceptance.",
+      "action": "Implement durable job execution, progress and safe recovery using staged private inputs and existing importer; retain locks on ambiguity, coordinate with existing active import, and add deletion/retention controls before activation.",
       "files": [
-        "app/admin/csv-review.server.ts",
+        "scripts/csv-import-jobs.mjs",
         "scripts/espo-import.mjs",
         "scripts/espo-import-journal.mjs",
+        "app/admin/csv-review.server.ts",
         "../Proconsulting-App/src/CsvReview.tsx"
       ]
     }
@@ -430,7 +431,7 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Original import running in exec session 15117; last observed 3600/5433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.",
+    "espoMigration": "Original import running in exec session 15117; last observed 3757/5433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.",
     "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.",
     "nativeVisualRecovery": "Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.",
     "detailedLeadExport": "Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.",
@@ -453,24 +454,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T03:09:15.132Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QtF4NZ/typecheck.log"
+      "checkedAt": "2026-12-09T03:13:39.823Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vdTp9w/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T03:09:56.398Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QtF4NZ/test.log"
+      "checkedAt": "2026-12-09T03:14:20.998Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vdTp9w/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T03:10:03.093Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QtF4NZ/build.log"
+      "checkedAt": "2026-12-09T03:14:27.679Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vdTp9w/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T03:10:20.648Z",
-  "verifiedSourceFingerprint": "d998142bcaa6325e6fd1c708dc1cd0197e7262de133c8a1639fe3ed2c8c5c081"
+  "updatedAt": "2026-12-09T03:14:41.647Z",
+  "verifiedSourceFingerprint": "f60541c73daa50924cbc70b14480ac3182aee3214880b59e527a43f561627897"
 }

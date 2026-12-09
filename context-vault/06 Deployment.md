@@ -1130,3 +1130,5 @@ Consultation summary CSV is audited and bounded; mobile sends text to a user-sel
 CSV review gates default off; proxy body buffering, temporary-file cleanup and bounded-memory behavior require target verification. [[Sessions/2026-12-09-csv-review]]
 
 `CRM_CSV_PREFLIGHT_ENABLED` defaults off. Enable only with review gates after target access, scan limits, request timeout, load, proxy and authorized client acceptance; results can become stale.
+
+CSV staging defaults off and requires a pre-existing service-owned mode 0700 directory outside the checkout. Staged source contains private data; establish backup, encryption, retention and supervised cleanup before activation. No execution worker exists yet.

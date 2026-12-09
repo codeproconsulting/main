@@ -1118,3 +1118,5 @@ Offline manual queue: native `src/queued-manual-enquiries.ts`, `src/sync-queued-
 CSV mapping review: `app/admin/csv-review.server.ts`, `app/admin/csv-review.tsx`, `app/admin/csv-review-api.ts`, and native `src/CsvReview.tsx` / `src/csv-review-file.ts`. [[Sessions/2026-12-09-csv-review]]
 
 CSV review target assessment reuses `scripts/espo-lead-import.mjs` and `scripts/espo-target-review.mjs`; their `.d.mts` declarations describe the server-side interfaces.
+
+`scripts/csv-import-jobs.mjs` stages and reloads private hash-checked CSV job inputs; `tests/csv-import-jobs.test.mjs` covers persistence, permissions, invalid input and tampering.

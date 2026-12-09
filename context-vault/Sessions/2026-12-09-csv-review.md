@@ -9,3 +9,7 @@ Source verification: CRM session verifier passed typecheck, tests and build; nat
 Added optional default-off read-only target preflight through the existing import assessment, with aggregate counts in web/native. It is a live advisory scan, not a target snapshot or authorization to import. Target capacity, client and deployment acceptance remain pending.
 
 Preflight verification: synthetic gated target read and web/native interaction checks passed; CRM session verifier passed typecheck, tests and build; native typecheck, lint, 271 tests and updated focused interaction passed. Native commit `faa2eca` remains local. Import last observed 3,600 of 5,433 created with no conflicts or uncertain writes.
+
+Added a default-off private staging job behind fresh target preflight for web/native. It saves source and mapping in a service-owned private external directory and checks hashes when loading. Staging does not start an import. Execution, progress, recovery, deletion and retention remain outstanding.
+
+Staging verification: gated service, private file integrity, web/native interaction tests passed; CRM session verifier passed typecheck, tests and build. Native typecheck, lint, 271 tests and updated focused interaction passed; mobile commit `7a3e770` is local only. Import last observed 3,757 of 5,433 created without conflicts or uncertain writes.

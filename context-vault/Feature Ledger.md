@@ -1106,3 +1106,5 @@ MOB-MANUAL-QUEUE-01 stages five encrypted offline enquiry submissions with expli
 MIG-CSV-SELF-SERVICE-01 stages read-only administrator CSV mapping review on web/native. Durable preflight/apply/progress/recovery are not implemented; no production activation. [[Sessions/2026-12-09-csv-review]]
 
 MIG-CSV-SELF-SERVICE-01 now includes gated read-only target preflight in web/native source. Durable execution, recovery and reconciliation are still unimplemented. [[Sessions/2026-12-09-csv-review]]
+
+MIG-CSV-SELF-SERVICE-01 stages private hash-checked jobs after a fresh target preflight; execution, progress, recovery, retention and target acceptance are not implemented. [[Sessions/2026-12-09-csv-review]]

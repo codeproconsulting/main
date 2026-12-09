@@ -1091,3 +1091,5 @@ Optional offline manual enquiry queue uses account-bound encrypted device storag
 CSV mapping review is an authenticated, bounded, in-memory server operation with a temporary mobile picker copy; it does not execute an import. [[Sessions/2026-12-09-csv-review]]
 
 The gated CSV review can run the existing importer target assessment in read-only mode. It returns aggregate ready, existing and conflict counts; the live scan is advisory and is rechecked by the eventual importer.
+
+The separately gated CSV staging endpoint reruns target preflight and saves the validated CSV and mapping in an owner-only external directory with a hash-checked manifest. It does not execute imports.

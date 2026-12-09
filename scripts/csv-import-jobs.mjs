@@ -1,0 +1,38 @@
+import {createHash,randomUUID} from 'node:crypto';
+import {constants} from 'node:fs';
+import {mkdir,open,realpath,rm,stat} from 'node:fs/promises';
+import {isAbsolute,join,resolve} from 'node:path';
+import {planEspoCsv} from './espo-lead-plan.mjs';
+import {readBounded} from './espo-lead-review.mjs';
+
+const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const hash=value=>createHash('sha256').update(value).digest('hex');
+async function privateDirectory(path){
+ if(!isAbsolute(path)||await realpath(path)!==resolve(path))throw Error('Private job directory is invalid');
+ const info=await stat(path);if(!info.isDirectory()||(info.mode&0o077)!==0||(typeof process.getuid==='function'&&info.uid!==process.getuid()))throw Error('Private job directory must be owned by the service and inaccessible to others');
+}
+async function writePrivate(path,value){const file=await open(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);try{await file.writeFile(value);await file.sync();}finally{await file.close();}}
+async function syncDirectory(path){const dir=await open(path,constants.O_RDONLY);try{await dir.sync();}finally{await dir.close();}}
+
+// A staged job does not connect to Appwrite or start an import.
+export async function stageCsvJob(root,{csv,mapping,delimiter,actor}){
+ await privateDirectory(root);
+ if(!Buffer.isBuffer(csv)||!csv.length||csv.length>20*1024*1024||typeof actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(actor)||![',',';','\t'].includes(delimiter))throw Error('Invalid job input');
+ const mappingBytes=Buffer.from(JSON.stringify(mapping));if(mappingBytes.length>65536)throw Error('Mapping too large');
+ const plan=planEspoCsv(new TextDecoder('utf-8',{fatal:true}).decode(csv),mapping,{delimiter});if(plan.summary.blocked||!plan.summary.ready)throw Error('CSV must have a complete valid mapping');
+ const id=randomUUID(),dir=join(root,id);await mkdir(dir,{mode:0o700});
+ try{
+  await writePrivate(join(dir,'source.csv'),csv);await writePrivate(join(dir,'mapping.json'),mappingBytes);
+  const manifest={version:1,id,actor,createdAt:new Date().toISOString(),delimiter,sourceHash:hash(csv),mappingHash:hash(mappingBytes),rows:plan.summary.rows};
+  await writePrivate(join(dir,'manifest.json'),JSON.stringify(manifest));await syncDirectory(dir);await syncDirectory(root);return {id,rows:manifest.rows,sourceHash:manifest.sourceHash};
+ }catch(error){await rm(dir,{recursive:true,force:true});throw error;}
+}
+
+// Verify immutable staged inputs before any later target review or execution.
+export async function loadCsvJob(root,id){
+ if(!idPattern.test(id))throw Error('Invalid job identifier');await privateDirectory(root);const dir=join(root,id);await privateDirectory(dir);
+ const [metadata,csv,mappingBytes]=await Promise.all([readBounded(join(dir,'manifest.json'),8192),readBounded(join(dir,'source.csv'),20*1024*1024),readBounded(join(dir,'mapping.json'),65536)]);
+ const manifest=JSON.parse(metadata.toString('utf8'));if(manifest.version!==1||manifest.id!==id||manifest.sourceHash!==hash(csv)||manifest.mappingHash!==hash(mappingBytes)||!Number.isSafeInteger(manifest.rows)||manifest.rows<1||![',',';','\t'].includes(manifest.delimiter)||typeof manifest.actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(manifest.actor))throw Error('Staged job integrity check failed');
+ const mapping=JSON.parse(mappingBytes.toString('utf8')),plan=planEspoCsv(new TextDecoder('utf-8',{fatal:true}).decode(csv),mapping,{delimiter:manifest.delimiter});if(plan.summary.blocked||plan.summary.rows!==manifest.rows)throw Error('Staged job integrity check failed');
+ return {manifest,plan};
+}

@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 9, 2026, 8:09 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 9, 2026, 8:13 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,11 +8,13 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Added
 
-- `scripts/espo-lead-import.d.mts`
-- `scripts/espo-target-review.d.mts`
+- `scripts/csv-import-jobs.d.mts`
+- `scripts/csv-import-jobs.mjs`
+- `tests/csv-import-jobs.test.mjs`
 
 ## Modified
 
+- `app/admin/csv-review-api.ts`
 - `app/admin/csv-review.server.ts`
 - `app/admin/csv-review.tsx`
 - `deploy/CRM-DEPLOYMENT.md`
