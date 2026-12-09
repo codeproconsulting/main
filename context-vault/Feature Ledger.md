@@ -1138,3 +1138,7 @@ REPORT-COHORT-CONVERSION-01 stages scoped web/native current Converted-stage cre
 REPORT-APPLICATION-COHORT-01 begins scoped current application and enrolled-case creation cohorts on web/native. [[Sessions/2026-12-09-application-cohorts]]
 
 REPORT-APPLICATION-COHORT-01 stages scoped web/native current linked-case and enrolled-case creation cohorts with audited aggregate CSV, unknown handling and incomplete-scan safeguards. Target/index/load, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-application-cohorts]]
+
+REPORT-DOCUMENT-READINESS-01 begins scoped current application checklist readiness on web/native. [[Sessions/2026-12-09-document-readiness]]
+
+REPORT-DOCUMENT-READINESS-01 stages scoped web/native applied-checklist readiness and audited current-page CSV. Missing checklists and document inventories above 100 stay unknown; target/schema/load, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-document-readiness]]

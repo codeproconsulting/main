@@ -1042,3 +1042,5 @@ Current-stage age is the elapsed time since the latest consistent completed stag
 Cohort denominator is unmarked enquiries in a UTC creation month, including closed enquiries; numerator is the exact current Converted stage. This is not proof of enrollment or a historical conversion rate. Current source and current team may change; live scans are not snapshots.
 
 Application cohort denominators use unmarked current enquiries by UTC creation month. Each enquiry counts once if it has any current case and once if it has a current education case marked Enrolled. Invalid case type/stage makes enrolled state unknown unless another valid enrolled case exists; unknowns are excluded from that rate. These are not historical milestones or verified enrollment.
+
+Document readiness uses only applied checklist categories and the existing scanned, expiry and supersession rules. No applied checklist is unknown, not complete. Documents are shared by enquiry across cases; page CSV includes case references and institutions and is audited.

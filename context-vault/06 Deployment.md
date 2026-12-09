@@ -1156,3 +1156,5 @@ Stage age reporting is disabled by default on web and mobile. Verify activity en
 Cohort reporting is disabled by default. Verify current lead schema, duplicate markers, scoped scan/index behavior, 10,000-record cap, export audit, load and browser/device access before activation.
 
 Application cohort reporting is disabled by default. Verify lead/case query/index behavior, team rechecks, 10,000-record caps, scan load, audit permissions and browser/device export before activation.
+
+Document readiness reporting is disabled by default and requires checklist and document-versioning gates and their target collections. Verify team queue limits, document and case queries, scan/version data, audit permissions, load and browser/device export before activation.

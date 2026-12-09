@@ -86,6 +86,8 @@ export default [
     route("reports/conversion.csv", "admin/cohort-conversion-export.ts"),
     route("reports/application-cohorts", "admin/application-cohorts.tsx"),
     route("reports/application-cohorts.csv", "admin/application-cohorts-export.ts"),
+    route("reports/document-readiness", "admin/document-readiness.tsx"),
+    route("reports/document-readiness.csv", "admin/document-readiness-export.ts"),
     route("reports/follow-up-deadlines", "admin/task-deadline-report.tsx"),
     route("reports/follow-up-deadlines/tasks", "admin/task-deadline-entries.tsx"),
     route("reports/workload/enquiries", "admin/workload-enquiries.tsx"),

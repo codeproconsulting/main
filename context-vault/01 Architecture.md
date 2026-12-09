@@ -1117,3 +1117,5 @@ The gated current-stage age report reads a bounded page of current enquiries and
 Gated current-conversion cohort reporting uses the bounded scoped lead scan, groups UTC creation month and current source, and provides audited aggregate CSV on web/native. Counts use current stages and are not historical transitions.
 
 The gated application-cohort report scans bounded current enquiries and linked cases, counting each enquiry once per measure. Team access rechecks each included lead and case after scanning; the live scan is not transactional.
+
+Gated document readiness pages use applied case checklist snapshots and bounded lead-document inventories, rechecking case/lead scope, document versions and inventory before returning. Web/native offer audited current-page CSV; this is not an overall completion guarantee.

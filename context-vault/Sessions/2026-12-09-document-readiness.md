@@ -1,0 +1,7 @@
+# Application document readiness
+
+REPORT-DOCUMENT-READINESS-01 implements the approved current document-completion report using applied application checklists and scanned document states. Missing checklists and incomplete document inventories must remain unknown; do not infer requirements. Target, device and deployment acceptance remain pending. The interrupted Espo import and locks stay untouched. [[../Feature Ledger]]
+
+Added gated global/team web and manager native pages based only on applied checklist categories. A category is ready only with a scanned, unexpired accepted non-superseded document. Missing checklists and inventories above 100 documents are unknown; document inventory, version chain, case and lead scope are rechecked. Page CSV is audited and contains application references and institutions, not document files. Documents belong to enquiries and may be shared across cases. Team queues retain the existing 500-enquiry cap. Target query/index/load, browser/device and rollout acceptance remain pending.
+
+Verification: synthetic missing checklist, oversized inventory, scan/expiry, superseded document, changed inventory, team/access, audited formula-safe page export, web interaction and authenticated mobile API/export checks passed. CRM session verifier passed typecheck, tests and build. Native typecheck, lint and 278 tests plus updated focused interaction passed; mobile `19c5f5f` is local only. Target schema/index/load, browser/device and deployment acceptance remain pending. The interrupted Espo import and locks were not changed.

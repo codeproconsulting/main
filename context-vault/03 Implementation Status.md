@@ -1407,3 +1407,5 @@ Current-stage age reporting is staged on web and native behind default-off gates
 Current Converted-stage creation cohorts are staged on web/native behind default-off gates. Marked duplicates and invalid/future dates are excluded; unmarked duplicates may remain. Rates and exports are withheld on truncated scans. Target/load, browser/device and deployment acceptance remain pending.
 
 Current linked-case and enrolled-case creation cohorts are staged on web/native behind default-off gates. Invalid case states are unknown for enrolled rates; incomplete lead/case scans suppress rates and export. Target/index/load, browser/device and rollout acceptance remain pending.
+
+Document checklist readiness is staged on web/native behind default-off gates and requires checklist and document-versioning features. Missing checklists and inventories above 100 documents remain unknown; no client files are exposed. Target schema/index/load, browser/device and rollout acceptance remain pending.

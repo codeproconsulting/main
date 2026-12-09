@@ -1144,3 +1144,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 `app/admin/reports.server.ts` provides cohort calculations and audited export; `cohort-conversion.tsx` and `cohort-conversion-export.ts` serve web. Native `CohortConversion.tsx` uses the mobile API.
 
 `app/admin/application-cohorts.server.ts`, `application-cohorts.tsx` and `application-cohorts-export.ts` implement scoped case cohort calculations and audited aggregate export; native `ApplicationCohorts.tsx` uses the mobile API.
+
+`app/admin/document-readiness.server.ts`, `document-readiness.tsx` and `document-readiness-export.ts` implement scoped checklist readiness and audited page export. Native `DocumentReadiness.tsx` uses the mobile API.
