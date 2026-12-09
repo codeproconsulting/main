@@ -1127,3 +1127,5 @@ The scoped cohort report aggregates opted-in campaign names from lead details wi
 Application cohort scans also aggregate current linked case stages by type; cases are counted separately from enquiries, and no historical decisions are inferred. [[Sessions/2026-12-09-case-stage-cohorts]]
 
 Enquiry timelines may project validated assignment, stage and priority differences from completed lead-change audit records. Mobile resolves staff labels server-side, using a generic label when the existing directory cannot resolve an identity. [[Sessions/2026-12-09-lead-timeline-changes]]
+
+The native pipeline browses one selected stage per paged, scoped lead API request and opens the existing enquiry workspace; it does not cache pipeline pages or change stages directly. [[Sessions/2026-12-09-mobile-pipeline]]

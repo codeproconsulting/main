@@ -3,40 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-lead-timeline-changes]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-mobile-pipeline]].
 
 ## Resume here
 
-**Session:** 2026-12-09-lead-timeline-changes
+**Session:** 2026-12-09-mobile-pipeline
 
-**Active feature:** CRM-LEAD-TIMELINE-CHANGES-01
+**Active feature:** MOB-PIPELINE-01
 
 **State:** in_progress
 
-**Objective:** Show completed enquiry assignment, stage and priority changes in scoped web/native timelines.
+**Objective:** Add a native scoped stage pipeline using existing server paging and enquiry access.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Project recorded before/after changes from completed lead audit events
-- Show safe staff labels and change history in web/native
+- Mobile stage selection, paged scoped cards and enquiry navigation
+- Fail-closed filtering and background access refresh
 
 ## Out of scope
 
-- Historical workload analytics, production deployment, import recovery
+- Drag-and-drop mutation, production deployment and import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TIMELINE-CHANGES-SOURCE | Scoped web/native timeline shows only validated before/after values from completed lead change events. | passed | Focused audit projection and authenticated mobile API tests passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/278 tests passed, mobile f287c9b local only. |
-| TIMELINE-CHANGES-EXTERNAL | Target/browser/device acceptance before rollout. | pending | Not deployed. |
+| MOBILE-PIPELINE-SOURCE | Native staff can browse and open stage-filtered enquiries with scoped server paging. | passed | Focused native stage/paging/navigation/denial and route tests passed; native typecheck/lint/280 tests and CRM verifier typecheck/tests/build passed. Native da82a65 local only. |
+| MOBILE-PIPELINE-EXTERNAL | Target index/load and actual device acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Select next approved unfinished source feature; verify timeline history on target and browser/native device before rollout.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-lead-timeline-changes.md`
+1. Select next approved unfinished source feature; verify pipeline pagination, device UI and target query load before release.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-mobile-pipeline.md`
 
 2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
@@ -227,9 +227,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T08:18:08.377Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HyDl6m/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T08:18:56.582Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HyDl6m/test.log`
-- **passed**: `npm run build` (2026-12-09T08:19:03.772Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HyDl6m/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T08:22:50.542Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dawh9z/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T08:23:39.896Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dawh9z/test.log`
+- **passed**: `npm run build` (2026-12-09T08:23:47.416Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Dawh9z/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

@@ -1166,3 +1166,5 @@ Campaign cohort reporting extends the existing default-off cohort report gates; 
 Current case-stage distributions use the existing default-off application cohort reporting gates; target query/load and browser/device acceptance remain pending. [[Sessions/2026-12-09-case-stage-cohorts]]
 
 Timeline change projection requires no new Appwrite schema. Source is not deployed; verify existing audit records and scoped clients on the target before rollout. [[Sessions/2026-12-09-lead-timeline-changes]]
+
+MOB-PIPELINE-01 reuses the existing mobile lead-list API and introduces no new server schema. Verify stage-filtered pagination and target query load before native release. [[Sessions/2026-12-09-mobile-pipeline]]
