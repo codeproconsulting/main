@@ -1369,3 +1369,5 @@ Prepared offline manual enquiry drafts are source-only behind a default-off gate
 Availability-aware round-robin routing is source-only and default off; target and device acceptance remain pending. [[Sessions/2026-12-09-routing-availability]]
 
 Counselor/destination consultation summary is source-only behind a default-off gate; target and device acceptance remain pending. [[Sessions/2026-12-09-consultation-summary]]
+
+Consultation summary export is source-only, audited and formula-safe; it rejects incomplete scans and remains gated. [[Sessions/2026-12-09-consultation-summary]]

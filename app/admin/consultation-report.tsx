@@ -1,11 +1,13 @@
 import { Form, Link, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { requireStaff } from "./auth.server";
-import { consultationPageSize, consultationReport, consultationSummary } from "./consultations.server";
+import { consultationPageSize, consultationReport, consultationSummary, exportConsultationSummary } from "./consultations.server";
 import { Back, Empty, PageHeading } from "./ui";
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const params=new URL(request.url).searchParams,refresh=()=>requireStaff(request,true),staff=await refresh(),report=await consultationReport(staff,params),available=process.env.CRM_CONSULTATION_SUMMARY_ENABLED==="true";
+  const params=new URL(request.url).searchParams,refresh=()=>requireStaff(request,true),staff=await refresh(),available=process.env.CRM_CONSULTATION_SUMMARY_ENABLED==="true";
+  if(available&&params.get("export")==="1")return await exportConsultationSummary(staff,params,refresh);
+  const report=await consultationReport(staff,params);
   return {...report,pageSize:consultationPageSize,summaryAvailable:available,summary:available&&params.get("summary")==="1"?await consultationSummary(staff,params,refresh):null};
 }
 
@@ -27,7 +29,7 @@ export default function ConsultationReport() {
         <button className="crm-button secondary">Apply filters</button>
       </Form>
       {summaryAvailable&&<p><Link className="crm-button secondary" to={pageUrl({summary:"1"})}>Summarize by counselor and destination</Link></p>}
-      {summary&&<section className="crm-padded"><h2>Consultation summary</h2><p>{summary.matched} matching consultations in a live scan.{summary.scanned!==undefined?` Scanned ${summary.scanned} records.`:""}{summary.truncated?" Scan limited to 10,000 records; totals are incomplete.":""}{summary.otherGroups?` ${summary.otherGroups} additional groups are not shown.`:""}</p><div className="crm-table-wrap"><table className="crm-table"><thead><tr><th>Counselor</th><th>Destination</th><th>Consultations</th></tr></thead><tbody>{summary.rows.map((row,index)=><tr key={index}><td>{row.counselor}</td><td>{row.destination}</td><td>{row.count}</td></tr>)}</tbody></table></div></section>}
+      {summary&&<section className="crm-padded"><h2>Consultation summary</h2>{!summary.truncated&&<p><a className="crm-button secondary" href={pageUrl({export:"1"})}>Download summary CSV</a></p>}<p>{summary.matched} matching consultations in a live scan.{summary.scanned!==undefined?` Scanned ${summary.scanned} records.`:""}{summary.truncated?" Scan limited to 10,000 records; totals are incomplete.":""}{summary.otherGroups?` ${summary.otherGroups} additional groups are not shown.`:""}</p><div className="crm-table-wrap"><table className="crm-table"><thead><tr><th>Counselor</th><th>Destination</th><th>Consultations</th></tr></thead><tbody>{summary.rows.map((row,index)=><tr key={index}><td>{row.counselor}</td><td>{row.destination}</td><td>{row.count}</td></tr>)}</tbody></table></div></section>}
       <div className="crm-table-wrap"><table className="crm-table">
         <thead><tr><th>Date</th><th>Customer enquiry</th><th>Counselor</th><th>Destination</th></tr></thead>
         <tbody>{history.map(row => <tr key={row.$id}>

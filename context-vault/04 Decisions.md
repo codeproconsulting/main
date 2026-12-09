@@ -1006,3 +1006,5 @@ Reserve an offline manual enquiry token before draft storage to prevent reuse. I
 When availability-aware routing is enabled, missing or invalid schedules and leave exclude a counselor; do not silently treat missing availability as available. [[Sessions/2026-12-09-routing-availability]]
 
 Consultation summaries are requested explicitly and disclose bounded scans; team counts are scoped by current lead team. [[Sessions/2026-12-09-consultation-summary]]
+
+Consultation summary export rescans current scoped data and rejects truncation rather than exporting partial totals. [[Sessions/2026-12-09-consultation-summary]]

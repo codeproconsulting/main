@@ -807,3 +807,5 @@ Before enabling, provision and verify the optional lead attribute, deploy compat
 ### Consultation summary (source only)
 
 `CRM_CONSULTATION_SUMMARY_ENABLED` defaults off. The web report and native manager report can request a live, filtered grouping by counselor and destination; the scan is bounded to 10,000 records and the display to 100 groups. Counts are not a snapshot. Team managers see counts only for their current team; the team scan can still reach the global scan limit and report incomplete results. Verify actual Appwrite pagination, date/filter indexes, team reassignment, representative load and proxy/mobile timeout before enabling. No target or production acceptance is implied.
+
+Consultation summary CSV export performs a new scoped live scan, rejects scans exceeding 10,000 records or 5 MiB, escapes spreadsheet formulas and writes an audit event before download/share. The export includes all groups within those limits and contains counselor names and identifiers; share with trusted destinations. Mobile shares CSV text and may require a compatible receiving app. Existing team scan limitations and target verification gates still apply.

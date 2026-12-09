@@ -1,8 +1,9 @@
+import {csvCell} from './reports.server';
 import { requireActiveTeam } from "./team-scope.server";
 import { teamQueue } from "./team-queues.server";
 import { createHash } from "node:crypto";
 import { AppwriteError, createDocument, getDocument, listDocuments, query } from "~/lib/appwrite.server";
-import { allow, field, leadFor, writableEnquiry, serialized, staffAccessLock } from "./crm.server";
+import { allow, audit, field, leadFor, writableEnquiry, serialized, staffAccessLock } from "./crm.server";
 import { canManage, canUseCRM, isRestrictedManager, type Lead, type Staff } from "./domain";
 
 type Consultation = {
@@ -179,15 +180,22 @@ export async function consultationReport(staff: Staff, params: URLSearchParams) 
 }
 
 // Bounded, live aggregate: matching records may change while pages are read.
-export async function consultationSummary(staff:Staff,params:URLSearchParams,refresh:()=>Promise<Staff>){
+export async function consultationSummary(staff:Staff,params:URLSearchParams,refresh:()=>Promise<Staff>,includeAll=false){
  if(process.env.CRM_CONSULTATION_SUMMARY_ENABLED!=='true')throw new Response('Consultation summary is unavailable.',{status:404});
  const teamScoped=isRestrictedManager(staff);allow(staff.active&&(canManage(staff)||teamScoped));const {filters}=consultationFilters(params);
  const check=async()=>{const current=await refresh();allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&(teamScoped?isRestrictedManager(current)&&current.teamId===staff.teamId:canManage(current)));if(teamScoped)await requireActiveTeam(current);};
- const counts=new Map<string,{counselor:string;destination:string;count:number}>();let cursor='',scanned=0,matched=0,truncated=false;
+ const counts=new Map<string,{counselorId:string;counselor:string;destination:string;count:number}>();let cursor='',scanned=0,matched=0,truncated=false;
  while(true){await check();const limit=Math.min(100,10001-scanned),page=await listDocuments<Consultation>(collection,[...filters,query('select',undefined,['$id','leadId','counselor','counselorName','destination','destinationKey']),query('orderAsc','$id'),query('limit',undefined,[limit]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);if(page.documents.length>limit)throw new Response('Consultation summary could not be paged safely.',{status:503});
   const eligible=teamScoped&&page.documents.length?await listDocuments<Pick<Lead,'$id'|'teamId'>>('leads',[query('select',undefined,['$id','teamId']),query('equal','teamId',[staff.teamId]),query('equal','$id',[...new Set(page.documents.map(row=>row.leadId))]),query('limit',undefined,[100])]):null;const allowed=eligible?new Set(eligible.documents.filter(row=>row.teamId===staff.teamId).map(row=>row.$id)):null;
-  for(const row of page.documents){if(typeof row.$id!=='string'||!row.$id||cursor&&row.$id<=cursor||typeof row.leadId!=='string'||typeof row.counselor!=='string'||typeof row.counselorName!=='string'||typeof row.destination!=='string'||typeof row.destinationKey!=='string'||row.destinationKey!==destinationKey(row.destination)||row.counselorName.length>200||row.destination.length>100)throw new Response('Consultation summary needs review.',{status:503});cursor=row.$id;if(scanned===10000){truncated=true;break;}scanned++;if(allowed&&!allowed.has(row.leadId))continue;const key=JSON.stringify([row.counselor,row.destinationKey]);const current=counts.get(key);if(current)current.count++;else counts.set(key,{counselor:row.counselorName,destination:row.destination,count:1});matched++;}
+  for(const row of page.documents){if(typeof row.$id!=='string'||!row.$id||cursor&&row.$id<=cursor||typeof row.leadId!=='string'||typeof row.counselor!=='string'||typeof row.counselorName!=='string'||typeof row.destination!=='string'||typeof row.destinationKey!=='string'||row.destinationKey!==destinationKey(row.destination)||row.counselorName.length>200||row.destination.length>100)throw new Response('Consultation summary needs review.',{status:503});cursor=row.$id;if(scanned===10000){truncated=true;break;}scanned++;if(allowed&&!allowed.has(row.leadId))continue;const key=JSON.stringify([row.counselor,row.destinationKey]);const current=counts.get(key);if(current)current.count++;else counts.set(key,{counselorId:row.counselor,counselor:row.counselorName,destination:row.destination,count:1});matched++;}
   await check();if(truncated||page.documents.length<limit)break;
  }
- const groups=[...counts.values()].sort((a,b)=>b.count-a.count||a.counselor.localeCompare(b.counselor)||a.destination.localeCompare(b.destination));return {matched,...(!teamScoped?{scanned}:{}),truncated,rows:groups.slice(0,100),otherGroups:Math.max(0,groups.length-100)};
+ const groups=[...counts.values()].sort((a,b)=>b.count-a.count||a.counselor.localeCompare(b.counselor)||a.destination.localeCompare(b.destination));return {matched,...(!teamScoped?{scanned}:{}),truncated,rows:includeAll?groups:groups.slice(0,100),otherGroups:includeAll?0:Math.max(0,groups.length-100)};
+}
+
+export async function exportConsultationSummary(staff:Staff,params:URLSearchParams,refresh:()=>Promise<Staff>){
+ const report=await consultationSummary(staff,params,refresh,true);if(report.truncated)throw new Response('Summary exceeds the 10,000-record export limit. Narrow the filters.',{status:413});
+ const check=async()=>{const current=await refresh();allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&(isRestrictedManager(staff)?isRestrictedManager(current)&&current.teamId===staff.teamId:canManage(current)));if(isRestrictedManager(staff))await requireActiveTeam(current);return current;};
+ const rows=[['Counselor','Counselor reference','Destination','Consultations'].map(csvCell).join(','),...report.rows.map(row=>[row.counselor,row.counselorId,row.destination,row.count].map(csvCell).join(','))],csv='\uFEFF'+rows.join('\r\n')+'\r\n';if(Buffer.byteLength(csv)>5*1024*1024)throw new Response('Summary export exceeds the size limit.',{status:413});
+ const current=await check();await audit(current,current.$id,'export','Consultation summary export requested',{count:report.matched,...(isRestrictedManager(staff)?{scope:'team',teamId:staff.teamId}:{})});await check();return new Response(csv,{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="consultation-summary.csv"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 }

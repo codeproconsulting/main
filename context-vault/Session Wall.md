@@ -13,14 +13,14 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **State:** in_progress
 
-**Objective:** Show consultation totals grouped by counselor and destination on web and mobile.
+**Objective:** Provide filtered consultation summaries and safe CSV export across web and mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
 - Aggregate filtered consultations with bounded scans and current manager/team access
-- Expose an explicit report action on web and native
+- Allow audited, formula-safe export without silent truncation
 
 ## Out of scope
 
@@ -31,15 +31,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CONSULT-SUMMARY-SOURCE | Filtered, scoped counselor/destination summaries work across web and native. | passed | Synthetic service, team scope, paging, access revocation, API and native interaction checks pass; CRM typecheck/tests/build and native typecheck/lint/256 tests passed. Native commit 8ab0b57 remains local. |
-| CONSULT-SUMMARY-EXTERNAL | Verify target queries, scope changes, load and real clients before enabling. | pending | Not deployed or tested against target. |
+| CONSULT-EXPORT-SOURCE | Scoped consultation summary CSV is complete within bounds, audited, formula-safe and available on web/native. | passed | Synthetic scoped CSV authorization, formula safety, audit, mobile API and native sharing checks passed; CRM typecheck/tests/build and native typecheck/lint/256 tests passed. Native commit 0b70c9e remains local. |
+| CONSULT-EXPORT-EXTERNAL | Verify target queries, scope changes, load and real clients before enabling. | pending | Not deployed or tested against target. |
 
 ## Exact next actions
 
 1. Poll active Espo import exec session 15117; do not start another importer. Reconcile after completion.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Verify target pagination, reassignment races, load and real clients before activation; continue independent approved source features.
+2. Verify target pagination, reassignment races, load, export and real clients before activation; continue independent approved source features.
    Files: `app/admin/consultations.server.ts`, `../Proconsulting-App/src/ConsultationReport.tsx`
 
 ## Known risks and unfinished work
@@ -228,9 +228,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T02:08:58.459Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hUGo9l/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T02:09:42.386Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hUGo9l/test.log`
-- **passed**: `npm run build` (2026-12-09T02:09:49.214Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hUGo9l/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T02:15:11.917Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dVZB1V/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T02:15:57.689Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dVZB1V/test.log`
+- **passed**: `npm run build` (2026-12-09T02:16:04.737Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dVZB1V/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -428,7 +428,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 1637/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 1800/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.
