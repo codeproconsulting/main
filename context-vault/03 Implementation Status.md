@@ -1413,3 +1413,5 @@ Document checklist readiness is staged on web/native behind default-off gates an
 CRM-INTAKE-ATTRIBUTION-01: source stages optional current-page campaign label capture and scoped enquiry-detail display; reporting, target and browser/native acceptance remain pending. See [[Sessions/2026-12-09-intake-attribution]].
 
 CRM-INTAKE-ATTRIBUTION-01: campaign cohort breakdown and aggregate CSV are locally staged on web/native; missing attribution is explicit and no historic conversion is inferred. [[Sessions/2026-12-09-intake-attribution]]
+
+REPORT-CASE-STAGE-COHORTS-01 stages current case-stage distributions in the web/native application cohort report and aggregate export; external acceptance remains pending. [[Sessions/2026-12-09-case-stage-cohorts]]

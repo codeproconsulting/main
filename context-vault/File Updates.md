@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 9, 2026, 1:09 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 9, 2026, 1:12 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,7 +8,7 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `app/admin/cohort-conversion.tsx`
-- `app/admin/reports.server.ts`
-- `tests/cohort-conversion-ui.test.mjs`
-- `tests/reports.test.mjs`
+- `app/admin/application-cohorts.server.ts`
+- `app/admin/application-cohorts.tsx`
+- `tests/application-cohorts-ui.test.mjs`
+- `tests/application-cohorts.test.mjs`

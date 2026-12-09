@@ -1,27 +1,27 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-intake-attribution",
+  "sessionId": "2026-12-09-case-stage-cohorts",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-INTAKE-ATTRIBUTION-01",
-  "objective": "Add campaign attribution to scoped web and native conversion-cohort reporting.",
+  "activeFeature": "REPORT-CASE-STAGE-COHORTS-01",
+  "objective": "Show current application case stage distribution by enquiry creation cohort on web and native.",
   "scope": [
-    "Aggregate opt-in campaign labels by UTC enquiry creation month",
-    "Web and native report display and audited aggregate export"
+    "Scoped bounded case stage counts by current case type and stage",
+    "Web/native display and audited aggregate export"
   ],
   "outOfScope": [
-    "Cross-page tracking, deployment, production data changes and Espo recovery"
+    "Historical decisions, production deployment, import recovery"
   ],
   "acceptance": [
     {
-      "id": "ATTRIBUTION-REPORT-SOURCE",
-      "description": "Scoped web and native cohort reports and aggregate export show campaign labels and unknown attribution without leaking lead details.",
+      "id": "CASE-STAGE-REPORT-SOURCE",
+      "description": "Scoped web/native cohort and CSV show current case-stage counts without treating them as historical outcomes.",
       "status": "passed",
-      "evidence": "36 focused report and web tests passed; CRM verifier passed typecheck, tests and build; native typecheck, lint, 278 tests and updated campaign interaction passed; mobile 3eb6e51 local only."
+      "evidence": "Seven focused service/web tests, CRM verifier typecheck/tests/build, and native typecheck/lint/278 tests passed. Native 7c254bc local only."
     },
     {
-      "id": "ATTRIBUTION-REPORT-EXTERNAL",
-      "description": "Target load, browser and native-device acceptance before rollout.",
+      "id": "CASE-STAGE-REPORT-EXTERNAL",
+      "description": "Target load and browser/device acceptance before rollout.",
       "status": "pending",
       "evidence": "Not deployed."
     }
@@ -29,10 +29,10 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Perform target scan/load, browser and native-device acceptance before enabling cohort campaign reporting; select next approved unfinished source feature in the ledger.",
+      "action": "Select next approved unfinished feature; perform target load, browser and native-device acceptance for the case-stage report before rollout.",
       "files": [
-        "context-vault/Sessions/2026-12-09-intake-attribution.md",
-        "context-vault/Feature Ledger.md"
+        "context-vault/Feature Ledger.md",
+        "context-vault/Sessions/2026-12-09-case-stage-cohorts.md"
       ]
     },
     {
@@ -443,24 +443,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:09:40.109Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/typecheck.log"
+      "checkedAt": "2026-12-09T08:13:03.734Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xBH1vk/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:10:27.677Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/test.log"
+      "checkedAt": "2026-12-09T08:13:56.277Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xBH1vk/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:10:34.976Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/build.log"
+      "checkedAt": "2026-12-09T08:14:03.833Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xBH1vk/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T08:10:53.361Z",
-  "verifiedSourceFingerprint": "fc288092c811eaaa99bb8f16df356ec930e94ce7bc01650f8dfc7064ea17ea69"
+  "updatedAt": "2026-12-09T08:14:20.748Z",
+  "verifiedSourceFingerprint": "446f4314f01753c73d9592b36e7e03f19cab8636af61092afbdf902d9097da90"
 }

@@ -3,40 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-intake-attribution]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-case-stage-cohorts]].
 
 ## Resume here
 
-**Session:** 2026-12-09-intake-attribution
+**Session:** 2026-12-09-case-stage-cohorts
 
-**Active feature:** CRM-INTAKE-ATTRIBUTION-01
+**Active feature:** REPORT-CASE-STAGE-COHORTS-01
 
 **State:** in_progress
 
-**Objective:** Add campaign attribution to scoped web and native conversion-cohort reporting.
+**Objective:** Show current application case stage distribution by enquiry creation cohort on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Aggregate opt-in campaign labels by UTC enquiry creation month
-- Web and native report display and audited aggregate export
+- Scoped bounded case stage counts by current case type and stage
+- Web/native display and audited aggregate export
 
 ## Out of scope
 
-- Cross-page tracking, deployment, production data changes and Espo recovery
+- Historical decisions, production deployment, import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ATTRIBUTION-REPORT-SOURCE | Scoped web and native cohort reports and aggregate export show campaign labels and unknown attribution without leaking lead details. | passed | 36 focused report and web tests passed; CRM verifier passed typecheck, tests and build; native typecheck, lint, 278 tests and updated campaign interaction passed; mobile 3eb6e51 local only. |
-| ATTRIBUTION-REPORT-EXTERNAL | Target load, browser and native-device acceptance before rollout. | pending | Not deployed. |
+| CASE-STAGE-REPORT-SOURCE | Scoped web/native cohort and CSV show current case-stage counts without treating them as historical outcomes. | passed | Seven focused service/web tests, CRM verifier typecheck/tests/build, and native typecheck/lint/278 tests passed. Native 7c254bc local only. |
+| CASE-STAGE-REPORT-EXTERNAL | Target load and browser/device acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Perform target scan/load, browser and native-device acceptance before enabling cohort campaign reporting; select next approved unfinished source feature in the ledger.
-   Files: `context-vault/Sessions/2026-12-09-intake-attribution.md`, `context-vault/Feature Ledger.md`
+1. Select next approved unfinished feature; perform target load, browser and native-device acceptance for the case-stage report before rollout.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-case-stage-cohorts.md`
 
 2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
@@ -227,9 +227,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T08:09:40.109Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T08:10:27.677Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/test.log`
-- **passed**: `npm run build` (2026-12-09T08:10:34.976Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kFNWLC/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T08:13:03.734Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xBH1vk/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T08:13:56.277Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xBH1vk/test.log`
+- **passed**: `npm run build` (2026-12-09T08:14:03.833Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xBH1vk/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

@@ -1146,3 +1146,5 @@ REPORT-DOCUMENT-READINESS-01 stages scoped web/native applied-checklist readines
 CRM-INTAKE-ATTRIBUTION-01 stages optional current-page campaign labels on four public enquiry forms, with validation and scoped web/native detail display. No cross-page persistence or historical campaign reporting; external browser and target acceptance remain pending. [[Sessions/2026-12-09-intake-attribution]]
 
 CRM-INTAKE-ATTRIBUTION-01 extends the current-stage cohort report with opt-in campaign names, unknown attribution, bounded aggregation and audited export on web/native. Target/load and browser/device acceptance remain pending. [[Sessions/2026-12-09-intake-attribution]]
+
+REPORT-CASE-STAGE-COHORTS-01 stages current linked case counts by type and stage within application creation cohorts on web/native and audited CSV. Seven focused tests pass; target/load, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-case-stage-cohorts]]
