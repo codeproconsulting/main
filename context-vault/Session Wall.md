@@ -13,14 +13,14 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **State:** in_progress
 
-**Objective:** Complete safe filtered bulk updates for enquiry discovery.
+**Objective:** Complete permission-filter saved views across web and native while preserving old-client behavior.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Connect intake-filtered web bulk changes to existing locked selection checks
-- Recheck tag-only membership under mutation locks
+- Isolate permission saved views from old clients and old releases
+- Support private save, reopen and remove on web and native with explicit capability checks
 
 ## Out of scope
 
@@ -31,16 +31,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FILTER-BULK-SOURCE | Web intake-filtered bulk actions reach shared guarded writes; tag-only changes recheck membership. | passed | 206 focused synthetic tests passed, including actual web action validation and shared service stale intake/tag checks. |
-| FILTER-BULK-EXTERNAL | Verify filtered bulk operations on the target with an authenticated real client. | pending | Target, browser/device and release acceptance not performed. |
+| PERMISSION-VIEWS-SOURCE | Web and native retain communication filters and older clients do not receive incomplete views. | passed | Focused synthetic server, web, API and native checks passed; CRM typecheck, tests and build passed; native typecheck, lint and 250 tests passed. Native commit 8b93662 remains local. |
+| PERMISSION-VIEWS-EXTERNAL | Verify target queries, mixed-version clients, rollback and real clients before enabling. | pending | Not provisioned, enabled or deployed; target and real-client checks remain open. |
 
 ## Exact next actions
 
-1. Poll the existing Espo import exec session 15117; do not start a second importer. Reconcile only after it completes.
+1. Poll active Espo import exec session 15117; do not start a second importer. Reconcile after completion.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Continue independent approved CRM/mobile features; retain target/browser/device acceptance for this filtered bulk workflow.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-08-permission-filter.md`
+2. Verify target query isolation and mixed-version behavior before enabling permission saved views; continue independent approved features meanwhile.
+   Files: `app/admin/lead-views.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
@@ -228,9 +228,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T01:40:03.372Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OVARuE/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T01:40:45.432Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OVARuE/test.log`
-- **passed**: `npm run build` (2026-12-09T01:40:53.107Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OVARuE/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T01:47:21.990Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JG82XS/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T01:48:06.107Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JG82XS/test.log`
+- **passed**: `npm run build` (2026-12-09T01:48:13.394Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JG82XS/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -428,7 +428,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 586/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 855/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

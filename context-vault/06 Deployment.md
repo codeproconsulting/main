@@ -1112,3 +1112,5 @@ Optional intake language uses existing lead details storage. Routing requires th
 The staged Espo apply command requires a separate current export through `--latest`; target, recovery, source coordination and release checks remain outstanding. [[Sessions/2026-12-08-espo-source-guard]]
 
 Future staged Espo importer runs can opt into `--pause-file` with a private marker path; the currently running importer predates it and must not be treated as paused by that marker. [[Sessions/2026-12-08-espo-source-guard]]
+
+Communication saved views remain default-off and require expanded views, communication and permission-filter gates; see the mixed-version acceptance procedure in `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-08-permission-filter]]

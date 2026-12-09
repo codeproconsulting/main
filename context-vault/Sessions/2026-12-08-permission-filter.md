@@ -9,3 +9,7 @@ Continuation: web and native enquiry filters now combine permission with intake 
 Continuation: the scan now releases the shared staff-access lock between batches and reacquires it to recheck staff scope, selected enquiry versions, current communication preference, intake and tags. Synthetic lock interleaving and changed-preference checks pass. Counts and matches are a live scan, not a snapshot; target cursor/index, per-batch lock duration, real-client and deployment acceptance remain pending. [[../06 Deployment]]
 
 Continuation: web intake-filtered bulk actions now reach the existing locked selection checks. Tag-only bulk updates also verify current indexed membership under the mutation locks. 206 focused synthetic tests passed, including actual web action validation and service stale-intake/tag cases. Target and browser/device acceptance remain pending; flags stay off. The separate Espo import remains active. [[../06 Deployment]]
+
+Communication-filter saved views are staged on web/native under a default-off gate. A separate staff namespace and explicit native capability hide these views from older clients. Synthetic scoped save/load/remove, feature gate, web and native checks pass. Target query, mixed-version deployment and device acceptance remain pending.
+
+Native commit `8b93662` is local only; native typecheck, lint and 250 tests passed. Real-device and coordinated release remain pending.

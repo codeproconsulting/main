@@ -1361,3 +1361,5 @@ Espo import source consistency checking is staged and synthetically tested. No a
 A clean between-record pause is staged for future Espo import runs. The current live process was started without this capability; its status and recovery remain governed by the existing session and journal. [[Sessions/2026-12-08-espo-source-guard]]
 
 Intake-filtered web bulk updates now use the locked selection guard, and tag-only bulk updates recheck current membership. Synthetic checks pass; target and real-client acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]
+
+Communication-filter saved views are implemented in source behind a default-off gate with separate old-client-safe storage. Target and device acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]

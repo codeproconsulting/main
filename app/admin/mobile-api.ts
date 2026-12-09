@@ -448,8 +448,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if(params.resource === "lead-views"){
       const expanded=process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==='true'&&process.env.CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED==='true'&&new URL(request.url).searchParams.get('expanded')==='1';
-      const views=await leadViews(await mobileStaff(request),expanded);
-      return reply({views:views?.map(({stage,priority,filters})=>({stage,priority,...(expanded&&Object.keys(filters).length?{filters}:{})}))??null,...(expanded?{expandedAvailable:true}:{})});
+      const permissionViews=expanded&&new URL(request.url).searchParams.get('permission')==='1'&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED==='true'&&process.env.CRM_LEAD_PERMISSION_SAVED_VIEWS_ENABLED==='true'&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==='true'&&process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==='true';
+      const views=await leadViews(await mobileStaff(request),expanded,permissionViews);
+      return reply({views:views?.map(({stage,priority,filters})=>({stage,priority,...(expanded&&Object.keys(filters).length?{filters}:{})}))??null,...(expanded?{expandedAvailable:true}:{}),...(permissionViews?{permissionViewsAvailable:true}:{})});
     }
     if(params.resource === "manual-lead"){
       const staff=await mobileStaff(request);
@@ -1091,7 +1092,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||!["save","remove"].includes(body.operation)||typeof body.stage!=="string"||typeof body.priority!=="string"||body.stage.length>50||body.priority.length>20)return reply({error:"Invalid saved view."},400);
       if(body.filters!==undefined&&(process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED!=='true'||process.env.CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED!=='true'))return reply({error:'Expanded saved views are unavailable.'},404);
-      if(body.operation==='save'&&body.filters&&((body.filters.team&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED!=='true')||(body.filters.tag&&process.env.CRM_MOBILE_LEAD_TAG_FILTER_ENABLED!=='true')||(body.filters.intake&&process.env.CRM_MOBILE_INTAKE_FILTER_ENABLED!=='true')))return reply({error:'A mobile filter is unavailable.'},404);
+      if(body.operation==='save'&&body.filters&&((body.filters.team&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED!=='true')||(body.filters.tag&&process.env.CRM_MOBILE_LEAD_TAG_FILTER_ENABLED!=='true')||(body.filters.intake&&process.env.CRM_MOBILE_INTAKE_FILTER_ENABLED!=='true')||(body.filters.permission&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED!=='true')))return reply({error:'A mobile filter is unavailable.'},404);
       try{await changeLeadView(staff,body.operation,body.stage,body.priority,body.filters);}
       catch(error){if(error instanceof AppwriteError&&error.status===404)return reply({error:"Saved views are unavailable. Ask an administrator to check the CRM setup."},503);throw error;}
       return reply({saved:true});

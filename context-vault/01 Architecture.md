@@ -1075,3 +1075,5 @@ Public intake can include an optional preferred language in allowlisted original
 The staged Espo apply CLI compares a separate current export to the reviewed export before target access or journal creation. It does not prove the export is fresh or freeze the source. [[Sessions/2026-12-08-espo-source-guard]]
 
 Future Espo import runs can opt into a private cooperative-pause marker checked between records; successful pausing finishes the journal item and releases owned locks. The already-running process predates this mechanism. [[Sessions/2026-12-08-espo-source-guard]]
+
+Communication-filter saved views use a separate hashed staff namespace within private `lead_views`, allowing older clients to see only views they can apply. This is source-only until target query and mixed-version acceptance. [[Sessions/2026-12-08-permission-filter]]

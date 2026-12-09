@@ -998,3 +998,5 @@ A saved communication-preference record takes precedence over the original intak
 Espo apply requires a separate matching current export before opening the target or journal. A file comparison cannot prove source freshness or stop concurrent source changes. [[Sessions/2026-12-08-espo-source-guard]]
 
 A cooperative import pause is checked only between fully handled records and is not a substitute for uncertain-write or crash reconciliation. It applies only to runs started with the explicit option. [[Sessions/2026-12-08-espo-source-guard]]
+
+Permission-filter views use a separate namespace and explicit mobile capability to prevent old releases from silently dropping the filter; activation requires mixed-version acceptance. [[Sessions/2026-12-08-permission-filter]]

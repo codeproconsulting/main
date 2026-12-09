@@ -142,8 +142,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       }
       if(options.method==="DELETE")return new Response(null,{status:savedViews.delete(id)?204:404});
       const filters=url.searchParams.getAll("queries[]").map(JSON.parse);
-      assert.ok(filters.some(q=>q.method==="equal"&&q.attribute==="staffId"&&q.values[0]==="staff"));
-      const rows=[...savedViews.values()].filter(row=>row.staffId==="staff");return Response.json({documents:rows,total:rows.length});
+      const staffFilter=filters.find(q=>q.method==="equal"&&q.attribute==="staffId");assert.ok(staffFilter);
+      const rows=[...savedViews.values()].filter(row=>row.staffId===staffFilter.values[0]);return Response.json({documents:rows,total:rows.length});
     }
     if (url.pathname.includes("/notifications/documents")) {
       if(options.method==="POST"){const {data,documentId}=JSON.parse(options.body);const row={...data,$id:documentId,$createdAt:"2026-12-05T00:00:00.000Z"};notifications.push(row);return Response.json(row);}
@@ -1471,6 +1471,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED='true';process.env.CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED='true';process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED='true';
     assert.equal((await viewChange('save','New','',{filters:extraFilters})).status,200);assert.deepEqual((await(await send('lead-views',auth)).json()).views,[]);
     const expandedViews=await(await send('lead-views?expanded=1',auth)).json();assert.equal(expandedViews.expandedAvailable,true);assert.deepEqual(expandedViews.views,[{stage:'New',priority:'',filters:extraFilters}]);
+    process.env.CRM_LEAD_PERMISSION_SAVED_VIEWS_ENABLED='true';process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED='true';process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED='true';process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED='true';const permissionView={permission:'restricted'};assert.equal((await viewChange('save','New','',{filters:permissionView})).status,200);assert.equal((await(await send('lead-views?expanded=1',auth)).json()).views.length,1);const capableViews=await(await send('lead-views?expanded=1&permission=1',auth)).json();assert.equal(capableViews.permissionViewsAvailable,true);assert.ok(capableViews.views.some(view=>view.filters?.permission==='restricted'));assert.equal((await viewChange('remove','New','',{filters:permissionView})).status,200);delete process.env.CRM_LEAD_PERMISSION_SAVED_VIEWS_ENABLED;delete process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED;delete process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED;delete process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED;
     assert.equal((await viewChange('remove','New','',{filters:extraFilters})).status,200);delete process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED;delete process.env.CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED;delete process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED;
     assert.equal((await viewChange("save","","")).status,400);assert.equal((await viewChange("rename")).status,400);assert.equal((await viewChange("save","x".repeat(60))).status,400);assert.equal((await viewChange("save","x".repeat(5000))).status,413);
     assert.equal((await send("lead-views",{...auth,method:"DELETE"})).status,405);

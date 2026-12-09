@@ -365,6 +365,12 @@ test('expanded saved views stay private and legacy clients never receive partial
  }finally{delete process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED;delete process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED;delete process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED;}
 });
 
+test('communication saved views remain hidden from older clients and require enabled filters',async()=>{
+ process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED='true';process.env.CRM_LEAD_PERMISSION_SAVED_VIEWS_ENABLED='true';process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED='true';process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED='true';
+ try{const filter={permission:'restricted'};await views.changeLeadView(manager,'save','New','',filter);assert.equal((await views.leadViews(manager,true)).length,0);assert.deepEqual((await views.leadViews(manager,true,true))[0].filters,filter);assert.equal((await views.leadViews(counselor,true,true)).length,0);await assert.rejects(()=>views.changeLeadView(manager,'save','','',{permission:'all'}),errorStatus(400));delete process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED;assert.equal((await views.leadViews(manager,true,true)).length,0);await assert.rejects(()=>views.changeLeadView(manager,'save','New','',filter),errorStatus(404));process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED='true';await views.changeLeadView(manager,'remove','New','',filter);assert.equal((await views.leadViews(manager,true,true)).length,0);
+ }finally{delete process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED;delete process.env.CRM_LEAD_PERMISSION_SAVED_VIEWS_ENABLED;delete process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED;delete process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED;}
+});
+
 test('bulk changes enforce manager access, bounds and versions and report partial results',async()=>{
  const first=await manual.createManualLead(manager,form());
  const second=await manual.createManualLead(counselor,form());

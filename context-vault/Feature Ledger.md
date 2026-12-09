@@ -1088,3 +1088,5 @@ CRM-INTAKE-LANGUAGE-01 stages optional language capture across four public enqui
 MIG-ESPO-SOURCE-GUARD-01 stages a required separate current-export comparison before any importer target connection or journal creation. Synthetic unchanged/changed/same-file and HTTP recovery checks pass; freshness is an operator requirement and actual migration remains pending. [[Sessions/2026-12-08-espo-source-guard]]
 
 CRM-PERMISSION-FILTER-01 web intake-filtered bulk and tag-only membership revalidation are staged; 206 focused synthetic tests pass. Target/browser/device and release acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]
+
+CRM-PERMISSION-FILTER-01 stages private communication-filter saved views across web/native, isolated from older clients; target query and release acceptance remain pending. [[Sessions/2026-12-08-permission-filter]]
