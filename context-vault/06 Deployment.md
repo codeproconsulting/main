@@ -1124,3 +1124,5 @@ Communication saved views remain default-off and require expanded views, communi
 Consultation summary CSV is audited and bounded; mobile sends text to a user-selected share destination. [[Sessions/2026-12-09-consultation-summary]]
 
 `CRM_PERSONAL_CONSULTATIONS_ENABLED` defaults off until target pagination, reassignment and device acceptance. [[Sessions/2026-12-09-personal-consultations]]
+
+`CRM_OFFLINE_MANUAL_LEAD_QUEUE_ENABLED` defaults off and requires the offline manual form gate and coordinated device/API acceptance. [[Sessions/2026-12-09-offline-manual-queue]]

@@ -17,6 +17,8 @@ async function optionalLead(id: string) {
 export async function createManualLead(staff: Staff, form: FormData) {
   allow(staff.active && canUseCRM(staff));
   const token = field(form, "submissionId", 36);
+  const expectedAssignment = field(form, "expectedAssignment", 12);
+  if(expectedAssignment&&!['self','unassigned'].includes(expectedAssignment))throw new Response("Invalid assignment expectation.",{status:400});
   const name = field(form, "name", 200);
   const email = emailKey(field(form, "email", 254));
   const phone = field(form, "phone", 80);
@@ -34,6 +36,7 @@ export async function createManualLead(staff: Staff, form: FormData) {
   return serialized(`lead:${id}`,()=>serialized(staffAccessLock, async () => {
     const actor = await getDocument<Staff>("staff", staff.$id);
     allow(actor.active && !actor.revocationPending && canUseCRM(actor));
+    if(expectedAssignment&&(actor.role==="counselor"?"self":canManage(actor)?"unassigned":"")!==expectedAssignment)throw new Response("Your assignment role changed. Review this enquiry online.",{status:409});
     const complete = () => updateDocument("activities", id, {
       event: "Manual lead created", details: JSON.stringify({ state: "completed" }),
     }).catch(() => undefined);

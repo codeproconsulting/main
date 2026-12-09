@@ -1375,3 +1375,5 @@ Consultation summary export is source-only, audited and formula-safe; it rejects
 Ghost featured read-only comparison found 30 existing target posts with unset featured metadata, all corresponding to false source flags and version 1. No data was changed; full migration and cutover remain pending. [[Sessions/2026-12-08-ghost-featured]]
 
 Counselor personal consultations are source-only and default off; target and device acceptance remain pending. [[Sessions/2026-12-09-personal-consultations]]
+
+Five-item offline manual enquiry queue is source-only behind default-off gates; target and real-device acceptance remain pending. [[Sessions/2026-12-09-offline-manual-queue]]

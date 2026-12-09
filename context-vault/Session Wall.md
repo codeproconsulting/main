@@ -3,44 +3,45 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-personal-consultations]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-offline-manual-queue]].
 
 ## Resume here
 
-**Session:** 2026-12-09-personal-consultations
+**Session:** 2026-12-09-offline-manual-queue
 
-**Active feature:** CONSULT-PERSONAL-01
+**Active feature:** MOB-MANUAL-QUEUE-01
 
 **State:** in_progress
 
-**Objective:** Give counselors a scoped personal consultation list on web and mobile.
+**Objective:** Allow staff to queue and explicitly sync several offline manual enquiries safely.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- List consultations credited to a counselor only while their enquiry remains assigned to that counselor
-- Support destination/date filters, safe pagination and access rechecks
+- Prepare five account-bound identifiers and freeze encrypted drafts before queue transfer
+- Review up to five pending enquiries and sync explicitly with same-ID retries
+- Recheck current identity and expected assignment under the staff lock
 
 ## Out of scope
 
-- Cross-owner historical access
-- Target provisioning and production rollout
+- Automatic background upload
+- Target provisioning, physical-device acceptance and production rollout
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CONSULT-PERSONAL-SOURCE | Scoped counselor list works across web/native and rejects inaccessible records. | passed | Synthetic multi-page, foreign-owner, reassignment, forged-filter, revoked-access, API and native interaction checks passed; CRM typecheck/tests/build and native typecheck/lint/257 tests passed. Native commit 9809fdb remains local. |
-| CONSULT-PERSONAL-EXTERNAL | Verify target pagination, reassignment races, load and real clients before enabling. | pending | Target and device acceptance not performed. |
+| MANUAL-QUEUE-SOURCE | Encrypted offline queue, role checks and idempotent foreground sync work end to end. | passed | Synthetic connected encrypted transfer, storage failures, lost acknowledgement, role change, scoped API and native interaction checks passed; CRM typecheck/tests/build and native typecheck/lint/267 tests passed. Native commit b6baa03 remains local. |
+| MANUAL-QUEUE-EXTERNAL | Verify device lifecycle, storage failure, target locks and coordinated release before enabling. | pending | Target and device acceptance not performed. |
 
 ## Exact next actions
 
-1. Poll active Espo import exec session 15117; never start a second importer. Reconcile after completion.
+1. Poll active Espo import exec session 15117; do not start another importer. Reconcile after completion.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Verify target pagination, reassignment races, load and real clients before enabling; continue independent approved source features.
-   Files: `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `../Proconsulting-App/src/PersonalConsultations.tsx`
+2. Verify real device lifecycle, storage failure, target locks and coordinated release before enabling; continue independent approved source features.
+   Files: `app/admin/manual-leads.server.ts`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/queued-manual-enquiries.ts`, `../Proconsulting-App/src/PendingManualEnquiries.tsx`
 
 ## Known risks and unfinished work
 
@@ -228,9 +229,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T02:27:55.999Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WCg3sN/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T02:28:40.710Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WCg3sN/test.log`
-- **passed**: `npm run build` (2026-12-09T02:28:47.933Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WCg3sN/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T02:40:52.357Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YOx6FW/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T02:41:36.878Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YOx6FW/test.log`
+- **passed**: `npm run build` (2026-12-09T02:41:43.843Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YOx6FW/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -428,7 +429,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 2200/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 2600/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

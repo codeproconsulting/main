@@ -1010,3 +1010,5 @@ Consultation summaries are requested explicitly and disclose bounded scans; team
 Consultation summary export rescans current scoped data and rejects truncation rather than exporting partial totals. [[Sessions/2026-12-09-consultation-summary]]
 
 Personal consultation history is restricted to currently assigned enquiries; historical credit does not grant access after reassignment. [[Sessions/2026-12-09-personal-consultations]]
+
+Offline manual enquiries freeze before transfer and retry the same ID; uncertain storage/network outcomes are reviewed instead of generating a replacement. [[Sessions/2026-12-09-offline-manual-queue]]

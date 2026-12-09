@@ -1112,3 +1112,5 @@ Native `src/BulkLeadUpdates.tsx` provides manager bulk selection and confirmatio
 `docs/HERMES-ESPO-RELEASE-PROMPT.md` is the paste-ready VPS handoff for the focused Espo status release; it distinguishes the public `main`, focused `espo-compat`, and broader staged `crm-workspace` branches. [[Sessions/2026-12-08-espo-source-guard]]
 
 Personal consultation list: `app/admin/my-consultations.tsx`, shared `app/admin/consultations.server.ts`, and native `src/PersonalConsultations.tsx`. [[Sessions/2026-12-09-personal-consultations]]
+
+Offline manual queue: native `src/queued-manual-enquiries.ts`, `src/sync-queued-manual-enquiries.ts`, `src/PendingManualEnquiries.tsx`; server `app/admin/manual-leads.server.ts` and `app/admin/mobile-api.ts`. [[Sessions/2026-12-09-offline-manual-queue]]

@@ -1100,3 +1100,5 @@ CONSULT-SUMMARY-01 stages a filtered counselor/destination consultation grouping
 CONSULT-SUMMARY-01 adds audited, formula-safe CSV export on web/native; truncated scans are rejected. Target/device acceptance remains pending. [[Sessions/2026-12-09-consultation-summary]]
 
 CONSULT-PERSONAL-01 stages counselor-only scoped consultation history on web/native, with access rechecks and bounded pagination. Target/device and release acceptance remain pending. [[Sessions/2026-12-09-personal-consultations]]
+
+MOB-MANUAL-QUEUE-01 stages five encrypted offline enquiry submissions with explicit foreground review/sync, same-ID retries and locked assignment-role checks. Target/device acceptance remains pending. [[Sessions/2026-12-09-offline-manual-queue]]

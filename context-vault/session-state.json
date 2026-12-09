@@ -1,28 +1,29 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-personal-consultations",
+  "sessionId": "2026-12-09-offline-manual-queue",
   "sessionStatus": "in_progress",
-  "activeFeature": "CONSULT-PERSONAL-01",
-  "objective": "Give counselors a scoped personal consultation list on web and mobile.",
+  "activeFeature": "MOB-MANUAL-QUEUE-01",
+  "objective": "Allow staff to queue and explicitly sync several offline manual enquiries safely.",
   "scope": [
-    "List consultations credited to a counselor only while their enquiry remains assigned to that counselor",
-    "Support destination/date filters, safe pagination and access rechecks"
+    "Prepare five account-bound identifiers and freeze encrypted drafts before queue transfer",
+    "Review up to five pending enquiries and sync explicitly with same-ID retries",
+    "Recheck current identity and expected assignment under the staff lock"
   ],
   "outOfScope": [
-    "Cross-owner historical access",
-    "Target provisioning and production rollout"
+    "Automatic background upload",
+    "Target provisioning, physical-device acceptance and production rollout"
   ],
   "acceptance": [
     {
-      "id": "CONSULT-PERSONAL-SOURCE",
-      "description": "Scoped counselor list works across web/native and rejects inaccessible records.",
+      "id": "MANUAL-QUEUE-SOURCE",
+      "description": "Encrypted offline queue, role checks and idempotent foreground sync work end to end.",
       "status": "passed",
-      "evidence": "Synthetic multi-page, foreign-owner, reassignment, forged-filter, revoked-access, API and native interaction checks passed; CRM typecheck/tests/build and native typecheck/lint/257 tests passed. Native commit 9809fdb remains local."
+      "evidence": "Synthetic connected encrypted transfer, storage failures, lost acknowledgement, role change, scoped API and native interaction checks passed; CRM typecheck/tests/build and native typecheck/lint/267 tests passed. Native commit b6baa03 remains local."
     },
     {
-      "id": "CONSULT-PERSONAL-EXTERNAL",
-      "description": "Verify target pagination, reassignment races, load and real clients before enabling.",
+      "id": "MANUAL-QUEUE-EXTERNAL",
+      "description": "Verify device lifecycle, storage failure, target locks and coordinated release before enabling.",
       "status": "pending",
       "evidence": "Target and device acceptance not performed."
     }
@@ -30,7 +31,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Poll active Espo import exec session 15117; never start a second importer. Reconcile after completion.",
+      "action": "Poll active Espo import exec session 15117; do not start another importer. Reconcile after completion.",
       "files": [
         "context-vault/Sessions/2026-12-08-espo-source-guard.md",
         "docs/ESPO-LEAD-MIGRATION.md"
@@ -38,11 +39,12 @@
     },
     {
       "order": 2,
-      "action": "Verify target pagination, reassignment races, load and real clients before enabling; continue independent approved source features.",
+      "action": "Verify real device lifecycle, storage failure, target locks and coordinated release before enabling; continue independent approved source features.",
       "files": [
-        "app/admin/consultations.server.ts",
-        "app/admin/my-consultations.tsx",
-        "../Proconsulting-App/src/PersonalConsultations.tsx"
+        "app/admin/manual-leads.server.ts",
+        "app/admin/mobile-api.ts",
+        "../Proconsulting-App/src/queued-manual-enquiries.ts",
+        "../Proconsulting-App/src/PendingManualEnquiries.tsx"
       ]
     }
   ],
@@ -422,7 +424,7 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Original import running in exec session 15117; last observed 2200/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.",
+    "espoMigration": "Original import running in exec session 15117; last observed 2600/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.",
     "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.",
     "nativeVisualRecovery": "Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.",
     "detailedLeadExport": "Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.",
@@ -445,24 +447,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T02:27:55.999Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WCg3sN/typecheck.log"
+      "checkedAt": "2026-12-09T02:40:52.357Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YOx6FW/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T02:28:40.710Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WCg3sN/test.log"
+      "checkedAt": "2026-12-09T02:41:36.878Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YOx6FW/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T02:28:47.933Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WCg3sN/build.log"
+      "checkedAt": "2026-12-09T02:41:43.843Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YOx6FW/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T02:29:02.832Z",
-  "verifiedSourceFingerprint": "e200eb2fe68b8201bbef8d11e9b9cc0cfae01ff4d0a0e95491d3e64380283738"
+  "updatedAt": "2026-12-09T02:42:15.142Z",
+  "verifiedSourceFingerprint": "99b425db86027921ec73160df1ee2f9e14f730fd3d897c84621d0d83f06260d4"
 }

@@ -122,6 +122,8 @@ test('manual lead assigns only the current counselor, while manager intake is un
  assert.equal(activities.get(assigned.$id).actor,counselor.$id);
 });
 
+test('offline manual submission rejects a role change under the staff lock',async()=>{const input=form({expectedAssignment:'self'});profiles.set(counselor.$id,{...counselor,role:'manager'});await assert.rejects(()=>manual.createManualLead(counselor,input),errorStatus(409));assert.equal(leads.size,0);profiles.set(counselor.$id,counselor);const created=await manual.createManualLead(counselor,input);assert.equal(created.owner,counselor.$id);});
+
 test('validation and current role checks prevent unauthorized or invalid writes',async()=>{
  await assert.rejects(()=>manual.createManualLead({...manager,role:'editor'},form()),errorStatus(403));
  for(const changes of [{phone:'invalid'},{email:'invalid'},{service:'Invalid'},{submissionId:'invalid'}]){

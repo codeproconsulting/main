@@ -1085,3 +1085,5 @@ Optional round-robin availability routing reads counselor working hours and leav
 An optional consultation summary uses a bounded live scan, current staff checks and team lead checks; it does not create a database snapshot. [[Sessions/2026-12-09-consultation-summary]]
 
 Optional personal consultation history joins credited consultations to currently assigned enquiries and rechecks ownership before return. [[Sessions/2026-12-09-personal-consultations]]
+
+Optional offline manual enquiry queue uses account-bound encrypted device storage and a dedicated idempotent server endpoint; no background upload. [[Sessions/2026-12-09-offline-manual-queue]]
