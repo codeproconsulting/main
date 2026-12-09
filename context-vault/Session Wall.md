@@ -32,7 +32,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| MANUAL-QUEUE-SOURCE | Encrypted offline queue, role checks and idempotent foreground sync work end to end. | passed | Synthetic connected encrypted transfer, storage failures, lost acknowledgement, role change, scoped API and native interaction checks passed; CRM typecheck/tests/build and native typecheck/lint/267 tests passed. Native commit b6baa03 remains local. |
+| MANUAL-QUEUE-SOURCE | Encrypted offline queue, role checks and idempotent foreground sync work end to end. | passed | Synthetic connected encrypted transfer, storage failures, lost acknowledgement, role change, scoped API and actual native navigation-guard checks passed; CRM typecheck/tests/build and native typecheck/lint/268 tests passed. Native 6a7987f is local. |
 | MANUAL-QUEUE-EXTERNAL | Verify device lifecycle, storage failure, target locks and coordinated release before enabling. | pending | Target and device acceptance not performed. |
 
 ## Exact next actions
@@ -429,7 +429,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 2600/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 2700/5,433 created, no conflicts or uncertain writes. A temporary caffeinate process is tied to importer PID 60216. Compatible live status release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

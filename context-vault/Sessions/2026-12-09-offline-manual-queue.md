@@ -5,3 +5,5 @@ MOB-MANUAL-QUEUE-01 stages up to five account-bound encrypted pending enquiries.
 Focused synthetic storage, failure, lost-acknowledgement, role-change, API and interaction checks pass. Target Appwrite locks, real device/process-death, account transitions and coordinated rollout remain pending; both offline manual gates default off. [[../Feature Ledger]]
 
 CRM typecheck/tests/build and native typecheck/lint/267 tests passed, including a connected frozen-draft transfer and lost-acknowledgement retry. Native `b6baa03` is local only. Device, real process-death, target and release acceptance remain pending.
+
+Continuation fixed a blocking navigation issue after successfully queuing: the native form shows confirmation and waits for the busy guard to release before leaving. Synthetic interaction with the actual navigation guard passed; native typecheck, lint and 268 tests passed. Native `6a7987f` is local; target/device/release acceptance remains pending.
