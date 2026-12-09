@@ -1,0 +1,7 @@
+# Current converted-stage cohorts
+
+REPORT-COHORT-CONVERSION-01 implements the approved creation-cohort report. Counts describe the current `Converted` stage, not historical stage transitions or proven enrollment. Explicit denominators, duplicates, date exclusions, source drift and incomplete scans must be visible. Target, device and deployment acceptance remain pending. The interrupted Espo import and locks stay untouched. [[../Feature Ledger]]
+
+Added default-off scoped web/native UTC creation cohorts, grouped by current source. The denominator includes unmarked enquiries including closed ones; the numerator is the exact current Converted stage. Marked duplicates and invalid/future dates are excluded, unmarked duplicates may remain, and source/team/stage are current values. The bounded live scan is not a snapshot; rates and audited aggregate CSV are unavailable when truncated. This does not measure historical conversion or verified enrollment.
+
+Verification: synthetic denominator, duplicate/date exclusions, source overflow, scope/revocation, truncated scans, audited formula-safe export, web interaction and authenticated mobile report/export API checks passed. CRM session verifier passed typecheck, tests and build. Native typecheck, lint and 276 tests passed; mobile `36989cf` is local only. Target query/index/load, browser/device and deployment acceptance remain pending. The interrupted Espo import and locks were not changed.

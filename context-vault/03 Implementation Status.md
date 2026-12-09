@@ -1403,3 +1403,5 @@ An operator-only confirmed-write recovery tool is staged and synthetic-tested, d
 Source supports additional explicitly acknowledged unconfirmed import recovery phases, with aggregate evidence shown on web/native. Quiescence, exclusive maintenance, disposable target, device and deployment acceptance remain pending.
 
 Current-stage age reporting is staged on web and native behind default-off gates. Dates reflect audit creation, which may precede a save; missing, imported, ambiguous and offline-recovered history stays unknown. Target query/index/load, browser/device and deployment acceptance remain pending.
+
+Current Converted-stage creation cohorts are staged on web/native behind default-off gates. Marked duplicates and invalid/future dates are excluded; unmarked duplicates may remain. Rates and exports are withheld on truncated scans. Target/load, browser/device and deployment acceptance remain pending.

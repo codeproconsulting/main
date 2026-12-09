@@ -1113,3 +1113,5 @@ A gated operator-only confirmed-write recovery command reuses journal/target ins
 Supervised import recovery also supports acknowledged pending begin/intent phases when the target record is either absent or exactly matching. Web/native inspection describes the evidence but does not release locks.
 
 The gated current-stage age report reads a bounded page of current enquiries and up to 51 recent activity records per enquiry. It reports only completed recorded stage transitions, rechecks lead and staff/team scope and leaves unsupported or ambiguous history unknown.
+
+Gated current-conversion cohort reporting uses the bounded scoped lead scan, groups UTC creation month and current source, and provides audited aggregate CSV on web/native. Counts use current stages and are not historical transitions.

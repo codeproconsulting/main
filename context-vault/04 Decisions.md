@@ -1038,3 +1038,5 @@ Confirmed-write recovery never retries an import or deletes a foreign lock. Beca
 Unconfirmed write recovery requires a separate acknowledgement beyond stopped/drained and exclusive-maintenance attestations. An absent target record is not proof that a delayed request cannot still finish.
 
 Current-stage age is the elapsed time since the latest consistent completed stage-change audit, never inferred from lead record updates. Audit timestamps may precede saves; the report is live, reference-ordered and limited to 10,000 browsable records.
+
+Cohort denominator is unmarked enquiries in a UTC creation month, including closed enquiries; numerator is the exact current Converted stage. This is not proof of enrollment or a historical conversion rate. Current source and current team may change; live scans are not snapshots.

@@ -1152,3 +1152,5 @@ Confirmed Espo recovery is separately disabled by default. It requires explicit 
 The optional `--acknowledge-unconfirmed-write` flag extends the operator recovery command to eligible begin/intent journal phases. It is not a substitute for verified quiescence or a conditional lock delete.
 
 Stage age reporting is disabled by default on web and mobile. Verify activity entity/date query and lead scope/index performance, history quality, maximum paging and browser/device behavior before activation.
+
+Cohort reporting is disabled by default. Verify current lead schema, duplicate markers, scoped scan/index behavior, 10,000-record cap, export audit, load and browser/device access before activation.

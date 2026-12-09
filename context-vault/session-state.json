@@ -1,29 +1,29 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-stage-age",
+  "sessionId": "2026-12-09-cohort-conversion",
   "sessionStatus": "in_progress",
-  "activeFeature": "REPORT-STAGE-AGE-01",
-  "objective": "Provide scoped web and native current-stage age reporting based on verified recorded stage transitions.",
+  "activeFeature": "REPORT-COHORT-CONVERSION-01",
+  "objective": "Build scoped monthly enquiry-cohort reporting for the current Converted stage on web and native.",
   "scope": [
-    "Bounded current-stage evidence lookup with explicit unknowns",
-    "Scoped web and native report with pagination",
-    "Synthetic authorization, history and interaction verification"
+    "Bounded monthly and current-source cohorts with explicit denominators and exclusions",
+    "Scoped web/native display and audited formula-safe aggregate CSV export",
+    "Synthetic accuracy, authorization and interaction verification"
   ],
   "outOfScope": [
-    "Historical migration inference",
-    "Deployment, production data changes and original import lock recovery"
+    "Inferring historical milestones or enrollments",
+    "Deployment, production data changes and live import lock recovery"
   ],
   "acceptance": [
     {
-      "id": "STAGE-AGE-SOURCE",
-      "description": "Web and native report safely show recorded current-stage duration or unknown for bounded scoped leads.",
+      "id": "COHORT-CONVERSION-SOURCE",
+      "description": "Scoped web/native current-conversion cohorts and safe aggregate export work end to end.",
       "status": "passed",
-      "evidence": "Synthetic stage transition, unknown/ambiguous/offline history, team scope, actor revocation, lead move, web rendering and authenticated mobile API checks passed. CRM verifier passed typecheck/tests/build. Native typecheck/lint/275 tests passed; mobile e9a4437 local only."
+      "evidence": "Synthetic cohort denominators, duplicates, date exclusions, source overflow, scope/revocation, incomplete scan and audited formula-safe export checks passed; web UI and authenticated mobile report/export API checks passed. CRM verifier passed typecheck/tests/build. Native typecheck/lint/276 tests passed; mobile 36989cf local only."
     },
     {
-      "id": "STAGE-AGE-EXTERNAL",
-      "description": "Verify target indexes, live history quality and actual browser/device behavior before activation.",
+      "id": "COHORT-CONVERSION-EXTERNAL",
+      "description": "Verify target scan, schema, browser/device and rollout before enabling.",
       "status": "pending",
       "evidence": "Not provisioned or deployed."
     }
@@ -31,10 +31,10 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Stage-age source is locally verified; defer target/index/load and browser/device acceptance. Select the next approved unfinished source feature from the ledger without activating this report.",
+      "action": "Cohort source is locally verified; defer target schema/index/load and browser/device acceptance. Select the next approved unfinished source feature from the ledger without activating this report.",
       "files": [
         "context-vault/Feature Ledger.md",
-        "context-vault/Sessions/2026-12-09-stage-age.md"
+        "context-vault/Sessions/2026-12-09-cohort-conversion.md"
       ]
     },
     {
@@ -445,24 +445,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T07:25:25.014Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HLLlug/typecheck.log"
+      "checkedAt": "2026-12-09T07:35:03.896Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wSblHf/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T07:26:14.385Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HLLlug/test.log"
+      "checkedAt": "2026-12-09T07:35:53.951Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wSblHf/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T07:26:22.093Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HLLlug/build.log"
+      "checkedAt": "2026-12-09T07:36:01.341Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wSblHf/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T07:26:35.551Z",
-  "verifiedSourceFingerprint": "5d27e528a77f70d6b2e34f3e7af759e7b87aac4f731c20da6d017624cf67d50b"
+  "updatedAt": "2026-12-09T07:36:29.431Z",
+  "verifiedSourceFingerprint": "a7b07f3663cf23e1891fb59262cf4c2d666c0aa0a578f0c42b98521272d67a6c"
 }

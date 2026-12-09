@@ -1130,3 +1130,7 @@ MIG-CSV-SELF-SERVICE-01 adds supervised acknowledged recovery for eligible uncon
 REPORT-STAGE-AGE-01 begins the approved current-stage age report on web/native, with unknown history shown explicitly. [[Sessions/2026-12-09-stage-age]]
 
 REPORT-STAGE-AGE-01 stages scoped web/native current-stage age reporting based on completed recorded transitions; incomplete, imported, offline-recovered and ambiguous histories remain unknown. Target/index, browser/device and release acceptance are pending. [[Sessions/2026-12-09-stage-age]]
+
+REPORT-COHORT-CONVERSION-01 begins scoped current Converted-stage creation cohorts on web/native, with explicit denominator and safe aggregate export. [[Sessions/2026-12-09-cohort-conversion]]
+
+REPORT-COHORT-CONVERSION-01 stages scoped web/native current Converted-stage creation cohorts and audited aggregate CSV. Partial scans suppress rates and export; target/load, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-cohort-conversion]]
