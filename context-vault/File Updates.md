@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 9, 2026, 2:01 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 9, 2026, 5:02 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,6 +8,5 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `app/admin/csv-review.tsx`
-- `app/admin/csv-stage-references.ts`
-- `tests/csv-review-ui.test.mjs`
+- `scripts/csv-import-jobs.mjs`
+- `tests/csv-import-jobs.test.mjs`

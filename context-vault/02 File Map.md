@@ -1162,3 +1162,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 - `scripts/csv-import-jobs.mjs` provides creator-scoped job ownership and optional stable staging identities used by the web/native CSV review workflow. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 - `app/admin/csv-stage-references.ts` and native `src/csv-stage-references.ts` manage local account-bound opaque staging IDs, without CSV content. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+- `app/admin/csv-discovery-api.ts` exposes gated, creator-scoped server job-reference discovery. [[Sessions/2026-12-09-csv-stage-recovery]]

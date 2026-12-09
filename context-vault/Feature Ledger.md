@@ -1164,3 +1164,5 @@ MIG-CSV-JOB-SAFETY-01 stages clearing of stale job evidence and confirmation on 
 MIG-CSV-STAGE-RECOVERY-01 stages creator-scoped job status and default-off stable staging IDs across web/native, including same-input retry and incomplete-directory refusal. Synthetic tests pass; actual filesystem crash, target worker, browser/device and rollout acceptance remain pending. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 MIG-CSV-STAGE-RECOVERY-01 now stages persistent account-scoped opaque job references on web and encrypted device storage on native, saved before sending and explicitly removable without deleting jobs. Synthetic account/storage/failure checks pass; actual process-death and target acceptance remain pending. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+MIG-CSV-STAGE-RECOVERY-01 stages default-off creator-scoped server reference discovery and pre-directory private intents on web/native. Unsettled intents block progress/request/deletion; deleted IDs are not yet durably reserved against delayed staging or reuse. Synthetic coverage passes; actual crash, target/load and device acceptance remain pending. [[Sessions/2026-12-09-csv-stage-recovery]]

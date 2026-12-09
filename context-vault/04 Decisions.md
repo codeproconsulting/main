@@ -1056,3 +1056,5 @@ CSV job clients clear previous confirmations and evidence after uncertain action
 CSV staging uses a stable client-known job identity only with a coordinated default-off capability. A partial private directory is preserved for operator review rather than assumed safe to overwrite. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 CSV staging persists only opaque IDs locally before sending; forgetting a reference does not remove the private job, and server ownership checks remain mandatory. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+A retained CSV staging intent takes precedence over a manifest and is shown as uncertain; it never authorizes a retry, deletion or inference that a writer stopped. [[Sessions/2026-12-09-csv-stage-recovery]]

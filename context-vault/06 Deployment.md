@@ -1178,3 +1178,5 @@ MIG-CSV-JOB-SAFETY-01 is source-only and depends on the existing disabled CSV jo
 MIG-CSV-STAGE-RECOVERY-01 requires coordinated compatible clients/servers and the default-off recoverable-staging gate. See `deploy/CRM-DEPLOYMENT.md`; no original import recovery or activation is implied. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 Recoverable CSV staging now stages browser/device reference persistence; validate account changes, storage unavailability and process restarts as well as the target filesystem before enabling. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+CSV server discovery and pre-directory intent are default off and require actual filesystem/crash and coordinated client verification. Deleted-ID reservation remains unresolved; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-csv-stage-recovery]]

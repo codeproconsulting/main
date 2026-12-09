@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {constants} from 'node:fs';
-import {link,lstat,mkdir,open,realpath,rename,rm,stat,unlink} from 'node:fs/promises';
+import {link,lstat,mkdir,open,opendir,realpath,rename,rm,stat,unlink} from 'node:fs/promises';
 import {isAbsolute,join,resolve} from 'node:path';
 import {planEspoCsv} from './espo-lead-plan.mjs';
 import {readBounded} from './espo-lead-review.mjs';
@@ -14,18 +14,33 @@ async function privateDirectory(path){
 async function writePrivate(path,value){const file=await open(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);try{await file.writeFile(value);await file.sync();}finally{await file.close();}}
 async function syncDirectory(path){const dir=await open(path,constants.O_RDONLY);try{await dir.sync();}finally{await dir.close();}}
 
+async function stageIntent(root,id,actor,sourceHash,mappingHash,delimiter){
+ const marker=join(root,`.stage-intent-${id}.json`),temporary=join(root,`.stage-intent-${randomUUID()}.tmp`),value=JSON.stringify({version:1,id,actor,sourceHash,mappingHash,delimiter});
+ await writePrivate(temporary,value);
+ try{try{await link(temporary,marker);await syncDirectory(root);}catch(error){if(error?.code!=='EEXIST')throw error;const existing=JSON.parse((await readBounded(marker,8192)).toString('utf8'));if(JSON.stringify(existing)!==value)throw Error('Staging identity conflicts');}}finally{await unlink(temporary).catch(()=>{});}
+ return marker;
+}
+
+async function assertStageSettled(root,id){
+ if(!idPattern.test(id))throw Error('Invalid job identifier');
+ try{await lstat(join(root,`.stage-intent-${id}.json`));throw Error('Staging needs review');}catch(error){if(error?.code!=='ENOENT')throw error;}
+}
+
 // A staged job does not connect to Appwrite or start an import.
 export async function stageCsvJob(root,{csv,mapping,delimiter,actor,stageId}){
  await privateDirectory(root);
  if(!Buffer.isBuffer(csv)||!csv.length||csv.length>20*1024*1024||typeof actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(actor)||![',',';','\t'].includes(delimiter))throw Error('Invalid job input');
  const mappingBytes=Buffer.from(JSON.stringify(mapping));if(mappingBytes.length>65536)throw Error('Mapping too large');
  const plan=planEspoCsv(new TextDecoder('utf-8',{fatal:true}).decode(csv),mapping,{delimiter});if(plan.summary.blocked||!plan.summary.ready)throw Error('CSV must have a complete valid mapping');
- const id=stageId??randomUUID();if(!idPattern.test(id))throw Error('Invalid staging identifier');const dir=join(root,id);
- try{await mkdir(dir,{mode:0o700});}catch(error){if(error?.code!=='EEXIST'||stageId===undefined)throw error;const existing=await loadCsvJob(root,id);if(existing.manifest.actor!==actor||existing.manifest.delimiter!==delimiter||existing.manifest.sourceHash!==hash(csv)||existing.manifest.mappingHash!==hash(mappingBytes))throw Error('Staging identity conflicts');return {id,rows:existing.manifest.rows,sourceHash:existing.manifest.sourceHash};}
+ const id=stageId??randomUUID();if(!idPattern.test(id))throw Error('Invalid staging identifier');const dir=join(root,id),sourceHash=hash(csv),mappingHash=hash(mappingBytes);
+ const existingJob=async()=>{const existing=await loadCsvJob(root,id);if(existing.manifest.actor!==actor||existing.manifest.delimiter!==delimiter||existing.manifest.sourceHash!==sourceHash||existing.manifest.mappingHash!==mappingHash)throw Error('Staging identity conflicts');await assertStageSettled(root,id);return {id,rows:existing.manifest.rows,sourceHash:existing.manifest.sourceHash};};
+ if(stageId!==undefined){let exists=true;try{await lstat(dir);}catch(error){if(error?.code!=='ENOENT')throw error;exists=false;}if(exists)return existingJob();}
+ const marker=stageId===undefined?'':await stageIntent(root,id,actor,sourceHash,mappingHash,delimiter);
+ try{await mkdir(dir,{mode:0o700});}catch(error){if(error?.code!=='EEXIST'||stageId===undefined)throw error;return existingJob();}
  try{
   await writePrivate(join(dir,'source.csv'),csv);await writePrivate(join(dir,'mapping.json'),mappingBytes);
   const manifest={version:1,id,actor,createdAt:new Date().toISOString(),delimiter,sourceHash:hash(csv),mappingHash:hash(mappingBytes),rows:plan.summary.rows};
-  await writePrivate(join(dir,'manifest.json'),JSON.stringify(manifest));await syncDirectory(dir);await syncDirectory(root);return {id,rows:manifest.rows,sourceHash:manifest.sourceHash};
+  await writePrivate(join(dir,'manifest.json'),JSON.stringify(manifest));await syncDirectory(dir);await syncDirectory(root);if(marker){await unlink(marker).catch(()=>{});await syncDirectory(root).catch(()=>{});}return {id,rows:manifest.rows,sourceHash:manifest.sourceHash};
  }catch(error){await rm(dir,{recursive:true,force:true});throw error;}
 }
 
@@ -45,9 +60,18 @@ export async function csvJobOwner(root,id){
  if(manifest.version!==1||manifest.id!==id||typeof manifest.actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(manifest.actor))throw Error('Invalid job owner');return manifest.actor;
 }
 
+// Discovery returns opaque IDs only. Incomplete intents do not prove the writer stopped.
+export async function discoverCsvJobs(root,actor,after=''){
+ await privateDirectory(root);if(typeof actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(actor))throw Error('Invalid job owner');
+ if(after&&!idPattern.test(after))throw Error('Invalid discovery cursor');const names=[];for await(const entry of await opendir(root)){names.push(entry.name);if(names.length>10000)throw Error('Job directory exceeds discovery limit');}const jobs=new Map();let unavailable=false;
+ for(const name of names){if(!idPattern.test(name))continue;try{const owner=await csvJobOwner(root,name);if(owner===actor)jobs.set(name,'available');}catch{unavailable=true;}}
+ for(const name of names){const match=/^\.stage-intent-([0-9a-f-]{36})\.json$/.exec(name);if(!match||!idPattern.test(match[1]))continue;try{const value=JSON.parse((await readBounded(join(root,name),8192)).toString('utf8'));if(value.version!==1||value.id!==match[1]||typeof value.actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(value.actor)||!/^[a-f0-9]{64}$/.test(value.sourceHash)||!/^[a-f0-9]{64}$/.test(value.mappingHash)||![',',';','\t'].includes(value.delimiter))throw Error('Invalid intent');if(value.actor===actor){try{const owner=await csvJobOwner(root,value.id);if(owner!==actor)continue;}catch{}jobs.set(value.id,'staging-uncertain');}}catch{unavailable=true;}}
+ const ordered=[...jobs].sort(([a],[b])=>a<b?-1:a>b?1:0).filter(([id])=>!after||id>after),page=ordered.slice(0,50);return {references:page.map(([id,state])=>({id,state})),next:ordered.length>50?page.at(-1)[0]:'',unavailable};
+}
+
 // Progress contains aggregate counts only; incomplete or malformed logs fail closed.
 export async function csvJobProgress(root,id){
- if(!idPattern.test(id))throw Error('Invalid job identifier');await privateDirectory(root);const dir=join(root,id);await privateDirectory(dir);try{const intent=JSON.parse((await readBounded(join(dir,'retention-intent.json'),8192)).toString('utf8'));if(intent.version!==1||intent.id!==id||!Number.isSafeInteger(intent.rows)||intent.rows<1)throw Error('Invalid retention evidence');try{const done=JSON.parse((await readBounded(join(dir,'retention-complete.json'),8192)).toString('utf8'));if(done.version!==1||done.id!==id||done.sourceHash!==intent.sourceHash||done.mappingHash!==intent.mappingHash)throw Error('Invalid retention evidence');return {id,phase:'archived',total:intent.rows};}catch(error){if(error?.code==='ENOENT')return {id,phase:'retention-pending',total:intent.rows};throw error;}}catch(error){if(error?.code!=='ENOENT')throw error;}
+ if(!idPattern.test(id))throw Error('Invalid job identifier');await privateDirectory(root);await assertStageSettled(root,id);const dir=join(root,id);await privateDirectory(dir);try{const intent=JSON.parse((await readBounded(join(dir,'retention-intent.json'),8192)).toString('utf8'));if(intent.version!==1||intent.id!==id||!Number.isSafeInteger(intent.rows)||intent.rows<1)throw Error('Invalid retention evidence');try{const done=JSON.parse((await readBounded(join(dir,'retention-complete.json'),8192)).toString('utf8'));if(done.version!==1||done.id!==id||done.sourceHash!==intent.sourceHash||done.mappingHash!==intent.mappingHash)throw Error('Invalid retention evidence');return {id,phase:'archived',total:intent.rows};}catch(error){if(error?.code==='ENOENT')return {id,phase:'retention-pending',total:intent.rows};throw error;}}catch(error){if(error?.code!=='ENOENT')throw error;}
  const {manifest}=await loadCsvJob(root,id);let data;try{data=await readBounded(join(root,id,'progress.jsonl'),2*1024*1024);}catch(error){if(error?.code==='ENOENT'){try{await loadCsvJobRequest(root,id,manifest);return {id,phase:'queued',total:manifest.rows};}catch(requestError){if(requestError?.code==='ENOENT')return {id,phase:'staged',total:manifest.rows};return {id,phase:'unknown',total:manifest.rows};}}throw error;}
  const lines=data.toString('utf8').split('\n');if(lines.pop()!=='')return {id,phase:'unknown',total:manifest.rows};let last;try{for(const line of lines){const item=JSON.parse(line);if(!['starting','review','import','paused','access-revoked','complete','uncertain','conflict','busy'].includes(item.phase))throw Error('Invalid progress');last=item;}}catch{return {id,phase:'unknown',total:manifest.rows};}
  if(!last)return {id,phase:'unknown',total:manifest.rows};const result={id,phase:last.phase,total:manifest.rows};for(const key of ['processed','created','existing','conflicts','uncertain','busy'])if(last[key]!==undefined){if(!Number.isSafeInteger(last[key])||last[key]<0||last[key]>manifest.rows)return {id,phase:'unknown',total:manifest.rows};result[key]=last[key];}return result;
@@ -55,7 +79,7 @@ export async function csvJobProgress(root,id){
 
 // Publish an explicit, hash-bound request atomically; a partial marker never starts a worker.
 export async function requestCsvJob(root,id,actor){
- const {manifest}=await loadCsvJob(root,id);if(actor!==manifest.actor)throw Error('Only the job owner can request execution');const dir=join(root,id),tmp=join(dir,`request-${randomUUID()}.tmp`),path=join(dir,'request.json');
+ await assertStageSettled(root,id);const {manifest}=await loadCsvJob(root,id);if(actor!==manifest.actor)throw Error('Only the job owner can request execution');const dir=join(root,id),tmp=join(dir,`request-${randomUUID()}.tmp`),path=join(dir,'request.json');
  const request={version:1,id,actor,sourceHash:manifest.sourceHash,mappingHash:manifest.mappingHash,accepted:true},operation=await open(join(dir,'operation.lock'),constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);
  try{await writePrivate(tmp,JSON.stringify(request));try{await link(tmp,path);await syncDirectory(dir);}catch(error){if(error?.code!=='EEXIST')throw error;await loadCsvJobRequest(root,id,manifest);}}finally{await unlink(tmp).catch(()=>{});await operation.close();await unlink(join(dir,'operation.lock'));}return {id,phase:'queued'};
 }
@@ -66,7 +90,7 @@ export async function loadCsvJobRequest(root,id,knownManifest){
 
 // Only never-requested jobs may be deleted; execution evidence is retained for recovery.
 export async function deleteStagedCsvJob(root,id,actor){
- const {manifest}=await loadCsvJob(root,id);if(actor!==manifest.actor)throw Error('Only the job owner can delete it');const dir=join(root,id),lock=await open(join(dir,'operation.lock'),constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);let moved=false;const tomb=join(root,`.deleted-${randomUUID()}`);
+ await assertStageSettled(root,id);const {manifest}=await loadCsvJob(root,id);if(actor!==manifest.actor)throw Error('Only the job owner can delete it');const dir=join(root,id),lock=await open(join(dir,'operation.lock'),constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);let moved=false;const tomb=join(root,`.deleted-${randomUUID()}`);
  try{for(const name of ['request.json','progress.jsonl','journal.jsonl','journal.jsonl.lock']){try{await lstat(join(dir,name));throw Error('Only an unrequested job can be deleted');}catch(error){if(error?.code!=='ENOENT')throw error;}}await rename(dir,tomb);moved=true;await syncDirectory(root);await rm(tomb,{recursive:true,force:true});await syncDirectory(root);return {id,deleted:true};}
  finally{await lock.close();if(!moved)await unlink(join(dir,'operation.lock'));}
 }

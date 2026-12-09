@@ -13,15 +13,15 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **State:** in_progress
 
-**Objective:** Persist creator-bound CSV staging references across client restarts without storing lead data.
+**Objective:** Discover creator-owned CSV staging references on the server, including interrupted pre-publication attempts.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Store opaque staging IDs before sending on web and native
-- Recover and explicitly forget local references after restart
-- Fail closed when reference persistence is unavailable
+- Durable private staging intent before directory creation
+- Bounded creator-scoped reference discovery on web and mobile
+- Fail closed for incomplete or ambiguous state
 
 ## Out of scope
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-STAGE-DURABILITY-SOURCE | Web/native preserve account-bound job references before staging and recover them after restart. | passed | Focused account isolation, storage failure, no-send-before-save, unresolved reference, explicit forgetting and reopen interactions passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/288 tests passed. Native c887868 local only. |
-| CSV-STAGE-RECOVERY-EXTERNAL | Target filesystem/crash, browser/device and worker acceptance before rollout. | pending | Not deployed. |
+| CSV-STAGE-DISCOVERY-SOURCE | Creator can discover server-side staged and uncertain references without exposing other users or source data. | passed | 22 focused service/API/web tests and eight native checks passed; full CRM verifier passed typecheck/tests/build; native typecheck/lint/289 tests passed. Native 959c0c6 local only. |
+| CSV-STAGE-DISCOVERY-EXTERNAL | Filesystem crash and target/device acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Verify process-death, real browser/device storage, cross-tab/operator coordination and target filesystem recovery before enabling recoverable staging.
-   Files: `context-vault/Sessions/2026-12-09-csv-stage-recovery.md`, `deploy/CRM-DEPLOYMENT.md`
+1. Prevent deleted unrequested staging IDs from being reused or recreated by delayed staging; design durable reservation and concurrency-safe deletion before rollout.
+   Files: `scripts/csv-import-jobs.mjs`, `tests/csv-import-jobs.test.mjs`, `deploy/CRM-DEPLOYMENT.md`
 
 2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
@@ -228,9 +228,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T09:02:00.294Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mOwpVZ/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T09:02:46.653Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mOwpVZ/test.log`
-- **passed**: `npm run build` (2026-12-09T09:02:53.489Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mOwpVZ/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T12:02:42.068Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-z0lpFb/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T12:03:30.037Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-z0lpFb/test.log`
+- **passed**: `npm run build` (2026-12-09T12:03:37.508Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-z0lpFb/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

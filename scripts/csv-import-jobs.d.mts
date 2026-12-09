@@ -5,3 +5,5 @@ export function requestCsvJob(root:string,id:string,actor:string):Promise<{id:st
 export function deleteStagedCsvJob(root:string,id:string,actor:string):Promise<{id:string;deleted:boolean}>;
 
 export function csvJobOwner(root:string,id:string):Promise<string>;
+
+export function discoverCsvJobs(root:string,actor:string,after?:string):Promise<{references:{id:string;state:'available'|'staging-uncertain'}[];next:string;unavailable:boolean}>;

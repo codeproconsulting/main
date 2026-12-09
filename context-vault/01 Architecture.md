@@ -1141,3 +1141,5 @@ CSV review clients discard job-specific evidence after a job switch or uncertain
 Recoverable CSV staging uses a client-known UUID and creator-bound immutable private files. Identical retries resolve to the same job; incomplete directories fail closed. Status reads are creator-scoped. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 CSV staging clients persist only opaque job references before sending: account-scoped browser storage on web and account-bound SecureStore on native. Staging is refused when reference persistence fails; server job ownership remains authoritative. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+CSV recoverable staging publishes a private intent before creating the job directory; gated creator-only discovery returns opaque references and treats retained intents as uncertain. This does not establish process quiescence. [[Sessions/2026-12-09-csv-stage-recovery]]
