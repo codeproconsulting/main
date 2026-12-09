@@ -29,13 +29,13 @@
       "id": "ESPO-SOURCE-GUARD-EXTERNAL",
       "description": "Fresh source export and coordinated live migration acceptance.",
       "status": "pending",
-      "evidence": "User paused upload until morning. Process PID 60216 / exec session 15117 is suspended. Journal inspection: 224 confirmed, one pending confirmed target record; import and one lead lock held by this run, staff-access lock absent. No locks removed. Live status release remains pending."
+      "evidence": "User explicitly resumed the original process after journal inspection. Exec session 15117 last reported 241/5,433 created, no conflicts/uncertainty. Compatible live status release and final reconciliation remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Do not resume the lead upload until the user explicitly requests it. If asked, first verify PID 60216 and exec session 15117 and inspect the private journal and lock ownership; resume only the same suspended process when safe.",
+      "action": "Poll the existing active import exec session 15117. Never start a second importer; on uncertainty inspect its private journal and retained locks before recovery.",
       "files": [
         "context-vault/Sessions/2026-12-08-espo-source-guard.md",
         "docs/ESPO-LEAD-MIGRATION.md"
@@ -43,15 +43,7 @@
     },
     {
       "order": 2,
-      "action": "If the process is missing, a request timed out, or its result is uncertain, inspect and reconcile its private journal and locks before any retry; never start another importer blindly.",
-      "files": [
-        "scripts/espo-inspect-journal.mjs",
-        "docs/ESPO-LEAD-MIGRATION.md"
-      ]
-    },
-    {
-      "order": 3,
-      "action": "Once the user resumes and import completes, reconcile source records and coordinate the focused status release before staff edit imported leads.",
+      "action": "After successful import, reconcile source records and assignments; coordinate the focused status release before staff edit imported leads.",
       "files": [
         "scripts/espo-reconcile.mjs",
         "docs/HERMES-ESPO-RELEASE-PROMPT.md"
@@ -239,7 +231,7 @@
     "Optional intake language is stored in original lead details and only initializes preferences when no saved preference exists. Real browser and target worker acceptance remain pending; no historical data was changed.",
     "Espo apply requires separate matching source exports but cannot prove freshness or freeze Espo. The user authorized export/import, while Chrome access is disabled in Work settings. Target, concurrent public intake, deployed status support and recovery must be verified before any live writes.",
     "User accepted the reviewed Espo snapshot; it may omit later source changes. Live CRM lacks eleven Espo status options: 4,990 imported source rows use them and edits on the old version may reset status. Source remains intact. Create-only import can stop partially and requires journal/lock reconciliation on uncertainty.",
-    "The user paused the Espo upload until morning. The suspended process holds the importer lock and one lead lock; staff-access lock was absent when last checked. Resume only at explicit user request; process loss or a timed-out in-flight request needs journal/lock reconciliation."
+    "The user explicitly resumed the previously paused Espo process. Do not start a second importer; a missing process or uncertain write requires journal/lock reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -434,7 +426,7 @@
     "overdueDigestCheckpoint": "REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.",
     "staffTimezone": "Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.",
     "androidPreview": "User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.",
-    "espoMigration": "Paused at user request: PID 60216 / exec session 15117 suspended; 224 confirmed, one pending confirmed item. Import and one lead lock held by the run; staff-access lock absent on inspection. Live status release remains pending.",
+    "espoMigration": "User explicitly resumed the original import after journal/lock inspection; exec session 15117 last reported 241/5,433 created and no conflict or uncertainty. Live status release remains pending.",
     "nativeMetadataRecovery": "Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.",
     "nativeVisualRecovery": "Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.",
     "detailedLeadExport": "Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.",
@@ -475,6 +467,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H71wSE/build.log"
     }
   ],
-  "updatedAt": "2026-12-08T19:09:30.781Z",
+  "updatedAt": "2026-12-09T01:31:11.074Z",
   "verifiedSourceFingerprint": "dd6706b9eb0aca8cd47e21a5c8ead17729d58f8bed9ab7899aec10f34228b2e5"
 }
