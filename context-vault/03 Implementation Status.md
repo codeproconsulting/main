@@ -1423,3 +1423,5 @@ MOB-PIPELINE-01: native scoped pipeline source is staged; live target, Android/i
 MOB-PIPELINE-01 offline continuation stages partial saved-stage browsing and existing account-bound queued forms; target/device/process-death acceptance remains pending. [[Sessions/2026-12-09-mobile-pipeline]]
 
 CRM-ACTIVITY-HISTORY-01 stages paginated web/native enquiry history behind a default-off flag; real target, browser/device and deployment acceptance remain pending. [[Sessions/2026-12-09-activity-history]]
+
+REPORT-LOST-EXPORT-01 stages default-off web/native aggregate CSV for complete lost-reason scans; target/browser/device and release acceptance remain pending. [[Sessions/2026-12-09-lost-reason-export]]

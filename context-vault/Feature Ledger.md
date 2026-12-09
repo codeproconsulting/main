@@ -1156,3 +1156,5 @@ MOB-PIPELINE-01 stages native scoped stage browsing, independently paged results
 MOB-PIPELINE-01 now stages an explicitly partial offline pipeline over the encrypted workspace, with eligible saved edit, note and follow-up forms. Focused synthetic interactions pass; process-death, device and target acceptance remain pending. [[Sessions/2026-12-09-mobile-pipeline]]
 
 CRM-ACTIVITY-HISTORY-01 stages default-off scoped cursor-paged enquiry history on web/native beyond the recent 100 entries. Synthetic API access/pagination and native interaction checks pass; target cursor/index/load, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-activity-history]]
+
+REPORT-LOST-EXPORT-01 stages default-off audited aggregate lost-reason CSV export on web/native, with partial/changed-scan refusal and current global/team access checks. Synthetic service, team API and native interaction tests pass; target/browser/device acceptance remains pending. [[Sessions/2026-12-09-lost-reason-export]]

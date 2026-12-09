@@ -852,3 +852,7 @@ Document checklist readiness is disabled by default and requires checklist and d
 ### Paginated enquiry activity history
 
 `CRM_ACTIVITY_HISTORY_ENABLED` defaults off. The web and mobile source adds a scoped, cursor-paged history beyond the recent 100 entries; it does not change the existing activity records. Before enabling, verify the target Appwrite query combining `entityId`, `entityType`, descending creation time and ID with cursor pagination, including tied timestamps, appropriate indexes, current staff access/reassignment and representative lock/load behavior. Confirm mixed-version clients, browser and device behavior. Counts and page positions can change between requests. No index, deployment or activation is implied by this documentation.
+
+### Lost reason aggregate export
+
+`CRM_LOST_REASON_EXPORT_ENABLED` defaults off and depends on the existing lost-reason and qualification report flags. Web and authorized mobile team/global managers can request an audited aggregate CSV. Export re-runs the live report and refuses truncated, capped or changed scans; it excludes free-text and applicant records. Verify target permissions, representative scan/load and audit behavior, and browser/device access before enabling. The report is not a transactional snapshot or historical conversion analysis.

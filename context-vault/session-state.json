@@ -1,27 +1,27 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-activity-history",
+  "sessionId": "2026-12-09-lost-reason-export",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-ACTIVITY-HISTORY-01",
-  "objective": "Provide paginated enquiry activity history on web and mobile beyond the recent 100 events.",
+  "activeFeature": "REPORT-LOST-EXPORT-01",
+  "objective": "Add scoped audited aggregate lost-reason export on web and native.",
   "scope": [
-    "Scoped bounded cursor paging for historical enquiry activity",
-    "Web and native navigation with access checks on every page"
+    "Complete current-state report export with no applicant details",
+    "Team/global access and audit rechecks"
   ],
   "outOfScope": [
-    "Production deployment, historical workload analytics and import recovery"
+    "Historical lost reasons, production deployment and import recovery"
   ],
   "acceptance": [
     {
-      "id": "ACTIVITY-HISTORY-SOURCE",
-      "description": "Scoped web/native history pages older events without exposing other enquiries.",
+      "id": "LOST-EXPORT-SOURCE",
+      "description": "Web and native export complete scoped aggregate lost-reason counts with audit and revalidation.",
       "status": "passed",
-      "evidence": "Synthetic authenticated API pagination, scope and invalid-cursor checks, web render and native interaction checks passed. CRM verifier passed typecheck/tests/build; native typecheck/lint/283 tests passed. Native 7553c4f local only."
+      "evidence": "36 focused report tests, web rendering, authenticated team API and native sharing passed; final CRM verifier passed typecheck/tests/build, and native typecheck/lint/284 tests passed. Native cf2eeeb local only."
     },
     {
-      "id": "ACTIVITY-HISTORY-EXTERNAL",
-      "description": "Target cursor/index, browser and device acceptance before rollout.",
+      "id": "LOST-EXPORT-EXTERNAL",
+      "description": "Target query/load, browser/device and release acceptance.",
       "status": "pending",
       "evidence": "Not deployed."
     }
@@ -29,10 +29,10 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Select next approved unfinished source feature; verify activity history target query/index, browser and device before enabling.",
+      "action": "Select next approved unfinished source feature; verify export target scan, audit, browser and device before enabling.",
       "files": [
         "context-vault/Feature Ledger.md",
-        "context-vault/Sessions/2026-12-09-activity-history.md",
+        "context-vault/Sessions/2026-12-09-lost-reason-export.md",
         "deploy/CRM-DEPLOYMENT.md"
       ]
     },
@@ -444,24 +444,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:33:02.153Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2ExiK2/typecheck.log"
+      "checkedAt": "2026-12-09T08:39:39.222Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qB74O/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:33:51.004Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2ExiK2/test.log"
+      "checkedAt": "2026-12-09T08:40:27.918Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qB74O/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T08:33:58.627Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2ExiK2/build.log"
+      "checkedAt": "2026-12-09T08:40:35.113Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2qB74O/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T08:34:48.818Z",
-  "verifiedSourceFingerprint": "41bb09eb656aa742724d7e81c802a01492b38baff61ce0663a9c32b564c3dbea"
+  "updatedAt": "2026-12-09T08:40:49.109Z",
+  "verifiedSourceFingerprint": "ee56bbc5b9800665f0abfe52398cf10b0d35e1c3a4a1469433ebb759f69d9e87"
 }

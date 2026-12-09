@@ -1048,3 +1048,5 @@ Document readiness uses only applied checklist categories and the existing scann
 Campaign intake uses an optional per-enquiry choice and current-page labels only; aggregate reporting and any cross-page attribution remain separate work. See [[Sessions/2026-12-09-intake-attribution]].
 
 Historical activity pages revalidate current access instead of relying on earlier page authorization, and explicitly disclose that live changes can move records between pages. [[Sessions/2026-12-09-activity-history]]
+
+Lost-reason CSV requests re-run and reject incomplete or changed live scans rather than export an apparently complete stale result. [[Sessions/2026-12-09-lost-reason-export]]

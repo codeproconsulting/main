@@ -1156,3 +1156,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 - Native `src/OfflinePipeline.tsx` renders the saved subset and delegates eligible actions to existing encrypted offline forms. [[Sessions/2026-12-09-mobile-pipeline]]
 
 - `app/admin/activity-history.tsx` and native `src/ActivityHistory.tsx` provide scoped older activity browsing through the shared history service. [[Sessions/2026-12-09-activity-history]]
+
+- `app/admin/lost-reason-export.ts` exposes the audited aggregate lost-reason CSV service to the web report. [[Sessions/2026-12-09-lost-reason-export]]

@@ -42,7 +42,7 @@ import type {VisualStructureOperation} from "./mobile-visual-blocks.server";
 import {mediaForm,setMobileMediaVisibility,uploadMobileMedia} from "./media.server";
 import {appendMobileContent,createMobilePost,duplicatePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,updateArticleCanonical,updateArticleFeatured,updateArticleImageDetails,updateArticleSocial,updateArticleTags,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
-import {lostReasonReport,agedEnquiries,enquiryAge,exportIntake,exportLeads,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
+import {lostReasonReport,exportLostReasons,agedEnquiries,enquiryAge,exportIntake,exportLeads,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
 import {firstResponseSettings,saveFirstResponsePolicy} from "./first-response-settings.server";
 import {boundedUploadForm} from "./storage.server";
@@ -605,7 +605,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const team=new URL(request.url).searchParams.get("team")==="1";
       if(team&&!teamLostReasonReportEnabled())return reply({error:"Team report unavailable."},404);
       const refresh=async()=>{const actor=team?await staffForSession(sessionFrom(request)):await mobileStaff(request);if(team)allow(isRestrictedManager(actor)&&actor.managerScope==="team");return actor;};
-      return reply(await lostReasonReport(await refresh(),refresh));
+      return reply({...await lostReasonReport(await refresh(),refresh),...(process.env.CRM_LOST_REASON_EXPORT_ENABLED==="true"?{exportAvailable:true}:{})});
+    }
+    if(params.resource==="lost-reason-export"){
+      if(process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED!=="true")return reply({error:"Report unavailable."},404);
+      const team=new URL(request.url).searchParams.get("team")==="1";if(team&&!teamLostReasonReportEnabled())return reply({error:"Team report unavailable."},404);
+      const refresh=async()=>{const actor=team?await staffForSession(sessionFrom(request)):await mobileStaff(request);if(team)allow(isRestrictedManager(actor)&&actor.managerScope==="team");return actor;};const response=await exportLostReasons(await refresh(),refresh);return reply({csv:await response.text()});
     }
     if (params.resource === "connection-report") {
       const refresh=()=>mobileStaff(request);

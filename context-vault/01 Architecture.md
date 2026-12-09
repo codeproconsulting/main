@@ -1133,3 +1133,5 @@ The native pipeline browses one selected stage per paged, scoped lead API reques
 When offline, native pipeline reads only the existing account-bound encrypted workspace and offers eligible existing offline queues; it does not fetch or claim complete counts. [[Sessions/2026-12-09-mobile-pipeline]]
 
 Enquiry activity history can be paged under the current lead/staff access locks with a separate default-off flag; each request rechecks access and returns no-store scoped data. [[Sessions/2026-12-09-activity-history]]
+
+The optional lost-reason export recalculates the scoped aggregate, refuses incomplete or changed scans and checks current access around its audit; it does not export free-text notes. [[Sessions/2026-12-09-lost-reason-export]]

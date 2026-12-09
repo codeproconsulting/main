@@ -1170,3 +1170,5 @@ Timeline change projection requires no new Appwrite schema. Source is not deploy
 MOB-PIPELINE-01 reuses the existing mobile lead-list API and introduces no new server schema. Verify stage-filtered pagination and target query load before native release. [[Sessions/2026-12-09-mobile-pipeline]]
 
 CRM-ACTIVITY-HISTORY-01 is default off. Verify its combined activity query/index, cursor behavior and scoped target load before activation; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-activity-history]]
+
+REPORT-LOST-EXPORT-01 is default-off; verify the existing qualification/report queries, team access, audit and load before enabling, as described in `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-lost-reason-export]]

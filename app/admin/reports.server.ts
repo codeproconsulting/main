@@ -286,6 +286,15 @@ export async function lostReasonReport(staff:Staff,refreshStaff:()=>Promise<Staf
   return {teamScoped,scanned:scan.count,scanTruncated:scan.truncated,lost,selected:ids.length,changed,limited:lost>ids.length,counts};
 }
 
+export async function exportLostReasons(staff:Staff,refresh:()=>Promise<Staff>){
+ if(process.env.CRM_LOST_REASON_EXPORT_ENABLED!=="true")throw new Response("Lost reason export is unavailable.",{status:404});
+ const report=await lostReasonReport(staff,refresh);if(report.limited||report.scanTruncated||report.changed)throw new Response("Report changed or is incomplete. Refresh before exporting.",{status:409});
+ const check=async()=>{const current=await refresh();if(report.teamScoped){requireSameTeam(staff,current);allow(!current.revocationPending);await requireActiveTeam(current);}else{requireReportAccess(current);allow(!current.revocationPending&&current.$id===staff.$id&&!isRestrictedManager(current));}return current;};
+ const current=await check(),lines=[['Structured reason','Enquiries','Scanned enquiries','Currently lost','Scope'].map(csvCell).join(',')];for(const [reason,count] of Object.entries(report.counts))lines.push([reason,count,report.scanned,report.lost,report.teamScoped?'team':'workspace'].map(csvCell).join(','));
+ await audit(current,current.$id,'export','Lost reason aggregate export requested',{scanned:report.scanned,lost:report.lost,...(report.teamScoped?{scope:'team',teamId:staff.teamId}:{})});await check();
+ return new Response('\uFEFF'+lines.join('\r\n')+'\r\n',{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="proconsulting-lost-reasons.csv"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+}
+
 export function csvCell(value: unknown) {
   let text = String(value ?? "").replaceAll("\0", "");
   if (/^[\t\r\n]|^[\s\p{Cf}\p{Cc}]*[=+@\-＝＋＠－]/u.test(text)) text = "'" + text;
