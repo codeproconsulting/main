@@ -1110,3 +1110,5 @@ Native `src/BulkLeadUpdates.tsx` provides manager bulk selection and confirmatio
 `scripts/espo-import.mjs` runs the source comparison before gated apply; `scripts/espo-compare-exports.mjs` compares complete private rows by source identity. [[Sessions/2026-12-08-espo-source-guard]]
 
 `docs/HERMES-ESPO-RELEASE-PROMPT.md` is the paste-ready VPS handoff for the focused Espo status release; it distinguishes the public `main`, focused `espo-compat`, and broader staged `crm-workspace` branches. [[Sessions/2026-12-08-espo-source-guard]]
+
+Personal consultation list: `app/admin/my-consultations.tsx`, shared `app/admin/consultations.server.ts`, and native `src/PersonalConsultations.tsx`. [[Sessions/2026-12-09-personal-consultations]]

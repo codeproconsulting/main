@@ -3,44 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-consultation-summary]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-personal-consultations]].
 
 ## Resume here
 
-**Session:** 2026-12-09-consultation-summary
+**Session:** 2026-12-09-personal-consultations
 
-**Active feature:** CONSULT-SUMMARY-01
+**Active feature:** CONSULT-PERSONAL-01
 
 **State:** in_progress
 
-**Objective:** Provide filtered consultation summaries and safe CSV export across web and mobile.
+**Objective:** Give counselors a scoped personal consultation list on web and mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Aggregate filtered consultations with bounded scans and current manager/team access
-- Allow audited, formula-safe export without silent truncation
+- List consultations credited to a counselor only while their enquiry remains assigned to that counselor
+- Support destination/date filters, safe pagination and access rechecks
 
 ## Out of scope
 
-- Production deployment and target provisioning
-- Historical migration of consultation records
+- Cross-owner historical access
+- Target provisioning and production rollout
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CONSULT-EXPORT-SOURCE | Scoped consultation summary CSV is complete within bounds, audited, formula-safe and available on web/native. | passed | Synthetic scoped CSV authorization, formula safety, audit, mobile API and native sharing checks passed; CRM typecheck/tests/build and native typecheck/lint/256 tests passed. Native commit 0b70c9e remains local. |
-| CONSULT-EXPORT-EXTERNAL | Verify target queries, scope changes, load and real clients before enabling. | pending | Not deployed or tested against target. |
+| CONSULT-PERSONAL-SOURCE | Scoped counselor list works across web/native and rejects inaccessible records. | passed | Synthetic multi-page, foreign-owner, reassignment, forged-filter, revoked-access, API and native interaction checks passed; CRM typecheck/tests/build and native typecheck/lint/257 tests passed. Native commit 9809fdb remains local. |
+| CONSULT-PERSONAL-EXTERNAL | Verify target pagination, reassignment races, load and real clients before enabling. | pending | Target and device acceptance not performed. |
 
 ## Exact next actions
 
-1. Poll active Espo import exec session 15117; do not start another importer. Reconcile after completion.
+1. Poll active Espo import exec session 15117; never start a second importer. Reconcile after completion.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Verify target pagination, reassignment races, load, export and real clients before activation; continue independent approved source features.
-   Files: `app/admin/consultations.server.ts`, `../Proconsulting-App/src/ConsultationReport.tsx`
+2. Verify target pagination, reassignment races, load and real clients before enabling; continue independent approved source features.
+   Files: `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `../Proconsulting-App/src/PersonalConsultations.tsx`
 
 ## Known risks and unfinished work
 
@@ -228,9 +228,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T02:15:11.917Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dVZB1V/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T02:15:57.689Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dVZB1V/test.log`
-- **passed**: `npm run build` (2026-12-09T02:16:04.737Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dVZB1V/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T02:27:55.999Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WCg3sN/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T02:28:40.710Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WCg3sN/test.log`
+- **passed**: `npm run build` (2026-12-09T02:28:47.933Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WCg3sN/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -428,7 +428,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 1800/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 2200/5,433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

@@ -1008,3 +1008,5 @@ When availability-aware routing is enabled, missing or invalid schedules and lea
 Consultation summaries are requested explicitly and disclose bounded scans; team counts are scoped by current lead team. [[Sessions/2026-12-09-consultation-summary]]
 
 Consultation summary export rescans current scoped data and rejects truncation rather than exporting partial totals. [[Sessions/2026-12-09-consultation-summary]]
+
+Personal consultation history is restricted to currently assigned enquiries; historical credit does not grant access after reassignment. [[Sessions/2026-12-09-personal-consultations]]

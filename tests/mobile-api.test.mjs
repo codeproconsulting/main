@@ -982,6 +982,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal(logged.status, 200);
     assert.equal(consultations.length, 1);
     assert.equal(consultations[0].counselor, "staff"); // counselors cannot forge credit
+    assert.equal((await send('my-consultations',auth)).status,404);process.env.CRM_PERSONAL_CONSULTATIONS_ENABLED='true';const personalResponse=await send('my-consultations?destination=Germany',auth);assert.equal(personalResponse.status,200);assert.match(personalResponse.headers.get('Cache-Control'),/private, no-store/);const personalData=await personalResponse.json();assert.equal(personalData.history.length,1);assert.equal(personalData.history[0].leadId,'owned');assert.equal((await(await send('workspace',auth)).json()).personalConsultationsAvailable,true);assert.equal((await send('my-consultations?counselor=other',auth)).status,403);role='manager';assert.equal((await send('my-consultations',auth)).status,403);role='counselor';delete process.env.CRM_PERSONAL_CONSULTATIONS_ENABLED;
     assert.equal((await record(input)).status, 200);
     assert.equal(consultations.length, 1);
     assert.equal((await record({...input,destination:"Italy"})).status, 409);

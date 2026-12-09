@@ -1371,3 +1371,7 @@ Availability-aware round-robin routing is source-only and default off; target an
 Counselor/destination consultation summary is source-only behind a default-off gate; target and device acceptance remain pending. [[Sessions/2026-12-09-consultation-summary]]
 
 Consultation summary export is source-only, audited and formula-safe; it rejects incomplete scans and remains gated. [[Sessions/2026-12-09-consultation-summary]]
+
+Ghost featured read-only comparison found 30 existing target posts with unset featured metadata, all corresponding to false source flags and version 1. No data was changed; full migration and cutover remain pending. [[Sessions/2026-12-08-ghost-featured]]
+
+Counselor personal consultations are source-only and default off; target and device acceptance remain pending. [[Sessions/2026-12-09-personal-consultations]]
