@@ -1184,3 +1184,5 @@ MOB-CUSTOM-FIELD-SETTINGS-01 stages manager custom-field definition management o
 MOB-FINANCE-READINESS-01 stages owner-only audited native monthly/annual CSV text sharing and blocks retry after uncertain budget writes. Synthetic access, sharing, background and budget tests pass; target/device and deployment remain pending. [[Sessions/2026-12-09-mobile-finance-readiness]]
 
 MOB-FINANCE-ACCESS-01 stages current-owner/session rechecks on Finance reads and native background revalidation with preserved drafts. Synthetic role-change and native lifecycle checks pass; actual target/device and release acceptance remain pending. [[Sessions/2026-12-09-finance-access-continuity]]
+
+MOB-FINANCE-MONTH-01 stages guarded mobile month navigation, device-local date shortcut and cross-month post-save selection. Synthetic date and interaction tests pass; device and release acceptance remain pending. [[Sessions/2026-12-09-finance-month-workflow]]

@@ -3,40 +3,40 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-finance-access-continuity]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-finance-month-workflow]].
 
 ## Resume here
 
-**Session:** 2026-12-09-finance-access-continuity
+**Session:** 2026-12-09-finance-month-workflow
 
-**Active feature:** MOB-FINANCE-ACCESS-01
+**Active feature:** MOB-FINANCE-MONTH-01
 
 **State:** in_progress
 
-**Objective:** Keep office finance data scoped to the current owner across requests and mobile backgrounding.
+**Objective:** Make mobile expense dates and month navigation clear while preserving drafts.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Recheck owner and session on finance reads
-- Revalidate native finance after background while retaining drafts
+- Draft-safe adjacent-month navigation
+- Visible expense-date month and direct post-save navigation
 
 ## Out of scope
 
-- Production deployment, schema changes and original Espo lock recovery
+- Production deployment and Espo import lock recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-ACCESS-SOURCE | Deny finance data after access changes and require refreshed mobile access after background without discarding drafts. | passed | CRM verifier passed typecheck, tests and build; native typecheck/lint and 305 tests passed, plus focused stale-budget-version interaction. Synthetic service access change and native background/revocation tests passed. |
-| FINANCE-ACCESS-EXTERNAL | Verify actual target and device access lifecycle before release. | pending | Not performed. |
+| FINANCE-MONTH-SOURCE | Navigate months safely and show the month containing a newly saved expense. | passed | Native typecheck/lint and 308 tests pass; focused real-navigation-guard test verifies cancel/confirm, and date interactions cover cross-month save. Device behavior remains pending. |
+| FINANCE-MONTH-EXTERNAL | Verify phone behavior and live finance release. | pending | No device or production deployment performed. |
 
 ## Exact next actions
 
-1. Continue remaining mobile Finance work; target owner/session behavior, load and device acceptance remain pending.
-   Files: `app/admin/finance.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`
+1. Continue the next mobile Finance capability; actual device and release acceptance remain pending.
+   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/src/finance-dates.ts`
 
 2. Await Hermes proof of stopped/drained writers and exclusive maintenance before resuming the original Espo import.
    Files: `docs/ESPO-LEAD-MIGRATION.md`

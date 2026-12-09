@@ -1180,3 +1180,5 @@ CSV staging-intent inspection/recovery lives in `scripts/csv-import-jobs.mjs`, C
 The mobile checkout's `src/Finance.tsx` and the `finance-month-export` / `finance-year-export` mobile API routes implement gated native finance CSV sharing. [[Sessions/2026-12-09-mobile-finance-readiness]]
 
 `app/admin/finance.server.ts`, Finance web loaders and mobile API perform owner rechecks; native `src/Finance.tsx` revalidates after backgrounding. [[Sessions/2026-12-09-finance-access-continuity]]
+
+Native `src/finance-dates.ts` supplies bounded month navigation and device-local date formatting to `src/Finance.tsx`. [[Sessions/2026-12-09-finance-month-workflow]]

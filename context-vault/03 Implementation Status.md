@@ -1451,3 +1451,5 @@ Native manager custom-field settings are staged behind a separate default-off ga
 Native Finance export and budget uncertainty safeguards are staged; they do not establish that Finance is deployed or operational on the VPS. [[Sessions/2026-12-09-mobile-finance-readiness]]
 
 Finance access continuity checks are staged in web, API and native source; target/session and device release verification remains pending. [[Sessions/2026-12-09-finance-access-continuity]]
+
+Mobile Finance month/date improvements are source-only; device and release acceptance remain pending. Unauthenticated HTTP 401 on the mobile Finance routes does not prove Finance is provisioned. [[Sessions/2026-12-09-finance-month-workflow]]

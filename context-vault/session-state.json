@@ -1,39 +1,38 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-finance-access-continuity",
+  "sessionId": "2026-12-09-finance-month-workflow",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-ACCESS-01",
-  "objective": "Keep office finance data scoped to the current owner across requests and mobile backgrounding.",
+  "activeFeature": "MOB-FINANCE-MONTH-01",
+  "objective": "Make mobile expense dates and month navigation clear while preserving drafts.",
   "scope": [
-    "Recheck owner and session on finance reads",
-    "Revalidate native finance after background while retaining drafts"
+    "Draft-safe adjacent-month navigation",
+    "Visible expense-date month and direct post-save navigation"
   ],
   "outOfScope": [
-    "Production deployment, schema changes and original Espo lock recovery"
+    "Production deployment and Espo import lock recovery"
   ],
   "acceptance": [
     {
-      "id": "FINANCE-ACCESS-SOURCE",
-      "description": "Deny finance data after access changes and require refreshed mobile access after background without discarding drafts.",
+      "id": "FINANCE-MONTH-SOURCE",
+      "description": "Navigate months safely and show the month containing a newly saved expense.",
       "status": "passed",
-      "evidence": "CRM verifier passed typecheck, tests and build; native typecheck/lint and 305 tests passed, plus focused stale-budget-version interaction. Synthetic service access change and native background/revocation tests passed."
+      "evidence": "Native typecheck/lint and 308 tests pass; focused real-navigation-guard test verifies cancel/confirm, and date interactions cover cross-month save. Device behavior remains pending."
     },
     {
-      "id": "FINANCE-ACCESS-EXTERNAL",
-      "description": "Verify actual target and device access lifecycle before release.",
+      "id": "FINANCE-MONTH-EXTERNAL",
+      "description": "Verify phone behavior and live finance release.",
       "status": "pending",
-      "evidence": "Not performed."
+      "evidence": "No device or production deployment performed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue remaining mobile Finance work; target owner/session behavior, load and device acceptance remain pending.",
+      "action": "Continue the next mobile Finance capability; actual device and release acceptance remain pending.",
       "files": [
-        "app/admin/finance.server.ts",
-        "app/admin/mobile-api.ts",
-        "/Users/fidaali/Proconsulting-App/src/Finance.tsx"
+        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
+        "/Users/fidaali/Proconsulting-App/src/finance-dates.ts"
       ]
     },
     {
@@ -463,6 +462,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjNBPn/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T18:08:40.879Z",
+  "updatedAt": "2026-12-09T18:13:57.178Z",
   "verifiedSourceFingerprint": "e9db017d5962f9f53badcb7727032799cf412d1ad885c08970c8f802bad4b235"
 }
