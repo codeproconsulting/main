@@ -1068,3 +1068,5 @@ Ghost featured reconciliation requires explicit review and current article autho
 Unfinished visual link addresses must be resolved or explicitly cleared before saving or changing article structure; the private draft does not apply them automatically. [[Sessions/2026-12-08-visual-recovery]]
 
 Interrupted CSV staging may only be resolved when the full immutable job matches its retained intent and an operator independently confirms all writers and requests are stopped under exclusive maintenance. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+Monthly finance sharing discloses full-month private expense details and requires explicit confirmation; export uses the existing owner-only audited services. Unconfirmed budget writes must not be blindly retried. [[Sessions/2026-12-09-mobile-finance-readiness]]

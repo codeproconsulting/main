@@ -3,46 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-espo-resumption]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-mobile-finance-readiness]].
 
 ## Resume here
 
-**Session:** 2026-12-09-espo-resumption
+**Session:** 2026-12-09-mobile-finance-readiness
 
-**Active feature:** MIG-ESPO-RESUMPTION-01
+**Active feature:** MOB-FINANCE-READINESS-01
 
 **State:** in_progress
 
-**Objective:** Safely reconcile and complete the explicitly requested interrupted Espo lead import.
+**Objective:** Improve native finance readiness with safe budget retry behavior and audited native annual export.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Read-only journal and target reconciliation
-- Independent quiescence and exclusive-maintenance evidence
-- Supervised recovery and completion
+- Owner-scoped annual export on mobile
+- Protect ambiguous monthly budget writes
 
 ## Out of scope
 
-- Unverified lock removal or a second importer
+- Production deployment and live import lock recovery without Hermes evidence
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ESPO-RECOVERY | Verify original writer and requests drained, reconcile journal, safely recover retained locks, and complete the remaining reviewed snapshot. | pending | Fresh read-only check: 4,611 matched, 822 missing, zero detected conflicts; one confirmed pending journal item matches the target. Hermes request-drain and exclusive-maintenance verification remains outstanding. |
+| MOBILE-FINANCE-SOURCE | Owner can share an audited annual summary natively; ambiguous budget saves cannot be blindly retried. | passed | CRM verifier passed; native typecheck/lint and 303 tests passed before final budget guard, then typecheck/lint and four focused interactions passed. Synthetic authenticated owner monthly/yearly exports, audit records, denied roles and gate checks passed. |
+| MOBILE-FINANCE-EXTERNAL | Validate schema, scanner, target permissions and actual device release. | pending | No deployment or device test performed. |
 
 ## Exact next actions
 
-1. Await Hermes verification of stopped/drained writers and exclusive maintenance; then use the documented supervised recovery and reconcile before resuming. No target locks removed.
-   Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-08-espo-source-guard.md`
+1. Continue the next mobile finance workflow; keep actual VPS/schema/scanner/device acceptance and release separate.
+   Files: `app/admin/mobile-api.ts`, `app/admin/finance.server.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`
 
-2. Preserve unfinished CSV intent-recovery source and tests; resume only after the import task.
-   Files: `scripts/csv-import-jobs.mjs`, `tests/csv-stage-intent-recovery.test.mjs`
-
-3. Native custom-field settings source is staged and locally checked; validate target/device separately. Continue approved source work while awaiting Hermes import evidence.
-   Files: `app/admin/custom-fields.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+2. Await Hermes proof of stopped/drained writers and exclusive maintenance before resuming the original Espo import.
+   Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
 
@@ -232,9 +229,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T17:45:20.187Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJIH4s/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T17:46:10.095Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJIH4s/test.log`
-- **passed**: `npm run build` (2026-12-09T17:46:17.736Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jJIH4s/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T18:01:08.897Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QXXN3j/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T18:01:59.665Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QXXN3j/test.log`
+- **passed**: `npm run build` (2026-12-09T18:02:07.686Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QXXN3j/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

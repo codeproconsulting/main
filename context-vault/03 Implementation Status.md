@@ -1447,3 +1447,5 @@ Native visual recovery now stages unfinished link-address drafts. The new form t
 Supervised intact CSV staging-intent recovery is staged behind a default-off gate. Actual crash, target and device acceptance remain pending; this does not recover the stopped Espo import. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 Native manager custom-field settings are staged behind a separate default-off gate; target/device and release acceptance remain pending. [[Sessions/2026-12-09-mobile-custom-field-settings]]
+
+Native Finance export and budget uncertainty safeguards are staged; they do not establish that Finance is deployed or operational on the VPS. [[Sessions/2026-12-09-mobile-finance-readiness]]

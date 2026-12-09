@@ -70,7 +70,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwrite.server";
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
-import { expenseYear, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
+import { expenseYear, exportExpenseYear, exportExpenses, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
 import {allow,previewDuplicate, resolveDuplicate, moveDuplicateTask, reconcileDuplicatePriority, reconcileDuplicateFollowUp, moveDuplicateConsultation, moveDuplicateApplication, moveDuplicateAppointment, moveDuplicateDocument, repointDuplicateReference, recoverRecurringTask, linkedContactProfile, addNote, activityFor, activityHistoryPage, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 import {unassignedClaimQueue,claimEnquiry} from "./lead-claim.server";
 import {noteHistory,correctNote} from "./note-revisions.server";
@@ -653,14 +653,20 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         today: new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10),
       });
     }
+    if (params.resource === "finance-month-export") {
+      if(process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED!=="true")return reply({error:"Finance export is unavailable."},404);const refresh=()=>mobileStaff(request),staff=await refresh(),month=new URL(request.url).searchParams.get("month")||"";const result=await exportExpenses(staff,month,refresh);return reply({csv:await result.text()});
+    }
+    if (params.resource === "finance-year-export") {
+      if(process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED!=="true")return reply({error:"Finance export is unavailable."},404);const refresh=()=>mobileStaff(request),staff=await refresh(),year=new URL(request.url).searchParams.get("year")||"";const result=await exportExpenseYear(staff,year,refresh);return reply({csv:await result.text()});
+    }
     if (params.resource === "finance-year") {
       const year = new URL(request.url).searchParams.get("year") || String(new Date().getUTCFullYear());
-      return reply(await expenseYear(await mobileStaff(request),year));
+      return reply({...await expenseYear(await mobileStaff(request),year),nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true"});
     }
     if (params.resource === "finance") {
       const staff = await mobileStaff(request);
       const month = new URL(request.url).searchParams.get("month") || new Date().toISOString().slice(0, 7);
-      return reply({ ...await expenseMonth(staff, month),receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
+      return reply({ ...await expenseMonth(staff, month),nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true",receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
     }
     if(params.resource==="lead-activity-history"){
       const staff=await mobileStaff(request),result=await activityHistoryPage(staff,recordId(request),new URL(request.url).searchParams.get("after")||""),team=canManage(staff)?await listStaff():[],fresh=await mobileStaff(request);allow(fresh.$id===staff.$id&&(!canManage(staff)||canManage(fresh)));await leadFor(fresh,recordId(request));const names=new Map(team.map(person=>[person.$id,person.name]));
