@@ -1433,3 +1433,5 @@ MIG-CSV-STAGE-RECOVERY-01 stages default-off recoverable CSV staging and creator
 MIG-CSV-STAGE-RECOVERY-01 now stages durable client references before a stage request, with storage failure stopping the request. Actual process-death, filesystem and target acceptance remain pending. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 CSV creator reference discovery is staged behind a default-off gate. Unsettled intents block job use; deleted staging IDs still need durable reservation before safe rollout. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+CSV deletion now stages durable identity reservations and uncertain-deletion discovery. Existing older writers may ignore reservations; target/crash testing and reservation retention remain open. [[Sessions/2026-12-09-csv-stage-recovery]]

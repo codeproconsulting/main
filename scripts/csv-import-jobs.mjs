@@ -21,8 +21,13 @@ async function stageIntent(root,id,actor,sourceHash,mappingHash,delimiter){
  return marker;
 }
 
-async function assertStageSettled(root,id){
+async function assertStageNotDeleted(root,id){
  if(!idPattern.test(id))throw Error('Invalid job identifier');
+ try{await lstat(join(root,`.stage-deleted-${id}.json`));throw Error('Staging identity is reserved');}catch(error){if(error?.code!=='ENOENT')throw error;}
+}
+
+async function assertStageSettled(root,id){
+ await assertStageNotDeleted(root,id);
  try{await lstat(join(root,`.stage-intent-${id}.json`));throw Error('Staging needs review');}catch(error){if(error?.code!=='ENOENT')throw error;}
 }
 
@@ -35,9 +40,10 @@ export async function stageCsvJob(root,{csv,mapping,delimiter,actor,stageId}){
  const id=stageId??randomUUID();if(!idPattern.test(id))throw Error('Invalid staging identifier');const dir=join(root,id),sourceHash=hash(csv),mappingHash=hash(mappingBytes);
  const existingJob=async()=>{const existing=await loadCsvJob(root,id);if(existing.manifest.actor!==actor||existing.manifest.delimiter!==delimiter||existing.manifest.sourceHash!==sourceHash||existing.manifest.mappingHash!==mappingHash)throw Error('Staging identity conflicts');await assertStageSettled(root,id);return {id,rows:existing.manifest.rows,sourceHash:existing.manifest.sourceHash};};
  if(stageId!==undefined){let exists=true;try{await lstat(dir);}catch(error){if(error?.code!=='ENOENT')throw error;exists=false;}if(exists)return existingJob();}
- const marker=stageId===undefined?'':await stageIntent(root,id,actor,sourceHash,mappingHash,delimiter);
+ await assertStageNotDeleted(root,id);const marker=stageId===undefined?'':await stageIntent(root,id,actor,sourceHash,mappingHash,delimiter);
  try{await mkdir(dir,{mode:0o700});}catch(error){if(error?.code!=='EEXIST'||stageId===undefined)throw error;return existingJob();}
  try{
+  await assertStageNotDeleted(root,id);
   await writePrivate(join(dir,'source.csv'),csv);await writePrivate(join(dir,'mapping.json'),mappingBytes);
   const manifest={version:1,id,actor,createdAt:new Date().toISOString(),delimiter,sourceHash:hash(csv),mappingHash:hash(mappingBytes),rows:plan.summary.rows};
   await writePrivate(join(dir,'manifest.json'),JSON.stringify(manifest));await syncDirectory(dir);await syncDirectory(root);if(marker){await unlink(marker).catch(()=>{});await syncDirectory(root).catch(()=>{});}return {id,rows:manifest.rows,sourceHash:manifest.sourceHash};
@@ -66,6 +72,7 @@ export async function discoverCsvJobs(root,actor,after=''){
  if(after&&!idPattern.test(after))throw Error('Invalid discovery cursor');const names=[];for await(const entry of await opendir(root)){names.push(entry.name);if(names.length>10000)throw Error('Job directory exceeds discovery limit');}const jobs=new Map();let unavailable=false;
  for(const name of names){if(!idPattern.test(name))continue;try{const owner=await csvJobOwner(root,name);if(owner===actor)jobs.set(name,'available');}catch{unavailable=true;}}
  for(const name of names){const match=/^\.stage-intent-([0-9a-f-]{36})\.json$/.exec(name);if(!match||!idPattern.test(match[1]))continue;try{const value=JSON.parse((await readBounded(join(root,name),8192)).toString('utf8'));if(value.version!==1||value.id!==match[1]||typeof value.actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(value.actor)||!/^[a-f0-9]{64}$/.test(value.sourceHash)||!/^[a-f0-9]{64}$/.test(value.mappingHash)||![',',';','\t'].includes(value.delimiter))throw Error('Invalid intent');if(value.actor===actor){try{const owner=await csvJobOwner(root,value.id);if(owner!==actor)continue;}catch{}jobs.set(value.id,'staging-uncertain');}}catch{unavailable=true;}}
+ for(const name of names){const match=/^\.stage-deleted-([0-9a-f-]{36})\.json$/.exec(name);if(!match||!idPattern.test(match[1]))continue;const id=match[1];try{const value=JSON.parse((await readBounded(join(root,name),8192)).toString('utf8'));if(value.version!==1||value.id!==id||typeof value.actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(value.actor)||!/^[a-f0-9]{64}$/.test(value.sourceHash)||!/^[a-f0-9]{64}$/.test(value.mappingHash))throw Error('Invalid deletion reservation');if(value.actor!==actor){if(jobs.has(id)){jobs.delete(id);unavailable=true;}continue;}let state='deletion-uncertain';try{const done=JSON.parse((await readBounded(join(root,`.stage-deleted-${id}.done`),8192)).toString('utf8'));if(done.version!==1||done.id!==id||done.actor!==value.actor||done.sourceHash!==value.sourceHash||done.mappingHash!==value.mappingHash)throw Error('Invalid deletion completion');try{await lstat(join(root,id));unavailable=true;}catch(error){if(error?.code!=='ENOENT')throw error;state='deleted';}}catch(error){if(error?.code!=='ENOENT')unavailable=true;}jobs.set(id,state);}catch{jobs.delete(id);unavailable=true;}}
  const ordered=[...jobs].sort(([a],[b])=>a<b?-1:a>b?1:0).filter(([id])=>!after||id>after),page=ordered.slice(0,50);return {references:page.map(([id,state])=>({id,state})),next:ordered.length>50?page.at(-1)[0]:'',unavailable};
 }
 
@@ -91,6 +98,6 @@ export async function loadCsvJobRequest(root,id,knownManifest){
 // Only never-requested jobs may be deleted; execution evidence is retained for recovery.
 export async function deleteStagedCsvJob(root,id,actor){
  await assertStageSettled(root,id);const {manifest}=await loadCsvJob(root,id);if(actor!==manifest.actor)throw Error('Only the job owner can delete it');const dir=join(root,id),lock=await open(join(dir,'operation.lock'),constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);let moved=false;const tomb=join(root,`.deleted-${randomUUID()}`);
- try{for(const name of ['request.json','progress.jsonl','journal.jsonl','journal.jsonl.lock']){try{await lstat(join(dir,name));throw Error('Only an unrequested job can be deleted');}catch(error){if(error?.code!=='ENOENT')throw error;}}await rename(dir,tomb);moved=true;await syncDirectory(root);await rm(tomb,{recursive:true,force:true});await syncDirectory(root);return {id,deleted:true};}
+ try{for(const name of ['request.json','progress.jsonl','journal.jsonl','journal.jsonl.lock']){try{await lstat(join(dir,name));throw Error('Only an unrequested job can be deleted');}catch(error){if(error?.code!=='ENOENT')throw error;}}const reservation={version:1,id,actor,sourceHash:manifest.sourceHash,mappingHash:manifest.mappingHash},reservationPath=join(root,`.stage-deleted-${id}.json`);await writePrivate(reservationPath,JSON.stringify(reservation));await syncDirectory(root);await rename(dir,tomb);moved=true;await syncDirectory(root);await rm(tomb,{recursive:true,force:true});await syncDirectory(root);await writePrivate(join(root,`.stage-deleted-${id}.done`),JSON.stringify(reservation));await syncDirectory(root);return {id,deleted:true};}
  finally{await lock.close();if(!moved)await unlink(join(dir,'operation.lock'));}
 }

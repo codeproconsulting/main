@@ -1058,3 +1058,5 @@ CSV staging uses a stable client-known job identity only with a coordinated defa
 CSV staging persists only opaque IDs locally before sending; forgetting a reference does not remove the private job, and server ownership checks remain mandatory. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 A retained CSV staging intent takes precedence over a manifest and is shown as uncertain; it never authorizes a retry, deletion or inference that a writer stopped. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+Deleted unrequested CSV job IDs remain reserved rather than being recycled. An incomplete or contradictory deletion remains uncertain; retention of reservation metadata needs a separate safe policy. [[Sessions/2026-12-09-csv-stage-recovery]]

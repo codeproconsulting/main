@@ -1180,3 +1180,5 @@ MIG-CSV-STAGE-RECOVERY-01 requires coordinated compatible clients/servers and th
 Recoverable CSV staging now stages browser/device reference persistence; validate account changes, storage unavailability and process restarts as well as the target filesystem before enabling. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 CSV server discovery and pre-directory intent are default off and require actual filesystem/crash and coordinated client verification. Deleted-ID reservation remains unresolved; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-csv-stage-recovery]]
+
+CSV deleted-ID reservation source is staged but requires coordinated writers, target crash tests and a long-term metadata retention plan; no activation is implied. [[Sessions/2026-12-09-csv-stage-recovery]]

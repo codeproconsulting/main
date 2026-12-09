@@ -13,15 +13,14 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **State:** in_progress
 
-**Objective:** Discover creator-owned CSV staging references on the server, including interrupted pre-publication attempts.
+**Objective:** Reserve deleted CSV staging identities against delayed requests and expose deletion status safely.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Durable private staging intent before directory creation
-- Bounded creator-scoped reference discovery on web and mobile
-- Fail closed for incomplete or ambiguous state
+- Durable non-reusable deletion tombstones with fail-closed interruption handling
+- Creator-scoped discovery status on web and native
 
 ## Out of scope
 
@@ -31,13 +30,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-STAGE-DISCOVERY-SOURCE | Creator can discover server-side staged and uncertain references without exposing other users or source data. | passed | 22 focused service/API/web tests and eight native checks passed; full CRM verifier passed typecheck/tests/build; native typecheck/lint/289 tests passed. Native 959c0c6 local only. |
-| CSV-STAGE-DISCOVERY-EXTERNAL | Filesystem crash and target/device acceptance before rollout. | pending | Not deployed. |
+| CSV-DELETE-RESERVATION-SOURCE | Deleted staging identities cannot be recreated by delayed or repeated requests, including interrupted deletion. | passed | Synthetic deletion reservation, interrupted/contradictory state, concurrent retry, authenticated API and web/native interactions passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/290 tests passed. Native d72d837 local only. |
+| CSV-DELETE-RESERVATION-EXTERNAL | Filesystem crash, target worker and browser/device acceptance before rollout. | pending | Not deployed. |
 
 ## Exact next actions
 
-1. Prevent deleted unrequested staging IDs from being reused or recreated by delayed staging; design durable reservation and concurrency-safe deletion before rollout.
-   Files: `scripts/csv-import-jobs.mjs`, `tests/csv-import-jobs.test.mjs`, `deploy/CRM-DEPLOYMENT.md`
+1. Select the next approved unfinished source workflow; test reservation retention, filesystem crashes, mixed writers and actual browser/device before release.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-csv-stage-recovery.md`, `deploy/CRM-DEPLOYMENT.md`
 
 2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
@@ -228,9 +227,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T12:02:42.068Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-z0lpFb/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T12:03:30.037Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-z0lpFb/test.log`
-- **passed**: `npm run build` (2026-12-09T12:03:37.508Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-z0lpFb/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T12:07:36.084Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T12:08:33.333Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/test.log`
+- **passed**: `npm run build` (2026-12-09T12:08:41.225Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

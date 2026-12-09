@@ -4,25 +4,24 @@
   "sessionId": "2026-12-09-csv-stage-recovery",
   "sessionStatus": "in_progress",
   "activeFeature": "MIG-CSV-STAGE-RECOVERY-01",
-  "objective": "Discover creator-owned CSV staging references on the server, including interrupted pre-publication attempts.",
+  "objective": "Reserve deleted CSV staging identities against delayed requests and expose deletion status safely.",
   "scope": [
-    "Durable private staging intent before directory creation",
-    "Bounded creator-scoped reference discovery on web and mobile",
-    "Fail closed for incomplete or ambiguous state"
+    "Durable non-reusable deletion tombstones with fail-closed interruption handling",
+    "Creator-scoped discovery status on web and native"
   ],
   "outOfScope": [
     "Live Espo import, lock release and deployment"
   ],
   "acceptance": [
     {
-      "id": "CSV-STAGE-DISCOVERY-SOURCE",
-      "description": "Creator can discover server-side staged and uncertain references without exposing other users or source data.",
+      "id": "CSV-DELETE-RESERVATION-SOURCE",
+      "description": "Deleted staging identities cannot be recreated by delayed or repeated requests, including interrupted deletion.",
       "status": "passed",
-      "evidence": "22 focused service/API/web tests and eight native checks passed; full CRM verifier passed typecheck/tests/build; native typecheck/lint/289 tests passed. Native 959c0c6 local only."
+      "evidence": "Synthetic deletion reservation, interrupted/contradictory state, concurrent retry, authenticated API and web/native interactions passed; CRM verifier passed typecheck/tests/build; native typecheck/lint/290 tests passed. Native d72d837 local only."
     },
     {
-      "id": "CSV-STAGE-DISCOVERY-EXTERNAL",
-      "description": "Filesystem crash and target/device acceptance before rollout.",
+      "id": "CSV-DELETE-RESERVATION-EXTERNAL",
+      "description": "Filesystem crash, target worker and browser/device acceptance before rollout.",
       "status": "pending",
       "evidence": "Not deployed."
     }
@@ -30,10 +29,10 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Prevent deleted unrequested staging IDs from being reused or recreated by delayed staging; design durable reservation and concurrency-safe deletion before rollout.",
+      "action": "Select the next approved unfinished source workflow; test reservation retention, filesystem crashes, mixed writers and actual browser/device before release.",
       "files": [
-        "scripts/csv-import-jobs.mjs",
-        "tests/csv-import-jobs.test.mjs",
+        "context-vault/Feature Ledger.md",
+        "context-vault/Sessions/2026-12-09-csv-stage-recovery.md",
         "deploy/CRM-DEPLOYMENT.md"
       ]
     },
@@ -445,24 +444,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T12:02:42.068Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-z0lpFb/typecheck.log"
+      "checkedAt": "2026-12-09T12:07:36.084Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T12:03:30.037Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-z0lpFb/test.log"
+      "checkedAt": "2026-12-09T12:08:33.333Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T12:03:37.508Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-z0lpFb/build.log"
+      "checkedAt": "2026-12-09T12:08:41.225Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-H4vide/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T12:03:57.439Z",
-  "verifiedSourceFingerprint": "61783d7bfba89f94492a17e2ff6d2f7c74ac17079685ac508254319c00081ad5"
+  "updatedAt": "2026-12-09T12:09:07.914Z",
+  "verifiedSourceFingerprint": "0a83ecae46a3def07a0a5adbc189a7b3f72cf17380c34bf4d81cc3fbaa15d2f0"
 }
