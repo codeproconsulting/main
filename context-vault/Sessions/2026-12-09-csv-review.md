@@ -13,3 +13,7 @@ Preflight verification: synthetic gated target read and web/native interaction c
 Added a default-off private staging job behind fresh target preflight for web/native. It saves source and mapping in a service-owned private external directory and checks hashes when loading. Staging does not start an import. Execution, progress, recovery, deletion and retention remain outstanding.
 
 Staging verification: gated service, private file integrity, web/native interaction tests passed; CRM session verifier passed typecheck, tests and build. Native typecheck, lint, 271 tests and updated focused interaction passed; mobile commit `7a3e770` is local only. Import last observed 3,757 of 5,433 created without conflicts or uncertain writes.
+
+Added a disabled operator-only job worker: durable journal and aggregate progress, local exclusive lock, existing target source/lead/staff locks, admin revalidation and fail-closed uncertain writes. Web/native display last recorded job progress. No worker was run on the real target. Local locking is not multi-host coordination; operator recovery, client-triggered execution and retention remain outstanding.
+
+Worker verification: synthetic complete, uncertain write, denied/revoked administrator, malformed progress and single-run checks passed; service and web/native interaction checks passed. CRM verifier passed typecheck, tests and build; native typecheck, lint, 271 tests and updated focused interaction passed. Mobile `04ef649` local only. Import last observed 3,973 of 5,433 created without conflicts or uncertain writes.

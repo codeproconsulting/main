@@ -1383,3 +1383,5 @@ Administrator CSV mapping review is staged on web/native behind default-off gate
 CSV target preflight is implemented in web and native source behind a separate default-off gate. It performs no writes. Durable self-service jobs, actual target verification, deployment and device acceptance remain pending.
 
 CSV job staging is implemented in source behind a default-off gate, including fresh target preflight and web/native status. Job execution, progress, recovery, deletion and retention enforcement remain unimplemented.
+
+CSV job source now has private staging, read-only preflight, operator-only worker and web/native last-recorded progress. Web/mobile execution, safe recovery tooling, retention and real target/device acceptance remain pending; all execution is disabled by default.

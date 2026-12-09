@@ -1018,3 +1018,5 @@ CSV review is explicitly non-mutating; a reviewed mapping is not approval or a s
 CSV target preflight reuses the create-only importer assessment instead of separate duplicate rules. Its bounded live scan is advisory, and no result authorizes a later write.
 
 CSV job inputs use a private external service-owned directory with immutable input hashes. Staging never starts an importer; interrupted jobs are not automatically retried.
+
+A worker uses a durable local single-worker lock and existing source/lead/staff target locks; ambiguous writes retain locks for supervised reconciliation. Replaying a previously started job is refused.

@@ -1,4 +1,4 @@
-import {csvReviewRequest} from './csv-review.server';
+import {csvReviewRequest,csvProgress} from './csv-review.server';
 import {routingStaff,saveRoutingSpecialties} from './lead-routing.server';
 import {parseRoutingSpecialties} from './routing-specialties';
 import {bulkUpdateLeads} from './bulk-leads.server';
@@ -574,6 +574,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const refresh=()=>mobileStaff(request);
       return reply(await workloadReport(await refresh(),refresh));
     }
+    if(params.resource==='csv-job'){if(process.env.CRM_MOBILE_CSV_REVIEW_ENABLED!=='true')return reply({error:'CSV jobs are unavailable.'},404);const refresh=()=>mobileStaff(request);return reply(await csvProgress(await refresh(),new URL(request.url).searchParams.get('job')||'',refresh));}
     if(params.resource==='detailed-lead-export'){
       if(process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED!=='true'||process.env.CRM_MOBILE_DETAILED_LEAD_EXPORT_ENABLED!=='true')return reply({error:'Detailed export is unavailable.'},404);
       const refresh=()=>mobileStaff(request),csv=await exportLeads(await refresh(),refresh,true,5*1024*1024);return reply({csv:await csv.text()});
@@ -601,7 +602,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       return reply({connection:report.connection,total:report.total,truncated:report.truncated});
     }
     if(params.resource === "csv-review"){
-      if(process.env.CRM_MOBILE_CSV_REVIEW_ENABLED!=="true"||process.env.CRM_CSV_REVIEW_ENABLED!=="true")return reply({error:"CSV review is unavailable."},404);const refresh=()=>mobileStaff(request),staff=await refresh();allow(staff.active&&!staff.revocationPending&&["owner","admin"].includes(staff.role));if(request.method==="GET"){const people=(await consultationStaff()).filter(person=>person.active&&person.role==="counselor").map(person=>({id:person.$id,name:person.name}));const current=await refresh();allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&["owner","admin"].includes(current.role));return reply({submissionId:randomUUID(),people,stages});}if(request.method!=="POST")return reply({error:"Method not allowed."},405);return reply(await csvReviewRequest(staff,request,refresh));
+      if(process.env.CRM_MOBILE_CSV_REVIEW_ENABLED!=="true"||process.env.CRM_CSV_REVIEW_ENABLED!=="true")return reply({error:"CSV review is unavailable."},404);const refresh=()=>mobileStaff(request),staff=await refresh();allow(staff.active&&!staff.revocationPending&&["owner","admin"].includes(staff.role));if(request.method==="GET"){const people=(await consultationStaff()).filter(person=>person.active&&person.role==="counselor").map(person=>({id:person.$id,name:person.name}));const current=await refresh();allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&["owner","admin"].includes(current.role));return reply({submissionId:randomUUID(),people,stages,jobsAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'});}if(request.method!=="POST")return reply({error:"Method not allowed."},405);return reply(await csvReviewRequest(staff,request,refresh));
     }
     if(params.resource === "my-consultations"){
       const refresh=()=>mobileStaff(request),staff=await refresh();return reply(await personalConsultations(staff,new URL(request.url).searchParams,refresh));

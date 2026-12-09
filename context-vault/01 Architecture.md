@@ -1093,3 +1093,5 @@ CSV mapping review is an authenticated, bounded, in-memory server operation with
 The gated CSV review can run the existing importer target assessment in read-only mode. It returns aggregate ready, existing and conflict counts; the live scan is advisory and is rechecked by the eventual importer.
 
 The separately gated CSV staging endpoint reruns target preflight and saves the validated CSV and mapping in an owner-only external directory with a hash-checked manifest. It does not execute imports.
+
+A disabled operator-only CSV job worker uses the existing importer and per-record journal, rechecks administrator access, and writes private aggregate progress. Web/native can retrieve last recorded progress; it is not proof a worker is alive.

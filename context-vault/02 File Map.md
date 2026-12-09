@@ -1120,3 +1120,5 @@ CSV mapping review: `app/admin/csv-review.server.ts`, `app/admin/csv-review.tsx`
 CSV review target assessment reuses `scripts/espo-lead-import.mjs` and `scripts/espo-target-review.mjs`; their `.d.mts` declarations describe the server-side interfaces.
 
 `scripts/csv-import-jobs.mjs` stages and reloads private hash-checked CSV job inputs; `tests/csv-import-jobs.test.mjs` covers persistence, permissions, invalid input and tampering.
+
+`scripts/csv-import-worker.mjs` implements the disabled operator worker; `tests/csv-import-worker.test.mjs` covers single-run execution, revocation, uncertain writes and progress parsing.

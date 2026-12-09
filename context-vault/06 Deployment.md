@@ -1132,3 +1132,5 @@ CSV review gates default off; proxy body buffering, temporary-file cleanup and b
 `CRM_CSV_PREFLIGHT_ENABLED` defaults off. Enable only with review gates after target access, scan limits, request timeout, load, proxy and authorized client acceptance; results can become stale.
 
 CSV staging defaults off and requires a pre-existing service-owned mode 0700 directory outside the checkout. Staged source contains private data; establish backup, encryption, retention and supervised cleanup before activation. No execution worker exists yet.
+
+CSV execution remains disabled behind `CRM_CSV_EXECUTION_ENABLED` and the existing importer gate. The single-worker lock is local to the configured job directory, so multi-host coordination and operator runbook validation are required before activation. Last recorded progress is not worker liveness.

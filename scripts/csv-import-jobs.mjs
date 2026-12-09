@@ -36,3 +36,10 @@ export async function loadCsvJob(root,id){
  const mapping=JSON.parse(mappingBytes.toString('utf8')),plan=planEspoCsv(new TextDecoder('utf-8',{fatal:true}).decode(csv),mapping,{delimiter:manifest.delimiter});if(plan.summary.blocked||plan.summary.rows!==manifest.rows)throw Error('Staged job integrity check failed');
  return {manifest,plan};
 }
+
+// Progress contains aggregate counts only; incomplete or malformed logs fail closed.
+export async function csvJobProgress(root,id){
+ const {manifest}=await loadCsvJob(root,id);let data;try{data=await readBounded(join(root,id,'progress.jsonl'),2*1024*1024);}catch(error){if(error?.code==='ENOENT')return {id,phase:'staged',total:manifest.rows};throw error;}
+ const lines=data.toString('utf8').split('\n');if(lines.pop()!=='')return {id,phase:'unknown',total:manifest.rows};let last;try{for(const line of lines){const item=JSON.parse(line);if(!['starting','review','import','paused','access-revoked','complete','uncertain','conflict','busy'].includes(item.phase))throw Error('Invalid progress');last=item;}}catch{return {id,phase:'unknown',total:manifest.rows};}
+ if(!last)return {id,phase:'unknown',total:manifest.rows};const result={id,phase:last.phase,total:manifest.rows};for(const key of ['processed','created','existing','conflicts','uncertain','busy'])if(last[key]!==undefined){if(!Number.isSafeInteger(last[key])||last[key]<0||last[key]>manifest.rows)return {id,phase:'unknown',total:manifest.rows};result[key]=last[key];}return result;
+}
