@@ -1377,3 +1377,5 @@ Ghost featured read-only comparison found 30 existing target posts with unset fe
 Counselor personal consultations are source-only and default off; target and device acceptance remain pending. [[Sessions/2026-12-09-personal-consultations]]
 
 Five-item offline manual enquiry queue is source-only behind default-off gates; target and real-device acceptance remain pending. [[Sessions/2026-12-09-offline-manual-queue]]
+
+Administrator CSV mapping review is staged on web/native behind default-off gates. Durable self-service import and target/device acceptance remain unimplemented. [[Sessions/2026-12-09-csv-review]]

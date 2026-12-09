@@ -1087,3 +1087,5 @@ An optional consultation summary uses a bounded live scan, current staff checks 
 Optional personal consultation history joins credited consultations to currently assigned enquiries and rechecks ownership before return. [[Sessions/2026-12-09-personal-consultations]]
 
 Optional offline manual enquiry queue uses account-bound encrypted device storage and a dedicated idempotent server endpoint; no background upload. [[Sessions/2026-12-09-offline-manual-queue]]
+
+CSV mapping review is an authenticated, bounded, in-memory server operation with a temporary mobile picker copy; it does not execute an import. [[Sessions/2026-12-09-csv-review]]

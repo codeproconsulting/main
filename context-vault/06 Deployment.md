@@ -1126,3 +1126,5 @@ Consultation summary CSV is audited and bounded; mobile sends text to a user-sel
 `CRM_PERSONAL_CONSULTATIONS_ENABLED` defaults off until target pagination, reassignment and device acceptance. [[Sessions/2026-12-09-personal-consultations]]
 
 `CRM_OFFLINE_MANUAL_LEAD_QUEUE_ENABLED` defaults off and requires the offline manual form gate and coordinated device/API acceptance. [[Sessions/2026-12-09-offline-manual-queue]]
+
+CSV review gates default off; proxy body buffering, temporary-file cleanup and bounded-memory behavior require target verification. [[Sessions/2026-12-09-csv-review]]

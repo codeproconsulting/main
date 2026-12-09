@@ -35,6 +35,8 @@ export default [
   route("admin", "admin/layout.tsx", [
     index("admin/overview.tsx"),
     route("leads", "admin/leads.tsx"),
+    route("csv-review", "admin/csv-review.tsx"),
+    route("csv-review-api", "admin/csv-review-api.ts"),
     route("pipeline", "admin/pipeline.tsx"),
     route("claim-queue", "admin/claim-queue.tsx"),
     route("leads/:id/duplicate-review", "admin/duplicate-review.tsx"),

@@ -1012,3 +1012,5 @@ Consultation summary export rescans current scoped data and rejects truncation r
 Personal consultation history is restricted to currently assigned enquiries; historical credit does not grant access after reassignment. [[Sessions/2026-12-09-personal-consultations]]
 
 Offline manual enquiries freeze before transfer and retry the same ID; uncertain storage/network outcomes are reviewed instead of generating a replacement. [[Sessions/2026-12-09-offline-manual-queue]]
+
+CSV review is explicitly non-mutating; a reviewed mapping is not approval or a substitute for target preflight, coordination and recovery. [[Sessions/2026-12-09-csv-review]]

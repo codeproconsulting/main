@@ -4,7 +4,7 @@ import path from 'node:path';
 const root=process.cwd(),vault=path.join(root,'context-vault');
 const roots=['app','deploy','scripts','tests','docs'];
 const configs=['AGENTS.md','package.json','package-lock.json','tsconfig.json','vite.config.ts','.gitignore'];
-const allowed=/\.(?:tsx?|m?js|cjs|css|json|md|sh|conf|example)$/;
+const allowed=/\.(?:tsx?|mts|m?js|cjs|css|json|md|sh|conf|example)$/;
 const files=[];
 async function walk(dir){for(const entry of await readdir(path.join(root,dir),{withFileTypes:true})){if(entry.isSymbolicLink()||entry.name.startsWith('.')||['node_modules','build','data'].includes(entry.name))continue;const name=path.posix.join(dir,entry.name);if(entry.isDirectory())await walk(name);else if(allowed.test(name))files.push(name);}}
 for(const dir of roots)try{await walk(dir);}catch(e){if(e.code!=='ENOENT')throw e;}

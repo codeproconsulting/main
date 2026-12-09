@@ -1114,3 +1114,5 @@ Native `src/BulkLeadUpdates.tsx` provides manager bulk selection and confirmatio
 Personal consultation list: `app/admin/my-consultations.tsx`, shared `app/admin/consultations.server.ts`, and native `src/PersonalConsultations.tsx`. [[Sessions/2026-12-09-personal-consultations]]
 
 Offline manual queue: native `src/queued-manual-enquiries.ts`, `src/sync-queued-manual-enquiries.ts`, `src/PendingManualEnquiries.tsx`; server `app/admin/manual-leads.server.ts` and `app/admin/mobile-api.ts`. [[Sessions/2026-12-09-offline-manual-queue]]
+
+CSV mapping review: `app/admin/csv-review.server.ts`, `app/admin/csv-review.tsx`, `app/admin/csv-review-api.ts`, and native `src/CsvReview.tsx` / `src/csv-review-file.ts`. [[Sessions/2026-12-09-csv-review]]

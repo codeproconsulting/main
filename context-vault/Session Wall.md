@@ -3,45 +3,46 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-offline-manual-queue]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-csv-review]].
 
 ## Resume here
 
-**Session:** 2026-12-09-offline-manual-queue
+**Session:** 2026-12-09-csv-review
 
-**Active feature:** MOB-MANUAL-QUEUE-01
+**Active feature:** MIG-CSV-SELF-SERVICE-01
 
 **State:** in_progress
 
-**Objective:** Allow staff to queue and explicitly sync several offline manual enquiries safely.
+**Objective:** Build safe administrator CSV review and a durable, controlled self-service import workflow.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Prepare five account-bound identifiers and freeze encrypted drafts before queue transfer
-- Review up to five pending enquiries and sync explicitly with same-ID retries
-- Recheck current identity and expected assignment under the staff lock
+- Review source columns, statuses and counselors on web/native without writing records
+- Preserve complete source fields and provide a reviewed mapping
+- Implement durable target preflight, controlled apply, recovery and reconciliation in subsequent work
 
 ## Out of scope
 
-- Automatic background upload
-- Target provisioning, physical-device acceptance and production rollout
+- Altering or restarting the active Espo import
+- Production activation before target and release acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| MANUAL-QUEUE-SOURCE | Encrypted offline queue, role checks and idempotent foreground sync work end to end. | passed | Synthetic connected encrypted transfer, storage failures, lost acknowledgement, role change, scoped API and actual native navigation-guard checks passed; CRM typecheck/tests/build and native typecheck/lint/268 tests passed. Native 6a7987f is local. |
-| MANUAL-QUEUE-EXTERNAL | Verify device lifecycle, storage failure, target locks and coordinated release before enabling. | pending | Target and device acceptance not performed. |
+| CSV-REVIEW-SOURCE | Admin can validate a private CSV and download/share a mapping without changing records. | passed | Web resource/service and synthetic interaction checks passed; CRM session verifier passed typecheck, tests and build. Native typecheck, lint and 271 tests passed; mobile commit 61e6b8c is local only. |
+| CSV-IMPORT-SOURCE | Durable self-service preflight, apply, progress, recovery and reconciliation work end to end. | pending | Not implemented. Current screen is explicitly review-only; existing operator CLI remains separate. |
+| CSV-IMPORT-EXTERNAL | Verify real target, device, proxy, recovery and deployment before enabling. | pending | Not provisioned, deployed or tested against target. |
 
 ## Exact next actions
 
 1. Poll active Espo import exec session 15117; do not start another importer. Reconcile after completion.
    Files: `context-vault/Sessions/2026-12-08-espo-source-guard.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Verify real device lifecycle, storage failure, target locks and coordinated release before enabling; continue independent approved source features.
-   Files: `app/admin/manual-leads.server.ts`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/queued-manual-enquiries.ts`, `../Proconsulting-App/src/PendingManualEnquiries.tsx`
+2. Finish CSV review verification and checkpoint, then implement private durable import job, preflight, progress and safe recovery using existing importer without concurrent runs.
+   Files: `app/admin/csv-review.server.ts`, `scripts/espo-import.mjs`, `scripts/espo-import-journal.mjs`, `../Proconsulting-App/src/CsvReview.tsx`
 
 ## Known risks and unfinished work
 
@@ -229,9 +230,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T02:40:52.357Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YOx6FW/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T02:41:36.878Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YOx6FW/test.log`
-- **passed**: `npm run build` (2026-12-09T02:41:43.843Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YOx6FW/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T03:05:11.145Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wwcO/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T03:05:52.757Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wwcO/test.log`
+- **passed**: `npm run build` (2026-12-09T03:05:59.642Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-C9wwcO/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -429,7 +430,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **overdueDigestCheckpoint**: REMIND-DIGEST-01 remains staged and disabled; target, provider, browser/device and retention acceptance remain pending. See Sessions/2026-12-07-overdue-digest.
 - **staffTimezone**: Native next-action, assignment-repair and duplicate follow-up timestamps use account zone; native 58b928f local only. Target, browser/device and rollout remain pending.
 - **androidPreview**: User requested ADB testing. ProConsulting_API_36 emulator and local Expo Metro preview started; native sign-in rendered with two native inputs and no WebViews. Synthetic input cleared. No authenticated workflow or physical-device acceptance performed.
-- **espoMigration**: Original import running in exec session 15117; last observed 2700/5,433 created, no conflicts or uncertain writes. A temporary caffeinate process is tied to importer PID 60216. Compatible live status release and reconciliation remain pending.
+- **espoMigration**: Original import running in exec session 15117; last observed 3454/5433 created, no conflicts or uncertain writes. Compatible live status release and reconciliation remain pending.
 - **nativeMetadataRecovery**: Native d125c93 is local only; server capability is default-off. Target, device, deployment and OTA remain unverified.
 - **nativeVisualRecovery**: Text, formatting and structural form recovery staged and locally tested, default-off. Target, device, deployment and OTA remain pending. Native commit f3b710f is local with no remote.
 - **detailedLeadExport**: Web/mobile source staged default-off, including separate Espo source columns and original JSON. Target, browser/device, deployment and OTA remain pending. Mobile wording commit 42de8f8 is local with no remote.

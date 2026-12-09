@@ -1,0 +1,1 @@
+export function planEspoCsv(text:string,mapping:unknown,options?:{delimiter?:string}):{summary:{rows:number;ready:number;blocked:number;duplicateSourceId:number;missingSourceId:number;missingName:number;unmappedStatus:number;unmappedOwner:number;oversized:number;batchSizeExceeded:number}};
