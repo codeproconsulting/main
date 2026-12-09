@@ -1,49 +1,46 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-csv-deletion-recovery",
+  "sessionId": "2026-12-09-ghost-featured-review",
   "sessionStatus": "in_progress",
-  "activeFeature": "MIG-CSV-DELETION-RECOVERY-01",
-  "objective": "Add supervised recovery for interrupted deletion of private CSV staging jobs.",
+  "activeFeature": "CMS-GHOST-FEATURED-REVIEW-01",
+  "objective": "Make historical Ghost featured discrepancies actionable for supervised editorial reconciliation.",
   "scope": [
-    "Creator-scoped read-only deletion inspection",
-    "Explicit supervised completion with fail-closed evidence checks",
-    "Web and native recovery controls"
+    "Private comparison evidence and exact target identity",
+    "Review and preserve editorial changes"
   ],
   "outOfScope": [
-    "Original Espo import recovery, automatic lock clearing and production deployment"
+    "Automatic production writes or Ghost cutover"
   ],
   "acceptance": [
     {
-      "id": "CSV-DELETION-RECOVERY-SOURCE",
-      "description": "A creator can inspect and explicitly complete eligible interrupted deletion without touching other jobs.",
-      "status": "passed",
-      "evidence": "Synthetic service and filesystem tests and web/native job-switch interactions passed. CRM session verifier passed typecheck, tests and build; native typecheck, lint and 291 tests passed."
+      "id": "GHOST-FEATURED-REVIEW-SOURCE",
+      "description": "Reviewers can identify target articles and safely reconcile discrepancies through authorized editorial workflows.",
+      "status": "pending",
+      "evidence": "Private read-only comparison now includes valid target IDs and versions; four synthetic tests pass. Review workflow remains to be built."
     },
     {
-      "id": "CSV-DELETION-RECOVERY-EXTERNAL",
-      "description": "Disposable target filesystem crash tests and browser/device acceptance before rollout.",
+      "id": "GHOST-FEATURED-REVIEW-EXTERNAL",
+      "description": "Validate reconciliation on a disposable target and verify migration acceptance before cutover.",
       "status": "pending",
-      "evidence": "Not deployed."
+      "evidence": "Not performed; no production content modified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Checkpoint verified source and select the next approved source feature; leave target crash and device acceptance pending.",
+      "action": "Build a reviewed reconciliation workflow using current article version and authorization checks; preserve editorial changes and refuse ambiguous records.",
       "files": [
-        "scripts/csv-import-jobs.mjs",
-        "app/admin/csv-review.server.ts",
-        "app/admin/csv-review.tsx",
-        "/Users/fidaali/Proconsulting-App/src/CsvReview.tsx"
+        "scripts/ghost-featured.mjs",
+        "app/admin/content.server.ts",
+        "tests/ghost-featured.test.mjs"
       ]
     },
     {
       "order": 2,
-      "action": "Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.",
+      "action": "Keep original Espo import stopped and retained locks intact until independent quiescence and exclusive maintenance evidence exists.",
       "files": [
-        "docs/ESPO-LEAD-MIGRATION.md",
-        "context-vault/Sessions/2026-12-09-csv-review.md"
+        "docs/ESPO-LEAD-MIGRATION.md"
       ]
     }
   ],
@@ -447,24 +444,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T17:10:24.482Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/typecheck.log"
+      "checkedAt": "2026-12-09T17:13:21.806Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T17:11:15.243Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/test.log"
+      "checkedAt": "2026-12-09T17:14:16.171Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T17:11:23.224Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/build.log"
+      "checkedAt": "2026-12-09T17:14:23.448Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T17:11:55.497Z",
-  "verifiedSourceFingerprint": "55b39017342eaf0e237fc8b88ffd68882fde4ab41074d9ecd4371b38dab4add9"
+  "updatedAt": "2026-12-09T17:14:27.144Z",
+  "verifiedSourceFingerprint": "2406c6537560a27ca30eefa04ea0846ed2135cfbdcf757fed6ecccfb7c7520c2"
 }

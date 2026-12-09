@@ -24,7 +24,7 @@ export function compareGhostFeatured(exportPosts,posts){
   const target=matches[0];let metadata;try{metadata=typeof target.metadata==='string'?JSON.parse(target.metadata):null;}catch{metadata=null;}
   if(!metadata||typeof metadata!=='object'||Array.isArray(metadata)||('featured' in metadata&&typeof metadata.featured!=='boolean')){rows.push({id,result:'invalid-target',sourceFeatured:expected});continue;}
   const actual=metadata.featured;
-  rows.push({id,result:actual===undefined?'unset-target':actual===expected?'match':'different',sourceFeatured:expected,...(actual===undefined?{}:{targetFeatured:actual}),edited:target.version!==1});
+  rows.push({id,result:actual===undefined?'unset-target':actual===expected?'match':'different',sourceFeatured:expected,...(actual===undefined?{}:{targetFeatured:actual}),edited:target.version!==1,...(typeof target.$id==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(target.$id)?{targetId:target.$id}:{}),...(Number.isSafeInteger(target.version)&&target.version>0?{targetVersion:target.version}:{})});
  }
  return rows;
 }

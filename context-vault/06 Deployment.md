@@ -1184,3 +1184,5 @@ CSV server discovery and pre-directory intent are default off and require actual
 CSV deleted-ID reservation source is staged but requires coordinated writers, target crash tests and a long-term metadata retention plan; no activation is implied. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 Supervised CSV deletion recovery is default-off and requires coordinated writers, independent quiescence and disposable-target crash validation. It is separate from the stopped Espo import. See `deploy/CRM-DEPLOYMENT.md` and [[Sessions/2026-12-09-csv-deletion-recovery]].
+
+Ghost featured comparison reports are private and read-only. Target identity/version evidence is not approval to apply changes or switch the public provider. [[Sessions/2026-12-08-ghost-featured]]

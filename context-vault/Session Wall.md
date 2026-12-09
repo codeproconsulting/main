@@ -3,44 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-csv-deletion-recovery]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-ghost-featured-review]].
 
 ## Resume here
 
-**Session:** 2026-12-09-csv-deletion-recovery
+**Session:** 2026-12-09-ghost-featured-review
 
-**Active feature:** MIG-CSV-DELETION-RECOVERY-01
+**Active feature:** CMS-GHOST-FEATURED-REVIEW-01
 
 **State:** in_progress
 
-**Objective:** Add supervised recovery for interrupted deletion of private CSV staging jobs.
+**Objective:** Make historical Ghost featured discrepancies actionable for supervised editorial reconciliation.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Creator-scoped read-only deletion inspection
-- Explicit supervised completion with fail-closed evidence checks
-- Web and native recovery controls
+- Private comparison evidence and exact target identity
+- Review and preserve editorial changes
 
 ## Out of scope
 
-- Original Espo import recovery, automatic lock clearing and production deployment
+- Automatic production writes or Ghost cutover
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CSV-DELETION-RECOVERY-SOURCE | A creator can inspect and explicitly complete eligible interrupted deletion without touching other jobs. | passed | Synthetic service and filesystem tests and web/native job-switch interactions passed. CRM session verifier passed typecheck, tests and build; native typecheck, lint and 291 tests passed. |
-| CSV-DELETION-RECOVERY-EXTERNAL | Disposable target filesystem crash tests and browser/device acceptance before rollout. | pending | Not deployed. |
+| GHOST-FEATURED-REVIEW-SOURCE | Reviewers can identify target articles and safely reconcile discrepancies through authorized editorial workflows. | pending | Private read-only comparison now includes valid target IDs and versions; four synthetic tests pass. Review workflow remains to be built. |
+| GHOST-FEATURED-REVIEW-EXTERNAL | Validate reconciliation on a disposable target and verify migration acceptance before cutover. | pending | Not performed; no production content modified. |
 
 ## Exact next actions
 
-1. Checkpoint verified source and select the next approved source feature; leave target crash and device acceptance pending.
-   Files: `scripts/csv-import-jobs.mjs`, `app/admin/csv-review.server.ts`, `app/admin/csv-review.tsx`, `/Users/fidaali/Proconsulting-App/src/CsvReview.tsx`
+1. Build a reviewed reconciliation workflow using current article version and authorization checks; preserve editorial changes and refuse ambiguous records.
+   Files: `scripts/ghost-featured.mjs`, `app/admin/content.server.ts`, `tests/ghost-featured.test.mjs`
 
-2. Keep original Espo import stopped and retained locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
-   Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
+2. Keep original Espo import stopped and retained locks intact until independent quiescence and exclusive maintenance evidence exists.
+   Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
 
@@ -229,9 +228,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T17:10:24.482Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T17:11:15.243Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/test.log`
-- **passed**: `npm run build` (2026-12-09T17:11:23.224Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kELh8M/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T17:13:21.806Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T17:14:16.171Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/test.log`
+- **passed**: `npm run build` (2026-12-09T17:14:23.448Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-tUvIVD/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

@@ -1437,3 +1437,5 @@ CSV creator reference discovery is staged behind a default-off gate. Unsettled i
 CSV deletion now stages durable identity reservations and uncertain-deletion discovery. Existing older writers may ignore reservations; target/crash testing and reservation retention remain open. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 CSV interrupted staging deletion recovery is implemented in source behind a separate default-off gate, with supervised web/native controls and synthetic tests. It is not provisioned or production-verified. [[Sessions/2026-12-09-csv-deletion-recovery]]
+
+Ghost featured comparison has source-level target identity/version evidence; the reviewed reconciliation workflow and migration cutover are still pending. [[Sessions/2026-12-08-ghost-featured]]

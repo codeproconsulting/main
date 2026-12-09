@@ -1170,3 +1170,5 @@ MIG-CSV-STAGE-RECOVERY-01 stages default-off creator-scoped server reference dis
 MIG-CSV-STAGE-RECOVERY-01 stages durable deleted-ID reservations and completion markers, blocking delayed staging reuse and displaying interrupted/contradictory deletion as uncertain. Synthetic tests pass; reservation retention, real filesystem crash, target/device and rollout acceptance remain pending. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 MIG-CSV-DELETION-RECOVERY-01 stages default-off supervised creator-scoped interrupted staging deletion inspection and recovery on web/native. Synthetic checks cover confirmation, ownership, changed evidence, locks and job switching. Actual crash, target and device acceptance remain pending; original Espo import locks are untouched. [[Sessions/2026-12-09-csv-deletion-recovery]]
+
+CMS-GHOST-FEATURED-REVIEW-01 adds validated target article IDs and versions to the private read-only comparison. Four synthetic tests pass. Supervised reconciliation and target acceptance remain unfinished; no content changed. [[Sessions/2026-12-08-ghost-featured]]
