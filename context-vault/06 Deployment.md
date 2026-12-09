@@ -1154,3 +1154,5 @@ The optional `--acknowledge-unconfirmed-write` flag extends the operator recover
 Stage age reporting is disabled by default on web and mobile. Verify activity entity/date query and lead scope/index performance, history quality, maximum paging and browser/device behavior before activation.
 
 Cohort reporting is disabled by default. Verify current lead schema, duplicate markers, scoped scan/index behavior, 10,000-record cap, export audit, load and browser/device access before activation.
+
+Application cohort reporting is disabled by default. Verify lead/case query/index behavior, team rechecks, 10,000-record caps, scan load, audit permissions and browser/device export before activation.

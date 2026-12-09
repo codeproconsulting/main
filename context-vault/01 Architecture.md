@@ -1115,3 +1115,5 @@ Supervised import recovery also supports acknowledged pending begin/intent phase
 The gated current-stage age report reads a bounded page of current enquiries and up to 51 recent activity records per enquiry. It reports only completed recorded stage transitions, rechecks lead and staff/team scope and leaves unsupported or ambiguous history unknown.
 
 Gated current-conversion cohort reporting uses the bounded scoped lead scan, groups UTC creation month and current source, and provides audited aggregate CSV on web/native. Counts use current stages and are not historical transitions.
+
+The gated application-cohort report scans bounded current enquiries and linked cases, counting each enquiry once per measure. Team access rechecks each included lead and case after scanning; the live scan is not transactional.

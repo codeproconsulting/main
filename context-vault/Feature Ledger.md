@@ -1134,3 +1134,7 @@ REPORT-STAGE-AGE-01 stages scoped web/native current-stage age reporting based o
 REPORT-COHORT-CONVERSION-01 begins scoped current Converted-stage creation cohorts on web/native, with explicit denominator and safe aggregate export. [[Sessions/2026-12-09-cohort-conversion]]
 
 REPORT-COHORT-CONVERSION-01 stages scoped web/native current Converted-stage creation cohorts and audited aggregate CSV. Partial scans suppress rates and export; target/load, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-cohort-conversion]]
+
+REPORT-APPLICATION-COHORT-01 begins scoped current application and enrolled-case creation cohorts on web/native. [[Sessions/2026-12-09-application-cohorts]]
+
+REPORT-APPLICATION-COHORT-01 stages scoped web/native current linked-case and enrolled-case creation cohorts with audited aggregate CSV, unknown handling and incomplete-scan safeguards. Target/index/load, browser/device and release acceptance remain pending. [[Sessions/2026-12-09-application-cohorts]]

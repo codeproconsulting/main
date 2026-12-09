@@ -84,6 +84,8 @@ export default [
     route("reports/stage-age", "admin/stage-age-report.tsx"),
     route("reports/conversion", "admin/cohort-conversion.tsx"),
     route("reports/conversion.csv", "admin/cohort-conversion-export.ts"),
+    route("reports/application-cohorts", "admin/application-cohorts.tsx"),
+    route("reports/application-cohorts.csv", "admin/application-cohorts-export.ts"),
     route("reports/follow-up-deadlines", "admin/task-deadline-report.tsx"),
     route("reports/follow-up-deadlines/tasks", "admin/task-deadline-entries.tsx"),
     route("reports/workload/enquiries", "admin/workload-enquiries.tsx"),

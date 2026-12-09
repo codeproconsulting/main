@@ -1142,3 +1142,5 @@ The legacy-named `scripts/espo-recover-confirmed.mjs` now supports explicitly ac
 `app/admin/stage-age.ts`, `stage-age.server.ts` and `stage-age-report.tsx` implement recorded stage entry analysis and scoped web reporting. The native `StageAgeReport.tsx` uses the authenticated mobile API.
 
 `app/admin/reports.server.ts` provides cohort calculations and audited export; `cohort-conversion.tsx` and `cohort-conversion-export.ts` serve web. Native `CohortConversion.tsx` uses the mobile API.
+
+`app/admin/application-cohorts.server.ts`, `application-cohorts.tsx` and `application-cohorts-export.ts` implement scoped case cohort calculations and audited aggregate export; native `ApplicationCohorts.tsx` uses the mobile API.

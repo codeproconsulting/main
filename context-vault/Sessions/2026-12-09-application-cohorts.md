@@ -1,0 +1,7 @@
+# Current application cohorts
+
+REPORT-APPLICATION-COHORT-01 implements the approved creation-cohort view of current linked applications and enrolled case stages. Each enquiry is counted once per measure; current case state is not a historical funnel or verified enrollment. Bound both lead and case scans and suppress rates/export on incomplete scans. [[../Feature Ledger]]
+
+Web/native now provide gated UTC creation cohorts grouped by current source. Each unmarked enquiry counts once if it has any current linked case and once if it has a current education case marked Enrolled. Invalid case type/stage makes enrolled state unknown unless another valid enrolled case exists; unknowns are excluded from enrolled rates. Lead and case scans each cap at 10,000; incomplete scans suppress rates/export. Team leads and cases are rechecked. Current source/team/case state can change during the live scan; this is not a historical funnel or proof of enrollment.
+
+Verification: focused synthetic unique-enquiry counts, invalid/unknown enrollment, duplicate/date exclusions, team and case changes, 10,000-record limits, audit failure/revocation, web interaction and authenticated mobile report/export API checks passed. CRM verifier passed typecheck, tests and build. Native typecheck, lint and 277 tests passed; mobile `c3cacf4` is local only. Target query/index/load, browser/device and deployment acceptance remain pending. The interrupted Espo import and locks were not changed.

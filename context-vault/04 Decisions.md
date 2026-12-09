@@ -1040,3 +1040,5 @@ Unconfirmed write recovery requires a separate acknowledgement beyond stopped/dr
 Current-stage age is the elapsed time since the latest consistent completed stage-change audit, never inferred from lead record updates. Audit timestamps may precede saves; the report is live, reference-ordered and limited to 10,000 browsable records.
 
 Cohort denominator is unmarked enquiries in a UTC creation month, including closed enquiries; numerator is the exact current Converted stage. This is not proof of enrollment or a historical conversion rate. Current source and current team may change; live scans are not snapshots.
+
+Application cohort denominators use unmarked current enquiries by UTC creation month. Each enquiry counts once if it has any current case and once if it has a current education case marked Enrolled. Invalid case type/stage makes enrolled state unknown unless another valid enrolled case exists; unknowns are excluded from that rate. These are not historical milestones or verified enrollment.

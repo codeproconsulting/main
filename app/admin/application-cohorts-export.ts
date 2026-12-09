@@ -1,0 +1,2 @@
+import type {LoaderFunctionArgs} from 'react-router';import {requireStaff} from './auth.server';import {exportApplicationCohorts} from './application-cohorts.server';import {intakePeriod} from './reports.server';
+export async function loader({request}:LoaderFunctionArgs){const refresh=()=>requireStaff(request,true);return exportApplicationCohorts(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get('months')));}

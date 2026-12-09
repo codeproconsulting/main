@@ -23,9 +23,9 @@ export function requireReportAccess(staff: Staff) {
   allow(staff.active === true && canManage(staff));
 }
 
-async function scanLeads<K extends keyof Lead>(
+export async function scanLeads<K extends keyof (Lead & {$updatedAt:string})>(
   fields: readonly K[],
-  visit: (lead: Pick<Lead, K>) => void,
+  visit: (lead: Pick<Lead & {$updatedAt:string}, K>) => void,
   teamId?: string,
 ) {
   let cursor: string | undefined;
@@ -35,7 +35,7 @@ async function scanLeads<K extends keyof Lead>(
   while (true) {
     // Read one extra record to distinguish exactly 10,000 from an incomplete report.
     const limit = Math.min(pageSize, reportLimit + 1 - count);
-    const { documents } = await listDocuments<Pick<Lead, K> & { teamId?: string }>("leads", [
+    const { documents } = await listDocuments<Pick<Lead & {$updatedAt:string}, K> & { teamId?: string }>("leads", [
       query("select", undefined, teamId ? [...fields, "teamId"] : [...fields]),
       ...(teamId ? [query("equal", "teamId", [teamId])] : []),
       query("orderAsc", "$id"),

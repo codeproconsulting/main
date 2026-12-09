@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-cohort-conversion]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-09-application-cohorts]].
 
 ## Resume here
 
-**Session:** 2026-12-09-cohort-conversion
+**Session:** 2026-12-09-application-cohorts
 
-**Active feature:** REPORT-COHORT-CONVERSION-01
+**Active feature:** REPORT-APPLICATION-COHORT-01
 
 **State:** in_progress
 
-**Objective:** Build scoped monthly enquiry-cohort reporting for the current Converted stage on web and native.
+**Objective:** Build scoped creation-cohort reporting for current linked applications and enrolled cases on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Bounded monthly and current-source cohorts with explicit denominators and exclusions
-- Scoped web/native display and audited formula-safe aggregate CSV export
-- Synthetic accuracy, authorization and interaction verification
+- Bounded scoped enquiry and case scans with unique enquiry denominators
+- Current source, linked application and enrolled case counts with audited aggregate export
+- Web/native interfaces and synthetic safety checks
 
 ## Out of scope
 
-- Inferring historical milestones or enrollments
-- Deployment, production data changes and live import lock recovery
+- Inferring historical milestones or validated enrollments
+- Deployment, production data changes and original import lock recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| COHORT-CONVERSION-SOURCE | Scoped web/native current-conversion cohorts and safe aggregate export work end to end. | passed | Synthetic cohort denominators, duplicates, date exclusions, source overflow, scope/revocation, incomplete scan and audited formula-safe export checks passed; web UI and authenticated mobile report/export API checks passed. CRM verifier passed typecheck/tests/build. Native typecheck/lint/276 tests passed; mobile 36989cf local only. |
-| COHORT-CONVERSION-EXTERNAL | Verify target scan, schema, browser/device and rollout before enabling. | pending | Not provisioned or deployed. |
+| APPLICATION-COHORT-SOURCE | Scoped web/native application cohorts and safe aggregate export work end to end. | passed | Synthetic unique-enquiry case counts, unknown enrollment, duplicate/date exclusions, scope and case moves, both scan limits, audit failure/revocation, web interaction and authenticated mobile report/export API checks passed. CRM verifier passed typecheck/tests/build. Native typecheck/lint/277 tests passed; mobile c3cacf4 local only. |
+| APPLICATION-COHORT-EXTERNAL | Verify target case query/index/load, schema, browser/device and rollout before enabling. | pending | Not provisioned or deployed. |
 
 ## Exact next actions
 
-1. Cohort source is locally verified; defer target schema/index/load and browser/device acceptance. Select the next approved unfinished source feature from the ledger without activating this report.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-cohort-conversion.md`
+1. Application cohort source is locally verified; defer target schema/index/load and browser/device acceptance. Select the next approved unfinished source feature from the ledger without activating this report.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-09-application-cohorts.md`
 
 2. Keep original Espo import stopped and locks intact until delayed-request quiescence and exclusive maintenance are independently verified.
    Files: `docs/ESPO-LEAD-MIGRATION.md`, `context-vault/Sessions/2026-12-09-csv-review.md`
@@ -229,11 +229,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-09T07:35:03.896Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wSblHf/typecheck.log`
-- **passed**: `npm run test` (2026-12-09T07:35:53.951Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wSblHf/test.log`
-- **passed**: `npm run build` (2026-12-09T07:36:01.341Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wSblHf/build.log`
+- **passed**: `npm run typecheck` (2026-12-09T07:47:28.633Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6yeput/typecheck.log`
+- **passed**: `npm run test` (2026-12-09T07:48:18.909Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6yeput/test.log`
+- **passed**: `npm run build` (2026-12-09T07:48:26.109Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6yeput/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

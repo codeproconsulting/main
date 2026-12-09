@@ -7,7 +7,7 @@ import { PageHeading, Empty } from "./ui";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const refresh = () => requireStaff(request, true);
-  return {cohortConversionAvailable:process.env.CRM_COHORT_CONVERSION_ENABLED==='true',stageAgeAvailable:process.env.CRM_STAGE_AGE_REPORT_ENABLED==='true',...await operationalReport(await refresh(), refresh, intakePeriod(new URL(request.url).searchParams.get("months"))),detailedExportAvailable:process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED==="true",lostReasonReportAvailable:process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_LOST_REASON_REPORT_ENABLED==="true"};
+  return {applicationCohortsAvailable:process.env.CRM_APPLICATION_COHORTS_ENABLED==='true',cohortConversionAvailable:process.env.CRM_COHORT_CONVERSION_ENABLED==='true',stageAgeAvailable:process.env.CRM_STAGE_AGE_REPORT_ENABLED==='true',...await operationalReport(await refresh(), refresh, intakePeriod(new URL(request.url).searchParams.get("months"))),detailedExportAvailable:process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED==="true",lostReasonReportAvailable:process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_LOST_REASON_REPORT_ENABLED==="true"};
 }
 
 export default function Reports() {
@@ -21,6 +21,7 @@ export default function Reports() {
         {report.lostReasonReportAvailable&&<Link className="crm-button secondary" to="/admin/reports/lost-reasons">Lost reasons</Link>}
         <Link className="crm-button secondary" to="/admin/reports/consultations">Consultation tracking</Link>
         <Link className="crm-button secondary" to="/admin/reports/workload">Enquiry workload</Link>
+        {report.applicationCohortsAvailable&&<Link className="crm-button secondary" to="/admin/reports/application-cohorts">Current application cohorts</Link>}
         {report.cohortConversionAvailable&&<Link className="crm-button secondary" to="/admin/reports/conversion">Current converted-stage cohorts</Link>}
         {report.stageAgeAvailable&&<Link className="crm-button secondary" to="/admin/reports/stage-age">Time in current stage</Link>}
         <Link className="crm-button secondary" to="/admin/reports/aged-enquiries">Enquiries not updated recently</Link>
