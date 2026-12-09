@@ -1070,3 +1070,5 @@ Unfinished visual link addresses must be resolved or explicitly cleared before s
 Interrupted CSV staging may only be resolved when the full immutable job matches its retained intent and an operator independently confirms all writers and requests are stopped under exclusive maintenance. [[Sessions/2026-12-09-csv-stage-recovery]]
 
 Monthly finance sharing discloses full-month private expense details and requires explicit confirmation; export uses the existing owner-only audited services. Unconfirmed budget writes must not be blindly retried. [[Sessions/2026-12-09-mobile-finance-readiness]]
+
+Finance reads revalidate current ownership before returning and the mobile screen requires online access revalidation after backgrounding while preserving drafts. [[Sessions/2026-12-09-finance-access-continuity]]

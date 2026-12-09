@@ -1449,3 +1449,5 @@ Supervised intact CSV staging-intent recovery is staged behind a default-off gat
 Native manager custom-field settings are staged behind a separate default-off gate; target/device and release acceptance remain pending. [[Sessions/2026-12-09-mobile-custom-field-settings]]
 
 Native Finance export and budget uncertainty safeguards are staged; they do not establish that Finance is deployed or operational on the VPS. [[Sessions/2026-12-09-mobile-finance-readiness]]
+
+Finance access continuity checks are staged in web, API and native source; target/session and device release verification remains pending. [[Sessions/2026-12-09-finance-access-continuity]]

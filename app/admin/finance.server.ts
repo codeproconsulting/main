@@ -122,6 +122,7 @@ export async function expenseMonth(staff: Staff, month: string) {
     .filter(row => !row.voidedAt && row.category === category).reduce((sum, row) => sum + Number(row.amountMinor), 0) }));
   const budget = await readBudget(month);
   const totalMinor = totals.reduce((sum, row) => sum + row.amountMinor, 0);
+  allow(canUseFinance(await getDocument<Staff>("staff", staff.$id)));
   return { month, currency: "GBP", budget: budget ? {
     amountMinor: budget.amountMinor, version: budget.version, remainingMinor: Number(budget.amountMinor) - totalMinor,
   } : null, expenses: documents.map(({ $id, description, category, spentOn, amountMinor, currency, voidedAt, voidReason, payee, paymentMethod, reference }) =>

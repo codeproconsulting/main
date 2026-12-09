@@ -1,13 +1,15 @@
 import { Form, Link, data, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { requireStaff } from "./auth.server";
-import { expenseYear } from "./finance.server";
+import { canUseFinance,expenseYear } from "./finance.server";
+import { allow } from "./crm.server";
 import { Back, PageHeading } from "./ui";
 
 const money = (minor: number) => new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(minor/100);
 export async function loader({request}: LoaderFunctionArgs) {
   const year = new URL(request.url).searchParams.get("year") || String(new Date().getUTCFullYear());
-  return data(await expenseYear(await requireStaff(request),year),{headers:{"Cache-Control":"private, no-store"}});
+  const staff=await requireStaff(request),report=await expenseYear(staff,year),current=await requireStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));
+  return data(report,{headers:{"Cache-Control":"private, no-store"}});
 }
 export default function FinanceYear() {
   const report = useLoaderData<typeof loader>();

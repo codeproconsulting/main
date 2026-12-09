@@ -8,7 +8,7 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
  const oldFetch=globalThis.fetch, oldEnv={...process.env};
  const budgets=new Map();
  const rows=new Map(),owner={$id:'owner',role:'owner',active:true};
- let role='owner',lost=false,calls=0,failAudit=false;
+ let role='owner',lost=false,calls=0,failAudit=false,revokeDuringRead=false;
  const audits=[];
  try{
  Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_DATABASE_ID:'synthetic',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic'});
@@ -40,6 +40,7 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
    return Response.json(store.get(id));
   }
   if(url.search){
+   if(revokeDuringRead){revokeDuringRead=false;role='admin';}
    const queries=url.searchParams.getAll('queries[]').map(JSON.parse);
    assert.ok(queries.find(q=>q.method==='select').values.every(v=>!['recordedBy'].includes(v)));
    const start=queries.find(q=>q.method==='greaterThanEqual').values[0];
@@ -71,7 +72,7 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
  assert.equal(rows.size,1);
  assert.equal(rows.get(id).amountMinor,'1230');
  await assert.rejects(recordExpense(owner,form({amount:'12.31'})),e=>e.status===409);
- const report=await expenseMonth(owner,'2030-12');
+ revokeDuringRead=true;await assert.rejects(expenseMonth(owner,'2030-12'),e=>e.status===403);role='owner';const report=await expenseMonth(owner,'2030-12');
  assert.equal(report.totalMinor,1230);
  assert.equal(report.expenses.length,1);
  assert.equal(report.totals.find(r=>r.category==='Rent').amountMinor,1230);

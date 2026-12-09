@@ -1196,3 +1196,5 @@ Intact CSV staging-intent recovery is default-off and depends on independently v
 Native custom-field settings require the existing custom-field schema and gate plus the separately default-off mobile settings gate; test roles, stale writes and device behavior before rollout. [[Sessions/2026-12-09-mobile-custom-field-settings]]
 
 Native Finance sharing is separately default-off and requires working Finance schema, owner access, audit and compatible mobile/server versions. Confirm target and device behavior before activation; see `deploy/CRM-DEPLOYMENT.md`. [[Sessions/2026-12-09-mobile-finance-readiness]]
+
+Finance access rechecks and native background revalidation require coordinated source release and target/device acceptance. Existing finance schema and scanner prerequisites still apply. [[Sessions/2026-12-09-finance-access-continuity]]

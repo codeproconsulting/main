@@ -1182,3 +1182,5 @@ MIG-CSV-INTENT-RECOVERY-01 stages supervised recovery of intact jobs left with s
 MOB-CUSTOM-FIELD-SETTINGS-01 stages manager custom-field definition management on native using the existing web service. Synthetic mobile API role/gate and native edit tests pass; target/device and release acceptance remain pending. [[Sessions/2026-12-09-mobile-custom-field-settings]]
 
 MOB-FINANCE-READINESS-01 stages owner-only audited native monthly/annual CSV text sharing and blocks retry after uncertain budget writes. Synthetic access, sharing, background and budget tests pass; target/device and deployment remain pending. [[Sessions/2026-12-09-mobile-finance-readiness]]
+
+MOB-FINANCE-ACCESS-01 stages current-owner/session rechecks on Finance reads and native background revalidation with preserved drafts. Synthetic role-change and native lifecycle checks pass; actual target/device and release acceptance remain pending. [[Sessions/2026-12-09-finance-access-continuity]]

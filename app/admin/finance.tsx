@@ -4,15 +4,16 @@ import { randomUUID } from "node:crypto";
 import { Form, Link, data, useActionData, useLoaderData } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
-import { expenseCategories, expensePaymentMethods, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
-import { field } from "./crm.server";
+import { canUseFinance, expenseCategories, expensePaymentMethods, expenseMonth, recordExpense, voidExpense, saveOfficeBudget } from "./finance.server";
+import { allow,field } from "./crm.server";
 import { ActionError, PageHeading, Submit } from "./ui";
 
 const formatExpense = (amount: number) => new Intl.NumberFormat("en-GB", {style:"currency", currency:"GBP"}).format(amount / 100);
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const month = new URL(request.url).searchParams.get("month") || new Date().toISOString().slice(0, 7);
-  return data({ ...await expenseMonth(await requireStaff(request), month), submissionId: randomUUID(), categories: expenseCategories, paymentMethods: expensePaymentMethods }, {
+  const staff=await requireStaff(request),report=await expenseMonth(staff,month),current=await requireStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));
+  return data({ ...report, submissionId: randomUUID(), categories: expenseCategories, paymentMethods: expensePaymentMethods }, {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
