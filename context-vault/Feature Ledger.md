@@ -1194,3 +1194,5 @@ MOB-FINANCE-FILTERED-EXPORT-01 stages separately gated owner-only filtered month
 MOB-FINANCE-INITIAL-LOAD-01 stages automatic current-month Finance loading after device-draft review. Synthetic tests and an isolated Android preview pass; authenticated target and physical-phone acceptance remain pending. [[Sessions/2026-12-10-finance-initial-load]]
 
 - MOB-FINANCE-DRAFT-STATUS-01: source staged, synthetic service and native interaction checks pass; authenticated target, physical-device and release acceptance pending.
+
+MOB-FINANCE-DRAFT-STATUS-01 direct mobile HTTP acceptance discovered and corrected an unreachable POST handler. Synthetic gate, authorization, validation, match/conflict/void/absence and no-store checks pass; target and phone acceptance remain pending.

@@ -663,18 +663,6 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const year = new URL(request.url).searchParams.get("year") || String(new Date().getUTCFullYear());
       const staff=await mobileStaff(request),report=await expenseYear(staff,year),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({...report,nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true"});
     }
-    if (params.resource === "finance-draft-inspect") {
-      if (process.env.CRM_MOBILE_FINANCE_DRAFT_ENABLED !== "true" || process.env.CRM_MOBILE_FINANCE_DRAFT_INSPECT_ENABLED !== "true") return reply({error:"Expense status checking is unavailable."}, 404);
-      if (request.method !== "POST") return reply({error:"Method not allowed."}, 405);
-      const refresh = () => mobileStaff(request), staff = await refresh();
-      if (!isJson(request)) return reply({error:"Expected JSON."}, 415);
-      const raw = await (await boundedBody(request, 8192, "Expense status")).text();
-      const body = await Promise.resolve(raw).then(JSON.parse).catch(() => null);
-      const keys = ["submissionId", "description", "category", "spentOn", "amount", "payee", "paymentMethod", "reference"];
-      if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(key => !keys.includes(key)) || keys.slice(0, 5).some(key => typeof body[key] !== "string") || keys.slice(5).some(key => body[key] !== undefined && typeof body[key] !== "string")) return reply({error:"Invalid expense fields."}, 400);
-      const form = new FormData(); for (const key of keys) form.set(key, body[key] ?? "");
-      return reply(await inspectExpenseSubmission(staff, form, refresh));
-    }
     if (params.resource === "finance") {
       const staff = await mobileStaff(request);
       const month = new URL(request.url).searchParams.get("month") || new Date().toISOString().slice(0, 7);
@@ -1424,6 +1412,18 @@ export function action({ request, params }: ActionFunctionArgs) {
       form.set("counselor", body.counselor ?? "");
       const saved = await recordConsultation(staff, id, form);
       return reply({ id: saved.$id });
+    }
+    if (params.resource === "finance-draft-inspect") {
+      if (process.env.CRM_MOBILE_FINANCE_DRAFT_ENABLED !== "true" || process.env.CRM_MOBILE_FINANCE_DRAFT_INSPECT_ENABLED !== "true") return reply({error:"Expense status checking is unavailable."}, 404);
+      if (request.method !== "POST") return reply({error:"Method not allowed."}, 405);
+      const refresh = () => mobileStaff(request), staff = await refresh();
+      if (!isJson(request)) return reply({error:"Expected JSON."}, 415);
+      const raw = await (await boundedBody(request, 8192, "Expense status")).text();
+      const body = await Promise.resolve(raw).then(JSON.parse).catch(() => null);
+      const keys = ["submissionId", "description", "category", "spentOn", "amount", "payee", "paymentMethod", "reference"];
+      if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(key => !keys.includes(key)) || keys.slice(0, 5).some(key => typeof body[key] !== "string") || keys.slice(5).some(key => body[key] !== undefined && typeof body[key] !== "string")) return reply({error:"Invalid expense fields."}, 400);
+      const form = new FormData(); for (const key of keys) form.set(key, body[key] ?? "");
+      return reply(await inspectExpenseSubmission(staff, form, refresh));
     }
     if (params.resource === "finance") {
       if (request.method !== "POST" || !isJson(request)) return reply({ error: "Use a JSON POST." }, 405);

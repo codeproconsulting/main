@@ -30,7 +30,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-DRAFT-STATUS-SOURCE | Compare uncertain expense and allow clearing only after a fresh matching result. | passed | Synthetic server tests cover match, missing, conflict, void and access change; native interaction tests cover missing and rechecked clearing. Native suite 319 passed. |
+| FINANCE-DRAFT-STATUS-SOURCE | Compare uncertain expense and allow clearing only after a fresh matching result. | passed | Synthetic service, native interaction and mobile HTTP route checks pass, including both gates, owner scope, malformed data, absent, matching, conflict and voided cases. A POST handler mistakenly placed in the loader was moved to the action. |
 | FINANCE-DRAFT-STATUS-EXTERNAL | Verify authenticated target and physical phone release behavior. | pending | Not performed; server capability defaults off. |
 
 ## Exact next actions
@@ -227,12 +227,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - CSV deletion recovery remains default-off pending actual crash and coordinated writer acceptance; operator must independently verify quiescence and exclusive maintenance.
 - Unfinished link recovery uses the existing delayed online autosave, supports at most ten addresses and needs actual old-client, device and target validation.
 - Expense status inspection is default-off and read-only; absent does not prove an earlier request cannot still arrive. Physical-device and target acceptance pending.
+- Finance draft inspection route corrected after direct HTTP acceptance detected a POST handler in the loader; authenticated target and phone remain unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T02:49:44.972Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UbfXdW/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T02:50:32.971Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UbfXdW/test.log`
-- **passed**: `npm run build` (2026-12-10T02:50:39.762Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UbfXdW/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T03:19:20.445Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T03:36:20.305Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/test.log`
+- **passed**: `npm run build` (2026-12-10T03:36:55.234Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
