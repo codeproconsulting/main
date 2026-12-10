@@ -49,8 +49,7 @@ export async function saveOfficeBudget(staff: Staff, month: string, amount: stri
   }));
 }
 
-export async function recordExpense(staff: Staff, form: FormData) {
-  allow(canUseFinance(staff));
+function expenseSubmission(staff: Staff, form: FormData) {
   const submissionId = field(form, "submissionId", 36);
   const description = field(form, "description", 500);
   const category = field(form, "category", 40);
@@ -68,6 +67,26 @@ export async function recordExpense(staff: Staff, form: FormData) {
   const amountMinor = amountInPence(amount);
   const id = createHash("sha256").update(staff.$id + ":" + submissionId).digest("hex").slice(0, 32);
   const values = { description, category, spentOn, payee, paymentMethod, reference, amountMinor, currency: "GBP", recordedBy: staff.$id };
+  return { id, values };
+}
+
+export async function inspectExpenseSubmission(staff: Staff, form: FormData, refresh: () => Promise<Staff>) {
+  allow(canUseFinance(staff));
+  const { id, values } = expenseSubmission(staff, form);
+  let saved: Expense | null;
+  try { saved = await getDocument<Expense>("expenses", id); }
+  catch (error) { if (error instanceof AppwriteError && error.status === 404) saved = null; else throw error; }
+  const current = await refresh();
+  allow(current.$id === staff.$id && canUseFinance(current));
+  allow(canUseFinance(await getDocument<Staff>("staff", staff.$id)));
+  if (!saved) return { status: "absent" as const };
+  if (Object.entries(values).some(([key, value]) => (saved![key as keyof Expense] ?? "") !== value)) return { status: "conflict" as const };
+  return { status: saved.voidedAt ? "voided" as const : "matched" as const };
+}
+
+export async function recordExpense(staff: Staff, form: FormData) {
+  allow(canUseFinance(staff));
+  const { id, values } = expenseSubmission(staff, form);
   return serialized(staffAccessLock, async () => {
     allow(canUseFinance(await getDocument<Staff>("staff", staff.$id)));
     try { await createDocument("expenses", values, id); }

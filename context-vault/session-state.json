@@ -1,43 +1,44 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-finance-initial-load",
+  "sessionId": "2026-12-10-finance-draft-status",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-INITIAL-LOAD-01",
-  "objective": "Show the current Finance month automatically while preserving private drafts and access controls.",
+  "activeFeature": "MOB-FINANCE-DRAFT-STATUS-01",
+  "objective": "Let an owner safely check an uncertain mobile expense submission.",
   "scope": [
-    "Load current month after checking for a device draft",
-    "Verify native Finance entry with synthetic data"
+    "Read-only owner status comparison",
+    "Explicit rechecked device-draft clearing"
   ],
   "outOfScope": [
-    "Production deployment, physical-phone acceptance and original Espo lock recovery"
+    "Production deployment, original Espo import recovery, and physical-phone acceptance"
   ],
   "acceptance": [
     {
-      "id": "FINANCE-INITIAL-LOAD-SOURCE",
-      "description": "Open Finance with its current month without losing or automatically submitting a saved draft.",
+      "id": "FINANCE-DRAFT-STATUS-SOURCE",
+      "description": "Compare uncertain expense and allow clearing only after a fresh matching result.",
       "status": "passed",
-      "evidence": "Native typecheck/lint and 318 tests passed; actual Finance component rendered with synthetic adapter on the Android emulator, showing automatic overview and entry tab. Complete shell and real target were not used."
+      "evidence": "Synthetic server tests cover match, missing, conflict, void and access change; native interaction tests cover missing and rechecked clearing. Native suite 319 passed."
     },
     {
-      "id": "FINANCE-INITIAL-LOAD-EXTERNAL",
+      "id": "FINANCE-DRAFT-STATUS-EXTERNAL",
       "description": "Verify authenticated target and physical phone release behavior.",
       "status": "pending",
-      "evidence": "Not performed."
+      "evidence": "Not performed; server capability defaults off."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved mobile Finance work; authenticated target and physical-phone acceptance remain pending.",
+      "action": "Verify the gated expense-status API with authenticated synthetic target data and phone before release; keep absence uncertain.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
-        "/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs"
+        "app/admin/finance.server.ts",
+        "app/admin/mobile-api.ts",
+        "/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Await Hermes proof of stopped/drained writers and exclusive maintenance before resuming the original Espo import.",
+      "action": "Continue approved mobile Finance functionality; await Hermes proof of drained writers before original Espo import recovery.",
       "files": [
         "docs/ESPO-LEAD-MIGRATION.md"
       ]
@@ -226,7 +227,8 @@
     "User accepted the reviewed Espo snapshot; it may omit later source changes. Live CRM lacks eleven Espo status options: 4,990 imported source rows use them and edits on the old version may reset status. Source remains intact. Create-only import can stop partially and requires journal/lock reconciliation on uncertainty.",
     "The user explicitly resumed the previously paused Espo process. Do not start a second importer; a missing process or uncertain write requires journal/lock reconciliation.",
     "CSV deletion recovery remains default-off pending actual crash and coordinated writer acceptance; operator must independently verify quiescence and exclusive maintenance.",
-    "Unfinished link recovery uses the existing delayed online autosave, supports at most ten addresses and needs actual old-client, device and target validation."
+    "Unfinished link recovery uses the existing delayed online autosave, supports at most ten addresses and needs actual old-client, device and target validation.",
+    "Expense status inspection is default-off and read-only; absent does not prove an earlier request cannot still arrive. Physical-device and target acceptance pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -444,24 +446,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T02:34:23.640Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9K8ENO/typecheck.log"
+      "checkedAt": "2026-12-10T02:49:44.972Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UbfXdW/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T02:35:15.323Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9K8ENO/test.log"
+      "checkedAt": "2026-12-10T02:50:32.971Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UbfXdW/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T02:35:22.737Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9K8ENO/build.log"
+      "checkedAt": "2026-12-10T02:50:39.762Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UbfXdW/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T02:43:05.488Z",
-  "verifiedSourceFingerprint": "3e96404c268760c9ea0f64d158bee53ba86ac55a226e84988795f5220eb77155"
+  "updatedAt": "2026-12-10T02:50:39.906Z",
+  "verifiedSourceFingerprint": "e927e5d638c11307a69fdf7512a5b29b4daa1b0b0ff7d7abc9cde14cde403ce6"
 }

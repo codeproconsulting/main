@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-initial-load]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-draft-status]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-initial-load
+**Session:** 2026-12-10-finance-draft-status
 
-**Active feature:** MOB-FINANCE-INITIAL-LOAD-01
+**Active feature:** MOB-FINANCE-DRAFT-STATUS-01
 
 **State:** in_progress
 
-**Objective:** Show the current Finance month automatically while preserving private drafts and access controls.
+**Objective:** Let an owner safely check an uncertain mobile expense submission.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Load current month after checking for a device draft
-- Verify native Finance entry with synthetic data
+- Read-only owner status comparison
+- Explicit rechecked device-draft clearing
 
 ## Out of scope
 
-- Production deployment, physical-phone acceptance and original Espo lock recovery
+- Production deployment, original Espo import recovery, and physical-phone acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-INITIAL-LOAD-SOURCE | Open Finance with its current month without losing or automatically submitting a saved draft. | passed | Native typecheck/lint and 318 tests passed; actual Finance component rendered with synthetic adapter on the Android emulator, showing automatic overview and entry tab. Complete shell and real target were not used. |
-| FINANCE-INITIAL-LOAD-EXTERNAL | Verify authenticated target and physical phone release behavior. | pending | Not performed. |
+| FINANCE-DRAFT-STATUS-SOURCE | Compare uncertain expense and allow clearing only after a fresh matching result. | passed | Synthetic server tests cover match, missing, conflict, void and access change; native interaction tests cover missing and rechecked clearing. Native suite 319 passed. |
+| FINANCE-DRAFT-STATUS-EXTERNAL | Verify authenticated target and physical phone release behavior. | pending | Not performed; server capability defaults off. |
 
 ## Exact next actions
 
-1. Continue approved mobile Finance work; authenticated target and physical-phone acceptance remain pending.
-   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs`
+1. Verify the gated expense-status API with authenticated synthetic target data and phone before release; keep absence uncertain.
+   Files: `app/admin/finance.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx`
 
-2. Await Hermes proof of stopped/drained writers and exclusive maintenance before resuming the original Espo import.
+2. Continue approved mobile Finance functionality; await Hermes proof of drained writers before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -226,12 +226,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - The user explicitly resumed the previously paused Espo process. Do not start a second importer; a missing process or uncertain write requires journal/lock reconciliation.
 - CSV deletion recovery remains default-off pending actual crash and coordinated writer acceptance; operator must independently verify quiescence and exclusive maintenance.
 - Unfinished link recovery uses the existing delayed online autosave, supports at most ten addresses and needs actual old-client, device and target validation.
+- Expense status inspection is default-off and read-only; absent does not prove an earlier request cannot still arrive. Physical-device and target acceptance pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T02:34:23.640Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9K8ENO/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T02:35:15.323Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9K8ENO/test.log`
-- **passed**: `npm run build` (2026-12-10T02:35:22.737Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9K8ENO/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T02:49:44.972Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UbfXdW/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T02:50:32.971Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UbfXdW/test.log`
+- **passed**: `npm run build` (2026-12-10T02:50:39.762Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UbfXdW/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

@@ -1192,3 +1192,5 @@ MOB-FINANCE-DRAFT-01 stages a default-off encrypted single owner expense draft, 
 MOB-FINANCE-FILTERED-EXPORT-01 stages separately gated owner-only filtered monthly expense export on native using server revalidation and audit. Synthetic filter, authorization and confirmation tests pass; target/device acceptance remains pending. [[Sessions/2026-12-10-finance-filtered-export]]
 
 MOB-FINANCE-INITIAL-LOAD-01 stages automatic current-month Finance loading after device-draft review. Synthetic tests and an isolated Android preview pass; authenticated target and physical-phone acceptance remain pending. [[Sessions/2026-12-10-finance-initial-load]]
+
+- MOB-FINANCE-DRAFT-STATUS-01: source staged, synthetic service and native interaction checks pass; authenticated target, physical-device and release acceptance pending.

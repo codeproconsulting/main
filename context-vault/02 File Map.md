@@ -1186,3 +1186,5 @@ Native `src/finance-dates.ts` supplies bounded month navigation and device-local
 Native `src/finance-draft.ts` and `src/SavedFinanceDraft.tsx` store and review the owner expense draft; `src/Finance.tsx` exposes it, and the mobile API advertises the default-off capability. [[Sessions/2026-12-10-finance-device-draft]]
 
 `app/admin/finance.server.ts` and the `finance-filtered-export` mobile API apply validated Finance filters; native `src/Finance.tsx` confirms and shares the result. [[Sessions/2026-12-10-finance-filtered-export]]
+
+- Finance draft status: `app/admin/finance.server.ts`, `app/admin/mobile-api.ts`, native `src/SavedFinanceDraft.tsx` and `src/mobile-api.ts`.

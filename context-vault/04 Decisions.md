@@ -1076,3 +1076,5 @@ Finance reads revalidate current ownership before returning and the mobile scree
 Finance device drafts are explicit, encrypted, owner-bound and never submitted automatically; an uncertain attempt preserves its exact submission ID and details. [[Sessions/2026-12-10-finance-device-draft]]
 
 Filtered expense export is recalculated and audited on the server; search terms are not written to audit records and the UI identifies the live re-read. [[Sessions/2026-12-10-finance-filtered-export]]
+
+- Expense status recovery does not treat an absent record as proof of a failed submission; only a freshly rechecked matching or voided record permits explicit local draft clearing.

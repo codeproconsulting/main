@@ -49,7 +49,7 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
   }
   return store.has(id)?Response.json(store.get(id)):Response.json({}, {status:404});
  };
- const {recordExpense,expenseMonth,voidExpense,exportExpenses,saveOfficeBudget,expenseYear,exportExpenseYear}=await vite.ssrLoadModule('/app/admin/finance.server.ts');
+ const {recordExpense,inspectExpenseSubmission,expenseMonth,voidExpense,exportExpenses,saveOfficeBudget,expenseYear,exportExpenseYear}=await vite.ssrLoadModule('/app/admin/finance.server.ts');
  const form=(extra={})=>{
   const f=new FormData();
   for(const [k,v]of Object.entries({submissionId:'12345678-1234-1234-1234-123456789012',description:'Synthetic rent',category:'Rent',spentOn:'2030-12-31',amount:'12.30',...extra}))f.set(k,v);
@@ -71,6 +71,12 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
  const id=await recordExpense(owner,form());
  assert.equal(rows.size,1);
  assert.equal(rows.get(id).amountMinor,'1230');
+ assert.deepEqual(await inspectExpenseSubmission(owner,form(),async()=>owner),{status:'matched'});
+ assert.deepEqual(await inspectExpenseSubmission(owner,form({amount:'12.31'}),async()=>owner),{status:'conflict'});
+ assert.deepEqual(await inspectExpenseSubmission(owner,form({submissionId:'12345678-1234-1234-1234-123456789013'}),async()=>owner),{status:'absent'});
+ await assert.rejects(inspectExpenseSubmission(owner,form(),async()=>({...owner,role:'admin'})),e=>e.status===403);
+ rows.get(id).voidedAt='2031-01-01';assert.deepEqual(await inspectExpenseSubmission(owner,form(),async()=>owner),{status:'voided'});delete rows.get(id).voidedAt;
+
  await assert.rejects(recordExpense(owner,form({amount:'12.31'})),e=>e.status===409);
  revokeDuringRead=true;await assert.rejects(expenseMonth(owner,'2030-12'),e=>e.status===403);role='owner';const report=await expenseMonth(owner,'2030-12');
  assert.equal(report.totalMinor,1230);

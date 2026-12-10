@@ -1202,3 +1202,7 @@ Finance access rechecks and native background revalidation require coordinated s
 Native expense drafts require a separately enabled capability and matching mobile client. Test SecureStore, account/role change, process death and target retry behavior before activation. [[Sessions/2026-12-10-finance-device-draft]]
 
 Filtered mobile Finance export requires both the existing native Finance export gate and a separate default-off filtered-export gate; target authorization, load and device sharing need verification. [[Sessions/2026-12-10-finance-filtered-export]]
+
+On 10 December, the configured Appwrite target passed the read-only Finance metadata checker for private expenses, budgets, activities, locks and the receipt bucket. The local scanner socket was not configured, so scanning was not tested. This does not verify VPS runtime configuration, live owner access, actual document scanning, deployment or mobile release. [[Sessions/2026-12-09-mobile-finance-readiness]]
+
+- Mobile expense status inspection requires both `CRM_MOBILE_FINANCE_DRAFT_ENABLED` and `CRM_MOBILE_FINANCE_DRAFT_INSPECT_ENABLED`; both default off. Enable only after authenticated synthetic target and device checks. No deployment performed.

@@ -1151,3 +1151,5 @@ Private CSV staging deletion recovery uses creator-bound reservation evidence, b
 Ghost featured reconciliation remains a manual per-article action through the existing authorized and versioned editorial service; the comparison report is private and read-only. [[Sessions/2026-12-08-ghost-featured]]
 
 Native filtered Finance exports use the owner-scoped bounded server report and audited CSV response; filters are applied to a live re-read rather than a stored snapshot. [[Sessions/2026-12-10-finance-filtered-export]]
+
+- Mobile Finance uses an owner-only read-only status comparison for uncertain device drafts; it compares the original submission identity and values and rechecks access. It does not release locks or prove delayed writes have drained.

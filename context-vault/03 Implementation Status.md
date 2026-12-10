@@ -1459,3 +1459,5 @@ Native Finance can stage one account-bound private expense draft with explicit o
 Mobile filtered expense export is source-only and default-off. It re-reads current data and does not establish deployment or device acceptance. [[Sessions/2026-12-10-finance-filtered-export]]
 
 Native Finance initial loading is staged and rendered in an isolated synthetic Android preview; target and physical-phone acceptance remain pending. [[Sessions/2026-12-10-finance-initial-load]]
+
+- Mobile Finance expense status inspection is source-staged behind two default-off gates. A confirmed matching or voided draft can be cleared only after an explicit second read; absence remains uncertain. Target, device and release acceptance are pending.

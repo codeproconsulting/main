@@ -7,3 +7,5 @@ An unconfirmed budget write now blocks another attempt and asks the owner to lea
 Local verification: CRM verifier passed typecheck, full tests and build; native typecheck/lint and 303 tests passed before a final in-flight budget guard, followed by native typecheck/lint and four focused finance interactions. Initial lint errors were corrected. Full authenticated owner API, actual share destinations and target/device acceptance remain pending.
 
 A synthetic authenticated mobile API fixture now exercises owner monthly and yearly CSV responses and verifies two export audits; counselors and managers are denied and the gate defaults off. The first owner-route fixture lacked expense collections and a later assertion expected unquoted CSV; both fixture issues were corrected. No live records were accessed.
+
+A fresh read-only Finance metadata check on 10 December passed for the configured target's expenses, budgets, activities, locks and private receipt bucket. The local scanner socket was not configured, so scanner behavior was not tested. The check does not prove the VPS runtime, authenticated owner access or the mobile release is ready.
