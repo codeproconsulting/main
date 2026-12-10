@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ASSIGNED-RESPONSE-CONNECTED | Implement and verify connected worker, current-access inbox and web/mobile flow. | pending | Default-off worker, scoped inbox and mobile lead projection staged. Focused mobile HTTP, service/worker tests including long schedules, reassignment and uncertain progress locks, plus CRM typecheck/tests/build pass. Authenticated rendered flow and multiprocess concurrency remain pending. |
+| ASSIGNED-RESPONSE-CONNECTED | Implement and verify connected worker, current-access inbox and web/mobile flow. | pending | Default-off worker, scoped inbox, mobile projection and web/native policy explanations staged. Synthetic worker versus actual contact/lead services, mobile HTTP, long-schedule recovery, native typecheck/lint/363 tests and CRM typecheck/tests/build pass. Authenticated rendered full workflow and real multiprocess concurrency remain pending. |
 | ASSIGNED-RESPONSE-RELEASE | Verify target schema, capacity, working-hours and authenticated web/device behavior before release. | pending | Not performed; no target or worker activation. |
 
 ## Exact next actions
 
-1. Verify authenticated rendered web/native first-contact reminder flow and real concurrent assignment/contact changes; address failures. Verify target schema/index and release only when authorized.
+1. Verify authenticated rendered web/native assigned first-contact reminder and settings flow, and real multiprocess assignment/contact races; address failures. Target schema/index and release require separate authorization.
    Files: `tests/mobile-api.test.mjs`, `tests/reminders.test.mjs`, `tests/reminder-workflow.test.mjs`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`
 
 2. Keep team case review target/browser/device acceptance pending; continue independent backlog.
@@ -249,9 +249,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T12:43:33.957Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L9pQOZ/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T12:44:23.855Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L9pQOZ/test.log`
-- **passed**: `npm run build` (2026-12-10T12:44:30.678Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L9pQOZ/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T12:47:05.554Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UFHBeS/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T12:47:57.059Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UFHBeS/test.log`
+- **passed**: `npm run build` (2026-12-10T12:48:04.685Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UFHBeS/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -468,6 +468,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **intakeLanguage**: Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.
 - **teamCaseReview**: Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.
 - **offlineEnquiryCleanup**: Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending.
-- **assignedFirstContact**: Default-off connected source staged; synthetic mobile HTTP and long-schedule recovery pass. Optional notification owner field unprovisioned; rendered, multiprocess, target, device and activation pending.
+- **assignedFirstContact**: Default-off connected web/native source staged; mobile commit 0b16728 local only. Optional notification owner field unprovisioned; rendered, multiprocess, target, device and activation pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

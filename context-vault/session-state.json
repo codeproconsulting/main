@@ -18,7 +18,7 @@
       "id": "ASSIGNED-RESPONSE-CONNECTED",
       "description": "Implement and verify connected worker, current-access inbox and web/mobile flow.",
       "status": "pending",
-      "evidence": "Default-off worker, scoped inbox and mobile lead projection staged. Focused mobile HTTP, service/worker tests including long schedules, reassignment and uncertain progress locks, plus CRM typecheck/tests/build pass. Authenticated rendered flow and multiprocess concurrency remain pending."
+      "evidence": "Default-off worker, scoped inbox, mobile projection and web/native policy explanations staged. Synthetic worker versus actual contact/lead services, mobile HTTP, long-schedule recovery, native typecheck/lint/363 tests and CRM typecheck/tests/build pass. Authenticated rendered full workflow and real multiprocess concurrency remain pending."
     },
     {
       "id": "ASSIGNED-RESPONSE-RELEASE",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify authenticated rendered web/native first-contact reminder flow and real concurrent assignment/contact changes; address failures. Verify target schema/index and release only when authorized.",
+      "action": "Verify authenticated rendered web/native assigned first-contact reminder and settings flow, and real multiprocess assignment/contact races; address failures. Target schema/index and release require separate authorization.",
       "files": [
         "tests/mobile-api.test.mjs",
         "tests/reminders.test.mjs",
@@ -467,31 +467,31 @@
     "intakeLanguage": "Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.",
     "teamCaseReview": "Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.",
     "offlineEnquiryCleanup": "Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending.",
-    "assignedFirstContact": "Default-off connected source staged; synthetic mobile HTTP and long-schedule recovery pass. Optional notification owner field unprovisioned; rendered, multiprocess, target, device and activation pending."
+    "assignedFirstContact": "Default-off connected web/native source staged; mobile commit 0b16728 local only. Optional notification owner field unprovisioned; rendered, multiprocess, target, device and activation pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:43:33.957Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L9pQOZ/typecheck.log"
+      "checkedAt": "2026-12-10T12:47:05.554Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UFHBeS/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:44:23.855Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L9pQOZ/test.log"
+      "checkedAt": "2026-12-10T12:47:57.059Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UFHBeS/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:44:30.678Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-L9pQOZ/build.log"
+      "checkedAt": "2026-12-10T12:48:04.685Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UFHBeS/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T12:44:39.003Z",
-  "verifiedSourceFingerprint": "f2959af1fa75aeca95fa66506c48e4b0ddb6206d704150d00a24f75f0fc57fb2"
+  "updatedAt": "2026-12-10T12:48:13.034Z",
+  "verifiedSourceFingerprint": "ed0141dc7efa7be3dc4e4a557e66fb981e71db49cdfaf537ae18ca331e7f980a"
 }
