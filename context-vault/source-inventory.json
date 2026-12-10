@@ -598,7 +598,7 @@
   "tests/manual/REMIND-01-browser.md": "b0c395ee0ec8b0ab5721c30ba801d05ac7da8ff5fc2e19caef6284954fa54475",
   "tests/manual/TEAM-01-browser.md": "4bbf0b795bf1a275b667721d685fa079073fac7ab0d0eeff06cbac5b42e704a2",
   "tests/media.test.mjs": "4a3d2987d6b097ec109db5e2f668d4ca48ae1b686d8e073428a56172a1e2f751",
-  "tests/mobile-api.test.mjs": "b887cbd98509ad6156e76f9ee442ef9a4be24e55355078f7ecf64774d3edf261",
+  "tests/mobile-api.test.mjs": "76de75b879a57e74fed506fbbf801e139e79c74d3b69ca35bd509556e9a0dc3d",
   "tests/mobile-article-blocks.test.mjs": "046f99327e7a2313a19d8789f04b9a4402a704ee2fc10f099058f5ab9256d157",
   "tests/mobile-content.test.mjs": "4a1d7b85fae1beebaccf3d567051918bdb20ed54911818d599f396ce5d630d38",
   "tests/next-action-schema.test.mjs": "24658ba9a8af40c674da294aa753e21608a9f974c7109b2b7b6a0e3d4558b341",
