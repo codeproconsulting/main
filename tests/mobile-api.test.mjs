@@ -368,7 +368,14 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     role="counselor";assert.equal((await send("first-response-settings",auth)).status,403);role="manager";
 
     leads[0].owner="";leads[0].$createdAt="2020-01-01T00:00:00.000Z";notifications.push({...reminder,$id:"first-response",kind:"first-response",sourceId:"owned",dueAt:leads[0].$createdAt,policyHash:createHash("sha256").update(firstResponsePolicy).digest("hex").slice(0,32)});
-    const firstResponse=(await currentPage()).find(row=>row.id==="first-response");assert.equal(firstResponse.target,"lead");assert.equal(firstResponse.targetId,"owned");assert.equal(firstResponse.escalation,true);leads[0].owner="staff";assert.equal((await currentPage()).some(row=>row.id==="first-response"),false);notifications.pop();delete process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED;firstResponsePolicy="";
+    const firstResponse=(await currentPage()).find(row=>row.id==="first-response");assert.equal(firstResponse.target,"lead");assert.equal(firstResponse.targetId,"owned");assert.equal(firstResponse.escalation,true);leads[0].owner="staff";assert.equal((await currentPage()).some(row=>row.id==="first-response"),false);notifications.pop();
+    // Assigned review uses the same private inbox and current-access checks.
+    const previousCreatedAt=leads[0].$createdAt;leads[0].$createdAt=new Date(Date.now()-7200000).toISOString();const assignedHash=createHash('sha256').update(firstResponsePolicy).digest('hex').slice(0,32),assignedId=createHash('sha256').update(`assigned-first-contact:owned:${leads[0].version}:staff:staff:${assignedHash}`).digest('hex').slice(0,32);
+    notifications.push({...reminder,$id:assignedId,kind:'assigned-first-contact',sourceId:'owned',sourceVersion:leads[0].version,assignedOwner:'staff',dueAt:leads[0].$createdAt,policyHash:assignedHash});
+    assert.equal((await currentPage()).some(row=>row.id===assignedId),false);process.env.CRM_ASSIGNED_FIRST_CONTACT_ESCALATION_ENABLED='true';process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';
+    const assignedPage=await inbox('old-24');assert.match(assignedPage.headers.get('Cache-Control'),/no-store/);const assignedReview=(await assignedPage.json()).reminders.find(row=>row.id===assignedId);assert.equal(assignedReview.target,'lead');assert.equal(assignedReview.targetId,'owned');assert.equal(assignedReview.escalation,true);assert.equal((await mark(assignedId)).status,204);
+    leads[0].owner='other';assert.equal((await currentPage()).some(row=>row.id===assignedId),false);assert.equal((await mark(assignedId)).status,409);leads[0].owner='staff';notifications.pop();leads[0].$createdAt=previousCreatedAt;delete process.env.CRM_ASSIGNED_FIRST_CONTACT_ESCALATION_ENABLED;delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;
+    delete process.env.CRM_FIRST_RESPONSE_ESCALATION_ENABLED;firstResponsePolicy="";
     managerScope="team";assert.equal((await send("task-escalations",auth)).status,403);managerScope="";
     delete process.env.ENABLE_TASK_ESCALATIONS;overdueHours="0";notifications.pop();role="counselor";
     leads[0].owner="staff";tasks[0].dueAt=taskDue;
