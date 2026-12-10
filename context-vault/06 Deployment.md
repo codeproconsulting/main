@@ -1200,3 +1200,5 @@ Native Finance sharing is separately default-off and requires working Finance sc
 Finance access rechecks and native background revalidation require coordinated source release and target/device acceptance. Existing finance schema and scanner prerequisites still apply. [[Sessions/2026-12-09-finance-access-continuity]]
 
 Native expense drafts require a separately enabled capability and matching mobile client. Test SecureStore, account/role change, process death and target retry behavior before activation. [[Sessions/2026-12-10-finance-device-draft]]
+
+Filtered mobile Finance export requires both the existing native Finance export gate and a separate default-off filtered-export gate; target authorization, load and device sharing need verification. [[Sessions/2026-12-10-finance-filtered-export]]

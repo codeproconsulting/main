@@ -1188,3 +1188,5 @@ MOB-FINANCE-ACCESS-01 stages current-owner/session rechecks on Finance reads and
 MOB-FINANCE-MONTH-01 stages guarded mobile month navigation, device-local date shortcut and cross-month post-save selection. Synthetic date and interaction tests pass; device and release acceptance remain pending. [[Sessions/2026-12-09-finance-month-workflow]]
 
 MOB-FINANCE-DRAFT-01 stages a default-off encrypted single owner expense draft, offline review/edit and explicit online same-ID submission. Synthetic storage, flow and uncertainty tests pass; actual device/process-death, target and release acceptance remain pending. [[Sessions/2026-12-10-finance-device-draft]]
+
+MOB-FINANCE-FILTERED-EXPORT-01 stages separately gated owner-only filtered monthly expense export on native using server revalidation and audit. Synthetic filter, authorization and confirmation tests pass; target/device acceptance remains pending. [[Sessions/2026-12-10-finance-filtered-export]]

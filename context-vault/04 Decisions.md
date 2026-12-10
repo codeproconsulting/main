@@ -1074,3 +1074,5 @@ Monthly finance sharing discloses full-month private expense details and require
 Finance reads revalidate current ownership before returning and the mobile screen requires online access revalidation after backgrounding while preserving drafts. [[Sessions/2026-12-09-finance-access-continuity]]
 
 Finance device drafts are explicit, encrypted, owner-bound and never submitted automatically; an uncertain attempt preserves its exact submission ID and details. [[Sessions/2026-12-10-finance-device-draft]]
+
+Filtered expense export is recalculated and audited on the server; search terms are not written to audit records and the UI identifies the live re-read. [[Sessions/2026-12-10-finance-filtered-export]]

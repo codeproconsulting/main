@@ -1455,3 +1455,5 @@ Finance access continuity checks are staged in web, API and native source; targe
 Mobile Finance month/date improvements are source-only; device and release acceptance remain pending. Unauthenticated HTTP 401 on the mobile Finance routes does not prove Finance is provisioned. [[Sessions/2026-12-09-finance-month-workflow]]
 
 Native Finance can stage one account-bound private expense draft with explicit online recording; capability, device and target acceptance remain pending. [[Sessions/2026-12-10-finance-device-draft]]
+
+Mobile filtered expense export is source-only and default-off. It re-reads current data and does not establish deployment or device acceptance. [[Sessions/2026-12-10-finance-filtered-export]]

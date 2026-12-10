@@ -1149,3 +1149,5 @@ Deletion of an unrequested CSV job writes a private ID reservation before removi
 Private CSV staging deletion recovery uses creator-bound reservation evidence, bounded private-directory inspection and explicit supervised recovery; it does not establish process quiescence. [[Sessions/2026-12-09-csv-deletion-recovery]]
 
 Ghost featured reconciliation remains a manual per-article action through the existing authorized and versioned editorial service; the comparison report is private and read-only. [[Sessions/2026-12-08-ghost-featured]]
+
+Native filtered Finance exports use the owner-scoped bounded server report and audited CSV response; filters are applied to a live re-read rather than a stored snapshot. [[Sessions/2026-12-10-finance-filtered-export]]

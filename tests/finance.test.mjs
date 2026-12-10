@@ -140,6 +140,10 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
  const paymentCSV=await (await exportExpenses(owner,'2032-01',async()=>owner)).text();
  assert.match(paymentCSV,/"Payee","Payment method","Reference"/);
  assert.match(paymentCSV,/"'=SYNTHETIC-REF"/);
+ const second=form({submissionId:'12345678-1234-1234-1234-123456789014',spentOn:'2032-01-02',description:'Synthetic travel',category:'Travel',amount:'5.00',payee:'Other supplier',paymentMethod:'Cash'});await recordExpense(owner,second);
+ const selected={search:'synthetic supplier',category:'Rent',paymentMethod:'Bank transfer',status:'active'};const filteredCSV=await(await exportExpenses(owner,'2032-01',async()=>owner,selected)).text();assert.match(filteredCSV,/Synthetic supplier/);assert.doesNotMatch(filteredCSV,/Synthetic travel/);assert.match(filteredCSV,/"'=SYNTHETIC-REF"/);assert.equal(audits.at(-1).details.includes('synthetic supplier'),false);assert.equal(JSON.parse(audits.at(-1).details).filtered,true);
+ await assert.rejects(exportExpenses(owner,'2032-01',async()=>owner,{...selected,status:'invalid'}),e=>e.status===400);await assert.rejects(exportExpenses({...owner,role:'admin'},'2032-01',async()=>owner,selected),e=>e.status===403);
+
 
  await assert.rejects(expenseYear({...owner,role:'admin'},'2030'),e=>e.status===403);
  await assert.rejects(expenseYear(owner,'invalid'),e=>e.status===400);

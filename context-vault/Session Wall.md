@@ -3,43 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-device-draft]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-filtered-export]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-device-draft
+**Session:** 2026-12-10-finance-filtered-export
 
-**Active feature:** MOB-FINANCE-DRAFT-01
+**Active feature:** MOB-FINANCE-FILTERED-EXPORT-01
 
 **State:** in_progress
 
-**Objective:** Support a private owner expense draft on the phone with explicit online recording.
+**Objective:** Offer audited filtered monthly expense export from mobile Finance.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Account-bound encrypted expense draft
-- Explicit online submission with stable identity and uncertainty freeze
+- Owner-only live filtered export
+- Native confirmation and share
 
 ## Out of scope
 
-- Automatic offline expense writes
-- Production deployment and original Espo lock recovery
+- Production deployment and Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-DRAFT-SOURCE | Owner can save and reopen one private draft and submit it online without losing identity on uncertainty. | passed | CRM verifier passed; native typecheck/lint and 314 tests passed before final UI/capability adjustments; focused storage, offline reopen, explicit submission, gate and uncertain-retry tests pass afterward. |
-| FINANCE-DRAFT-EXTERNAL | Verify device storage, account switching, process death and target behavior before rollout. | pending | Not performed. |
+| FINANCE-FILTERED-SOURCE | Export the selected expense filters with current owner checks and audit. | passed | CRM typecheck/tests/build and native typecheck/lint/317 tests passed; synthetic filtered export checks owner authorization, audit, formula escaping and native confirmation. |
+| FINANCE-FILTERED-EXTERNAL | Verify target permissions, load and device sharing before release. | pending | Not performed. |
 
 ## Exact next actions
 
-1. Continue mobile Finance work; verify real SecureStore, account switch, process death and target retry before enabling device drafts.
-   Files: `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/finance-draft.ts`, `/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`
+1. Continue remaining mobile Finance capabilities; verify target role/load and actual device sharing before release.
+   Files: `app/admin/finance.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`
 
-2. Await Hermes proof of stopped/drained writers and exclusive maintenance before resuming the original Espo import.
+2. Await Hermes proof of drained writers and exclusive maintenance before the original Espo import resumes.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -230,9 +229,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T02:22:53.778Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TneefF/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T02:23:45.860Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TneefF/test.log`
-- **passed**: `npm run build` (2026-12-10T02:23:53.162Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TneefF/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T02:34:23.640Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9K8ENO/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T02:35:15.323Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9K8ENO/test.log`
+- **passed**: `npm run build` (2026-12-10T02:35:22.737Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9K8ENO/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

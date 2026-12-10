@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { AppwriteError, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { csvCell } from "./reports.server";
+import { filterExpenses,type ExpenseFilters } from "~/lib/expense-search";
 import { audit, allow, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation } from "./crm.server";
 import type { Staff } from "./domain";
 
@@ -131,10 +132,11 @@ export async function expenseMonth(staff: Staff, month: string) {
 }
 
 
-export async function exportExpenses(staff: Staff, month: string, refreshStaff: () => Promise<Staff>) {
-  const report = await expenseMonth(staff, month);
+export async function exportExpenses(staff: Staff, month: string, refreshStaff: () => Promise<Staff>, filters?:ExpenseFilters) {
+  if(filters!==undefined&&(!filters||typeof filters!=='object'||Array.isArray(filters)||Object.keys(filters).sort().join(',')!=='category,paymentMethod,search,status'||typeof filters.search!=='string'||filters.search.length>200||typeof filters.category!=='string'||(filters.category!==''&&!expenseCategories.includes(filters.category))||typeof filters.paymentMethod!=='string'||(filters.paymentMethod!==''&&!expensePaymentMethods.includes(filters.paymentMethod))||!['all','active','voided'].includes(filters.status)))throw new Response('Invalid expense filters.',{status:400});
+  const report = await expenseMonth(staff, month),expenses=filters?filterExpenses(report.expenses,filters).rows:report.expenses;
   const columns = ["Date", "Description", "Category", "Currency", "Amount", "Status", "Voided at", "Void reason", "Payee", "Payment method", "Reference"];
-  const rows = [columns.map(csvCell).join(","), ...report.expenses.map(expense => [
+  const rows = [columns.map(csvCell).join(","), ...expenses.map(expense => [
     expense.spentOn, expense.description, expense.category, expense.currency,
     (Number(expense.amountMinor) / 100).toFixed(2),
     expense.voidedAt ? "Voided" : "Active", expense.voidedAt || "", expense.voidReason || "", expense.payee, expense.paymentMethod, expense.reference,
@@ -143,7 +145,7 @@ export async function exportExpenses(staff: Staff, month: string, refreshStaff: 
   allow(canUseFinance(current) && current.$id === staff.$id);
   allow(canUseFinance(await getDocument<Staff>("staff", current.$id)));
   await audit(current, current.$id, "export", "Expense export requested", {
-    month, count: report.expenses.length,
+    month, count: expenses.length, ...(filters?{filtered:true}:{}),
   });
   return new Response("\uFEFF" + rows.join("\r\n") + "\r\n", {
     headers: {
