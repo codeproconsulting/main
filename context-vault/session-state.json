@@ -1,12 +1,13 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-personal-timezone-refresh",
+  "sessionId": "2026-12-10-dashboard-followup-counts",
   "sessionStatus": "in_progress",
-  "activeFeature": "STAFF-TIMEZONE-LIVE-01",
-  "objective": "Refresh personal mobile display timezone from the server on safe foreground screens without overriding drafts or newer local changes.",
+  "activeFeature": "DASHBOARD-FOLLOWUP-BOUNDS-01",
+  "objective": "Label limited dashboard follow-up and overdue counts on web and mobile so users can distinguish lower bounds from complete counts.",
   "scope": [
-    "Personal mobile timezone refresh and lifecycle safeguards"
+    "Scoped web dashboard follow-up page metadata",
+    "Native Today partial-count labelling"
   ],
   "outOfScope": [
     "Production deployment, OTA publication, physical-device and target acceptance",
@@ -14,30 +15,30 @@
   ],
   "acceptance": [
     {
-      "id": "TIMEZONE-LIVE-SOURCE",
-      "description": "Apply current account timezone without crossing accounts, background or active drafts.",
+      "id": "FOLLOWUP-BOUNDS-SOURCE",
+      "description": "Expose page limits honestly on web and mobile with local checks.",
       "status": "pending",
-      "evidence": "Synthetic account, background and actual navigation guard checks plus native typecheck/lint/368 tests pass; native commits 111a6f1 and c532226 local. Full workspace lifecycle and physical-device checks remain pending."
+      "evidence": "Synthetic authenticated web route and rendered partial-count checks, CRM typecheck/tests/build and native typecheck/lint pass; native b060f5b local only. Native rendered acceptance remains pending."
     },
     {
-      "id": "TIMEZONE-LIVE-RELEASE",
-      "description": "Verify actual device, target and release behavior.",
+      "id": "FOLLOWUP-BOUNDS-RELEASE",
+      "description": "Verify real target/browser/device presentation.",
       "status": "pending",
-      "evidence": "Physical device, target, deployment and OTA deferred."
+      "evidence": "Not performed; deployment and device release deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue another approved source feature; retain full workspace lifecycle and physical-device timezone acceptance as pending.",
+      "action": "Verify native Today partial-count presentation and legacy-server behavior with a rendered interaction, then continue the next approved feature.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/use-personal-timezone-refresh.ts",
+        "app/admin/overview.tsx",
         "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Continue next unfinished approved feature; keep reminder summary and assigned contact target/device checks pending.",
+      "action": "Keep timezone, reminder and first-contact target/device acceptance pending.",
       "files": [
         "context-vault/Feature Ledger.md"
       ]
@@ -468,31 +469,32 @@
     "assignedFirstContact": "Default-off connected web/native source staged; mobile commits 0b16728 and 98bec64 local only. Optional notification owner field unprovisioned; real browser/device, multiprocess, target and activation pending.",
     "reminderSummary": "Locally accepted source behind default-off flags; native commits 0801742 and 11e5eff local. Target load, browser/device and release pending.",
     "gitPush": "Fresh fetch confirmed remote crm-workspace at c9304e8; earlier SSH push disconnected after updating that ref. Later commits remained local at checkpoint.",
-    "personalTimezoneRefresh": "Native commits 111a6f1 and c532226 local only; safe-screen refresh staged. Full workspace, device, target, deployment and OTA pending."
+    "personalTimezoneRefresh": "Native commits 111a6f1 and c532226 local only; safe-screen refresh staged. Full workspace, device, target, deployment and OTA pending.",
+    "dashboardFollowupBounds": "Source stages honest first-page counts; native b060f5b local only. Target, browser/device and release pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T18:16:43.201Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qJGcJh/typecheck.log"
+      "checkedAt": "2026-12-10T18:20:19.381Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-aatuAM/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T18:17:37.990Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qJGcJh/test.log"
+      "checkedAt": "2026-12-10T18:21:12.545Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-aatuAM/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T18:17:45.449Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qJGcJh/build.log"
+      "checkedAt": "2026-12-10T18:21:19.612Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-aatuAM/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T18:17:55.666Z",
-  "verifiedSourceFingerprint": "4f4df64dc536f7dc1024560b155b2c8d1c4f20e990832a30e0870c4cbd57e5cd"
+  "updatedAt": "2026-12-10T18:21:37.947Z",
+  "verifiedSourceFingerprint": "5a9b771b241cd799fa6077569553e34532a127bd26e3dbda6be3cc551e7031d8"
 }
