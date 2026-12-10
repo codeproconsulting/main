@@ -30,12 +30,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TIMEZONE-LIVE-SOURCE | Apply current account timezone without crossing accounts, background or active drafts. | pending | Synthetic hook tests, native typecheck/lint and 368 tests pass; final focused checks pass after effect-callback correction, native commit 111a6f1 local only. Actual workspace lifecycle interaction remains pending. |
+| TIMEZONE-LIVE-SOURCE | Apply current account timezone without crossing accounts, background or active drafts. | pending | Synthetic account, background and actual navigation guard checks plus native typecheck/lint/368 tests pass; native commits 111a6f1 and c532226 local. Full workspace lifecycle and physical-device checks remain pending. |
 | TIMEZONE-LIVE-RELEASE | Verify actual device, target and release behavior. | pending | Physical device, target, deployment and OTA deferred. |
 
 ## Exact next actions
 
-1. Review foreground and draft transition behavior for the personal timezone refresh, including when a protected draft clears and stale requests finish. Keep real device acceptance separate.
+1. Continue another approved source feature; retain full workspace lifecycle and physical-device timezone acceptance as pending.
    Files: `/Users/fidaali/Proconsulting-App/src/use-personal-timezone-refresh.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
 2. Continue next unfinished approved feature; keep reminder summary and assigned contact target/device checks pending.
@@ -250,9 +250,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T18:14:05.941Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p7Q1Fr/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T18:15:00.063Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p7Q1Fr/test.log`
-- **passed**: `npm run build` (2026-12-10T18:15:07.350Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p7Q1Fr/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T18:16:43.201Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qJGcJh/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T18:17:37.990Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qJGcJh/test.log`
+- **passed**: `npm run build` (2026-12-10T18:17:45.449Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qJGcJh/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -472,6 +472,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **assignedFirstContact**: Default-off connected web/native source staged; mobile commits 0b16728 and 98bec64 local only. Optional notification owner field unprovisioned; real browser/device, multiprocess, target and activation pending.
 - **reminderSummary**: Locally accepted source behind default-off flags; native commits 0801742 and 11e5eff local. Target load, browser/device and release pending.
 - **gitPush**: Fresh fetch confirmed remote crm-workspace at c9304e8; earlier SSH push disconnected after updating that ref. Later commits remained local at checkpoint.
-- **personalTimezoneRefresh**: Native 111a6f1 local only; safe-screen online refresh source staged. Device, target, deployment and OTA pending.
+- **personalTimezoneRefresh**: Native commits 111a6f1 and c532226 local only; safe-screen refresh staged. Full workspace, device, target, deployment and OTA pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
