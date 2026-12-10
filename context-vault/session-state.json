@@ -1,13 +1,13 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-offline-enquiry-multiple",
+  "sessionId": "2026-12-10-finance-spending-breakdown",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-OFFLINE-ENQUIRY-VIEW-01",
-  "objective": "Allow counselors to maintain several deliberately selected read-only enquiry snapshots offline.",
+  "activeFeature": "FIN-SPENDING-BREAKDOWN-01",
+  "objective": "Show owners filtered expense breakdowns by category and payment method on web and native mobile.",
   "scope": [
-    "Up to five minimized account-bound snapshots with fresh scoped access checks",
-    "Individual removal, explicit capacity and legacy single-snapshot compatibility"
+    "Filtered active-spending counts and totals by category and payment method",
+    "Matching web and native finance views, including unrecorded methods"
   ],
   "outOfScope": [
     "Production deployment, OTA publication, physical-device and target acceptance",
@@ -15,26 +15,26 @@
   ],
   "acceptance": [
     {
-      "id": "OFFLINE-ENQUIRY-MULTIPLE-SOURCE",
-      "description": "Save and review up to five scoped, time-limited enquiry snapshots without silent replacement.",
+      "id": "FIN-BREAKDOWN-SOURCE",
+      "description": "Show filtered active expense groups consistently on both clients.",
       "status": "passed",
-      "evidence": "Native typecheck/lint and full 341-test suite passed; focused six tests also passed after adding a corrupted-slot test. Web session verifier typecheck/tests/build passed. Native commit 64fa46e remains local."
+      "evidence": "Synthetic web/native calculation and native interaction tests cover filtering, voided entries and missing methods. CRM session verifier typecheck/tests/build and native typecheck/lint/344 tests pass. Native commit 1a28bd8 local only."
     },
     {
-      "id": "OFFLINE-ENQUIRY-MULTIPLE-DEVICE",
-      "description": "Verify secure storage and lifecycle on physical phone and target API.",
+      "id": "FIN-BREAKDOWN-DEVICE",
+      "description": "Verify finance breakdown in deployed web and phone clients.",
       "status": "pending",
-      "evidence": "Not performed; target, device and release remain deferred."
+      "evidence": "Not performed; finance target deployment, physical-device and release acceptance remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved mobile and finance workflows; verify offline enquiry Router/device behavior and target scope before release.",
+      "action": "Continue approved finance and mobile workflows; verify breakdown against deployed finance API and phone before release.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/OfflineEnquiry.tsx",
-        "/Users/fidaali/Proconsulting-App/src/offline-enquiry.ts",
-        "context-vault/Feature Ledger.md"
+        "app/admin/finance.tsx",
+        "app/lib/expense-search.ts",
+        "/Users/fidaali/Proconsulting-App/src/Finance.tsx"
       ]
     },
     {
@@ -457,24 +457,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:21:41.117Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gK3ZT8/typecheck.log"
+      "checkedAt": "2026-12-10T11:24:51.405Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:22:32.925Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gK3ZT8/test.log"
+      "checkedAt": "2026-12-10T11:25:43.204Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:22:40.643Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gK3ZT8/build.log"
+      "checkedAt": "2026-12-10T11:25:50.589Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T11:23:03.138Z",
-  "verifiedSourceFingerprint": "157c8f4779c9e75d3d31b0e4e9f44661dd721c84f1c428de14e6b4c7b5750568"
+  "updatedAt": "2026-12-10T11:26:12.035Z",
+  "verifiedSourceFingerprint": "0e0f69d8faedc40044ec87192423a0c79d9613de466675e613df2bafdffa1e67"
 }

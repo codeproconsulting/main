@@ -3,24 +3,24 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-offline-enquiry-multiple]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-spending-breakdown]].
 
 ## Resume here
 
-**Session:** 2026-12-10-offline-enquiry-multiple
+**Session:** 2026-12-10-finance-spending-breakdown
 
-**Active feature:** MOB-OFFLINE-ENQUIRY-VIEW-01
+**Active feature:** FIN-SPENDING-BREAKDOWN-01
 
 **State:** in_progress
 
-**Objective:** Allow counselors to maintain several deliberately selected read-only enquiry snapshots offline.
+**Objective:** Show owners filtered expense breakdowns by category and payment method on web and native mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Up to five minimized account-bound snapshots with fresh scoped access checks
-- Individual removal, explicit capacity and legacy single-snapshot compatibility
+- Filtered active-spending counts and totals by category and payment method
+- Matching web and native finance views, including unrecorded methods
 
 ## Out of scope
 
@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| OFFLINE-ENQUIRY-MULTIPLE-SOURCE | Save and review up to five scoped, time-limited enquiry snapshots without silent replacement. | passed | Native typecheck/lint and full 341-test suite passed; focused six tests also passed after adding a corrupted-slot test. Web session verifier typecheck/tests/build passed. Native commit 64fa46e remains local. |
-| OFFLINE-ENQUIRY-MULTIPLE-DEVICE | Verify secure storage and lifecycle on physical phone and target API. | pending | Not performed; target, device and release remain deferred. |
+| FIN-BREAKDOWN-SOURCE | Show filtered active expense groups consistently on both clients. | passed | Synthetic web/native calculation and native interaction tests cover filtering, voided entries and missing methods. CRM session verifier typecheck/tests/build and native typecheck/lint/344 tests pass. Native commit 1a28bd8 local only. |
+| FIN-BREAKDOWN-DEVICE | Verify finance breakdown in deployed web and phone clients. | pending | Not performed; finance target deployment, physical-device and release acceptance remain deferred. |
 
 ## Exact next actions
 
-1. Continue approved mobile and finance workflows; verify offline enquiry Router/device behavior and target scope before release.
-   Files: `/Users/fidaali/Proconsulting-App/src/OfflineEnquiry.tsx`, `/Users/fidaali/Proconsulting-App/src/offline-enquiry.ts`, `context-vault/Feature Ledger.md`
+1. Continue approved finance and mobile workflows; verify breakdown against deployed finance API and phone before release.
+   Files: `app/admin/finance.tsx`, `app/lib/expense-search.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`
 
 2. Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -241,9 +241,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T11:21:41.117Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gK3ZT8/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T11:22:32.925Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gK3ZT8/test.log`
-- **passed**: `npm run build` (2026-12-10T11:22:40.643Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gK3ZT8/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T11:24:51.405Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T11:25:43.204Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/test.log`
+- **passed**: `npm run build` (2026-12-10T11:25:50.589Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

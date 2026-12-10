@@ -1487,3 +1487,5 @@ Personal consultation destination summaries can be exported on web/native behind
 Mobile Finance refreshes its current month after confirmed budget and void changes and invalidates stale annual reports after confirmed changes in local source; device and production acceptance remain pending. See [[Sessions/2026-12-10-mobile-finance-confirmed-refresh]].
 
 Up to five opt-in native enquiry snapshots are implemented in local source with synthetic checks. Target, device and publication acceptance remain pending. [[Sessions/2026-12-10-offline-enquiry-snapshot]]
+
+Owner finance has a locally verified filtered category and payment-method breakdown on web and native; target, browser and phone acceptance remain pending. [[Sessions/2026-12-10-finance-spending-breakdown]]

@@ -1228,3 +1228,5 @@ MOB-FINANCE-CONFIRMED-REFRESH-01 updates native finance after confirmed budget a
 MOB-OFFLINE-ENQUIRY-VIEW-01 stages one explicit read-only, secure account-bound enquiry snapshot with fresh scope check and at-most-one-hour display. Native `904eb0c` local only; synthetic checks pass, physical-device and target acceptance pending. Expired encrypted bytes can persist until cleanup. [[Sessions/2026-12-10-offline-enquiry-snapshot]]
 
 MOB-OFFLINE-ENQUIRY-VIEW-01 now stages up to five opt-in native snapshots with individual deletion and explicit capacity rather than the previous single snapshot. Native `64fa46e` local only. Full native 341-test suite and focused six tests pass; target, device and release acceptance pending. [[Sessions/2026-12-10-offline-enquiry-multiple]]
+
+FIN-SPENDING-BREAKDOWN-01 stages owner web/native filtered monthly spending counts and totals by category and payment method, excluding voids. Native `1a28bd8` local only; synthetic tests and general checks pass. Browser, target, device and release acceptance pending. [[Sessions/2026-12-10-finance-spending-breakdown]]

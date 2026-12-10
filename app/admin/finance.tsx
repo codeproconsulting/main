@@ -96,6 +96,13 @@ export default function Finance() {
         <button className="crm-button secondary" onClick={()=>setFilters({search:"",category:"",paymentMethod:"",status:"all"})}>Reset filters</button>
       </div>
       <p>{filtered.rows.length} of {expenses.length} entries · Active spending in this view: {formatExpense(filtered.activeTotalMinor)}. CSV exports the full month.</p>
+      <details><summary>Spending breakdown for this view</summary>
+        <p>{filtered.activeCount} active entries; voided expenses are excluded. Figures follow the filters above.</p>
+        {filtered.activeCount ? <div className="crm-two-col">
+          <section><h3>By category</h3><dl className="crm-details">{filtered.categories.map(row => <div key={row.label}><dt>{row.label} · {row.count}</dt><dd>{formatExpense(row.amountMinor)}</dd></div>)}</dl></section>
+          <section><h3>By payment method</h3><dl className="crm-details">{filtered.paymentMethods.map(row => <div key={row.label}><dt>{row.label} · {row.count}</dt><dd>{formatExpense(row.amountMinor)}</dd></div>)}</dl></section>
+        </div> : <p>No active expenses in this view.</p>}
+      </details>
       {filtered.rows.length ? <div className="crm-table-wrap"><table className="crm-table">
         <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Payment</th><th>Amount</th><th>Status</th></tr></thead>
         <tbody>{filtered.rows.map(expense => <tr key={expense.id}><td>{expense.spentOn}</td><td>{expense.description}</td><td>{expense.category}</td><td>{expense.payee || "Not recorded"}<small>{expense.paymentMethod}</small><small>{expense.reference}</small></td><td>{formatExpense(Number(expense.amountMinor))}</td><td><a href="#expense-entry" onClick={() => setDraft({sourceId:expense.id,fields:copyExpenseDraft(expense)})}>Copy as new expense</a><br/><Link to={`/admin/finance/${expense.id}/receipt`}>Receipt</Link>{expense.voidedAt ? <>

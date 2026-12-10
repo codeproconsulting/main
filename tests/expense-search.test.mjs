@@ -23,3 +23,10 @@ test('copying an expense preserves payment setup and clears evidence tied to the
   paymentMethod:'Bank transfer',amount:'123.45',spentOn:'',reference:''});
  assert.equal(source.reference,'OLD-PAYMENT');
 });
+
+test('breakdown follows filters, excludes voided entries and groups missing methods',()=>{
+ const rows=[{description:'One',category:'Rent',paymentMethod:'Card',amountMinor:'1250'},{description:'Two',category:'Rent',amountMinor:'250'},{description:'Three',category:'Other',paymentMethod:'Card',amountMinor:'500',voidedAt:'2030-01-02'}];
+ const all={search:'',category:'',paymentMethod:'',status:'all'};
+ const result=filterExpenses(rows,all);assert.equal(result.activeCount,2);assert.deepEqual(result.categories,[{label:'Rent',count:2,amountMinor:1500}]);assert.deepEqual(result.paymentMethods,[{label:'Card',count:1,amountMinor:1250},{label:'Not recorded',count:1,amountMinor:250}]);
+ assert.deepEqual(filterExpenses(rows,{...all,paymentMethod:'Card'}).paymentMethods,[{label:'Card',count:1,amountMinor:1250}]);assert.equal(filterExpenses(rows,{...all,status:'voided'}).categories.length,0);
+});

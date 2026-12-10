@@ -13,7 +13,17 @@ export function filterExpenses<T extends ExpenseRow>(expenses: T[], filters: Exp
     const text = [expense.description, expense.payee, expense.reference].join(" ").toLowerCase();
     return terms.every(term => text.includes(term));
   });
-  return { rows, activeTotalMinor: rows.filter(row => !row.voidedAt).reduce((sum, row) => sum + Number(row.amountMinor), 0) };
+  const active = rows.filter(row => !row.voidedAt);
+  const group = (field: "category" | "paymentMethod") => {
+    const result = new Map<string, { label: string; count: number; amountMinor: number }>();
+    for (const row of active) {
+      const label = row[field] || "Not recorded";
+      const entry = result.get(label) || { label, count: 0, amountMinor: 0 };
+      entry.count++; entry.amountMinor += Number(row.amountMinor); result.set(label, entry);
+    }
+    return [...result.values()].sort((a, b) => b.amountMinor - a.amountMinor || a.label.localeCompare(b.label));
+  };
+  return { rows, activeTotalMinor: active.reduce((sum, row) => sum + Number(row.amountMinor), 0), activeCount: active.length, categories: group("category"), paymentMethods: group("paymentMethod") };
 }
 
 export function copyExpenseDraft(expense: Pick<ExpenseRow, "description" | "category" | "payee" | "paymentMethod" | "amountMinor">) {
