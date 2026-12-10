@@ -18,7 +18,7 @@
       "id": "TEAM-REVIEW-SOURCE",
       "description": "Connected team reviewer nomination, delivery, scoped web and native views with local verification.",
       "status": "pending",
-      "evidence": "102 focused server/worker tests, synthetic mobile HTTP gating, scoped list/read and role-denial tests, native typecheck/lint and 358 tests, CRM typecheck/tests/build pass. Authenticated rendered web/mobile workflow acceptance remains pending."
+      "evidence": "102 focused server/worker tests, synthetic mobile HTTP scope/role tests, native typecheck/lint and 360 tests, CRM typecheck/tests/build pass. Mobile page changes hide stale results and ignore late replies. Authenticated rendered web/mobile workflow acceptance remains pending."
     },
     {
       "id": "TEAM-REVIEW-RELEASE",
@@ -464,31 +464,31 @@
     "mobileBulkLeads": "Connected source locally verified; CRM verifier passed and native f2a12ba local only. No target, device, deployment or OTA acceptance.",
     "routingSpecialties": "Web/native specialties and active-team branch matching locally tested; native 2cf0859 local only. No target schema, worker, device, deployment or OTA action.",
     "intakeLanguage": "Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.",
-    "teamCaseReview": "Source staged, default off; local native commit 10de21b. Target, browser/device, deployment and OTA acceptance pending."
+    "teamCaseReview": "Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:18:36.631Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pK0FNP/typecheck.log"
+      "checkedAt": "2026-12-10T12:21:43.670Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:19:28.178Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pK0FNP/test.log"
+      "checkedAt": "2026-12-10T12:22:38.009Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:19:35.322Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pK0FNP/build.log"
+      "checkedAt": "2026-12-10T12:22:45.680Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T12:19:43.542Z",
+  "updatedAt": "2026-12-10T12:22:51.631Z",
   "verifiedSourceFingerprint": "15176e3e494aac1a0f3cc49bbc3991537b1c181137d56fc0bf5dff080873b98d"
 }

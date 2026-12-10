@@ -31,7 +31,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TEAM-REVIEW-SOURCE | Connected team reviewer nomination, delivery, scoped web and native views with local verification. | pending | 102 focused server/worker tests, synthetic mobile HTTP gating, scoped list/read and role-denial tests, native typecheck/lint and 358 tests, CRM typecheck/tests/build pass. Authenticated rendered web/mobile workflow acceptance remains pending. |
+| TEAM-REVIEW-SOURCE | Connected team reviewer nomination, delivery, scoped web and native views with local verification. | pending | 102 focused server/worker tests, synthetic mobile HTTP scope/role tests, native typecheck/lint and 360 tests, CRM typecheck/tests/build pass. Mobile page changes hide stale results and ignore late replies. Authenticated rendered web/mobile workflow acceptance remains pending. |
 | TEAM-REVIEW-RELEASE | Validate actual target, authenticated browser and device workflows before coordinated release. | pending | Not performed; flags default off. Deployment and OTA deferred. |
 
 ## Exact next actions
@@ -248,9 +248,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T12:18:36.631Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pK0FNP/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T12:19:28.178Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pK0FNP/test.log`
-- **passed**: `npm run build` (2026-12-10T12:19:35.322Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-pK0FNP/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T12:21:43.670Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T12:22:38.009Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/test.log`
+- **passed**: `npm run build` (2026-12-10T12:22:45.680Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -465,6 +465,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileBulkLeads**: Connected source locally verified; CRM verifier passed and native f2a12ba local only. No target, device, deployment or OTA acceptance.
 - **routingSpecialties**: Web/native specialties and active-team branch matching locally tested; native 2cf0859 local only. No target schema, worker, device, deployment or OTA action.
 - **intakeLanguage**: Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.
-- **teamCaseReview**: Source staged, default off; local native commit 10de21b. Target, browser/device, deployment and OTA acceptance pending.
+- **teamCaseReview**: Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
