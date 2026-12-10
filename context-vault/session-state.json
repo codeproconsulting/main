@@ -1,38 +1,41 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-finance-offline-categories",
+  "sessionId": "2026-12-10-personal-consultation-summary",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-OFFLINE-CATEGORIES-01",
-  "objective": "Show owner-only expense category aggregates in saved mobile monthly and annual Finance summaries.",
+  "activeFeature": "CONSULT-PERSONAL-SUMMARY-01",
+  "objective": "Show counselors a scoped destination breakdown of their recorded consultations on web and native.",
   "scope": [
-    "Validated monthly and annual category aggregates",
-    "Read-only offline display and legacy snapshot compatibility"
+    "Counselor-owned enquiry and credited consultation summary",
+    "Web and native destination breakdown",
+    "Explicit partial scan disclosure"
   ],
   "outOfScope": [
-    "Individual transaction storage, target deployment, phone acceptance and original Espo import recovery"
+    "Production deployment, target acceptance, original Espo import recovery"
   ],
   "acceptance": [
     {
-      "id": "FINANCE-OFFLINE-CATEGORIES-SOURCE",
-      "description": "Save only bounded, recognized category totals and display them offline.",
-      "status": "passed",
-      "evidence": "Synthetic storage tests verify categories, invalid-category rejection, data minimization and legacy compatibility; native typecheck and suite pass."
+      "id": "PERSONAL-CONSULT-SUMMARY-SOURCE",
+      "description": "Summarize only currently assigned enquiries with role checks and bounded results on web and native.",
+      "status": "pending",
+      "evidence": "Synthetic service paging/ownership, mobile API gate/scope, native component, native typecheck/lint and 327 tests passed; CRM verifier passed typecheck, tests and build. Dedicated web-render and scan-limit/reassignment acceptance remain pending."
     },
     {
-      "id": "FINANCE-OFFLINE-CATEGORIES-EXTERNAL",
-      "description": "Verify secure storage and offline rendering on a physical phone.",
+      "id": "PERSONAL-CONSULT-SUMMARY-EXTERNAL",
+      "description": "Verify target query/load and browser/phone behavior.",
       "status": "pending",
-      "evidence": "Not performed; deployment and OTA deferred."
+      "evidence": "Not performed; feature is default off."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved CRM/mobile source work; verify monthly and annual offline Finance on a physical phone before release.",
+      "action": "Complete dedicated web-render and scan-limit/reassignment acceptance, then verify target query/load and browser/phone behavior before release.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/finance-offline-summary.ts",
-        "/Users/fidaali/Proconsulting-App/src/Finance.tsx"
+        "app/admin/consultations.server.ts",
+        "app/admin/my-consultations.tsx",
+        "app/admin/mobile-api.ts",
+        "/Users/fidaali/Proconsulting-App/src/PersonalConsultations.tsx"
       ]
     },
     {
@@ -233,7 +236,8 @@
     "An incomplete expense confirmation is treated as uncertain and keeps the original device draft; authenticated target and phone receipt verification remain pending.",
     "Budget review is a live read, not proof of mutation outcome or quiescence; uncertain server locks still require targeted operator recovery.",
     "Optional offline Finance summary is available to the same locally authenticated owner for up to one hour; access revocation cannot be checked while offline. Physical device and secure-storage deletion remain unverified.",
-    "Saved annual Finance aggregates are visible to the locally authenticated owner for up to one hour; revocation cannot be checked offline. Physical storage and logout cleanup are unverified."
+    "Saved annual Finance aggregates are visible to the locally authenticated owner for up to one hour; revocation cannot be checked offline. Physical storage and logout cleanup are unverified.",
+    "Personal destination summary scans up to 20 scoped pages (500 visible consultations), marks partial on scan/ownership limits and is a live view, not a historical ownership snapshot. Target load remains unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -451,24 +455,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T03:19:20.445Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/typecheck.log"
+      "checkedAt": "2026-12-10T05:47:40.434Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T03:36:20.305Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/test.log"
+      "checkedAt": "2026-12-10T05:48:37.938Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T03:36:55.234Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/build.log"
+      "checkedAt": "2026-12-10T05:48:45.773Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T05:43:18.536Z",
-  "verifiedSourceFingerprint": "d3f43d9100bf83b0345856fc780b21f5b8979d8cefe1cbb1b5dffd394b3b626c"
+  "updatedAt": "2026-12-10T05:49:21.077Z",
+  "verifiedSourceFingerprint": "368bde461ec9e9d2b965aa1c5cc6cff66b7eee3d444b97d86a396673107b15cb"
 }

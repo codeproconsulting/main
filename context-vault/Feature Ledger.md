@@ -1212,3 +1212,5 @@ MOB-FINANCE-YEAR-DRILLDOWN-01 stages month selection from the native annual Fina
 MOB-FINANCE-OFFLINE-YEAR-01 extends opt-in owner-bound secure offline Finance to twelve monthly spending and budget aggregates. Fresh owner access is checked to save; snapshots expire within one hour and are read-only. Device, target and release acceptance remain pending.
 
 MOB-FINANCE-OFFLINE-CATEGORIES-01 extends the opt-in monthly and annual offline owner summaries with validated aggregate expense category totals; no transaction details are stored. Legacy snapshots remain readable. Phone and release acceptance pending.
+
+CONSULT-PERSONAL-SUMMARY-01 stages default-off web/native counselor destination counts using current enquiry ownership, bounded scoped pages and a final ownership recheck. Results are a live scan and explicitly partial when limited. Target/load/device acceptance pending.

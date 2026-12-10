@@ -214,3 +214,22 @@ export async function personalConsultations(staff:Staff,params:URLSearchParams,r
  const first=found.slice(0,25);return serialized(staffAccessLock,async()=>{await check();const parents=first.length?await listDocuments<Pick<Lead,'$id'|'owner'|'name'>>('leads',[query('equal','owner',[staff.$id]),query('equal','$id',[...new Set(first.map(item=>item.row.leadId))]),query('select',undefined,['$id','owner','name']),query('limit',undefined,[25])]):{documents:[]};const current=new Map(parents.documents.filter(lead=>lead.owner===staff.$id&&typeof lead.name==='string').map(lead=>[lead.$id,lead.name]));const visible=first.filter(item=>current.has(item.row.leadId));
  return {destination,from,through,after,history:visible.map(({row})=>({id:row.$id,leadId:row.leadId,leadName:current.get(row.leadId)!,destination:row.destination,heldOn:row.heldOn})),next:(found.length>25||limited)&&visible.length?visible.at(-1)!.row.$id:'',incomplete:limited||visible.length!==first.length};});
 }
+
+// Counts are a bounded live scan, not a historical ownership snapshot.
+export async function personalConsultationSummary(staff:Staff,params:URLSearchParams,refresh:()=>Promise<Staff>){
+ if(process.env.CRM_PERSONAL_CONSULTATION_SUMMARY_ENABLED!=='true')throw new Response('Personal consultation summary is unavailable.',{status:404});
+ const filters=new URLSearchParams(params);filters.delete('after');const rows:{id:string;leadId:string;destination:string}[]=[];let cursor='',incomplete=false;
+ for(let page=0;page<20;page++){
+  if(cursor)filters.set('after',cursor);const result=await personalConsultations(staff,filters,refresh);
+  rows.push(...result.history.map(row=>({id:row.id,leadId:row.leadId,destination:row.destination})));incomplete ||= result.incomplete;
+  if(result.incomplete||!result.next)break;if(result.next===cursor)throw new Response('Consultations could not be paged safely.',{status:503});cursor=result.next;if(page===19)incomplete=true;
+ }
+ return serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.$id===staff.$id&&actor.active&&!actor.revocationPending&&actor.role==='counselor');
+  const ids=[...new Set(rows.map(row=>row.leadId))],owned=new Set<string>();
+  for(let i=0;i<ids.length;i+=100){const page=await listDocuments<Pick<Lead,'$id'|'owner'>>('leads',[query('equal','owner',[staff.$id]),query('equal','$id',ids.slice(i,i+100)),query('select',undefined,['$id','owner']),query('limit',undefined,[100])]);for(const lead of page.documents)if(lead.owner===staff.$id)owned.add(lead.$id);}
+  const current=await refresh();allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&current.role==='counselor');
+  const groups=new Map<string,{destination:string;count:number}>();for(const row of rows){if(!owned.has(row.leadId)){incomplete=true;continue;}const key=destinationKey(row.destination),old=groups.get(key);if(old)old.count++;else groups.set(key,{destination:row.destination,count:1});}
+  return {count:[...groups.values()].reduce((sum,row)=>sum+row.count,0),incomplete,rows:[...groups.values()].sort((a,b)=>b.count-a.count||a.destination.localeCompare(b.destination))};
+ });
+}

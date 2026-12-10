@@ -3,40 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-offline-categories]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-personal-consultation-summary]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-offline-categories
+**Session:** 2026-12-10-personal-consultation-summary
 
-**Active feature:** MOB-FINANCE-OFFLINE-CATEGORIES-01
+**Active feature:** CONSULT-PERSONAL-SUMMARY-01
 
 **State:** in_progress
 
-**Objective:** Show owner-only expense category aggregates in saved mobile monthly and annual Finance summaries.
+**Objective:** Show counselors a scoped destination breakdown of their recorded consultations on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Validated monthly and annual category aggregates
-- Read-only offline display and legacy snapshot compatibility
+- Counselor-owned enquiry and credited consultation summary
+- Web and native destination breakdown
+- Explicit partial scan disclosure
 
 ## Out of scope
 
-- Individual transaction storage, target deployment, phone acceptance and original Espo import recovery
+- Production deployment, target acceptance, original Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-OFFLINE-CATEGORIES-SOURCE | Save only bounded, recognized category totals and display them offline. | passed | Synthetic storage tests verify categories, invalid-category rejection, data minimization and legacy compatibility; native typecheck and suite pass. |
-| FINANCE-OFFLINE-CATEGORIES-EXTERNAL | Verify secure storage and offline rendering on a physical phone. | pending | Not performed; deployment and OTA deferred. |
+| PERSONAL-CONSULT-SUMMARY-SOURCE | Summarize only currently assigned enquiries with role checks and bounded results on web and native. | pending | Synthetic service paging/ownership, mobile API gate/scope, native component, native typecheck/lint and 327 tests passed; CRM verifier passed typecheck, tests and build. Dedicated web-render and scan-limit/reassignment acceptance remain pending. |
+| PERSONAL-CONSULT-SUMMARY-EXTERNAL | Verify target query/load and browser/phone behavior. | pending | Not performed; feature is default off. |
 
 ## Exact next actions
 
-1. Continue approved CRM/mobile source work; verify monthly and annual offline Finance on a physical phone before release.
-   Files: `/Users/fidaali/Proconsulting-App/src/finance-offline-summary.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`
+1. Complete dedicated web-render and scan-limit/reassignment acceptance, then verify target query/load and browser/phone behavior before release.
+   Files: `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/PersonalConsultations.tsx`
 
 2. Await Hermes proof of stopped and drained writers before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -233,12 +234,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Budget review is a live read, not proof of mutation outcome or quiescence; uncertain server locks still require targeted operator recovery.
 - Optional offline Finance summary is available to the same locally authenticated owner for up to one hour; access revocation cannot be checked while offline. Physical device and secure-storage deletion remain unverified.
 - Saved annual Finance aggregates are visible to the locally authenticated owner for up to one hour; revocation cannot be checked offline. Physical storage and logout cleanup are unverified.
+- Personal destination summary scans up to 20 scoped pages (500 visible consultations), marks partial on scan/ownership limits and is a live view, not a historical ownership snapshot. Target load remains unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T03:19:20.445Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T03:36:20.305Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/test.log`
-- **passed**: `npm run build` (2026-12-10T03:36:55.234Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T05:47:40.434Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T05:48:37.938Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/test.log`
+- **passed**: `npm run build` (2026-12-10T05:48:45.773Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

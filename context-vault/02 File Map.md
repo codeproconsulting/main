@@ -1188,3 +1188,5 @@ Native `src/finance-draft.ts` and `src/SavedFinanceDraft.tsx` store and review t
 `app/admin/finance.server.ts` and the `finance-filtered-export` mobile API apply validated Finance filters; native `src/Finance.tsx` confirms and shares the result. [[Sessions/2026-12-10-finance-filtered-export]]
 
 - Finance draft status: `app/admin/finance.server.ts`, `app/admin/mobile-api.ts`, native `src/SavedFinanceDraft.tsx` and `src/mobile-api.ts`.
+
+Personal consultation summary: `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `app/admin/mobile-api.ts`, and native `src/PersonalConsultations.tsx`.

@@ -1206,3 +1206,5 @@ Filtered mobile Finance export requires both the existing native Finance export 
 On 10 December, the configured Appwrite target passed the read-only Finance metadata checker for private expenses, budgets, activities, locks and the receipt bucket. The local scanner socket was not configured, so scanning was not tested. This does not verify VPS runtime configuration, live owner access, actual document scanning, deployment or mobile release. [[Sessions/2026-12-09-mobile-finance-readiness]]
 
 - Mobile expense status inspection requires both `CRM_MOBILE_FINANCE_DRAFT_ENABLED` and `CRM_MOBILE_FINANCE_DRAFT_INSPECT_ENABLED`; both default off. Enable only after authenticated synthetic target and device checks. No deployment performed.
+
+Personal counselor destination summaries require `CRM_PERSONAL_CONSULTATIONS_ENABLED` and `CRM_PERSONAL_CONSULTATION_SUMMARY_ENABLED`; both remain default off pending target load and client acceptance.
