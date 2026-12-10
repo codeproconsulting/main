@@ -1173,3 +1173,5 @@ Personal consultation summary export audits the request, repeats the scoped live
 The native mobile workspace can explicitly store up to five minimized read-only enquiry snapshots in device secure storage after a fresh scoped access check. It is account/origin bound and display-limited; this is separate from queued offline edits. [[Sessions/2026-12-10-offline-enquiry-snapshot]]
 
 Native Finance can explicitly prepare one blank, owner-bound form online for later offline device-draft creation. Consumption precedes blank-draft persistence; actual recording still uses the existing online owner check and stable-ID submission. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]
+
+Native Finance maintains up to five encrypted expense drafts in an owner-bound two-bank store. Each draft retains its own idempotency key and unconfirmed outcome state. [[Sessions/2026-12-10-mobile-finance-draft-queue]]

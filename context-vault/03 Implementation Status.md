@@ -1493,3 +1493,5 @@ Owner finance has a locally verified filtered category and payment-method breakd
 Web Finance now stages same-submission expense recovery and guarded in-memory drafts after uncertain writes; real browser, target and deployment acceptance remain pending. [[Sessions/2026-12-10-web-finance-recovery]]
 
 Prepared cold-offline mobile expense draft creation and background preservation are implemented in local native source; device, target and deployment acceptance remain pending. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]
+
+Native Finance has a locally tested five-draft queue with separate submission IDs. Multi-draft downgrade, phone and target acceptance remain pending. [[Sessions/2026-12-10-mobile-finance-draft-queue]]

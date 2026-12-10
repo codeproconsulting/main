@@ -1216,3 +1216,5 @@ Native video authoring additionally requires `CRM_MOBILE_ARTICLE_VIDEO_ENABLED` 
 Counselor summary export additionally requires `CRM_PERSONAL_CONSULTATION_SUMMARY_EXPORT_ENABLED`; keep default off until target scan/lock performance and browser/device checks pass.
 
 The locally staged prepared mobile expense form requires a matched Finance API with device drafts enabled and a compatible native release; no target or OTA activation has been verified. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]
+
+Before releasing or rolling back the native multi-expense draft queue, test upgrade, process interruption and downgrade with pending drafts. Older clients cannot read a multi-draft queue; preserve drafts and use a compatible client for recovery. Source remains local; no OTA is published. [[Sessions/2026-12-10-mobile-finance-draft-queue]]

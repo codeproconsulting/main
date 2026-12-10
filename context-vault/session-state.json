@@ -1,13 +1,14 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-mobile-finance-offline-preparation",
+  "sessionId": "2026-12-10-mobile-finance-draft-queue",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-OFFLINE-PREP-01",
-  "objective": "Allow the owner to start an encrypted expense draft after a cold offline launch using a previously prepared blank form.",
+  "activeFeature": "MOB-FINANCE-DRAFT-QUEUE-01",
+  "objective": "Allow the owner to retain and independently submit up to five encrypted device expense drafts.",
   "scope": [
-    "Fresh online owner check and explicit one-use form preparation",
-    "Offline draft creation, existing retry-safe online submission and background draft preservation"
+    "Migrate existing single draft without changing its submission ID",
+    "Bounded owner-only draft queue with per-draft uncertain-write protection",
+    "Native review and explicit submission using the existing shared API"
   ],
   "outOfScope": [
     "Production deployment, OTA publication, physical-device and target acceptance",
@@ -15,26 +16,26 @@
   ],
   "acceptance": [
     {
-      "id": "FIN-OFFLINE-PREP-SOURCE",
-      "description": "Prepare online and create a device expense draft offline without reusing the prepared submission ID.",
+      "id": "FIN-DRAFT-QUEUE-SOURCE",
+      "description": "Preserve and submit each device expense independently without silent overwrite.",
       "status": "passed",
-      "evidence": "Synthetic storage and component checks cover owner binding, expiry, one-use deletion, failed deletion, fresh access, offline draft creation, background preservation and navigation guard. Native typecheck/lint/348 tests passed; added focused guard test passed afterward. CRM session verifier passed. Native commits adb143a and f63f986 remain local."
+      "evidence": "Synthetic tests cover legacy migration, five-draft capacity, ID collision, partial storage writes, independent pending state and recording one draft while another remains unconfirmed. Native typecheck/lint/355 tests passed; an additional focused interrupted-bank test passed afterward. CRM session verifier passed. Native commit 0847713 remains local."
     },
     {
-      "id": "FIN-OFFLINE-PREP-TARGET",
-      "description": "Verify preparation, process death and submission on an actual phone with a matched deployed API.",
+      "id": "FIN-DRAFT-QUEUE-TARGET",
+      "description": "Verify process interruption, secure storage, rollback compatibility and owner authorization on phone and target.",
       "status": "pending",
-      "evidence": "Not performed; device, target and release acceptance remain deferred."
+      "evidence": "Not performed; physical-device, target and release acceptance remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next approved mobile/finance workflow. Before release, verify prepared form, process interruption, permission revocation and idempotent submit on an actual phone and target API.",
+      "action": "Continue the next approved mobile and finance source workflow. Before release test queue migration, interrupted storage, same-ID retry and rollback with actual phone and target API.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/finance-preparation.ts",
+        "/Users/fidaali/Proconsulting-App/src/finance-draft.ts",
         "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
-        "/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx"
+        "/Users/fidaali/Proconsulting-App/tests/finance-draft-queue-flow.test.mjs"
       ]
     },
     {
@@ -241,7 +242,8 @@
     "Personal summary export performs two bounded live scans and current-owner checks; it refuses detected changes or incomplete results, but is not an atomic snapshot. Target load and staff-lock duration remain unverified.",
     "Offline enquiry snapshot display expires within one hour or session expiry, but encrypted bytes can persist until explicit deletion or best-effort cleanup. Access reassignment cannot be checked offline. Physical device and target checks remain pending.",
     "Web expense recovery is in-memory only: leaving, reloading or losing the page may lose original values and requires administrator investigation. An absent status cannot rule out a late write; retained locks need reconciliation. Browser and target acceptance remain pending.",
-    "Prepared mobile finance form is blank and owner-bound, expires within one hour or session expiry, and requires an available restored owner session. It is consumed before a blank draft is stored; interruption between these steps requires a new online preparation. Encrypted preparation bytes may persist until consumed or replaced. Target, process-death and device checks are pending."
+    "Prepared mobile finance form is blank and owner-bound, expires within one hour or session expiry, and requires an available restored owner session. It is consumed before a blank draft is stored; interruption between these steps requires a new online preparation. Encrypted preparation bytes may persist until consumed or replaced. Target, process-death and device checks are pending.",
+    "A single finance device draft retains the legacy storage shape; multiple drafts use a new array shape. Older clients cannot read that queue and require the updated client; do not roll back while multiple drafts exist without recovery. Real secure-storage interruption, downgrade, target and phone checks remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -459,24 +461,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:44:57.251Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QZFA7o/typecheck.log"
+      "checkedAt": "2026-12-10T11:51:01.929Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OtnMxs/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:45:50.066Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QZFA7o/test.log"
+      "checkedAt": "2026-12-10T11:51:52.204Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OtnMxs/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:45:57.646Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QZFA7o/build.log"
+      "checkedAt": "2026-12-10T11:51:59.104Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OtnMxs/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T11:46:31.364Z",
+  "updatedAt": "2026-12-10T11:52:31.300Z",
   "verifiedSourceFingerprint": "74294668a77ff4c1e23e6efb2cb998352c627bd503fad6d76f12b268f381aebc"
 }
