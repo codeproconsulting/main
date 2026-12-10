@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-receipt-shortcut]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-budget-review]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-receipt-shortcut
+**Session:** 2026-12-10-budget-review
 
-**Active feature:** MOB-FINANCE-RECEIPT-SHORTCUT-01
+**Active feature:** MOB-FINANCE-BUDGET-REVIEW-01
 
 **State:** in_progress
 
-**Objective:** Open receipt attachment directly after a confirmed mobile expense.
+**Objective:** Allow read-only review of an uncertain mobile budget save without enabling a dangerous retry.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Direct and device-draft confirmed entry receipt shortcut
-- Native receipt capability fallback
+- Current budget comparison following uncertain save or changed background version
+- Preserve blocked write state
 
 ## Out of scope
 
-- Production deployment, physical phone acceptance, original Espo import recovery
+- Lock recovery, production deployment, target or physical phone acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-RECEIPT-SHORTCUT-SOURCE | Offer receipt action using the confirmed expense ID without creating another expense. | passed | Synthetic combined Finance flow confirms a saved device draft reaches the receipt action; missing or malformed expense confirmation leaves the attempted draft locked. Direct receipt action and saved-draft ID propagation are tested. |
-| FINANCE-RECEIPT-SHORTCUT-EXTERNAL | Verify scanner, target and physical phone receipt flow. | pending | Not performed; no deployment or OTA publication. |
+| BUDGET-REVIEW-SOURCE | Show current and attempted budget after owner access check without allowing another save. | passed | Synthetic native interaction checks cover failed save, refreshed budget and continued retry block. |
+| BUDGET-REVIEW-EXTERNAL | Verify authenticated target and physical phone behavior. | pending | Not performed; deployment and OTA remain deferred. |
 
 ## Exact next actions
 
-1. Continue approved mobile Finance work; verify receipt attachment with scanner and physical phone before release.
-   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx`, `/Users/fidaali/Proconsulting-App/src/ExpenseReceipt.tsx`
+1. Continue approved mobile Finance work; verify budget review with authenticated target and phone before release.
+   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs`
 
-2. Await Hermes proof of stopped/drained writers before original Espo import recovery.
+2. Await Hermes proof of stopped and drained writers before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -230,6 +230,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Finance draft inspection route corrected after direct HTTP acceptance detected a POST handler in the loader; authenticated target and phone remain unverified.
 - Automatic Finance refresh is source-only; background and network interruption on a physical phone remain unverified.
 - An incomplete expense confirmation is treated as uncertain and keeps the original device draft; authenticated target and phone receipt verification remain pending.
+- Budget review is a live read, not proof of mutation outcome or quiescence; uncertain server locks still require targeted operator recovery.
 
 ## Verification
 

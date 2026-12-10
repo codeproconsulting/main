@@ -1202,3 +1202,5 @@ MOB-FINANCE-REFRESH-01 stages correct-month refresh after confirmed mobile expen
 MOB-FINANCE-RECEIPT-SHORTCUT-01 stages an immediate receipt action after confirmed direct or device-draft mobile expense entry; existing native/browser receipt capability and access checks apply. Scanner, target, phone and release acceptance remain pending.
 
 MOB-FINANCE-RECEIPT-SHORTCUT-01 combined Finance flow now verifies the receipt action after saved-draft submission. Incomplete confirmation retains the locked draft; target and phone checks remain pending.
+
+MOB-FINANCE-BUDGET-REVIEW-01 stages a read-only mobile comparison of the current and attempted budget after an uncertain save; another save stays blocked and matching values do not establish the write outcome. Synthetic checks pass; target and phone acceptance remain pending.

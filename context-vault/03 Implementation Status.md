@@ -1465,3 +1465,5 @@ Native Finance initial loading is staged and rendered in an isolated synthetic A
 Mobile Finance refreshes the recorded month after confirmed entry and discards stale monthly/yearly read responses after backgrounding; source-only pending target and phone checks.
 
 Mobile Finance offers a receipt shortcut after confirmed expense entry, using existing receipt access checks and capability fallback. Target/scanner and phone acceptance remain pending.
+
+Mobile Finance can inspect the current budget after an uncertain save while retaining its blocked state; this does not resolve locks or establish which write set the value. Target and phone acceptance pending.
