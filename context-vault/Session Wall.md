@@ -3,23 +3,24 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-offline-snapshot-cleanup]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-assigned-first-contact]].
 
 ## Resume here
 
-**Session:** 2026-12-10-offline-snapshot-cleanup
+**Session:** 2026-12-10-assigned-first-contact
 
-**Active feature:** MOB-OFFLINE-ENQUIRY-CLEANUP-01
+**Active feature:** REMIND-ASSIGNED-FIRST-CONTACT-01
 
 **State:** in_progress
 
-**Objective:** Remove expired owned saved-enquiry snapshots when the signed-in account reads secure offline storage.
+**Objective:** Build working-hours escalation for assigned enquiries without a recorded first connection, with current access and owner revalidation.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Account- and origin-scoped expired snapshot cleanup on native
+- Default-off assigned first-contact escalation worker and inbox
+- Scoped web and mobile review workflow
 
 ## Out of scope
 
@@ -30,15 +31,18 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| OFFLINE-CLEANUP-SOURCE | Clean expired owned records while preserving foreign and unrecognized data; report storage errors. | passed | Six synthetic storage tests and native typecheck/lint/362 tests pass; native commit 24ae3c2 local only. |
-| OFFLINE-CLEANUP-DEVICE | Validate expiry and secure storage behavior on a physical device before release. | pending | Physical device, OTA and target acceptance deferred. |
+| ASSIGNED-RESPONSE-CONNECTED | Implement and verify connected worker, current-access inbox and web/mobile flow. | pending | Eligibility predicate and synthetic role, owner, stage, version and connection tests pass. Worker and inbox are not yet connected. |
+| ASSIGNED-RESPONSE-RELEASE | Verify target schema, capacity, working-hours and authenticated web/device behavior before release. | pending | Not performed; no target or worker activation. |
 
 ## Exact next actions
 
-1. Continue the next unfinished approved feature in Feature Ledger; return to authenticated team review and physical device acceptance when available.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-10-team-case-review.md`
+1. Implement separately gated assigned escalation worker with owner/version-bound deduplication and working-hours progress; revalidate owner and recipient under locks. Connect current-access inbox, web and native navigation; test retry, reassignment, recorded connection, revocation and legacy-unknown behavior.
+   Files: `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `app/admin/reminder-policy.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/Reminders.tsx`
 
-2. Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.
+2. Keep team case review target/browser/device acceptance pending; continue independent backlog.
+   Files: `context-vault/Sessions/2026-12-10-team-case-review.md`
+
+3. Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -244,9 +248,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T12:27:06.386Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VfPz6x/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T12:27:59.146Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VfPz6x/test.log`
-- **passed**: `npm run build` (2026-12-10T12:28:07.571Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VfPz6x/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T12:30:13.549Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Iq6oJY/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T12:31:06.462Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Iq6oJY/test.log`
+- **passed**: `npm run build` (2026-12-10T12:31:14.075Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Iq6oJY/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -463,5 +467,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **intakeLanguage**: Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.
 - **teamCaseReview**: Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.
 - **offlineEnquiryCleanup**: Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending.
+- **assignedFirstContact**: Predicate staged only; no worker, notification, target or release action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

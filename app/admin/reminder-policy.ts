@@ -165,6 +165,20 @@ export function currentUnassignedEscalation(lead:Parameters<typeof unassignedEsc
  return workingTimeReached(lead.$createdAt,now,policy);
 }
 
+// Missing connection evidence means unknown history, not proof that contact did not occur.
+// Bind each notice to the current owner so reassignment invalidates older alerts.
+export function assignedFirstContactEligible(
+ lead:Parameters<typeof unassignedEscalationEligible>[0],
+ recipient:Parameters<typeof unassignedEscalationEligible>[1],
+ owner:{$id:string;active:boolean;role:string;revocationPending?:string},
+ notice:Parameters<typeof unassignedEscalationEligible>[2]&{assignedOwner:string},
+){
+ return activeCaseReviewer(recipient)&&activeTaskAssignee(owner)&&Boolean(lead.owner)&&owner.$id===lead.owner&&notice.assignedOwner===lead.owner&&
+  firstConnectedState(lead)==='unknown'&&firstContactStages.some(stage=>stage===lead.stage)&&!lead.duplicateOf&&
+  Number.isSafeInteger(lead.version)&&lead.version>=1&&notice.recipient===recipient.$id&&notice.entityId===lead.$id&&
+  notice.sourceId===lead.$id&&notice.sourceVersion===lead.version&&notice.dueAt===lead.$createdAt;
+}
+
 export function parseFirstResponsePolicy(raw:string):WorkingHoursPolicy|null{
  if(!raw||raw.length>512)return null;
  try{const value=JSON.parse(raw);if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).sort().join(',')!=='days,endMinute,startMinute,targetMinutes,timezone')return null;

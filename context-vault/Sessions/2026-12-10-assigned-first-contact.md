@@ -1,0 +1,5 @@
+# Assigned first-contact escalation
+
+Status: implementation in progress; not connected or active. The original plan calls for escalation when assigned enquiries have no logged first contact. Existing first-response worker covers unassigned enquiries. A shared eligibility predicate now requires an active global-management recipient, active assigned owner, current owner and enquiry version, an open first-contact stage, and no valid recorded connection. Missing evidence means unknown history, not proof that contact did not happen; alert copy and reports must preserve this distinction.
+
+Next: design and implement a separate default-off worker/inbox path, version- and owner-bound idempotency, working-hours progress and lock reconciliation, current recipient/owner revalidation, scoped web/native links and settings/capability behavior. Cover reassignment, connection recorded while processing, legacy unknown history, retries, revocation, concurrent edits and missed schedules before acceptance. Verify schema/index needs and target capacity; no new schema, worker activation, notifications, provider delivery or target changes have occurred in this checkpoint.
