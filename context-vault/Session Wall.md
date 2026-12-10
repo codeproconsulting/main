@@ -3,40 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-budget-review]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-offline-summary]].
 
 ## Resume here
 
-**Session:** 2026-12-10-budget-review
+**Session:** 2026-12-10-finance-offline-summary
 
-**Active feature:** MOB-FINANCE-BUDGET-REVIEW-01
+**Active feature:** MOB-FINANCE-OFFLINE-SUMMARY-01
 
 **State:** in_progress
 
-**Objective:** Allow read-only review of an uncertain mobile budget save without enabling a dangerous retry.
+**Objective:** Allow an owner to explicitly save a short-lived, read-only mobile Finance summary for offline use.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Current budget comparison following uncertain save or changed background version
-- Preserve blocked write state
+- Owner-authorized monthly aggregate snapshot
+- Encrypted expiry and sign-out removal
+- Read-only offline display
 
 ## Out of scope
 
-- Lock recovery, production deployment, target or physical phone acceptance
+- Offline Finance writes, target deployment, physical device acceptance, original Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| BUDGET-REVIEW-SOURCE | Show current and attempted budget after owner access check without allowing another save. | passed | Synthetic native interaction checks cover failed save, refreshed budget and continued retry block. |
-| BUDGET-REVIEW-EXTERNAL | Verify authenticated target and physical phone behavior. | pending | Not performed; deployment and OTA remain deferred. |
+| FINANCE-OFFLINE-SUMMARY-SOURCE | Save and review minimal time-limited owner summary without enabling writes. | passed | Synthetic secure storage and Finance interaction tests cover owner binding, expiration, minimal fields, removal and read-only review. Fresh server authorization is required to save. |
+| FINANCE-OFFLINE-SUMMARY-EXTERNAL | Verify secure storage lifecycle and offline use on a physical phone. | pending | Not performed; no OTA or deployment. |
 
 ## Exact next actions
 
-1. Continue approved mobile Finance work; verify budget review with authenticated target and phone before release.
-   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs`
+1. Verify physical phone process death, logout, expiry and offline summary access before release; continue approved source features.
+   Files: `/Users/fidaali/Proconsulting-App/src/finance-offline-summary.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
 2. Await Hermes proof of stopped and drained writers before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -231,6 +232,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Automatic Finance refresh is source-only; background and network interruption on a physical phone remain unverified.
 - An incomplete expense confirmation is treated as uncertain and keeps the original device draft; authenticated target and phone receipt verification remain pending.
 - Budget review is a live read, not proof of mutation outcome or quiescence; uncertain server locks still require targeted operator recovery.
+- Optional offline Finance summary is available to the same locally authenticated owner for up to one hour; access revocation cannot be checked while offline. Physical device and secure-storage deletion remain unverified.
 
 ## Verification
 

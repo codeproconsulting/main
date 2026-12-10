@@ -1,38 +1,40 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-budget-review",
+  "sessionId": "2026-12-10-finance-offline-summary",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-BUDGET-REVIEW-01",
-  "objective": "Allow read-only review of an uncertain mobile budget save without enabling a dangerous retry.",
+  "activeFeature": "MOB-FINANCE-OFFLINE-SUMMARY-01",
+  "objective": "Allow an owner to explicitly save a short-lived, read-only mobile Finance summary for offline use.",
   "scope": [
-    "Current budget comparison following uncertain save or changed background version",
-    "Preserve blocked write state"
+    "Owner-authorized monthly aggregate snapshot",
+    "Encrypted expiry and sign-out removal",
+    "Read-only offline display"
   ],
   "outOfScope": [
-    "Lock recovery, production deployment, target or physical phone acceptance"
+    "Offline Finance writes, target deployment, physical device acceptance, original Espo import recovery"
   ],
   "acceptance": [
     {
-      "id": "BUDGET-REVIEW-SOURCE",
-      "description": "Show current and attempted budget after owner access check without allowing another save.",
+      "id": "FINANCE-OFFLINE-SUMMARY-SOURCE",
+      "description": "Save and review minimal time-limited owner summary without enabling writes.",
       "status": "passed",
-      "evidence": "Synthetic native interaction checks cover failed save, refreshed budget and continued retry block."
+      "evidence": "Synthetic secure storage and Finance interaction tests cover owner binding, expiration, minimal fields, removal and read-only review. Fresh server authorization is required to save."
     },
     {
-      "id": "BUDGET-REVIEW-EXTERNAL",
-      "description": "Verify authenticated target and physical phone behavior.",
+      "id": "FINANCE-OFFLINE-SUMMARY-EXTERNAL",
+      "description": "Verify secure storage lifecycle and offline use on a physical phone.",
       "status": "pending",
-      "evidence": "Not performed; deployment and OTA remain deferred."
+      "evidence": "Not performed; no OTA or deployment."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved mobile Finance work; verify budget review with authenticated target and phone before release.",
+      "action": "Verify physical phone process death, logout, expiry and offline summary access before release; continue approved source features.",
       "files": [
+        "/Users/fidaali/Proconsulting-App/src/finance-offline-summary.ts",
         "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
-        "/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs"
+        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     },
     {
@@ -231,7 +233,8 @@
     "Finance draft inspection route corrected after direct HTTP acceptance detected a POST handler in the loader; authenticated target and phone remain unverified.",
     "Automatic Finance refresh is source-only; background and network interruption on a physical phone remain unverified.",
     "An incomplete expense confirmation is treated as uncertain and keeps the original device draft; authenticated target and phone receipt verification remain pending.",
-    "Budget review is a live read, not proof of mutation outcome or quiescence; uncertain server locks still require targeted operator recovery."
+    "Budget review is a live read, not proof of mutation outcome or quiescence; uncertain server locks still require targeted operator recovery.",
+    "Optional offline Finance summary is available to the same locally authenticated owner for up to one hour; access revocation cannot be checked while offline. Physical device and secure-storage deletion remain unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -467,6 +470,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T05:34:08.146Z",
+  "updatedAt": "2026-12-10T05:37:20.997Z",
   "verifiedSourceFingerprint": "d3f43d9100bf83b0345856fc780b21f5b8979d8cefe1cbb1b5dffd394b3b626c"
 }

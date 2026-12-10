@@ -1467,3 +1467,5 @@ Mobile Finance refreshes the recorded month after confirmed entry and discards s
 Mobile Finance offers a receipt shortcut after confirmed expense entry, using existing receipt access checks and capability fallback. Target/scanner and phone acceptance remain pending.
 
 Mobile Finance can inspect the current budget after an uncertain save while retaining its blocked state; this does not resolve locks or establish which write set the value. Target and phone acceptance pending.
+
+Mobile Finance supports an explicitly saved, owner-bound one-hour maximum offline monthly total and budget summary. It excludes detailed expenses, is read-only and cannot detect revoked access offline; device and release acceptance pending.

@@ -1153,3 +1153,5 @@ Ghost featured reconciliation remains a manual per-article action through the ex
 Native filtered Finance exports use the owner-scoped bounded server report and audited CSV response; filters are applied to a live re-read rather than a stored snapshot. [[Sessions/2026-12-10-finance-filtered-export]]
 
 - Mobile Finance uses an owner-only read-only status comparison for uncertain device drafts; it compares the original submission identity and values and rechecks access. It does not release locks or prove delayed writes have drained.
+
+An optional mobile Finance aggregate snapshot uses device-only secure storage, bound to the owner and origin, with expiry capped by one hour and session lifetime. No detailed transactions or write capability are included.
