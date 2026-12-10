@@ -32,13 +32,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FIN-WEB-RECOVERY-SOURCE | Keep uncertain submissions unchanged and distinguish matching, absent, voided and conflicting outcomes. | passed | Synthetic action and component checks cover uncertainty, private no-store response, matching/voided/absent/conflict, locked fields, navigation guard and missing form data. CRM session verifier typecheck/tests/build passed. |
+| FIN-WEB-RECOVERY-SOURCE | Keep uncertain submissions unchanged and distinguish matching, absent, voided and conflicting outcomes. | passed | Synthetic action and component checks plus actual memory-router submission/navigation cover uncertainty, no-store response, matching/voided/absent/conflict, locked fields, lost values and departure. CRM session verifier typecheck/tests/build passed. |
 | FIN-WEB-RECOVERY-TARGET | Verify browser and live owner-only recovery against target Appwrite and interrupted requests. | pending | Not performed; deployed finance API, target and browser acceptance remain deferred. |
 
 ## Exact next actions
 
-1. Continue approved finance and mobile workflows. Exercise web recovery against synthetic browser and disposable target before deployment; inspect any retained lock before retry.
-   Files: `app/admin/finance.tsx`, `app/admin/finance.server.ts`, `tests/finance-recovery-action.test.mjs`, `tests/finance-recovery-ui.test.mjs`
+1. Continue the next approved finance or mobile source workflow. Exercise expense recovery in a real browser and against disposable Appwrite with delayed writes before release.
+   Files: `app/admin/finance.tsx`, `app/admin/finance.server.ts`, `tests/finance-recovery-router.test.mjs`, `context-vault/Feature Ledger.md`
 
 2. Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -243,9 +243,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T11:34:33.599Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T11:35:24.436Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/test.log`
-- **passed**: `npm run build` (2026-12-10T11:35:31.435Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T11:39:37.468Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T11:40:29.174Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/test.log`
+- **passed**: `npm run build` (2026-12-10T11:40:36.946Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

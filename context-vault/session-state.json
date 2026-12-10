@@ -19,7 +19,7 @@
       "id": "FIN-WEB-RECOVERY-SOURCE",
       "description": "Keep uncertain submissions unchanged and distinguish matching, absent, voided and conflicting outcomes.",
       "status": "passed",
-      "evidence": "Synthetic action and component checks cover uncertainty, private no-store response, matching/voided/absent/conflict, locked fields, navigation guard and missing form data. CRM session verifier typecheck/tests/build passed."
+      "evidence": "Synthetic action and component checks plus actual memory-router submission/navigation cover uncertainty, no-store response, matching/voided/absent/conflict, locked fields, lost values and departure. CRM session verifier typecheck/tests/build passed."
     },
     {
       "id": "FIN-WEB-RECOVERY-TARGET",
@@ -31,12 +31,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved finance and mobile workflows. Exercise web recovery against synthetic browser and disposable target before deployment; inspect any retained lock before retry.",
+      "action": "Continue the next approved finance or mobile source workflow. Exercise expense recovery in a real browser and against disposable Appwrite with delayed writes before release.",
       "files": [
         "app/admin/finance.tsx",
         "app/admin/finance.server.ts",
-        "tests/finance-recovery-action.test.mjs",
-        "tests/finance-recovery-ui.test.mjs"
+        "tests/finance-recovery-router.test.mjs",
+        "context-vault/Feature Ledger.md"
       ]
     },
     {
@@ -460,24 +460,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:34:33.599Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/typecheck.log"
+      "checkedAt": "2026-12-10T11:39:37.468Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:35:24.436Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/test.log"
+      "checkedAt": "2026-12-10T11:40:29.174Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:35:31.435Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/build.log"
+      "checkedAt": "2026-12-10T11:40:36.946Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T11:35:59.489Z",
-  "verifiedSourceFingerprint": "326e797f3fb995f8df54031930504873f96779fe01f159472781143796d9e098"
+  "updatedAt": "2026-12-10T11:40:53.712Z",
+  "verifiedSourceFingerprint": "74294668a77ff4c1e23e6efb2cb998352c627bd503fad6d76f12b268f381aebc"
 }

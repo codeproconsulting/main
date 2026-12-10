@@ -556,6 +556,7 @@
   "tests/expense-search.test.mjs": "95b1a719fe56d03820c29dc35887b030d2178bd87e0703e3190f7430c07b432f",
   "tests/finance-readiness.test.mjs": "b6c88217c6634c4038f4891b9292df891d8b9c8679cc8b6a767bc40af79f033e",
   "tests/finance-recovery-action.test.mjs": "a9e509ae732b3d0675ec1e4b997515b12ce11f2e6af1cd91952720dfaa71972d",
+  "tests/finance-recovery-router.test.mjs": "18f6ce6db6fc5d705124a54ee533f79feefbe933ceb20335ac6f86a8b479ce53",
   "tests/finance-recovery-ui.test.mjs": "f62993869c06a19545be6826f3378b9f9846c15ab8b517f1b93bf52f8969dba8",
   "tests/finance.test.mjs": "efcc6f926f3f795f64fdddfb612597948f3aaab535f7cb216ab835e4d40f4f77",
   "tests/first-response-restart.test.mjs": "2c9dabcbb1babb8b11026c3cf4d04ab58a729a5b1b59f4656e1ca40a78900745",
