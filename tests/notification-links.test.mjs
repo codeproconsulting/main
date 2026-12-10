@@ -11,3 +11,4 @@ test('current reminder targets preserve legacy/restricted routing and scoped rec
  }
  assert.equal(notificationLink({kind:'task',sourceId:'id/with?query',entityId:'lead'},true).to,'/admin/tasks/id%2Fwith%3Fquery');
 });
+test('assigned contact escalation opens its associated enquiry',()=>{assert.deepEqual(notificationLink({kind:'assigned-first-contact',sourceId:'lead-id',entityId:'lead-id'}),{to:'/admin/leads/lead-id',label:'Open lead →'});});

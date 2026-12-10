@@ -18,7 +18,7 @@
       "id": "ASSIGNED-RESPONSE-CONNECTED",
       "description": "Implement and verify connected worker, current-access inbox and web/mobile flow.",
       "status": "pending",
-      "evidence": "Default-off worker, scoped inbox, mobile projection and web/native policy explanations staged. Synthetic worker versus actual contact/lead services, mobile HTTP, long-schedule recovery, native typecheck/lint/363 tests and CRM typecheck/tests/build pass. Authenticated rendered full workflow and real multiprocess concurrency remain pending."
+      "evidence": "Default-off worker, scoped inbox, mobile projection and web/native policy explanations staged. Synthetic authenticated web load/read, native rendered open/read, worker versus contact/lead services, mobile HTTP and long-schedule recovery pass; native typecheck/lint/364 tests and CRM typecheck/tests/build pass. Real browser/device and multiprocess remain pending."
     },
     {
       "id": "ASSIGNED-RESPONSE-RELEASE",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify authenticated rendered web/native assigned first-contact reminder and settings flow, and real multiprocess assignment/contact races; address failures. Target schema/index and release require separate authorization.",
+      "action": "Continue the next independent approved feature; retain real browser/device, multiprocess race and target schema/release acceptance for assigned-contact escalation.",
       "files": [
         "tests/mobile-api.test.mjs",
         "tests/reminders.test.mjs",
@@ -467,31 +467,31 @@
     "intakeLanguage": "Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.",
     "teamCaseReview": "Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.",
     "offlineEnquiryCleanup": "Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending.",
-    "assignedFirstContact": "Default-off connected web/native source staged; mobile commit 0b16728 local only. Optional notification owner field unprovisioned; rendered, multiprocess, target, device and activation pending."
+    "assignedFirstContact": "Default-off connected web/native source staged; mobile commits 0b16728 and 98bec64 local only. Optional notification owner field unprovisioned; real browser/device, multiprocess, target and activation pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:47:05.554Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UFHBeS/typecheck.log"
+      "checkedAt": "2026-12-10T12:50:14.442Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9YZwQC/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:47:57.059Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UFHBeS/test.log"
+      "checkedAt": "2026-12-10T12:51:08.392Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9YZwQC/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:48:04.685Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-UFHBeS/build.log"
+      "checkedAt": "2026-12-10T12:51:15.508Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9YZwQC/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T12:48:13.034Z",
-  "verifiedSourceFingerprint": "ed0141dc7efa7be3dc4e4a557e66fb981e71db49cdfaf537ae18ca331e7f980a"
+  "updatedAt": "2026-12-10T12:51:27.295Z",
+  "verifiedSourceFingerprint": "841a48980a88abbda15a390ac6f981a057eeab7da31e27ba7b3ef001f0d11f56"
 }
