@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SUMMARY-SOURCE | Verify scoped bounded summary, web and mobile API and presentation. | pending | Synthetic service, authenticated web/mobile route and native interaction checks pass; CRM typecheck/tests/build and native typecheck/lint/365 tests pass. Rendered web and full integration acceptance remain pending. |
+| SUMMARY-SOURCE | Verify scoped bounded summary, web and mobile API and presentation. | passed | Synthetic scoped service, authenticated web/mobile routes, rendered web partial/unavailable states and native account-switch interactions pass. CRM verifier and native typecheck/lint pass; native 11e5eff local only. |
 | SUMMARY-RELEASE | Verify target read cost, authenticated browser/device presentation and coordinated release. | pending | Default-off; no target, device, deployment or OTA action. |
 
 ## Exact next actions
 
-1. Verify rendered web dashboard and account-switch/foreground native behavior, then check any remaining local feature acceptance. Defer target read cost and device release checks.
+1. Continue the next approved feature; defer unread summary target read-cost and real browser/device release acceptance.
    Files: `app/admin/overview.tsx`, `app/admin/notifications.server.ts`, `/Users/fidaali/Proconsulting-App/src/ReminderSummary.tsx`
 
 2. Continue next approved backlog feature; retain assigned-contact target/browser/device and multiprocess acceptance as pending.
@@ -250,9 +250,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T12:56:44.647Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wF9bz7/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T12:57:38.383Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wF9bz7/test.log`
-- **passed**: `npm run build` (2026-12-10T12:57:45.753Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wF9bz7/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T12:59:15.445Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wEtYES/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T13:00:09.044Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wEtYES/test.log`
+- **passed**: `npm run build` (2026-12-10T13:00:16.313Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wEtYES/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -470,7 +470,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **teamCaseReview**: Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.
 - **offlineEnquiryCleanup**: Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending.
 - **assignedFirstContact**: Default-off connected web/native source staged; mobile commits 0b16728 and 98bec64 local only. Optional notification owner field unprovisioned; real browser/device, multiprocess, target and activation pending.
-- **reminderSummary**: Web/native source staged, default-off. Native commit 0801742 local only; target load, browser/device and release pending.
+- **reminderSummary**: Locally accepted source behind default-off flags; native commits 0801742 and 11e5eff local. Target load, browser/device and release pending.
 - **gitPush**: Fresh fetch confirmed remote crm-workspace at c9304e8; earlier SSH push disconnected after updating that ref. Later commits remained local at checkpoint.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

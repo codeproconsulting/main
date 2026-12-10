@@ -17,8 +17,8 @@
     {
       "id": "SUMMARY-SOURCE",
       "description": "Verify scoped bounded summary, web and mobile API and presentation.",
-      "status": "pending",
-      "evidence": "Synthetic service, authenticated web/mobile route and native interaction checks pass; CRM typecheck/tests/build and native typecheck/lint/365 tests pass. Rendered web and full integration acceptance remain pending."
+      "status": "passed",
+      "evidence": "Synthetic scoped service, authenticated web/mobile routes, rendered web partial/unavailable states and native account-switch interactions pass. CRM verifier and native typecheck/lint pass; native 11e5eff local only."
     },
     {
       "id": "SUMMARY-RELEASE",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify rendered web dashboard and account-switch/foreground native behavior, then check any remaining local feature acceptance. Defer target read cost and device release checks.",
+      "action": "Continue the next approved feature; defer unread summary target read-cost and real browser/device release acceptance.",
       "files": [
         "app/admin/overview.tsx",
         "app/admin/notifications.server.ts",
@@ -468,7 +468,7 @@
     "teamCaseReview": "Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.",
     "offlineEnquiryCleanup": "Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending.",
     "assignedFirstContact": "Default-off connected web/native source staged; mobile commits 0b16728 and 98bec64 local only. Optional notification owner field unprovisioned; real browser/device, multiprocess, target and activation pending.",
-    "reminderSummary": "Web/native source staged, default-off. Native commit 0801742 local only; target load, browser/device and release pending.",
+    "reminderSummary": "Locally accepted source behind default-off flags; native commits 0801742 and 11e5eff local. Target load, browser/device and release pending.",
     "gitPush": "Fresh fetch confirmed remote crm-workspace at c9304e8; earlier SSH push disconnected after updating that ref. Later commits remained local at checkpoint."
   },
   "checks": [
@@ -476,24 +476,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:56:44.647Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wF9bz7/typecheck.log"
+      "checkedAt": "2026-12-10T12:59:15.445Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wEtYES/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:57:38.383Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wF9bz7/test.log"
+      "checkedAt": "2026-12-10T13:00:09.044Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wEtYES/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:57:45.753Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wF9bz7/build.log"
+      "checkedAt": "2026-12-10T13:00:16.313Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wEtYES/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T12:58:01.521Z",
-  "verifiedSourceFingerprint": "fc410f6259f7c57678063d7af222de7edc204af3500da65698627e5b3c4d7f03"
+  "updatedAt": "2026-12-10T13:00:26.866Z",
+  "verifiedSourceFingerprint": "4f4df64dc536f7dc1024560b155b2c8d1c4f20e990832a30e0870c4cbd57e5cd"
 }
