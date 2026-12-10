@@ -1084,3 +1084,5 @@ Approved video URLs are normalized to a strict YouTube-nocookie or Vimeo player 
 Native video operations use a separate default-off capability; older clients continue treating video markup as protected. Unfinished forms follow existing private visual recovery safeguards.
 
 Offline enquiry detail is opt-in, minimized, read-only and limited to five snapshots; access changes cannot be verified offline. Expiry limits display, not guaranteed physical deletion. [[Sessions/2026-12-10-offline-enquiry-snapshot]]
+
+Offline expense preparation requires an explicit fresh owner-authorized online read and consumes the blank form before storing a draft. A lost preparation is recreated online rather than risking submission ID reuse. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]

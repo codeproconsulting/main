@@ -1,42 +1,40 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-web-finance-recovery",
+  "sessionId": "2026-12-10-mobile-finance-offline-preparation",
   "sessionStatus": "in_progress",
-  "activeFeature": "FIN-WEB-EXPENSE-RECOVERY-01",
-  "objective": "Protect web expense drafts and make uncertain expense submissions reviewable without creating a second expense.",
+  "activeFeature": "MOB-FINANCE-OFFLINE-PREP-01",
+  "objective": "Allow the owner to start an encrypted expense draft after a cold offline launch using a previously prepared blank form.",
   "scope": [
-    "Retain original in-memory form and same submission ID after an uncertain result",
-    "Owner-only current status inspection, confirmation and safe retry",
-    "Draft navigation and competing-action safeguards"
+    "Fresh online owner check and explicit one-use form preparation",
+    "Offline draft creation, existing retry-safe online submission and background draft preservation"
   ],
   "outOfScope": [
-    "Production deployment, real target and browser acceptance",
+    "Production deployment, OTA publication, physical-device and target acceptance",
     "Espo import recovery pending Hermes writer-drain verification"
   ],
   "acceptance": [
     {
-      "id": "FIN-WEB-RECOVERY-SOURCE",
-      "description": "Keep uncertain submissions unchanged and distinguish matching, absent, voided and conflicting outcomes.",
+      "id": "FIN-OFFLINE-PREP-SOURCE",
+      "description": "Prepare online and create a device expense draft offline without reusing the prepared submission ID.",
       "status": "passed",
-      "evidence": "Synthetic action and component checks plus actual memory-router submission/navigation cover uncertainty, no-store response, matching/voided/absent/conflict, locked fields, lost values and departure. CRM session verifier typecheck/tests/build passed."
+      "evidence": "Synthetic storage and component checks cover owner binding, expiry, one-use deletion, failed deletion, fresh access, offline draft creation, background preservation and navigation guard. Native typecheck/lint/348 tests passed; added focused guard test passed afterward. CRM session verifier passed. Native commits adb143a and f63f986 remain local."
     },
     {
-      "id": "FIN-WEB-RECOVERY-TARGET",
-      "description": "Verify browser and live owner-only recovery against target Appwrite and interrupted requests.",
+      "id": "FIN-OFFLINE-PREP-TARGET",
+      "description": "Verify preparation, process death and submission on an actual phone with a matched deployed API.",
       "status": "pending",
-      "evidence": "Not performed; deployed finance API, target and browser acceptance remain deferred."
+      "evidence": "Not performed; device, target and release acceptance remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next approved finance or mobile source workflow. Exercise expense recovery in a real browser and against disposable Appwrite with delayed writes before release.",
+      "action": "Continue the next approved mobile/finance workflow. Before release, verify prepared form, process interruption, permission revocation and idempotent submit on an actual phone and target API.",
       "files": [
-        "app/admin/finance.tsx",
-        "app/admin/finance.server.ts",
-        "tests/finance-recovery-router.test.mjs",
-        "context-vault/Feature Ledger.md"
+        "/Users/fidaali/Proconsulting-App/src/finance-preparation.ts",
+        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
+        "/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx"
       ]
     },
     {
@@ -242,7 +240,8 @@
     "Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping.",
     "Personal summary export performs two bounded live scans and current-owner checks; it refuses detected changes or incomplete results, but is not an atomic snapshot. Target load and staff-lock duration remain unverified.",
     "Offline enquiry snapshot display expires within one hour or session expiry, but encrypted bytes can persist until explicit deletion or best-effort cleanup. Access reassignment cannot be checked offline. Physical device and target checks remain pending.",
-    "Web expense recovery is in-memory only: leaving, reloading or losing the page may lose original values and requires administrator investigation. An absent status cannot rule out a late write; retained locks need reconciliation. Browser and target acceptance remain pending."
+    "Web expense recovery is in-memory only: leaving, reloading or losing the page may lose original values and requires administrator investigation. An absent status cannot rule out a late write; retained locks need reconciliation. Browser and target acceptance remain pending.",
+    "Prepared mobile finance form is blank and owner-bound, expires within one hour or session expiry, and requires an available restored owner session. It is consumed before a blank draft is stored; interruption between these steps requires a new online preparation. Encrypted preparation bytes may persist until consumed or replaced. Target, process-death and device checks are pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -460,24 +459,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:39:37.468Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/typecheck.log"
+      "checkedAt": "2026-12-10T11:44:57.251Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QZFA7o/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:40:29.174Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/test.log"
+      "checkedAt": "2026-12-10T11:45:50.066Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QZFA7o/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:40:36.946Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/build.log"
+      "checkedAt": "2026-12-10T11:45:57.646Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QZFA7o/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T11:40:53.712Z",
+  "updatedAt": "2026-12-10T11:46:31.364Z",
   "verifiedSourceFingerprint": "74294668a77ff4c1e23e6efb2cb998352c627bd503fad6d76f12b268f381aebc"
 }

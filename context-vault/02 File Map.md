@@ -1198,3 +1198,5 @@ Native video authoring also uses `app/admin/mobile-visual-blocks.server.ts`, `ap
 Personal summary export uses `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `app/admin/mobile-api.ts`, and native `src/PersonalConsultations.tsx`.
 
 Native source outside this checkout: `src/OfflineEnquiry.tsx` handles the explicit read-only snapshot flow and `src/offline-enquiry.ts` validates and stores it. [[Sessions/2026-12-10-offline-enquiry-snapshot]]
+
+Native `src/finance-preparation.ts` stores and consumes the one-use blank offline expense form; `src/Finance.tsx` connects it to the existing device-draft editor. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]

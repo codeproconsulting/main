@@ -3,42 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-web-finance-recovery]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-mobile-finance-offline-preparation]].
 
 ## Resume here
 
-**Session:** 2026-12-10-web-finance-recovery
+**Session:** 2026-12-10-mobile-finance-offline-preparation
 
-**Active feature:** FIN-WEB-EXPENSE-RECOVERY-01
+**Active feature:** MOB-FINANCE-OFFLINE-PREP-01
 
 **State:** in_progress
 
-**Objective:** Protect web expense drafts and make uncertain expense submissions reviewable without creating a second expense.
+**Objective:** Allow the owner to start an encrypted expense draft after a cold offline launch using a previously prepared blank form.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Retain original in-memory form and same submission ID after an uncertain result
-- Owner-only current status inspection, confirmation and safe retry
-- Draft navigation and competing-action safeguards
+- Fresh online owner check and explicit one-use form preparation
+- Offline draft creation, existing retry-safe online submission and background draft preservation
 
 ## Out of scope
 
-- Production deployment, real target and browser acceptance
+- Production deployment, OTA publication, physical-device and target acceptance
 - Espo import recovery pending Hermes writer-drain verification
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FIN-WEB-RECOVERY-SOURCE | Keep uncertain submissions unchanged and distinguish matching, absent, voided and conflicting outcomes. | passed | Synthetic action and component checks plus actual memory-router submission/navigation cover uncertainty, no-store response, matching/voided/absent/conflict, locked fields, lost values and departure. CRM session verifier typecheck/tests/build passed. |
-| FIN-WEB-RECOVERY-TARGET | Verify browser and live owner-only recovery against target Appwrite and interrupted requests. | pending | Not performed; deployed finance API, target and browser acceptance remain deferred. |
+| FIN-OFFLINE-PREP-SOURCE | Prepare online and create a device expense draft offline without reusing the prepared submission ID. | passed | Synthetic storage and component checks cover owner binding, expiry, one-use deletion, failed deletion, fresh access, offline draft creation, background preservation and navigation guard. Native typecheck/lint/348 tests passed; added focused guard test passed afterward. CRM session verifier passed. Native commits adb143a and f63f986 remain local. |
+| FIN-OFFLINE-PREP-TARGET | Verify preparation, process death and submission on an actual phone with a matched deployed API. | pending | Not performed; device, target and release acceptance remain deferred. |
 
 ## Exact next actions
 
-1. Continue the next approved finance or mobile source workflow. Exercise expense recovery in a real browser and against disposable Appwrite with delayed writes before release.
-   Files: `app/admin/finance.tsx`, `app/admin/finance.server.ts`, `tests/finance-recovery-router.test.mjs`, `context-vault/Feature Ledger.md`
+1. Continue the next approved mobile/finance workflow. Before release, verify prepared form, process interruption, permission revocation and idempotent submit on an actual phone and target API.
+   Files: `/Users/fidaali/Proconsulting-App/src/finance-preparation.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx`
 
 2. Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -240,12 +239,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Personal summary export performs two bounded live scans and current-owner checks; it refuses detected changes or incomplete results, but is not an atomic snapshot. Target load and staff-lock duration remain unverified.
 - Offline enquiry snapshot display expires within one hour or session expiry, but encrypted bytes can persist until explicit deletion or best-effort cleanup. Access reassignment cannot be checked offline. Physical device and target checks remain pending.
 - Web expense recovery is in-memory only: leaving, reloading or losing the page may lose original values and requires administrator investigation. An absent status cannot rule out a late write; retained locks need reconciliation. Browser and target acceptance remain pending.
+- Prepared mobile finance form is blank and owner-bound, expires within one hour or session expiry, and requires an available restored owner session. It is consumed before a blank draft is stored; interruption between these steps requires a new online preparation. Encrypted preparation bytes may persist until consumed or replaced. Target, process-death and device checks are pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T11:39:37.468Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T11:40:29.174Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/test.log`
-- **passed**: `npm run build` (2026-12-10T11:40:36.946Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fzztwQ/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T11:44:57.251Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QZFA7o/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T11:45:50.066Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QZFA7o/test.log`
+- **passed**: `npm run build` (2026-12-10T11:45:57.646Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-QZFA7o/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

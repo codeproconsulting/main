@@ -1491,3 +1491,5 @@ Up to five opt-in native enquiry snapshots are implemented in local source with 
 Owner finance has a locally verified filtered category and payment-method breakdown on web and native; target, browser and phone acceptance remain pending. [[Sessions/2026-12-10-finance-spending-breakdown]]
 
 Web Finance now stages same-submission expense recovery and guarded in-memory drafts after uncertain writes; real browser, target and deployment acceptance remain pending. [[Sessions/2026-12-10-web-finance-recovery]]
+
+Prepared cold-offline mobile expense draft creation and background preservation are implemented in local native source; device, target and deployment acceptance remain pending. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]

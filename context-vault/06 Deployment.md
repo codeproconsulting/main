@@ -1214,3 +1214,5 @@ Appwrite article video playback requires target browser/CSP and third-party cons
 Native video authoring additionally requires `CRM_MOBILE_ARTICLE_VIDEO_ENABLED` alongside the existing native visual editor gate. Both require coordinated server/mobile rollout and target/CSP/device verification.
 
 Counselor summary export additionally requires `CRM_PERSONAL_CONSULTATION_SUMMARY_EXPORT_ENABLED`; keep default off until target scan/lock performance and browser/device checks pass.
+
+The locally staged prepared mobile expense form requires a matched Finance API with device drafts enabled and a compatible native release; no target or OTA activation has been verified. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]

@@ -1171,3 +1171,5 @@ Native video structure operations are versioned, independently capability-gated 
 Personal consultation summary export audits the request, repeats the scoped live scan and refuses incomplete or changed results. This reduces stale results but does not make the report an atomic snapshot.
 
 The native mobile workspace can explicitly store up to five minimized read-only enquiry snapshots in device secure storage after a fresh scoped access check. It is account/origin bound and display-limited; this is separate from queued offline edits. [[Sessions/2026-12-10-offline-enquiry-snapshot]]
+
+Native Finance can explicitly prepare one blank, owner-bound form online for later offline device-draft creation. Consumption precedes blank-draft persistence; actual recording still uses the existing online owner check and stable-ID submission. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]
