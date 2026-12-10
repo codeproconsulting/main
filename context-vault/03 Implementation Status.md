@@ -1457,3 +1457,5 @@ Mobile Finance month/date improvements are source-only; device and release accep
 Native Finance can stage one account-bound private expense draft with explicit online recording; capability, device and target acceptance remain pending. [[Sessions/2026-12-10-finance-device-draft]]
 
 Mobile filtered expense export is source-only and default-off. It re-reads current data and does not establish deployment or device acceptance. [[Sessions/2026-12-10-finance-filtered-export]]
+
+Native Finance initial loading is staged and rendered in an isolated synthetic Android preview; target and physical-phone acceptance remain pending. [[Sessions/2026-12-10-finance-initial-load]]

@@ -1,27 +1,27 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-finance-filtered-export",
+  "sessionId": "2026-12-10-finance-initial-load",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-FILTERED-EXPORT-01",
-  "objective": "Offer audited filtered monthly expense export from mobile Finance.",
+  "activeFeature": "MOB-FINANCE-INITIAL-LOAD-01",
+  "objective": "Show the current Finance month automatically while preserving private drafts and access controls.",
   "scope": [
-    "Owner-only live filtered export",
-    "Native confirmation and share"
+    "Load current month after checking for a device draft",
+    "Verify native Finance entry with synthetic data"
   ],
   "outOfScope": [
-    "Production deployment and Espo import recovery"
+    "Production deployment, physical-phone acceptance and original Espo lock recovery"
   ],
   "acceptance": [
     {
-      "id": "FINANCE-FILTERED-SOURCE",
-      "description": "Export the selected expense filters with current owner checks and audit.",
+      "id": "FINANCE-INITIAL-LOAD-SOURCE",
+      "description": "Open Finance with its current month without losing or automatically submitting a saved draft.",
       "status": "passed",
-      "evidence": "CRM typecheck/tests/build and native typecheck/lint/317 tests passed; synthetic filtered export checks owner authorization, audit, formula escaping and native confirmation."
+      "evidence": "Native typecheck/lint and 318 tests passed; actual Finance component rendered with synthetic adapter on the Android emulator, showing automatic overview and entry tab. Complete shell and real target were not used."
     },
     {
-      "id": "FINANCE-FILTERED-EXTERNAL",
-      "description": "Verify target permissions, load and device sharing before release.",
+      "id": "FINANCE-INITIAL-LOAD-EXTERNAL",
+      "description": "Verify authenticated target and physical phone release behavior.",
       "status": "pending",
       "evidence": "Not performed."
     }
@@ -29,16 +29,15 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue remaining mobile Finance capabilities; verify target role/load and actual device sharing before release.",
+      "action": "Continue approved mobile Finance work; authenticated target and physical-phone acceptance remain pending.",
       "files": [
-        "app/admin/finance.server.ts",
-        "app/admin/mobile-api.ts",
-        "/Users/fidaali/Proconsulting-App/src/Finance.tsx"
+        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
+        "/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs"
       ]
     },
     {
       "order": 2,
-      "action": "Await Hermes proof of drained writers and exclusive maintenance before the original Espo import resumes.",
+      "action": "Await Hermes proof of stopped/drained writers and exclusive maintenance before resuming the original Espo import.",
       "files": [
         "docs/ESPO-LEAD-MIGRATION.md"
       ]
@@ -463,6 +462,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9K8ENO/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T02:35:32.204Z",
+  "updatedAt": "2026-12-10T02:43:05.488Z",
   "verifiedSourceFingerprint": "3e96404c268760c9ea0f64d158bee53ba86ac55a226e84988795f5220eb77155"
 }

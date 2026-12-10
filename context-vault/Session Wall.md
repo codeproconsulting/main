@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-filtered-export]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-initial-load]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-filtered-export
+**Session:** 2026-12-10-finance-initial-load
 
-**Active feature:** MOB-FINANCE-FILTERED-EXPORT-01
+**Active feature:** MOB-FINANCE-INITIAL-LOAD-01
 
 **State:** in_progress
 
-**Objective:** Offer audited filtered monthly expense export from mobile Finance.
+**Objective:** Show the current Finance month automatically while preserving private drafts and access controls.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Owner-only live filtered export
-- Native confirmation and share
+- Load current month after checking for a device draft
+- Verify native Finance entry with synthetic data
 
 ## Out of scope
 
-- Production deployment and Espo import recovery
+- Production deployment, physical-phone acceptance and original Espo lock recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-FILTERED-SOURCE | Export the selected expense filters with current owner checks and audit. | passed | CRM typecheck/tests/build and native typecheck/lint/317 tests passed; synthetic filtered export checks owner authorization, audit, formula escaping and native confirmation. |
-| FINANCE-FILTERED-EXTERNAL | Verify target permissions, load and device sharing before release. | pending | Not performed. |
+| FINANCE-INITIAL-LOAD-SOURCE | Open Finance with its current month without losing or automatically submitting a saved draft. | passed | Native typecheck/lint and 318 tests passed; actual Finance component rendered with synthetic adapter on the Android emulator, showing automatic overview and entry tab. Complete shell and real target were not used. |
+| FINANCE-INITIAL-LOAD-EXTERNAL | Verify authenticated target and physical phone release behavior. | pending | Not performed. |
 
 ## Exact next actions
 
-1. Continue remaining mobile Finance capabilities; verify target role/load and actual device sharing before release.
-   Files: `app/admin/finance.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`
+1. Continue approved mobile Finance work; authenticated target and physical-phone acceptance remain pending.
+   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs`
 
-2. Await Hermes proof of drained writers and exclusive maintenance before the original Espo import resumes.
+2. Await Hermes proof of stopped/drained writers and exclusive maintenance before resuming the original Espo import.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
