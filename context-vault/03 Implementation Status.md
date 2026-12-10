@@ -1471,3 +1471,5 @@ Mobile Finance can inspect the current budget after an uncertain save while reta
 Mobile Finance supports an explicitly saved, owner-bound one-hour maximum offline monthly total and budget summary. It excludes detailed expenses, is read-only and cannot detect revoked access offline; device and release acceptance pending.
 
 Mobile annual Finance offers direct monthly expense navigation with unfinished-edit protection. Target and phone acceptance pending.
+
+Mobile Finance has an optional short-lived annual offline aggregate, with twelve monthly totals/budgets and no transaction details. Offline access cannot detect revocation; device and release checks remain pending.

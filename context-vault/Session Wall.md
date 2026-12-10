@@ -3,40 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-year-drilldown]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-offline-year]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-year-drilldown
+**Session:** 2026-12-10-finance-offline-year
 
-**Active feature:** MOB-FINANCE-YEAR-DRILLDOWN-01
+**Active feature:** MOB-FINANCE-OFFLINE-YEAR-01
 
 **State:** in_progress
 
-**Objective:** Open a selected month directly from the mobile annual Finance overview while protecting unfinished edits.
+**Objective:** Extend owner-controlled offline Finance summaries to the annual monthly spending and budget overview.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Annual month to monthly expense navigation
-- Draft protection and annual filter invalidation
+- Fresh authorized annual snapshot
+- Read-only offline annual review
+- Expiration and sign-out cleanup
 
 ## Out of scope
 
-- Target deployment, phone acceptance, original Espo import recovery
+- Offline Finance writes, target deployment, phone acceptance and original Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-YEAR-DRILLDOWN-SOURCE | Navigate to the selected month only after explicit draft discard confirmation when needed. | passed | Synthetic real navigation guard test covers cancel and confirm paths and selected month; mobile typecheck and focused Finance tests pass. |
-| FINANCE-YEAR-DRILLDOWN-EXTERNAL | Verify authenticated target and physical phone. | pending | Not performed; no deployment or OTA. |
+| FINANCE-OFFLINE-YEAR-SOURCE | Save and view a bounded, owner-bound annual summary without enabling offline writes. | passed | Synthetic secure-storage and native screen tests cover twelve months, account isolation, malformed reports, explicit save, offline review and deletion. |
+| FINANCE-OFFLINE-YEAR-EXTERNAL | Verify real device storage lifecycle and offline use. | pending | Not performed; deployment and OTA deferred. |
 
 ## Exact next actions
 
-1. Continue approved mobile Finance work; verify annual drilldown on the target and phone before release.
-   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/tests/finance-navigation-guard.test.mjs`
+1. Continue approved source features; verify offline monthly/annual Finance snapshots on a physical phone before release.
+   Files: `/Users/fidaali/Proconsulting-App/src/finance-offline-summary.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`
 
 2. Await Hermes proof of stopped and drained writers before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -232,6 +233,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - An incomplete expense confirmation is treated as uncertain and keeps the original device draft; authenticated target and phone receipt verification remain pending.
 - Budget review is a live read, not proof of mutation outcome or quiescence; uncertain server locks still require targeted operator recovery.
 - Optional offline Finance summary is available to the same locally authenticated owner for up to one hour; access revocation cannot be checked while offline. Physical device and secure-storage deletion remain unverified.
+- Saved annual Finance aggregates are visible to the locally authenticated owner for up to one hour; revocation cannot be checked offline. Physical storage and logout cleanup are unverified.
 
 ## Verification
 
