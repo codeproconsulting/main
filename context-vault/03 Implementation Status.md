@@ -1501,3 +1501,7 @@ Shared web navigation/form/table spacing and mobile workspace, Finance and offli
 ## Team application review reminders — staged
 
 Source extends deadline reviewers to eligible active same-team managers behind default-off flags, with current team revalidation and a separate mobile inbox. No new schema or provider email is introduced. Focused server/worker tests and general web/native checks pass; dedicated mobile HTTP authorization and rendered acceptance are still needed. No target change or release was performed. See [[Sessions/2026-12-10-team-case-review]].
+
+## Dashboard reminder summary — staged
+
+Web and native source can show a default-off current-access unread summary separate from overdue work. It scans up to 100 stored notices, labels capped results and does not persist the native count. Synthetic scope, API and interaction checks pass; target load and authenticated clients remain pending. [[Sessions/2026-12-10-reminder-summary]]

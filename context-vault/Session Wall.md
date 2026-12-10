@@ -3,24 +3,24 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-assigned-first-contact]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-reminder-summary]].
 
 ## Resume here
 
-**Session:** 2026-12-10-assigned-first-contact
+**Session:** 2026-12-10-reminder-summary
 
-**Active feature:** REMIND-ASSIGNED-FIRST-CONTACT-01
+**Active feature:** REMIND-DASHBOARD-SUMMARY-01
 
 **State:** in_progress
 
-**Objective:** Build working-hours escalation for assigned enquiries without a recorded first connection, with current access and owner revalidation.
+**Objective:** Show a bounded current-access unread reminder summary separately from overdue follow-ups on web and mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Default-off assigned first-contact escalation worker and inbox
-- Scoped web and mobile review workflow
+- Scoped bounded inbox summary
+- Web dashboard and native Today integration
 
 ## Out of scope
 
@@ -31,16 +31,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ASSIGNED-RESPONSE-CONNECTED | Implement and verify connected worker, current-access inbox and web/mobile flow. | pending | Default-off worker, scoped inbox, mobile projection and web/native policy explanations staged. Synthetic authenticated web load/read, native rendered open/read, worker versus contact/lead services, mobile HTTP and long-schedule recovery pass; native typecheck/lint/364 tests and CRM typecheck/tests/build pass. Real browser/device and multiprocess remain pending. |
-| ASSIGNED-RESPONSE-RELEASE | Verify target schema, capacity, working-hours and authenticated web/device behavior before release. | pending | Not performed; no target or worker activation. |
+| SUMMARY-SOURCE | Verify scoped bounded summary, web and mobile API and presentation. | pending | Synthetic service, authenticated web/mobile route and native interaction checks pass; CRM typecheck/tests/build and native typecheck/lint/365 tests pass. Rendered web and full integration acceptance remain pending. |
+| SUMMARY-RELEASE | Verify target read cost, authenticated browser/device presentation and coordinated release. | pending | Default-off; no target, device, deployment or OTA action. |
 
 ## Exact next actions
 
-1. Continue the next independent approved feature; retain real browser/device, multiprocess race and target schema/release acceptance for assigned-contact escalation.
-   Files: `tests/mobile-api.test.mjs`, `tests/reminders.test.mjs`, `tests/reminder-workflow.test.mjs`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`
+1. Verify rendered web dashboard and account-switch/foreground native behavior, then check any remaining local feature acceptance. Defer target read cost and device release checks.
+   Files: `app/admin/overview.tsx`, `app/admin/notifications.server.ts`, `/Users/fidaali/Proconsulting-App/src/ReminderSummary.tsx`
 
-2. Keep team case review target/browser/device acceptance pending; continue independent backlog.
-   Files: `context-vault/Sessions/2026-12-10-team-case-review.md`
+2. Continue next approved backlog feature; retain assigned-contact target/browser/device and multiprocess acceptance as pending.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-10-assigned-first-contact.md`
 
 3. Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -246,12 +246,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - A single finance device draft retains the legacy storage shape; multiple drafts use a new array shape. Older clients cannot read that queue and require the updated client; do not roll back while multiple drafts exist without recovery. Real secure-storage interruption, downgrade, target and phone checks remain pending.
 - UI visual review used synthetic previews only; the narrow Android capture was obscured by the Expo development menu. Actual physical-device, authenticated browser and target acceptance are pending. Team case-review source work is incomplete and must not be treated as deployed.
 - Assigned first-contact escalation uses creation-time working hours and a bounded shared scan. Unknown historical contact is not proof of no contact. Optional notification owner field and target and multiprocess race acceptance remain pending; synthetic long-schedule checks pass.
+- Unread summary scans up to 100 stored notices using per-record current-scope reads; target cost is unverified. Counts are live, capped and may include changing results; stale notices consume capacity.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T12:50:14.442Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9YZwQC/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T12:51:08.392Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9YZwQC/test.log`
-- **passed**: `npm run build` (2026-12-10T12:51:15.508Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-9YZwQC/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T12:56:44.647Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wF9bz7/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T12:57:38.383Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wF9bz7/test.log`
+- **passed**: `npm run build` (2026-12-10T12:57:45.753Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wF9bz7/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -469,5 +470,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **teamCaseReview**: Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.
 - **offlineEnquiryCleanup**: Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending.
 - **assignedFirstContact**: Default-off connected web/native source staged; mobile commits 0b16728 and 98bec64 local only. Optional notification owner field unprovisioned; real browser/device, multiprocess, target and activation pending.
+- **reminderSummary**: Web/native source staged, default-off. Native commit 0801742 local only; target load, browser/device and release pending.
+- **gitPush**: Fresh fetch confirmed remote crm-workspace at c9304e8; earlier SSH push disconnected after updating that ref. Later commits remained local at checkpoint.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

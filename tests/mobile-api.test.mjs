@@ -334,6 +334,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     notifications.push(...Array.from({length:25},(_,n)=>({...reminder,$id:"old-"+n,sourceVersion:0})),reminder,{...reminder,$id:"foreign-notice",recipient:"other"});
     const inbox=(after="")=>send("reminders?after="+encodeURIComponent(after),auth);
     const mark=id=>send("reminder-read?id="+id,{...auth,method:"POST"});
+    assert.equal((await send('reminder-summary',auth)).status,404);process.env.CRM_REMINDER_SUMMARY_ENABLED='true';process.env.CRM_MOBILE_REMINDER_SUMMARY_ENABLED='true';assert.equal((await send('reminder-summary')).status,401);const reminderSummary=await send('reminder-summary',auth);assert.equal(reminderSummary.status,200);assert.match(reminderSummary.headers.get('Cache-Control'),/no-store/);assert.equal((await reminderSummary.json()).unread,1);assert.equal((await(await send('workspace',auth)).json()).reminderSummaryAvailable,true);delete process.env.CRM_REMINDER_SUMMARY_ENABLED;delete process.env.CRM_MOBILE_REMINDER_SUMMARY_ENABLED;
     assert.equal((await send("reminders")).status,401);
     assert.equal((await inbox("invalid/cursor")).status,400);
     assert.deepEqual(await(await inbox()).json(),{reminders:[],next:"old-24"});
@@ -481,6 +482,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const browserHeaders = { Origin: "https://crm.example.invalid" };
     const browserLogin = await webSignIn(new Request("https://crm.example.invalid/admin/login", { headers: browserHeaders }), "fixture@example.invalid", "synthetic");
     const cookie = browserLogin.headers.get("Set-Cookie").split(";")[0];
+    process.env.CRM_REMINDER_SUMMARY_ENABLED='true';const overviewRoute=await vite.ssrLoadModule('/app/admin/overview.tsx');const overviewData=await overviewRoute.loader({request:new Request('https://crm.example.invalid/admin',{headers:{Cookie:cookie}})});assert.equal(typeof overviewData.reminders.unread,'number');assert.equal(typeof overviewData.reminders.partial,'boolean');delete process.env.CRM_REMINDER_SUMMARY_ENABLED;
     {
      const oldRole=role,oldPolicy=firstResponsePolicy,oldLead={...leads[0]},oldNotices=notifications.splice(0);role='manager';firstResponsePolicy=JSON.stringify({timezone:'Asia/Karachi',days:[0,1,2,3,4,5,6],startMinute:0,endMinute:1440,targetMinutes:1});Object.assign(leads[0],{owner:'staff',stage:'New',version:1,$createdAt:new Date(Date.now()-7200000).toISOString()});process.env.CRM_ASSIGNED_FIRST_CONTACT_ESCALATION_ENABLED='true';process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';
      const policyHash=createHash('sha256').update(firstResponsePolicy).digest('hex').slice(0,32),id=createHash('sha256').update(`assigned-first-contact:owned:1:staff:staff:${policyHash}`).digest('hex').slice(0,32);notifications.push({$id:id,recipient:'staff',entityId:'owned',kind:'assigned-first-contact',sourceId:'owned',sourceVersion:1,assignedOwner:'staff',dueAt:leads[0].$createdAt,policyHash,read:false});

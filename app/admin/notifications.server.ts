@@ -89,6 +89,18 @@ export async function noticesFor(staff:Staff,cursor="",now=new Date().toISOStrin
  if(team)await serialized(staffAccessLock,()=>currentTeamReviewer(staff));
  return {notices,next:result.documents.length===25?result.documents.at(-1)!.$id:""};
 }
+export async function unreadReminderSummary(staff:Staff,now=new Date().toISOString()){
+ allow(canUseCRM(staff)&&!isRestrictedManager(staff));
+ let cursor='',unread=0,pages=0;const visited=new Set<string>();
+ do{
+  const result=await noticesFor(staff,cursor,now);unread+=result.notices.filter(notice=>!notice.read).length;pages++;
+  if(result.next&&(result.next===cursor||visited.has(result.next)))throw new Response('Reminder summary could not be paged safely.',{status:503});
+  cursor=result.next;if(cursor)visited.add(cursor);
+ }while(cursor&&pages<4);
+ const current=await getDocument<Staff>('staff',staff.$id);
+ allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&current.role===staff.role&&current.managerScope===staff.managerScope&&current.teamId===staff.teamId&&canUseCRM(current)&&!isRestrictedManager(current));
+ return {unread,partial:Boolean(cursor),asOf:now};
+}
 export async function readNotice(staff:Staff,id:string,now=new Date().toISOString()){
  allow(canUseCRM(staff));const team=isRestrictedManager(staff);if(team)await serialized(staffAccessLock,()=>currentTeamReviewer(staff));let notice;
  try{notice=await getDocument<Notice>("notifications",id);}catch(error){if(error instanceof AppwriteError&&error.status===404)throw new Response("Reminder not found",{status:404});throw error;}
