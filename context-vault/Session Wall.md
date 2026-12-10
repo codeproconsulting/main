@@ -21,7 +21,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 - Strict YouTube/Vimeo URL normalization and sanitization
 - Web visual insertion and Appwrite reader display
-- Native reader fallback and preservation
+- Native visual insertion, editing, deletion and recovery
 
 ## Out of scope
 
@@ -32,16 +32,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | CMS-VIDEO-WEB-SOURCE | Insert and safely render approved video embeds without changing Ghost delivery. | pending | Synthetic URL/sanitizer, Ghost isolation, scheduled-publishing, mobile protected-block and reader checks pass; CRM typecheck/tests/build pass. Dedicated real browser insertion/playback remains unverified. |
-| CMS-VIDEO-NATIVE-AUTHORING | Allow native visual insertion of approved videos with safe editing and recovery. | pending | Native reader exposes a link and preserves protected video blocks, but native visual insertion is not implemented. |
+| CMS-VIDEO-NATIVE-AUTHORING | Allow native visual insertion of approved videos with safe editing and recovery. | passed | Synthetic server and native interactions cover gated insertion/edit/delete, URL validation, protected blocks and unfinished-form recovery; native typecheck/lint and 332 tests and CRM typecheck/tests/build passed. |
 | CMS-VIDEO-EXTERNAL | Verify provider playback, CSP, device and release behavior. | pending | Not performed; no Ghost cutover, deployment or OTA. |
 
 ## Exact next actions
 
-1. Implement native visual insertion with bounded URL/title validation, safe server operation, existing draft/recovery safeguards and focused tests.
-   Files: `app/admin/mobile-visual-blocks.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`
+1. Verify web insertion/playback, target CSP and native device behavior before release; preserve Ghost provider until migration acceptance.
+   Files: `app/lib/article-video.mjs`, `app/admin/rich-editor.tsx`, `/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx`
 
-2. Verify web insertion/playback, target CSP and native behavior before coordinated release; preserve Ghost provider until migration acceptance.
-   Files: `app/lib/article-video.mjs`, `app/lib/article-html.ts`, `app/admin/rich-editor.tsx`
+2. Continue the next approved independent source feature while external acceptance remains pending.
+   Files: `context-vault/Feature Ledger.md`
 
 3. Await Hermes proof of stopped and drained writers before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -239,13 +239,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Optional offline Finance summary is available to the same locally authenticated owner for up to one hour; access revocation cannot be checked while offline. Physical device and secure-storage deletion remain unverified.
 - Saved annual Finance aggregates are visible to the locally authenticated owner for up to one hour; revocation cannot be checked offline. Physical storage and logout cleanup are unverified.
 - Personal destination summary scans up to 5,000 candidate consultations, marks partial if more exist and rechecks current ownership under the staff lock. Target database and lock duration are unverified; results are a live view, not historical ownership.
-- Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping. Native video insertion is unfinished.
+- Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T06:00:53.106Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XQJ2TA/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T06:01:47.738Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XQJ2TA/test.log`
-- **passed**: `npm run build` (2026-12-10T06:02:00.129Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XQJ2TA/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T11:01:06.709Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jkajoC/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T11:01:59.996Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jkajoC/test.log`
+- **passed**: `npm run build` (2026-12-10T11:02:07.561Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jkajoC/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

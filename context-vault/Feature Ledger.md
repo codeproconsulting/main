@@ -1218,3 +1218,5 @@ CONSULT-PERSONAL-SUMMARY-01 stages default-off web/native counselor destination 
 CONSULT-PERSONAL-SUMMARY-01 now scans up to 5,000 candidate consultations in batches rather than 500 visible records, with current-owner checks and a partial warning when the cap is exceeded. Synthetic 5,001-record and reassignment checks and full CRM verifier pass; target query and lock performance pending.
 
 CMS-VIDEO-EMBED-01 stages strict YouTube/Vimeo canonicalization, sandboxed web visual insertion and Appwrite rendering, with native reader link and protected-block preservation. Ghost public sanitization remains unchanged. Native insertion, browser/provider playback, CSP, device and release remain pending.
+
+CMS-VIDEO-EMBED-01 now stages separately gated native video insertion, edit and deletion, retaining protected-block and unfinished-form recovery safeguards. Synthetic server, API and native interaction checks pass; browser playback, target CSP, phone and coordinated release remain pending.

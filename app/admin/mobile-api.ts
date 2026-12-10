@@ -269,7 +269,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource==='message-templates'){if(process.env.CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED!=='true')return reply({error:'Communication templates are unavailable.'},404);return reply(await messageTemplatesForLead(await mobileStaff(request),recordId(request,'enquiry')));}
     if(params.resource==='article-visual-blocks'){
       if(process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true')return reply({error:'Visual editing is not enabled.'},404);
-      const refresh=()=>mobileStaff(request);return reply(await mobileVisualBlocks(await refresh(),refresh,recordId(request,'article')));
+      const refresh=()=>mobileStaff(request);return reply({...await mobileVisualBlocks(await refresh(),refresh,recordId(request,'article')),...(process.env.CRM_MOBILE_ARTICLE_VIDEO_ENABLED==='true'?{videoAvailable:true}:{})});
     }
     if(params.resource==='article-recovery-visual'){
       if(process.env.CRM_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_RECOVERY_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true'||process.env.CRM_MOBILE_ARTICLE_VISUAL_RECOVERY_ENABLED!=='true')return reply({error:'Visual recovery is not enabled.'},404);
@@ -794,6 +794,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article'),raw=await(await boundedBody(request,1024*1024,'Article block')).text();
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==2||!Number.isSafeInteger(body.version)||!body.operation||typeof body.operation!=='object'||Array.isArray(body.operation))return reply({error:'Invalid block operation.'},400);
+      if(['video','video-edit','video-delete'].includes(body.operation.type)&&process.env.CRM_MOBILE_ARTICLE_VIDEO_ENABLED!=='true')return reply({error:'Video insertion is unavailable.'},404);
       return reply(await updateMobileVisualBlocks(staff,id,body.version,[],refresh,body.operation as VisualStructureOperation));
     }
     if(params.resource==='article-visual-blocks'){

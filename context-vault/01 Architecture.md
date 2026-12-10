@@ -1165,3 +1165,5 @@ Personal consultation destination summaries reuse counselor-scoped pages and rec
 Personal consultation destination summaries use a bounded 5,000-candidate batch scan, with initial and final current-owner checks. Large scans hold the staff lock for final rechecks; target performance remains unverified.
 
 Appwrite article sanitization supports canonical sandboxed YouTube-nocookie and Vimeo video frames. Ghost public delivery retains legacy iframe stripping. Mobile reader emits an HTTPS link and visual editing preserves video as a protected block.
+
+Native video structure operations are versioned, independently capability-gated and server-validated. Recognized canonical videos remain protected for older clients; newer clients can edit or remove them explicitly.

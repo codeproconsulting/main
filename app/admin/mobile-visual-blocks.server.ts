@@ -1,10 +1,11 @@
 import {parseDocument} from 'htmlparser2';
 import {safeArticle} from '~/lib/article-html';
+import {articleVideoUrl} from '~/lib/article-video.mjs';
 import {mobileArticleBlocks} from './mobile-article-blocks.server';
 
 type Run={index:number;text:string;bold:boolean;italic:boolean;link:boolean;item?:number;path?:number[];cell?:{row:number;column:number;header:boolean};removable?:'bold'|'italic'|'link';href?:string};
 type OffsetRun=Run&{start:number;end:number;wrapper?:{openStart:number;openEnd:number;closeStart:number;closeEnd:number}};
-export type VisualBlock={index:number;kind:'paragraph'|'heading'|'subheading'|'quote'|'formatted'|'formatted-list'|'formatted-table'|'image'|'list'|'table'|'protected';text:string;runs?:Run[];image?:{src:string;alt:string;caption:string};list?:{ordered:boolean;items:string[]};table?:{headers:string[];rows:string[][]};ordered?:boolean;rowCount?:number;columnCount?:number};
+export type VisualBlock={index:number;kind:'paragraph'|'heading'|'subheading'|'quote'|'formatted'|'formatted-list'|'formatted-table'|'image'|'list'|'table'|'protected';text:string;runs?:Run[];image?:{src:string;alt:string;caption:string};list?:{ordered:boolean;items:string[]};table?:{headers:string[];rows:string[][]};ordered?:boolean;rowCount?:number;columnCount?:number;video?:{src:string;title:string}};
 const tags={p:'paragraph',h2:'heading',h3:'subheading',blockquote:'quote'} as const;
 const escape=(text:string)=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const imageMarkup=(image:{src:string;alt:string;caption:string})=>{const attr=(value:string)=>escape(value).replace(/"/g,'&quot;');return `<figure><img src="${attr(image.src)}" alt="${attr(image.alt)}">${image.caption?`<figcaption>${escape(image.caption)}</figcaption>`:''}</figure>`;};
@@ -62,6 +63,7 @@ export function visualArticleParts(body:string){
     if(valid&&imageMarkup(image)===raw){add(raw,'image',image.alt,undefined,image);editable=true;}
    }
   }
+  if(!editable&&node.type==='tag'&&node.name==='iframe'&&safeArticle(raw)===raw&&articleVideoUrl(node.attribs.src||'')===node.attribs.src&&typeof node.attribs.title==='string'){add(raw,'protected',node.attribs.title);parts[parts.length-1].block.video={src:node.attribs.src,title:node.attribs.title};editable=true;}
   if(!editable){const preview=mobileArticleBlocks(safeArticle(raw));const text=preview.blocks.flatMap(block=>block.runs?.map(run=>run.text)||[]).join(' ').slice(0,180);add(raw,'protected',text);}
   position=end+1;if(parts.length>500)throw new Response('This article has too many blocks for mobile editing.',{status:409});
  }
@@ -102,7 +104,7 @@ export function replaceVisualBlocks(body:string,changes:Change[]){
  const result=parts.map(part=>part.raw).join('');if(result.length>500000)throw new Response('Article content is too large.',{status:400});return result;
 }
 
-export type VisualStructureOperation={type:'table-row-insert';index:number;after:number;cells:string[]}|{type:'table-row-change';index:number;row:number;action:'delete'|'up'|'down'}|{type:'list-item-change';index:number;path:number[];action:'delete'|'up'|'down'}|{type:'list-item';index:number;path:number[];position:'after'|'child';ordered:boolean;text:string}|{type:'table';after:number;headers:string[];rows:string[][]}|{type:'table-edit';index:number;headers:string[];rows:string[][]}|{type:'list';after:number;ordered:boolean;items:string[]}|{type:'list-edit';index:number;ordered:boolean;items:string[]}|{type:'image-edit';index:number;alt:string;caption:string}|{type:'image-replace';index:number;mediaId:string}|{type:'image';after:number;mediaId:string}|{type:'insert';after:number;kind:'paragraph'|'heading'|'subheading'|'quote';text:string}|{type:'delete';index:number}|{type:'move';index:number;direction:'up'|'down'};
+export type VisualStructureOperation={type:'video';after:number;url:string;title:string}|{type:'video-edit';index:number;url:string;title:string}|{type:'video-delete';index:number}|{type:'table-row-insert';index:number;after:number;cells:string[]}|{type:'table-row-change';index:number;row:number;action:'delete'|'up'|'down'}|{type:'list-item-change';index:number;path:number[];action:'delete'|'up'|'down'}|{type:'list-item';index:number;path:number[];position:'after'|'child';ordered:boolean;text:string}|{type:'table';after:number;headers:string[];rows:string[][]}|{type:'table-edit';index:number;headers:string[];rows:string[][]}|{type:'list';after:number;ordered:boolean;items:string[]}|{type:'list-edit';index:number;ordered:boolean;items:string[]}|{type:'image-edit';index:number;alt:string;caption:string}|{type:'image-replace';index:number;mediaId:string}|{type:'image';after:number;mediaId:string}|{type:'insert';after:number;kind:'paragraph'|'heading'|'subheading'|'quote';text:string}|{type:'delete';index:number}|{type:'move';index:number;direction:'up'|'down'};
 export function changeVisualStructure(body:string,operation:VisualStructureOperation,image?:{src:string;alt:string;caption:string}){
  const parts=visualArticleParts(body);
  if(!operation||typeof operation!=='object'||Array.isArray(operation)||typeof operation.type!=='string')throw new Response('Invalid block operation.',{status:400});
@@ -147,6 +149,18 @@ export function changeVisualStructure(body:string,operation:VisualStructureOpera
   const raw=listMarkup(operation.ordered,operation.items);
   if(operation.type==='list'){if(!Number.isSafeInteger(operation.after)||operation.after < -1||operation.after>=parts.length)throw new Response('Invalid list position.',{status:400});parts.splice(operation.after+1,0,{raw,block:{index:-1,kind:'list',text:''}});}
   else{if(!Number.isSafeInteger(operation.index)||!parts[operation.index]||parts[operation.index].block.kind!=='list')throw new Response('This list cannot be changed.',{status:400});parts[operation.index].raw=raw;}
+ }else if(operation.type==='video'||operation.type==='video-edit'||operation.type==='video-delete'){
+  if(operation.type==='video-delete'){
+   if(Object.keys(operation).length!==2||!Number.isSafeInteger(operation.index)||!parts[operation.index]?.block.video)throw new Response('This video cannot be removed.',{status:400});
+   parts.splice(operation.index,1);
+  }else{
+   const index=operation.type==='video'?operation.after:operation.index;
+   if(Object.keys(operation).length!==4||!Number.isSafeInteger(index)||(operation.type==='video'?(index < -1||index>=parts.length):!parts[index]?.block.video)||typeof operation.url!=='string'||typeof operation.title!=='string'||!operation.title.trim()||operation.title.length>200)throw new Response('Invalid video block.',{status:400});
+   const src=articleVideoUrl(operation.url);if(!src)throw new Response('Use a valid YouTube or Vimeo video address.',{status:400});
+   const attr=(value:string)=>escape(value).replace(/"/g,'&quot;'),raw=safeArticle(`<iframe src="${attr(src)}" title="${attr(operation.title.trim())}"></iframe>`);
+   if(!raw.startsWith('<iframe '))throw new Response('Video could not be prepared.',{status:400});
+   if(operation.type==='video')parts.splice(index+1,0,{raw,block:{index:-1,kind:'protected',text:operation.title.trim()}});else parts[index].raw=raw;
+  }
  }else if(operation.type==='image'){
   if(Object.keys(operation).length!==3||!Number.isSafeInteger(operation.after)||operation.after < -1||operation.after>=parts.length||typeof operation.mediaId!=='string'||!image)throw new Response('Invalid image block.',{status:400});
   const raw=imageMarkup(image);

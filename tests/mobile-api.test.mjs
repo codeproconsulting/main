@@ -1165,6 +1165,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("article-visual-blocks?id=synthetic-article",auth)).status,404);process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED="true";
     assert.equal((await (await send("article?id=synthetic-article",auth)).json()).visualEditAvailable,true);
     const visualBlocks=await (await send("article-visual-blocks?id=synthetic-article",auth)).json();assert.equal(visualBlocks.blocks[0].text,"Synthetic body");
+    const videoOperation={type:'video',after:0,url:'https://evil.invalid/video',title:'Synthetic'};
+    assert.equal((await send('article-visual-structure?id=synthetic-article',metadataRequest({version:1,operation:videoOperation}))).status,404);
+    process.env.CRM_MOBILE_ARTICLE_VIDEO_ENABLED='true';assert.equal((await(await send('article-visual-blocks?id=synthetic-article',auth)).json()).videoAvailable,true);
+    assert.equal((await send('article-visual-structure?id=synthetic-article',metadataRequest({version:1,operation:videoOperation}))).status,400);delete process.env.CRM_MOBILE_ARTICLE_VIDEO_ENABLED;
+
     assert.equal((await send("article-visual-blocks?id=synthetic-article",metadataRequest({version:1,changes:[],extra:true}))).status,400);
     assert.equal((await send("article-visual-structure?id=synthetic-article",metadataRequest({version:1,operation:{type:"delete",index:0},extra:true}))).status,400);
     assert.equal((await send("article-visual-structure?id=synthetic-article",metadataRequest({version:1,operation:{type:"delete",index:9}}))).status,400);
