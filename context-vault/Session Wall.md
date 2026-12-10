@@ -3,43 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-personal-consultation-export]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-mobile-finance-confirmed-refresh]].
 
 ## Resume here
 
-**Session:** 2026-12-10-personal-consultation-export
+**Session:** 2026-12-10-mobile-finance-confirmed-refresh
 
-**Active feature:** CONSULT-PERSONAL-EXPORT-01
+**Active feature:** MOB-FINANCE-CONFIRMED-REFRESH-01
 
 **State:** in_progress
 
-**Objective:** Allow counselors to export their scoped destination summary on web and mobile.
+**Objective:** Keep mobile finance current after confirmed expense and budget changes.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Audited bounded personal summary export
-- Web download and confirmed native sharing
-- Changed-scan and partial refusal
+- Refresh the selected month after confirmed void and budget saves
+- Discard stale annual report after confirmed expense, draft, void and budget changes
 
 ## Out of scope
 
-- Production deployment, target load acceptance, original Espo import recovery
+- Production deployment, OTA publication, physical-device and target acceptance
+- Espo import recovery until writers are drained and verified
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PERSONAL-CONSULT-EXPORT-SOURCE | Export only a complete, rechecked counselor-scoped summary with audit and safe CSV. | passed | Synthetic service/API/web/native tests cover audit failure, formula escaping, partial scans, changed ownership, share confirmation and account switch. CRM verifier and native typecheck/lint/333 tests pass, plus focused final native check. |
-| PERSONAL-CONSULT-EXPORT-EXTERNAL | Verify target scan performance and browser/phone export behavior. | pending | Not performed; export capability defaults off. |
+| MOBILE-FINANCE-REFRESH-SOURCE | Refresh confirmed changes without retaining a stale annual view. | passed | Synthetic finance interactions cover confirmed budget and void refresh and annual invalidation. Native typecheck, lint and 336 tests passed; mobile commit f861395 is local only. |
+| MOBILE-FINANCE-REFRESH-TARGET | Verify finance workflows on deployed API and a physical phone. | pending | Not performed; finance deployment and mobile publication remain deferred. |
 
 ## Exact next actions
 
-1. Continue approved CRM/mobile source features; verify personal summary/export query and lock performance, browser and phone before release.
-   Files: `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `/Users/fidaali/Proconsulting-App/src/PersonalConsultations.tsx`
+1. Continue implementing the highest-priority missing mobile and finance workflows; validate feature integration against the current source before release.
+   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `context-vault/Feature Ledger.md`
 
-2. Await Hermes proof of stopped and drained writers before original Espo import recovery.
+2. Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work

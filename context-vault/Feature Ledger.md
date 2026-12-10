@@ -1222,3 +1222,5 @@ CMS-VIDEO-EMBED-01 stages strict YouTube/Vimeo canonicalization, sandboxed web v
 CMS-VIDEO-EMBED-01 now stages separately gated native video insertion, edit and deletion, retaining protected-block and unfinished-form recovery safeguards. Synthetic server, API and native interaction checks pass; browser playback, target CSP, phone and coordinated release remain pending.
 
 CONSULT-PERSONAL-EXPORT-01 stages separately gated audited counselor-only destination CSV export on web/native. Partial scans and detected changes are refused; counts remain a live non-atomic view. Target load and device acceptance pending.
+
+MOB-FINANCE-CONFIRMED-REFRESH-01 updates native finance after confirmed budget and void operations and invalidates stale annual reports after expense changes. Mobile source commit `f861395` is local only; synthetic interaction checks and native typecheck, lint and 336 tests pass. Target, physical phone, deployment and OTA acceptance remain pending. [[Sessions/2026-12-10-mobile-finance-confirmed-refresh]]

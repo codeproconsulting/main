@@ -1,45 +1,44 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-personal-consultation-export",
+  "sessionId": "2026-12-10-mobile-finance-confirmed-refresh",
   "sessionStatus": "in_progress",
-  "activeFeature": "CONSULT-PERSONAL-EXPORT-01",
-  "objective": "Allow counselors to export their scoped destination summary on web and mobile.",
+  "activeFeature": "MOB-FINANCE-CONFIRMED-REFRESH-01",
+  "objective": "Keep mobile finance current after confirmed expense and budget changes.",
   "scope": [
-    "Audited bounded personal summary export",
-    "Web download and confirmed native sharing",
-    "Changed-scan and partial refusal"
+    "Refresh the selected month after confirmed void and budget saves",
+    "Discard stale annual report after confirmed expense, draft, void and budget changes"
   ],
   "outOfScope": [
-    "Production deployment, target load acceptance, original Espo import recovery"
+    "Production deployment, OTA publication, physical-device and target acceptance",
+    "Espo import recovery until writers are drained and verified"
   ],
   "acceptance": [
     {
-      "id": "PERSONAL-CONSULT-EXPORT-SOURCE",
-      "description": "Export only a complete, rechecked counselor-scoped summary with audit and safe CSV.",
+      "id": "MOBILE-FINANCE-REFRESH-SOURCE",
+      "description": "Refresh confirmed changes without retaining a stale annual view.",
       "status": "passed",
-      "evidence": "Synthetic service/API/web/native tests cover audit failure, formula escaping, partial scans, changed ownership, share confirmation and account switch. CRM verifier and native typecheck/lint/333 tests pass, plus focused final native check."
+      "evidence": "Synthetic finance interactions cover confirmed budget and void refresh and annual invalidation. Native typecheck, lint and 336 tests passed; mobile commit f861395 is local only."
     },
     {
-      "id": "PERSONAL-CONSULT-EXPORT-EXTERNAL",
-      "description": "Verify target scan performance and browser/phone export behavior.",
+      "id": "MOBILE-FINANCE-REFRESH-TARGET",
+      "description": "Verify finance workflows on deployed API and a physical phone.",
       "status": "pending",
-      "evidence": "Not performed; export capability defaults off."
+      "evidence": "Not performed; finance deployment and mobile publication remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved CRM/mobile source features; verify personal summary/export query and lock performance, browser and phone before release.",
+      "action": "Continue implementing the highest-priority missing mobile and finance workflows; validate feature integration against the current source before release.",
       "files": [
-        "app/admin/consultations.server.ts",
-        "app/admin/my-consultations.tsx",
-        "/Users/fidaali/Proconsulting-App/src/PersonalConsultations.tsx"
+        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
+        "context-vault/Feature Ledger.md"
       ]
     },
     {
       "order": 2,
-      "action": "Await Hermes proof of stopped and drained writers before original Espo import recovery.",
+      "action": "Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.",
       "files": [
         "docs/ESPO-LEAD-MIGRATION.md"
       ]
@@ -474,6 +473,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T11:08:58.838Z",
+  "updatedAt": "2026-12-10T11:13:31.236Z",
   "verifiedSourceFingerprint": "157c8f4779c9e75d3d31b0e4e9f44661dd721c84f1c428de14e6b4c7b5750568"
 }

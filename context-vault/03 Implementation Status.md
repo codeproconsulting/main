@@ -1483,3 +1483,5 @@ Blog Studio stages approved YouTube/Vimeo web embeds and native reader links; na
 Native Blog Studio stages gated insertion, editing and removal of recognized approved video blocks; unrelated protected markup cannot be removed. Device and release verification remain pending.
 
 Personal consultation destination summaries can be exported on web/native behind a separate default-off gate, with audit, CSV escaping and two live scans. Target and device acceptance pending.
+
+Mobile Finance refreshes its current month after confirmed budget and void changes and invalidates stale annual reports after confirmed changes in local source; device and production acceptance remain pending. See [[Sessions/2026-12-10-mobile-finance-confirmed-refresh]].
