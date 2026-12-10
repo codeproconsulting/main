@@ -1,38 +1,39 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-mobile-finance-confirmed-refresh",
+  "sessionId": "2026-12-10-offline-enquiry-snapshot",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-CONFIRMED-REFRESH-01",
-  "objective": "Keep mobile finance current after confirmed expense and budget changes.",
+  "activeFeature": "MOB-OFFLINE-ENQUIRY-VIEW-01",
+  "objective": "Give staff a deliberately selected read-only enquiry snapshot when offline.",
   "scope": [
-    "Refresh the selected month after confirmed void and budget saves",
-    "Discard stale annual report after confirmed expense, draft, void and budget changes"
+    "Explicit selection, disclosure and fresh scoped access before saving",
+    "Account-bound secure storage, expiry, read-only review and removal"
   ],
   "outOfScope": [
     "Production deployment, OTA publication, physical-device and target acceptance",
-    "Espo import recovery until writers are drained and verified"
+    "Espo import recovery pending Hermes writer-drain verification"
   ],
   "acceptance": [
     {
-      "id": "MOBILE-FINANCE-REFRESH-SOURCE",
-      "description": "Refresh confirmed changes without retaining a stale annual view.",
+      "id": "OFFLINE-ENQUIRY-SOURCE",
+      "description": "Save, view and remove a scoped, time-limited enquiry snapshot.",
       "status": "passed",
-      "evidence": "Synthetic finance interactions cover confirmed budget and void refresh and annual invalidation. Native typecheck, lint and 336 tests passed; mobile commit f861395 is local only."
+      "evidence": "Synthetic storage and interaction checks cover minimization, account isolation, expiry, confirmation, fresh load and navigation during a pending request. Native typecheck/lint passed; full 340 tests passed before final cleanup wiring and focused tests pass afterward. Native commit 904eb0c is local only."
     },
     {
-      "id": "MOBILE-FINANCE-REFRESH-TARGET",
-      "description": "Verify finance workflows on deployed API and a physical phone.",
+      "id": "OFFLINE-ENQUIRY-DEVICE",
+      "description": "Verify secure storage and lifecycle on physical phone and target API.",
       "status": "pending",
-      "evidence": "Not performed; finance deployment and mobile publication remain deferred."
+      "evidence": "Not performed; physical-device, target and release acceptance remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue implementing the highest-priority missing mobile and finance workflows; validate feature integration against the current source before release.",
+      "action": "Continue approved mobile and finance workflows; review offline enquiry Router/device behavior and target scope before release.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
+        "/Users/fidaali/Proconsulting-App/src/OfflineEnquiry.tsx",
+        "/Users/fidaali/Proconsulting-App/src/offline-enquiry.ts",
         "context-vault/Feature Ledger.md"
       ]
     },
@@ -237,7 +238,8 @@
     "Saved annual Finance aggregates are visible to the locally authenticated owner for up to one hour; revocation cannot be checked offline. Physical storage and logout cleanup are unverified.",
     "Personal destination summary scans up to 5,000 candidate consultations, marks partial if more exist and rechecks current ownership under the staff lock. Target database and lock duration are unverified; results are a live view, not historical ownership.",
     "Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping.",
-    "Personal summary export performs two bounded live scans and current-owner checks; it refuses detected changes or incomplete results, but is not an atomic snapshot. Target load and staff-lock duration remain unverified."
+    "Personal summary export performs two bounded live scans and current-owner checks; it refuses detected changes or incomplete results, but is not an atomic snapshot. Target load and staff-lock duration remain unverified.",
+    "Offline enquiry snapshot display expires within one hour or session expiry, but encrypted bytes can persist until explicit deletion or best-effort cleanup. Access reassignment cannot be checked offline. Physical device and target checks remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -455,24 +457,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:07:34.893Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/typecheck.log"
+      "checkedAt": "2026-12-10T11:17:08.861Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lTWE1M/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:08:27.614Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/test.log"
+      "checkedAt": "2026-12-10T11:17:58.815Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lTWE1M/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:08:35.944Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/build.log"
+      "checkedAt": "2026-12-10T11:18:05.836Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lTWE1M/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T11:13:31.236Z",
+  "updatedAt": "2026-12-10T11:18:22.151Z",
   "verifiedSourceFingerprint": "157c8f4779c9e75d3d31b0e4e9f44661dd721c84f1c428de14e6b4c7b5750568"
 }

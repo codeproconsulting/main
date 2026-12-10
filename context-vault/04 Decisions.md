@@ -1082,3 +1082,5 @@ Filtered expense export is recalculated and audited on the server; search terms 
 Approved video URLs are normalized to a strict YouTube-nocookie or Vimeo player address; arbitrary iframe HTML and playback parameters are rejected. Existing Ghost public output keeps its prior sanitization.
 
 Native video operations use a separate default-off capability; older clients continue treating video markup as protected. Unfinished forms follow existing private visual recovery safeguards.
+
+Offline enquiry detail is opt-in, minimized, read-only and limited to one snapshot; access changes cannot be verified offline. Expiry limits display, not guaranteed physical deletion. [[Sessions/2026-12-10-offline-enquiry-snapshot]]

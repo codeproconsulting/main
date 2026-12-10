@@ -1196,3 +1196,5 @@ Blog video: `app/lib/article-video.mjs`, `app/lib/article-html.ts`, `app/admin/r
 Native video authoring also uses `app/admin/mobile-visual-blocks.server.ts`, `app/admin/mobile-api.ts`, native `src/ArticleVisualEditor.tsx` and `src/visual-form-draft.ts`.
 
 Personal summary export uses `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `app/admin/mobile-api.ts`, and native `src/PersonalConsultations.tsx`.
+
+Native source outside this checkout: `src/OfflineEnquiry.tsx` handles the explicit read-only snapshot flow and `src/offline-enquiry.ts` validates and stores it. [[Sessions/2026-12-10-offline-enquiry-snapshot]]

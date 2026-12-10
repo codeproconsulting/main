@@ -1169,3 +1169,5 @@ Appwrite article sanitization supports canonical sandboxed YouTube-nocookie and 
 Native video structure operations are versioned, independently capability-gated and server-validated. Recognized canonical videos remain protected for older clients; newer clients can edit or remove them explicitly.
 
 Personal consultation summary export audits the request, repeats the scoped live scan and refuses incomplete or changed results. This reduces stale results but does not make the report an atomic snapshot.
+
+The native mobile workspace can explicitly store one minimized read-only enquiry snapshot in device secure storage after a fresh scoped access check. It is account/origin bound and display-limited; this is separate from queued offline edits. [[Sessions/2026-12-10-offline-enquiry-snapshot]]

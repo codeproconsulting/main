@@ -1224,3 +1224,5 @@ CMS-VIDEO-EMBED-01 now stages separately gated native video insertion, edit and 
 CONSULT-PERSONAL-EXPORT-01 stages separately gated audited counselor-only destination CSV export on web/native. Partial scans and detected changes are refused; counts remain a live non-atomic view. Target load and device acceptance pending.
 
 MOB-FINANCE-CONFIRMED-REFRESH-01 updates native finance after confirmed budget and void operations and invalidates stale annual reports after expense changes. Mobile source commit `f861395` is local only; synthetic interaction checks and native typecheck, lint and 336 tests pass. Target, physical phone, deployment and OTA acceptance remain pending. [[Sessions/2026-12-10-mobile-finance-confirmed-refresh]]
+
+MOB-OFFLINE-ENQUIRY-VIEW-01 stages one explicit read-only, secure account-bound enquiry snapshot with fresh scope check and at-most-one-hour display. Native `904eb0c` local only; synthetic checks pass, physical-device and target acceptance pending. Expired encrypted bytes can persist until cleanup. [[Sessions/2026-12-10-offline-enquiry-snapshot]]

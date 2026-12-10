@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-mobile-finance-confirmed-refresh]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-offline-enquiry-snapshot]].
 
 ## Resume here
 
-**Session:** 2026-12-10-mobile-finance-confirmed-refresh
+**Session:** 2026-12-10-offline-enquiry-snapshot
 
-**Active feature:** MOB-FINANCE-CONFIRMED-REFRESH-01
+**Active feature:** MOB-OFFLINE-ENQUIRY-VIEW-01
 
 **State:** in_progress
 
-**Objective:** Keep mobile finance current after confirmed expense and budget changes.
+**Objective:** Give staff a deliberately selected read-only enquiry snapshot when offline.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Refresh the selected month after confirmed void and budget saves
-- Discard stale annual report after confirmed expense, draft, void and budget changes
+- Explicit selection, disclosure and fresh scoped access before saving
+- Account-bound secure storage, expiry, read-only review and removal
 
 ## Out of scope
 
 - Production deployment, OTA publication, physical-device and target acceptance
-- Espo import recovery until writers are drained and verified
+- Espo import recovery pending Hermes writer-drain verification
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| MOBILE-FINANCE-REFRESH-SOURCE | Refresh confirmed changes without retaining a stale annual view. | passed | Synthetic finance interactions cover confirmed budget and void refresh and annual invalidation. Native typecheck, lint and 336 tests passed; mobile commit f861395 is local only. |
-| MOBILE-FINANCE-REFRESH-TARGET | Verify finance workflows on deployed API and a physical phone. | pending | Not performed; finance deployment and mobile publication remain deferred. |
+| OFFLINE-ENQUIRY-SOURCE | Save, view and remove a scoped, time-limited enquiry snapshot. | passed | Synthetic storage and interaction checks cover minimization, account isolation, expiry, confirmation, fresh load and navigation during a pending request. Native typecheck/lint passed; full 340 tests passed before final cleanup wiring and focused tests pass afterward. Native commit 904eb0c is local only. |
+| OFFLINE-ENQUIRY-DEVICE | Verify secure storage and lifecycle on physical phone and target API. | pending | Not performed; physical-device, target and release acceptance remain deferred. |
 
 ## Exact next actions
 
-1. Continue implementing the highest-priority missing mobile and finance workflows; validate feature integration against the current source before release.
-   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `context-vault/Feature Ledger.md`
+1. Continue approved mobile and finance workflows; review offline enquiry Router/device behavior and target scope before release.
+   Files: `/Users/fidaali/Proconsulting-App/src/OfflineEnquiry.tsx`, `/Users/fidaali/Proconsulting-App/src/offline-enquiry.ts`, `context-vault/Feature Ledger.md`
 
 2. Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -237,12 +237,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Personal destination summary scans up to 5,000 candidate consultations, marks partial if more exist and rechecks current ownership under the staff lock. Target database and lock duration are unverified; results are a live view, not historical ownership.
 - Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping.
 - Personal summary export performs two bounded live scans and current-owner checks; it refuses detected changes or incomplete results, but is not an atomic snapshot. Target load and staff-lock duration remain unverified.
+- Offline enquiry snapshot display expires within one hour or session expiry, but encrypted bytes can persist until explicit deletion or best-effort cleanup. Access reassignment cannot be checked offline. Physical device and target checks remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T11:07:34.893Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T11:08:27.614Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/test.log`
-- **passed**: `npm run build` (2026-12-10T11:08:35.944Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T11:17:08.861Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lTWE1M/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T11:17:58.815Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lTWE1M/test.log`
+- **passed**: `npm run build` (2026-12-10T11:18:05.836Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lTWE1M/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

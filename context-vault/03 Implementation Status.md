@@ -1485,3 +1485,5 @@ Native Blog Studio stages gated insertion, editing and removal of recognized app
 Personal consultation destination summaries can be exported on web/native behind a separate default-off gate, with audit, CSV escaping and two live scans. Target and device acceptance pending.
 
 Mobile Finance refreshes its current month after confirmed budget and void changes and invalidates stale annual reports after confirmed changes in local source; device and production acceptance remain pending. See [[Sessions/2026-12-10-mobile-finance-confirmed-refresh]].
+
+A single opt-in native enquiry snapshot is implemented in local source with synthetic checks. Target, device and publication acceptance remain pending. [[Sessions/2026-12-10-offline-enquiry-snapshot]]
