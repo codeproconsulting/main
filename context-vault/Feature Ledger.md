@@ -1214,3 +1214,5 @@ MOB-FINANCE-OFFLINE-YEAR-01 extends opt-in owner-bound secure offline Finance to
 MOB-FINANCE-OFFLINE-CATEGORIES-01 extends the opt-in monthly and annual offline owner summaries with validated aggregate expense category totals; no transaction details are stored. Legacy snapshots remain readable. Phone and release acceptance pending.
 
 CONSULT-PERSONAL-SUMMARY-01 stages default-off web/native counselor destination counts using current enquiry ownership, bounded scoped pages and a final ownership recheck. Results are a live scan and explicitly partial when limited. Target/load/device acceptance pending.
+
+CONSULT-PERSONAL-SUMMARY-01 now scans up to 5,000 candidate consultations in batches rather than 500 visible records, with current-owner checks and a partial warning when the cap is exceeded. Synthetic 5,001-record and reassignment checks and full CRM verifier pass; target query and lock performance pending.

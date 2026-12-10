@@ -1161,3 +1161,5 @@ The owner may separately save an annual Finance aggregate of twelve validated mo
 Optional offline Finance aggregate snapshots may include only validated category names and total amounts in addition to month/year totals; individual expense records remain excluded.
 
 Personal consultation destination summaries reuse counselor-scoped pages and recheck ownership under the staff access lock. They are bounded live aggregates, not historical attribution snapshots.
+
+Personal consultation destination summaries use a bounded 5,000-candidate batch scan, with initial and final current-owner checks. Large scans hold the staff lock for final rechecks; target performance remains unverified.

@@ -31,7 +31,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PERSONAL-CONSULT-SUMMARY-SOURCE | Summarize only currently assigned enquiries with role checks and bounded results on web and native. | passed | Synthetic service and mobile API checks cover scope, multiple pages, 500-result limit, reassignment and flag; web static render and native component pass. CRM typecheck/tests/build and native typecheck/lint/tests pass. |
+| PERSONAL-CONSULT-SUMMARY-SOURCE | Summarize only currently assigned enquiries with role checks and bounded results on web and native. | passed | Synthetic service/API tests cover 5,001-candidate limit, current ownership, reassignment and feature gates; web and native rendering checks pass. CRM typecheck/tests/build pass; native prior checks pass. |
 | PERSONAL-CONSULT-SUMMARY-EXTERNAL | Verify target query/load and browser/phone behavior. | pending | Not performed; feature is default off. |
 
 ## Exact next actions
@@ -234,13 +234,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Budget review is a live read, not proof of mutation outcome or quiescence; uncertain server locks still require targeted operator recovery.
 - Optional offline Finance summary is available to the same locally authenticated owner for up to one hour; access revocation cannot be checked while offline. Physical device and secure-storage deletion remain unverified.
 - Saved annual Finance aggregates are visible to the locally authenticated owner for up to one hour; revocation cannot be checked offline. Physical storage and logout cleanup are unverified.
-- Personal destination summary scans up to 20 scoped pages (500 visible consultations), marks partial on scan/ownership limits and is a live view, not a historical ownership snapshot. Target load remains unverified.
+- Personal destination summary scans up to 5,000 candidate consultations, marks partial if more exist and rechecks current ownership under the staff lock. Target database and lock duration are unverified; results are a live view, not historical ownership.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T05:50:37.029Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hrYWY4/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T05:51:33.870Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hrYWY4/test.log`
-- **passed**: `npm run build` (2026-12-10T05:51:42.472Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hrYWY4/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T05:53:42.428Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iqqDVM/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T05:54:42.226Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iqqDVM/test.log`
+- **passed**: `npm run build` (2026-12-10T05:54:50.270Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iqqDVM/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

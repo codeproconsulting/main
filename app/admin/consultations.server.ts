@@ -217,12 +217,17 @@ export async function personalConsultations(staff:Staff,params:URLSearchParams,r
 
 // Counts are a bounded live scan, not a historical ownership snapshot.
 export async function personalConsultationSummary(staff:Staff,params:URLSearchParams,refresh:()=>Promise<Staff>){
- if(process.env.CRM_PERSONAL_CONSULTATION_SUMMARY_ENABLED!=='true')throw new Response('Personal consultation summary is unavailable.',{status:404});
- const filters=new URLSearchParams(params);filters.delete('after');const rows:{id:string;leadId:string;destination:string}[]=[];let cursor='',incomplete=false;
- for(let page=0;page<20;page++){
-  if(cursor)filters.set('after',cursor);const result=await personalConsultations(staff,filters,refresh);
-  rows.push(...result.history.map(row=>({id:row.id,leadId:row.leadId,destination:row.destination})));incomplete ||= result.incomplete;
-  if(result.incomplete||!result.next)break;if(result.next===cursor)throw new Response('Consultations could not be paged safely.',{status:503});cursor=result.next;if(page===19)incomplete=true;
+ if(process.env.CRM_PERSONAL_CONSULTATION_SUMMARY_ENABLED!=='true'||process.env.CRM_PERSONAL_CONSULTATIONS_ENABLED!=='true')throw new Response('Personal consultation summary is unavailable.',{status:404});
+ const {filters,counselor}=consultationFilters(params);if(counselor&&counselor!==staff.$id)throw new Response('Access denied.',{status:403});
+ const check=async()=>{const actor=await refresh();allow(actor.$id===staff.$id&&actor.active&&!actor.revocationPending&&actor.role==='counselor');};
+ const rows:{leadId:string;destination:string}[]=[];let cursor='',scanned=0,incomplete=false;
+ while(true){
+  await check();const limit=Math.min(100,5001-scanned),page=await listDocuments<Consultation>(collection,[...filters,query('equal','counselor',[staff.$id]),query('select',undefined,['$id','leadId','counselor','destination','heldOn']),query('orderAsc','$id'),query('limit',undefined,[limit]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);
+  if(page.documents.length>limit)throw new Response('Consultations could not be paged safely.',{status:503});
+  if(page.documents.some(row=>typeof row.leadId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(row.leadId)))throw new Response('Consultation data needs review.',{status:503});
+  const leadIds=[...new Set(page.documents.map(row=>row.leadId))];const parents=leadIds.length?await listDocuments<Pick<Lead,'$id'|'owner'>>('leads',[query('equal','owner',[staff.$id]),query('equal','$id',leadIds),query('select',undefined,['$id','owner']),query('limit',undefined,[100])]):{documents:[]};const visible=new Set(parents.documents.filter(lead=>lead.owner===staff.$id).map(lead=>lead.$id));
+  for(const row of page.documents){if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(row.$id)||cursor&&row.$id<=cursor||row.counselor!==staff.$id||typeof row.destination!=='string'||row.destination.length>100||typeof row.heldOn!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(row.heldOn)||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(row.leadId))throw new Response('Consultation data needs review.',{status:503});cursor=row.$id;if(scanned===5000){incomplete=true;break;}scanned++;if(visible.has(row.leadId))rows.push({leadId:row.leadId,destination:row.destination});}
+  await check();if(incomplete||page.documents.length<limit)break;
  }
  return serialized(staffAccessLock,async()=>{
   const actor=await refresh();allow(actor.$id===staff.$id&&actor.active&&!actor.revocationPending&&actor.role==='counselor');
