@@ -1473,3 +1473,5 @@ Mobile Finance supports an explicitly saved, owner-bound one-hour maximum offlin
 Mobile annual Finance offers direct monthly expense navigation with unfinished-edit protection. Target and phone acceptance pending.
 
 Mobile Finance has an optional short-lived annual offline aggregate, with twelve monthly totals/budgets and no transaction details. Offline access cannot detect revocation; device and release checks remain pending.
+
+Saved monthly and annual mobile Finance summaries can show category aggregates, with the same owner, expiry and read-only restrictions. Device acceptance pending.

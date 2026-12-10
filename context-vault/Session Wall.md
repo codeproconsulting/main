@@ -3,40 +3,39 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-offline-year]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-offline-categories]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-offline-year
+**Session:** 2026-12-10-finance-offline-categories
 
-**Active feature:** MOB-FINANCE-OFFLINE-YEAR-01
+**Active feature:** MOB-FINANCE-OFFLINE-CATEGORIES-01
 
 **State:** in_progress
 
-**Objective:** Extend owner-controlled offline Finance summaries to the annual monthly spending and budget overview.
+**Objective:** Show owner-only expense category aggregates in saved mobile monthly and annual Finance summaries.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Fresh authorized annual snapshot
-- Read-only offline annual review
-- Expiration and sign-out cleanup
+- Validated monthly and annual category aggregates
+- Read-only offline display and legacy snapshot compatibility
 
 ## Out of scope
 
-- Offline Finance writes, target deployment, phone acceptance and original Espo import recovery
+- Individual transaction storage, target deployment, phone acceptance and original Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-OFFLINE-YEAR-SOURCE | Save and view a bounded, owner-bound annual summary without enabling offline writes. | passed | Synthetic secure-storage and native screen tests cover twelve months, account isolation, malformed reports, explicit save, offline review and deletion. |
-| FINANCE-OFFLINE-YEAR-EXTERNAL | Verify real device storage lifecycle and offline use. | pending | Not performed; deployment and OTA deferred. |
+| FINANCE-OFFLINE-CATEGORIES-SOURCE | Save only bounded, recognized category totals and display them offline. | passed | Synthetic storage tests verify categories, invalid-category rejection, data minimization and legacy compatibility; native typecheck and suite pass. |
+| FINANCE-OFFLINE-CATEGORIES-EXTERNAL | Verify secure storage and offline rendering on a physical phone. | pending | Not performed; deployment and OTA deferred. |
 
 ## Exact next actions
 
-1. Continue approved source features; verify offline monthly/annual Finance snapshots on a physical phone before release.
+1. Continue approved CRM/mobile source work; verify monthly and annual offline Finance on a physical phone before release.
    Files: `/Users/fidaali/Proconsulting-App/src/finance-offline-summary.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`
 
 2. Await Hermes proof of stopped and drained writers before original Espo import recovery.

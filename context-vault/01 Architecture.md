@@ -1157,3 +1157,5 @@ Native filtered Finance exports use the owner-scoped bounded server report and a
 An optional mobile Finance aggregate snapshot uses device-only secure storage, bound to the owner and origin, with expiry capped by one hour and session lifetime. No detailed transactions or write capability are included.
 
 The owner may separately save an annual Finance aggregate of twelve validated monthly amounts in device-only secure storage, expiring within one hour or session expiry; it contains no transaction details and offers no write capability.
+
+Optional offline Finance aggregate snapshots may include only validated category names and total amounts in addition to month/year totals; individual expense records remain excluded.

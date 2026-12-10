@@ -1,28 +1,27 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-finance-offline-year",
+  "sessionId": "2026-12-10-finance-offline-categories",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-OFFLINE-YEAR-01",
-  "objective": "Extend owner-controlled offline Finance summaries to the annual monthly spending and budget overview.",
+  "activeFeature": "MOB-FINANCE-OFFLINE-CATEGORIES-01",
+  "objective": "Show owner-only expense category aggregates in saved mobile monthly and annual Finance summaries.",
   "scope": [
-    "Fresh authorized annual snapshot",
-    "Read-only offline annual review",
-    "Expiration and sign-out cleanup"
+    "Validated monthly and annual category aggregates",
+    "Read-only offline display and legacy snapshot compatibility"
   ],
   "outOfScope": [
-    "Offline Finance writes, target deployment, phone acceptance and original Espo import recovery"
+    "Individual transaction storage, target deployment, phone acceptance and original Espo import recovery"
   ],
   "acceptance": [
     {
-      "id": "FINANCE-OFFLINE-YEAR-SOURCE",
-      "description": "Save and view a bounded, owner-bound annual summary without enabling offline writes.",
+      "id": "FINANCE-OFFLINE-CATEGORIES-SOURCE",
+      "description": "Save only bounded, recognized category totals and display them offline.",
       "status": "passed",
-      "evidence": "Synthetic secure-storage and native screen tests cover twelve months, account isolation, malformed reports, explicit save, offline review and deletion."
+      "evidence": "Synthetic storage tests verify categories, invalid-category rejection, data minimization and legacy compatibility; native typecheck and suite pass."
     },
     {
-      "id": "FINANCE-OFFLINE-YEAR-EXTERNAL",
-      "description": "Verify real device storage lifecycle and offline use.",
+      "id": "FINANCE-OFFLINE-CATEGORIES-EXTERNAL",
+      "description": "Verify secure storage and offline rendering on a physical phone.",
       "status": "pending",
       "evidence": "Not performed; deployment and OTA deferred."
     }
@@ -30,7 +29,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved source features; verify offline monthly/annual Finance snapshots on a physical phone before release.",
+      "action": "Continue approved CRM/mobile source work; verify monthly and annual offline Finance on a physical phone before release.",
       "files": [
         "/Users/fidaali/Proconsulting-App/src/finance-offline-summary.ts",
         "/Users/fidaali/Proconsulting-App/src/Finance.tsx"
@@ -470,6 +469,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T05:40:55.779Z",
+  "updatedAt": "2026-12-10T05:43:18.536Z",
   "verifiedSourceFingerprint": "d3f43d9100bf83b0345856fc780b21f5b8979d8cefe1cbb1b5dffd394b3b626c"
 }
