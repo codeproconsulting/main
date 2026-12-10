@@ -1461,3 +1461,5 @@ Mobile filtered expense export is source-only and default-off. It re-reads curre
 Native Finance initial loading is staged and rendered in an isolated synthetic Android preview; target and physical-phone acceptance remain pending. [[Sessions/2026-12-10-finance-initial-load]]
 
 - Mobile Finance expense status inspection is source-staged behind two default-off gates. A confirmed matching or voided draft can be cleared only after an explicit second read; absence remains uncertain. Target, device and release acceptance are pending.
+
+Mobile Finance refreshes the recorded month after confirmed entry and discards stale monthly/yearly read responses after backgrounding; source-only pending target and phone checks.

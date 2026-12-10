@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-draft-status]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-refresh]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-draft-status
+**Session:** 2026-12-10-finance-refresh
 
-**Active feature:** MOB-FINANCE-DRAFT-STATUS-01
+**Active feature:** MOB-FINANCE-REFRESH-01
 
 **State:** in_progress
 
-**Objective:** Let an owner safely check an uncertain mobile expense submission.
+**Objective:** Refresh the correct expense month after confirmed entry and prevent stale finance reads after backgrounding.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Read-only owner status comparison
-- Explicit rechecked device-draft clearing
+- Confirmed direct and saved-draft entry refresh
+- Discard stale monthly and annual read responses
 
 ## Out of scope
 
-- Production deployment, original Espo import recovery, and physical-phone acceptance
+- Target deployment, phone acceptance, original Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-DRAFT-STATUS-SOURCE | Compare uncertain expense and allow clearing only after a fresh matching result. | passed | Synthetic service, native interaction and mobile HTTP route checks pass, including both gates, owner scope, malformed data, absent, matching, conflict and voided cases. A POST handler mistakenly placed in the loader was moved to the action. |
-| FINANCE-DRAFT-STATUS-EXTERNAL | Verify authenticated target and physical phone release behavior. | pending | Not performed; server capability defaults off. |
+| FINANCE-REFRESH-SOURCE | Refresh the recorded month and ignore stale foreground reads. | passed | Native synthetic Finance interaction tests cover cross-month saving and a delayed background response; native typecheck passed. |
+| FINANCE-REFRESH-EXTERNAL | Verify with authenticated target and physical phone. | pending | Deferred; no deployment or OTA publication. |
 
 ## Exact next actions
 
-1. Verify the gated expense-status API with authenticated synthetic target data and phone before release; keep absence uncertain.
-   Files: `app/admin/finance.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx`
+1. Continue approved mobile Finance features; verify refreshed month on authenticated target and physical phone before release.
+   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs`
 
-2. Continue approved mobile Finance functionality; await Hermes proof of drained writers before original Espo import recovery.
+2. Await Hermes proof of stopped and drained writers before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -228,6 +228,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Unfinished link recovery uses the existing delayed online autosave, supports at most ten addresses and needs actual old-client, device and target validation.
 - Expense status inspection is default-off and read-only; absent does not prove an earlier request cannot still arrive. Physical-device and target acceptance pending.
 - Finance draft inspection route corrected after direct HTTP acceptance detected a POST handler in the loader; authenticated target and phone remain unverified.
+- Automatic Finance refresh is source-only; background and network interruption on a physical phone remain unverified.
 
 ## Verification
 

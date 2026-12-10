@@ -1,44 +1,43 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-finance-draft-status",
+  "sessionId": "2026-12-10-finance-refresh",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-DRAFT-STATUS-01",
-  "objective": "Let an owner safely check an uncertain mobile expense submission.",
+  "activeFeature": "MOB-FINANCE-REFRESH-01",
+  "objective": "Refresh the correct expense month after confirmed entry and prevent stale finance reads after backgrounding.",
   "scope": [
-    "Read-only owner status comparison",
-    "Explicit rechecked device-draft clearing"
+    "Confirmed direct and saved-draft entry refresh",
+    "Discard stale monthly and annual read responses"
   ],
   "outOfScope": [
-    "Production deployment, original Espo import recovery, and physical-phone acceptance"
+    "Target deployment, phone acceptance, original Espo import recovery"
   ],
   "acceptance": [
     {
-      "id": "FINANCE-DRAFT-STATUS-SOURCE",
-      "description": "Compare uncertain expense and allow clearing only after a fresh matching result.",
+      "id": "FINANCE-REFRESH-SOURCE",
+      "description": "Refresh the recorded month and ignore stale foreground reads.",
       "status": "passed",
-      "evidence": "Synthetic service, native interaction and mobile HTTP route checks pass, including both gates, owner scope, malformed data, absent, matching, conflict and voided cases. A POST handler mistakenly placed in the loader was moved to the action."
+      "evidence": "Native synthetic Finance interaction tests cover cross-month saving and a delayed background response; native typecheck passed."
     },
     {
-      "id": "FINANCE-DRAFT-STATUS-EXTERNAL",
-      "description": "Verify authenticated target and physical phone release behavior.",
+      "id": "FINANCE-REFRESH-EXTERNAL",
+      "description": "Verify with authenticated target and physical phone.",
       "status": "pending",
-      "evidence": "Not performed; server capability defaults off."
+      "evidence": "Deferred; no deployment or OTA publication."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify the gated expense-status API with authenticated synthetic target data and phone before release; keep absence uncertain.",
+      "action": "Continue approved mobile Finance features; verify refreshed month on authenticated target and physical phone before release.",
       "files": [
-        "app/admin/finance.server.ts",
-        "app/admin/mobile-api.ts",
-        "/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx"
+        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
+        "/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs"
       ]
     },
     {
       "order": 2,
-      "action": "Continue approved mobile Finance functionality; await Hermes proof of drained writers before original Espo import recovery.",
+      "action": "Await Hermes proof of stopped and drained writers before original Espo import recovery.",
       "files": [
         "docs/ESPO-LEAD-MIGRATION.md"
       ]
@@ -229,7 +228,8 @@
     "CSV deletion recovery remains default-off pending actual crash and coordinated writer acceptance; operator must independently verify quiescence and exclusive maintenance.",
     "Unfinished link recovery uses the existing delayed online autosave, supports at most ten addresses and needs actual old-client, device and target validation.",
     "Expense status inspection is default-off and read-only; absent does not prove an earlier request cannot still arrive. Physical-device and target acceptance pending.",
-    "Finance draft inspection route corrected after direct HTTP acceptance detected a POST handler in the loader; authenticated target and phone remain unverified."
+    "Finance draft inspection route corrected after direct HTTP acceptance detected a POST handler in the loader; authenticated target and phone remain unverified.",
+    "Automatic Finance refresh is source-only; background and network interruption on a physical phone remain unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -465,6 +465,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T03:36:55.661Z",
+  "updatedAt": "2026-12-10T05:27:50.151Z",
   "verifiedSourceFingerprint": "d3f43d9100bf83b0345856fc780b21f5b8979d8cefe1cbb1b5dffd394b3b626c"
 }
