@@ -1463,3 +1463,5 @@ Native Finance initial loading is staged and rendered in an isolated synthetic A
 - Mobile Finance expense status inspection is source-staged behind two default-off gates. A confirmed matching or voided draft can be cleared only after an explicit second read; absence remains uncertain. Target, device and release acceptance are pending.
 
 Mobile Finance refreshes the recorded month after confirmed entry and discards stale monthly/yearly read responses after backgrounding; source-only pending target and phone checks.
+
+Mobile Finance offers a receipt shortcut after confirmed expense entry, using existing receipt access checks and capability fallback. Target/scanner and phone acceptance remain pending.

@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-refresh]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-receipt-shortcut]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-refresh
+**Session:** 2026-12-10-finance-receipt-shortcut
 
-**Active feature:** MOB-FINANCE-REFRESH-01
+**Active feature:** MOB-FINANCE-RECEIPT-SHORTCUT-01
 
 **State:** in_progress
 
-**Objective:** Refresh the correct expense month after confirmed entry and prevent stale finance reads after backgrounding.
+**Objective:** Open receipt attachment directly after a confirmed mobile expense.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Confirmed direct and saved-draft entry refresh
-- Discard stale monthly and annual read responses
+- Direct and device-draft confirmed entry receipt shortcut
+- Native receipt capability fallback
 
 ## Out of scope
 
-- Target deployment, phone acceptance, original Espo import recovery
+- Production deployment, physical phone acceptance, original Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-REFRESH-SOURCE | Refresh the recorded month and ignore stale foreground reads. | passed | Native synthetic Finance interaction tests cover cross-month saving and a delayed background response; native typecheck passed. |
-| FINANCE-REFRESH-EXTERNAL | Verify with authenticated target and physical phone. | pending | Deferred; no deployment or OTA publication. |
+| FINANCE-RECEIPT-SHORTCUT-SOURCE | Offer receipt action using the confirmed expense ID without creating another expense. | passed | Synthetic native interaction tests cover direct receipt action and device-draft confirmed ID; existing receipt flow performs access checks. |
+| FINANCE-RECEIPT-SHORTCUT-EXTERNAL | Verify scanner, target and physical phone receipt flow. | pending | Not performed; no deployment or OTA publication. |
 
 ## Exact next actions
 
-1. Continue approved mobile Finance features; verify refreshed month on authenticated target and physical phone before release.
-   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs`
+1. Continue approved mobile Finance work; verify receipt attachment with scanner and physical phone before release.
+   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx`, `/Users/fidaali/Proconsulting-App/src/ExpenseReceipt.tsx`
 
-2. Await Hermes proof of stopped and drained writers before original Espo import recovery.
+2. Await Hermes proof of stopped/drained writers before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work

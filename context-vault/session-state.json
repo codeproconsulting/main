@@ -1,43 +1,44 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-finance-refresh",
+  "sessionId": "2026-12-10-finance-receipt-shortcut",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-REFRESH-01",
-  "objective": "Refresh the correct expense month after confirmed entry and prevent stale finance reads after backgrounding.",
+  "activeFeature": "MOB-FINANCE-RECEIPT-SHORTCUT-01",
+  "objective": "Open receipt attachment directly after a confirmed mobile expense.",
   "scope": [
-    "Confirmed direct and saved-draft entry refresh",
-    "Discard stale monthly and annual read responses"
+    "Direct and device-draft confirmed entry receipt shortcut",
+    "Native receipt capability fallback"
   ],
   "outOfScope": [
-    "Target deployment, phone acceptance, original Espo import recovery"
+    "Production deployment, physical phone acceptance, original Espo import recovery"
   ],
   "acceptance": [
     {
-      "id": "FINANCE-REFRESH-SOURCE",
-      "description": "Refresh the recorded month and ignore stale foreground reads.",
+      "id": "FINANCE-RECEIPT-SHORTCUT-SOURCE",
+      "description": "Offer receipt action using the confirmed expense ID without creating another expense.",
       "status": "passed",
-      "evidence": "Native synthetic Finance interaction tests cover cross-month saving and a delayed background response; native typecheck passed."
+      "evidence": "Synthetic native interaction tests cover direct receipt action and device-draft confirmed ID; existing receipt flow performs access checks."
     },
     {
-      "id": "FINANCE-REFRESH-EXTERNAL",
-      "description": "Verify with authenticated target and physical phone.",
+      "id": "FINANCE-RECEIPT-SHORTCUT-EXTERNAL",
+      "description": "Verify scanner, target and physical phone receipt flow.",
       "status": "pending",
-      "evidence": "Deferred; no deployment or OTA publication."
+      "evidence": "Not performed; no deployment or OTA publication."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved mobile Finance features; verify refreshed month on authenticated target and physical phone before release.",
+      "action": "Continue approved mobile Finance work; verify receipt attachment with scanner and physical phone before release.",
       "files": [
         "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
-        "/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs"
+        "/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx",
+        "/Users/fidaali/Proconsulting-App/src/ExpenseReceipt.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Await Hermes proof of stopped and drained writers before original Espo import recovery.",
+      "action": "Await Hermes proof of stopped/drained writers before original Espo import recovery.",
       "files": [
         "docs/ESPO-LEAD-MIGRATION.md"
       ]
@@ -465,6 +466,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T05:27:50.151Z",
+  "updatedAt": "2026-12-10T05:29:38.343Z",
   "verifiedSourceFingerprint": "d3f43d9100bf83b0345856fc780b21f5b8979d8cefe1cbb1b5dffd394b3b626c"
 }
