@@ -3,24 +3,23 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-reminder-summary]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-personal-timezone-refresh]].
 
 ## Resume here
 
-**Session:** 2026-12-10-reminder-summary
+**Session:** 2026-12-10-personal-timezone-refresh
 
-**Active feature:** REMIND-DASHBOARD-SUMMARY-01
+**Active feature:** STAFF-TIMEZONE-LIVE-01
 
 **State:** in_progress
 
-**Objective:** Show a bounded current-access unread reminder summary separately from overdue follow-ups on web and mobile.
+**Objective:** Refresh personal mobile display timezone from the server on safe foreground screens without overriding drafts or newer local changes.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped bounded inbox summary
-- Web dashboard and native Today integration
+- Personal mobile timezone refresh and lifecycle safeguards
 
 ## Out of scope
 
@@ -31,16 +30,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SUMMARY-SOURCE | Verify scoped bounded summary, web and mobile API and presentation. | passed | Synthetic scoped service, authenticated web/mobile routes, rendered web partial/unavailable states and native account-switch interactions pass. CRM verifier and native typecheck/lint pass; native 11e5eff local only. |
-| SUMMARY-RELEASE | Verify target read cost, authenticated browser/device presentation and coordinated release. | pending | Default-off; no target, device, deployment or OTA action. |
+| TIMEZONE-LIVE-SOURCE | Apply current account timezone without crossing accounts, background or active drafts. | pending | Synthetic hook tests, native typecheck/lint and 368 tests pass; final focused checks pass after effect-callback correction, native commit 111a6f1 local only. Actual workspace lifecycle interaction remains pending. |
+| TIMEZONE-LIVE-RELEASE | Verify actual device, target and release behavior. | pending | Physical device, target, deployment and OTA deferred. |
 
 ## Exact next actions
 
-1. Continue the next approved feature; defer unread summary target read-cost and real browser/device release acceptance.
-   Files: `app/admin/overview.tsx`, `app/admin/notifications.server.ts`, `/Users/fidaali/Proconsulting-App/src/ReminderSummary.tsx`
+1. Review foreground and draft transition behavior for the personal timezone refresh, including when a protected draft clears and stale requests finish. Keep real device acceptance separate.
+   Files: `/Users/fidaali/Proconsulting-App/src/use-personal-timezone-refresh.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
-2. Continue next approved backlog feature; retain assigned-contact target/browser/device and multiprocess acceptance as pending.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-10-assigned-first-contact.md`
+2. Continue next unfinished approved feature; keep reminder summary and assigned contact target/device checks pending.
+   Files: `context-vault/Feature Ledger.md`
 
 3. Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -247,12 +246,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - UI visual review used synthetic previews only; the narrow Android capture was obscured by the Expo development menu. Actual physical-device, authenticated browser and target acceptance are pending. Team case-review source work is incomplete and must not be treated as deployed.
 - Assigned first-contact escalation uses creation-time working hours and a bounded shared scan. Unknown historical contact is not proof of no contact. Optional notification owner field and target and multiprocess race acceptance remain pending; synthetic long-schedule checks pass.
 - Unread summary scans up to 100 stored notices using per-record current-scope reads; target cost is unverified. Counts are live, capped and may include changing results; stale notices consume capacity.
+- Personal timezone refresh runs only on online Today/More with no protected draft; skipped refresh retries on a later eligible transition. Offline workspace may retain the prior timezone until refreshed.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T12:59:15.445Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wEtYES/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T13:00:09.044Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wEtYES/test.log`
-- **passed**: `npm run build` (2026-12-10T13:00:16.313Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-wEtYES/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T18:14:05.941Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p7Q1Fr/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T18:15:00.063Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p7Q1Fr/test.log`
+- **passed**: `npm run build` (2026-12-10T18:15:07.350Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p7Q1Fr/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -472,5 +472,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **assignedFirstContact**: Default-off connected web/native source staged; mobile commits 0b16728 and 98bec64 local only. Optional notification owner field unprovisioned; real browser/device, multiprocess, target and activation pending.
 - **reminderSummary**: Locally accepted source behind default-off flags; native commits 0801742 and 11e5eff local. Target load, browser/device and release pending.
 - **gitPush**: Fresh fetch confirmed remote crm-workspace at c9304e8; earlier SSH push disconnected after updating that ref. Later commits remained local at checkpoint.
+- **personalTimezoneRefresh**: Native 111a6f1 local only; safe-screen online refresh source staged. Device, target, deployment and OTA pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
