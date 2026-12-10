@@ -2015,3 +2015,14 @@ test('expanded views fail closed on revoked access, corrupt storage and per-user
   assert.equal((await views.leadViews(manager,true)).length,45);await views.changeLeadView(manager,'save','','',{source:'Source 0'});await assert.rejects(()=>views.changeLeadView(manager,'save','','',{source:'Source 45'}),errorStatus(400));
  }finally{delete process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED;delete process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED;delete process.env.CRM_LEAD_TEAM_FILTER_ENABLED;}
 });
+
+test('personal consultation summary marks the 500-record cap and excludes reassigned enquiries',async()=>{
+ process.env.CRM_PERSONAL_CONSULTATIONS_ENABLED='true';process.env.CRM_PERSONAL_CONSULTATION_SUMMARY_ENABLED='true';options.strictQueue=true;
+ try{
+  leads.set('owned',{$id:'owned',owner:counselor.$id,name:'Synthetic owned'});
+  for(let i=0;i<501;i++){const id='c-'+String(i).padStart(4,'0');dependencies.consultations.set(id,{$id:id,leadId:'owned',counselor:counselor.$id,destination:i%2?'Italy':'Germany',destinationKey:i%2?'italy':'germany',heldOn:'2026-11-01'});}
+  const capped=await consultations.personalConsultationSummary(counselor,new URLSearchParams(),async()=>counselor);assert.equal(capped.count,500);assert.equal(capped.incomplete,true);assert.equal(capped.rows.reduce((n,row)=>n+row.count,0),500);
+  dependencies.consultations.clear();dependencies.consultations.set('only',{$id:'only',leadId:'owned',counselor:counselor.$id,destination:'Italy',destinationKey:'italy',heldOn:'2026-11-01'});
+  let checks=0;const changed=await consultations.personalConsultationSummary(counselor,new URLSearchParams(),async()=>{if(++checks===5)leads.get('owned').owner='other';return counselor;});assert.equal(changed.count,0);assert.equal(changed.incomplete,true);
+ }finally{delete process.env.CRM_PERSONAL_CONSULTATIONS_ENABLED;delete process.env.CRM_PERSONAL_CONSULTATION_SUMMARY_ENABLED;}
+});

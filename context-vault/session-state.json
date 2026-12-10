@@ -17,8 +17,8 @@
     {
       "id": "PERSONAL-CONSULT-SUMMARY-SOURCE",
       "description": "Summarize only currently assigned enquiries with role checks and bounded results on web and native.",
-      "status": "pending",
-      "evidence": "Synthetic service paging/ownership, mobile API gate/scope, native component, native typecheck/lint and 327 tests passed; CRM verifier passed typecheck, tests and build. Dedicated web-render and scan-limit/reassignment acceptance remain pending."
+      "status": "passed",
+      "evidence": "Synthetic service and mobile API checks cover scope, multiple pages, 500-result limit, reassignment and flag; web static render and native component pass. CRM typecheck/tests/build and native typecheck/lint/tests pass."
     },
     {
       "id": "PERSONAL-CONSULT-SUMMARY-EXTERNAL",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete dedicated web-render and scan-limit/reassignment acceptance, then verify target query/load and browser/phone behavior before release.",
+      "action": "Continue approved CRM/mobile source features; verify personal consultation summary target query/load and browser/phone behavior before enabling.",
       "files": [
         "app/admin/consultations.server.ts",
         "app/admin/my-consultations.tsx",
@@ -455,24 +455,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T05:47:40.434Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/typecheck.log"
+      "checkedAt": "2026-12-10T05:50:37.029Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hrYWY4/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T05:48:37.938Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/test.log"
+      "checkedAt": "2026-12-10T05:51:33.870Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hrYWY4/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T05:48:45.773Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/build.log"
+      "checkedAt": "2026-12-10T05:51:42.472Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hrYWY4/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T05:49:21.077Z",
-  "verifiedSourceFingerprint": "368bde461ec9e9d2b965aa1c5cc6cff66b7eee3d444b97d86a396673107b15cb"
+  "updatedAt": "2026-12-10T05:51:51.121Z",
+  "verifiedSourceFingerprint": "c391276722426880aca04f9a578077263134e4f7ec08cc9195cc21dd6dddb49c"
 }

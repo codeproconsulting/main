@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PERSONAL-CONSULT-SUMMARY-SOURCE | Summarize only currently assigned enquiries with role checks and bounded results on web and native. | pending | Synthetic service paging/ownership, mobile API gate/scope, native component, native typecheck/lint and 327 tests passed; CRM verifier passed typecheck, tests and build. Dedicated web-render and scan-limit/reassignment acceptance remain pending. |
+| PERSONAL-CONSULT-SUMMARY-SOURCE | Summarize only currently assigned enquiries with role checks and bounded results on web and native. | passed | Synthetic service and mobile API checks cover scope, multiple pages, 500-result limit, reassignment and flag; web static render and native component pass. CRM typecheck/tests/build and native typecheck/lint/tests pass. |
 | PERSONAL-CONSULT-SUMMARY-EXTERNAL | Verify target query/load and browser/phone behavior. | pending | Not performed; feature is default off. |
 
 ## Exact next actions
 
-1. Complete dedicated web-render and scan-limit/reassignment acceptance, then verify target query/load and browser/phone behavior before release.
+1. Continue approved CRM/mobile source features; verify personal consultation summary target query/load and browser/phone behavior before enabling.
    Files: `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/PersonalConsultations.tsx`
 
 2. Await Hermes proof of stopped and drained writers before original Espo import recovery.
@@ -238,9 +238,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T05:47:40.434Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T05:48:37.938Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/test.log`
-- **passed**: `npm run build` (2026-12-10T05:48:45.773Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qPP0Mq/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T05:50:37.029Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hrYWY4/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T05:51:33.870Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hrYWY4/test.log`
+- **passed**: `npm run build` (2026-12-10T05:51:42.472Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hrYWY4/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
