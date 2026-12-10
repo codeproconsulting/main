@@ -7,3 +7,5 @@ Verification: 102 focused policy, worker and service tests passed; CRM `npm run 
 Continuation: dedicated synthetic mobile HTTP coverage now verifies disabled gates, advertised capability, no-store responses, current same-team notice, cross-team denial, non-review and other-recipient denial, read acknowledgement, role and active-account checks. The focused HTTP test and full CRM typecheck/tests/build passed. Authenticated rendered web/mobile flows and external release acceptance are still pending.
 
 Mobile inbox page transition fix: the previous page is cleared and controls are reset while a new page loads; late replies for an abandoned page cannot replace the current page. Synthetic interactions cover both personal and team inboxes. Native typecheck, lint and 360 tests passed; commit `9c9309e` is local only. Real authenticated browser/device acceptance and release remain pending.
+
+Web tracking navigation now returns restricted managers to the team application list rather than an individual application page outside that role's scope. Synthetic authenticated loader and rendered navigation tests pass; real browser acceptance remains pending.

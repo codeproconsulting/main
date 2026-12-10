@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TEAM-REVIEW-SOURCE | Connected team reviewer nomination, delivery, scoped web and native views with local verification. | pending | 102 focused server/worker tests, synthetic mobile HTTP scope/role tests, native typecheck/lint and 360 tests, CRM typecheck/tests/build pass. Mobile page changes hide stale results and ignore late replies. Authenticated rendered web/mobile workflow acceptance remains pending. |
+| TEAM-REVIEW-SOURCE | Connected team reviewer nomination, delivery, scoped web and native views with local verification. | pending | Focused service/worker, synthetic mobile HTTP role/scope, rendered team tracking navigation, native typecheck/lint and 360 tests, and CRM typecheck/tests/build pass. Full authenticated rendered web/mobile workflow acceptance remains pending. |
 | TEAM-REVIEW-RELEASE | Validate actual target, authenticated browser and device workflows before coordinated release. | pending | Not performed; flags default off. Deployment and OTA deferred. |
 
 ## Exact next actions
 
-1. Exercise authenticated rendered web and native team reminder nomination, inbox, acknowledgement and case tracking flows; keep source acceptance pending until verified.
+1. Exercise complete authenticated rendered web and native team reviewer nomination, inbox, acknowledgement and tracking flows; retain external device and target acceptance as separate release gates.
    Files: `tests/mobile-api.test.mjs`, `app/admin/mobile-api.ts`, `app/admin/notifications.server.ts`, `/Users/fidaali/Proconsulting-App/src/TeamReviewReminders.tsx`
 
 2. Continue UI alignment across remaining CRM screens and finance, retaining authenticated browser and physical device acceptance as release gates.
@@ -248,9 +248,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T12:21:43.670Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T12:22:38.009Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/test.log`
-- **passed**: `npm run build` (2026-12-10T12:22:45.680Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T12:24:11.321Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T12:25:03.830Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/test.log`
+- **passed**: `npm run build` (2026-12-10T12:25:11.502Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

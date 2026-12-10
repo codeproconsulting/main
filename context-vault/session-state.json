@@ -18,7 +18,7 @@
       "id": "TEAM-REVIEW-SOURCE",
       "description": "Connected team reviewer nomination, delivery, scoped web and native views with local verification.",
       "status": "pending",
-      "evidence": "102 focused server/worker tests, synthetic mobile HTTP scope/role tests, native typecheck/lint and 360 tests, CRM typecheck/tests/build pass. Mobile page changes hide stale results and ignore late replies. Authenticated rendered web/mobile workflow acceptance remains pending."
+      "evidence": "Focused service/worker, synthetic mobile HTTP role/scope, rendered team tracking navigation, native typecheck/lint and 360 tests, and CRM typecheck/tests/build pass. Full authenticated rendered web/mobile workflow acceptance remains pending."
     },
     {
       "id": "TEAM-REVIEW-RELEASE",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Exercise authenticated rendered web and native team reminder nomination, inbox, acknowledgement and case tracking flows; keep source acceptance pending until verified.",
+      "action": "Exercise complete authenticated rendered web and native team reviewer nomination, inbox, acknowledgement and tracking flows; retain external device and target acceptance as separate release gates.",
       "files": [
         "tests/mobile-api.test.mjs",
         "app/admin/mobile-api.ts",
@@ -471,24 +471,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:21:43.670Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/typecheck.log"
+      "checkedAt": "2026-12-10T12:24:11.321Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:22:38.009Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/test.log"
+      "checkedAt": "2026-12-10T12:25:03.830Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:22:45.680Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-w0U1WP/build.log"
+      "checkedAt": "2026-12-10T12:25:11.502Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T12:22:51.631Z",
-  "verifiedSourceFingerprint": "15176e3e494aac1a0f3cc49bbc3991537b1c181137d56fc0bf5dff080873b98d"
+  "updatedAt": "2026-12-10T12:25:17.829Z",
+  "verifiedSourceFingerprint": "f26ba219ffa40e74d3596dc6082005dbc21385f0793a74c28289e05090f1d2c6"
 }
