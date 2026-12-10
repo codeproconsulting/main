@@ -3,47 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-blog-video-embeds]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-personal-consultation-export]].
 
 ## Resume here
 
-**Session:** 2026-12-10-blog-video-embeds
+**Session:** 2026-12-10-personal-consultation-export
 
-**Active feature:** CMS-VIDEO-EMBED-01
+**Active feature:** CONSULT-PERSONAL-EXPORT-01
 
 **State:** in_progress
 
-**Objective:** Support safe approved video embeds in Blog Studio on web and native.
+**Objective:** Allow counselors to export their scoped destination summary on web and mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Strict YouTube/Vimeo URL normalization and sanitization
-- Web visual insertion and Appwrite reader display
-- Native visual insertion, editing, deletion and recovery
+- Audited bounded personal summary export
+- Web download and confirmed native sharing
+- Changed-scan and partial refusal
 
 ## Out of scope
 
-- Ghost public cutover, deployment, physical-device acceptance
+- Production deployment, target load acceptance, original Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CMS-VIDEO-WEB-SOURCE | Insert and safely render approved video embeds without changing Ghost delivery. | pending | Synthetic URL/sanitizer, Ghost isolation, scheduled-publishing, mobile protected-block and reader checks pass; CRM typecheck/tests/build pass. Dedicated real browser insertion/playback remains unverified. |
-| CMS-VIDEO-NATIVE-AUTHORING | Allow native visual insertion of approved videos with safe editing and recovery. | passed | Synthetic server and native interactions cover gated insertion/edit/delete, URL validation, protected blocks and unfinished-form recovery; native typecheck/lint and 332 tests and CRM typecheck/tests/build passed. |
-| CMS-VIDEO-EXTERNAL | Verify provider playback, CSP, device and release behavior. | pending | Not performed; no Ghost cutover, deployment or OTA. |
+| PERSONAL-CONSULT-EXPORT-SOURCE | Export only a complete, rechecked counselor-scoped summary with audit and safe CSV. | passed | Synthetic service/API/web/native tests cover audit failure, formula escaping, partial scans, changed ownership, share confirmation and account switch. CRM verifier and native typecheck/lint/333 tests pass, plus focused final native check. |
+| PERSONAL-CONSULT-EXPORT-EXTERNAL | Verify target scan performance and browser/phone export behavior. | pending | Not performed; export capability defaults off. |
 
 ## Exact next actions
 
-1. Verify web insertion/playback, target CSP and native device behavior before release; preserve Ghost provider until migration acceptance.
-   Files: `app/lib/article-video.mjs`, `app/admin/rich-editor.tsx`, `/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx`
+1. Continue approved CRM/mobile source features; verify personal summary/export query and lock performance, browser and phone before release.
+   Files: `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `/Users/fidaali/Proconsulting-App/src/PersonalConsultations.tsx`
 
-2. Continue the next approved independent source feature while external acceptance remains pending.
-   Files: `context-vault/Feature Ledger.md`
-
-3. Await Hermes proof of stopped and drained writers before original Espo import recovery.
+2. Await Hermes proof of stopped and drained writers before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -240,12 +236,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Saved annual Finance aggregates are visible to the locally authenticated owner for up to one hour; revocation cannot be checked offline. Physical storage and logout cleanup are unverified.
 - Personal destination summary scans up to 5,000 candidate consultations, marks partial if more exist and rechecks current ownership under the staff lock. Target database and lock duration are unverified; results are a live view, not historical ownership.
 - Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping.
+- Personal summary export performs two bounded live scans and current-owner checks; it refuses detected changes or incomplete results, but is not an atomic snapshot. Target load and staff-lock duration remain unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T11:01:06.709Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jkajoC/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T11:01:59.996Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jkajoC/test.log`
-- **passed**: `npm run build` (2026-12-10T11:02:07.561Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jkajoC/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T11:07:34.893Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T11:08:27.614Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/test.log`
+- **passed**: `npm run build` (2026-12-10T11:08:35.944Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

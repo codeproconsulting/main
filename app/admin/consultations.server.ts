@@ -238,3 +238,14 @@ export async function personalConsultationSummary(staff:Staff,params:URLSearchPa
   return {count:[...groups.values()].reduce((sum,row)=>sum+row.count,0),incomplete,rows:[...groups.values()].sort((a,b)=>b.count-a.count||a.destination.localeCompare(b.destination))};
  });
 }
+
+export async function exportPersonalConsultationSummary(staff:Staff,params:URLSearchParams,refresh:()=>Promise<Staff>){
+ if(process.env.CRM_PERSONAL_CONSULTATION_SUMMARY_EXPORT_ENABLED!=='true')throw new Response('Personal consultation export is unavailable.',{status:404});
+ const first=await personalConsultationSummary(staff,params,refresh);if(first.incomplete)throw new Response('Summary is incomplete. Narrow the filters before exporting.',{status:413});
+ const actor=await refresh();allow(actor.$id===staff.$id&&actor.active&&!actor.revocationPending&&actor.role==='counselor');
+ await audit(actor,actor.$id,'export','Personal consultation summary export requested',{count:first.count});
+ const confirmed=await personalConsultationSummary(staff,params,refresh);if(confirmed.incomplete||JSON.stringify(confirmed)!==JSON.stringify(first))throw new Response('Consultations changed while preparing the export. Refresh and try again.',{status:409});
+ const current=await refresh();allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&current.role==='counselor');
+ const rows=[['Destination','Consultations'].map(csvCell).join(','),...confirmed.rows.map(row=>[row.destination,row.count].map(csvCell).join(','))];
+ return new Response('\uFEFF'+rows.join('\r\n')+'\r\n',{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="my-consultation-summary.csv"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+}

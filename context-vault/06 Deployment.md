@@ -1212,3 +1212,5 @@ Personal counselor destination summaries require `CRM_PERSONAL_CONSULTATIONS_ENA
 Appwrite article video playback requires target browser/CSP and third-party consent review before release; it does not imply Ghost cutover. Native visual insertion remains unfinished.
 
 Native video authoring additionally requires `CRM_MOBILE_ARTICLE_VIDEO_ENABLED` alongside the existing native visual editor gate. Both require coordinated server/mobile rollout and target/CSP/device verification.
+
+Counselor summary export additionally requires `CRM_PERSONAL_CONSULTATION_SUMMARY_EXPORT_ENABLED`; keep default off until target scan/lock performance and browser/device checks pass.

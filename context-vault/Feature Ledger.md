@@ -1220,3 +1220,5 @@ CONSULT-PERSONAL-SUMMARY-01 now scans up to 5,000 candidate consultations in bat
 CMS-VIDEO-EMBED-01 stages strict YouTube/Vimeo canonicalization, sandboxed web visual insertion and Appwrite rendering, with native reader link and protected-block preservation. Ghost public sanitization remains unchanged. Native insertion, browser/provider playback, CSP, device and release remain pending.
 
 CMS-VIDEO-EMBED-01 now stages separately gated native video insertion, edit and deletion, retaining protected-block and unfinished-form recovery safeguards. Synthetic server, API and native interaction checks pass; browser playback, target CSP, phone and coordinated release remain pending.
+
+CONSULT-PERSONAL-EXPORT-01 stages separately gated audited counselor-only destination CSV export on web/native. Partial scans and detected changes are refused; counts remain a live non-atomic view. Target load and device acceptance pending.

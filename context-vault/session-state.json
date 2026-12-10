@@ -1,57 +1,44 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-blog-video-embeds",
+  "sessionId": "2026-12-10-personal-consultation-export",
   "sessionStatus": "in_progress",
-  "activeFeature": "CMS-VIDEO-EMBED-01",
-  "objective": "Support safe approved video embeds in Blog Studio on web and native.",
+  "activeFeature": "CONSULT-PERSONAL-EXPORT-01",
+  "objective": "Allow counselors to export their scoped destination summary on web and mobile.",
   "scope": [
-    "Strict YouTube/Vimeo URL normalization and sanitization",
-    "Web visual insertion and Appwrite reader display",
-    "Native visual insertion, editing, deletion and recovery"
+    "Audited bounded personal summary export",
+    "Web download and confirmed native sharing",
+    "Changed-scan and partial refusal"
   ],
   "outOfScope": [
-    "Ghost public cutover, deployment, physical-device acceptance"
+    "Production deployment, target load acceptance, original Espo import recovery"
   ],
   "acceptance": [
     {
-      "id": "CMS-VIDEO-WEB-SOURCE",
-      "description": "Insert and safely render approved video embeds without changing Ghost delivery.",
-      "status": "pending",
-      "evidence": "Synthetic URL/sanitizer, Ghost isolation, scheduled-publishing, mobile protected-block and reader checks pass; CRM typecheck/tests/build pass. Dedicated real browser insertion/playback remains unverified."
-    },
-    {
-      "id": "CMS-VIDEO-NATIVE-AUTHORING",
-      "description": "Allow native visual insertion of approved videos with safe editing and recovery.",
+      "id": "PERSONAL-CONSULT-EXPORT-SOURCE",
+      "description": "Export only a complete, rechecked counselor-scoped summary with audit and safe CSV.",
       "status": "passed",
-      "evidence": "Synthetic server and native interactions cover gated insertion/edit/delete, URL validation, protected blocks and unfinished-form recovery; native typecheck/lint and 332 tests and CRM typecheck/tests/build passed."
+      "evidence": "Synthetic service/API/web/native tests cover audit failure, formula escaping, partial scans, changed ownership, share confirmation and account switch. CRM verifier and native typecheck/lint/333 tests pass, plus focused final native check."
     },
     {
-      "id": "CMS-VIDEO-EXTERNAL",
-      "description": "Verify provider playback, CSP, device and release behavior.",
+      "id": "PERSONAL-CONSULT-EXPORT-EXTERNAL",
+      "description": "Verify target scan performance and browser/phone export behavior.",
       "status": "pending",
-      "evidence": "Not performed; no Ghost cutover, deployment or OTA."
+      "evidence": "Not performed; export capability defaults off."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify web insertion/playback, target CSP and native device behavior before release; preserve Ghost provider until migration acceptance.",
+      "action": "Continue approved CRM/mobile source features; verify personal summary/export query and lock performance, browser and phone before release.",
       "files": [
-        "app/lib/article-video.mjs",
-        "app/admin/rich-editor.tsx",
-        "/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx"
+        "app/admin/consultations.server.ts",
+        "app/admin/my-consultations.tsx",
+        "/Users/fidaali/Proconsulting-App/src/PersonalConsultations.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Continue the next approved independent source feature while external acceptance remains pending.",
-      "files": [
-        "context-vault/Feature Ledger.md"
-      ]
-    },
-    {
-      "order": 3,
       "action": "Await Hermes proof of stopped and drained writers before original Espo import recovery.",
       "files": [
         "docs/ESPO-LEAD-MIGRATION.md"
@@ -250,7 +237,8 @@
     "Optional offline Finance summary is available to the same locally authenticated owner for up to one hour; access revocation cannot be checked while offline. Physical device and secure-storage deletion remain unverified.",
     "Saved annual Finance aggregates are visible to the locally authenticated owner for up to one hour; revocation cannot be checked offline. Physical storage and logout cleanup are unverified.",
     "Personal destination summary scans up to 5,000 candidate consultations, marks partial if more exist and rechecks current ownership under the staff lock. Target database and lock duration are unverified; results are a live view, not historical ownership.",
-    "Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping."
+    "Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping.",
+    "Personal summary export performs two bounded live scans and current-owner checks; it refuses detected changes or incomplete results, but is not an atomic snapshot. Target load and staff-lock duration remain unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -468,24 +456,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:01:06.709Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jkajoC/typecheck.log"
+      "checkedAt": "2026-12-10T11:07:34.893Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:01:59.996Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jkajoC/test.log"
+      "checkedAt": "2026-12-10T11:08:27.614Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:02:07.561Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jkajoC/build.log"
+      "checkedAt": "2026-12-10T11:08:35.944Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-e4EEuY/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T11:02:29.302Z",
-  "verifiedSourceFingerprint": "f61ee05d429644f933873e721e1c92a4cca0d6ad135378a48c842e5dbe9b9c02"
+  "updatedAt": "2026-12-10T11:08:58.838Z",
+  "verifiedSourceFingerprint": "157c8f4779c9e75d3d31b0e4e9f44661dd721c84f1c428de14e6b4c7b5750568"
 }

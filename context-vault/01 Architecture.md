@@ -1167,3 +1167,5 @@ Personal consultation destination summaries use a bounded 5,000-candidate batch 
 Appwrite article sanitization supports canonical sandboxed YouTube-nocookie and Vimeo video frames. Ghost public delivery retains legacy iframe stripping. Mobile reader emits an HTTPS link and visual editing preserves video as a protected block.
 
 Native video structure operations are versioned, independently capability-gated and server-validated. Recognized canonical videos remain protected for older clients; newer clients can edit or remove them explicitly.
+
+Personal consultation summary export audits the request, repeats the scoped live scan and refuses incomplete or changed results. This reduces stale results but does not make the report an atomic snapshot.

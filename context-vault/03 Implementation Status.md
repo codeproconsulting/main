@@ -1481,3 +1481,5 @@ Counselors can request a default-off destination breakdown of their own recorded
 Blog Studio stages approved YouTube/Vimeo web embeds and native reader links; native visual authoring and real playback/CSP acceptance remain pending. Ghost public iframe handling stays unchanged.
 
 Native Blog Studio stages gated insertion, editing and removal of recognized approved video blocks; unrelated protected markup cannot be removed. Device and release verification remain pending.
+
+Personal consultation destination summaries can be exported on web/native behind a separate default-off gate, with audit, CSV escaping and two live scans. Target and device acceptance pending.
