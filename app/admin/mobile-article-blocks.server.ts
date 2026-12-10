@@ -1,4 +1,5 @@
 import {Parser} from 'htmlparser2';
+import {articleVideoUrl} from '~/lib/article-video.mjs';
 
 type Run={text:string;href?:string;bold?:boolean;italic?:boolean};
 export type ArticleBlock={type:'text'|'heading'|'list'|'quote'|'code'|'image';runs?:Run[];level?:number;src?:string;alt?:string};
@@ -30,6 +31,7 @@ export function mobileArticleBlocks(html:string,cover?:{src:string;alt:string}){
    if(name==='br')text('\n');
    if(name==='td'||name==='th'){if(runs.length)text('  |  ');}
    if(name==='img'){flush();push({type:'image',src:safeUrl(attrs.src),alt:(attrs.alt||'').slice(0,300)});}
+   if(name==='iframe'){const src=articleVideoUrl(attrs.src||'');if(src){flush();push({type:'text',runs:[{text:(attrs.title||'Open embedded video').slice(0,200),href:src}]});}}
   },
   ontext:text,
   onclosetag(name){

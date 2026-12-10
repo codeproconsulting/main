@@ -3,43 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-personal-consultation-summary]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-blog-video-embeds]].
 
 ## Resume here
 
-**Session:** 2026-12-10-personal-consultation-summary
+**Session:** 2026-12-10-blog-video-embeds
 
-**Active feature:** CONSULT-PERSONAL-SUMMARY-01
+**Active feature:** CMS-VIDEO-EMBED-01
 
 **State:** in_progress
 
-**Objective:** Show counselors a scoped destination breakdown of their recorded consultations on web and native.
+**Objective:** Support safe approved video embeds in Blog Studio on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Counselor-owned enquiry and credited consultation summary
-- Web and native destination breakdown
-- Explicit partial scan disclosure
+- Strict YouTube/Vimeo URL normalization and sanitization
+- Web visual insertion and Appwrite reader display
+- Native reader fallback and preservation
 
 ## Out of scope
 
-- Production deployment, target acceptance, original Espo import recovery
+- Ghost public cutover, deployment, physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PERSONAL-CONSULT-SUMMARY-SOURCE | Summarize only currently assigned enquiries with role checks and bounded results on web and native. | passed | Synthetic service/API tests cover 5,001-candidate limit, current ownership, reassignment and feature gates; web and native rendering checks pass. CRM typecheck/tests/build pass; native prior checks pass. |
-| PERSONAL-CONSULT-SUMMARY-EXTERNAL | Verify target query/load and browser/phone behavior. | pending | Not performed; feature is default off. |
+| CMS-VIDEO-WEB-SOURCE | Insert and safely render approved video embeds without changing Ghost delivery. | pending | Synthetic URL/sanitizer, Ghost isolation, scheduled-publishing, mobile protected-block and reader checks pass; CRM typecheck/tests/build pass. Dedicated real browser insertion/playback remains unverified. |
+| CMS-VIDEO-NATIVE-AUTHORING | Allow native visual insertion of approved videos with safe editing and recovery. | pending | Native reader exposes a link and preserves protected video blocks, but native visual insertion is not implemented. |
+| CMS-VIDEO-EXTERNAL | Verify provider playback, CSP, device and release behavior. | pending | Not performed; no Ghost cutover, deployment or OTA. |
 
 ## Exact next actions
 
-1. Continue approved CRM/mobile source features; verify personal consultation summary target query/load and browser/phone behavior before enabling.
-   Files: `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/PersonalConsultations.tsx`
+1. Implement native visual insertion with bounded URL/title validation, safe server operation, existing draft/recovery safeguards and focused tests.
+   Files: `app/admin/mobile-visual-blocks.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/ArticleVisualEditor.tsx`, `/Users/fidaali/Proconsulting-App/src/mobile-api.ts`
 
-2. Await Hermes proof of stopped and drained writers before original Espo import recovery.
+2. Verify web insertion/playback, target CSP and native behavior before coordinated release; preserve Ghost provider until migration acceptance.
+   Files: `app/lib/article-video.mjs`, `app/lib/article-html.ts`, `app/admin/rich-editor.tsx`
+
+3. Await Hermes proof of stopped and drained writers before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -235,12 +239,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Optional offline Finance summary is available to the same locally authenticated owner for up to one hour; access revocation cannot be checked while offline. Physical device and secure-storage deletion remain unverified.
 - Saved annual Finance aggregates are visible to the locally authenticated owner for up to one hour; revocation cannot be checked offline. Physical storage and logout cleanup are unverified.
 - Personal destination summary scans up to 5,000 candidate consultations, marks partial if more exist and rechecks current ownership under the staff lock. Target database and lock duration are unverified; results are a live view, not historical ownership.
+- Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping. Native video insertion is unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T05:53:42.428Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iqqDVM/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T05:54:42.226Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iqqDVM/test.log`
-- **passed**: `npm run build` (2026-12-10T05:54:50.270Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iqqDVM/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T06:00:53.106Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XQJ2TA/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T06:01:47.738Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XQJ2TA/test.log`
+- **passed**: `npm run build` (2026-12-10T06:02:00.129Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XQJ2TA/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

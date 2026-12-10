@@ -40,7 +40,7 @@ export async function readPublicContent(section:string,slug:string,page:number,l
  const response=await fetch(url,{headers:{"Accept-Version":"v5.0"},signal:AbortSignal.timeout(15000)});
  if(!response.ok)throw new Response("Blog service unavailable",{status:503});
  const data=await response.json();
- const docs:PublicPost[]=(data.posts??[]).map((p:any)=>{const html=safeArticle(p.html??"");return {id:p.id,title:p.title,slug:p.slug,section:p.tags?.some((t:any)=>t.slug==="immigration")?"immigration":"education",excerpt:p.custom_excerpt||p.excerpt||"",html,body:html,featureImage:p.feature_image?new URL(p.feature_image,origin).href:"",featureImageAlt:p.feature_image_alt||p.title,publishedAt:p.published_at,updatedAt:p.updated_at,author:p.authors?.map((a:any)=>a.name).join(", ")||"ProConsulting",metaTitle:p.meta_title||"",metaDescription:p.meta_description||""};});
+ const docs:PublicPost[]=(data.posts??[]).map((p:any)=>{const html=safeArticle(p.html??"",false);return {id:p.id,title:p.title,slug:p.slug,section:p.tags?.some((t:any)=>t.slug==="immigration")?"immigration":"education",excerpt:p.custom_excerpt||p.excerpt||"",html,body:html,featureImage:p.feature_image?new URL(p.feature_image,origin).href:"",featureImageAlt:p.feature_image_alt||p.title,publishedAt:p.published_at,updatedAt:p.updated_at,author:p.authors?.map((a:any)=>a.name).join(", ")||"ProConsulting",metaTitle:p.meta_title||"",metaDescription:p.meta_description||""};});
  const visible=slug&&section?docs.filter(p=>p.section===section):docs;
  return {docs:visible,totalDocs:slug?visible.length:(data.meta?.pagination?.total??visible.length)};
 }

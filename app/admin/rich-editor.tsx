@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from "react";
+import {articleVideoUrl} from "~/lib/article-video.mjs";
 import { ArticleMediaPicker } from "./article-media-picker";
 
 type Mode = "visual" | "html" | "preview";
-type Insert = "Link" | "Image" | "Table";
+type Insert = "Link" | "Image" | "Table" | "Video";
 
 export function RichEditor({initial,readOnly=false,title,author,excerpt,image,imageAlt,onEdit,onBusyChange}:{
   initial:string; readOnly?:boolean; title:string; author:string; excerpt:string; image:string; imageAlt:string; onEdit:()=>void; onBusyChange:(busy:boolean)=>void;
@@ -78,6 +79,10 @@ export function RichEditor({initial,readOnly=false,title,author,excerpt,image,im
         for (let col=0; col<columns; col++) row.insertCell().append(document.createElement("br"));
       }
       node = table;
+    } else if (insert === "Video") {
+      const src=articleVideoUrl(url);if(!src){setError("Enter a valid YouTube or Vimeo video address.");return;}
+      if(!label.trim()){setError("Enter a descriptive video title.");return;}
+      const frame=document.createElement("iframe");frame.src=src;frame.title=label.trim().slice(0,200);frame.loading="lazy";frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");frame.referrerPolicy="strict-origin-when-cross-origin";node=frame;
     } else {
       let target:URL;
       try {
@@ -107,7 +112,7 @@ export function RichEditor({initial,readOnly=false,title,author,excerpt,image,im
       {!readOnly && <div className="crm-editor-toolbar" role="group" aria-label="Text formatting">
         {[["bold","Bold"],["italic","Italic"],["formatBlock","Heading","h2"],["formatBlock","Subheading","h3"],["formatBlock","Paragraph","p"],["formatBlock","Quote","blockquote"],["insertUnorderedList","Bullet list"],["insertOrderedList","Numbered list"],["unlink","Remove link"],["undo","Undo"],["redo","Redo"]].map(([cmd,name,arg]) =>
           <button key={name} type="button" disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>command(cmd,arg)}>{name}</button>)}
-        {(["Link","Image","Table"] as const).map(kind=><button key={kind} type="button" disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>openInsert(kind)}>Insert {kind.toLowerCase()}</button>)}
+        {(["Link","Image","Video","Table"] as const).map(kind=><button key={kind} type="button" disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>openInsert(kind)}>Insert {kind.toLowerCase()}</button>)}
       </div>}
       {insert && <fieldset disabled={readOnly} className="crm-form crm-insert-panel" onKeyDown={event=>{
         if(event.key==="Enter" && event.target instanceof HTMLInputElement){event.preventDefault();insertBlock();}
@@ -118,8 +123,8 @@ export function RichEditor({initial,readOnly=false,title,author,excerpt,image,im
           <label>Columns<input type="number" min={1} max={10} value={columns||""} onChange={e=>setColumns(Number(e.target.value))}/></label>
         </> : <>
           {insert==="Image" && <ArticleMediaPicker onPick={(src,item)=>{setUrl(src);setLabel(item.alt);setCaption(item.caption);}}/>}
-          <label>{insert==="Link"?"Link address":"Image address"}<input value={url} maxLength={2000} onChange={e=>setUrl(e.target.value)}/></label>
-          <label>{insert==="Link"?"Link text":"Alternative text"}<input value={label} maxLength={500} onChange={e=>setLabel(e.target.value)}/></label>
+          <label>{insert==="Link"?"Link address":insert==="Video"?"YouTube or Vimeo address":"Image address"}<input value={url} maxLength={2000} onChange={e=>setUrl(e.target.value)}/></label>
+          <label>{insert==="Link"?"Link text":insert==="Video"?"Video title":"Alternative text"}<input value={label} maxLength={500} onChange={e=>setLabel(e.target.value)}/></label>
           {insert==="Image" && <label>Image caption<input value={caption} maxLength={1000} onChange={e=>setCaption(e.target.value)}/></label>}
         </>}
         <div className="crm-editor-toolbar"><button type="button" onClick={insertBlock}>Add to article</button><button type="button" onClick={()=>{setInsert(undefined);setError("");}}>Cancel insert</button></div>

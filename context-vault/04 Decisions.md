@@ -1078,3 +1078,5 @@ Finance device drafts are explicit, encrypted, owner-bound and never submitted a
 Filtered expense export is recalculated and audited on the server; search terms are not written to audit records and the UI identifies the live re-read. [[Sessions/2026-12-10-finance-filtered-export]]
 
 - Expense status recovery does not treat an absent record as proof of a failed submission; only a freshly rechecked matching or voided record permits explicit local draft clearing.
+
+Approved video URLs are normalized to a strict YouTube-nocookie or Vimeo player address; arbitrary iframe HTML and playback parameters are rejected. Existing Ghost public output keeps its prior sanitization.

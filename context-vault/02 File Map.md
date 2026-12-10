@@ -1190,3 +1190,5 @@ Native `src/finance-draft.ts` and `src/SavedFinanceDraft.tsx` store and review t
 - Finance draft status: `app/admin/finance.server.ts`, `app/admin/mobile-api.ts`, native `src/SavedFinanceDraft.tsx` and `src/mobile-api.ts`.
 
 Personal consultation summary: `app/admin/consultations.server.ts`, `app/admin/my-consultations.tsx`, `app/admin/mobile-api.ts`, and native `src/PersonalConsultations.tsx`.
+
+Blog video: `app/lib/article-video.mjs`, `app/lib/article-html.ts`, `app/admin/rich-editor.tsx`, `app/admin/mobile-article-blocks.server.ts`, and `tests/article-video.test.mjs`.

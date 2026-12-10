@@ -203,3 +203,5 @@
 .crm-article-preview th,.crm-article-preview td{border:1px solid var(--crm-line);padding:8px;min-width:55px}
 .crm-article-preview ul,.crm-article-preview ol{padding-left:1.5rem}
 .crm-article-preview ul{list-style:disc}.crm-article-preview ol{list-style:decimal}
+
+.crm-article-preview iframe{display:block;width:100%;max-width:960px;aspect-ratio:16/9;border:0;margin:16px 0}
