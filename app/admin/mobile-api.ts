@@ -185,6 +185,7 @@ function isJson(request: Request) {
 }
 function teamLostReasonReportEnabled(){return process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CALENDAR_ENABLED==='true'&&process.env.CRM_LEAD_QUALIFICATION_ENABLED==='true'&&process.env.CRM_LOST_REASON_REPORT_ENABLED==='true'&&process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_LOST_REASON_REPORT_ENABLED==='true';}
 function teamCaseTrackingEnabled(){return process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CALENDAR_ENABLED==='true'&&process.env.CRM_CASE_TRACKING_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CASE_TRACKING_ENABLED==='true';}
+function teamCaseReviewEnabled(){return teamCaseTrackingEnabled()&&process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED==='true'&&process.env.CRM_TEAM_CASE_REVIEW_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CASE_REVIEW_ENABLED==='true';}
 function teamCaseFollowUpsEnabled(){return teamCaseTrackingEnabled()&&process.env.CRM_CASE_FOLLOWUPS_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_CASE_FOLLOWUPS_ENABLED==='true';}
 function teamCaseTaskActionsEnabled(){return teamCaseFollowUpsEnabled()&&process.env.CRM_MOBILE_TEAM_CASE_TASK_ACTIONS_ENABLED==='true';}
 
@@ -469,6 +470,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const staff=await mobileStaff(request);
       if(!staff.active||!canUseCRM(staff))return reply({error:"Your account does not have access."},403);
       return reply({submissionId:randomUUID(),services:leadServices,assignment:canManage(staff)?"unassigned":"self"});
+    }
+    if(params.resource==='team-case-review-reminders'){
+      if(!teamCaseReviewEnabled())return reply({error:'Team review reminders are unavailable.'},404);
+      const staff=await staffForSession(sessionFrom(request));allow(isRestrictedManager(staff));const {notices,next}=await noticesFor(staff,new URL(request.url).searchParams.get('after')||'');
+      return reply({next,reminders:notices.map(notice=>({id:notice.$id,title:notice.title,eventAt:notice.eventAt,read:notice.read,target:'case',targetId:notice.sourceId}))});
     }
     if (params.resource === "reminders") {
       const after = new URL(request.url).searchParams.get("after") || "";
@@ -1219,6 +1225,11 @@ export function action({ request, params }: ActionFunctionArgs) {
       await addNote(staff, id, body.note, body.submissionId);
       return reply({ nextSubmissionId: randomUUID() });
     }
+    if(params.resource==='team-case-review-read'){
+      if(!teamCaseReviewEnabled())return reply({error:'Team review reminders are unavailable.'},404);
+      if(request.method!=='POST')return reply({error:'Method not allowed.'},405);
+      const staff=await staffForSession(sessionFrom(request));allow(isRestrictedManager(staff));await readNotice(staff,recordId(request,'reminder'));return new Response(null,{status:204,headers});
+    }
     if (params.resource === "reminder-read") {
       if (request.method !== "POST") return reply({error:"Method not allowed."},405);
       await readNotice(await mobileStaff(request),recordId(request,"reminder"));
@@ -1517,6 +1528,6 @@ export function action({ request, params }: ActionFunctionArgs) {
       await appwrite("/account/sessions/current", { method: "DELETE", session: secret });
       return reply({ error: "Could not establish a staff session." }, 503);
     }
-    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED==='true'&&!isRestrictedManager(staff)&&canUseCRM(staff)?{counselorAvailabilityAvailable:true,...(process.env.CRM_COUNSELOR_AVAILABILITY_LEAVE_ENABLED==='true'?{counselorLeaveAvailable:true}:{})}:{}),...(process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?{timezoneAvailable:true,displayTimezone:staff.displayTimezone||"Asia/Karachi"}:{}),...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamLostReasonReportAvailable:teamLostReasonReportEnabled(),teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled()}:{}) });
+    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED==='true'&&!isRestrictedManager(staff)&&canUseCRM(staff)?{counselorAvailabilityAvailable:true,...(process.env.CRM_COUNSELOR_AVAILABILITY_LEAVE_ENABLED==='true'?{counselorLeaveAvailable:true}:{})}:{}),...(process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?{timezoneAvailable:true,displayTimezone:staff.displayTimezone||"Asia/Karachi"}:{}),...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamLostReasonReportAvailable:teamLostReasonReportEnabled(),teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled(),teamCaseReviewAvailable:teamCaseReviewEnabled()}:{}) });
   });
 }

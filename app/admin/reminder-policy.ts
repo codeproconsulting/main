@@ -101,6 +101,11 @@ export function activeCaseReviewer(staff:{active:boolean;role:string;managerScop
  return staff.active===true&&!staff.revocationPending&&['owner','admin','manager'].includes(staff.role)&&!(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global');
 }
 
+// Team reviewers are allowed only for the enquiry's current active team; global escalation policy remains unchanged.
+export function eligibleCaseReviewer(staff:{active:boolean;role:string;managerScope?:string;teamId?:string;revocationPending?:string},lead:{teamId?:string},teamActive:boolean,teamEnabled:boolean){
+ return activeCaseReviewer(staff)||(teamEnabled&&teamActive&&staff.active===true&&!staff.revocationPending&&staff.role==='manager'&&staff.managerScope==='team'&&typeof staff.teamId==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(staff.teamId)&&staff.teamId===lead.teamId);
+}
+
 export type WorkingHoursPolicy = {timezone:string;days:number[];startMinute:number;endMinute:number;targetMinutes:number};
 const workingTimeCache = new Map<string, {day:number;minute:number}>();
 // Reuse local clock readings across enquiries while bounding worker memory.

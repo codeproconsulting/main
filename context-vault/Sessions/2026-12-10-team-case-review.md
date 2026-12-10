@@ -1,0 +1,5 @@
+# Team application review reminders — 10 December 2026
+
+Status: staged and default off; source acceptance pending dedicated mobile HTTP authorization and rendered workflows. The CRM and worker nominate and revalidate active same-team restricted managers, expose only current case-review notices, and retain global-only first-response escalation. The native team inbox opens scoped case tracking and hides a retained draft on background until access is rechecked. Pagination can yield an empty filtered page with a next cursor. No additional email delivery or schema was introduced.
+
+Verification: 102 focused policy, worker and service tests passed; CRM `npm run session:verify` passed typecheck, tests and build. Native typecheck, lint and 358 tests passed, including synthetic scoped transport and background recheck. Native commit `10de21b` is local only. Real HTTP role/capability coverage and rendered acceptance are the next source tasks. Target Appwrite, authenticated browser/device, deployment and OTA remain unverified. Espo recovery remains blocked pending independent writer-drain and maintenance evidence; no import action occurred.

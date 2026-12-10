@@ -1238,3 +1238,7 @@ MOB-FINANCE-OFFLINE-PREP-01 stages explicitly prepared one-use blank mobile expe
 MOB-FINANCE-DRAFT-QUEUE-01 stages up to five owner-bound mobile expense drafts with legacy migration, separate stable IDs and independent uncertain outcomes. Native `0847713` local only; synthetic storage/component and general checks pass. Multi-draft storage is unreadable by older clients; actual phone, rollback and target acceptance remain pending. [[Sessions/2026-12-10-mobile-finance-draft-queue]]
 
 UI-FINANCE-ALIGNMENT-01 stages shared web component and mobile workspace/Finance/offline-enquiry alignment. Synthetic Android and responsive web previews were inspected; CRM verifier and native typecheck/lint/356 tests passed. Native `7913780` local only; narrow Android, authenticated browser, device and release acceptance remain pending. [[Sessions/2026-12-10-finance-ui-alignment]]
+
+## Team application review reminders — 10 December 2026
+
+TEAM-CASE-REVIEW-01 is staged, default off. A manager can nominate an active restricted manager in the enquiry's active team; the worker and inbox revalidate current team and reviewer access. Native has a scoped inbox and case-tracking entry. Focused server/worker tests (102), CRM typecheck/tests/build, and native typecheck/lint/358 tests pass; native commit `10de21b` is local only. Dedicated mobile HTTP capability/authorization and rendered workflow acceptance remain outstanding. Target, browser/device, deployment and OTA checks are pending. See [[Sessions/2026-12-10-team-case-review]].

@@ -1,13 +1,13 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-finance-ui-alignment",
+  "sessionId": "2026-12-10-team-case-review",
   "sessionStatus": "in_progress",
-  "activeFeature": "UI-FINANCE-ALIGNMENT-01",
-  "objective": "Improve alignment and hierarchy across shared CRM components and mobile/web Finance while preserving the existing brand and workflows.",
+  "activeFeature": "TEAM-CASE-REVIEW-01",
+  "objective": "Enable explicitly nominated, active same-team managers to receive application deadline review reminders on web and native, with current scope revalidation.",
   "scope": [
-    "Shared web page-heading, form, table and navigation spacing",
-    "Mobile Finance, shared workspace spacing and offline enquiry component"
+    "Reviewer nomination, worker delivery and scoped inbox",
+    "Native team reminder inbox and scoped case tracking"
   ],
   "outOfScope": [
     "Production deployment, OTA publication, physical-device and target acceptance",
@@ -15,35 +15,35 @@
   ],
   "acceptance": [
     {
-      "id": "FINANCE-UI-SOURCE",
-      "description": "Improve finance and common component alignment on web and mobile without removing workflows.",
-      "status": "passed",
-      "evidence": "Synthetic Android Expo preview inspected before/after; local synthetic server-rendered web preview checked at desktop and 390px. CRM verifier typecheck/tests/build and native typecheck/lint/356 tests passed. Native commit 7913780 local only."
+      "id": "TEAM-REVIEW-SOURCE",
+      "description": "Connected team reviewer nomination, delivery, scoped web and native views with local verification.",
+      "status": "pending",
+      "evidence": "102 focused server and worker tests, native typecheck/lint and 358 tests, CRM typecheck/tests/build pass. Dedicated HTTP capability and route authorization coverage and rendered acceptance remain to be completed."
     },
     {
-      "id": "FINANCE-UI-RELEASE",
-      "description": "Verify authenticated real browser and phone layouts, interactions and release.",
+      "id": "TEAM-REVIEW-RELEASE",
+      "description": "Validate actual target, authenticated browser and device workflows before coordinated release.",
       "status": "pending",
-      "evidence": "Not performed. The narrow Android preview was obscured by the Expo development menu; physical phone and target acceptance remain pending."
+      "evidence": "Not performed; flags default off. Deployment and OTA deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the user-requested UI alignment across remaining mobile and web CRM screens; verify real device and authenticated browser before release.",
+      "action": "Add dedicated mobile HTTP capability and authorization tests for team review list and mark-read, including disabled gates, cross-team and ownership checks; exercise web and mobile rendered workflow before source acceptance.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx",
-        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
-        "app/admin/admin.css"
+        "tests/mobile-api.test.mjs",
+        "app/admin/mobile-api.ts",
+        "app/admin/notifications.server.ts",
+        "/Users/fidaali/Proconsulting-App/src/TeamReviewReminders.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Resume the separately stashed team case-review reminder work; it is incomplete and must remain default-off until scoped end-to-end tests pass.",
+      "action": "Continue UI alignment across remaining CRM screens and finance, retaining authenticated browser and physical device acceptance as release gates.",
       "files": [
-        "app/admin/case-reminders.server.ts",
-        "app/admin/notifications.server.ts",
-        "scripts/remind-tasks.mjs"
+        "app/admin/admin.css",
+        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     },
     {
@@ -77,7 +77,7 @@
     "Delegation release requires additive binding fields and coordinated API/native/worker acceptance; legacy downloaded information cannot be retroactively erased. Candidate roster is first 100 active staff plus eligible lead owner; unknown delegation writes retain locks for targeted reconciliation.",
     "Task advance reminder offsets require optional task/notice attributes and coordinated API/worker/native acceptance before enabling. Advance delivery is in-app only; native settings require online detail access.",
     "Appointment timing rollout requires additive appointment/notice fields and matched API/worker/native versions. Enabled default is one day and one hour; bounded catch-up may create two configured notices before start. One-day notices remain in-app only. Unknown settings writes/audit failures retain locks for targeted reconciliation.",
-    "Case review rollout requires additive offset/reviewer fields and matched API/worker/native versions. Reviewer must be explicitly nominated active global management; restricted reviewer support remains unimplemented. Invalid assignment/deadline hides settings while application view remains available. Unknown writes/audit failures retain reconciliation locks.",
+    "Case review rollout requires additive offset/reviewer fields and matched API/worker/native versions. Reviewer must be explicitly nominated active global management; restricted team reviewer source is staged behind separate default-off gates and requires route/rendered acceptance. Invalid assignment/deadline hides settings while application view remains available. Unknown writes/audit failures retain reconciliation locks.",
     "MOB-39 creates queued work only from an online-loaded enquiry form. Saved-enquiry cold-offline creation is separate MOB-40. Queue holds five immutable notes, is not a backup, and requires matching identity API plus sign-in for legacy sessions; sync is explicit foreground-only. Native source remains local without a remote; handset and publication gates are deferred.",
     "CRM-04 contact_profiles schema is source-only and CRM_CONTACT_MASTER_ENABLED stays default-off. Shared corrections do not propagate to original enquiries/search keys/consent/outbound recipients. Ambiguous audit/write retains anchor/staff/contact locks requiring targeted reconciliation.",
     "MOB-44 target scanner/owner API, physical device and OTA acceptance remain pending; uncertain receipt attachment requires targeted lock reconciliation.",
@@ -463,31 +463,32 @@
     "permissionFilter": "Connected source with per-batch access locks, final selection revalidation and live-result labels; native 9f5490d local only. CRM verifier and native typecheck/lint pass. Target, browser/device, deployment and OTA pending.",
     "mobileBulkLeads": "Connected source locally verified; CRM verifier passed and native f2a12ba local only. No target, device, deployment or OTA acceptance.",
     "routingSpecialties": "Web/native specialties and active-team branch matching locally tested; native 2cf0859 local only. No target schema, worker, device, deployment or OTA action.",
-    "intakeLanguage": "Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill."
+    "intakeLanguage": "Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.",
+    "teamCaseReview": "Source staged, default off; local native commit 10de21b. Target, browser/device, deployment and OTA acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:06:57.948Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yOXVTX/typecheck.log"
+      "checkedAt": "2026-12-10T12:15:08.385Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zi6tqN/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:07:50.537Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yOXVTX/test.log"
+      "checkedAt": "2026-12-10T12:16:00.006Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zi6tqN/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:07:57.773Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yOXVTX/build.log"
+      "checkedAt": "2026-12-10T12:16:07.159Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zi6tqN/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T12:09:16.245Z",
-  "verifiedSourceFingerprint": "088882dd4c09f046a76fe331a6a05f535fbc474f1ef00b08c9f69866c480c20d"
+  "updatedAt": "2026-12-10T12:16:46.186Z",
+  "verifiedSourceFingerprint": "44e912478662928f52254baf7d4e9f12d27169ac7d450d8da44204ea73cc4260"
 }

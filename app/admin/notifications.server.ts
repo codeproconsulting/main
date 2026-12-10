@@ -1,3 +1,4 @@
+import {requireActiveTeam} from "./team-scope.server";
 import {createHash} from "node:crypto";
 import {parseFirstResponsePolicy,currentUnassignedEscalation} from "./reminder-policy";
 import {AppwriteError,getDocument,listDocuments,query,updateDocument} from "~/lib/appwrite.server";
@@ -5,7 +6,7 @@ import {allow,leadFor,serialized,staffAccessLock} from "./crm.server";
 import {canManage,canUseCRM,isRestrictedManager,type Activity,type Lead,type Staff,type Task} from "./domain";
 import type {CaseRecord} from "./operations.server";
 import type {Appointment} from "./calendar.server";
-import {appointmentReminderDueAt,currentAppointmentReminderOffsets,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,currentTaskNotice,overdueTask,taskEscalationHours,delegatedTaskGrant} from "./reminder-policy";
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,caseReminderDueAt,currentCaseReminderOffsets,eligibleCaseReviewer,currentTaskNotice,overdueTask,taskEscalationHours,delegatedTaskGrant} from "./reminder-policy";
 export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string;escalationHours?:string;reminderOffset?:string;policyHash?:string};
 async function currentNotice(staff:Staff,notice:Notice,now:string){
  if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case","case-review","first-response","handoff"].includes(notice.kind)||!notice.sourceId)return null;
@@ -44,7 +45,12 @@ async function currentNotice(staff:Staff,notice:Notice,now:string){
    if(notice.reminderOffset&&!["1440","4320","10080"].includes(notice.reminderOffset))return null;
    if(!currentCaseReminderOffsets(record,lead,now,feature).includes(offset))return null;
    if(feature){const owner=await getDocument<Staff>("staff",record.owner);if(!owner.active||owner.revocationPending||!canUseCRM(owner))return null;}
-   if(notice.kind==="case-review"){const reviewer=await getDocument<Staff>("staff",staff.$id);if(!feature||!activeCaseReviewer(reviewer)||record.reminderReviewer!==reviewer.$id||record.owner===reviewer.$id)return null;}
+   if(notice.kind==="case-review"){
+    const reviewer=await getDocument<Staff>("staff",staff.$id),teamEnabled=process.env.CRM_TEAM_CASE_REVIEW_ENABLED==="true";
+    let activeTeam=false;
+    if(isRestrictedManager(reviewer)){if(!teamEnabled||!isRestrictedManager(staff)||reviewer.teamId!==staff.teamId)return null;await requireActiveTeam(reviewer);const currentLead=await leadFor(reviewer,notice.entityId);if(currentLead.teamId!==lead.teamId||currentLead.version!==lead.version)return null;activeTeam=true;}
+    if(!feature||!eligibleCaseReviewer(reviewer,lead,activeTeam,teamEnabled)||record.reminderReviewer!==reviewer.$id||record.owner===reviewer.$id)return null;
+   }
    else if(lead.owner!==staff.$id)return null;
    const dueAt=caseReminderDueAt(record,lead,now,offset);
    if(!dueAt||notice.sourceVersion!==record.version||notice.dueAt!==dueAt)return null;
@@ -62,24 +68,32 @@ async function currentNotice(staff:Staff,notice:Notice,now:string){
   return {...notice,eventAt:task.dueAt,title:`${notice.reminderOffset&&notice.reminderOffset!=="0"?"Upcoming follow-up":"Follow-up due"}: ${task.title}`,body:`Due ${task.dueAt}. Open ${task.delegatedFrom?"the follow-up":"the lead"} to record an outcome.`};
  }catch(error){if((error instanceof Response&&[403,404].includes(error.status))||(error instanceof AppwriteError&&error.status===404))return null;throw error;}
 }
+async function currentTeamReviewer(staff:Staff){
+ if(process.env.CRM_TEAM_CASE_REVIEW_ENABLED!=="true"||!isRestrictedManager(staff))throw new Response("Team review reminders are unavailable.",{status:403});
+ const current=await getDocument<Staff>('staff',staff.$id);allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&isRestrictedManager(current)&&current.managerScope==='team'&&current.teamId===staff.teamId&&canUseCRM(current));await requireActiveTeam(current);return current;
+}
 export async function noticesFor(staff:Staff,cursor="",now=new Date().toISOString()){
  allow(canUseCRM(staff));if(cursor&&!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(cursor))throw new Response("Invalid reminder page",{status:400});
+ const team=isRestrictedManager(staff);if(team)await serialized(staffAccessLock,()=>currentTeamReviewer(staff));
  const result=await listDocuments<Notice>("notifications",[query("equal","recipient",[staff.$id]),query("orderDesc","$createdAt"),query("orderDesc","$id"),query("limit",undefined,[25]),...(cursor?[query("cursorAfter",undefined,[cursor])]:[])]);
- const notices=[];for(const notice of result.documents){const current=await currentNotice(staff,notice,now);if(current)notices.push(current);}
+ const notices=[];for(const notice of result.documents){if(team&&notice.kind!=="case-review")continue;const current=team?await serialized(`lead:${notice.entityId}`,()=>serialized(staffAccessLock,()=>currentNotice(staff,notice,now))):await currentNotice(staff,notice,now);if(current)notices.push(current);}
+ if(team)await serialized(staffAccessLock,()=>currentTeamReviewer(staff));
  return {notices,next:result.documents.length===25?result.documents.at(-1)!.$id:""};
 }
 export async function readNotice(staff:Staff,id:string,now=new Date().toISOString()){
- allow(canUseCRM(staff));let notice;
+ allow(canUseCRM(staff));const team=isRestrictedManager(staff);if(team)await serialized(staffAccessLock,()=>currentTeamReviewer(staff));let notice;
  try{notice=await getDocument<Notice>("notifications",id);}catch(error){if(error instanceof AppwriteError&&error.status===404)throw new Response("Reminder not found",{status:404});throw error;}
- allow(notice.recipient===staff.$id);
+ allow(notice.recipient===staff.$id&&(!team||notice.kind==='case-review'));
  return serialized(`lead:${notice.entityId}`,async()=>{
   const mark=async()=>{
+  if(team)await currentTeamReviewer(staff);
   const current=await currentNotice(staff,notice,now);if(!current)throw new Response("This reminder is no longer current. Refresh the inbox.",{status:409});
   await updateDocument("notifications",id,{read:true});
   };
   return notice.kind==="handoff"||notice.kind==="case-review"||notice.kind==="task-escalation"||notice.kind==="first-response"||(notice.kind==="task"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true")?serialized(staffAccessLock,mark):mark();
  });
 }
+
 export type WorkerHealth={status:string;startedAt:string;finishedAt:string;lastSuccessAt:string;summary:string;errorCount:number};
 export async function reminderHealth(staff:Staff,now=Date.now()){
  allow(canManage(staff));

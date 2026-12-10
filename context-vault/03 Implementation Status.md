@@ -1497,3 +1497,7 @@ Prepared cold-offline mobile expense draft creation and background preservation 
 Native Finance has a locally tested five-draft queue with separate submission IDs. Multi-draft downgrade, phone and target acceptance remain pending. [[Sessions/2026-12-10-mobile-finance-draft-queue]]
 
 Shared web navigation/form/table spacing and mobile workspace, Finance and offline-enquiry alignment are updated in source. Synthetic previews were reviewed; authenticated browser, actual device and deployment/OTA acceptance remain pending. [[Sessions/2026-12-10-finance-ui-alignment]]
+
+## Team application review reminders — staged
+
+Source extends deadline reviewers to eligible active same-team managers behind default-off flags, with current team revalidation and a separate mobile inbox. No new schema or provider email is introduced. Focused server/worker tests and general web/native checks pass; dedicated mobile HTTP authorization and rendered acceptance are still needed. No target change or release was performed. See [[Sessions/2026-12-10-team-case-review]].

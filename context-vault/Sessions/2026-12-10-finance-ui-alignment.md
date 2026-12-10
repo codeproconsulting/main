@@ -6,4 +6,4 @@ Direction: ProConsulting staff need legible, calm financial and enquiry workflow
 
 A synthetic Android Expo Finance preview was inspected before and after. A small Android capture was obscured by the development menu and does not establish narrow-device acceptance. A synthetic server-rendered web Finance preview was inspected at desktop and 390px. These previews are not authenticated production behavior. CRM session verifier passed typecheck/tests/build; native typecheck, lint and 356 tests passed. No new provider, deployment or OTA was activated.
 
-Continue alignment across remaining CRM screens. Team case-review reminder source was separately stashed mid-implementation when the user prioritized UI; restore and complete it with scope and access tests rather than treating it as accepted. Espo recovery still requires Hermes writer-drain verification.
+Continue alignment across remaining CRM screens. Team case-review reminder source was restored as uncommitted work after the user prioritized UI; complete it with scope and access tests rather than treating it as accepted. Espo recovery still requires Hermes writer-drain verification.

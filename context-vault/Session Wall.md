@@ -3,24 +3,24 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-ui-alignment]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-team-case-review]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-ui-alignment
+**Session:** 2026-12-10-team-case-review
 
-**Active feature:** UI-FINANCE-ALIGNMENT-01
+**Active feature:** TEAM-CASE-REVIEW-01
 
 **State:** in_progress
 
-**Objective:** Improve alignment and hierarchy across shared CRM components and mobile/web Finance while preserving the existing brand and workflows.
+**Objective:** Enable explicitly nominated, active same-team managers to receive application deadline review reminders on web and native, with current scope revalidation.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Shared web page-heading, form, table and navigation spacing
-- Mobile Finance, shared workspace spacing and offline enquiry component
+- Reviewer nomination, worker delivery and scoped inbox
+- Native team reminder inbox and scoped case tracking
 
 ## Out of scope
 
@@ -31,16 +31,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-UI-SOURCE | Improve finance and common component alignment on web and mobile without removing workflows. | passed | Synthetic Android Expo preview inspected before/after; local synthetic server-rendered web preview checked at desktop and 390px. CRM verifier typecheck/tests/build and native typecheck/lint/356 tests passed. Native commit 7913780 local only. |
-| FINANCE-UI-RELEASE | Verify authenticated real browser and phone layouts, interactions and release. | pending | Not performed. The narrow Android preview was obscured by the Expo development menu; physical phone and target acceptance remain pending. |
+| TEAM-REVIEW-SOURCE | Connected team reviewer nomination, delivery, scoped web and native views with local verification. | pending | 102 focused server and worker tests, native typecheck/lint and 358 tests, CRM typecheck/tests/build pass. Dedicated HTTP capability and route authorization coverage and rendered acceptance remain to be completed. |
+| TEAM-REVIEW-RELEASE | Validate actual target, authenticated browser and device workflows before coordinated release. | pending | Not performed; flags default off. Deployment and OTA deferred. |
 
 ## Exact next actions
 
-1. Continue the user-requested UI alignment across remaining mobile and web CRM screens; verify real device and authenticated browser before release.
-   Files: `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `app/admin/admin.css`
+1. Add dedicated mobile HTTP capability and authorization tests for team review list and mark-read, including disabled gates, cross-team and ownership checks; exercise web and mobile rendered workflow before source acceptance.
+   Files: `tests/mobile-api.test.mjs`, `app/admin/mobile-api.ts`, `app/admin/notifications.server.ts`, `/Users/fidaali/Proconsulting-App/src/TeamReviewReminders.tsx`
 
-2. Resume the separately stashed team case-review reminder work; it is incomplete and must remain default-off until scoped end-to-end tests pass.
-   Files: `app/admin/case-reminders.server.ts`, `app/admin/notifications.server.ts`, `scripts/remind-tasks.mjs`
+2. Continue UI alignment across remaining CRM screens and finance, retaining authenticated browser and physical device acceptance as release gates.
+   Files: `app/admin/admin.css`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
 3. Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -69,7 +69,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Delegation release requires additive binding fields and coordinated API/native/worker acceptance; legacy downloaded information cannot be retroactively erased. Candidate roster is first 100 active staff plus eligible lead owner; unknown delegation writes retain locks for targeted reconciliation.
 - Task advance reminder offsets require optional task/notice attributes and coordinated API/worker/native acceptance before enabling. Advance delivery is in-app only; native settings require online detail access.
 - Appointment timing rollout requires additive appointment/notice fields and matched API/worker/native versions. Enabled default is one day and one hour; bounded catch-up may create two configured notices before start. One-day notices remain in-app only. Unknown settings writes/audit failures retain locks for targeted reconciliation.
-- Case review rollout requires additive offset/reviewer fields and matched API/worker/native versions. Reviewer must be explicitly nominated active global management; restricted reviewer support remains unimplemented. Invalid assignment/deadline hides settings while application view remains available. Unknown writes/audit failures retain reconciliation locks.
+- Case review rollout requires additive offset/reviewer fields and matched API/worker/native versions. Reviewer must be explicitly nominated active global management; restricted team reviewer source is staged behind separate default-off gates and requires route/rendered acceptance. Invalid assignment/deadline hides settings while application view remains available. Unknown writes/audit failures retain reconciliation locks.
 - MOB-39 creates queued work only from an online-loaded enquiry form. Saved-enquiry cold-offline creation is separate MOB-40. Queue holds five immutable notes, is not a backup, and requires matching identity API plus sign-in for legacy sessions; sync is explicit foreground-only. Native source remains local without a remote; handset and publication gates are deferred.
 - CRM-04 contact_profiles schema is source-only and CRM_CONTACT_MASTER_ENABLED stays default-off. Shared corrections do not propagate to original enquiries/search keys/consent/outbound recipients. Ambiguous audit/write retains anchor/staff/contact locks requiring targeted reconciliation.
 - MOB-44 target scanner/owner API, physical device and OTA acceptance remain pending; uncertain receipt attachment requires targeted lock reconciliation.
@@ -248,9 +248,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T12:06:57.948Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yOXVTX/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T12:07:50.537Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yOXVTX/test.log`
-- **passed**: `npm run build` (2026-12-10T12:07:57.773Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yOXVTX/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T12:15:08.385Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zi6tqN/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T12:16:00.006Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zi6tqN/test.log`
+- **passed**: `npm run build` (2026-12-10T12:16:07.159Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zi6tqN/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -465,5 +465,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileBulkLeads**: Connected source locally verified; CRM verifier passed and native f2a12ba local only. No target, device, deployment or OTA acceptance.
 - **routingSpecialties**: Web/native specialties and active-team branch matching locally tested; native 2cf0859 local only. No target schema, worker, device, deployment or OTA action.
 - **intakeLanguage**: Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.
+- **teamCaseReview**: Source staged, default off; local native commit 10de21b. Target, browser/device, deployment and OTA acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

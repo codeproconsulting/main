@@ -1,11 +1,11 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,advanceWorkingTime,firstContactStages,firstConnectedState} from '../app/admin/reminder-policy.ts';
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,eligibleCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,advanceWorkingTime,firstContactStages,firstConnectedState} from '../app/admin/reminder-policy.ts';
 const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const q=(method,attribute,values)=>JSON.stringify({method,attribute,values});
 export const reminderId=(task,offset=0)=>offset===0?hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}`):hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}:offset:${offset}`);
 
 // In-app delivery is the durable notification write itself, not an external send.
-export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false,includeFirstResponse=false,firstResponseCursor,enqueueStaffReminder}){
+export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false,includeTeamCaseReviews=false,includeFirstResponse=false,firstResponseCursor,enqueueStaffReminder}){
  if(!Number.isFinite(Date.parse(now)))throw new Error('Invalid reminder cycle time');
  const base=`/databases/${encodeURIComponent(databaseId)}/collections`;
  const path=(collection,id)=>`${base}/${collection}/documents${id?'/'+encodeURIComponent(id):''}`;
@@ -87,7 +87,9 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
       if(kind==='case'&&includeCaseOffsets&&source.reminderReviewer&&source.reminderReviewer!==recipient){
        try{const reviewed=await lock('staff:access',async()=>{
         const reviewer=await optional('staff',source.reminderReviewer);
-        if(!reviewer||!activeCaseReviewer(reviewer))return;
+        if(!reviewer)return;
+        const team=includeTeamCaseReviews&&reviewer.role==='manager'&&reviewer.managerScope==='team'&&reviewer.teamId?await optional('crm_teams',reviewer.teamId):null;
+        if(!eligibleCaseReviewer(reviewer,lead,team?.status==='active',includeTeamCaseReviews))return;
         const review={...data,kind:'case-review',recipient:reviewer.$id,reminderOffset:String(offset),title:'Application deadline review',body:`Deadline ${source.deadline}. Review this application with its assigned counselor.`};
         await deliver(review,hash(`case-review:${source.$id}:${source.version}:${source.owner}:${dueAt}:${reviewer.$id}`));
        });

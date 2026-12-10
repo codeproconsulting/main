@@ -15,3 +15,9 @@ test('responsible reviewer is active global management and never broadens restri
  for(const role of ['owner','admin','manager'])assert.equal(activeCaseReviewer({role,active:true}),true);
  for(const changes of [{role:'counselor'},{role:'editor'},{active:false},{revocationPending:'pending'},{role:'manager',managerScope:'team'},{role:'manager',managerScope:'none'}])assert.equal(activeCaseReviewer({role:'manager',active:true,...changes}),false);
 });
+test('team reviewer requires matching active team and explicit feature opt-in',async()=>{
+ const {eligibleCaseReviewer}=await import('../app/admin/reminder-policy.ts'),manager={role:'manager',active:true,managerScope:'team',teamId:'team-a'},lead={teamId:'team-a'};
+ assert.equal(eligibleCaseReviewer(manager,lead,true,true),true);
+ for(const [person,owner,active,enabled] of [[manager,lead,true,false],[manager,lead,false,true],[manager,{teamId:'team-b'},true,true],[{...manager,active:false},lead,true,true],[{...manager,revocationPending:'yes'},lead,true,true],[{...manager,managerScope:'none'},lead,true,true],[{...manager,teamId:'../invalid'},{teamId:'../invalid'},true,true]])assert.equal(eligibleCaseReviewer(person,owner,active,enabled),false);
+ assert.equal(eligibleCaseReviewer({role:'manager',active:true},lead,false,false),true);
+});
