@@ -1230,3 +1230,5 @@ MOB-OFFLINE-ENQUIRY-VIEW-01 stages one explicit read-only, secure account-bound 
 MOB-OFFLINE-ENQUIRY-VIEW-01 now stages up to five opt-in native snapshots with individual deletion and explicit capacity rather than the previous single snapshot. Native `64fa46e` local only. Full native 341-test suite and focused six tests pass; target, device and release acceptance pending. [[Sessions/2026-12-10-offline-enquiry-multiple]]
 
 FIN-SPENDING-BREAKDOWN-01 stages owner web/native filtered monthly spending counts and totals by category and payment method, excluding voids. Native `1a28bd8` local only; synthetic tests and general checks pass. Browser, target, device and release acceptance pending. [[Sessions/2026-12-10-finance-spending-breakdown]]
+
+FIN-WEB-EXPENSE-RECOVERY-01 stages guarded in-memory expense drafts and owner-only status inspection after uncertain web submissions. Synthetic action/component and CRM general checks pass; browser, target and deployment acceptance remain pending. Lost form state or retained locks require administrator investigation. [[Sessions/2026-12-10-web-finance-recovery]]

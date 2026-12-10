@@ -1,40 +1,42 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-finance-spending-breakdown",
+  "sessionId": "2026-12-10-web-finance-recovery",
   "sessionStatus": "in_progress",
-  "activeFeature": "FIN-SPENDING-BREAKDOWN-01",
-  "objective": "Show owners filtered expense breakdowns by category and payment method on web and native mobile.",
+  "activeFeature": "FIN-WEB-EXPENSE-RECOVERY-01",
+  "objective": "Protect web expense drafts and make uncertain expense submissions reviewable without creating a second expense.",
   "scope": [
-    "Filtered active-spending counts and totals by category and payment method",
-    "Matching web and native finance views, including unrecorded methods"
+    "Retain original in-memory form and same submission ID after an uncertain result",
+    "Owner-only current status inspection, confirmation and safe retry",
+    "Draft navigation and competing-action safeguards"
   ],
   "outOfScope": [
-    "Production deployment, OTA publication, physical-device and target acceptance",
+    "Production deployment, real target and browser acceptance",
     "Espo import recovery pending Hermes writer-drain verification"
   ],
   "acceptance": [
     {
-      "id": "FIN-BREAKDOWN-SOURCE",
-      "description": "Show filtered active expense groups consistently on both clients.",
+      "id": "FIN-WEB-RECOVERY-SOURCE",
+      "description": "Keep uncertain submissions unchanged and distinguish matching, absent, voided and conflicting outcomes.",
       "status": "passed",
-      "evidence": "Synthetic web/native calculation and native interaction tests cover filtering, voided entries and missing methods. CRM session verifier typecheck/tests/build and native typecheck/lint/344 tests pass. Native commit 1a28bd8 local only."
+      "evidence": "Synthetic action and component checks cover uncertainty, private no-store response, matching/voided/absent/conflict, locked fields, navigation guard and missing form data. CRM session verifier typecheck/tests/build passed."
     },
     {
-      "id": "FIN-BREAKDOWN-DEVICE",
-      "description": "Verify finance breakdown in deployed web and phone clients.",
+      "id": "FIN-WEB-RECOVERY-TARGET",
+      "description": "Verify browser and live owner-only recovery against target Appwrite and interrupted requests.",
       "status": "pending",
-      "evidence": "Not performed; finance target deployment, physical-device and release acceptance remain deferred."
+      "evidence": "Not performed; deployed finance API, target and browser acceptance remain deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved finance and mobile workflows; verify breakdown against deployed finance API and phone before release.",
+      "action": "Continue approved finance and mobile workflows. Exercise web recovery against synthetic browser and disposable target before deployment; inspect any retained lock before retry.",
       "files": [
         "app/admin/finance.tsx",
-        "app/lib/expense-search.ts",
-        "/Users/fidaali/Proconsulting-App/src/Finance.tsx"
+        "app/admin/finance.server.ts",
+        "tests/finance-recovery-action.test.mjs",
+        "tests/finance-recovery-ui.test.mjs"
       ]
     },
     {
@@ -239,7 +241,8 @@
     "Personal destination summary scans up to 5,000 candidate consultations, marks partial if more exist and rechecks current ownership under the staff lock. Target database and lock duration are unverified; results are a live view, not historical ownership.",
     "Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping.",
     "Personal summary export performs two bounded live scans and current-owner checks; it refuses detected changes or incomplete results, but is not an atomic snapshot. Target load and staff-lock duration remain unverified.",
-    "Offline enquiry snapshot display expires within one hour or session expiry, but encrypted bytes can persist until explicit deletion or best-effort cleanup. Access reassignment cannot be checked offline. Physical device and target checks remain pending."
+    "Offline enquiry snapshot display expires within one hour or session expiry, but encrypted bytes can persist until explicit deletion or best-effort cleanup. Access reassignment cannot be checked offline. Physical device and target checks remain pending.",
+    "Web expense recovery is in-memory only: leaving, reloading or losing the page may lose original values and requires administrator investigation. An absent status cannot rule out a late write; retained locks need reconciliation. Browser and target acceptance remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -457,24 +460,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:24:51.405Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/typecheck.log"
+      "checkedAt": "2026-12-10T11:34:33.599Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:25:43.204Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/test.log"
+      "checkedAt": "2026-12-10T11:35:24.436Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T11:25:50.589Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/build.log"
+      "checkedAt": "2026-12-10T11:35:31.435Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T11:26:12.035Z",
-  "verifiedSourceFingerprint": "0e0f69d8faedc40044ec87192423a0c79d9613de466675e613df2bafdffa1e67"
+  "updatedAt": "2026-12-10T11:35:59.489Z",
+  "verifiedSourceFingerprint": "326e797f3fb995f8df54031930504873f96779fe01f159472781143796d9e098"
 }

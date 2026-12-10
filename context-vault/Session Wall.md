@@ -3,41 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-spending-breakdown]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-web-finance-recovery]].
 
 ## Resume here
 
-**Session:** 2026-12-10-finance-spending-breakdown
+**Session:** 2026-12-10-web-finance-recovery
 
-**Active feature:** FIN-SPENDING-BREAKDOWN-01
+**Active feature:** FIN-WEB-EXPENSE-RECOVERY-01
 
 **State:** in_progress
 
-**Objective:** Show owners filtered expense breakdowns by category and payment method on web and native mobile.
+**Objective:** Protect web expense drafts and make uncertain expense submissions reviewable without creating a second expense.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Filtered active-spending counts and totals by category and payment method
-- Matching web and native finance views, including unrecorded methods
+- Retain original in-memory form and same submission ID after an uncertain result
+- Owner-only current status inspection, confirmation and safe retry
+- Draft navigation and competing-action safeguards
 
 ## Out of scope
 
-- Production deployment, OTA publication, physical-device and target acceptance
+- Production deployment, real target and browser acceptance
 - Espo import recovery pending Hermes writer-drain verification
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FIN-BREAKDOWN-SOURCE | Show filtered active expense groups consistently on both clients. | passed | Synthetic web/native calculation and native interaction tests cover filtering, voided entries and missing methods. CRM session verifier typecheck/tests/build and native typecheck/lint/344 tests pass. Native commit 1a28bd8 local only. |
-| FIN-BREAKDOWN-DEVICE | Verify finance breakdown in deployed web and phone clients. | pending | Not performed; finance target deployment, physical-device and release acceptance remain deferred. |
+| FIN-WEB-RECOVERY-SOURCE | Keep uncertain submissions unchanged and distinguish matching, absent, voided and conflicting outcomes. | passed | Synthetic action and component checks cover uncertainty, private no-store response, matching/voided/absent/conflict, locked fields, navigation guard and missing form data. CRM session verifier typecheck/tests/build passed. |
+| FIN-WEB-RECOVERY-TARGET | Verify browser and live owner-only recovery against target Appwrite and interrupted requests. | pending | Not performed; deployed finance API, target and browser acceptance remain deferred. |
 
 ## Exact next actions
 
-1. Continue approved finance and mobile workflows; verify breakdown against deployed finance API and phone before release.
-   Files: `app/admin/finance.tsx`, `app/lib/expense-search.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`
+1. Continue approved finance and mobile workflows. Exercise web recovery against synthetic browser and disposable target before deployment; inspect any retained lock before retry.
+   Files: `app/admin/finance.tsx`, `app/admin/finance.server.ts`, `tests/finance-recovery-action.test.mjs`, `tests/finance-recovery-ui.test.mjs`
 
 2. Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -238,12 +239,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Approved video embeds contact external YouTube/Vimeo hosts in Appwrite-backed article views. Browser playback, CSP, consent policy, target and physical-device acceptance are unverified. Ghost public rendering keeps prior iframe stripping.
 - Personal summary export performs two bounded live scans and current-owner checks; it refuses detected changes or incomplete results, but is not an atomic snapshot. Target load and staff-lock duration remain unverified.
 - Offline enquiry snapshot display expires within one hour or session expiry, but encrypted bytes can persist until explicit deletion or best-effort cleanup. Access reassignment cannot be checked offline. Physical device and target checks remain pending.
+- Web expense recovery is in-memory only: leaving, reloading or losing the page may lose original values and requires administrator investigation. An absent status cannot rule out a late write; retained locks need reconciliation. Browser and target acceptance remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T11:24:51.405Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T11:25:43.204Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/test.log`
-- **passed**: `npm run build` (2026-12-10T11:25:50.589Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3cZq9/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T11:34:33.599Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T11:35:24.436Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/test.log`
+- **passed**: `npm run build` (2026-12-10T11:35:31.435Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRXtji/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
