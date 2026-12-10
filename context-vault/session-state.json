@@ -1,40 +1,38 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-finance-offline-summary",
+  "sessionId": "2026-12-10-finance-year-drilldown",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-OFFLINE-SUMMARY-01",
-  "objective": "Allow an owner to explicitly save a short-lived, read-only mobile Finance summary for offline use.",
+  "activeFeature": "MOB-FINANCE-YEAR-DRILLDOWN-01",
+  "objective": "Open a selected month directly from the mobile annual Finance overview while protecting unfinished edits.",
   "scope": [
-    "Owner-authorized monthly aggregate snapshot",
-    "Encrypted expiry and sign-out removal",
-    "Read-only offline display"
+    "Annual month to monthly expense navigation",
+    "Draft protection and annual filter invalidation"
   ],
   "outOfScope": [
-    "Offline Finance writes, target deployment, physical device acceptance, original Espo import recovery"
+    "Target deployment, phone acceptance, original Espo import recovery"
   ],
   "acceptance": [
     {
-      "id": "FINANCE-OFFLINE-SUMMARY-SOURCE",
-      "description": "Save and review minimal time-limited owner summary without enabling writes.",
+      "id": "FINANCE-YEAR-DRILLDOWN-SOURCE",
+      "description": "Navigate to the selected month only after explicit draft discard confirmation when needed.",
       "status": "passed",
-      "evidence": "Synthetic secure storage and Finance interaction tests cover owner binding, expiration, minimal fields, removal and read-only review. Fresh server authorization is required to save."
+      "evidence": "Synthetic real navigation guard test covers cancel and confirm paths and selected month; mobile typecheck and focused Finance tests pass."
     },
     {
-      "id": "FINANCE-OFFLINE-SUMMARY-EXTERNAL",
-      "description": "Verify secure storage lifecycle and offline use on a physical phone.",
+      "id": "FINANCE-YEAR-DRILLDOWN-EXTERNAL",
+      "description": "Verify authenticated target and physical phone.",
       "status": "pending",
-      "evidence": "Not performed; no OTA or deployment."
+      "evidence": "Not performed; no deployment or OTA."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify physical phone process death, logout, expiry and offline summary access before release; continue approved source features.",
+      "action": "Continue approved mobile Finance work; verify annual drilldown on the target and phone before release.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/finance-offline-summary.ts",
         "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
+        "/Users/fidaali/Proconsulting-App/tests/finance-navigation-guard.test.mjs"
       ]
     },
     {
@@ -470,6 +468,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T05:37:20.997Z",
+  "updatedAt": "2026-12-10T05:38:49.890Z",
   "verifiedSourceFingerprint": "d3f43d9100bf83b0345856fc780b21f5b8979d8cefe1cbb1b5dffd394b3b626c"
 }

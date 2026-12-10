@@ -1206,3 +1206,5 @@ MOB-FINANCE-RECEIPT-SHORTCUT-01 combined Finance flow now verifies the receipt a
 MOB-FINANCE-BUDGET-REVIEW-01 stages a read-only mobile comparison of the current and attempted budget after an uncertain save; another save stays blocked and matching values do not establish the write outcome. Synthetic checks pass; target and phone acceptance remain pending.
 
 MOB-FINANCE-OFFLINE-SUMMARY-01 stages an explicit owner-only, one-hour maximum secure local monthly spending/budget summary. Fresh owner access is checked before saving; offline display is read-only and warns access cannot be rechecked. Sign-out and saved-data removal request deletion. Physical-device and release acceptance remain pending.
+
+MOB-FINANCE-YEAR-DRILLDOWN-01 stages month selection from the native annual Finance overview, with a guard for unfinished expense and budget edits. Synthetic navigation tests pass; target/phone/release acceptance pending.
