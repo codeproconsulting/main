@@ -30,7 +30,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-RECEIPT-SHORTCUT-SOURCE | Offer receipt action using the confirmed expense ID without creating another expense. | passed | Synthetic native interaction tests cover direct receipt action and device-draft confirmed ID; existing receipt flow performs access checks. |
+| FINANCE-RECEIPT-SHORTCUT-SOURCE | Offer receipt action using the confirmed expense ID without creating another expense. | passed | Synthetic combined Finance flow confirms a saved device draft reaches the receipt action; missing or malformed expense confirmation leaves the attempted draft locked. Direct receipt action and saved-draft ID propagation are tested. |
 | FINANCE-RECEIPT-SHORTCUT-EXTERNAL | Verify scanner, target and physical phone receipt flow. | pending | Not performed; no deployment or OTA publication. |
 
 ## Exact next actions
@@ -229,6 +229,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Expense status inspection is default-off and read-only; absent does not prove an earlier request cannot still arrive. Physical-device and target acceptance pending.
 - Finance draft inspection route corrected after direct HTTP acceptance detected a POST handler in the loader; authenticated target and phone remain unverified.
 - Automatic Finance refresh is source-only; background and network interruption on a physical phone remain unverified.
+- An incomplete expense confirmation is treated as uncertain and keeps the original device draft; authenticated target and phone receipt verification remain pending.
 
 ## Verification
 

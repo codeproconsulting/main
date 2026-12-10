@@ -1200,3 +1200,5 @@ MOB-FINANCE-DRAFT-STATUS-01 direct mobile HTTP acceptance discovered and correct
 MOB-FINANCE-REFRESH-01 stages correct-month refresh after confirmed mobile expense entry and ignores monthly/yearly reads from before backgrounding. Synthetic interaction checks pass; authenticated target, physical-device and release acceptance remain pending.
 
 MOB-FINANCE-RECEIPT-SHORTCUT-01 stages an immediate receipt action after confirmed direct or device-draft mobile expense entry; existing native/browser receipt capability and access checks apply. Scanner, target, phone and release acceptance remain pending.
+
+MOB-FINANCE-RECEIPT-SHORTCUT-01 combined Finance flow now verifies the receipt action after saved-draft submission. Incomplete confirmation retains the locked draft; target and phone checks remain pending.

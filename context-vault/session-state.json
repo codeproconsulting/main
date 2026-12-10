@@ -17,7 +17,7 @@
       "id": "FINANCE-RECEIPT-SHORTCUT-SOURCE",
       "description": "Offer receipt action using the confirmed expense ID without creating another expense.",
       "status": "passed",
-      "evidence": "Synthetic native interaction tests cover direct receipt action and device-draft confirmed ID; existing receipt flow performs access checks."
+      "evidence": "Synthetic combined Finance flow confirms a saved device draft reaches the receipt action; missing or malformed expense confirmation leaves the attempted draft locked. Direct receipt action and saved-draft ID propagation are tested."
     },
     {
       "id": "FINANCE-RECEIPT-SHORTCUT-EXTERNAL",
@@ -230,7 +230,8 @@
     "Unfinished link recovery uses the existing delayed online autosave, supports at most ten addresses and needs actual old-client, device and target validation.",
     "Expense status inspection is default-off and read-only; absent does not prove an earlier request cannot still arrive. Physical-device and target acceptance pending.",
     "Finance draft inspection route corrected after direct HTTP acceptance detected a POST handler in the loader; authenticated target and phone remain unverified.",
-    "Automatic Finance refresh is source-only; background and network interruption on a physical phone remain unverified."
+    "Automatic Finance refresh is source-only; background and network interruption on a physical phone remain unverified.",
+    "An incomplete expense confirmation is treated as uncertain and keeps the original device draft; authenticated target and phone receipt verification remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -466,6 +467,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-iWvH3u/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T05:29:38.343Z",
+  "updatedAt": "2026-12-10T05:30:39.750Z",
   "verifiedSourceFingerprint": "d3f43d9100bf83b0345856fc780b21f5b8979d8cefe1cbb1b5dffd394b3b626c"
 }
