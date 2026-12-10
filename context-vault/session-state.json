@@ -18,7 +18,7 @@
       "id": "ASSIGNED-RESPONSE-CONNECTED",
       "description": "Implement and verify connected worker, current-access inbox and web/mobile flow.",
       "status": "pending",
-      "evidence": "Eligibility predicate and synthetic role, owner, stage, version and connection tests pass. Worker and inbox are not yet connected."
+      "evidence": "Default-off worker, scoped inbox and mobile lead projection staged. 103 focused service/worker tests and CRM typecheck/tests/build pass. Dedicated mobile HTTP/rendered, long-schedule, multiprocess race and native workflow checks remain pending."
     },
     {
       "id": "ASSIGNED-RESPONSE-RELEASE",
@@ -30,13 +30,13 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement separately gated assigned escalation worker with owner/version-bound deduplication and working-hours progress; revalidate owner and recipient under locks. Connect current-access inbox, web and native navigation; test retry, reassignment, recorded connection, revocation and legacy-unknown behavior.",
+      "action": "Verify dedicated mobile HTTP and rendered web/native flows, long-schedule progress, concurrent assignment/contact changes and lost writes for assigned escalation; address failures. Check target schema/index and rollout only when authorized.",
       "files": [
+        "tests/mobile-api.test.mjs",
+        "tests/reminders.test.mjs",
+        "tests/reminder-workflow.test.mjs",
         "scripts/remind-tasks.mjs",
-        "app/admin/notifications.server.ts",
-        "app/admin/reminder-policy.ts",
-        "app/admin/mobile-api.ts",
-        "/Users/fidaali/Proconsulting-App/src/Reminders.tsx"
+        "app/admin/notifications.server.ts"
       ]
     },
     {
@@ -252,7 +252,8 @@
     "Web expense recovery is in-memory only: leaving, reloading or losing the page may lose original values and requires administrator investigation. An absent status cannot rule out a late write; retained locks need reconciliation. Browser and target acceptance remain pending.",
     "Prepared mobile finance form is blank and owner-bound, expires within one hour or session expiry, and requires an available restored owner session. It is consumed before a blank draft is stored; interruption between these steps requires a new online preparation. Encrypted preparation bytes may persist until consumed or replaced. Target, process-death and device checks are pending.",
     "A single finance device draft retains the legacy storage shape; multiple drafts use a new array shape. Older clients cannot read that queue and require the updated client; do not roll back while multiple drafts exist without recovery. Real secure-storage interruption, downgrade, target and phone checks remain pending.",
-    "UI visual review used synthetic previews only; the narrow Android capture was obscured by the Expo development menu. Actual physical-device, authenticated browser and target acceptance are pending. Team case-review source work is incomplete and must not be treated as deployed."
+    "UI visual review used synthetic previews only; the narrow Android capture was obscured by the Expo development menu. Actual physical-device, authenticated browser and target acceptance are pending. Team case-review source work is incomplete and must not be treated as deployed.",
+    "Assigned first-contact escalation uses creation-time working hours and a bounded shared scan. Unknown historical contact is not proof of no contact. Optional notification owner field and target/long-schedule/race acceptance remain pending."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -466,31 +467,31 @@
     "intakeLanguage": "Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.",
     "teamCaseReview": "Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.",
     "offlineEnquiryCleanup": "Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending.",
-    "assignedFirstContact": "Predicate staged only; no worker, notification, target or release action."
+    "assignedFirstContact": "Default-off connected source staged; optional notifications.assignedOwner schema not provisioned. Mobile HTTP, target, device, deployment and activation pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:30:13.549Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Iq6oJY/typecheck.log"
+      "checkedAt": "2026-12-10T12:40:27.818Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qjNsRL/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:31:06.462Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Iq6oJY/test.log"
+      "checkedAt": "2026-12-10T12:41:19.169Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qjNsRL/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:31:14.075Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Iq6oJY/build.log"
+      "checkedAt": "2026-12-10T12:41:25.973Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qjNsRL/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T12:31:26.246Z",
-  "verifiedSourceFingerprint": "a8ba399e02b443ca1818223a4114f879797a304fdba28809588f0ad3d388bc3c"
+  "updatedAt": "2026-12-10T12:41:43.524Z",
+  "verifiedSourceFingerprint": "59bbf190dfa7e4a30e0d5c856eea87da50bc27294164fd0884307e7b6dc4a391"
 }

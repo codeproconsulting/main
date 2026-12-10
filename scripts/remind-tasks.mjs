@@ -1,11 +1,11 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,eligibleCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,advanceWorkingTime,firstContactStages,firstConnectedState} from '../app/admin/reminder-policy.ts';
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,eligibleCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,assignedFirstContactEligible,advanceWorkingTime,firstContactStages,firstConnectedState} from '../app/admin/reminder-policy.ts';
 const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const q=(method,attribute,values)=>JSON.stringify({method,attribute,values});
 export const reminderId=(task,offset=0)=>offset===0?hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}`):hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}:offset:${offset}`);
 
 // In-app delivery is the durable notification write itself, not an external send.
-export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false,includeTeamCaseReviews=false,includeFirstResponse=false,firstResponseCursor,enqueueStaffReminder}){
+export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false,includeTeamCaseReviews=false,includeFirstResponse=false,includeAssignedFirstContact=false,firstResponseCursor,enqueueStaffReminder}){
  if(!Number.isFinite(Date.parse(now)))throw new Error('Invalid reminder cycle time');
  const base=`/databases/${encodeURIComponent(databaseId)}/collections`;
  const path=(collection,id)=>`${base}/${collection}/documents${id?'/'+encodeURIComponent(id):''}`;
@@ -31,15 +31,15 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
   catch(error){
    if(error.status!==409)throw error;
    const saved=await api(path('notifications',documentId));
-   if(saved.recipient!==data.recipient||saved.sourceId!==data.sourceId||saved.sourceVersion!==data.sourceVersion||saved.dueAt!==data.dueAt||saved.entityId!==data.entityId||saved.kind!==data.kind||(saved.reminderOffset||'')!==(data.reminderOffset||'')||(data.kind==='task-escalation'&&saved.escalationHours!==data.escalationHours)||(data.kind==='first-response'&&saved.policyHash!==data.policyHash))throw new Error('Notification identity conflict');
+   if(saved.recipient!==data.recipient||saved.sourceId!==data.sourceId||saved.sourceVersion!==data.sourceVersion||saved.dueAt!==data.dueAt||saved.entityId!==data.entityId||saved.kind!==data.kind||(saved.reminderOffset||'')!==(data.reminderOffset||'')||(data.kind==='task-escalation'&&saved.escalationHours!==data.escalationHours)||(['first-response','assigned-first-contact'].includes(data.kind)&&saved.policyHash!==data.policyHash)||(data.kind==='assigned-first-contact'&&saved.assignedOwner!==data.assignedOwner))throw new Error('Notification identity conflict');
    result.duplicate++;return saved;
   }
  }
  const acquired=await lock('worker:reminders',async()=>{
   await health({status:'running',startedAt:now,finishedAt:'',summary:'',errorCount:0});
   try{
-   const recipients=(includeTaskEscalations||includeFirstResponse)?await allDocuments('staff',[q('equal','active',[true])]).catch(()=>{result.failed++;onError({id:'escalation-roster',status:'roster_unavailable'});return [];}):[];
-   const responseRecipients=includeFirstResponse?recipients.filter(person=>activeCaseReviewer(person)&&parseFirstResponsePolicy(person.firstResponsePolicy||'')):[];
+   const recipients=(includeTaskEscalations||includeFirstResponse||includeAssignedFirstContact)?await allDocuments('staff',[q('equal','active',[true])]).catch(()=>{result.failed++;onError({id:'escalation-roster',status:'roster_unavailable'});return [];}):[];
+   const responseRecipients=(includeFirstResponse||includeAssignedFirstContact)?recipients.filter(person=>activeCaseReviewer(person)&&parseFirstResponsePolicy(person.firstResponsePolicy||'')):[];
    const tasks=await allDocuments('tasks',[q('equal','status',['Open']),q('lessThanEqual','dueAt',[includeTaskOffsets?new Date(Date.parse(now)+86400000).toISOString():now])]);
    const appointments=includeAppointments ? await allDocuments('appointments',[
     q('equal','status',['Booked']),q('greaterThan','startsAt',[now]),
@@ -101,21 +101,22 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
      if(!done){result.skipped++;result.failed++;onError({id:candidate.$id,status:'lead_lock_busy'});}
     }catch(error){result.failed++;onError({id:candidate.$id,status:error.status??'operation_failed'});}
    }
-   if(includeFirstResponse&&!signal?.aborted){
+   if((includeFirstResponse||includeAssignedFirstContact)&&!signal?.aborted){
     const searches=[q('equal','stage',[...firstContactStages]),q('orderAsc','$id'),q('limit',undefined,[25]),...(firstResponseCursor?[q('cursorAfter',undefined,[firstResponseCursor])]:[])],params=new URLSearchParams();for(const item of searches)params.append('queries[]',item);
     const page=await api(`${path('leads')}?${params}`);result.firstResponseCursor=page.documents.length===25?page.documents.at(-1).$id:undefined;
     for(const candidate of page.documents){
      if(signal?.aborted){result.stopped=true;break;}
      try{let staffLocked=false,needsStaffLock=false;const acquired=await lock(`lead:${candidate.$id}`,async()=>{
-      const lead=await optional('leads',candidate.$id);if(!lead||lead.owner||lead.duplicateOf||!firstContactStages.includes(lead.stage)||!responseRecipients.length)return;
+      const lead=await optional('leads',candidate.$id);if(!lead||lead.duplicateOf||!firstContactStages.includes(lead.stage)||!responseRecipients.length||(!lead.owner&&!includeFirstResponse)||(lead.owner&&!includeAssignedFirstContact))return;
       if(firstConnectedState(lead)==='invalid'){result.failed++;onError({id:'first-connected-record',status:'invalid_connection_projection'});return;}
       needsStaffLock=true;staffLocked=await lock('staff:access',async()=>{
       for(const entry of responseRecipients){
        if(signal?.aborted){result.stopped=true;break;}
        try{const manager=await optional('staff',entry.$id),raw=manager?.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);if(!policy)continue;
-       const policyHash=hash(raw),data={recipient:manager.$id,entityId:lead.$id,kind:'first-response',sourceId:lead.$id,sourceVersion:lead.version,dueAt:lead.$createdAt,policyHash,title:'Unassigned enquiry needs attention',body:'The enquiry has passed its working-hours response target. Assign a counselor.',read:false};
-       if(!unassignedEscalationEligible(lead,manager,data))continue;
-       let due=false;const noticeId=hash(`first-response:${lead.$id}:${lead.version}:${manager.$id}:${policyHash}`);
+       const policyHash=hash(raw),assigned=Boolean(lead.owner),owner=assigned?await optional('staff',lead.owner):null;
+       const data={recipient:manager.$id,entityId:lead.$id,kind:assigned?'assigned-first-contact':'first-response',sourceId:lead.$id,sourceVersion:lead.version,dueAt:lead.$createdAt,policyHash,...(assigned?{assignedOwner:lead.owner}:{}),title:assigned?'Assigned enquiry needs contact review':'Unassigned enquiry needs attention',body:assigned?'No connected contact is recorded. Review the enquiry and its contact history.':'The enquiry has passed its working-hours response target. Assign a counselor.',read:false};
+       if(assigned?!owner||!assignedFirstContactEligible(lead,manager,owner,data):!unassignedEscalationEligible(lead,manager,data))continue;
+       let due=false;const noticeId=assigned?hash(`assigned-first-contact:${lead.$id}:${lead.version}:${lead.owner}:${manager.$id}:${policyHash}`):hash(`first-response:${lead.$id}:${lead.version}:${manager.$id}:${policyHash}`);
        {
         const progress=await optional('first_response_progress',noticeId),target=policy.targetMinutes*60000;
         if(progress&&(progress.leadId!==lead.$id||progress.leadVersion!==lead.version||progress.recipient!==manager.$id||progress.policyHash!==policyHash||progress.startAt!==lead.$createdAt||!/^\d{1,16}$/.test(progress.elapsedMs)||!Number.isSafeInteger(Number(progress.elapsedMs))||Number(progress.elapsedMs)<0||Number(progress.elapsedMs)>target||!Number.isFinite(Date.parse(progress.through))||Date.parse(progress.through)<Date.parse(lead.$createdAt)||Date.parse(progress.through)>Date.parse(now)||typeof progress.reached!=='boolean'||progress.reached!==(Number(progress.elapsedMs)===target)))throw new Error('Invalid first-response progress');

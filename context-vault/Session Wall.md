@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ASSIGNED-RESPONSE-CONNECTED | Implement and verify connected worker, current-access inbox and web/mobile flow. | pending | Eligibility predicate and synthetic role, owner, stage, version and connection tests pass. Worker and inbox are not yet connected. |
+| ASSIGNED-RESPONSE-CONNECTED | Implement and verify connected worker, current-access inbox and web/mobile flow. | pending | Default-off worker, scoped inbox and mobile lead projection staged. 103 focused service/worker tests and CRM typecheck/tests/build pass. Dedicated mobile HTTP/rendered, long-schedule, multiprocess race and native workflow checks remain pending. |
 | ASSIGNED-RESPONSE-RELEASE | Verify target schema, capacity, working-hours and authenticated web/device behavior before release. | pending | Not performed; no target or worker activation. |
 
 ## Exact next actions
 
-1. Implement separately gated assigned escalation worker with owner/version-bound deduplication and working-hours progress; revalidate owner and recipient under locks. Connect current-access inbox, web and native navigation; test retry, reassignment, recorded connection, revocation and legacy-unknown behavior.
-   Files: `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`, `app/admin/reminder-policy.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/Reminders.tsx`
+1. Verify dedicated mobile HTTP and rendered web/native flows, long-schedule progress, concurrent assignment/contact changes and lost writes for assigned escalation; address failures. Check target schema/index and rollout only when authorized.
+   Files: `tests/mobile-api.test.mjs`, `tests/reminders.test.mjs`, `tests/reminder-workflow.test.mjs`, `scripts/remind-tasks.mjs`, `app/admin/notifications.server.ts`
 
 2. Keep team case review target/browser/device acceptance pending; continue independent backlog.
    Files: `context-vault/Sessions/2026-12-10-team-case-review.md`
@@ -245,12 +245,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Prepared mobile finance form is blank and owner-bound, expires within one hour or session expiry, and requires an available restored owner session. It is consumed before a blank draft is stored; interruption between these steps requires a new online preparation. Encrypted preparation bytes may persist until consumed or replaced. Target, process-death and device checks are pending.
 - A single finance device draft retains the legacy storage shape; multiple drafts use a new array shape. Older clients cannot read that queue and require the updated client; do not roll back while multiple drafts exist without recovery. Real secure-storage interruption, downgrade, target and phone checks remain pending.
 - UI visual review used synthetic previews only; the narrow Android capture was obscured by the Expo development menu. Actual physical-device, authenticated browser and target acceptance are pending. Team case-review source work is incomplete and must not be treated as deployed.
+- Assigned first-contact escalation uses creation-time working hours and a bounded shared scan. Unknown historical contact is not proof of no contact. Optional notification owner field and target/long-schedule/race acceptance remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T12:30:13.549Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Iq6oJY/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T12:31:06.462Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Iq6oJY/test.log`
-- **passed**: `npm run build` (2026-12-10T12:31:14.075Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Iq6oJY/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T12:40:27.818Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qjNsRL/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T12:41:19.169Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qjNsRL/test.log`
+- **passed**: `npm run build` (2026-12-10T12:41:25.973Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qjNsRL/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -467,6 +468,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **intakeLanguage**: Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.
 - **teamCaseReview**: Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.
 - **offlineEnquiryCleanup**: Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending.
-- **assignedFirstContact**: Predicate staged only; no worker, notification, target or release action.
+- **assignedFirstContact**: Default-off connected source staged; optional notifications.assignedOwner schema not provisioned. Mobile HTTP, target, device, deployment and activation pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

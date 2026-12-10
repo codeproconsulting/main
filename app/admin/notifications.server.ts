@@ -1,15 +1,15 @@
 import {requireActiveTeam} from "./team-scope.server";
 import {createHash} from "node:crypto";
-import {parseFirstResponsePolicy,currentUnassignedEscalation} from "./reminder-policy";
+import {parseFirstResponsePolicy,currentUnassignedEscalation,assignedFirstContactEligible,workingTimeReached} from "./reminder-policy";
 import {AppwriteError,getDocument,listDocuments,query,updateDocument} from "~/lib/appwrite.server";
 import {allow,leadFor,serialized,staffAccessLock} from "./crm.server";
 import {canManage,canUseCRM,isRestrictedManager,type Activity,type Lead,type Staff,type Task} from "./domain";
 import type {CaseRecord} from "./operations.server";
 import type {Appointment} from "./calendar.server";
 import {appointmentReminderDueAt,currentAppointmentReminderOffsets,caseReminderDueAt,currentCaseReminderOffsets,eligibleCaseReviewer,currentTaskNotice,overdueTask,taskEscalationHours,delegatedTaskGrant} from "./reminder-policy";
-export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string;escalationHours?:string;reminderOffset?:string;policyHash?:string};
+export type Notice={$id:string;$createdAt:string;recipient:string;entityId:string;kind:string;title:string;body:string;read:boolean;sourceId:string;sourceVersion:number;dueAt:string;escalationHours?:string;reminderOffset?:string;policyHash?:string;assignedOwner?:string};
 async function currentNotice(staff:Staff,notice:Notice,now:string){
- if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case","case-review","first-response","handoff"].includes(notice.kind)||!notice.sourceId)return null;
+ if(notice.recipient!==staff.$id||!["task","task-escalation","appointment","case","case-review","first-response","assigned-first-contact","handoff"].includes(notice.kind)||!notice.sourceId)return null;
  try{
   const delegation=process.env.CRM_TASK_DELEGATION_ENABLED==="true";
   const taskSource=notice.kind==="task"?await getDocument<Task>("tasks",notice.sourceId):null;
@@ -29,6 +29,15 @@ async function currentNotice(staff:Staff,notice:Notice,now:string){
     if(notice.$id!==id||progress.leadId!==lead.$id||progress.leadVersion!==lead.version||progress.recipient!==current.$id||progress.policyHash!==policyHash||progress.startAt!==lead.$createdAt||progress.reached!==true||progress.elapsedMs!==String(policy.targetMinutes*60000)||!Number.isFinite(Date.parse(progress.through))||Date.parse(progress.through)<Date.parse(lead.$createdAt)||Date.parse(progress.through)>Date.parse(now))return null;
    }
    return {...notice,eventAt:lead.$createdAt,title:'Unassigned enquiry needs attention',body:'The enquiry has passed its working-hours response target. Assign a counselor.'};
+  }
+  if(notice.kind==="assigned-first-contact"){
+   if(process.env.CRM_ASSIGNED_FIRST_CONTACT_ESCALATION_ENABLED!=="true"||process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED!=="true"||!notice.assignedOwner)return null;
+   const current=await getDocument<Staff>('staff',staff.$id),owner=await getDocument<Staff>('staff',notice.assignedOwner),raw=current.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);
+   const policyHash=createHash('sha256').update(raw).digest('hex').slice(0,32),id=createHash('sha256').update(`assigned-first-contact:${lead.$id}:${lead.version}:${notice.assignedOwner}:${current.$id}:${policyHash}`).digest('hex').slice(0,32);
+   if(!policy||notice.policyHash!==policyHash||notice.$id!==id||!assignedFirstContactEligible(lead,current,owner,{...notice,assignedOwner:notice.assignedOwner}))return null;
+   const due=workingTimeReached(lead.$createdAt,now,policy);if(due===false)return null;
+   if(due===null){const progress=await getDocument<{leadId:string;leadVersion:number;recipient:string;policyHash:string;startAt:string;through:string;elapsedMs:string;reached:boolean}>('first_response_progress',id);if(progress.leadId!==lead.$id||progress.leadVersion!==lead.version||progress.recipient!==current.$id||progress.policyHash!==policyHash||progress.startAt!==lead.$createdAt||progress.reached!==true||progress.elapsedMs!==String(policy.targetMinutes*60000)||!Number.isFinite(Date.parse(progress.through))||Date.parse(progress.through)<Date.parse(lead.$createdAt)||Date.parse(progress.through)>Date.parse(now))return null;}
+   return {...notice,eventAt:lead.$createdAt,title:'Assigned enquiry needs contact review',body:'No connected contact is recorded. Review the enquiry and its contact history.'};
   }
   if(notice.kind==="appointment"){
    const booking=await getDocument<Appointment>("appointments",notice.sourceId);
@@ -90,7 +99,7 @@ export async function readNotice(staff:Staff,id:string,now=new Date().toISOStrin
   const current=await currentNotice(staff,notice,now);if(!current)throw new Response("This reminder is no longer current. Refresh the inbox.",{status:409});
   await updateDocument("notifications",id,{read:true});
   };
-  return notice.kind==="handoff"||notice.kind==="case-review"||notice.kind==="task-escalation"||notice.kind==="first-response"||(notice.kind==="task"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true")?serialized(staffAccessLock,mark):mark();
+  return notice.kind==="handoff"||notice.kind==="case-review"||notice.kind==="task-escalation"||(notice.kind==="first-response"||notice.kind==="assigned-first-contact")||(notice.kind==="task"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true")?serialized(staffAccessLock,mark):mark();
  });
 }
 

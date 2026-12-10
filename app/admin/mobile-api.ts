@@ -481,7 +481,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const { notices, next } = await noticesFor(await mobileStaff(request), after);
       return reply({next,...(process.env.CRM_OVERDUE_DIGEST_ENABLED==="true"&&process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED==="true"?{digestPreviewAvailable:true}:{}), reminders:notices.map(notice=>({
         id:notice.$id, title:notice.title, eventAt:notice.eventAt, read:notice.read,
-        ...(["task-escalation","first-response"].includes(notice.kind)?{escalation:true}:{}),target:notice.kind==="case-review"?"case":notice.kind==="task-escalation"?"task":["first-response","handoff"].includes(notice.kind)?"lead":notice.kind, targetId:notice.kind==="handoff"?notice.entityId:notice.sourceId,
+        ...(["task-escalation","first-response","assigned-first-contact"].includes(notice.kind)?{escalation:true}:{}),target:notice.kind==="case-review"?"case":notice.kind==="task-escalation"?"task":["first-response","assigned-first-contact","handoff"].includes(notice.kind)?"lead":notice.kind, targetId:notice.kind==="handoff"?notice.entityId:notice.sourceId,
       }))});
     }
     if(params.resource==='team-case-task'){
