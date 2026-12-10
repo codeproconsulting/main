@@ -1088,3 +1088,5 @@ Offline enquiry detail is opt-in, minimized, read-only and limited to five snaps
 Offline expense preparation requires an explicit fresh owner-authorized online read and consumes the blank form before storing a draft. A lost preparation is recreated online rather than risking submission ID reuse. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]
 
 Multiple device expense drafts use an atomic two-bank array with independent submission IDs; the old single-item representation is retained when only one draft remains. Older clients cannot read a multi-draft array and require a tested rollback procedure. [[Sessions/2026-12-10-mobile-finance-draft-queue]]
+
+UI alignment uses the repository logo and existing ProConsulting pink, blue and navy. Optional offline Finance summaries remain available inside an explicit disclosure; access checks and workflows are unchanged. [[Sessions/2026-12-10-finance-ui-alignment]]

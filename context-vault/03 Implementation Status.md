@@ -1495,3 +1495,5 @@ Web Finance now stages same-submission expense recovery and guarded in-memory dr
 Prepared cold-offline mobile expense draft creation and background preservation are implemented in local native source; device, target and deployment acceptance remain pending. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]
 
 Native Finance has a locally tested five-draft queue with separate submission IDs. Multi-draft downgrade, phone and target acceptance remain pending. [[Sessions/2026-12-10-mobile-finance-draft-queue]]
+
+Shared web navigation/form/table spacing and mobile workspace, Finance and offline-enquiry alignment are updated in source. Synthetic previews were reviewed; authenticated browser, actual device and deployment/OTA acceptance remain pending. [[Sessions/2026-12-10-finance-ui-alignment]]

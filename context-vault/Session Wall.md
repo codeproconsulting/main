@@ -3,25 +3,24 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-mobile-finance-draft-queue]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-finance-ui-alignment]].
 
 ## Resume here
 
-**Session:** 2026-12-10-mobile-finance-draft-queue
+**Session:** 2026-12-10-finance-ui-alignment
 
-**Active feature:** MOB-FINANCE-DRAFT-QUEUE-01
+**Active feature:** UI-FINANCE-ALIGNMENT-01
 
 **State:** in_progress
 
-**Objective:** Allow the owner to retain and independently submit up to five encrypted device expense drafts.
+**Objective:** Improve alignment and hierarchy across shared CRM components and mobile/web Finance while preserving the existing brand and workflows.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Migrate existing single draft without changing its submission ID
-- Bounded owner-only draft queue with per-draft uncertain-write protection
-- Native review and explicit submission using the existing shared API
+- Shared web page-heading, form, table and navigation spacing
+- Mobile Finance, shared workspace spacing and offline enquiry component
 
 ## Out of scope
 
@@ -32,15 +31,18 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FIN-DRAFT-QUEUE-SOURCE | Preserve and submit each device expense independently without silent overwrite. | passed | Synthetic tests cover legacy migration, five-draft capacity, ID collision, partial storage writes, independent pending state and recording one draft while another remains unconfirmed. Native typecheck/lint/355 tests passed; an additional focused interrupted-bank test passed afterward. CRM session verifier passed. Native commit 0847713 remains local. |
-| FIN-DRAFT-QUEUE-TARGET | Verify process interruption, secure storage, rollback compatibility and owner authorization on phone and target. | pending | Not performed; physical-device, target and release acceptance remain deferred. |
+| FINANCE-UI-SOURCE | Improve finance and common component alignment on web and mobile without removing workflows. | passed | Synthetic Android Expo preview inspected before/after; local synthetic server-rendered web preview checked at desktop and 390px. CRM verifier typecheck/tests/build and native typecheck/lint/356 tests passed. Native commit 7913780 local only. |
+| FINANCE-UI-RELEASE | Verify authenticated real browser and phone layouts, interactions and release. | pending | Not performed. The narrow Android preview was obscured by the Expo development menu; physical phone and target acceptance remain pending. |
 
 ## Exact next actions
 
-1. Continue the next approved mobile and finance source workflow. Before release test queue migration, interrupted storage, same-ID retry and rollback with actual phone and target API.
-   Files: `/Users/fidaali/Proconsulting-App/src/finance-draft.ts`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/tests/finance-draft-queue-flow.test.mjs`
+1. Continue the user-requested UI alignment across remaining mobile and web CRM screens; verify real device and authenticated browser before release.
+   Files: `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `app/admin/admin.css`
 
-2. Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.
+2. Resume the separately stashed team case-review reminder work; it is incomplete and must remain default-off until scoped end-to-end tests pass.
+   Files: `app/admin/case-reminders.server.ts`, `app/admin/notifications.server.ts`, `scripts/remind-tasks.mjs`
+
+3. Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -242,12 +244,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Web expense recovery is in-memory only: leaving, reloading or losing the page may lose original values and requires administrator investigation. An absent status cannot rule out a late write; retained locks need reconciliation. Browser and target acceptance remain pending.
 - Prepared mobile finance form is blank and owner-bound, expires within one hour or session expiry, and requires an available restored owner session. It is consumed before a blank draft is stored; interruption between these steps requires a new online preparation. Encrypted preparation bytes may persist until consumed or replaced. Target, process-death and device checks are pending.
 - A single finance device draft retains the legacy storage shape; multiple drafts use a new array shape. Older clients cannot read that queue and require the updated client; do not roll back while multiple drafts exist without recovery. Real secure-storage interruption, downgrade, target and phone checks remain pending.
+- UI visual review used synthetic previews only; the narrow Android capture was obscured by the Expo development menu. Actual physical-device, authenticated browser and target acceptance are pending. Team case-review source work is incomplete and must not be treated as deployed.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T11:51:01.929Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OtnMxs/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T11:51:52.204Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OtnMxs/test.log`
-- **passed**: `npm run build` (2026-12-10T11:51:59.104Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OtnMxs/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T12:06:57.948Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yOXVTX/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T12:07:50.537Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yOXVTX/test.log`
+- **passed**: `npm run build` (2026-12-10T12:07:57.773Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yOXVTX/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

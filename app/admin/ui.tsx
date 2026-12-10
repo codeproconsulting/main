@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useNavigation } from "react-router";
 export function PageHeading({ eyebrow, title, description, children }: { eyebrow: string; title: string; description: string; children?: ReactNode }) {
-  return <div className="crm-heading"><div><p className="crm-eyebrow">{eyebrow}</p><h1>{title}</h1><p className="crm-muted">{description}</p></div>{children}</div>;
+  return <div className="crm-heading"><div><p className="crm-eyebrow">{eyebrow}</p><h1>{title}</h1><p className="crm-muted">{description}</p></div>{children && <div className="crm-heading-actions">{children}</div>}</div>;
 }
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: string }) { return <span className={`crm-badge ${tone}`}>{children}</span>; }
 export function Empty({ title, children }: { title: string; children: ReactNode }) { return <div className="crm-empty"><h3>{title}</h3><p>{children}</p></div>; }
