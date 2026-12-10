@@ -1,38 +1,41 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-09-finance-month-workflow",
+  "sessionId": "2026-12-10-finance-device-draft",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-MONTH-01",
-  "objective": "Make mobile expense dates and month navigation clear while preserving drafts.",
+  "activeFeature": "MOB-FINANCE-DRAFT-01",
+  "objective": "Support a private owner expense draft on the phone with explicit online recording.",
   "scope": [
-    "Draft-safe adjacent-month navigation",
-    "Visible expense-date month and direct post-save navigation"
+    "Account-bound encrypted expense draft",
+    "Explicit online submission with stable identity and uncertainty freeze"
   ],
   "outOfScope": [
-    "Production deployment and Espo import lock recovery"
+    "Automatic offline expense writes",
+    "Production deployment and original Espo lock recovery"
   ],
   "acceptance": [
     {
-      "id": "FINANCE-MONTH-SOURCE",
-      "description": "Navigate months safely and show the month containing a newly saved expense.",
+      "id": "FINANCE-DRAFT-SOURCE",
+      "description": "Owner can save and reopen one private draft and submit it online without losing identity on uncertainty.",
       "status": "passed",
-      "evidence": "Native typecheck/lint and 308 tests pass; focused real-navigation-guard test verifies cancel/confirm, and date interactions cover cross-month save. Device behavior remains pending."
+      "evidence": "CRM verifier passed; native typecheck/lint and 314 tests passed before final UI/capability adjustments; focused storage, offline reopen, explicit submission, gate and uncertain-retry tests pass afterward."
     },
     {
-      "id": "FINANCE-MONTH-EXTERNAL",
-      "description": "Verify phone behavior and live finance release.",
+      "id": "FINANCE-DRAFT-EXTERNAL",
+      "description": "Verify device storage, account switching, process death and target behavior before rollout.",
       "status": "pending",
-      "evidence": "No device or production deployment performed."
+      "evidence": "Not performed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next mobile Finance capability; actual device and release acceptance remain pending.",
+      "action": "Continue mobile Finance work; verify real SecureStore, account switch, process death and target retry before enabling device drafts.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
-        "/Users/fidaali/Proconsulting-App/src/finance-dates.ts"
+        "app/admin/mobile-api.ts",
+        "/Users/fidaali/Proconsulting-App/src/finance-draft.ts",
+        "/Users/fidaali/Proconsulting-App/src/SavedFinanceDraft.tsx",
+        "/Users/fidaali/Proconsulting-App/src/Finance.tsx"
       ]
     },
     {
@@ -444,24 +447,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T18:07:29.379Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjNBPn/typecheck.log"
+      "checkedAt": "2026-12-10T02:22:53.778Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TneefF/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T18:08:22.425Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjNBPn/test.log"
+      "checkedAt": "2026-12-10T02:23:45.860Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TneefF/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-09T18:08:30.077Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vjNBPn/build.log"
+      "checkedAt": "2026-12-10T02:23:53.162Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-TneefF/build.log"
     }
   ],
-  "updatedAt": "2026-12-09T18:13:57.178Z",
-  "verifiedSourceFingerprint": "e9db017d5962f9f53badcb7727032799cf412d1ad885c08970c8f802bad4b235"
+  "updatedAt": "2026-12-10T02:30:52.479Z",
+  "verifiedSourceFingerprint": "2c891f8a5a67d0bf650b55e7421b57baeeba981ed877f55db995bb2ba6f3b6e0"
 }

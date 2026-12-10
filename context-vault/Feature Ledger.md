@@ -1186,3 +1186,5 @@ MOB-FINANCE-READINESS-01 stages owner-only audited native monthly/annual CSV tex
 MOB-FINANCE-ACCESS-01 stages current-owner/session rechecks on Finance reads and native background revalidation with preserved drafts. Synthetic role-change and native lifecycle checks pass; actual target/device and release acceptance remain pending. [[Sessions/2026-12-09-finance-access-continuity]]
 
 MOB-FINANCE-MONTH-01 stages guarded mobile month navigation, device-local date shortcut and cross-month post-save selection. Synthetic date and interaction tests pass; device and release acceptance remain pending. [[Sessions/2026-12-09-finance-month-workflow]]
+
+MOB-FINANCE-DRAFT-01 stages a default-off encrypted single owner expense draft, offline review/edit and explicit online same-ID submission. Synthetic storage, flow and uncertainty tests pass; actual device/process-death, target and release acceptance remain pending. [[Sessions/2026-12-10-finance-device-draft]]

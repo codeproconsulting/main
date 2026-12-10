@@ -1072,3 +1072,5 @@ Interrupted CSV staging may only be resolved when the full immutable job matches
 Monthly finance sharing discloses full-month private expense details and requires explicit confirmation; export uses the existing owner-only audited services. Unconfirmed budget writes must not be blindly retried. [[Sessions/2026-12-09-mobile-finance-readiness]]
 
 Finance reads revalidate current ownership before returning and the mobile screen requires online access revalidation after backgrounding while preserving drafts. [[Sessions/2026-12-09-finance-access-continuity]]
+
+Finance device drafts are explicit, encrypted, owner-bound and never submitted automatically; an uncertain attempt preserves its exact submission ID and details. [[Sessions/2026-12-10-finance-device-draft]]

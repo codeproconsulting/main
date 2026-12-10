@@ -666,7 +666,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource === "finance") {
       const staff = await mobileStaff(request);
       const month = new URL(request.url).searchParams.get("month") || new Date().toISOString().slice(0, 7);
-      const report=await expenseMonth(staff,month),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({ ...report,nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true",receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
+      const report=await expenseMonth(staff,month),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({ ...report,nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true",draftAvailable:process.env.CRM_MOBILE_FINANCE_DRAFT_ENABLED==="true",receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
     }
     if(params.resource==="lead-activity-history"){
       const staff=await mobileStaff(request),result=await activityHistoryPage(staff,recordId(request),new URL(request.url).searchParams.get("after")||""),team=canManage(staff)?await listStaff():[],fresh=await mobileStaff(request);allow(fresh.$id===staff.$id&&(!canManage(staff)||canManage(fresh)));await leadFor(fresh,recordId(request));const names=new Map(team.map(person=>[person.$id,person.name]));
