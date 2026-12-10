@@ -1242,3 +1242,5 @@ UI-FINANCE-ALIGNMENT-01 stages shared web component and mobile workspace/Finance
 ## Team application review reminders — 10 December 2026
 
 TEAM-CASE-REVIEW-01 is staged, default off. A manager can nominate an active restricted manager in the enquiry's active team; the worker and inbox revalidate current team and reviewer access. Native has a scoped inbox and case-tracking entry. Focused server/worker tests (102), CRM typecheck/tests/build, and native typecheck/lint/358 tests pass; native commit `10de21b` is local only. Dedicated mobile HTTP capability/authorization and rendered workflow acceptance remain outstanding. Target, browser/device, deployment and OTA checks are pending. See [[Sessions/2026-12-10-team-case-review]].
+
+MOB-OFFLINE-ENQUIRY-CLEANUP-01 stages owned, same-origin expired snapshot cleanup during a valid account read, preserving unknown and foreign records and reporting deletion errors. Six synthetic storage checks and native typecheck/lint/362 tests pass; `24ae3c2` remains local. Cleanup is opportunistic, and device/release acceptance remains pending. [[Sessions/2026-12-10-offline-snapshot-cleanup]]

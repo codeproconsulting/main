@@ -3,24 +3,23 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-team-case-review]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-offline-snapshot-cleanup]].
 
 ## Resume here
 
-**Session:** 2026-12-10-team-case-review
+**Session:** 2026-12-10-offline-snapshot-cleanup
 
-**Active feature:** TEAM-CASE-REVIEW-01
+**Active feature:** MOB-OFFLINE-ENQUIRY-CLEANUP-01
 
 **State:** in_progress
 
-**Objective:** Enable explicitly nominated, active same-team managers to receive application deadline review reminders on web and native, with current scope revalidation.
+**Objective:** Remove expired owned saved-enquiry snapshots when the signed-in account reads secure offline storage.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Reviewer nomination, worker delivery and scoped inbox
-- Native team reminder inbox and scoped case tracking
+- Account- and origin-scoped expired snapshot cleanup on native
 
 ## Out of scope
 
@@ -31,18 +30,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TEAM-REVIEW-SOURCE | Connected team reviewer nomination, delivery, scoped web and native views with local verification. | pending | Focused service/worker, synthetic mobile HTTP role/scope, rendered team tracking navigation, native typecheck/lint and 360 tests, and CRM typecheck/tests/build pass. Full authenticated rendered web/mobile workflow acceptance remains pending. |
-| TEAM-REVIEW-RELEASE | Validate actual target, authenticated browser and device workflows before coordinated release. | pending | Not performed; flags default off. Deployment and OTA deferred. |
+| OFFLINE-CLEANUP-SOURCE | Clean expired owned records while preserving foreign and unrecognized data; report storage errors. | passed | Six synthetic storage tests and native typecheck/lint/362 tests pass; native commit 24ae3c2 local only. |
+| OFFLINE-CLEANUP-DEVICE | Validate expiry and secure storage behavior on a physical device before release. | pending | Physical device, OTA and target acceptance deferred. |
 
 ## Exact next actions
 
-1. Exercise complete authenticated rendered web and native team reviewer nomination, inbox, acknowledgement and tracking flows; retain external device and target acceptance as separate release gates.
-   Files: `tests/mobile-api.test.mjs`, `app/admin/mobile-api.ts`, `app/admin/notifications.server.ts`, `/Users/fidaali/Proconsulting-App/src/TeamReviewReminders.tsx`
+1. Continue the next unfinished approved feature in Feature Ledger; return to authenticated team review and physical device acceptance when available.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-10-team-case-review.md`
 
-2. Continue UI alignment across remaining CRM screens and finance, retaining authenticated browser and physical device acceptance as release gates.
-   Files: `app/admin/admin.css`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
-
-3. Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.
+2. Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -248,9 +244,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T12:24:11.321Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T12:25:03.830Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/test.log`
-- **passed**: `npm run build` (2026-12-10T12:25:11.502Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/build.log`
+- **passed**: `npm run typecheck` (2026-12-10T12:27:06.386Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VfPz6x/typecheck.log`
+- **passed**: `npm run test` (2026-12-10T12:27:59.146Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VfPz6x/test.log`
+- **passed**: `npm run build` (2026-12-10T12:28:07.571Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VfPz6x/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -466,5 +462,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **routingSpecialties**: Web/native specialties and active-team branch matching locally tested; native 2cf0859 local only. No target schema, worker, device, deployment or OTA action.
 - **intakeLanguage**: Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.
 - **teamCaseReview**: Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.
+- **offlineEnquiryCleanup**: Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

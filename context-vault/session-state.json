@@ -1,13 +1,12 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-team-case-review",
+  "sessionId": "2026-12-10-offline-snapshot-cleanup",
   "sessionStatus": "in_progress",
-  "activeFeature": "TEAM-CASE-REVIEW-01",
-  "objective": "Enable explicitly nominated, active same-team managers to receive application deadline review reminders on web and native, with current scope revalidation.",
+  "activeFeature": "MOB-OFFLINE-ENQUIRY-CLEANUP-01",
+  "objective": "Remove expired owned saved-enquiry snapshots when the signed-in account reads secure offline storage.",
   "scope": [
-    "Reviewer nomination, worker delivery and scoped inbox",
-    "Native team reminder inbox and scoped case tracking"
+    "Account- and origin-scoped expired snapshot cleanup on native"
   ],
   "outOfScope": [
     "Production deployment, OTA publication, physical-device and target acceptance",
@@ -15,40 +14,30 @@
   ],
   "acceptance": [
     {
-      "id": "TEAM-REVIEW-SOURCE",
-      "description": "Connected team reviewer nomination, delivery, scoped web and native views with local verification.",
-      "status": "pending",
-      "evidence": "Focused service/worker, synthetic mobile HTTP role/scope, rendered team tracking navigation, native typecheck/lint and 360 tests, and CRM typecheck/tests/build pass. Full authenticated rendered web/mobile workflow acceptance remains pending."
+      "id": "OFFLINE-CLEANUP-SOURCE",
+      "description": "Clean expired owned records while preserving foreign and unrecognized data; report storage errors.",
+      "status": "passed",
+      "evidence": "Six synthetic storage tests and native typecheck/lint/362 tests pass; native commit 24ae3c2 local only."
     },
     {
-      "id": "TEAM-REVIEW-RELEASE",
-      "description": "Validate actual target, authenticated browser and device workflows before coordinated release.",
+      "id": "OFFLINE-CLEANUP-DEVICE",
+      "description": "Validate expiry and secure storage behavior on a physical device before release.",
       "status": "pending",
-      "evidence": "Not performed; flags default off. Deployment and OTA deferred."
+      "evidence": "Physical device, OTA and target acceptance deferred."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Exercise complete authenticated rendered web and native team reviewer nomination, inbox, acknowledgement and tracking flows; retain external device and target acceptance as separate release gates.",
+      "action": "Continue the next unfinished approved feature in Feature Ledger; return to authenticated team review and physical device acceptance when available.",
       "files": [
-        "tests/mobile-api.test.mjs",
-        "app/admin/mobile-api.ts",
-        "app/admin/notifications.server.ts",
-        "/Users/fidaali/Proconsulting-App/src/TeamReviewReminders.tsx"
+        "context-vault/Feature Ledger.md",
+        "context-vault/Sessions/2026-12-10-team-case-review.md"
       ]
     },
     {
       "order": 2,
-      "action": "Continue UI alignment across remaining CRM screens and finance, retaining authenticated browser and physical device acceptance as release gates.",
-      "files": [
-        "app/admin/admin.css",
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
-      ]
-    },
-    {
-      "order": 3,
-      "action": "Await Hermes verification of stopped and drained writers and exclusive maintenance before original Espo import recovery.",
+      "action": "Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.",
       "files": [
         "docs/ESPO-LEAD-MIGRATION.md"
       ]
@@ -464,31 +453,32 @@
     "mobileBulkLeads": "Connected source locally verified; CRM verifier passed and native f2a12ba local only. No target, device, deployment or OTA acceptance.",
     "routingSpecialties": "Web/native specialties and active-team branch matching locally tested; native 2cf0859 local only. No target schema, worker, device, deployment or OTA action.",
     "intakeLanguage": "Four public forms and initial routing fallback locally verified; no target, deployment or historical backfill.",
-    "teamCaseReview": "Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending."
+    "teamCaseReview": "Source staged, default off; native commits 10de21b and 9c9309e local only. Target, browser/device, deployment and OTA acceptance pending.",
+    "offlineEnquiryCleanup": "Native source 24ae3c2 local only; cleanup runs only when valid signed-in account reads snapshots. Device, deployment and OTA pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:24:11.321Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/typecheck.log"
+      "checkedAt": "2026-12-10T12:27:06.386Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VfPz6x/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:25:03.830Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/test.log"
+      "checkedAt": "2026-12-10T12:27:59.146Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VfPz6x/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T12:25:11.502Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8sFCa1/build.log"
+      "checkedAt": "2026-12-10T12:28:07.571Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-VfPz6x/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T12:25:17.829Z",
+  "updatedAt": "2026-12-10T12:28:13.121Z",
   "verifiedSourceFingerprint": "f26ba219ffa40e74d3596dc6082005dbc21385f0793a74c28289e05090f1d2c6"
 }
