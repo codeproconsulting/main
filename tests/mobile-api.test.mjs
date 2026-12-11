@@ -672,6 +672,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       {$id:"note", event:"Note added", actor:"colleague", $createdAt:"2020-01-02T00:00:00Z", details:JSON.stringify({note:"Example note",reason:"Example reason",title:"Example task",dueAt:"2020-01-03T00:00:00Z",internalField:"omit"})},
       {$id:"link", event:"Contact link change requested"},
       {$id:"duplicate", event:"Duplicate decision requested"},
+      {$id:"repair-pending", event:"Handoff record repair requested",actor:"system-repair",details:JSON.stringify({reason:"Private operator review"})},
+      {$id:"repair-complete", event:"Handoff record repaired",actor:"system-repair",details:JSON.stringify({reason:"Private operator review"})},
       {$id:"collision", event:"Office expense", entityType:"expense"},
       {$id:"unrelated", event:"Other enquiry", entityId:"foreign"},
     ]) activities.set(row.$id,{...baseEvent,...row});
@@ -706,7 +708,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     additionalStaff.push({$id:"colleague",role:"counselor",name:"Example colleague",active:true});
     const managerHistory = (await (await timeline()).json()).activities;
     assert.equal(managerHistory[0].author,"Example colleague");
-    assert.deepEqual(managerHistory.map(row=>row.id),["note","bad","link","duplicate"]);
+    assert.equal(managerHistory.find(row=>row.id==="repair-complete").author,"Supervised system repair");
+    assert.deepEqual(managerHistory.map(row=>row.id),["note","bad","link","duplicate","repair-pending","repair-complete"]);
     additionalStaff.pop();
     managerScope="team"; leads[0].teamId="synthetic-team";
     assert.equal((await timeline()).status,403); assert.deepEqual(await webTimeline(),[]);

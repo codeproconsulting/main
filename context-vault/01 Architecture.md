@@ -1197,3 +1197,5 @@ Supported enquiry owner writers can record an optional assignment timestamp unde
 Handoff inspection is a default-off, read-only manager route over the existing pending lead-update activity and bounded linked-record scans. It does not acquire, release or bypass handoff locks; observations are not an atomic snapshot. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 The staged handoff operator repair performs only explicitly reviewed version-pinned task/application changes after external writer-drain and exclusive-maintenance attestations. It journals privately and never releases locks or changes appointments. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+The staged handoff repair journals to a private file and creates deterministic pending/confirmed CRM activities. The activity actor is a system label, not verified human attribution. [[Sessions/2026-12-11-handoff-reconciliation]]
