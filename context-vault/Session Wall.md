@@ -3,47 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-duplicate-immigration]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-followup-due-filter]].
 
 ## Resume here
 
-**Session:** 2026-12-11-duplicate-immigration
+**Session:** 2026-12-11-followup-due-filter
 
-**Active feature:** CRM-DUPLICATE-IMMIGRATION-01
+**Active feature:** CRM-FOLLOWUP-DUE-FILTER-01
 
 **State:** in_progress
 
-**Objective:** Review and explicitly reconcile selected immigration-profile fields between duplicate enquiries on web and native while preserving original profiles.
+**Objective:** Filter scoped open follow-ups by overdue or next 24 hours before pagination on web and native, retaining an explicit cutoff.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Manager-only immigration profile comparison and field selection
-- Versioned, reasoned and audited retained-profile update
+- Scoped server-side open follow-up time windows and stable pagination cutoff
+- Web and mobile task-list filtering and offline clarity
 
 ## Out of scope
 
-- Automatic merging or changing the original enquiry profile
+- Changing appointment or application schedules
 - Production deployment and Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DUPLICATE-IMMIGRATION-SOURCE | Review and explicitly reconcile selected immigration fields across web and native. | pending | Source staged behind separate gates; synthetic service, mobile HTTP and native interaction checks pass. Rendered web, concurrent edits and audit recovery acceptance remain pending. |
-| DUPLICATE-IMMIGRATION-RELEASE | Verify target scope, recovery and coordinated native release. | pending | No target, phone, deployment or OTA acceptance has been performed; flags default off. |
+| FOLLOWUP-DUE-SOURCE | Filter scoped open follow-ups before paging on web and native with a stable window. | pending | Default-off source staged; synthetic scoped queue, mobile HTTP, web render and native transport checks pass. Native full navigation, older data formats and real target index behavior remain pending. |
+| FOLLOWUP-DUE-RELEASE | Verify target query performance and matching mobile release. | pending | No target, physical phone, deployment or OTA acceptance has occurred; flag defaults off. |
 
 ## Exact next actions
 
-1. Complete rendered web, concurrent profile-write and uncertain-audit recovery acceptance; keep activation deferred pending target and phone checks. Continue independent approved source work.
-   Files: `app/admin/immigration-profile.server.ts`, `app/admin/duplicate-review.tsx`, `tests/immigration-profile.test.mjs`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`
+1. Verify native full navigation and account/background handling, actual target string-date/index behavior and large scoped queues; leave rollout disabled until accepted. Continue other approved source work.
+   Files: `app/admin/task-due-filter.ts`, `app/admin/crm.server.ts`, `app/admin/tasks.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
-2. Continue approved duplicate survivor and field-conflict workflows while preserving original histories.
-   Files: `context-vault/Sessions/2026-12-11-duplicate-field-comparison.md`
+2. Continue remaining approved CRM and mobile source backlog; preserve deferred target and phone checks.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
-3. Keep education and tag recovery, handoff writer-drain, Finance device and Espo import acceptance pending.
-   Files: `context-vault/Sessions/2026-12-11-duplicate-education.md`, `context-vault/Sessions/2026-12-11-duplicate-tags.md`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`, `docs/ESPO-LEAD-MIGRATION.md`
+3. Keep duplicate-profile recovery, handoff writer-drain, Finance phone acceptance and Espo import recovery pending.
+   Files: `context-vault/Sessions/2026-12-11-duplicate-immigration.md`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
 
@@ -260,12 +260,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Duplicate tag copy now requires an explicit selected array; older staged clients that omit it are rejected. Coordinated CRM/native release is required.
 - Duplicate education reconciliation is separately gated. Selected blank or unknown source values can replace retained values after an explicit warning. Uncertain profile/audit writes retain both enquiry and staff locks; target and recovery acceptance remain pending.
 - Duplicate immigration reconciliation is separately gated. Selected blank source values can replace retained values after an explicit warning. Uncertain profile/audit writes retain both enquiry and staff locks; target and recovery acceptance remain pending.
+- Follow-up date filtering is default off. It uses UTC string comparisons and a 24-hour cutoff token; target indexes, legacy timestamp formatting, real-device navigation and concurrent updates require acceptance. Pages are live, not a snapshot, and offline filtering applies only to saved records.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T09:05:39.561Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OBE8wr/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T09:06:33.470Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OBE8wr/test.log`
-- **passed**: `npm run build` (2026-12-11T09:06:40.701Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OBE8wr/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T09:15:37.452Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dYXrDC/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T09:16:35.437Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dYXrDC/test.log`
+- **passed**: `npm run build` (2026-12-11T09:16:42.843Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dYXrDC/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

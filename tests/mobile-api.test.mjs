@@ -281,6 +281,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       if (filter.method === "equal") return filter.values.includes(row[filter.attribute]);
       if (filter.method === "or") return filter.values.some(q=>q.method==="isNull"?row[q.attribute]==null:q.values.includes(row[q.attribute]));
       if (filter.method === "greaterThanEqual") return row[filter.attribute]>=filter.values[0];
+      if (filter.method === "greaterThan") return row[filter.attribute]>filter.values[0];
       if (filter.method === "lessThanEqual") return row[filter.attribute]<=filter.values[0];
       if (filter.method === "lessThan") return row[filter.attribute]<filter.values[0];
       if (filter.method === "search") return row[filter.attribute].includes(filter.values[0]);
@@ -424,6 +425,13 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal(data.leads[0].email, undefined);
     assert.deepEqual(data.tasks.map(task => task.id), ["task"]);
     assert.equal(data.agenda,undefined);
+    assert.equal((await send("follow-ups?due=next-day",auth)).status,404);process.env.CRM_TASK_DUE_FILTER_ENABLED="true";
+    const cut=new Date().toISOString(),dueSoon=new Date(Date.now()+3600000).toISOString(),beforeCount=tasks.length;
+    for(let n=0;n<30;n++)tasks.push({...tasks[0],$id:`due-test-overdue-${n}`,dueAt:'2020-01-01T00:00:00.000Z'});
+    tasks.push({...tasks[0],$id:'due-test-upcoming',dueAt:dueSoon});
+    const dueResponse=await send(`follow-ups?due=next-day&asOf=${encodeURIComponent(cut)}`,auth);assert.equal(dueResponse.status,200);const dueView=await dueResponse.json();assert.equal(dueView.due,'next-day');assert.equal(dueView.asOf,cut);assert.ok(dueView.tasks.some(row=>row.id==='due-test-upcoming'));assert.ok(!dueView.tasks.some(row=>row.id.startsWith('due-test-overdue-')));
+    assert.equal((await send("follow-ups?due=next-day&page=2",auth)).status,400);assert.equal((await send("follow-ups?due=invalid",auth)).status,400);tasks.splice(beforeCount);delete process.env.CRM_TASK_DUE_FILTER_ENABLED;
+
     const originalCount=appointments.length;
     for(let n=15;n>0;n--){
       const date="2098-02-"+String(n).padStart(2,"0");

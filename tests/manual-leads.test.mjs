@@ -2083,3 +2083,20 @@ test('duplicate stage decision and ordinary edits reject stale work in either lo
   const results=await Promise.allSettled([initial,concurrent]);assert.equal(results[0].status,'fulfilled');assert.equal(results[1].status,'rejected');assert.equal(results[1].reason.status,409);assert.equal(leads.get('retained').version,2);assert.equal(leads.get('retained').stage,first==='reconcile'?'Contacted':'New');
  }}finally{delete process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED;delete process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED;}
 });
+
+test('server follow-up windows filter before pagination and retain staff scope',async()=>{
+ process.env.CRM_TASK_DUE_FILTER_ENABLED='true';options.strictQueue=true;
+ try{
+  const {parseTaskDueFilter}=await vite.ssrLoadModule('/app/admin/task-due-filter.ts');const now=Date.parse('2030-01-02T12:00:00.000Z');
+  const overdue=parseTaskDueFilter('overdue',null,1,now),upcoming=parseTaskDueFilter('next-day',null,1,now);
+  assert.equal(overdue.asOf,'2030-01-02T12:00:00.000Z');assert.deepEqual(parseTaskDueFilter('next-day',upcoming.asOf,2,now),upcoming);
+  assert.throws(()=>parseTaskDueFilter('next-day',null,2,now),errorStatus(400));assert.throws(()=>parseTaskDueFilter('next-day','2029-12-01T00:00:00.000Z',2,now),errorStatus(400));assert.throws(()=>parseTaskDueFilter('bad',null,1,now),errorStatus(400));
+  leads.set('owned',{$id:'owned',owner:counselor.$id,stage:'New'});leads.set('foreign',{$id:'foreign',owner:'other',stage:'New'});
+  for(let i=0;i<30;i++)dependencies.tasks.set(`overdue-${i}`,{$id:`overdue-${i}`,leadId:'owned',owner:counselor.$id,status:'Open',dueAt:'2030-01-01T12:00:00.000Z'});
+  dependencies.tasks.set('upcoming',{$id:'upcoming',leadId:'owned',owner:counselor.$id,status:'Open',dueAt:'2030-01-02T13:00:00.000Z'});
+  dependencies.tasks.set('foreign',{$id:'foreign',leadId:'foreign',owner:'other',status:'Open',dueAt:'2030-01-02T13:00:00.000Z'});
+  const page=await crm.taskPage(counselor,1,25,upcoming);assert.deepEqual(page.records.map(task=>task.$id),['upcoming']);assert.equal(page.hasMore,false);
+  const first=await crm.taskPage(counselor,1,25,overdue);assert.equal(first.records.length,25);assert.equal(first.hasMore,true);assert.equal((await crm.taskPage(counselor,2,25,overdue)).records.length,5);
+  delete process.env.CRM_TASK_DUE_FILTER_ENABLED;assert.throws(()=>parseTaskDueFilter('overdue',null,1,now),errorStatus(404));
+ }finally{delete process.env.CRM_TASK_DUE_FILTER_ENABLED;}
+});

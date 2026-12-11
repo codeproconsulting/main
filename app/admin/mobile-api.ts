@@ -1,3 +1,4 @@
+import {parseTaskDueFilter} from "./task-due-filter";
 import {inspectHandoff,pendingHandoffs} from './handoff-inspection.server';
 import {documentExpiryReview} from "./document-expiry-review.server";
 import {documentReadiness,exportDocumentReadiness} from './document-readiness.server';
@@ -746,9 +747,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "follow-ups") {
       const staff = await mobileStaff(request);
-      const page = queuePage(new URL(request.url).searchParams.get("page"));
-      const { records, hasMore } = await taskPage(staff, page);
-      return reply({ page, hasMore, tasks: records.map(mobileTask) });
+      const search=new URL(request.url).searchParams,page=queuePage(search.get("page"));
+      const due=parseTaskDueFilter(search.get("due"),search.get("asOf"),page);
+      const { records, hasMore } = await taskPage(staff, page,25,due);
+      return reply({ page, hasMore, due:due.filter, asOf:due.asOf, tasks: records.map(mobileTask) });
     }
     if (params.resource !== "workspace") return reply({ error: "Unknown resource." }, 404);
     const staff = await mobileStaff(request);
@@ -775,6 +777,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       ...mobileLeads(leads),
       leadsHaveMore: leads.total > 25,
       tasksHaveMore: hasMore,
+      taskDueFilterAvailable:process.env.CRM_TASK_DUE_FILTER_ENABLED==="true",
       tasks: tasks.map(mobileTask),
     });
   });

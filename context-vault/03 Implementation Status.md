@@ -1569,3 +1569,5 @@ Duplicate tag comparison and copy is staged behind default-off web/mobile gates.
 Duplicate education profile field review is staged on web/native behind default-off gates; browser, concurrency, recovery, target and phone acceptance remain pending. [[Sessions/2026-12-11-duplicate-education]]
 
 Duplicate immigration profile field review is staged on web/native behind default-off gates; browser, concurrency, recovery, target and phone acceptance remain pending. [[Sessions/2026-12-11-duplicate-immigration]]
+
+Server-side follow-up due-window filtering is staged on web/native behind a default-off gate; target, legacy-date, native navigation and phone acceptance remain pending. [[Sessions/2026-12-11-followup-due-filter]]

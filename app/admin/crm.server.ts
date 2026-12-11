@@ -156,8 +156,11 @@ export async function teamLeadFollowUps(staff:Staff,id:string,after=''){
  }));
 }
 
-export function taskPage(staff: Staff, page: number, size = 25) {
-  return scopedQueue<Task>(staff, "tasks", [query("equal", "status", ["Open"]), query("orderAsc", "dueAt")], page, size);
+export function taskPage(staff: Staff, page: number, size = 25, due?:{filter:'all'|'overdue'|'next-day';asOf:string}) {
+  const filters=[query("equal", "status", ["Open"]), query("orderAsc", "dueAt")];
+  if(due?.filter==='overdue')filters.push(query('lessThanEqual','dueAt',[due.asOf]));
+  if(due?.filter==='next-day'){filters.push(query('greaterThan','dueAt',[due.asOf]));filters.push(query('lessThanEqual','dueAt',[new Date(Date.parse(due.asOf)+86400000).toISOString()]));}
+  return scopedQueue<Task>(staff, "tasks", filters, page, size);
 }
 
 async function taskLeadFor(staff:Staff,task:Task){
