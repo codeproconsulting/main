@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DUPLICATE-STAGE-SOURCE | Provide gated, versioned and audited stage decisions for eligible duplicate enquiries. | pending | Source staged with synthetic service, HTTP and native interaction checks; policy-specific enabled integration, concurrency and rendered acceptance remain pending. |
+| DUPLICATE-STAGE-SOURCE | Provide gated, versioned and audited stage decisions for eligible duplicate enquiries. | pending | Synthetic service tests cover required-field and next-action gates, concurrent ordinary edits, authorization, stale versions, unsafe stages and ambiguous writes. Mobile HTTP and native component checks cover blocked choices; rendered web and target acceptance remain pending. |
 | DUPLICATE-STAGE-RELEASE | Verify coordinated target and native release. | pending | Flags default off. No target, device, deployment or OTA acceptance has been performed. |
 
 ## Exact next actions
 
-1. Verify stage decisions with custom-field and next-action policy gates enabled, concurrent edits, web rendering and appropriate target acceptance before enabling; continue other approved source work independently of deferred release gates.
+1. Complete rendered web and target acceptance of duplicate stage review, including actual policy gates; keep release disabled until coordinated CRM/native acceptance. Continue the next approved source feature independently.
    Files: `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`
 
 2. Continue the duplicate survivor and field-conflict workflow beyond stage review; retain source history and explicit approvals.
@@ -255,13 +255,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged.
 - Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling.
 - Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only.
-- Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; policy-gate integration and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation.
+- Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; actual target policy-gate and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T08:39:28.433Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T08:40:22.100Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/test.log`
-- **passed**: `npm run build` (2026-12-11T08:40:29.270Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T08:42:55.201Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T08:43:49.494Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/test.log`
+- **passed**: `npm run build` (2026-12-11T08:43:56.824Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

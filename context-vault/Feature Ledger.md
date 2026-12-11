@@ -1290,3 +1290,5 @@ CRM-HANDOFF-RECONCILIATION-01 stages separately gated, audit-only original-hando
 MOB-TODAY-DESIGN-01 improves Today hierarchy and groups actions beside their sections using the installed mobile design skill. Native `7d25c2d` is local; typecheck, lint and 404 tests pass. Physical-phone, narrow-screen and large-text visual acceptance remain pending. [[Sessions/2026-12-11-mobile-today-design]]
 
 CRM-DUPLICATE-STAGE-01 stages separately gated audited duplicate stage decisions on web/native. Synthetic service, mobile HTTP and native interaction checks pass; policy-gate integration, concurrent edits, target and device acceptance remain pending. [[Sessions/2026-12-11-duplicate-stage-review]]
+
+CRM-DUPLICATE-STAGE-01 continuation adds server-provided blockers to web/native and synthetic required-field, next-action and concurrent-edit checks. Actual target, rendered web, phone and coordinated release acceptance remain pending. [[Sessions/2026-12-11-duplicate-stage-review]]

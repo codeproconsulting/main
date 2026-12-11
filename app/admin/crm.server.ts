@@ -859,6 +859,7 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
       retained: { name: retained.name, email: retained.email, phone: retained.phone, stage: retained.stage, priority: retained.priority, attribution: retained.source },
     } : null,
     stageReviewAvailable: process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED === "true" && process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED === "true" && includePlan,
+    stageReviewBlocker: consultationBlocker || (![source.stage, retained.stage].every(stage => stages.some(valid => valid === stage)) ? "Review invalid stages before continuing." : [source.stage, retained.stage].some(stage => [...closedLeadStages, "Converted", "converted"].includes(stage)) ? "Both enquiries must be open and unconverted to reconcile stages." : null),
     followUpDateAvailable: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan,
     sourceFollowUpDate: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan ? source.nextFollowUp || "" : "",
     retainedFollowUpDate: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan ? retained.nextFollowUp || "" : "",

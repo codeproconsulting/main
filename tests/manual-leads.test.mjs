@@ -2059,3 +2059,27 @@ test('disabled timestamp writers clear a previous date when ownership changes',a
 test('routed and bulk assignments record timestamps through shared owner updates',async()=>{
  process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED='true';try{await routing.saveRoutingSettings(manager,form({counselor:counselor.$id,capacity:'5',availability:'available'}));const routed=await manual.createManualLead(manager,form()),batched=await manual.createManualLead(manager,form({submissionId:'d21265d0-363f-4a4c-b777-000000000099'}));await routing.routeEnquiry(manager,routed.$id,form({version:'1',reason:'Synthetic routing'}));assert.equal(leads.get(routed.$id).owner,counselor.$id);assert.ok(Number.isFinite(Date.parse(leads.get(routed.$id).assignedAt)));const result=await bulk.bulkUpdateLeads(manager,form({selected:batched.$id+':1',bulkOwner:counselor.$id,reason:'Synthetic bulk assignment'}));assert.equal(result[0].status,'saved');assert.equal(leads.get(batched.$id).owner,counselor.$id);assert.ok(Number.isFinite(Date.parse(leads.get(batched.$id).assignedAt)));}finally{delete process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED;}
 });
+
+test('duplicate stage decision enforces the retained enquiry next-action policy',async()=>{
+ process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED='true';process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED='true';process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';options.strictQueue=true;
+ try{
+  const base={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,owner:counselor.$id,priority:'Normal'};
+  leads.set('source',{...base,$id:'source',stage:'Contacted'});leads.set('retained',{...base,$id:'retained',stage:'New'});
+  const fields=form({retainedEnquiry:'retained',stageChoice:'source',reason:'Synthetic review',version:'1',targetVersion:'1'});
+  await assert.rejects(()=>crm.reconcileDuplicateStage(manager,'source',fields),errorStatus(400));assert.equal(leads.get('retained').stage,'New');assert.equal(activities.size,0);
+  dependencies.tasks.set('retained-task',{$id:'retained-task',leadId:'retained',owner:counselor.$id,status:'Open',dueAt:'2099-01-01T10:00:00Z',version:1});
+  await crm.reconcileDuplicateStage(manager,'source',fields);assert.equal(leads.get('retained').stage,'Contacted');assert.equal(leads.get('source').stage,'Contacted');
+ }finally{delete process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED;delete process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED;delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
+});
+
+test('duplicate stage decision and ordinary edits reject stale work in either lock order',async()=>{
+ process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED='true';process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED='true';
+ try {for(const first of ['reconcile','edit']){
+  const base={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,owner:counselor.$id,priority:'Normal',nextFollowUp:''};
+  leads=new Map([['source',{...base,$id:'source',stage:'Contacted'}],['retained',{...base,$id:'retained',stage:'New'}]]);activities=new Map();options={};
+  const fields=form({retainedEnquiry:'retained',stageChoice:'source',reason:'Synthetic review',version:'1',targetVersion:'1'}),editFields=form({stage:'New',priority:'High',nextFollowUp:'',version:'1'});
+  let release,entered;const wait=new Promise(resolve=>release=resolve),hit=new Promise(resolve=>entered=resolve);options.pause={collection:'leads',method:'PATCH',enter:entered,wait};
+  const reconcile=()=>crm.reconcileDuplicateStage(manager,'source',fields),edit=()=>crm.updateLead(counselor,'retained',editFields);const initial=first==='reconcile'?reconcile():edit();await hit;const concurrent=first==='reconcile'?edit():reconcile();await new Promise(resolve=>setImmediate(resolve));release();
+  const results=await Promise.allSettled([initial,concurrent]);assert.equal(results[0].status,'fulfilled');assert.equal(results[1].status,'rejected');assert.equal(results[1].reason.status,409);assert.equal(leads.get('retained').version,2);assert.equal(leads.get('retained').stage,first==='reconcile'?'Contacted':'New');
+ }}finally{delete process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED;delete process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED;}
+});

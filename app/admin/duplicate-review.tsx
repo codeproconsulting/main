@@ -65,7 +65,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function DuplicateReview() {const displayDate=useStaffDate();
-  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview, stageReviewAvailable, contactMasterAvailable, duplicateContactGuard } = useLoaderData<typeof loader>();
+  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview, stageReviewAvailable, stageReviewBlocker, contactMasterAvailable, duplicateContactGuard } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;
   const blocked = checks.some(check => check.blocked);
@@ -150,7 +150,7 @@ export default function DuplicateReview() {const displayDate=useStaffDate();
     {stageReviewAvailable && <section className="crm-panel crm-padded">
       <h2>Reconcile enquiry stage</h2>
       <p>Choose which open stage to retain. The original enquiry and its stage stay unchanged. Closed enquiries require a separate review.</p>
-      {consultationBlocker ? <p>{consultationBlocker}</p> : <Form method="post" className="crm-form">
+      {stageReviewBlocker ? <p>{stageReviewBlocker}</p> : <Form method="post" className="crm-form">
         <input type="hidden" name="intent" value="reconcile-stage"/><input type="hidden" name="retainedEnquiry" value={retained.$id}/>
         <input type="hidden" name="version" value={source.version}/><input type="hidden" name="targetVersion" value={retained.version}/>
         <label>Stage to keep<select name="stageChoice" required defaultValue=""><option value="" disabled>Choose a stage</option><option value="source">Use source stage: {source.stage}</option><option value="retained">Keep retained stage: {retained.stage}</option></select></label>

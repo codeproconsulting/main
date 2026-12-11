@@ -18,7 +18,7 @@
       "id": "DUPLICATE-STAGE-SOURCE",
       "description": "Provide gated, versioned and audited stage decisions for eligible duplicate enquiries.",
       "status": "pending",
-      "evidence": "Source staged with synthetic service, HTTP and native interaction checks; policy-specific enabled integration, concurrency and rendered acceptance remain pending."
+      "evidence": "Synthetic service tests cover required-field and next-action gates, concurrent ordinary edits, authorization, stale versions, unsafe stages and ambiguous writes. Mobile HTTP and native component checks cover blocked choices; rendered web and target acceptance remain pending."
     },
     {
       "id": "DUPLICATE-STAGE-RELEASE",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify stage decisions with custom-field and next-action policy gates enabled, concurrent edits, web rendering and appropriate target acceptance before enabling; continue other approved source work independently of deferred release gates.",
+      "action": "Complete rendered web and target acceptance of duplicate stage review, including actual policy gates; keep release disabled until coordinated CRM/native acceptance. Continue the next approved source feature independently.",
       "files": [
         "app/admin/crm.server.ts",
         "app/admin/duplicate-review.tsx",
@@ -264,7 +264,7 @@
     "Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged.",
     "Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling.",
     "Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only.",
-    "Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; policy-gate integration and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation."
+    "Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; actual target policy-gate and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -493,24 +493,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:39:28.433Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/typecheck.log"
+      "checkedAt": "2026-12-11T08:42:55.201Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:40:22.100Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/test.log"
+      "checkedAt": "2026-12-11T08:43:49.494Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:40:29.270Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/build.log"
+      "checkedAt": "2026-12-11T08:43:56.824Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T08:40:35.821Z",
-  "verifiedSourceFingerprint": "cb015bdc5daa98f5ad190a1c239e8496f7f5b3103ff3cadbdc6e4b66de59741f"
+  "updatedAt": "2026-12-11T08:44:04.073Z",
+  "verifiedSourceFingerprint": "f6212089f42b016ff36a0a6f1de8f5c26b5142fcae8431dc0d90caedd3a237ee"
 }
