@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DUP-COMPARE-SOURCE | Verify scoped mobile comparison and existing web decisions. | pending | Web links to shared contact. Mobile managers can select each contact field from either compared enquiry; the draft is prepared only after both versions, selected values and the current profile/anchor are rechecked. A reason and explicit save remain mandatory. Native typecheck/lint, eight focused checks and 395 full tests pass (1dec91b local); CRM verifier typecheck/tests/build passes. Integrated parent navigation, target and device acceptance remain pending. |
+| DUP-COMPARE-SOURCE | Verify scoped mobile comparison and existing web decisions. | pending | Web and native prepare mixed source/retained contact drafts with current role, group, enquiry versions and profile checks; an explicit reasoned save remains required. Synthetic web loader and combined native parent/guard tests cover mixed selection, stale versions, background and revoked access. Native typecheck/lint/399 tests pass (4a9b95b local); CRM verifier typecheck/tests/build passes. Real browser/device and target acceptance remain pending. |
 | DUP-COMPARE-RELEASE | Verify target and coordinated web/native release. | pending | New mobile comparison flag defaults off; target role, device, deployed API and OTA not verified. |
 
 ## Exact next actions
 
-1. Verify combined mobile duplicate-review to mixed-field shared-contact draft navigation, account/background and revocation behavior; continue remaining approved survivor/field-conflict work without changing historical submissions or automatic name-only merge.
+1. Verify duplicate-to-contact draft on real browser/device and target access when available; preserve shared-profile version and historic-submission boundaries. Continue independent approved survivor reconciliation without automatic name-only merges.
    Files: `app/admin/duplicate-review.tsx`, `app/admin/contact-master.server.ts`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`, `/Users/fidaali/Proconsulting-App/src/ContactEnquiries.tsx`, `/Users/fidaali/Proconsulting-App/src/SharedContact.tsx`
 
 2. Keep document-expiry NativeWorkspace session-expiry, scanner, target and device acceptance pending.
@@ -254,9 +254,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T06:17:52.532Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uyzbdB/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T06:18:50.081Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uyzbdB/test.log`
-- **passed**: `npm run build` (2026-12-11T06:18:58.015Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uyzbdB/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T06:23:06.215Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KJWPop/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T06:24:02.367Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KJWPop/test.log`
+- **passed**: `npm run build` (2026-12-11T06:24:09.976Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KJWPop/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

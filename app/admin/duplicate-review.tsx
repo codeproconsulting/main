@@ -132,6 +132,12 @@ export default function DuplicateReview() {const displayDate=useStaffDate();
       <div className="crm-table-wrap"><table className="crm-table"><thead><tr><th scope="col">Field</th><th scope="col">Would archive</th><th scope="col">Would retain</th></tr></thead><tbody>
         {([ ["Name", "name"], ["Email", "email"], ["Phone", "phone"], ["Stage", "stage"], ["Priority", "priority"], ["Source", "attribution"] ] as const).map(([label,key]) => <tr key={key}><th scope="row">{label}</th><td>{fieldReview.source[key] || "Not provided"}</td><td>{fieldReview.retained[key] || "Not provided"}</td></tr>)}
       </tbody></table></div>
+      {contactMasterAvailable&&<Form method="get" action={`/admin/leads/${encodeURIComponent(source.$id)}/contact`} className="crm-form">
+        <input type="hidden" name="compare" value={retained.$id}/><input type="hidden" name="sourceVersion" value={source.version}/><input type="hidden" name="targetVersion" value={retained.version}/>
+        <p>Prepare a shared contact draft from the compared enquiries. Review the draft and provide a reason before saving.</p>
+        {([['name','Name'],['email','Email'],['phone','Phone']] as const).map(([key,label])=><label key={key}>{label} to use<select name={key} defaultValue="retained"><option value="source">Use archived enquiry</option><option value="retained">Use retained enquiry</option></select></label>)}
+        <button className="crm-button secondary" type="submit">Prepare contact draft</button>
+      </Form>}
       {consultationBlocker ? <p>{consultationBlocker}</p> : <Form method="post" className="crm-form">
         <input type="hidden" name="intent" value="reconcile-priority"/><input type="hidden" name="retainedEnquiry" value={retained.$id}/>
         <input type="hidden" name="version" value={source.version}/><input type="hidden" name="targetVersion" value={retained.version}/>

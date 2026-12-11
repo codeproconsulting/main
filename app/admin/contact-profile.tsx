@@ -3,13 +3,28 @@ import { Form,Link, data, useActionData,useLoaderData,useNavigation } from "reac
 import type { ActionFunctionArgs,LoaderFunctionArgs } from "react-router";
 import { requireStaff,sameOrigin } from "./auth.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
-import { linkedContactProfile, queuePage } from "./crm.server";
+import { leadFor, linkedContactProfile, previewDuplicate, queuePage } from "./crm.server";
 import { Back, Empty, PageHeading } from "./ui";
+import {canManage} from "./domain";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const staff = await requireStaff(request);
-  const page = queuePage(new URL(request.url).searchParams.get("page"));
-  return data({ ...await linkedContactProfile(staff, params.id!, page), page,masterAvailable:contactMasterEnabled(),master:await contactMasterFor(staff,params.id!) }, {
+  const search = new URL(request.url).searchParams, page = queuePage(search.get("page"));
+  const linked=await linkedContactProfile(staff,params.id!,page),master=await contactMasterFor(staff,params.id!);
+  let suggestion:{name:string;email:string;phone:string}|null=null;
+  if(search.has('compare')){
+    if(!master||process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED!=='true')throw new Response('Duplicate field review is unavailable.',{status:404});
+    const target=search.get('compare')||'',sourceVersion=search.get('sourceVersion')||'',targetVersion=search.get('targetVersion')||'';
+    const choices=(['name','email','phone'] as const).map(key=>search.get(key));
+    if(!/^[1-9]\d*$/.test(sourceVersion)||!/^[1-9]\d*$/.test(targetVersion)||![sourceVersion,targetVersion].every(value=>Number.isSafeInteger(Number(value)))||choices.some(value=>value!=='source'&&value!=='retained'))throw new Response('Choose current enquiry fields before preparing a draft.',{status:400});
+    const compared=await previewDuplicate(staff,params.id!,target,true);
+    const current=await requireStaff(request),[source,retained]=await Promise.all([leadFor(current,params.id!),leadFor(current,target)]);
+    if(!canManage(current))throw new Response('Management access required.',{status:403});
+    if(!compared.fieldReview||compared.source.version!==Number(sourceVersion)||compared.retained.version!==Number(targetVersion)||source.version!==compared.source.version||retained.version!==compared.retained.version||master.anchorVersion!==source.version||!source.contactGroup||source.contactGroup!==master.group||source.contactGroup!==retained.contactGroup)throw new Response('The enquiries changed. Reopen the duplicate comparison.',{status:409});
+    const fields=compared.fieldReview;
+    suggestion={name:fields[choices[0] as 'source'|'retained'].name||'',email:fields[choices[1] as 'source'|'retained'].email||'',phone:fields[choices[2] as 'source'|'retained'].phone||''};
+  }
+  return data({ ...linked, page,masterAvailable:contactMasterEnabled(),master,suggestion }, {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
@@ -20,7 +35,7 @@ export async function action({request,params}:ActionFunctionArgs){
 }
 
 export default function ContactProfile() {const displayDate=useStaffDate();
-  const { anchor, total, enquiries, page,masterAvailable,master } = useLoaderData<typeof loader>();
+  const { anchor, total, enquiries, page,masterAvailable,master,suggestion } = useLoaderData<typeof loader>();
   const result=useActionData<typeof action>(),navigation=useNavigation(),busy=navigation.state!=="idle";
   return <>
     <Back to={`/admin/leads/${anchor.$id}`}>Back to enquiry</Back>
@@ -28,14 +43,15 @@ export default function ContactProfile() {const displayDate=useStaffDate();
     {masterAvailable&&master&&<section className="crm-panel crm-padded">
       <h2>Shared contact profile</h2>
       <p>Current details for this confirmed contact. Original enquiries, consent, search records and message recipients stay unchanged.</p>
+      {suggestion&&<p>Draft prepared from the compared enquiries. Review each value and enter a reason before saving.</p>}
       {result?.error&&<p role="alert">{result.error}</p>}{result?.success&&<p role="status">Shared contact correction saved.</p>}
       {result?.reload&&<p><a href={`/admin/leads/${anchor.$id}/contact`}>Reload current contact before another correction</a></p>}
       <Form method="post" className="crm-form" key={`${master.group}:${master.profile?.version??0}`}>
         <input type="hidden" name="group" value={master.group}/><input type="hidden" name="version" value={master.profile?.version??0}/><input type="hidden" name="anchorVersion" value={master.anchorVersion}/>
         <fieldset className="crm-form" style={{border:0,padding:0,margin:0,minWidth:0}} disabled={busy||Boolean(result?.reload)}>
-          <label>Contact name<input name="name" required maxLength={200} defaultValue={master.profile?.name??anchor.name}/></label>
-          <label>Contact email<input name="email" type="email" maxLength={254} defaultValue={master.profile?.email??anchor.email}/></label>
-          <label>Contact phone<input name="phone" type="tel" maxLength={80} defaultValue={master.profile?.phone??anchor.phone}/></label>
+          <label>Contact name<input name="name" required maxLength={200} defaultValue={suggestion?.name??master.profile?.name??anchor.name}/></label>
+          <label>Contact email<input name="email" type="email" maxLength={254} defaultValue={suggestion?.email??master.profile?.email??anchor.email}/></label>
+          <label>Contact phone<input name="phone" type="tel" maxLength={80} defaultValue={suggestion?.phone??master.profile?.phone??anchor.phone}/></label>
           <label>Correction reason<textarea name="reason" required maxLength={1000}/></label>
           <button className="crm-button" type="submit">{busy?"Saving…":"Save shared contact"}</button>
         </fieldset>

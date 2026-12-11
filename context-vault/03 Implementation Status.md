@@ -1535,3 +1535,5 @@ CRM-DUPLICATE-COMPARISON-01 stages manager-only native source/retained field com
 CRM-DUPLICATE-COMPARISON-01 now stages a web shared-profile link and native source/retained contact suggestion with fresh duplicate/profile checks and explicit reasoned save. Synthetic tests pass; full parent, target, device and release acceptance remain pending. [[Sessions/2026-12-11-duplicate-field-comparison]]
 
 CRM-DUPLICATE-COMPARISON-01 adds independent source/retained name, email and phone choices for a revalidated shared-contact draft. Explicit save and reason remain required; native synthetic checks pass, with parent/device/target acceptance pending. [[Sessions/2026-12-11-duplicate-field-comparison]]
+
+CRM-DUPLICATE-COMPARISON-01 stages mixed-field shared-contact draft preparation on both web and native. Synthetic web loader and integrated native component checks pass; real browser/device/target acceptance remains pending. [[Sessions/2026-12-11-duplicate-field-comparison]]

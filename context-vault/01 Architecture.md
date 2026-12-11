@@ -1189,3 +1189,5 @@ Native restricted-team expiry review can preview scanned supported documents thr
 The mobile duplicate-review API can project the existing web source/retained field comparison only behind a separate default-off gate, after current global-management and enquiry-version checks. It is online and no-store. [[Sessions/2026-12-11-duplicate-field-comparison]]
 
 The mobile duplicate comparison can hand a selected contact suggestion to the existing shared-profile editor after revalidating the compared records; the profile service still enforces current scope and version on the actual save. [[Sessions/2026-12-11-duplicate-field-comparison]]
+
+Web and native duplicate review prepare contact corrections without changing enquiries. Web passes only IDs, versions and choices to a private loader that re-fetches authorized values; native re-fetches comparison and shared-profile state before showing the draft. [[Sessions/2026-12-11-duplicate-field-comparison]]
