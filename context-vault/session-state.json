@@ -24,16 +24,17 @@
       "id": "HANDOFF-RECOVERY",
       "description": "Safely reconcile a verified interrupted handoff with current versions and audited intent.",
       "status": "pending",
-      "evidence": "Default-off supervised repair now includes separately gated appointment repair/resolution with pinned slots, active assignee checks and bounded conflict scans. Twenty-eight targeted repair tests, CRM verifier and native general/focused checks pass. Independent writer drain, target/calendar indexes, crash recovery, identity and lock release remain unverified."
+      "evidence": "Default-off selected record repair, separately gated appointment repair, pending repair resolution and separately gated audit-only resolution resumption staged. Thirty-six focused tests, synthetic CLI/private journal and CRM verifier pass; final missing-audit test passed separately. Human identity, target/crash, complete handoff and lock recovery remain unverified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement recovery for interrupted resolution activities with exact evidence and no automatic lock release, then verify isolated target behavior and appointment-calendar pagination before any activation.",
+      "action": "Design supervised completion or cancellation of the original pending handoff audit with complete linked-state evidence, without assuming historical delegation provenance or releasing retained locks; continue independent approved features if target/quiescence blocks acceptance.",
       "files": [
         "scripts/handoff-repair.mjs",
         "tests/handoff-repair.test.mjs",
+        "app/admin/calendar.server.ts",
         "context-vault/Sessions/2026-12-11-handoff-reconciliation.md"
       ]
     },
@@ -483,31 +484,31 @@
     "documentExpiryReview": "Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.",
     "assignedTiming": "Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.",
     "financeUi": "Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.",
-    "handoffReconciliation": "Default-off web/native inspection, supervised record repair including separately gated appointments and pending repair-audit resolution staged; no target, lock, appointment, deployment or recovery action."
+    "handoffReconciliation": "Default-off audit-only resumption and selected record/appointment repair staged; no target, lock, appointment, deployment or recovery action."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:08:39.964Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CfmaHx/typecheck.log"
+      "checkedAt": "2026-12-11T08:13:16.416Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Icg3p2/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:09:33.783Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CfmaHx/test.log"
+      "checkedAt": "2026-12-11T08:14:10.253Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Icg3p2/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:09:40.842Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CfmaHx/build.log"
+      "checkedAt": "2026-12-11T08:14:17.324Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Icg3p2/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T08:09:56.884Z",
-  "verifiedSourceFingerprint": "5f9b8640d8f5e6d94f932d7c8c81dbb5e64941c595e73afdba3633b9baba1b9f"
+  "updatedAt": "2026-12-11T08:14:47.363Z",
+  "verifiedSourceFingerprint": "7ed195cb82ae1edb7ed8f083fd2ee70bde9293c8847bd5b02e2a26afa926bc3a"
 }

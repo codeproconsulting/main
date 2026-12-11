@@ -1203,3 +1203,5 @@ The staged handoff repair journals to a private file and creates deterministic p
 Pending handoff-repair audit resolution is staged as an audit-only operator CLI operation with exact state checks and explicit unverified human attribution. It never releases locks or edits linked records. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 Staged handoff appointment repair checks exact recorded slots and a bounded destination calendar under externally verified exclusive maintenance; the separate flag defaults off. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+Interrupted handoff resolution activities have a separately gated audit-only operator resumption path. Exact evidence and external quiescence are required; it never modifies linked records or locks. [[Sessions/2026-12-11-handoff-reconciliation]]

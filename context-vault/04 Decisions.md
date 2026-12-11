@@ -1124,3 +1124,5 @@ Handoff repair activities are global-manager timeline evidence and explicitly id
 A server-key operator declaration is not an authenticated human identity; resolution activities and private journals mark it as unverified. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 A booked appointment handoff repair requires an active eligible assignee, pinned slot and complete conflict-free bounded calendar scan; uncertain or excessive scans fail closed. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+A missing or contradictory resolution audit is not recreated during resumption. Server-key operator declarations remain unverified human attribution. [[Sessions/2026-12-11-handoff-reconciliation]]
