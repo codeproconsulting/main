@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FOLLOWUP-DUE-SOURCE | Filter scoped open follow-ups before paging on web and native with a stable window. | pending | Default-off source staged; synthetic scoped queue, mobile HTTP, web render and native transport checks pass. Native full navigation, older data formats and real target index behavior remain pending. |
+| FOLLOWUP-DUE-SOURCE | Filter scoped open follow-ups before paging on web and native with a stable window. | pending | Scoped queue, mobile HTTP, web render and native transport synthetic checks pass; an aggregate read-only target date-format/query preflight is staged. Actual target scan, native full navigation and phone acceptance remain pending. |
 | FOLLOWUP-DUE-RELEASE | Verify target query performance and matching mobile release. | pending | No target, physical phone, deployment or OTA acceptance has occurred; flag defaults off. |
 
 ## Exact next actions
 
-1. Verify native full navigation and account/background handling, actual target string-date/index behavior and large scoped queues; leave rollout disabled until accepted. Continue other approved source work.
-   Files: `app/admin/task-due-filter.ts`, `app/admin/crm.server.ts`, `app/admin/tasks.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+1. Use the staged read-only date preflight only when target verification is explicitly resumed; independently verify native navigation/account transitions and continue approved source work. A clean live scan is not a consistent snapshot.
+   Files: `app/admin/task-due-filter.ts`, `app/admin/crm.server.ts`, `app/admin/tasks.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `scripts/task-due-preflight.mjs`, `deploy/CRM-DEPLOYMENT.md`
 
 2. Continue remaining approved CRM and mobile source backlog; preserve deferred target and phone checks.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
@@ -264,9 +264,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T09:15:37.452Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dYXrDC/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T09:16:35.437Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dYXrDC/test.log`
-- **passed**: `npm run build` (2026-12-11T09:16:42.843Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dYXrDC/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T09:19:55.899Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yzJoMt/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T09:20:50.455Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yzJoMt/test.log`
+- **passed**: `npm run build` (2026-12-11T09:20:57.671Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yzJoMt/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

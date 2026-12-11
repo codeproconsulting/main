@@ -18,7 +18,8 @@
     "espo:reconcile": "node scripts/espo-reconcile.mjs",
     "espo:import": "node scripts/espo-import.mjs",
     "espo:inspect-journal": "node scripts/espo-inspect-journal.mjs",
-    "espo:compare-exports": "node scripts/espo-compare-exports.mjs"
+    "espo:compare-exports": "node scripts/espo-compare-exports.mjs",
+    "tasks:due-preflight": "node scripts/task-due-preflight.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.4",

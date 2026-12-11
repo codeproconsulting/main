@@ -18,7 +18,7 @@
       "id": "FOLLOWUP-DUE-SOURCE",
       "description": "Filter scoped open follow-ups before paging on web and native with a stable window.",
       "status": "pending",
-      "evidence": "Default-off source staged; synthetic scoped queue, mobile HTTP, web render and native transport checks pass. Native full navigation, older data formats and real target index behavior remain pending."
+      "evidence": "Scoped queue, mobile HTTP, web render and native transport synthetic checks pass; an aggregate read-only target date-format/query preflight is staged. Actual target scan, native full navigation and phone acceptance remain pending."
     },
     {
       "id": "FOLLOWUP-DUE-RELEASE",
@@ -30,13 +30,15 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify native full navigation and account/background handling, actual target string-date/index behavior and large scoped queues; leave rollout disabled until accepted. Continue other approved source work.",
+      "action": "Use the staged read-only date preflight only when target verification is explicitly resumed; independently verify native navigation/account transitions and continue approved source work. A clean live scan is not a consistent snapshot.",
       "files": [
         "app/admin/task-due-filter.ts",
         "app/admin/crm.server.ts",
         "app/admin/tasks.tsx",
         "app/admin/mobile-api.ts",
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
+        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx",
+        "scripts/task-due-preflight.mjs",
+        "deploy/CRM-DEPLOYMENT.md"
       ]
     },
     {
@@ -500,24 +502,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T09:15:37.452Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dYXrDC/typecheck.log"
+      "checkedAt": "2026-12-11T09:19:55.899Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yzJoMt/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T09:16:35.437Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dYXrDC/test.log"
+      "checkedAt": "2026-12-11T09:20:50.455Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yzJoMt/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T09:16:42.843Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dYXrDC/build.log"
+      "checkedAt": "2026-12-11T09:20:57.671Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yzJoMt/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T09:17:06.794Z",
-  "verifiedSourceFingerprint": "fbe213a3f038f217fb3696b00d8b8f531ca6853cd723e6f6596eeda4b1d6c3e1"
+  "updatedAt": "2026-12-11T09:21:11.028Z",
+  "verifiedSourceFingerprint": "8dcf83ada4c6bb0e248046a0575de04d6559d01bb328fa1f62c76c611d1cbdf3"
 }

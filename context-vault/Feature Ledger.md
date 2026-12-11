@@ -1302,3 +1302,5 @@ CRM-DUPLICATE-EDUCATION-01 stages gated manager education-profile comparison and
 CRM-DUPLICATE-IMMIGRATION-01 stages gated manager immigration-profile comparison and selected-field reconciliation across web/native. Synthetic service, mobile HTTP and native interaction checks pass; browser, concurrency, recovery, target and phone acceptance remain pending. [[Sessions/2026-12-11-duplicate-immigration]]
 
 CRM-FOLLOWUP-DUE-FILTER-01 stages gated scoped overdue/next-24-hour filtering before pagination on web/native, with a fixed cutoff and separate mobile list state. Synthetic queue, HTTP, web render and transport checks pass; real target indexes/legacy dates, full native navigation and phone acceptance remain pending. [[Sessions/2026-12-11-followup-due-filter]]
+
+CRM-FOLLOWUP-DUE-FILTER-01 continuation stages a read-only, bounded aggregate UTC-format scan and query-shape probe for operators. Synthetic tests pass; the live scan is not transactional and has not been run against the target. [[Sessions/2026-12-11-followup-due-filter]]
