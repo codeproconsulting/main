@@ -426,7 +426,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
       const people=await firstResponseSettings(staff);if(!people)return reply({error:"First-response settings unavailable."},404);
       if(!canManage(await mobileStaff(request)))return reply({error:"Management access changed."},403);
-      return reply({people,assignedFirstContactConfigured:process.env.CRM_ASSIGNED_FIRST_CONTACT_ESCALATION_ENABLED==="true"&&process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true"});
+      return reply({people,assignedFirstContactConfigured:process.env.CRM_ASSIGNED_FIRST_CONTACT_ESCALATION_ENABLED==="true"&&process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true",assignmentTimingConfigured:process.env.CRM_ASSIGNED_FIRST_CONTACT_FROM_ASSIGNMENT_ENABLED==="true"&&process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED==="true"});
     }
     if(params.resource === "counselor-leave"){
       if(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED!=="true")return reply({error:"Leave settings are unavailable."},404);

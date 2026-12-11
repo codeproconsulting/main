@@ -922,3 +922,9 @@ Duplicate-derived shared-contact drafts additionally require `CRM_DUPLICATE_CONT
 ### Assignment timestamp (source staged)
 
 `CRM_ASSIGNMENT_TIMESTAMP_ENABLED` defaults off and requires the optional `leads.assignedAt` attribute to be provisioned and verified first. Coordinate every lead owner writer, including the dashboard, claim and routing workers, before enabling. Existing assignments have no backfilled date and display “Date not recorded”; this timestamp does not change first-response reminder timing. Current updated ownership writers clear previously stored dates when the flag is disabled and the owner changes. If older binaries or external writers run while this flag is disabled, previously stored dates can become stale; do not re-enable until an operator has reconciled affected values. No schema or production change is implied by this source update.
+
+### Assignment-based first-contact timing (staged)
+
+The worker and CRM can optionally start assigned first-contact working-time calculations at the recorded assignment date. `CRM_ASSIGNED_FIRST_CONTACT_FROM_ASSIGNMENT_ENABLED` and `CRM_ASSIGNMENT_TIMESTAMP_ENABLED` must both be `true`, in addition to the existing assigned-first-contact and connected-contact projection prerequisites. Both remain off by default. Missing historical assignment dates fall back to enquiry creation; malformed or future assignment dates fail closed. Existing notification identities and read state are retained; assignment-based long-running progress uses a separate identity.
+
+Do not enable until the optional assignment field is provisioned, every owner-changing writer is coordinated and verified, and the web/API and worker run matching releases and flags. Previously generated notices may be hidden until the new timing is due. Rollback to receipt-based timing can reveal an existing notice sooner. Verify with isolated test records before release; no activation or deployment is implied by this note.

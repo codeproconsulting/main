@@ -3,46 +3,46 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-assignment-timestamp]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-assigned-timing-and-finance-ui]].
 
 ## Resume here
 
-**Session:** 2026-12-11-assignment-timestamp
+**Session:** 2026-12-11-assigned-timing-and-finance-ui
 
-**Active feature:** CRM-ASSIGNMENT-TIME-01
+**Active feature:** CRM-FINANCE-UI-01
 
 **State:** in_progress
 
-**Objective:** Record and display actual enquiry assignment dates across supported owner writers, preserving unknown historical dates.
+**Objective:** Improve Finance alignment and usability in the web CRM and native mobile app using the existing ProConsulting brand.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Manual creation, counselor claims, manager and routed owner changes
-- Web and native enquiry details
+- Finance mobile and web presentation and responsive layout
+- Preserve and verify staged assignment-based first-contact timing
 
 ## Out of scope
 
-- Backfilling historical assignments, reminder timing changes and production deployment
-- Espo import recovery pending Hermes writer-drain verification
+- Production deployment and OTA publication
+- Espo import pending exclusive maintenance evidence
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ASSIGN-TIME-SOURCE | Verify supported assignment writers and scoped web/native display. | pending | Synthetic routing and bulk tests confirm recorded assignment dates; separate Node processes using shared synthetic storage verify competing claim/reassignment locks and dated winner. 212 writer checks and CRM verifier typecheck/tests/build pass. Initial race fixture hung due to incorrect team setup and passed after correction. Native typecheck/lint/401 tests passed in prior checkpoint. Real Appwrite schema/concurrency, browser/device and old/external writers remain pending. |
-| ASSIGN-TIME-RELEASE | Verify schema and coordinate all production owner writers before activation. | pending | Optional assignedAt attribute is source-only and flag defaults off. No schema, runtime or worker deployment is verified. |
+| FINANCE-UI-VISUAL | Review and improve Finance on native and web at representative screen sizes. | pending | Initial source layout pass only; authenticated browser and emulator screenshots have not been reviewed. |
+| ASSIGNED-TIMING | Verify gated assignment timing and coordinated release requirements. | pending | 57 synthetic reminder/policy checks and mobile API test passed; real Appwrite, all writers, worker and release remain unverified. Existing notice IDs preserve read state. |
 
 ## Exact next actions
 
-1. Continue independent approved first-contact reminder work: assess a separately gated assignment-time basis with safe legacy handling and reminder identity/progress compatibility. Preserve assignment timestamp target/schema/device gates and do not activate workers.
-   Files: `scripts/remind-tasks.mjs`, `app/admin/reminder-policy.ts`, `app/admin/notifications.server.ts`, `context-vault/Sessions/2026-12-11-assignment-timestamp.md`
+1. Continue Finance visual review on native emulator and web with synthetic data; improve alignment and navigation across both interfaces.
+   Files: `app/admin/finance.tsx`, `app/admin/admin.css`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md`
 
-2. Keep duplicate contact save guard, expiry preview, device and target acceptance pending.
-   Files: `context-vault/Sessions/2026-12-11-duplicate-field-comparison.md`, `context-vault/Sessions/2026-12-10-document-expiry-review.md`
+2. Verify assignment-time rollout against target schema and coordinated writers before enabling; retain existing pending timestamp acceptance.
+   Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-11-assignment-timestamp.md`
 
-3. Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.
+3. Keep Espo import paused until Hermes confirms exclusive maintenance and drained writers.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -257,11 +257,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T06:43:24.959Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T06:44:21.977Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/test.log`
-- **passed**: `npm run build` (2026-12-11T06:44:29.412Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T06:50:18.075Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YkNUPm/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T06:51:13.349Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YkNUPm/test.log`
+- **passed**: `npm run build` (2026-12-11T06:51:21.676Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YkNUPm/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -482,5 +482,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **personalTimezoneRefresh**: Native commits 111a6f1 and c532226 local only; safe-screen refresh staged. Full workspace, device, target, deployment and OTA pending.
 - **dashboardFollowupBounds**: Source stages honest first-page counts; native b060f5b local only. Target, browser/device and release pending.
 - **documentExpiryReview**: Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.
+- **assignedTiming**: Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.
+- **financeUi**: Initial web/native Finance alignment edits; no authenticated visual review, deployment or OTA.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

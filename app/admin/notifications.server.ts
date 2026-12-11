@@ -1,6 +1,6 @@
 import {requireActiveTeam} from "./team-scope.server";
 import {createHash} from "node:crypto";
-import {parseFirstResponsePolicy,currentUnassignedEscalation,assignedFirstContactEligible,workingTimeReached} from "./reminder-policy";
+import {parseFirstResponsePolicy,currentUnassignedEscalation,assignedFirstContactEligible,assignedFirstContactStart,workingTimeReached} from "./reminder-policy";
 import {AppwriteError,getDocument,listDocuments,query,updateDocument} from "~/lib/appwrite.server";
 import {allow,leadFor,serialized,staffAccessLock} from "./crm.server";
 import {canManage,canUseCRM,isRestrictedManager,type Activity,type Lead,type Staff,type Task} from "./domain";
@@ -33,11 +33,12 @@ async function currentNotice(staff:Staff,notice:Notice,now:string){
   if(notice.kind==="assigned-first-contact"){
    if(process.env.CRM_ASSIGNED_FIRST_CONTACT_ESCALATION_ENABLED!=="true"||process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED!=="true"||!notice.assignedOwner)return null;
    const current=await getDocument<Staff>('staff',staff.$id),owner=await getDocument<Staff>('staff',notice.assignedOwner),raw=current.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);
+   const basis=assignedFirstContactStart(lead,process.env.CRM_ASSIGNED_FIRST_CONTACT_FROM_ASSIGNMENT_ENABLED==='true'&&process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED==='true',now);if(!basis)return null;
    const policyHash=createHash('sha256').update(raw).digest('hex').slice(0,32),id=createHash('sha256').update(`assigned-first-contact:${lead.$id}:${lead.version}:${notice.assignedOwner}:${current.$id}:${policyHash}`).digest('hex').slice(0,32);
    if(!policy||notice.policyHash!==policyHash||notice.$id!==id||!assignedFirstContactEligible(lead,current,owner,{...notice,assignedOwner:notice.assignedOwner}))return null;
-   const due=workingTimeReached(lead.$createdAt,now,policy);if(due===false)return null;
-   if(due===null){const progress=await getDocument<{leadId:string;leadVersion:number;recipient:string;policyHash:string;startAt:string;through:string;elapsedMs:string;reached:boolean}>('first_response_progress',id);if(progress.leadId!==lead.$id||progress.leadVersion!==lead.version||progress.recipient!==current.$id||progress.policyHash!==policyHash||progress.startAt!==lead.$createdAt||progress.reached!==true||progress.elapsedMs!==String(policy.targetMinutes*60000)||!Number.isFinite(Date.parse(progress.through))||Date.parse(progress.through)<Date.parse(lead.$createdAt)||Date.parse(progress.through)>Date.parse(now))return null;}
-   return {...notice,eventAt:lead.$createdAt,title:'Assigned enquiry needs contact review',body:'No connected contact is recorded. Review the enquiry and its contact history.'};
+   const due=workingTimeReached(basis.at,now,policy);if(due===false)return null;
+   if(due===null){const progressId=basis.assignmentBased?createHash('sha256').update(`assignment-progress:${id}:${basis.at}`).digest('hex').slice(0,32):id;const progress=await getDocument<{leadId:string;leadVersion:number;recipient:string;policyHash:string;startAt:string;through:string;elapsedMs:string;reached:boolean}>('first_response_progress',progressId);if(progress.leadId!==lead.$id||progress.leadVersion!==lead.version||progress.recipient!==current.$id||progress.policyHash!==policyHash||progress.startAt!==basis.at||progress.reached!==true||progress.elapsedMs!==String(policy.targetMinutes*60000)||!Number.isFinite(Date.parse(progress.through))||Date.parse(progress.through)<Date.parse(basis.at)||Date.parse(progress.through)>Date.parse(now))return null;}
+   return {...notice,eventAt:basis.at,title:'Assigned enquiry needs contact review',body:'No connected contact is recorded. Review the enquiry and its contact history.'};
   }
   if(notice.kind==="appointment"){
    const booking=await getDocument<Appointment>("appointments",notice.sourceId);

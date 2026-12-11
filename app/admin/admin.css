@@ -225,3 +225,13 @@
 .crm-finance .crm-table td{vertical-align:top;overflow-wrap:anywhere}
 .crm-finance details>summary{cursor:pointer;color:var(--crm-blue);font-weight:600}
 @media(max-width:700px){.crm-heading-actions{justify-content:flex-start;width:100%}.crm-finance .crm-filters fieldset{width:100%}.crm-finance .crm-filters label{flex:1;min-width:160px}.crm-sidebar nav a{font-size:13px;min-height:44px}.crm-content{padding:24px 16px}}
+
+/* Finance: keep controls aligned and allow long content to wrap on small screens. */
+.crm-finance .crm-two-col > *, .crm-finance .crm-panel, .crm-finance .crm-filters > label {min-width:0}
+.crm-finance .crm-panel h2 {line-height:1.3}
+.crm-finance .crm-filters {align-items:end;gap:12px}
+.crm-finance .crm-filters input, .crm-finance .crm-filters select, .crm-finance .crm-form input, .crm-finance .crm-form textarea {max-width:100%;min-width:0}
+.crm-finance .crm-table-wrap {max-width:100%;overflow-x:auto}
+.crm-finance .crm-table td small {display:block;overflow-wrap:anywhere}
+.crm-finance .crm-table td:last-child details {margin-top:8px}
+@media(max-width:700px){.crm-finance .crm-filters > label{flex:1 1 160px}.crm-finance .crm-filters > button{min-height:44px}.crm-finance .crm-details>div{align-items:flex-start}.crm-finance .crm-details dt{min-width:0;overflow-wrap:anywhere}}

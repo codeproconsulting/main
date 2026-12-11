@@ -1,11 +1,11 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,eligibleCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,assignedFirstContactEligible,advanceWorkingTime,firstContactStages,firstConnectedState} from '../app/admin/reminder-policy.ts';
+import {appointmentReminderDueAt,currentAppointmentReminderOffsets,appointmentReminderLeadTime,caseReminderDueAt,currentCaseReminderOffsets,activeCaseReviewer,eligibleCaseReviewer,caseReminderLeadTime,currentTaskReminderOffsets,taskEscalationHours,overdueTask,activeTaskAssignee,parseFirstResponsePolicy,unassignedEscalationEligible,assignedFirstContactEligible,assignedFirstContactStart,advanceWorkingTime,firstContactStages,firstConnectedState} from '../app/admin/reminder-policy.ts';
 const hash=key=>createHash('sha256').update(key).digest('hex').slice(0,32);
 const q=(method,attribute,values)=>JSON.stringify({method,attribute,values});
 export const reminderId=(task,offset=0)=>offset===0?hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}`):hash(`task:${task.$id}:${task.version}:${task.owner}:${task.dueAt}:offset:${offset}`);
 
 // In-app delivery is the durable notification write itself, not an external send.
-export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false,includeTeamCaseReviews=false,includeFirstResponse=false,includeAssignedFirstContact=false,firstResponseCursor,enqueueStaffReminder}){
+export async function remindDueTasks({api,allDocuments,databaseId,now=new Date().toISOString(),clock=()=>new Date().toISOString(),onError=()=>{},signal,includeAppointments=false,includeCases=false,includeTaskEscalations=false,includeDelegatedTasks=false,includeTaskOffsets=false,includeAppointmentOffsets=false,includeCaseOffsets=false,includeTeamCaseReviews=false,includeFirstResponse=false,includeAssignedFirstContact=false,useAssignmentTime=false,firstResponseCursor,enqueueStaffReminder}){
  if(!Number.isFinite(Date.parse(now)))throw new Error('Invalid reminder cycle time');
  const base=`/databases/${encodeURIComponent(databaseId)}/collections`;
  const path=(collection,id)=>`${base}/${collection}/documents${id?'/'+encodeURIComponent(id):''}`;
@@ -113,19 +113,19 @@ export async function remindDueTasks({api,allDocuments,databaseId,now=new Date()
       for(const entry of responseRecipients){
        if(signal?.aborted){result.stopped=true;break;}
        try{const manager=await optional('staff',entry.$id),raw=manager?.firstResponsePolicy||'',policy=parseFirstResponsePolicy(raw);if(!policy)continue;
-       const policyHash=hash(raw),assigned=Boolean(lead.owner),owner=assigned?await optional('staff',lead.owner):null;
+       const policyHash=hash(raw),assigned=Boolean(lead.owner),owner=assigned?await optional('staff',lead.owner):null,basis=assigned?assignedFirstContactStart(lead,useAssignmentTime,now):{at:lead.$createdAt,assignmentBased:false};if(!basis){result.failed++;onError({id:'assignment-time',status:'invalid_assignment_time'});continue;}
        const data={recipient:manager.$id,entityId:lead.$id,kind:assigned?'assigned-first-contact':'first-response',sourceId:lead.$id,sourceVersion:lead.version,dueAt:lead.$createdAt,policyHash,...(assigned?{assignedOwner:lead.owner}:{}),title:assigned?'Assigned enquiry needs contact review':'Unassigned enquiry needs attention',body:assigned?'No connected contact is recorded. Review the enquiry and its contact history.':'The enquiry has passed its working-hours response target. Assign a counselor.',read:false};
        if(assigned?!owner||!assignedFirstContactEligible(lead,manager,owner,data):!unassignedEscalationEligible(lead,manager,data))continue;
        let due=false;const noticeId=assigned?hash(`assigned-first-contact:${lead.$id}:${lead.version}:${lead.owner}:${manager.$id}:${policyHash}`):hash(`first-response:${lead.$id}:${lead.version}:${manager.$id}:${policyHash}`);
        {
-        const progress=await optional('first_response_progress',noticeId),target=policy.targetMinutes*60000;
-        if(progress&&(progress.leadId!==lead.$id||progress.leadVersion!==lead.version||progress.recipient!==manager.$id||progress.policyHash!==policyHash||progress.startAt!==lead.$createdAt||!/^\d{1,16}$/.test(progress.elapsedMs)||!Number.isSafeInteger(Number(progress.elapsedMs))||Number(progress.elapsedMs)<0||Number(progress.elapsedMs)>target||!Number.isFinite(Date.parse(progress.through))||Date.parse(progress.through)<Date.parse(lead.$createdAt)||Date.parse(progress.through)>Date.parse(now)||typeof progress.reached!=='boolean'||progress.reached!==(Number(progress.elapsedMs)===target)))throw new Error('Invalid first-response progress');
+        const progressId=basis.assignmentBased?hash(`assignment-progress:${noticeId}:${basis.at}`):noticeId,progress=await optional('first_response_progress',progressId),target=policy.targetMinutes*60000;
+        if(progress&&(progress.leadId!==lead.$id||progress.leadVersion!==lead.version||progress.recipient!==manager.$id||progress.policyHash!==policyHash||progress.startAt!==basis.at||!/^\d{1,16}$/.test(progress.elapsedMs)||!Number.isSafeInteger(Number(progress.elapsedMs))||Number(progress.elapsedMs)<0||Number(progress.elapsedMs)>target||!Number.isFinite(Date.parse(progress.through))||Date.parse(progress.through)<Date.parse(basis.at)||Date.parse(progress.through)>Date.parse(now)||typeof progress.reached!=='boolean'||progress.reached!==(Number(progress.elapsedMs)===target)))throw new Error('Invalid first-response progress');
         if(progress?.reached)due=true;
         else{
-         const slice=advanceWorkingTime(progress?.through||lead.$createdAt,now,policy,progress?Number(progress.elapsedMs):0);if(!slice)throw new Error('Invalid first-response working time');
-         const saved={leadId:lead.$id,leadVersion:lead.version,recipient:manager.$id,policyHash,startAt:lead.$createdAt,through:slice.through,elapsedMs:String(slice.elapsedMs),reached:slice.reached};
+         const slice=advanceWorkingTime(progress?.through||basis.at,now,policy,progress?Number(progress.elapsedMs):0);if(!slice)throw new Error('Invalid first-response working time');
+         const saved={leadId:lead.$id,leadVersion:lead.version,recipient:manager.$id,policyHash,startAt:basis.at,through:slice.through,elapsedMs:String(slice.elapsedMs),reached:slice.reached};
          if(progress||(!slice.reached&&!slice.complete)){
-          try{if(progress)await api(path('first_response_progress',noticeId),'PATCH',{data:saved});else await api(path('first_response_progress'),'POST',{documentId:noticeId,data:saved,permissions:[]});}
+          try{if(progress)await api(path('first_response_progress',progressId),'PATCH',{data:saved});else await api(path('first_response_progress'),'POST',{documentId:progressId,data:saved,permissions:[]});}
           catch(error){if([400,401,403,404,409,422].includes(error?.status))throw error;const uncertain=new Error('First-response progress write needs reconciliation');uncertain.retainProgressLocks=true;throw uncertain;}
          }
          due=slice.reached;

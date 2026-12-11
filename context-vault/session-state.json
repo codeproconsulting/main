@@ -1,54 +1,54 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-11-assignment-timestamp",
+  "sessionId": "2026-12-11-assigned-timing-and-finance-ui",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-ASSIGNMENT-TIME-01",
-  "objective": "Record and display actual enquiry assignment dates across supported owner writers, preserving unknown historical dates.",
+  "activeFeature": "CRM-FINANCE-UI-01",
+  "objective": "Improve Finance alignment and usability in the web CRM and native mobile app using the existing ProConsulting brand.",
   "scope": [
-    "Manual creation, counselor claims, manager and routed owner changes",
-    "Web and native enquiry details"
+    "Finance mobile and web presentation and responsive layout",
+    "Preserve and verify staged assignment-based first-contact timing"
   ],
   "outOfScope": [
-    "Backfilling historical assignments, reminder timing changes and production deployment",
-    "Espo import recovery pending Hermes writer-drain verification"
+    "Production deployment and OTA publication",
+    "Espo import pending exclusive maintenance evidence"
   ],
   "acceptance": [
     {
-      "id": "ASSIGN-TIME-SOURCE",
-      "description": "Verify supported assignment writers and scoped web/native display.",
+      "id": "FINANCE-UI-VISUAL",
+      "description": "Review and improve Finance on native and web at representative screen sizes.",
       "status": "pending",
-      "evidence": "Synthetic routing and bulk tests confirm recorded assignment dates; separate Node processes using shared synthetic storage verify competing claim/reassignment locks and dated winner. 212 writer checks and CRM verifier typecheck/tests/build pass. Initial race fixture hung due to incorrect team setup and passed after correction. Native typecheck/lint/401 tests passed in prior checkpoint. Real Appwrite schema/concurrency, browser/device and old/external writers remain pending."
+      "evidence": "Initial source layout pass only; authenticated browser and emulator screenshots have not been reviewed."
     },
     {
-      "id": "ASSIGN-TIME-RELEASE",
-      "description": "Verify schema and coordinate all production owner writers before activation.",
+      "id": "ASSIGNED-TIMING",
+      "description": "Verify gated assignment timing and coordinated release requirements.",
       "status": "pending",
-      "evidence": "Optional assignedAt attribute is source-only and flag defaults off. No schema, runtime or worker deployment is verified."
+      "evidence": "57 synthetic reminder/policy checks and mobile API test passed; real Appwrite, all writers, worker and release remain unverified. Existing notice IDs preserve read state."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue independent approved first-contact reminder work: assess a separately gated assignment-time basis with safe legacy handling and reminder identity/progress compatibility. Preserve assignment timestamp target/schema/device gates and do not activate workers.",
+      "action": "Continue Finance visual review on native emulator and web with synthetic data; improve alignment and navigation across both interfaces.",
       "files": [
-        "scripts/remind-tasks.mjs",
-        "app/admin/reminder-policy.ts",
-        "app/admin/notifications.server.ts",
-        "context-vault/Sessions/2026-12-11-assignment-timestamp.md"
+        "app/admin/finance.tsx",
+        "app/admin/admin.css",
+        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
+        "context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md"
       ]
     },
     {
       "order": 2,
-      "action": "Keep duplicate contact save guard, expiry preview, device and target acceptance pending.",
+      "action": "Verify assignment-time rollout against target schema and coordinated writers before enabling; retain existing pending timestamp acceptance.",
       "files": [
-        "context-vault/Sessions/2026-12-11-duplicate-field-comparison.md",
-        "context-vault/Sessions/2026-12-10-document-expiry-review.md"
+        "deploy/CRM-DEPLOYMENT.md",
+        "context-vault/Sessions/2026-12-11-assignment-timestamp.md"
       ]
     },
     {
       "order": 3,
-      "action": "Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.",
+      "action": "Keep Espo import paused until Hermes confirms exclusive maintenance and drained writers.",
       "files": [
         "docs/ESPO-LEAD-MIGRATION.md"
       ]
@@ -480,31 +480,33 @@
     "gitPush": "Fresh fetch confirmed remote crm-workspace at c9304e8; earlier SSH push disconnected after updating that ref. Later commits remained local at checkpoint.",
     "personalTimezoneRefresh": "Native commits 111a6f1 and c532226 local only; safe-screen refresh staged. Full workspace, device, target, deployment and OTA pending.",
     "dashboardFollowupBounds": "Source stages honest first-page counts; native b060f5b local only. Target, browser/device and release pending.",
-    "documentExpiryReview": "Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending."
+    "documentExpiryReview": "Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.",
+    "assignedTiming": "Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.",
+    "financeUi": "Initial web/native Finance alignment edits; no authenticated visual review, deployment or OTA."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:43:24.959Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/typecheck.log"
+      "checkedAt": "2026-12-11T06:50:18.075Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YkNUPm/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:44:21.977Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/test.log"
+      "checkedAt": "2026-12-11T06:51:13.349Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YkNUPm/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:44:29.412Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/build.log"
+      "checkedAt": "2026-12-11T06:51:21.676Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YkNUPm/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T06:44:54.271Z",
-  "verifiedSourceFingerprint": "42872b971f38e63f8926a40e420393a6fef725e55ff2a2e6e20161f951561125"
+  "updatedAt": "2026-12-11T06:52:17.702Z",
+  "verifiedSourceFingerprint": "f98bc566fdfb1089ca547234b99ea5fc1a4561adbc55c88a04fc14e6bd023e22"
 }

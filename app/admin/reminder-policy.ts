@@ -157,6 +157,13 @@ export function workingTimeReached(start:string,now:string,policy:WorkingHoursPo
 }
 
 export const firstContactStages = ['New','Attempting contact'] as const;
+// Legacy assignments have no reliable assignment date; their timing remains based on receipt.
+export function assignedFirstContactStart(lead:{$createdAt:string;assignedAt?:string},enabled:boolean,now:string){
+ const received=Date.parse(lead.$createdAt),current=Date.parse(now);if(!Number.isFinite(received)||!Number.isFinite(current)||received>current)return null;
+ if(!enabled||lead.assignedAt==null||lead.assignedAt==='')return {at:lead.$createdAt,assignmentBased:false};
+ if(typeof lead.assignedAt!=='string')return null;const assigned=Date.parse(lead.assignedAt);if(!Number.isFinite(assigned)||assigned<received||assigned>current)return null;
+ return {at:lead.assignedAt,assignmentBased:true};
+}
 export function unassignedEscalationEligible(lead:{$id:string;$createdAt:string;owner?:string;stage:string;duplicateOf?:string;firstConnectedAt?:string;firstConnectedEvent?:string;version:number},recipient:{$id:string;active:boolean;role:string;managerScope?:string;revocationPending?:string},notice:{recipient:string;entityId:string;sourceId:string;sourceVersion:number;dueAt:string}){
  return activeCaseReviewer(recipient)&&firstConnectedState(lead)==='unknown'&&!lead.owner&&firstContactStages.some(stage=>stage===lead.stage)&&!lead.duplicateOf&&Number.isSafeInteger(lead.version)&&lead.version>=1&&notice.recipient===recipient.$id&&notice.entityId===lead.$id&&notice.sourceId===lead.$id&&notice.sourceVersion===lead.version&&notice.dueAt===lead.$createdAt;
 }
