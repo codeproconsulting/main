@@ -254,12 +254,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Duplicate-derived profile save protection requires CRM_DUPLICATE_CONTACT_GUARD_ENABLED and coordinated new web/API/native versions. Older staged clients or already-open old web forms can omit the guard; do not activate them as protected workflows.
 - Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged.
 - Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling.
+- Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T08:28:20.682Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T08:29:14.736Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/test.log`
-- **passed**: `npm run build` (2026-12-11T08:29:21.830Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T08:34:34.969Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T08:35:28.648Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/test.log`
+- **passed**: `npm run build` (2026-12-11T08:35:35.840Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

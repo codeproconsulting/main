@@ -264,7 +264,8 @@
     "Mobile duplicate contact-field comparison is separately default-off and exposes contact details to current global managers; target and native device privacy acceptance are pending. Historical enquiries remain unchanged; automatic merge remains unfinished.",
     "Duplicate-derived profile save protection requires CRM_DUPLICATE_CONTACT_GUARD_ENABLED and coordinated new web/API/native versions. Older staged clients or already-open old web forms can omit the guard; do not activate them as protected workflows.",
     "Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged.",
-    "Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling."
+    "Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling.",
+    "Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -493,24 +494,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:28:20.682Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/typecheck.log"
+      "checkedAt": "2026-12-11T08:34:34.969Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:29:14.736Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/test.log"
+      "checkedAt": "2026-12-11T08:35:28.648Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:29:21.830Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/build.log"
+      "checkedAt": "2026-12-11T08:35:35.840Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T08:29:56.412Z",
+  "updatedAt": "2026-12-11T08:35:44.696Z",
   "verifiedSourceFingerprint": "b69eee24a520d4d0a6e7df502e5cc2ef0442da0eded619e1a34c5b280725fc43"
 }

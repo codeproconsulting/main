@@ -1559,3 +1559,5 @@ Handoff appointment/calendar repair is staged behind a separate default-off gate
 Handoff resolution resumption is staged and disabled; real target/crash, operator authentication and operational acceptance remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 Original handoff audit review closure is source-only and disabled; target/schema, future writer, crash, operator and lock acceptance remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+Mobile Today hierarchy and adjacent section actions are implemented in native source; 404 native tests, typecheck and lint passed. Device visual acceptance and publication are pending. [[Sessions/2026-12-11-mobile-today-design]]
