@@ -43,3 +43,7 @@ A separately identified leftover team-preview cache file now produces an explici
 ## 11 December — cross-session preview isolation
 
 Before the first team preview of a new authenticated session, the app clears its isolated team-preview cache, including documents the new staff member cannot access; failure stops preview and can be retried. A single in-flight team download guard prevents an earlier session download racing that cleanup. Cleanup occurs on the next preview or app initialization, not guaranteed at sign-out, and external viewer copies cannot be removed. Native typecheck/lint and 16 focused checks pass; 386 native tests passed before the final in-flight guard. CRM verifier passed. Actual workspace, device and target acceptance remain pending. Native commits 4ae94b3 and 46495aa are local.
+
+## 11 December — combined navigation guard
+
+A synthetic shell renders the real native review, preview and navigation-guard components together. It verifies an open temporary copy blocks navigation, cleanup restores the unsaved-edit confirmation, and cancelling that confirmation preserves the draft. Native typecheck/lint/388 tests and CRM verifier passed; mobile test commit afb9c37 is local. The synthetic shell is not NativeWorkspace: forced session expiry, real device/viewer and target acceptance remain pending. The next independent source focus is the approved duplicate survivor/field-conflict workflow; this feature is not marked complete.

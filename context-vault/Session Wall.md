@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Native team preview is staged default off. First preview in a new session clears the isolated team cache and blocks on failure; concurrent downloads are serialized. Native typecheck/lint and 16 focused tests pass, full 386 tests passed before the final concurrent-download guard (mobile 4ae94b3 and 46495aa local). CRM verifier typecheck/tests/build passed. Integrated workspace, real device/viewer and Appwrite/scanner acceptance remain pending. |
+| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Scoped team expiry preview, metadata editing and synthetic shared-storage races are staged. A combined synthetic shell exercises the real document-review, preview and navigation-guard components: temporary copies block exit and unsaved edits require confirmation. Native typecheck/lint and 388 tests pass (afb9c37 local); CRM verifier typecheck/tests/build passes. Actual NativeWorkspace session-expiry integration, target Appwrite/scanner, authenticated browser and physical-device acceptance remain pending. |
 | EXPIRY-RELEASE | Verify target query load, schema and authenticated browser/device before release. | pending | All expiry and update flags default off. Target query/load, real browser/device, deployment and activation remain unverified. |
 
 ## Exact next actions
 
-1. Verify integrated native workspace session expiry, navigation and cleanup with real preview component; keep real Appwrite/scanner and device acceptance deferred. Continue the next independent approved feature while preserving these pending gates.
-   Files: `app/admin/document-expiry-review.server.ts`, `app/admin/documents.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/document-preview.ts`, `/Users/fidaali/Proconsulting-App/src/DocumentExpiryReview.tsx`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+1. Continue independent approved duplicate-merge source workflow: inspect the existing supervised moves and the plan, then implement connected survivor/field-conflict reconciliation without automatic name-only merges; keep document-expiry actual NativeWorkspace, target and device acceptance pending.
+   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/duplicate-review.tsx`, `app/admin/crm.server.ts`, `context-vault/Feature Ledger.md`
 
 2. Continue the next independent approved feature while preserving external acceptance gates.
    Files: `context-vault/Feature Ledger.md`
@@ -253,9 +253,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T06:00:55.490Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Lmi43Z/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T06:01:47.254Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Lmi43Z/test.log`
-- **passed**: `npm run build` (2026-12-11T06:01:54.075Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Lmi43Z/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T06:04:00.687Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IU8NG9/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T06:04:53.132Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IU8NG9/test.log`
+- **passed**: `npm run build` (2026-12-11T06:05:00.098Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IU8NG9/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
