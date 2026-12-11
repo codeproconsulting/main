@@ -1517,3 +1517,5 @@ Expiry team metadata updates are staged behind an additional default-off gate on
 DOC-EXPIRY-REVIEW-01 pagination now stages encrypted, staff-bound continuation across fully hidden pages and restart after expiry on web/native. Synthetic service and native interaction checks pass; target, browser, device and release acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
 
 DOC-EXPIRY-REVIEW-01 team mobile list now has a scrollable container for its fixed-height workspace. Synthetic component checks and native typecheck/lint pass; visual/device acceptance remains pending. [[Sessions/2026-12-10-document-expiry-review]]
+
+DOC-EXPIRY-REVIEW-01 has separate-process synthetic shared-storage evidence for review versus replacement and staff revocation; actual Appwrite behavior, enquiry reassignment, native lifecycle and release acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]

@@ -1208,3 +1208,5 @@ Native `src/finance-draft.ts` owns the bounded encrypted expense-draft queue and
 - Expiry team access uses `app/admin/document-expiry-review.server.ts`, `app/admin/leads.tsx` and `app/admin/mobile-api.ts`; the separate native checkout supplies a read-only team queue in `src/DocumentExpiryReview.tsx` and `src/NativeWorkspace.tsx`. [[Sessions/2026-12-10-document-expiry-review]]
 
 - `app/admin/documents.server.ts` applies the guarded team expiry metadata mutation; `app/admin/mobile-api.ts` provides its separately gated endpoint. Native draft and update controls are in the separate mobile checkout's `src/DocumentExpiryReview.tsx`. [[Sessions/2026-12-10-document-expiry-review]]
+
+Document-expiry shared-lock regression uses `tests/document-expiry-race.test.mjs` and `tests/helpers/document-expiry-race-child.mjs`; its HTTP storage is synthetic, not an Appwrite integration test. [[Sessions/2026-12-10-document-expiry-review]]

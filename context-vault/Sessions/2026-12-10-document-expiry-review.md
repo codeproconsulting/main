@@ -19,3 +19,7 @@ Implemented encrypted, one-hour staff/role/team-bound review cursors so a page c
 ## 11 December — team mobile list accessibility
 
 The team-only mobile workspace presents document review inside a fixed-height panel. Its list now scrolls independently, including the pager and edit controls, while the general workspace retains its existing parent scrolling. Six synthetic interaction checks, native typecheck and lint passed. Actual screen rendering, full workspace lifecycle and physical-device acceptance remain open; no deployment or OTA publication.
+
+## 11 December — separate-process access contention
+
+A local synthetic HTTP Appwrite model and two isolated Node processes exercise actual review, document-version linking and staff-access revocation services with production-mode locks. Replacement and revocation each return a conflict while review holds the applicable lock; after review, replacement and revocation succeed and later stale review is denied. The test confirms final synthetic documents and released locks. Seventeen targeted tests pass. This does not verify real Appwrite atomicity, enquiry reassignment races, crash recovery, native workspace lifecycle, browser or device acceptance. No infrastructure or production data was used.
