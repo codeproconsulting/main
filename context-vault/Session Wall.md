@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ASSIGN-TIME-SOURCE | Verify supported assignment writers and scoped web/native display. | pending | Source audit found public intake starts unassigned, legacy/CSV import creates with unknown historic date, and routing/bulk/mobile assignment call updateLead; current manual, claim and owner-change writers are covered. Current writers clear an existing timestamp on owner changes while the flag is disabled. 211 synthetic writer checks and 14 legacy import tests pass; CRM verifier typecheck/tests/build passed before final deployment-note update. Prior native typecheck/lint/401 tests passed. Old binaries, external writers, real schema/concurrency and browser/device remain pending. |
+| ASSIGN-TIME-SOURCE | Verify supported assignment writers and scoped web/native display. | pending | Synthetic routing and bulk tests confirm recorded assignment dates; separate Node processes using shared synthetic storage verify competing claim/reassignment locks and dated winner. 212 writer checks and CRM verifier typecheck/tests/build pass. Initial race fixture hung due to incorrect team setup and passed after correction. Native typecheck/lint/401 tests passed in prior checkpoint. Real Appwrite schema/concurrency, browser/device and old/external writers remain pending. |
 | ASSIGN-TIME-RELEASE | Verify schema and coordinate all production owner writers before activation. | pending | Optional assignedAt attribute is source-only and flag defaults off. No schema, runtime or worker deployment is verified. |
 
 ## Exact next actions
 
-1. Verify assignment timestamp through routed/bulk writes and concurrent owner changes using production-mode synthetic locks; keep legacy dates unknown and first-response reminder timing unchanged. Coordinate and verify all real writers and schema before release.
-   Files: `app/admin/crm.server.ts`, `app/admin/manual-leads.server.ts`, `app/admin/lead-claim.server.ts`, `scripts/appwrite-schema.mjs`, `app/admin/lead.tsx`, `/Users/fidaali/Proconsulting-App/src/ContactProfile.tsx`
+1. Continue independent approved first-contact reminder work: assess a separately gated assignment-time basis with safe legacy handling and reminder identity/progress compatibility. Preserve assignment timestamp target/schema/device gates and do not activate workers.
+   Files: `scripts/remind-tasks.mjs`, `app/admin/reminder-policy.ts`, `app/admin/notifications.server.ts`, `context-vault/Sessions/2026-12-11-assignment-timestamp.md`
 
 2. Keep duplicate contact save guard, expiry preview, device and target acceptance pending.
    Files: `context-vault/Sessions/2026-12-11-duplicate-field-comparison.md`, `context-vault/Sessions/2026-12-10-document-expiry-review.md`
@@ -257,9 +257,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T06:39:29.845Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T06:40:26.780Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/test.log`
-- **passed**: `npm run build` (2026-12-11T06:40:34.538Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T06:43:24.959Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T06:44:21.977Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/test.log`
+- **passed**: `npm run build` (2026-12-11T06:44:29.412Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

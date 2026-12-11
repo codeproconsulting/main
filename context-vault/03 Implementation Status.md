@@ -1543,3 +1543,5 @@ CRM-DUPLICATE-COMPARISON-01 stages separately gated save-time source/target vers
 CRM-ASSIGNMENT-TIME-01 stages supported assignment timestamps and web/native display behind a default-off flag. Full writer audit and target/device acceptance remain pending; no historical dates are inferred. [[Sessions/2026-12-11-assignment-timestamp]]
 
 CRM-ASSIGNMENT-TIME-01 current owner writers clear prior timestamps when changing owner with the flag off. Source audit and synthetic legacy import/writer checks pass; old binaries, external writes, actual rollback and target remain unverified. [[Sessions/2026-12-11-assignment-timestamp]]
+
+CRM-ASSIGNMENT-TIME-01 synthetic routing, bulk and separate-process competing-claim checks pass. Actual target schema/locking and coordinated release remain pending; reminder timing remains unchanged. [[Sessions/2026-12-11-assignment-timestamp]]

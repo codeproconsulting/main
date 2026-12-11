@@ -18,7 +18,7 @@
       "id": "ASSIGN-TIME-SOURCE",
       "description": "Verify supported assignment writers and scoped web/native display.",
       "status": "pending",
-      "evidence": "Source audit found public intake starts unassigned, legacy/CSV import creates with unknown historic date, and routing/bulk/mobile assignment call updateLead; current manual, claim and owner-change writers are covered. Current writers clear an existing timestamp on owner changes while the flag is disabled. 211 synthetic writer checks and 14 legacy import tests pass; CRM verifier typecheck/tests/build passed before final deployment-note update. Prior native typecheck/lint/401 tests passed. Old binaries, external writers, real schema/concurrency and browser/device remain pending."
+      "evidence": "Synthetic routing and bulk tests confirm recorded assignment dates; separate Node processes using shared synthetic storage verify competing claim/reassignment locks and dated winner. 212 writer checks and CRM verifier typecheck/tests/build pass. Initial race fixture hung due to incorrect team setup and passed after correction. Native typecheck/lint/401 tests passed in prior checkpoint. Real Appwrite schema/concurrency, browser/device and old/external writers remain pending."
     },
     {
       "id": "ASSIGN-TIME-RELEASE",
@@ -30,14 +30,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify assignment timestamp through routed/bulk writes and concurrent owner changes using production-mode synthetic locks; keep legacy dates unknown and first-response reminder timing unchanged. Coordinate and verify all real writers and schema before release.",
+      "action": "Continue independent approved first-contact reminder work: assess a separately gated assignment-time basis with safe legacy handling and reminder identity/progress compatibility. Preserve assignment timestamp target/schema/device gates and do not activate workers.",
       "files": [
-        "app/admin/crm.server.ts",
-        "app/admin/manual-leads.server.ts",
-        "app/admin/lead-claim.server.ts",
-        "scripts/appwrite-schema.mjs",
-        "app/admin/lead.tsx",
-        "/Users/fidaali/Proconsulting-App/src/ContactProfile.tsx"
+        "scripts/remind-tasks.mjs",
+        "app/admin/reminder-policy.ts",
+        "app/admin/notifications.server.ts",
+        "context-vault/Sessions/2026-12-11-assignment-timestamp.md"
       ]
     },
     {
@@ -489,24 +487,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:39:29.845Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/typecheck.log"
+      "checkedAt": "2026-12-11T06:43:24.959Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:40:26.780Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/test.log"
+      "checkedAt": "2026-12-11T06:44:21.977Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:40:34.538Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/build.log"
+      "checkedAt": "2026-12-11T06:44:29.412Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qQmbv2/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T06:40:53.071Z",
-  "verifiedSourceFingerprint": "618e46069e4cfb582dab9205e05187504f74f610bdaf9ce7a3c138de24499488"
+  "updatedAt": "2026-12-11T06:44:54.271Z",
+  "verifiedSourceFingerprint": "42872b971f38e63f8926a40e420393a6fef725e55ff2a2e6e20161f951561125"
 }
