@@ -18,7 +18,7 @@
       "id": "HANDOFF-INSPECTION",
       "description": "Show bounded audit-specific linked-record status without misclassifying legitimate delegation.",
       "status": "pending",
-      "evidence": "Web/native source includes bounded audit discovery and inspection, gated by default. Five synthetic service checks, two native interaction checks, CRM verifier and native typecheck/lint/403 tests passed. Dedicated mobile HTTP, target pagination/concurrency and physical-device acceptance remain pending."
+      "evidence": "Web/native bounded discovery and record-level inspection staged. Synthetic service, direct mobile HTTP gate/role/audit binding, native UI and CRM verifier pass. Record-detail expansion, target pagination/concurrency and device acceptance remain pending."
     },
     {
       "id": "HANDOFF-RECOVERY",
@@ -30,12 +30,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Add direct mobile HTTP gate, manager scope and audit-binding acceptance for handoff inspection; verify pagination and stale access under synthetic races.",
+      "action": "Verify native/web record-detail expansion and stale access, then implement a supervised recovery workflow that requires independently verified writer drain and never bypasses retained locks.",
       "files": [
-        "app/admin/mobile-api.ts",
-        "tests/mobile-api.test.mjs",
         "app/admin/handoff-inspection.server.ts",
-        "/Users/fidaali/Proconsulting-App/src/HandoffInspection.tsx"
+        "app/admin/handoff-inspection.tsx",
+        "/Users/fidaali/Proconsulting-App/src/HandoffInspection.tsx",
+        "context-vault/Sessions/2026-12-11-handoff-reconciliation.md"
       ]
     },
     {
@@ -491,24 +491,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T07:26:14.538Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqMujG/typecheck.log"
+      "checkedAt": "2026-12-11T07:29:42.612Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXceL2/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T07:27:07.931Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqMujG/test.log"
+      "checkedAt": "2026-12-11T07:30:37.564Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXceL2/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T07:27:15.035Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqMujG/build.log"
+      "checkedAt": "2026-12-11T07:30:44.909Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXceL2/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T07:27:33.539Z",
-  "verifiedSourceFingerprint": "757d8ce9e12343d72d2716d0cf181cc20ddfc7d515e3c049de063e309db1ab06"
+  "updatedAt": "2026-12-11T07:31:17.778Z",
+  "verifiedSourceFingerprint": "ff864353b313a555f9cb91b0874da8f9cc049ac6579af7bdb0fdfff5efc9cdc3"
 }

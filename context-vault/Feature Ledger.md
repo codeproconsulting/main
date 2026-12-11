@@ -1272,3 +1272,5 @@ CRM-HANDOFF-RECONCILIATION-01 is the next source focus. Inspection identified re
 CRM-HANDOFF-RECONCILIATION-01 stages a default-off global-manager web inspection by pending audit ID with bounded linked counts, delegated-follow-up separation and rechecks. This is read-only live evidence; audit discovery, native workflow, real target acceptance and supervised recovery remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 CRM-HANDOFF-RECONCILIATION-01 now stages paged pending-audit discovery and separately gated native read-only inspection. Synthetic service/native interaction and general checks pass; dedicated mobile HTTP, target pagination/concurrency, device and supervised recovery remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+CRM-HANDOFF-RECONCILIATION-01 now exposes bounded record-level inspection evidence on web/native; synthetic direct mobile HTTP gate, scope and audit-binding checks pass. Target and rendered acceptance and supervised recovery remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]

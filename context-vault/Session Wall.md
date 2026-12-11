@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Web/native source includes bounded audit discovery and inspection, gated by default. Five synthetic service checks, two native interaction checks, CRM verifier and native typecheck/lint/403 tests passed. Dedicated mobile HTTP, target pagination/concurrency and physical-device acceptance remain pending. |
+| HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Web/native bounded discovery and record-level inspection staged. Synthetic service, direct mobile HTTP gate/role/audit binding, native UI and CRM verifier pass. Record-detail expansion, target pagination/concurrency and device acceptance remain pending. |
 | HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Not implemented. Existing UnconfirmedMutation retains locks; delayed writes and original writer must be drained before targeted operator recovery. |
 
 ## Exact next actions
 
-1. Add direct mobile HTTP gate, manager scope and audit-binding acceptance for handoff inspection; verify pagination and stale access under synthetic races.
-   Files: `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `app/admin/handoff-inspection.server.ts`, `/Users/fidaali/Proconsulting-App/src/HandoffInspection.tsx`
+1. Verify native/web record-detail expansion and stale access, then implement a supervised recovery workflow that requires independently verified writer drain and never bypasses retained locks.
+   Files: `app/admin/handoff-inspection.server.ts`, `app/admin/handoff-inspection.tsx`, `/Users/fidaali/Proconsulting-App/src/HandoffInspection.tsx`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
 
 2. Design and implement supervised recovery after writer-drain verification, with version, calendar and audit checks; never bypass retained locks through a client action.
    Files: `app/admin/crm.server.ts`, `deploy/CRM-DEPLOYMENT.md`
@@ -257,9 +257,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T07:26:14.538Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqMujG/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T07:27:07.931Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqMujG/test.log`
-- **passed**: `npm run build` (2026-12-11T07:27:15.035Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqMujG/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T07:29:42.612Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXceL2/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T07:30:37.564Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXceL2/test.log`
+- **passed**: `npm run build` (2026-12-11T07:30:44.909Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXceL2/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

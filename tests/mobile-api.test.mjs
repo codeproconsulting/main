@@ -190,6 +190,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
         if(idFilter){const rows=[...activities.values()].filter(row=>idFilter.values.includes(row.$id));return Response.json({documents:rows,total:rows.length});}
         const leadId = filters.find(f => f.method === "equal" && f.attribute === "entityId").values[0];
         if(filters.some(f=>f.method==="limit"&&f.values[0]===1)){const rows=[...activities.values()].filter(row=>row.entityId===leadId);return Response.json({documents:rows.slice(0,1),total:rows.length});}
+        if(filters.some(f=>f.method==='orderAsc'&&f.attribute==='$id')){const rows=[...activities.values()].filter(row=>row.entityId===leadId).sort((a,b)=>a.$id.localeCompare(b.$id));const cursor=filters.find(f=>f.method==='cursorAfter')?.values[0],start=cursor?rows.findIndex(row=>row.$id===cursor)+1:0;return Response.json({documents:rows.slice(start,start+101),total:rows.length});}
         assert.ok(filters.some(f => f.method === "orderDesc" && f.attribute === "$createdAt"));
         assert.ok(filters.some(f => f.method === "limit" && [26,51,100].includes(f.values[0])));
         const limit=filters.find(f=>f.method==="limit").values[0];
@@ -357,6 +358,14 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const configureEscalation=body=>send("task-escalations",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
     assert.equal((await configureEscalation({recipient:"staff",overdueHours:"1",expectedHours:"0"})).status,403);
     role="manager";
+    assert.equal((await send('handoff-inspection?id=owned',auth)).status,404);
+    process.env.CRM_HANDOFF_INSPECTION_ENABLED='true';process.env.CRM_MOBILE_HANDOFF_INSPECTION_ENABLED='true';
+    activities.set('handoff-audit',{$id:'handoff-audit',$createdAt:'2030-01-01T00:00:00Z',entityType:'lead',entityId:'owned',event:'Lead update requested',details:JSON.stringify({state:'pending',before:{owner:'staff'},after:{owner:'other',version:2}})});
+    const discovered=await send('handoff-inspection?id=owned',auth);assert.equal(discovered.status,200);assert.match(discovered.headers.get('Cache-Control'),/no-store/);assert.ok((await discovered.json()).discovery.pending.some(item=>item.id==='handoff-audit'));
+    const inspected=await send('handoff-inspection?id=owned&audit=handoff-audit',auth);assert.equal(inspected.status,200);assert.equal((await inspected.json()).report.priorOwner,'staff');
+    assert.equal((await send('handoff-inspection?id=foreign&audit=handoff-audit',auth)).status,404);
+    role='counselor';assert.equal((await send('handoff-inspection?id=owned',auth)).status,403);role='manager';managerScope='team';assert.equal((await send('handoff-inspection?id=owned',auth)).status,403);managerScope='';
+    delete process.env.CRM_HANDOFF_INSPECTION_ENABLED;assert.equal((await send('handoff-inspection?id=owned',auth)).status,404);delete process.env.CRM_MOBILE_HANDOFF_INSPECTION_ENABLED;activities.delete('handoff-audit');
     const escalationSettings=await(await send("task-escalations",auth)).json();assert.equal(escalationSettings.workerEnabled,false);assert.deepEqual(escalationSettings.people,[{id:"staff",name:"Synthetic counselor",hours:"0"}]);
     assert.equal((await configureEscalation({recipient:"staff",overdueHours:1,expectedHours:"0"})).status,400);
     assert.equal((await configureEscalation({recipient:"staff",overdueHours:"1",expectedHours:"0"})).status,200);
