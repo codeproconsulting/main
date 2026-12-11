@@ -18,7 +18,7 @@
       "id": "EXPIRY-SOURCE",
       "description": "Verify scope, version history, paging and web/mobile workflows.",
       "status": "pending",
-      "evidence": "Team mobile expiry preview is staged behind a separate default-off flag. Synthetic service and authenticated mobile HTTP checks cover gate, team scope, scan, due date and superseded records; native checks cover access recheck and copy cleanup. Native typecheck/lint and 378 tests pass, local commit b4b0eb4. CRM verifier typecheck/tests/build passed before deployment-document wording update. Real Appwrite/scanner, full workspace lifecycle, browser and physical-device acceptance remain pending."
+      "evidence": "Team expiry preview remains default off. Synthetic service and authenticated mobile HTTP checks cover gate, scope, scan, expiry and replacement; native component tests cover background download abort, late copies, revoked scope, cleanup failures and retry. Native typecheck/lint and 382 tests pass (mobile 72ae545 local); CRM verifier typecheck/tests/build passes. Full workspace lifecycle, real Appwrite/scanner, browser and physical device remain pending."
     },
     {
       "id": "EXPIRY-RELEASE",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify native team expiry preview and metadata edit through the full workspace lifecycle, including background during download, copy cleanup failures and access changes; keep real Appwrite/scanner, authenticated browser and physical-device release gates pending.",
+      "action": "Verify native team expiry preview and metadata editing through the integrated workspace lifecycle, including navigation and forced sign-out; keep real Appwrite/scanner, authenticated browser and physical-device release gates pending. Continue independent approved source features after recording those deferred gates.",
       "files": [
         "app/admin/document-expiry-review.server.ts",
         "app/admin/documents.server.ts",
@@ -484,24 +484,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:51:37.523Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-T8lDZQ/typecheck.log"
+      "checkedAt": "2026-12-11T05:55:26.676Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y79tEt/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:52:32.303Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-T8lDZQ/test.log"
+      "checkedAt": "2026-12-11T05:56:19.874Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y79tEt/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:52:39.520Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-T8lDZQ/build.log"
+      "checkedAt": "2026-12-11T05:56:26.968Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-y79tEt/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T05:53:49.214Z",
-  "verifiedSourceFingerprint": "89b8e23be7e06f94782a3479a1ee2ddbc39a75dc4172c2b00a91ebd472378455"
+  "updatedAt": "2026-12-11T05:56:41.557Z",
+  "verifiedSourceFingerprint": "e65f5f3bda429e370a2e567e2069cdb269cdc43948603975bd9b7876647a72c8"
 }

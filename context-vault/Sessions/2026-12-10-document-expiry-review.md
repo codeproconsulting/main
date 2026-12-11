@@ -31,3 +31,7 @@ The separate-process synthetic HTTP test now exercises the real lead handoff ser
 ## 11 December — native team document preview
 
 Staged a separate default-off mobile team preview: current staff/team/lead scope, expiry window, scan marker and current version are checked before private download; only supported MIME is projected. The native screen verifies the current page and version after download, guards edits/navigation while handling a temporary copy, and removes its copy on return from the device viewer. Viewer applications may retain their own copies. Service and authenticated HTTP tests, native interaction tests, typecheck and lint pass; real Appwrite/scanner, full workspace background/copy-failure handling and device acceptance remain pending. No deployment, flag activation or OTA.
+
+## 11 December — preview cleanup interruption
+
+Native preview now retains the cleanup action if deleting its temporary copy fails during an access denial; it invokes the denial handler after the user successfully retries removal. Synthetic tests cover late download after background, abort, changed access, cleanup failure/retry and denial. Native typecheck/lint and 382 tests and CRM verifier typecheck/tests/build pass; mobile commit 72ae545 is local. Forced unmount and integrated workspace behavior, real device/viewer and target acceptance remain open. External viewer copies cannot be revoked.
