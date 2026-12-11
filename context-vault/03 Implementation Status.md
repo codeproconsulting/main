@@ -1539,3 +1539,5 @@ CRM-DUPLICATE-COMPARISON-01 adds independent source/retained name, email and pho
 CRM-DUPLICATE-COMPARISON-01 stages mixed-field shared-contact draft preparation on both web and native. Synthetic web loader and integrated native component checks pass; real browser/device/target acceptance remains pending. [[Sessions/2026-12-11-duplicate-field-comparison]]
 
 CRM-DUPLICATE-COMPARISON-01 stages separately gated save-time source/target version and group checks for duplicate-derived contact drafts. Synthetic stale-target and compatibility checks pass; target concurrency and coordinated web/native release remain pending. [[Sessions/2026-12-11-duplicate-field-comparison]]
+
+CRM-ASSIGNMENT-TIME-01 stages supported assignment timestamps and web/native display behind a default-off flag. Full writer audit and target/device acceptance remain pending; no historical dates are inferred. [[Sessions/2026-12-11-assignment-timestamp]]

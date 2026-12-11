@@ -800,6 +800,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.deepEqual(await (await inspectDraft({...draftInput,amount:'12.31'})).json(),{status:'conflict'});
     financeFixtures.get(expenseId).voidedAt='2030-01-02';assert.deepEqual(await (await inspectDraft()).json(),{status:'voided'});
     financeFixtures.clear();role='counselor';delete process.env.CRM_MOBILE_FINANCE_DRAFT_ENABLED;delete process.env.CRM_MOBILE_FINANCE_DRAFT_INSPECT_ENABLED;
+    const assignmentLead=leads.find(row=>row.$id==="owned");assert.equal((await(await send("lead?id=owned",auth)).json()).profile.assignedAt,undefined);process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED="true";assert.equal((await(await send("lead?id=owned",auth)).json()).profile.assignedAt,"");assignmentLead.assignedAt="2030-01-01T00:00:00.000Z";assert.equal((await(await send("lead?id=owned",auth)).json()).profile.assignedAt,assignmentLead.assignedAt);delete assignmentLead.assignedAt;delete process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED;
     const { noteSubmissionId } = await (await send("lead?id=owned", auth)).json();
     const note = (text, id = "owned") => send("lead-note?id=" + id, {
       method: "POST", headers: { ...auth.headers, "Content-Type": "application/json" },

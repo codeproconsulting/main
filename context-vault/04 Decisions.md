@@ -1112,3 +1112,5 @@ Duplicate contact drafts permit per-field choices from both enquiries; each chos
 Web duplicate-contact draft links carry identifiers, versions and choices only; the server re-fetches and checks actual values and management access. Saving remains a separate versioned shared-profile action. [[Sessions/2026-12-11-duplicate-field-comparison]]
 
 Duplicate-derived profile saves carry the compared enquiry version and lock both enquiries in sorted order before the staff/contact locks. A separate default-off guard and server capability protect coordinated new clients; ordinary shared-contact editing remains distinct. [[Sessions/2026-12-11-duplicate-field-comparison]]
+
+Assignment timestamps represent the server time recorded by coordinated owner writers; unknown historical values stay unknown. Existing first-response escalation timing is unchanged. [[Sessions/2026-12-11-assignment-timestamp]]

@@ -3,44 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-duplicate-field-comparison]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-assignment-timestamp]].
 
 ## Resume here
 
-**Session:** 2026-12-11-duplicate-field-comparison
+**Session:** 2026-12-11-assignment-timestamp
 
-**Active feature:** CRM-DUPLICATE-COMPARISON-01
+**Active feature:** CRM-ASSIGNMENT-TIME-01
 
 **State:** in_progress
 
-**Objective:** Provide current global managers with a safe mobile comparison of duplicate enquiry fields alongside existing supervised web reconciliation.
+**Objective:** Record and display actual enquiry assignment dates across supported owner writers, preserving unknown historical dates.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Web and native duplicate field comparison and supervised decisions
-- Current role, scope and source/retained version checks
+- Manual creation, counselor claims, manager and routed owner changes
+- Web and native enquiry details
 
 ## Out of scope
 
-- Automatic or bulk merging, production deployment and OTA publication
+- Backfilling historical assignments, reminder timing changes and production deployment
 - Espo import recovery pending Hermes writer-drain verification
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DUP-COMPARE-SOURCE | Verify scoped mobile comparison and existing web decisions. | pending | Duplicate-derived contact drafts now carry target version through web/native save; the service locks both enquiries and checks target version, group and matching service/destination before the existing reasoned profile save. Synthetic service and mobile HTTP stale-target tests and old-server capability checks pass. Native typecheck/lint and 400 tests passed before an additional focused provenance assertion (d58e711 local); CRM verifier passed before deployment-note update. Real target, browser and device acceptance remain pending. |
-| DUP-COMPARE-RELEASE | Verify target and coordinated web/native release. | pending | New mobile comparison flag defaults off; target role, device, deployed API and OTA not verified. |
+| ASSIGN-TIME-SOURCE | Verify supported assignment writers and scoped web/native display. | pending | Synthetic manual, claim, reassignment, unassignment, unchanged-owner and mobile API checks pass; native typecheck/lint and 401 tests pass (ff4b1c8 local). CRM verifier typecheck/tests/build passed before deployment note. Full writer audit, target schema, browser/device and concurrency acceptance remain pending. |
+| ASSIGN-TIME-RELEASE | Verify schema and coordinate all production owner writers before activation. | pending | Optional assignedAt attribute is source-only and flag defaults off. No schema, runtime or worker deployment is verified. |
 
 ## Exact next actions
 
-1. Verify duplicate contact save under real Appwrite concurrency and coordinated browser/native release; keep flags default off and continue independent approved survivor workflows. Do not enable older staged clients without the save guard.
-   Files: `app/admin/duplicate-review.tsx`, `app/admin/contact-master.server.ts`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`, `/Users/fidaali/Proconsulting-App/src/ContactEnquiries.tsx`, `/Users/fidaali/Proconsulting-App/src/SharedContact.tsx`
+1. Audit all owner writers and legacy import/rollback interactions, add any missing guarded writer coverage, then verify scoped web/native display and concurrent assignment. Keep old records unknown and do not alter reminder timing.
+   Files: `app/admin/crm.server.ts`, `app/admin/manual-leads.server.ts`, `app/admin/lead-claim.server.ts`, `scripts/appwrite-schema.mjs`, `app/admin/lead.tsx`, `/Users/fidaali/Proconsulting-App/src/ContactProfile.tsx`
 
-2. Keep document-expiry NativeWorkspace session-expiry, scanner, target and device acceptance pending.
-   Files: `context-vault/Sessions/2026-12-10-document-expiry-review.md`
+2. Keep duplicate contact save guard, expiry preview, device and target acceptance pending.
+   Files: `context-vault/Sessions/2026-12-11-duplicate-field-comparison.md`, `context-vault/Sessions/2026-12-10-document-expiry-review.md`
 
 3. Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -252,12 +252,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Team document preview is default-off. A device viewer may retain a copy independently; the app can only remove its own temporary copy. Scope is rechecked before opening but access changes cannot revoke material already opened.
 - Mobile duplicate contact-field comparison is separately default-off and exposes contact details to current global managers; target and native device privacy acceptance are pending. Historical enquiries remain unchanged; automatic merge remains unfinished.
 - Duplicate-derived profile save protection requires CRM_DUPLICATE_CONTACT_GUARD_ENABLED and coordinated new web/API/native versions. Older staged clients or already-open old web forms can omit the guard; do not activate them as protected workflows.
+- Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T06:27:48.997Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3UY3a6/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T06:28:45.199Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3UY3a6/test.log`
-- **passed**: `npm run build` (2026-12-11T06:28:52.687Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3UY3a6/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T06:35:37.393Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T06:36:34.994Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/test.log`
+- **passed**: `npm run build` (2026-12-11T06:36:42.464Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

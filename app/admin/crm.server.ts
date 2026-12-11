@@ -940,7 +940,7 @@ export async function updateLead(
         if (!reason) throw new Response("A reason is required for closure or reassignment.", { status: 400 });
       }
       const clearQueue = lead.intakeRouting === "pending" && (Boolean(owner) || stage !== "New");
-      const changes = { ...(clearQueue ? { intakeRouting: "" } : {}), stage, owner, priority, nextFollowUp: mode === "full" ? dateField(field(form, "nextFollowUp")) : lead.nextFollowUp, version: lead.version + 1, ...(offlineRequest?{offlineChangeId:offlineId}:{}), ...routing };
+      const changes = { ...(clearQueue ? { intakeRouting: "" } : {}), ...(process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED === "true" && owner !== lead.owner ? {assignedAt:owner?new Date().toISOString():""} : {}), stage, owner, priority, nextFollowUp: mode === "full" ? dateField(field(form, "nextFollowUp")) : lead.nextFollowUp, version: lead.version + 1, ...(offlineRequest?{offlineChangeId:offlineId}:{}), ...routing };
       const transferring = owner !== lead.owner;
       const closing=stage!==lead.stage&&closedLeadStages.includes(stage);
       const commit = async () => {

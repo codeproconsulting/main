@@ -1,48 +1,50 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-11-duplicate-field-comparison",
+  "sessionId": "2026-12-11-assignment-timestamp",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-DUPLICATE-COMPARISON-01",
-  "objective": "Provide current global managers with a safe mobile comparison of duplicate enquiry fields alongside existing supervised web reconciliation.",
+  "activeFeature": "CRM-ASSIGNMENT-TIME-01",
+  "objective": "Record and display actual enquiry assignment dates across supported owner writers, preserving unknown historical dates.",
   "scope": [
-    "Web and native duplicate field comparison and supervised decisions",
-    "Current role, scope and source/retained version checks"
+    "Manual creation, counselor claims, manager and routed owner changes",
+    "Web and native enquiry details"
   ],
   "outOfScope": [
-    "Automatic or bulk merging, production deployment and OTA publication",
+    "Backfilling historical assignments, reminder timing changes and production deployment",
     "Espo import recovery pending Hermes writer-drain verification"
   ],
   "acceptance": [
     {
-      "id": "DUP-COMPARE-SOURCE",
-      "description": "Verify scoped mobile comparison and existing web decisions.",
+      "id": "ASSIGN-TIME-SOURCE",
+      "description": "Verify supported assignment writers and scoped web/native display.",
       "status": "pending",
-      "evidence": "Duplicate-derived contact drafts now carry target version through web/native save; the service locks both enquiries and checks target version, group and matching service/destination before the existing reasoned profile save. Synthetic service and mobile HTTP stale-target tests and old-server capability checks pass. Native typecheck/lint and 400 tests passed before an additional focused provenance assertion (d58e711 local); CRM verifier passed before deployment-note update. Real target, browser and device acceptance remain pending."
+      "evidence": "Synthetic manual, claim, reassignment, unassignment, unchanged-owner and mobile API checks pass; native typecheck/lint and 401 tests pass (ff4b1c8 local). CRM verifier typecheck/tests/build passed before deployment note. Full writer audit, target schema, browser/device and concurrency acceptance remain pending."
     },
     {
-      "id": "DUP-COMPARE-RELEASE",
-      "description": "Verify target and coordinated web/native release.",
+      "id": "ASSIGN-TIME-RELEASE",
+      "description": "Verify schema and coordinate all production owner writers before activation.",
       "status": "pending",
-      "evidence": "New mobile comparison flag defaults off; target role, device, deployed API and OTA not verified."
+      "evidence": "Optional assignedAt attribute is source-only and flag defaults off. No schema, runtime or worker deployment is verified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify duplicate contact save under real Appwrite concurrency and coordinated browser/native release; keep flags default off and continue independent approved survivor workflows. Do not enable older staged clients without the save guard.",
+      "action": "Audit all owner writers and legacy import/rollback interactions, add any missing guarded writer coverage, then verify scoped web/native display and concurrent assignment. Keep old records unknown and do not alter reminder timing.",
       "files": [
-        "app/admin/duplicate-review.tsx",
-        "app/admin/contact-master.server.ts",
-        "/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx",
-        "/Users/fidaali/Proconsulting-App/src/ContactEnquiries.tsx",
-        "/Users/fidaali/Proconsulting-App/src/SharedContact.tsx"
+        "app/admin/crm.server.ts",
+        "app/admin/manual-leads.server.ts",
+        "app/admin/lead-claim.server.ts",
+        "scripts/appwrite-schema.mjs",
+        "app/admin/lead.tsx",
+        "/Users/fidaali/Proconsulting-App/src/ContactProfile.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Keep document-expiry NativeWorkspace session-expiry, scanner, target and device acceptance pending.",
+      "action": "Keep duplicate contact save guard, expiry preview, device and target acceptance pending.",
       "files": [
+        "context-vault/Sessions/2026-12-11-duplicate-field-comparison.md",
         "context-vault/Sessions/2026-12-10-document-expiry-review.md"
       ]
     },
@@ -259,7 +261,8 @@
     "Document expiry review requires version-chain and expiry/owner query support; counselors over 5,000 owned enquiries fail closed. Team web and native expiry metadata updates are staged behind separate gates; actual target and cross-process acceptance remain pending; live results can change, malformed expiries are omitted, and target query/load cost is unverified.",
     "Team document preview is default-off. A device viewer may retain a copy independently; the app can only remove its own temporary copy. Scope is rechecked before opening but access changes cannot revoke material already opened.",
     "Mobile duplicate contact-field comparison is separately default-off and exposes contact details to current global managers; target and native device privacy acceptance are pending. Historical enquiries remain unchanged; automatic merge remains unfinished.",
-    "Duplicate-derived profile save protection requires CRM_DUPLICATE_CONTACT_GUARD_ENABLED and coordinated new web/API/native versions. Older staged clients or already-open old web forms can omit the guard; do not activate them as protected workflows."
+    "Duplicate-derived profile save protection requires CRM_DUPLICATE_CONTACT_GUARD_ENABLED and coordinated new web/API/native versions. Older staged clients or already-open old web forms can omit the guard; do not activate them as protected workflows.",
+    "Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -485,24 +488,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:27:48.997Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3UY3a6/typecheck.log"
+      "checkedAt": "2026-12-11T06:35:37.393Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:28:45.199Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3UY3a6/test.log"
+      "checkedAt": "2026-12-11T06:36:34.994Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:28:52.687Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3UY3a6/build.log"
+      "checkedAt": "2026-12-11T06:36:42.464Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T06:29:17.795Z",
-  "verifiedSourceFingerprint": "b643018874e4ad3e2315f6c537049c4adfcb3cd3bc3fb1f47af1ead02a7c4a50"
+  "updatedAt": "2026-12-11T06:37:33.559Z",
+  "verifiedSourceFingerprint": "ddfbb8a1cd453edd33a8f93c2dc47203f4cab0401273d561d81707dffe4845d1"
 }

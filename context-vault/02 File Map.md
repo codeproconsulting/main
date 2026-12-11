@@ -1216,3 +1216,5 @@ Native team expiry preview is implemented in `../Proconsulting-App/src/TeamExpir
 Native duplicate field comparison uses `app/admin/mobile-api.ts` and the mobile repository's `src/DuplicateReview.tsx` and `src/mobile-api.ts`; the shared web comparison remains in `app/admin/crm.server.ts` and `app/admin/duplicate-review.tsx`. [[Sessions/2026-12-11-duplicate-field-comparison]]
 
 Duplicate-to-contact draft handoff uses the native `ContactEnquiries.tsx`, `DuplicateReview.tsx`, and `SharedContact.tsx`; the web handoff uses `app/admin/duplicate-review.tsx`. [[Sessions/2026-12-11-duplicate-field-comparison]]
+
+Assignment timestamps use `app/admin/crm.server.ts`, `manual-leads.server.ts`, `lead-claim.server.ts`, `lead.tsx`, `mobile-api.ts` and `scripts/appwrite-schema.mjs`; native display is in the mobile repository's `src/ContactProfile.tsx`. [[Sessions/2026-12-11-assignment-timestamp]]

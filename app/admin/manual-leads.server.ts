@@ -87,7 +87,7 @@ export async function createManualLead(staff: Staff, form: FormData) {
     }
     const payload = {
       name, email, phone, phoneKey: normalizedPhone, emailKey: email, service, country,
-      source: "Manual entry", stage: "New", owner, priority: "Normal", nextFollowUp: initialDue,
+      source: "Manual entry", stage: "New", owner, ...(process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED==="true"&&owner?{assignedAt:new Date().toISOString()}:{}), priority: "Normal", nextFollowUp: initialDue,
       details: JSON.stringify(notes ? { notes } : {}), version: 1,
       ...(process.env.ENABLE_FIRST_CONTACT_TASKS === "true" ? { firstContactState: policy ? "skipped" : "pending" } : {}),
     };

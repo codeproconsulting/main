@@ -1232,3 +1232,5 @@ Native team document-expiry preview is source-staged behind `CRM_MOBILE_TEAM_DOC
 Native duplicate field comparison is source-staged behind `CRM_MOBILE_DUPLICATE_FIELD_COMPARISON_ENABLED`, default off, alongside existing duplicate review gates. Coordinate target authorization and mobile/device checks before activation. [[Sessions/2026-12-11-duplicate-field-comparison]]
 
 Duplicate-derived shared-contact save protection requires `CRM_DUPLICATE_CONTACT_GUARD_ENABLED`, default off, plus matched API, web and native versions. Older staged clients or already-open prior web forms may omit the provenance; do not regard them as protected. Target concurrency and release acceptance remain pending. [[Sessions/2026-12-11-duplicate-field-comparison]]
+
+`CRM_ASSIGNMENT_TIMESTAMP_ENABLED` is default off and requires the optional `leads.assignedAt` attribute and coordinated owner writers. Reconcile stale timestamps before re-enabling after old writers run; no target schema or release verified. [[Sessions/2026-12-11-assignment-timestamp]]
