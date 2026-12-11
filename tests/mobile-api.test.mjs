@@ -436,6 +436,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const defaultTasks=await(await send("follow-ups?type=General&priority=Normal",auth)).json();assert.equal(defaultTasks.type,'General');assert.equal(defaultTasks.priority,'Normal');assert.ok(defaultTasks.tasks.some(row=>row.id==='task'));assert.ok(!defaultTasks.tasks.some(row=>row.id==='classified-call'));
     const callTasks=await(await send("follow-ups?type=Call&priority=High",auth)).json();assert.deepEqual(callTasks.tasks.map(row=>row.id),['classified-call']);assert.equal((await send("follow-ups?type=invalid",auth)).status,400);
     tasks.splice(taskFilterCount);delete process.env.CRM_TASK_DETAILS_ENABLED;delete process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED;
+    assert.equal((await send("follow-ups?owner=other",auth)).status,404);process.env.CRM_TASK_OWNER_FILTER_ENABLED="true";
+    assert.equal((await send("follow-ups?owner=other",auth)).status,403);role="admin";const ownerTaskCount=tasks.length;tasks.push({...tasks[0],$id:"other-follow-up",owner:"other",leadId:"foreign"});tasks.push({...tasks[0],$id:"unassigned-follow-up",owner:""});tasks.push({...tasks[0],$id:"unassigned-null",owner:null});
+    const ownerView=await(await send("follow-ups?owner=other",auth)).json();assert.equal(ownerView.owner,"other");assert.deepEqual(ownerView.tasks.map(row=>row.id),["other-follow-up"]);const unassignedView=await(await send("follow-ups?owner=-",auth)).json();assert.deepEqual(unassignedView.tasks.map(row=>row.id).sort(),["unassigned-follow-up","unassigned-null"]);assert.equal((await send("follow-ups?owner=bad%2Fid",auth)).status,400);
+    tasks.splice(ownerTaskCount);role="counselor";delete process.env.CRM_TASK_OWNER_FILTER_ENABLED;
+
 
     const originalCount=appointments.length;
     for(let n=15;n>0;n--){

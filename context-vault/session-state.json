@@ -1,42 +1,42 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-11-followup-classification-filter",
+  "sessionId": "2026-12-11-followup-owner-filter",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-FOLLOWUP-CLASSIFICATION-01",
-  "objective": "Filter scoped open follow-ups by type and priority before pagination on web and native, including historical default values.",
+  "activeFeature": "CRM-FOLLOWUP-OWNER-01",
+  "objective": "Filter scoped open follow-ups by assigned counselor or unassigned owner before pagination on web and native for authorized managers.",
   "scope": [
-    "Scoped follow-up type and priority filters combined with due windows",
-    "Web/native queue navigation and legacy classification defaults"
+    "Management-only follow-up owner selection combined with due and classification filters",
+    "Current-role rechecks and explicit limited staff-directory disclosure"
   ],
   "outOfScope": [
-    "Changing or backfilling historical task classifications",
+    "Changing task ownership or assigning unowned tasks",
     "Production deployment and Espo import recovery"
   ],
   "acceptance": [
     {
-      "id": "FOLLOWUP-CLASSIFICATION-SOURCE",
-      "description": "Filter scoped open follow-ups before paging by type and priority on web and native.",
+      "id": "FOLLOWUP-OWNER-SOURCE",
+      "description": "Offer manager-only follow-up owner filtering before pagination on web and native.",
       "status": "pending",
-      "evidence": "Default-off source staged; synthetic legacy default, scoped queue, mobile HTTP, web render and native transport tests pass. Full native navigation and actual target null/index behavior remain pending."
+      "evidence": "Default-off source staged; synthetic role-revocation, pagination, empty/null owner, mobile HTTP, web rendering, native selector and transport tests pass. Full native navigation and actual target query behavior remain pending."
     },
     {
-      "id": "FOLLOWUP-CLASSIFICATION-RELEASE",
-      "description": "Verify target queries and coordinated mobile release.",
+      "id": "FOLLOWUP-OWNER-RELEASE",
+      "description": "Verify target query/index, staff roster and coordinated native release.",
       "status": "pending",
-      "evidence": "No target, phone, deployment or OTA acceptance has occurred; flags remain off."
+      "evidence": "No target, physical phone, deployment or OTA acceptance has occurred; flag remains off."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify full native navigation and account/background handling, target OR/null and classification index behavior, and combined date/type/priority queries before activation. Continue independent approved source work.",
+      "action": "Verify full native navigation and account/background behavior, target owner null/OR/index support, staff roster scope and combined filters before activation. Continue independent approved source work.",
       "files": [
         "app/admin/task-due-filter.ts",
         "app/admin/crm.server.ts",
         "app/admin/tasks.tsx",
         "app/admin/mobile-api.ts",
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx",
+        "/Users/fidaali/Proconsulting-App/src/FollowUpOwnerFilter.tsx",
         "scripts/task-due-preflight.mjs"
       ]
     },
@@ -273,7 +273,8 @@
     "Duplicate education reconciliation is separately gated. Selected blank or unknown source values can replace retained values after an explicit warning. Uncertain profile/audit writes retain both enquiry and staff locks; target and recovery acceptance remain pending.",
     "Duplicate immigration reconciliation is separately gated. Selected blank source values can replace retained values after an explicit warning. Uncertain profile/audit writes retain both enquiry and staff locks; target and recovery acceptance remain pending.",
     "Follow-up date filtering is default off. It uses UTC string comparisons and a 24-hour cutoff token; target indexes, legacy timestamp formatting, real-device navigation and concurrent updates require acceptance. Pages are live, not a snapshot, and offline filtering applies only to saved records.",
-    "Follow-up type/priority filtering uses target OR/null queries for legacy General/Normal defaults; classification attributes and appropriate indexes must exist and be verified. Filtered pages are live and can shift under concurrent edits; target and phone acceptance remain pending."
+    "Follow-up type/priority filtering uses target OR/null queries for legacy General/Normal defaults; classification attributes and appropriate indexes must exist and be verified. Filtered pages are live and can shift under concurrent edits; target and phone acceptance remain pending.",
+    "Manager follow-up owner filtering is separately gated and rechecks current management under the staff lock. Staff selection displays only the first 100 active CRM staff; inactive or additional assignees may be absent. Empty/null unassigned queries, target performance and device behavior remain unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -502,24 +503,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T09:25:57.249Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8yZyNJ/typecheck.log"
+      "checkedAt": "2026-12-11T09:32:41.710Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vIzpHZ/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T09:26:51.770Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8yZyNJ/test.log"
+      "checkedAt": "2026-12-11T09:33:36.052Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vIzpHZ/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T09:26:58.969Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8yZyNJ/build.log"
+      "checkedAt": "2026-12-11T09:33:43.256Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vIzpHZ/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T09:27:07.587Z",
-  "verifiedSourceFingerprint": "0a5ac4a2f92fbe8d891dde359316d93774e3aeb70754daeb7adfdaccac014fc5"
+  "updatedAt": "2026-12-11T09:33:51.669Z",
+  "verifiedSourceFingerprint": "29476ad617a0762c270d0ef0ad9acaf7350e27d27ee70a222b742b8961a21f38"
 }

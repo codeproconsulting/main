@@ -17,3 +17,12 @@ export function parseTaskClassification(type:string|null,priority:string|null){
  if((selectedType||selectedPriority)&&(process.env.CRM_TASK_DETAILS_ENABLED!=='true'||process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED!=='true'))throw new Response('Follow-up classification filters are unavailable.',{status:404});
  return {type:selectedType,priority:selectedPriority};
 }
+
+import {canManage,type Staff} from './domain';
+export function parseTaskOwner(staff:Staff,value:string|null){
+ const owner=value||'';if(!owner)return '';
+ if(process.env.CRM_TASK_OWNER_FILTER_ENABLED!=='true')throw new Response('Follow-up owner filtering is unavailable.',{status:404});
+ if(!staff.active||staff.revocationPending||!canManage(staff))throw new Response('Management access required.',{status:403});
+ if(owner!=='-'&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(owner))throw new Response('Invalid follow-up owner.',{status:400});
+ return owner;
+}

@@ -2114,3 +2114,15 @@ test('follow-up classification filters apply before paging and include legacy de
   assert.throws(()=>parseTaskClassification('unsupported',''),errorStatus(400));delete process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED;assert.throws(()=>parseTaskClassification('Call',''),errorStatus(404));
  }finally{delete process.env.CRM_TASK_DETAILS_ENABLED;delete process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED;}
 });
+
+test('manager follow-up owner filter applies before paging and cannot expand counselor scope',async()=>{
+ const {parseTaskOwner}=await vite.ssrLoadModule('/app/admin/task-due-filter.ts');assert.throws(()=>parseTaskOwner(manager,'other'),errorStatus(404));process.env.CRM_TASK_OWNER_FILTER_ENABLED='true';options.strictQueue=true;
+ try{
+  assert.throws(()=>parseTaskOwner(counselor,'other'),errorStatus(403));assert.throws(()=>parseTaskOwner(manager,'bad/id'),errorStatus(400));assert.equal(parseTaskOwner(manager,'-'),'-');
+  const base={leadId:'synthetic-lead',status:'Open',dueAt:'2030-01-01T00:00:00.000Z'};for(let n=0;n<30;n++)dependencies.tasks.set(`other-${n}`,{$id:`other-${n}`,...base,owner:'other'});
+  dependencies.tasks.set('selected',{$id:'selected',...base,owner:counselor.$id});dependencies.tasks.set('unassigned',{$id:'unassigned',...base,owner:''});dependencies.tasks.set('unassigned-null',{$id:'unassigned-null',...base,owner:null});
+  const selected=await crm.taskPage(manager,1,25,undefined,undefined,counselor.$id);assert.deepEqual(selected.records.map(task=>task.$id),['selected']);assert.equal(selected.hasMore,false);
+  assert.deepEqual((await crm.taskPage(manager,1,25,undefined,undefined,'-')).records.map(task=>task.$id).sort(),['unassigned','unassigned-null']);assert.throws(()=>crm.taskPage(counselor,1,25,undefined,undefined,'other'),errorStatus(403));
+  profiles.set(manager.$id,{...manager,role:'counselor'});await assert.rejects(()=>crm.taskPage(manager,1,25,undefined,undefined,'other'),errorStatus(403));profiles.set(manager.$id,{...manager,revocationPending:'pending'});await assert.rejects(()=>crm.taskPage(manager,1,25,undefined,undefined,'other'),errorStatus(403));
+ }finally{delete process.env.CRM_TASK_OWNER_FILTER_ENABLED;}
+});

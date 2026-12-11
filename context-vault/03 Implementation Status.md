@@ -1573,3 +1573,5 @@ Duplicate immigration profile field review is staged on web/native behind defaul
 Server-side follow-up due-window filtering is staged on web/native behind a default-off gate; target, legacy-date, native navigation and phone acceptance remain pending. [[Sessions/2026-12-11-followup-due-filter]]
 
 Follow-up type and priority filters are staged on web/native behind a default-off gate; actual target OR/null queries, indexes and device acceptance remain pending. [[Sessions/2026-12-11-followup-classification-filter]]
+
+Manager follow-up owner filtering is staged on web/native behind a default-off gate; target queries, current-role and device acceptance remain pending. [[Sessions/2026-12-11-followup-owner-filter]]
