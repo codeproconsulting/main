@@ -18,7 +18,7 @@
       "id": "ASSIGN-TIME-SOURCE",
       "description": "Verify supported assignment writers and scoped web/native display.",
       "status": "pending",
-      "evidence": "Synthetic manual, claim, reassignment, unassignment, unchanged-owner and mobile API checks pass; native typecheck/lint and 401 tests pass (ff4b1c8 local). CRM verifier typecheck/tests/build passed before deployment note. Full writer audit, target schema, browser/device and concurrency acceptance remain pending."
+      "evidence": "Source audit found public intake starts unassigned, legacy/CSV import creates with unknown historic date, and routing/bulk/mobile assignment call updateLead; current manual, claim and owner-change writers are covered. Current writers clear an existing timestamp on owner changes while the flag is disabled. 211 synthetic writer checks and 14 legacy import tests pass; CRM verifier typecheck/tests/build passed before final deployment-note update. Prior native typecheck/lint/401 tests passed. Old binaries, external writers, real schema/concurrency and browser/device remain pending."
     },
     {
       "id": "ASSIGN-TIME-RELEASE",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Audit all owner writers and legacy import/rollback interactions, add any missing guarded writer coverage, then verify scoped web/native display and concurrent assignment. Keep old records unknown and do not alter reminder timing.",
+      "action": "Verify assignment timestamp through routed/bulk writes and concurrent owner changes using production-mode synthetic locks; keep legacy dates unknown and first-response reminder timing unchanged. Coordinate and verify all real writers and schema before release.",
       "files": [
         "app/admin/crm.server.ts",
         "app/admin/manual-leads.server.ts",
@@ -262,7 +262,8 @@
     "Team document preview is default-off. A device viewer may retain a copy independently; the app can only remove its own temporary copy. Scope is rechecked before opening but access changes cannot revoke material already opened.",
     "Mobile duplicate contact-field comparison is separately default-off and exposes contact details to current global managers; target and native device privacy acceptance are pending. Historical enquiries remain unchanged; automatic merge remains unfinished.",
     "Duplicate-derived profile save protection requires CRM_DUPLICATE_CONTACT_GUARD_ENABLED and coordinated new web/API/native versions. Older staged clients or already-open old web forms can omit the guard; do not activate them as protected workflows.",
-    "Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged."
+    "Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged.",
+    "Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -488,24 +489,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:35:37.393Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/typecheck.log"
+      "checkedAt": "2026-12-11T06:39:29.845Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:36:34.994Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/test.log"
+      "checkedAt": "2026-12-11T06:40:26.780Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:36:42.464Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/build.log"
+      "checkedAt": "2026-12-11T06:40:34.538Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T06:37:33.559Z",
-  "verifiedSourceFingerprint": "ddfbb8a1cd453edd33a8f93c2dc47203f4cab0401273d561d81707dffe4845d1"
+  "updatedAt": "2026-12-11T06:40:53.071Z",
+  "verifiedSourceFingerprint": "618e46069e4cfb582dab9205e05187504f74f610bdaf9ce7a3c138de24499488"
 }

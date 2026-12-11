@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ASSIGN-TIME-SOURCE | Verify supported assignment writers and scoped web/native display. | pending | Synthetic manual, claim, reassignment, unassignment, unchanged-owner and mobile API checks pass; native typecheck/lint and 401 tests pass (ff4b1c8 local). CRM verifier typecheck/tests/build passed before deployment note. Full writer audit, target schema, browser/device and concurrency acceptance remain pending. |
+| ASSIGN-TIME-SOURCE | Verify supported assignment writers and scoped web/native display. | pending | Source audit found public intake starts unassigned, legacy/CSV import creates with unknown historic date, and routing/bulk/mobile assignment call updateLead; current manual, claim and owner-change writers are covered. Current writers clear an existing timestamp on owner changes while the flag is disabled. 211 synthetic writer checks and 14 legacy import tests pass; CRM verifier typecheck/tests/build passed before final deployment-note update. Prior native typecheck/lint/401 tests passed. Old binaries, external writers, real schema/concurrency and browser/device remain pending. |
 | ASSIGN-TIME-RELEASE | Verify schema and coordinate all production owner writers before activation. | pending | Optional assignedAt attribute is source-only and flag defaults off. No schema, runtime or worker deployment is verified. |
 
 ## Exact next actions
 
-1. Audit all owner writers and legacy import/rollback interactions, add any missing guarded writer coverage, then verify scoped web/native display and concurrent assignment. Keep old records unknown and do not alter reminder timing.
+1. Verify assignment timestamp through routed/bulk writes and concurrent owner changes using production-mode synthetic locks; keep legacy dates unknown and first-response reminder timing unchanged. Coordinate and verify all real writers and schema before release.
    Files: `app/admin/crm.server.ts`, `app/admin/manual-leads.server.ts`, `app/admin/lead-claim.server.ts`, `scripts/appwrite-schema.mjs`, `app/admin/lead.tsx`, `/Users/fidaali/Proconsulting-App/src/ContactProfile.tsx`
 
 2. Keep duplicate contact save guard, expiry preview, device and target acceptance pending.
@@ -253,12 +253,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Mobile duplicate contact-field comparison is separately default-off and exposes contact details to current global managers; target and native device privacy acceptance are pending. Historical enquiries remain unchanged; automatic merge remains unfinished.
 - Duplicate-derived profile save protection requires CRM_DUPLICATE_CONTACT_GUARD_ENABLED and coordinated new web/API/native versions. Older staged clients or already-open old web forms can omit the guard; do not activate them as protected workflows.
 - Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged.
+- Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T06:35:37.393Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T06:36:34.994Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/test.log`
-- **passed**: `npm run build` (2026-12-11T06:36:42.464Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qcrAcz/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T06:39:29.845Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T06:40:26.780Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/test.log`
+- **passed**: `npm run build` (2026-12-11T06:40:34.538Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-O1ehug/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

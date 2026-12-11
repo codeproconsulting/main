@@ -1541,3 +1541,5 @@ CRM-DUPLICATE-COMPARISON-01 stages mixed-field shared-contact draft preparation 
 CRM-DUPLICATE-COMPARISON-01 stages separately gated save-time source/target version and group checks for duplicate-derived contact drafts. Synthetic stale-target and compatibility checks pass; target concurrency and coordinated web/native release remain pending. [[Sessions/2026-12-11-duplicate-field-comparison]]
 
 CRM-ASSIGNMENT-TIME-01 stages supported assignment timestamps and web/native display behind a default-off flag. Full writer audit and target/device acceptance remain pending; no historical dates are inferred. [[Sessions/2026-12-11-assignment-timestamp]]
+
+CRM-ASSIGNMENT-TIME-01 current owner writers clear prior timestamps when changing owner with the flag off. Source audit and synthetic legacy import/writer checks pass; old binaries, external writes, actual rollback and target remain unverified. [[Sessions/2026-12-11-assignment-timestamp]]

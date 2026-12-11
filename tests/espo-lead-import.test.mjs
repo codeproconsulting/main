@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {planEspoCsv} from '../scripts/espo-lead-plan.mjs';
-import {importEspoPlan} from '../scripts/espo-lead-import.mjs';
+import {importEspoPlan,leadPayload} from '../scripts/espo-lead-import.mjs';
 const csv='id,name,status,owner,email,extra\nA,Synthetic,Open,Agent,a@example.invalid,private source\nB,Synthetic two,Open,Agent,b@example.invalid,extra\n';
 const journal=()=>({owner:'00000000-0000-4000-8000-000000000000',assertClear:async()=>{},begin:async()=>{},intent:async()=>{},confirm:async()=>{},finish:async()=>{}});
 const mapping={sourceSystem:'test',columns:{id:1,name:2,status:3,owner:4,email:5},statusMap:{Open:'New'},ownerMap:{Agent:'staff'}};
@@ -85,3 +85,5 @@ test('target scan pages through all records and fails closed on repeated cursors
 });
 
 test('cooperative pause finishes the current item and releases all locks',async()=>{const {coordinatedImport}=await import('../scripts/espo-lead-import.mjs'),plan=planEspoCsv(csv,mapping),store=target(),events=[];let requested=false,pending=false;store.lockFor=key=>({acquire:async()=>events.push('acquire:'+key),release:async()=>events.push('release:'+key)});const create=store.createLead;store.createLead=async(id,data)=>{await create(id,data);requested=true;};const log={...journal(),begin:async()=>{pending=true;},finish:async()=>{pending=false;}},lock={acquire:async()=>events.push('acquire:import'),release:async()=>events.push('release:import')},progress=[];const result=await coordinatedImport(plan,store,log,lock,{shouldPause:async()=>requested,onProgress:value=>progress.push(value)});assert.equal(result.paused,true);assert.equal(result.created,1);assert.equal(store.docs.size,1);assert.equal(pending,false);assert.ok(events.includes('release:staff:access'));assert.ok(events.some(value=>value.startsWith('release:lead:')));assert.equal(events.at(-1),'release:import');assert.equal(progress.at(-1).phase,'paused');});
+
+test('legacy assignment dates remain unknown rather than being inferred from import time',()=>{const plan=planEspoCsv(csv,mapping),payload=leadPayload(plan.candidates[0]);assert.equal(payload.owner,'staff');assert.equal(Object.hasOwn(payload,'assignedAt'),false);});
