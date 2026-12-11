@@ -431,6 +431,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     tasks.push({...tasks[0],$id:'due-test-upcoming',dueAt:dueSoon});
     const dueResponse=await send(`follow-ups?due=next-day&asOf=${encodeURIComponent(cut)}`,auth);assert.equal(dueResponse.status,200);const dueView=await dueResponse.json();assert.equal(dueView.due,'next-day');assert.equal(dueView.asOf,cut);assert.ok(dueView.tasks.some(row=>row.id==='due-test-upcoming'));assert.ok(!dueView.tasks.some(row=>row.id.startsWith('due-test-overdue-')));
     assert.equal((await send("follow-ups?due=next-day&page=2",auth)).status,400);assert.equal((await send("follow-ups?due=invalid",auth)).status,400);tasks.splice(beforeCount);delete process.env.CRM_TASK_DUE_FILTER_ENABLED;
+    assert.equal((await send("follow-ups?type=Call",auth)).status,404);process.env.CRM_TASK_DETAILS_ENABLED="true";process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED="true";
+    const taskFilterCount=tasks.length;tasks.push({...tasks[0],$id:'classified-call',taskType:'Call',taskPriority:'High'});
+    const defaultTasks=await(await send("follow-ups?type=General&priority=Normal",auth)).json();assert.equal(defaultTasks.type,'General');assert.equal(defaultTasks.priority,'Normal');assert.ok(defaultTasks.tasks.some(row=>row.id==='task'));assert.ok(!defaultTasks.tasks.some(row=>row.id==='classified-call'));
+    const callTasks=await(await send("follow-ups?type=Call&priority=High",auth)).json();assert.deepEqual(callTasks.tasks.map(row=>row.id),['classified-call']);assert.equal((await send("follow-ups?type=invalid",auth)).status,400);
+    tasks.splice(taskFilterCount);delete process.env.CRM_TASK_DETAILS_ENABLED;delete process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED;
 
     const originalCount=appointments.length;
     for(let n=15;n>0;n--){

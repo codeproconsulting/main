@@ -1258,3 +1258,5 @@ Duplicate immigration review requires existing immigration profiles, matching CR
 Follow-up due filters require target query/index and existing timestamp-format acceptance before `CRM_TASK_DUE_FILTER_ENABLED` is enabled; coordinate matching native release. [[Sessions/2026-12-11-followup-due-filter]]
 
 The follow-up due filter has a staged read-only aggregate format/query preflight; its live results are not a transactional snapshot or authorization to enable. See the detailed CRM deployment guide. [[Sessions/2026-12-11-followup-due-filter]]
+
+Follow-up classification filters require optional task attributes, verified OR/null query/index support and a coordinated native/server release before enabling. The read-only preflight can probe query shapes. [[Sessions/2026-12-11-followup-classification-filter]]

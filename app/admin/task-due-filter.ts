@@ -9,3 +9,11 @@ export function parseTaskDueFilter(value:string|null,anchor:string|null,page:num
  if(!Number.isFinite(time)||new Date(time).toISOString()!==cutoff||time>now+60000||time<now-86400000)throw new Response('The follow-up cutoff expired. Reload the first page.',{status:400});
  return {filter:filter as TaskDueFilter,asOf:cutoff};
 }
+
+import {priorities,taskTypes} from './domain';
+export function parseTaskClassification(type:string|null,priority:string|null){
+ const selectedType=type||'',selectedPriority=priority||'';
+ if(selectedType&&!taskTypes.some(value=>value===selectedType)||selectedPriority&&!priorities.some(value=>value===selectedPriority))throw new Response('Invalid follow-up classification filter.',{status:400});
+ if((selectedType||selectedPriority)&&(process.env.CRM_TASK_DETAILS_ENABLED!=='true'||process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED!=='true'))throw new Response('Follow-up classification filters are unavailable.',{status:404});
+ return {type:selectedType,priority:selectedPriority};
+}

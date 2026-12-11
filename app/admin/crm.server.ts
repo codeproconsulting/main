@@ -156,10 +156,15 @@ export async function teamLeadFollowUps(staff:Staff,id:string,after=''){
  }));
 }
 
-export function taskPage(staff: Staff, page: number, size = 25, due?:{filter:'all'|'overdue'|'next-day';asOf:string}) {
+export function taskPage(staff: Staff, page: number, size = 25, due?:{filter:'all'|'overdue'|'next-day';asOf:string}, classification?:{type:string;priority:string}) {
   const filters=[query("equal", "status", ["Open"]), query("orderAsc", "dueAt")];
   if(due?.filter==='overdue')filters.push(query('lessThanEqual','dueAt',[due.asOf]));
   if(due?.filter==='next-day'){filters.push(query('greaterThan','dueAt',[due.asOf]));filters.push(query('lessThanEqual','dueAt',[new Date(Date.parse(due.asOf)+86400000).toISOString()]));}
+  for(const [attribute,value,defaultValue] of [["taskType",classification?.type,"General"],["taskPriority",classification?.priority,"Normal"]] as const){
+    if(!value)continue;
+    if(value===defaultValue)filters.push(query("or",undefined,[{method:"equal",attribute,values:[value,""]},{method:"isNull",attribute}]));
+    else filters.push(query("equal",attribute,[value]));
+  }
   return scopedQueue<Task>(staff, "tasks", filters, page, size);
 }
 

@@ -2100,3 +2100,17 @@ test('server follow-up windows filter before pagination and retain staff scope',
   delete process.env.CRM_TASK_DUE_FILTER_ENABLED;assert.throws(()=>parseTaskDueFilter('overdue',null,1,now),errorStatus(404));
  }finally{delete process.env.CRM_TASK_DUE_FILTER_ENABLED;}
 });
+
+test('follow-up classification filters apply before paging and include legacy defaults',async()=>{
+ process.env.CRM_TASK_DETAILS_ENABLED='true';process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED='true';options.strictQueue=true;
+ try{
+  const {parseTaskClassification}=await vite.ssrLoadModule('/app/admin/task-due-filter.ts');const selected=parseTaskClassification('General','Normal');
+  leads.set('owned',{$id:'owned',owner:counselor.$id,stage:'New'});leads.set('foreign',{$id:'foreign',owner:'other',stage:'New'});
+  const base={leadId:'owned',owner:counselor.$id,status:'Open',dueAt:'2030-01-01T00:00:00.000Z'};
+  for(let i=0;i<30;i++)dependencies.tasks.set(`call-${i}`,{$id:`call-${i}`,...base,taskType:'Call',taskPriority:'High'});
+  dependencies.tasks.set('legacy',{$id:'legacy',...base});dependencies.tasks.set('explicit',{$id:'explicit',...base,taskType:'General',taskPriority:'Normal'});dependencies.tasks.set('foreign',{$id:'foreign',...base,leadId:'foreign',owner:'other'});
+  const page=await crm.taskPage(counselor,1,25,undefined,selected);assert.deepEqual(page.records.map(task=>task.$id).sort(),['explicit','legacy']);assert.equal(page.hasMore,false);
+  dependencies.tasks.set('later',{$id:'later',...base,dueAt:'2030-02-01T00:00:00.000Z'});const combined=await crm.taskPage(counselor,1,25,{filter:'overdue',asOf:'2030-01-02T00:00:00.000Z'},selected);assert.deepEqual(combined.records.map(task=>task.$id).sort(),['explicit','legacy']);
+  assert.throws(()=>parseTaskClassification('unsupported',''),errorStatus(400));delete process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED;assert.throws(()=>parseTaskClassification('Call',''),errorStatus(404));
+ }finally{delete process.env.CRM_TASK_DETAILS_ENABLED;delete process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED;}
+});

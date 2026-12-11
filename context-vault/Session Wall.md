@@ -3,46 +3,46 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-followup-due-filter]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-followup-classification-filter]].
 
 ## Resume here
 
-**Session:** 2026-12-11-followup-due-filter
+**Session:** 2026-12-11-followup-classification-filter
 
-**Active feature:** CRM-FOLLOWUP-DUE-FILTER-01
+**Active feature:** CRM-FOLLOWUP-CLASSIFICATION-01
 
 **State:** in_progress
 
-**Objective:** Filter scoped open follow-ups by overdue or next 24 hours before pagination on web and native, retaining an explicit cutoff.
+**Objective:** Filter scoped open follow-ups by type and priority before pagination on web and native, including historical default values.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped server-side open follow-up time windows and stable pagination cutoff
-- Web and mobile task-list filtering and offline clarity
+- Scoped follow-up type and priority filters combined with due windows
+- Web/native queue navigation and legacy classification defaults
 
 ## Out of scope
 
-- Changing appointment or application schedules
+- Changing or backfilling historical task classifications
 - Production deployment and Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FOLLOWUP-DUE-SOURCE | Filter scoped open follow-ups before paging on web and native with a stable window. | pending | Scoped queue, mobile HTTP, web render and native transport synthetic checks pass; an aggregate read-only target date-format/query preflight is staged. Actual target scan, native full navigation and phone acceptance remain pending. |
-| FOLLOWUP-DUE-RELEASE | Verify target query performance and matching mobile release. | pending | No target, physical phone, deployment or OTA acceptance has occurred; flag defaults off. |
+| FOLLOWUP-CLASSIFICATION-SOURCE | Filter scoped open follow-ups before paging by type and priority on web and native. | pending | Default-off source staged; synthetic legacy default, scoped queue, mobile HTTP, web render and native transport tests pass. Full native navigation and actual target null/index behavior remain pending. |
+| FOLLOWUP-CLASSIFICATION-RELEASE | Verify target queries and coordinated mobile release. | pending | No target, phone, deployment or OTA acceptance has occurred; flags remain off. |
 
 ## Exact next actions
 
-1. Use the staged read-only date preflight only when target verification is explicitly resumed; independently verify native navigation/account transitions and continue approved source work. A clean live scan is not a consistent snapshot.
-   Files: `app/admin/task-due-filter.ts`, `app/admin/crm.server.ts`, `app/admin/tasks.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `scripts/task-due-preflight.mjs`, `deploy/CRM-DEPLOYMENT.md`
+1. Verify full native navigation and account/background handling, target OR/null and classification index behavior, and combined date/type/priority queries before activation. Continue independent approved source work.
+   Files: `app/admin/task-due-filter.ts`, `app/admin/crm.server.ts`, `app/admin/tasks.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `scripts/task-due-preflight.mjs`
 
-2. Continue remaining approved CRM and mobile source backlog; preserve deferred target and phone checks.
+2. Continue remaining approved CRM and native source work while preserving deferred release acceptance.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
-3. Keep duplicate-profile recovery, handoff writer-drain, Finance phone acceptance and Espo import recovery pending.
+3. Keep duplicate-profile recovery, handoff writer-drain, Finance phone and Espo import acceptance pending.
    Files: `context-vault/Sessions/2026-12-11-duplicate-immigration.md`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
@@ -261,12 +261,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Duplicate education reconciliation is separately gated. Selected blank or unknown source values can replace retained values after an explicit warning. Uncertain profile/audit writes retain both enquiry and staff locks; target and recovery acceptance remain pending.
 - Duplicate immigration reconciliation is separately gated. Selected blank source values can replace retained values after an explicit warning. Uncertain profile/audit writes retain both enquiry and staff locks; target and recovery acceptance remain pending.
 - Follow-up date filtering is default off. It uses UTC string comparisons and a 24-hour cutoff token; target indexes, legacy timestamp formatting, real-device navigation and concurrent updates require acceptance. Pages are live, not a snapshot, and offline filtering applies only to saved records.
+- Follow-up type/priority filtering uses target OR/null queries for legacy General/Normal defaults; classification attributes and appropriate indexes must exist and be verified. Filtered pages are live and can shift under concurrent edits; target and phone acceptance remain pending.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T09:19:55.899Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yzJoMt/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T09:20:50.455Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yzJoMt/test.log`
-- **passed**: `npm run build` (2026-12-11T09:20:57.671Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yzJoMt/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T09:25:57.249Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8yZyNJ/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T09:26:51.770Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8yZyNJ/test.log`
+- **passed**: `npm run build` (2026-12-11T09:26:58.969Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8yZyNJ/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

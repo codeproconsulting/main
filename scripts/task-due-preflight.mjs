@@ -19,6 +19,9 @@ export async function inspectTaskDueFormats(list,limit=10000){
  const next=await list({cursor,limit:1});if(!Array.isArray(next)||next.length>1)throw new Error('Invalid scan response.');
  return {scanned,canonical,other,truncated:next.length>0};
 }
+export function classificationQueries(owner,window){
+ return [q('equal','status',['Open']),...(owner?[q('equal','owner',[owner])]:[]),...(window?[q('greaterThan','dueAt',[window.start]),q('lessThanEqual','dueAt',[window.end])]:[]),q('or',undefined,[{method:'equal',attribute:'taskType',values:['General','']},{method:'isNull',attribute:'taskType'}]),q('or',undefined,[{method:'equal',attribute:'taskPriority',values:['Normal','']},{method:'isNull',attribute:'taskPriority'}]),q('orderAsc','dueAt'),q('orderAsc','$id'),q('limit',undefined,[1])];
+}
 async function main(){
  loadEnvironment();const limitText=process.argv.find(value=>value.startsWith('--limit='))?.slice(8)||'10000';if(!/^[1-9]\d{0,5}$/.test(limitText))throw new Error('Invalid scan limit.');const limit=Number(limitText);
  const base=`/databases/${encodeURIComponent(process.env.APPWRITE_DATABASE_ID)}/collections/tasks/documents`;
@@ -26,7 +29,9 @@ async function main(){
  const result=await inspectTaskDueFormats(list,limit);
  // Exercise the exact range and sort shape without exposing returned records.
  const now=new Date().toISOString(),end=new Date(Date.now()+86400000).toISOString();for(const owner of [null,'preflight-no-staff']){const params=new URLSearchParams();for(const item of [q('equal','status',['Open']),...(owner?[q('equal','owner',[owner])]:[]),q('greaterThan','dueAt',[now]),q('lessThanEqual','dueAt',[end]),q('orderAsc','dueAt'),q('orderAsc','$id'),q('limit',undefined,[1])])params.append('queries[]',item);await api(`${base}?${params}`);}
- console.log(JSON.stringify({...result,queryAccepted:true,liveScan:true}));
+ let classificationQueryAccepted=false;
+ if(process.argv.includes('--classification')){for(const owner of [null,'preflight-no-staff'])for(const window of [null,{start:now,end}]){const params=new URLSearchParams();for(const item of classificationQueries(owner,window))params.append('queries[]',item);await api(`${base}?${params}`);}classificationQueryAccepted=true;}
+ console.log(JSON.stringify({...result,queryAccepted:true,classificationQueryAccepted,liveScan:true}));
  if(result.other||result.truncated)process.exitCode=2;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(()=>{console.error('Follow-up date preflight failed. Check private configuration and query access; no records were changed.');process.exitCode=1;});
