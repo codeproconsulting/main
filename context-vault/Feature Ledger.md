@@ -1284,3 +1284,5 @@ CRM-HANDOFF-RECONCILIATION-01 stages explicit operator-reviewed resolution of on
 CRM-HANDOFF-RECONCILIATION-01 stages separately gated, version/time-pinned appointment repair and audit resolution with bounded destination-calendar conflict checks; web/native inspection exposes appointment times. Actual target paging, writer drain, calendar, device and release acceptance remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 CRM-HANDOFF-RECONCILIATION-01 stages separately gated, audit-only recovery of an interrupted resolution using exact plan/evidence and independent maintenance attestations. No linked record or lock is changed; target/crash and authenticated-operator acceptance remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+CRM-HANDOFF-RECONCILIATION-01 stages separately gated, audit-only original-handoff review closure with two bounded linked scans and explicit incomplete-before-image acknowledgment. It does not release locks; target/schema, future-writer, crash and operator acceptance remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]

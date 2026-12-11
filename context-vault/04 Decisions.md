@@ -1126,3 +1126,5 @@ A server-key operator declaration is not an authenticated human identity; resolu
 A booked appointment handoff repair requires an active eligible assignee, pinned slot and complete conflict-free bounded calendar scan; uncertain or excessive scans fail closed. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 A missing or contradictory resolution audit is not recreated during resumption. Server-key operator declarations remain unverified human attribution. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+A reviewed prior handoff state cannot prove no write occurred because the original audit did not capture a complete before image. The staged closure records this explicitly. [[Sessions/2026-12-11-handoff-reconciliation]]

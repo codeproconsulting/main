@@ -24,26 +24,28 @@
       "id": "HANDOFF-RECOVERY",
       "description": "Safely reconcile a verified interrupted handoff with current versions and audited intent.",
       "status": "pending",
-      "evidence": "Default-off selected record repair, separately gated appointment repair, pending repair resolution and separately gated audit-only resolution resumption staged. Thirty-six focused tests, synthetic CLI/private journal and CRM verifier pass; final missing-audit test passed separately. Human identity, target/crash, complete handoff and lock recovery remain unverified."
+      "evidence": "Default-off selected linked-record/appointment repair, audit-resolution resumption and original handoff audit review closure staged. Forty-nine focused tests, synthetic mobile privacy and CRM verifier pass. Target paging/attributes, complete writer coverage, closure interruption recovery, operator identity, quiescence and lock release remain unverified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Design supervised completion or cancellation of the original pending handoff audit with complete linked-state evidence, without assuming historical delegation provenance or releasing retained locks; continue independent approved features if target/quiescence blocks acceptance.",
+      "action": "Resume the approved duplicate survivor and field-conflict workflow; inspect existing web/native comparison, contact-profile guards and dependency moves, then implement the next missing end-to-end capability without changing production records.",
       "files": [
-        "scripts/handoff-repair.mjs",
-        "tests/handoff-repair.test.mjs",
-        "app/admin/calendar.server.ts",
-        "context-vault/Sessions/2026-12-11-handoff-reconciliation.md"
+        "app/admin/duplicate-review.tsx",
+        "app/admin/crm.server.ts",
+        "app/admin/contact-profile.tsx",
+        "/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx",
+        "context-vault/Sessions/2026-12-11-duplicate-field-comparison.md"
       ]
     },
     {
       "order": 2,
-      "action": "Design and implement supervised recovery after writer-drain verification, with version, calendar and audit checks; never bypass retained locks through a client action.",
+      "action": "Keep handoff target/query, closure-audit interruption recovery, human identity, writer-drain and retained-lock acceptance pending; do not enable or perform recovery.",
       "files": [
-        "app/admin/crm.server.ts",
-        "deploy/CRM-DEPLOYMENT.md"
+        "scripts/handoff-repair.mjs",
+        "deploy/CRM-DEPLOYMENT.md",
+        "context-vault/Sessions/2026-12-11-handoff-reconciliation.md"
       ]
     },
     {
@@ -484,31 +486,31 @@
     "documentExpiryReview": "Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.",
     "assignedTiming": "Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.",
     "financeUi": "Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.",
-    "handoffReconciliation": "Default-off audit-only resumption and selected record/appointment repair staged; no target, lock, appointment, deployment or recovery action."
+    "handoffReconciliation": "Default-off web/native inspection and supervised linked-record/appointment/audit review source staged; no target, lock, deployment or recovery action."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:13:16.416Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Icg3p2/typecheck.log"
+      "checkedAt": "2026-12-11T08:28:20.682Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:14:10.253Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Icg3p2/test.log"
+      "checkedAt": "2026-12-11T08:29:14.736Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:14:17.324Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Icg3p2/build.log"
+      "checkedAt": "2026-12-11T08:29:21.830Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T08:14:47.363Z",
-  "verifiedSourceFingerprint": "7ed195cb82ae1edb7ed8f083fd2ee70bde9293c8847bd5b02e2a26afa926bc3a"
+  "updatedAt": "2026-12-11T08:29:56.412Z",
+  "verifiedSourceFingerprint": "b69eee24a520d4d0a6e7df502e5cc2ef0442da0eded619e1a34c5b280725fc43"
 }

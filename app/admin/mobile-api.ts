@@ -697,7 +697,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if(params.resource==="lead-activity-history"){
       const staff=await mobileStaff(request),result=await activityHistoryPage(staff,recordId(request),new URL(request.url).searchParams.get("after")||""),team=canManage(staff)?await listStaff():[],fresh=await mobileStaff(request);allow(fresh.$id===staff.$id&&(!canManage(staff)||canManage(fresh)));await leadFor(fresh,recordId(request));const names=new Map(team.map(person=>[person.$id,person.name]));
-      return reply({next:result.next,activities:result.activities.map(({actor,...entry})=>({...entry,...(entry.changes?{changes:entry.changes.map(change=>change.field==="owner"?{...change,from:change.from?(change.from===staff.$id?"You":names.get(change.from)||"Team member"):"Unassigned",to:change.to?(change.to===staff.$id?"You":names.get(change.to)||"Team member"):"Unassigned"}:change)}:{}),author:actor==="system-repair"&&entry.event.startsWith("Handoff record repair")?"Supervised system repair":actor===staff.$id?"You":names.get(actor)||"Team member"}))});
+      return reply({next:result.next,activities:result.activities.map(({actor,...entry})=>({...entry,...(entry.changes?{changes:entry.changes.map(change=>change.field==="owner"?{...change,from:change.from?(change.from===staff.$id?"You":names.get(change.from)||"Team member"):"Unassigned",to:change.to?(change.to===staff.$id?"You":names.get(change.to)||"Team member"):"Unassigned"}:change)}:{}),author:actor==="system-repair"&&(entry.event.startsWith("Handoff record repair")||entry.event.startsWith("Handoff review closure"))?"Supervised system repair":actor===staff.$id?"You":names.get(actor)||"Team member"}))});
     }
     if (params.resource === "lead-activity") {
       const staff = await mobileStaff(request);
@@ -707,7 +707,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       ]);
       const names = new Map(team.map(person => [person.$id, person.name]));
       return reply({ noteCorrectionsAvailable:true, ...(process.env.CRM_ACTIVITY_HISTORY_ENABLED==="true"?{historyAvailable:true}:{}), activities: activities.map(({actor, ...entry}) => ({
-        ...entry, ...(entry.changes?{changes:entry.changes.map(change=>change.field==="owner"?{...change,from:change.from?(change.from===staff.$id?"You":names.get(change.from)||"Team member"):"Unassigned",to:change.to?(change.to===staff.$id?"You":names.get(change.to)||"Team member"):"Unassigned"}:change)}:{}), author: actor === "system-repair" && entry.event.startsWith("Handoff record repair") ? "Supervised system repair" : actor === staff.$id ? "You" : names.get(actor) || "Team member",
+        ...entry, ...(entry.changes?{changes:entry.changes.map(change=>change.field==="owner"?{...change,from:change.from?(change.from===staff.$id?"You":names.get(change.from)||"Team member"):"Unassigned",to:change.to?(change.to===staff.$id?"You":names.get(change.to)||"Team member"):"Unassigned"}:change)}:{}), author: actor === "system-repair" && (entry.event.startsWith("Handoff record repair")||entry.event.startsWith("Handoff review closure")) ? "Supervised system repair" : actor === staff.$id ? "You" : names.get(actor) || "Team member",
       })) });
     }
     if (params.resource === "lead") {

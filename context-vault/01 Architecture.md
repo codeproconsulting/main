@@ -1205,3 +1205,5 @@ Pending handoff-repair audit resolution is staged as an audit-only operator CLI 
 Staged handoff appointment repair checks exact recorded slots and a bounded destination calendar under externally verified exclusive maintenance; the separate flag defaults off. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 Interrupted handoff resolution activities have a separately gated audit-only operator resumption path. Exact evidence and external quiescence are required; it never modifies linked records or locks. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+Original handoff audit review closure is staged behind a separate flag and two bounded linked-state scans. A reviewed prior state is explicitly incomplete; the tool never releases locks. [[Sessions/2026-12-11-handoff-reconciliation]]

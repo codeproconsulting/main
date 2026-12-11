@@ -32,15 +32,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Default-off web/native bounded inspection includes appointment times and separates any partial delegation metadata. Synthetic service/web/native checks and general checks pass; target paging/concurrency, browser/device and operational acceptance remain pending. |
-| HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Default-off selected record repair, separately gated appointment repair, pending repair resolution and separately gated audit-only resolution resumption staged. Thirty-six focused tests, synthetic CLI/private journal and CRM verifier pass; final missing-audit test passed separately. Human identity, target/crash, complete handoff and lock recovery remain unverified. |
+| HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Default-off selected linked-record/appointment repair, audit-resolution resumption and original handoff audit review closure staged. Forty-nine focused tests, synthetic mobile privacy and CRM verifier pass. Target paging/attributes, complete writer coverage, closure interruption recovery, operator identity, quiescence and lock release remain unverified. |
 
 ## Exact next actions
 
-1. Design supervised completion or cancellation of the original pending handoff audit with complete linked-state evidence, without assuming historical delegation provenance or releasing retained locks; continue independent approved features if target/quiescence blocks acceptance.
-   Files: `scripts/handoff-repair.mjs`, `tests/handoff-repair.test.mjs`, `app/admin/calendar.server.ts`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
+1. Resume the approved duplicate survivor and field-conflict workflow; inspect existing web/native comparison, contact-profile guards and dependency moves, then implement the next missing end-to-end capability without changing production records.
+   Files: `app/admin/duplicate-review.tsx`, `app/admin/crm.server.ts`, `app/admin/contact-profile.tsx`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`, `context-vault/Sessions/2026-12-11-duplicate-field-comparison.md`
 
-2. Design and implement supervised recovery after writer-drain verification, with version, calendar and audit checks; never bypass retained locks through a client action.
-   Files: `app/admin/crm.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+2. Keep handoff target/query, closure-audit interruption recovery, human identity, writer-drain and retained-lock acceptance pending; do not enable or perform recovery.
+   Files: `scripts/handoff-repair.mjs`, `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
 
 3. Keep Finance visual/device acceptance and Espo writer-drain recovery pending.
    Files: `context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md`, `docs/ESPO-LEAD-MIGRATION.md`
@@ -257,11 +257,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T08:13:16.416Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Icg3p2/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T08:14:10.253Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Icg3p2/test.log`
-- **passed**: `npm run build` (2026-12-11T08:14:17.324Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Icg3p2/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T08:28:20.682Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T08:29:14.736Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/test.log`
+- **passed**: `npm run build` (2026-12-11T08:29:21.830Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fxyi2B/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -484,6 +484,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **documentExpiryReview**: Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.
 - **assignedTiming**: Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.
 - **financeUi**: Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.
-- **handoffReconciliation**: Default-off audit-only resumption and selected record/appointment repair staged; no target, lock, appointment, deployment or recovery action.
+- **handoffReconciliation**: Default-off web/native inspection and supervised linked-record/appointment/audit review source staged; no target, lock, deployment or recovery action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

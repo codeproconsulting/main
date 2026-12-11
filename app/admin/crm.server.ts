@@ -1250,7 +1250,7 @@ export async function activityFor(staff: Staff, lead: Lead) {
 
 function projectActivities(staff:Staff, documents:Activity[]) {
   return documents.filter(row => row.entityType === "lead" && (canManage(staff) ||
-    !["Contact link change requested", "Duplicate decision requested", "Handoff record repair requested", "Handoff record repaired", "Handoff record repair not applied", "Handoff record repair resolution requested", "Handoff record repair resolution recorded"].includes(row.event))).map(row => {
+    !["Contact link change requested", "Duplicate decision requested", "Handoff record repair requested", "Handoff record repaired", "Handoff record repair not applied", "Handoff record repair resolution requested", "Handoff record repair resolution recorded", "Handoff review closure requested", "Handoff review closure recorded", "Lead handoff review closed"].includes(row.event))).map(row => {
     let detail;
     try { detail = JSON.parse(row.details); } catch { /* Older entries can lack structured details. */ }
     const changes=activityChanges(row.event,detail);

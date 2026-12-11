@@ -1242,3 +1242,5 @@ The staged mobile handoff inspection additionally requires `CRM_MOBILE_HANDOFF_I
 `CRM_HANDOFF_APPOINTMENT_REPAIR_ENABLED` separately gates the staged appointment path; 1,000-row calendar scans fail closed, and target/index and exclusive-maintenance acceptance remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 `CRM_HANDOFF_RESOLUTION_RECOVERY_ENABLED` separately gates staged audit-only resumption; both maintenance attestations and real target/crash acceptance remain required. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+`CRM_HANDOFF_AUDIT_CLOSURE_ENABLED` separately gates staged original-handoff audit review closure. Complete target scans and externally verified exclusive maintenance remain mandatory. [[Sessions/2026-12-11-handoff-reconciliation]]
