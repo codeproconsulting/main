@@ -1,58 +1,56 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-11-handoff-reconciliation",
+  "sessionId": "2026-12-11-duplicate-stage-review",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-HANDOFF-RECONCILIATION-01",
-  "objective": "Implement safe audit-specific inspection and supervised reconciliation of interrupted multi-record enquiry handoffs.",
+  "activeFeature": "CRM-DUPLICATE-STAGE-01",
+  "objective": "Enable an explicit, audited decision for differing duplicate enquiry stages on web and native while preserving original enquiry history.",
   "scope": [
-    "Pending handoff evidence, bounded inspection and safe supervised recovery",
-    "Web and native manager workflows"
+    "Manager-only duplicate stage review and retained-stage decision on web and native",
+    "Existing stage, custom-field, next-action and audit safeguards"
   ],
   "outOfScope": [
-    "Releasing retained locks without verified writer drain",
-    "Production deployment and Espo import recovery"
+    "Production deployment and Espo import recovery",
+    "Automatic merging or closing and reopening enquiries"
   ],
   "acceptance": [
     {
-      "id": "HANDOFF-INSPECTION",
-      "description": "Show bounded audit-specific linked-record status without misclassifying legitimate delegation.",
+      "id": "DUPLICATE-STAGE-SOURCE",
+      "description": "Provide gated, versioned and audited stage decisions for eligible duplicate enquiries.",
       "status": "pending",
-      "evidence": "Default-off web/native bounded inspection includes appointment times and separates any partial delegation metadata. Synthetic service/web/native checks and general checks pass; target paging/concurrency, browser/device and operational acceptance remain pending."
+      "evidence": "Source staged with synthetic service, HTTP and native interaction checks; policy-specific enabled integration, concurrency and rendered acceptance remain pending."
     },
     {
-      "id": "HANDOFF-RECOVERY",
-      "description": "Safely reconcile a verified interrupted handoff with current versions and audited intent.",
+      "id": "DUPLICATE-STAGE-RELEASE",
+      "description": "Verify coordinated target and native release.",
       "status": "pending",
-      "evidence": "Default-off selected linked-record/appointment repair, audit-resolution resumption and original handoff audit review closure staged. Forty-nine focused tests, synthetic mobile privacy and CRM verifier pass. Target paging/attributes, complete writer coverage, closure interruption recovery, operator identity, quiescence and lock release remain unverified."
+      "evidence": "Flags default off. No target, device, deployment or OTA acceptance has been performed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Resume the approved duplicate survivor and field-conflict workflow; inspect existing web/native comparison, contact-profile guards and dependency moves, then implement the next missing end-to-end capability without changing production records.",
+      "action": "Verify stage decisions with custom-field and next-action policy gates enabled, concurrent edits, web rendering and appropriate target acceptance before enabling; continue other approved source work independently of deferred release gates.",
       "files": [
-        "app/admin/duplicate-review.tsx",
         "app/admin/crm.server.ts",
-        "app/admin/contact-profile.tsx",
-        "/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx",
-        "context-vault/Sessions/2026-12-11-duplicate-field-comparison.md"
+        "app/admin/duplicate-review.tsx",
+        "app/admin/mobile-api.ts",
+        "tests/manual-leads.test.mjs",
+        "/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Keep handoff target/query, closure-audit interruption recovery, human identity, writer-drain and retained-lock acceptance pending; do not enable or perform recovery.",
+      "action": "Continue the duplicate survivor and field-conflict workflow beyond stage review; retain source history and explicit approvals.",
       "files": [
-        "scripts/handoff-repair.mjs",
-        "deploy/CRM-DEPLOYMENT.md",
-        "context-vault/Sessions/2026-12-11-handoff-reconciliation.md"
+        "context-vault/Sessions/2026-12-11-duplicate-field-comparison.md"
       ]
     },
     {
       "order": 3,
-      "action": "Keep Finance visual/device acceptance and Espo writer-drain recovery pending.",
+      "action": "Keep handoff writer-drain and retained-lock acceptance, Finance device acceptance and Espo recovery pending.",
       "files": [
-        "context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md",
+        "context-vault/Sessions/2026-12-11-handoff-reconciliation.md",
         "docs/ESPO-LEAD-MIGRATION.md"
       ]
     }
@@ -265,7 +263,8 @@
     "Duplicate-derived profile save protection requires CRM_DUPLICATE_CONTACT_GUARD_ENABLED and coordinated new web/API/native versions. Older staged clients or already-open old web forms can omit the guard; do not activate them as protected workflows.",
     "Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged.",
     "Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling.",
-    "Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only."
+    "Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only.",
+    "Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; policy-gate integration and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -494,24 +493,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:34:34.969Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/typecheck.log"
+      "checkedAt": "2026-12-11T08:39:28.433Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:35:28.648Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/test.log"
+      "checkedAt": "2026-12-11T08:40:22.100Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:35:35.840Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/build.log"
+      "checkedAt": "2026-12-11T08:40:29.270Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T08:35:44.696Z",
-  "verifiedSourceFingerprint": "b69eee24a520d4d0a6e7df502e5cc2ef0442da0eded619e1a34c5b280725fc43"
+  "updatedAt": "2026-12-11T08:40:35.821Z",
+  "verifiedSourceFingerprint": "cb015bdc5daa98f5ad190a1c239e8496f7f5b3103ff3cadbdc6e4b66de59741f"
 }

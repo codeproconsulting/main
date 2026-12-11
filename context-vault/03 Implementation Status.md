@@ -1561,3 +1561,5 @@ Handoff resolution resumption is staged and disabled; real target/crash, operato
 Original handoff audit review closure is source-only and disabled; target/schema, future writer, crash, operator and lock acceptance remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 Mobile Today hierarchy and adjacent section actions are implemented in native source; 404 native tests, typecheck and lint passed. Device visual acceptance and publication are pending. [[Sessions/2026-12-11-mobile-today-design]]
+
+Duplicate stage reconciliation is implemented behind separate default-off web and mobile gates. Synthetic checks pass; policy, concurrency, target and device acceptance remain pending. [[Sessions/2026-12-11-duplicate-stage-review]]

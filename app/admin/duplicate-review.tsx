@@ -2,7 +2,7 @@ import {useStaffDate} from "./display-timezone";
 import { Form, Link, data, useActionData, useLoaderData } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
-import { field, reconcileDuplicatePriority, reconcileDuplicateFollowUp, repointDuplicateReference, moveDuplicateDocument, moveDuplicateAppointment, moveDuplicateApplication, moveDuplicateConsultation, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
+import { field, reconcileDuplicateStage, reconcileDuplicatePriority, reconcileDuplicateFollowUp, repointDuplicateReference, moveDuplicateDocument, moveDuplicateAppointment, moveDuplicateApplication, moveDuplicateConsultation, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
 import { ActionError, Back, PageHeading, Submit } from "./ui";
 import {contactMasterEnabled} from "./contact-master.server";
 
@@ -20,8 +20,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
   try {
     const form = await request.formData();
     const intent = field(form, "intent");
-    const consultation = intent === "move-consultation", application = intent === "move-application", appointment = intent === "move-appointment", document = intent === "move-document", reference = intent === "move-reference", followUpDate = intent === "reconcile-followup-date", priority = intent === "reconcile-priority";
+    const consultation = intent === "move-consultation", application = intent === "move-application", appointment = intent === "move-appointment", document = intent === "move-document", reference = intent === "move-reference", followUpDate = intent === "reconcile-followup-date", priority = intent === "reconcile-priority", stage = intent === "reconcile-stage";
     if (consultation) await moveDuplicateConsultation(staff, params.id ?? "", form);
+    else if (stage) await reconcileDuplicateStage(staff, params.id ?? "", form);
     else if (priority) await reconcileDuplicatePriority(staff, params.id ?? "", form);
     else if (followUpDate) await reconcileDuplicateFollowUp(staff, params.id ?? "", form);
     else if (reference) {
@@ -51,20 +52,20 @@ export async function action({ request, params }: ActionFunctionArgs) {
       form.set("taskVersion", taskVersion ?? "");
       await moveDuplicateTask(staff, params.id ?? "", form);
     }
-    return { success: true, error: "", uncertain: false, consultation, application, appointment, document, reference, followUpDate, priority };
+    return { success: true, error: "", uncertain: false, consultation, application, appointment, document, reference, followUpDate, priority, stage };
   } catch (error) {
     if (error instanceof Response) {
       if (error instanceof UnconfirmedMutation || [400, 409].includes(error.status)) {
-        return data({ success: false, error: await error.text(), uncertain: error instanceof UnconfirmedMutation, consultation: false, application: false, appointment: false, document: false, reference: false, followUpDate: false, priority: false }, { status: error.status });
+        return data({ success: false, error: await error.text(), uncertain: error instanceof UnconfirmedMutation, consultation: false, application: false, appointment: false, document: false, reference: false, followUpDate: false, priority: false, stage: false }, { status: error.status });
       }
       throw error;
     }
-    return data({ success: false, error: "Could not confirm the move. Ask an administrator to reconcile it before retrying.", uncertain: true, consultation: false, application: false, appointment: false, document: false, reference: false, followUpDate: false, priority: false }, { status: 503 });
+    return data({ success: false, error: "Could not confirm the move. Ask an administrator to reconcile it before retrying.", uncertain: true, consultation: false, application: false, appointment: false, document: false, reference: false, followUpDate: false, priority: false, stage: false }, { status: 503 });
   }
 }
 
 export default function DuplicateReview() {const displayDate=useStaffDate();
-  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview, contactMasterAvailable, duplicateContactGuard } = useLoaderData<typeof loader>();
+  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview, stageReviewAvailable, contactMasterAvailable, duplicateContactGuard } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;
   const blocked = checks.some(check => check.blocked);
@@ -73,7 +74,7 @@ export default function DuplicateReview() {const displayDate=useStaffDate();
     <PageHeading eyebrow="CONFIRMED CONTACT" title="Review duplicate enquiry"
       description="Review which enquiry to retain and resolve any linked work before archiving."/>
     <ActionError error={result?.error}/>
-    {result?.success && <p className="crm-success" role="status">{result.priority ? "Priority reconciled on the retained enquiry." : result.followUpDate ? "Follow-up date reconciled on the retained enquiry." : result.reference ? "Duplicate reference updated to the retained enquiry." : result.document ? "Document moved to the retained enquiry." : result.appointment ? "Appointment moved to the retained enquiry." : result.application ? "Application moved to the retained enquiry." : result.consultation ? "Consultation moved to the retained enquiry." : "Follow-up moved to the retained enquiry."}</p>}
+    {result?.success && <p className="crm-success" role="status">{result.stage ? "Stage reconciled on the retained enquiry." : result.priority ? "Priority reconciled on the retained enquiry." : result.followUpDate ? "Follow-up date reconciled on the retained enquiry." : result.reference ? "Duplicate reference updated to the retained enquiry." : result.document ? "Document moved to the retained enquiry." : result.appointment ? "Appointment moved to the retained enquiry." : result.application ? "Application moved to the retained enquiry." : result.consultation ? "Consultation moved to the retained enquiry." : "Follow-up moved to the retained enquiry."}</p>}
     <section className="crm-panel crm-padded">
       <h2>Enquiries</h2>
       <dl className="crm-details">
@@ -127,7 +128,7 @@ export default function DuplicateReview() {const displayDate=useStaffDate();
     </section>
     {fieldReview && <section className="crm-panel crm-padded">
       <h2>Compare enquiry fields</h2>
-      <p>Original submissions and attribution remain on their enquiries. Use the shared contact profile for contact corrections; stages remain separate.</p>
+      <p>Original submissions and attribution remain on their enquiries. Use the shared contact profile for contact corrections. A stage decision changes only the retained enquiry.</p>
       {contactMasterAvailable&&<p><Link to={`/admin/leads/${encodeURIComponent(source.$id)}/contact`}>Open shared contact profile</Link></p>}
       <div className="crm-table-wrap"><table className="crm-table"><thead><tr><th scope="col">Field</th><th scope="col">Would archive</th><th scope="col">Would retain</th></tr></thead><tbody>
         {([ ["Name", "name"], ["Email", "email"], ["Phone", "phone"], ["Stage", "stage"], ["Priority", "priority"], ["Source", "attribution"] ] as const).map(([label,key]) => <tr key={key}><th scope="row">{label}</th><td>{fieldReview.source[key] || "Not provided"}</td><td>{fieldReview.retained[key] || "Not provided"}</td></tr>)}
@@ -144,6 +145,17 @@ export default function DuplicateReview() {const displayDate=useStaffDate();
         <label>Priority to keep<select name="priorityChoice" required defaultValue=""><option value="" disabled>Choose a priority</option><option value="source">Use source priority</option><option value="retained">Keep retained priority</option></select></label>
         <label>Reason for reconciling<textarea name="reason" required maxLength={2000}/></label>
         {result?.uncertain ? <p>Ask an administrator to reconcile the previous change before retrying.</p> : <div><Submit>Reconcile priority</Submit></div>}
+      </Form>}
+    </section>}
+    {stageReviewAvailable && <section className="crm-panel crm-padded">
+      <h2>Reconcile enquiry stage</h2>
+      <p>Choose which open stage to retain. The original enquiry and its stage stay unchanged. Closed enquiries require a separate review.</p>
+      {consultationBlocker ? <p>{consultationBlocker}</p> : <Form method="post" className="crm-form">
+        <input type="hidden" name="intent" value="reconcile-stage"/><input type="hidden" name="retainedEnquiry" value={retained.$id}/>
+        <input type="hidden" name="version" value={source.version}/><input type="hidden" name="targetVersion" value={retained.version}/>
+        <label>Stage to keep<select name="stageChoice" required defaultValue=""><option value="" disabled>Choose a stage</option><option value="source">Use source stage: {source.stage}</option><option value="retained">Keep retained stage: {retained.stage}</option></select></label>
+        <label>Reason for reconciling<textarea name="reason" required maxLength={2000}/></label>
+        {result?.uncertain ? <p>Ask an administrator to reconcile the previous change before retrying.</p> : <div><Submit>Reconcile stage</Submit></div>}
       </Form>}
     </section>}
     {followUpDateAvailable && <section className="crm-panel crm-padded">

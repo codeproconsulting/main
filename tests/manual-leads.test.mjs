@@ -1285,6 +1285,30 @@ test('duplicate field review and priority choice preserve original enquiry attri
  delete process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED;
 });
 
+test('duplicate stage decisions preserve the source and reject unsafe states',async()=>{
+ const base={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,owner:counselor.$id};
+ const fields=form({retainedEnquiry:'retained',stageChoice:'source',reason:'Review',version:'1',targetVersion:'1'});
+ process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED='true';
+ try {
+  leads=new Map([['source',{...base,$id:'source',stage:'Contacted'}],['retained',{...base,$id:'retained',stage:'New',intakeRouting:'pending'}]]);activities=new Map();
+  await assert.rejects(()=>crm.reconcileDuplicateStage(manager,'source',fields),errorStatus(404));process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED='true';
+  await assert.rejects(()=>crm.reconcileDuplicateStage(counselor,'source',fields),errorStatus(403));
+  leads.get('source').stage='Lost';await assert.rejects(()=>crm.reconcileDuplicateStage(manager,'source',fields),errorStatus(409));
+  leads.get('source').stage='Converted';await assert.rejects(()=>crm.reconcileDuplicateStage(manager,'source',fields),errorStatus(409));
+  leads.get('source').stage='Contacted';leads.get('source').version=2;await assert.rejects(()=>crm.reconcileDuplicateStage(manager,'source',fields),errorStatus(409));leads.get('source').version=1;
+  leads.get('retained').teamId='other';await assert.rejects(()=>crm.reconcileDuplicateStage(manager,'source',fields),errorStatus(409));leads.get('retained').teamId='';
+  await crm.reconcileDuplicateStage(manager,'source',fields);assert.equal(leads.get('source').stage,'Contacted');assert.equal(leads.get('retained').stage,'Contacted');assert.equal(leads.get('retained').version,2);assert.equal(leads.get('retained').intakeRouting,'');
+  fields.set('targetVersion','2');fields.set('stageChoice','retained');await crm.reconcileDuplicateStage(manager,'source',fields);assert.equal(leads.get('retained').version,2);
+ } finally {delete process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED;delete process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED;}
+});
+
+test('uncertain duplicate stage writes retain both enquiry and staff locks',async()=>{
+ const base={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,owner:counselor.$id};
+ process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED='true';process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED='true';process.env.NODE_ENV='production';
+ try {for(const phase of ['audit','write','final-audit']){leads=new Map([['source',{...base,$id:'source',stage:'Contacted'}],['retained',{...base,$id:'retained',stage:'New'}]]);activities=new Map();dependencies.locks=new Map();options={};if(phase==='audit')options.failAudit=true;else options.failPatch=phase==='write'?'leads':'activities';await assert.rejects(()=>crm.reconcileDuplicateStage(manager,'source',form({retainedEnquiry:'retained',stageChoice:'source',reason:'Review',version:'1',targetVersion:'1'})),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(leads.get('retained').stage,phase==='final-audit'?'Contacted':'New');}}
+ finally{delete process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED;delete process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED;process.env.NODE_ENV='test';}
+});
+
 test('duplicate priority ambiguity retains enquiry and staff locks',async()=>{
  const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id};process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED='true';process.env.NODE_ENV='production';
  try {for(const phase of ['audit','write','final-audit']){leads=new Map([['source',{...lead,$id:'source',priority:'Urgent'}],['retained',{...lead,$id:'retained',priority:'Normal'}]]);activities=new Map();dependencies.locks=new Map();options={};if(phase==='audit')options.failAudit=true;else options.failPatch=phase==='write'?'leads':'activities';await assert.rejects(()=>crm.reconcileDuplicatePriority(manager,'source',form({retainedEnquiry:'retained',priorityChoice:'source',reason:'Review',version:'1',targetVersion:'1'})),e=>e instanceof crm.UnconfirmedMutation);assert.equal(dependencies.locks.size,3);assert.equal(leads.get('retained').priority,phase==='final-audit'?'Urgent':'Normal');}}

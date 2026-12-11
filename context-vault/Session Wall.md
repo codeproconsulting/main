@@ -3,47 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-handoff-reconciliation]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-duplicate-stage-review]].
 
 ## Resume here
 
-**Session:** 2026-12-11-handoff-reconciliation
+**Session:** 2026-12-11-duplicate-stage-review
 
-**Active feature:** CRM-HANDOFF-RECONCILIATION-01
+**Active feature:** CRM-DUPLICATE-STAGE-01
 
 **State:** in_progress
 
-**Objective:** Implement safe audit-specific inspection and supervised reconciliation of interrupted multi-record enquiry handoffs.
+**Objective:** Enable an explicit, audited decision for differing duplicate enquiry stages on web and native while preserving original enquiry history.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Pending handoff evidence, bounded inspection and safe supervised recovery
-- Web and native manager workflows
+- Manager-only duplicate stage review and retained-stage decision on web and native
+- Existing stage, custom-field, next-action and audit safeguards
 
 ## Out of scope
 
-- Releasing retained locks without verified writer drain
 - Production deployment and Espo import recovery
+- Automatic merging or closing and reopening enquiries
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Default-off web/native bounded inspection includes appointment times and separates any partial delegation metadata. Synthetic service/web/native checks and general checks pass; target paging/concurrency, browser/device and operational acceptance remain pending. |
-| HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Default-off selected linked-record/appointment repair, audit-resolution resumption and original handoff audit review closure staged. Forty-nine focused tests, synthetic mobile privacy and CRM verifier pass. Target paging/attributes, complete writer coverage, closure interruption recovery, operator identity, quiescence and lock release remain unverified. |
+| DUPLICATE-STAGE-SOURCE | Provide gated, versioned and audited stage decisions for eligible duplicate enquiries. | pending | Source staged with synthetic service, HTTP and native interaction checks; policy-specific enabled integration, concurrency and rendered acceptance remain pending. |
+| DUPLICATE-STAGE-RELEASE | Verify coordinated target and native release. | pending | Flags default off. No target, device, deployment or OTA acceptance has been performed. |
 
 ## Exact next actions
 
-1. Resume the approved duplicate survivor and field-conflict workflow; inspect existing web/native comparison, contact-profile guards and dependency moves, then implement the next missing end-to-end capability without changing production records.
-   Files: `app/admin/duplicate-review.tsx`, `app/admin/crm.server.ts`, `app/admin/contact-profile.tsx`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`, `context-vault/Sessions/2026-12-11-duplicate-field-comparison.md`
+1. Verify stage decisions with custom-field and next-action policy gates enabled, concurrent edits, web rendering and appropriate target acceptance before enabling; continue other approved source work independently of deferred release gates.
+   Files: `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`
 
-2. Keep handoff target/query, closure-audit interruption recovery, human identity, writer-drain and retained-lock acceptance pending; do not enable or perform recovery.
-   Files: `scripts/handoff-repair.mjs`, `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
+2. Continue the duplicate survivor and field-conflict workflow beyond stage review; retain source history and explicit approvals.
+   Files: `context-vault/Sessions/2026-12-11-duplicate-field-comparison.md`
 
-3. Keep Finance visual/device acceptance and Espo writer-drain recovery pending.
-   Files: `context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md`, `docs/ESPO-LEAD-MIGRATION.md`
+3. Keep handoff writer-drain and retained-lock acceptance, Finance device acceptance and Espo recovery pending.
+   Files: `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
 
@@ -255,12 +255,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged.
 - Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling.
 - Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only.
+- Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; policy-gate integration and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T08:34:34.969Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T08:35:28.648Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/test.log`
-- **passed**: `npm run build` (2026-12-11T08:35:35.840Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6kUUT6/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T08:39:28.433Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T08:40:22.100Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/test.log`
+- **passed**: `npm run build` (2026-12-11T08:40:29.270Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Gy5mz2/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

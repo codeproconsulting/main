@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 11, 2026, 1:28 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 11, 2026, 1:39 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,8 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `scripts/handoff-repair.mjs`
-- `tests/handoff-repair.test.mjs`
+- `app/admin/crm.server.ts`
+- `app/admin/duplicate-review.tsx`
+- `app/admin/mobile-api.ts`
+- `tests/manual-leads.test.mjs`
+- `tests/mobile-api.test.mjs`

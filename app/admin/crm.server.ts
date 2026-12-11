@@ -752,6 +752,42 @@ export async function reconcileDuplicatePriority(staff: Staff, sourceId: string,
   })));
 }
 
+export async function reconcileDuplicateStage(staff: Staff, sourceId: string, form: FormData) {
+  if (process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED !== "true" || process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED !== "true") throw new Response("Duplicate field review is not enabled.", { status: 404 });
+  allow(staff.active && !staff.revocationPending && canManage(staff));
+  const retainedId = field(form, "retainedEnquiry", 36), reason = field(form, "reason", 2000), choice = field(form, "stageChoice", 20);
+  const sourceVersion = field(form, "version"), retainedVersion = field(form, "targetVersion");
+  if (sourceId === retainedId || ![sourceId, retainedId].every(id => enquiryIdPattern.test(id)) ||
+      ![sourceVersion, retainedVersion].every(version => /^[1-9][0-9]*$/.test(version) && Number.isSafeInteger(Number(version))) || !["source", "retained"].includes(choice) || !reason) {
+    throw new Response("Choose a stage and enter a reason.", { status: 400 });
+  }
+  const [first, second] = [sourceId, retainedId].sort();
+  return serialized(`lead:${first}`, () => serialized(`lead:${second}`, () => serialized(staffAccessLock, async () => {
+    const actor = await getDocument<Staff>("staff", staff.$id);
+    allow(actor.active && !actor.revocationPending && canManage(actor));
+    const [source, retained] = await Promise.all([leadFor(actor, sourceId), leadFor(actor, retainedId)]);
+    requireDuplicatePair(source, retained);
+    if (String(source.version) !== sourceVersion || String(retained.version) !== retainedVersion || retained.version >= Number.MAX_SAFE_INTEGER) throw new Response("The enquiries changed. Refresh before reconciling stage.", { status: 409 });
+    if (!source.owner || source.owner !== retained.owner || (source.teamId || "") !== (retained.teamId || "") || [...closedLeadStages, "Converted", "converted"].includes(retained.stage) || [...closedLeadStages, "Converted", "converted"].includes(source.stage)) throw new Response("Both enquiries need the same counselor and team, and both enquiries must be open and unconverted.", { status: 409 });
+    if (!stages.some(value => value === source.stage) || !stages.some(value => value === retained.stage)) throw new Response("Review invalid stages before continuing.", { status: 409 });
+    const selected = choice === "source" ? source.stage : retained.stage;
+    const changes = selected === retained.stage ? null : { stage: selected, version: retained.version + 1, ...(retained.intakeRouting === "pending" && selected !== "New" ? { intakeRouting: "" } : {}) };
+    const details = { reason, retainedId, choice, before: { sourceStage: source.stage, retainedStage: retained.stage, retainedVersion: retained.version }, after: changes };
+    const commit = async () => {
+    if (changes && process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED === "true") { const { assignmentNextAction } = await import("./next-action.server"); await assignmentNextAction(retained, {...retained,...changes}); }
+    let event;
+    try { event = await audit(actor, sourceId, "lead", "Duplicate stage reconciliation requested", { ...details, state: "pending" }); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The stage audit could not be confirmed. Ask an administrator to reconcile it."); }
+    if (changes) try { await updateDocument("leads", retainedId, changes); }
+    catch (error) { if (definitiveWriteRejection(error)) throw error; throw new UnconfirmedMutation("The retained stage could not be confirmed. Ask an administrator to reconcile it."); }
+    try { await updateDocument("activities", event.$id, { event: "Duplicate stage reconciled", details: JSON.stringify({ ...details, state: "completed" }) }); }
+    catch { throw new UnconfirmedMutation("The stage decision was recorded but its audit could not be confirmed. Ask an administrator to reconcile it."); }
+    };
+    if (changes && process.env.CRM_CUSTOM_FIELDS_ENABLED === "true") return serialized("custom-fields:definitions", async () => { const { requireCustomFieldsForStage } = await import("./custom-fields.server"); await requireCustomFieldsForStage(retainedId, selected, retained.stage); return commit(); });
+    return commit();
+  })));
+}
+
 export async function previewDuplicate(staff: Staff, sourceId: string, retainedId: string, includePlan = false, requestedPage = 1, requestedConsultationPage = 1, requestedApplicationPage = 1, requestedAppointmentPage = 1, requestedDocumentPage = 1, requestedReferencePage = 1) {
   allow(staff.active && !staff.revocationPending && canManage(staff));
   if (!enquiryIdPattern.test(sourceId) || !enquiryIdPattern.test(retainedId) || sourceId === retainedId) {
@@ -822,6 +858,7 @@ export async function previewDuplicate(staff: Staff, sourceId: string, retainedI
       source: { name: source.name, email: source.email, phone: source.phone, stage: source.stage, priority: source.priority, attribution: source.source },
       retained: { name: retained.name, email: retained.email, phone: retained.phone, stage: retained.stage, priority: retained.priority, attribution: retained.source },
     } : null,
+    stageReviewAvailable: process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED === "true" && process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED === "true" && includePlan,
     followUpDateAvailable: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan,
     sourceFollowUpDate: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan ? source.nextFollowUp || "" : "",
     retainedFollowUpDate: process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED === "true" && includePlan ? retained.nextFollowUp || "" : "",
