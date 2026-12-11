@@ -1529,3 +1529,5 @@ DOC-EXPIRY-REVIEW-01 native preview cleanup now retains an actionable retry afte
 DOC-EXPIRY-REVIEW-01 adds an explicit retry for leftover native team-preview cache files after interrupted cleanup. Synthetic helper and component checks pass; integrated workspace and device acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
 
 DOC-EXPIRY-REVIEW-01 team preview clears app-owned team cache before a new session's first preview and blocks simultaneous downloads. Synthetic session isolation checks pass; clearing is not guaranteed immediately at sign-out, and device/workspace acceptance remains pending. [[Sessions/2026-12-10-document-expiry-review]]
+
+CRM-DUPLICATE-COMPARISON-01 stages manager-only native source/retained field comparison with a separate default-off gate; it does not edit submissions or perform a merge. Synthetic checks pass; target/device/release remain pending. [[Sessions/2026-12-11-duplicate-field-comparison]]

@@ -1228,3 +1228,5 @@ The separately gated native team expiry metadata update is source-only; consult 
 Document-expiry review uses short-lived encrypted continuation tokens derived from the existing session secret. A secret rotation or staff role/team change invalidates previously issued page links; staff can restart the review. This source change has not been deployed or activated. [[Sessions/2026-12-10-document-expiry-review]]
 
 Native team document-expiry preview is source-staged behind `CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_PREVIEW_ENABLED`, default off. Its existing expiry/team/version flags and scanner/private-storage acceptance also apply; device viewer copies cannot be remotely revoked. This is not deployed. [[Sessions/2026-12-10-document-expiry-review]]
+
+Native duplicate field comparison is source-staged behind `CRM_MOBILE_DUPLICATE_FIELD_COMPARISON_ENABLED`, default off, alongside existing duplicate review gates. Coordinate target authorization and mobile/device checks before activation. [[Sessions/2026-12-11-duplicate-field-comparison]]

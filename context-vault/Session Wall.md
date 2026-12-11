@@ -3,44 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-document-expiry-review]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-duplicate-field-comparison]].
 
 ## Resume here
 
-**Session:** 2026-12-10-document-expiry-review
+**Session:** 2026-12-11-duplicate-field-comparison
 
-**Active feature:** DOC-EXPIRY-REVIEW-01
+**Active feature:** CRM-DUPLICATE-COMPARISON-01
 
 **State:** in_progress
 
-**Objective:** Provide a scoped web and native review of expired and soon-expiring client documents without sending customer messages.
+**Objective:** Provide current global managers with a safe mobile comparison of duplicate enquiry fields alongside existing supervised web reconciliation.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Global-management, current-owner and active-team document expiry review
-- Web and native online review and gated team metadata updates
+- Web and native duplicate field comparison and supervised decisions
+- Current role, scope and source/retained version checks
 
 ## Out of scope
 
-- Production deployment, OTA publication, physical-device and target acceptance
+- Automatic or bulk merging, production deployment and OTA publication
 - Espo import recovery pending Hermes writer-drain verification
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Scoped team expiry preview, metadata editing and synthetic shared-storage races are staged. A combined synthetic shell exercises the real document-review, preview and navigation-guard components: temporary copies block exit and unsaved edits require confirmation. Native typecheck/lint and 388 tests pass (afb9c37 local); CRM verifier typecheck/tests/build passes. Actual NativeWorkspace session-expiry integration, target Appwrite/scanner, authenticated browser and physical-device acceptance remain pending. |
-| EXPIRY-RELEASE | Verify target query load, schema and authenticated browser/device before release. | pending | All expiry and update flags default off. Target query/load, real browser/device, deployment and activation remain unverified. |
+| DUP-COMPARE-SOURCE | Verify scoped mobile comparison and existing web decisions. | pending | Synthetic mobile HTTP role, default-off, no-store and field projection checks plus native rendering pass. Native typecheck/lint and 389 tests pass (mobile 4d32a8c local); CRM typecheck/tests/build passed before deployment-doc update. Actual browser, native lifecycle and current target acceptance remain pending. |
+| DUP-COMPARE-RELEASE | Verify target and coordinated web/native release. | pending | New mobile comparison flag defaults off; target role, device, deployed API and OTA not verified. |
 
 ## Exact next actions
 
-1. Continue independent approved duplicate-merge source workflow: inspect the existing supervised moves and the plan, then implement connected survivor/field-conflict reconciliation without automatic name-only merges; keep document-expiry actual NativeWorkspace, target and device acceptance pending.
-   Files: `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`, `app/admin/duplicate-review.tsx`, `app/admin/crm.server.ts`, `context-vault/Feature Ledger.md`
+1. Verify comparison lifecycle on account change/background and scope revocation, then continue implementing remaining approved survivor/field-conflict workflows without changing historical submissions or automatically merging on name.
+   Files: `app/admin/mobile-api.ts`, `app/admin/crm.server.ts`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
-2. Continue the next independent approved feature while preserving external acceptance gates.
-   Files: `context-vault/Feature Ledger.md`
+2. Keep document-expiry NativeWorkspace session-expiry, scanner, target and device acceptance pending.
+   Files: `context-vault/Sessions/2026-12-10-document-expiry-review.md`
 
 3. Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.
    Files: `docs/ESPO-LEAD-MIGRATION.md`
@@ -250,12 +250,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Personal timezone refresh runs only on online Today/More with no protected draft; skipped refresh retries on a later eligible transition. Offline workspace may retain the prior timezone until refreshed.
 - Document expiry review requires version-chain and expiry/owner query support; counselors over 5,000 owned enquiries fail closed. Team web and native expiry metadata updates are staged behind separate gates; actual target and cross-process acceptance remain pending; live results can change, malformed expiries are omitted, and target query/load cost is unverified.
 - Team document preview is default-off. A device viewer may retain a copy independently; the app can only remove its own temporary copy. Scope is rechecked before opening but access changes cannot revoke material already opened.
+- Mobile duplicate contact-field comparison is separately default-off and exposes contact details to current global managers; target and native device privacy acceptance are pending. Historical enquiries remain unchanged; automatic merge remains unfinished.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T06:04:00.687Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IU8NG9/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T06:04:53.132Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IU8NG9/test.log`
-- **passed**: `npm run build` (2026-12-11T06:05:00.098Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IU8NG9/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T06:08:01.433Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c8UvNB/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T06:08:57.675Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c8UvNB/test.log`
+- **passed**: `npm run build` (2026-12-11T06:09:04.881Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c8UvNB/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

@@ -1185,3 +1185,5 @@ Expiry review team continuation: separately gated restricted managers query only
 Expiry team metadata continuation: native team staff can stage status and expiry updates behind an additional default-off gate. The existing document review mutation revalidates current team and enquiry under locks and verifies the expected expiry, version and current replacement chain. This does not inspect file contents. [[Sessions/2026-12-10-document-expiry-review]]
 
 Native restricted-team expiry review can preview scanned supported documents through a separately gated private download. The server rechecks team scope and current version under locks; native rechecks the current review page before opening an isolated temporary copy. [[Sessions/2026-12-10-document-expiry-review]]
+
+The mobile duplicate-review API can project the existing web source/retained field comparison only behind a separate default-off gate, after current global-management and enquiry-version checks. It is online and no-store. [[Sessions/2026-12-11-duplicate-field-comparison]]

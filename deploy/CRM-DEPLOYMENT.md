@@ -912,3 +912,7 @@ The counselor and team scans fail closed above 5,000 scoped enquiries and fetch 
 ### Native team document-expiry preview (source staged)
 
 `CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_PREVIEW_ENABLED` defaults off. It depends on the existing document-expiry, versioning, team-review and mobile-review flags, an active restricted team manager, and a scanned supported document. Coordinate API and native releases, validate the scanner, private storage, current team/lead access, replacements and viewer cleanup on a test device before enabling. Opening a system viewer gives that application a temporary copy that cannot be remotely revoked; the app attempts to remove its own copy on return. Source staging is not evidence that this is deployed or enabled.
+
+### Mobile duplicate field comparison (source staged)
+
+`CRM_MOBILE_DUPLICATE_FIELD_COMPARISON_ENABLED` defaults off and requires the mobile duplicate-review and shared duplicate-field-review capabilities. It exposes contact and attribution fields only to current global-management users during an online, no-store duplicate review. Coordinate the API and native releases and verify authorization, screen privacy and target behavior before enabling. Original submissions are unchanged; this comparison does not perform a merge.

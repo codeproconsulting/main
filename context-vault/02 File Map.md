@@ -1212,3 +1212,5 @@ Native `src/finance-draft.ts` owns the bounded encrypted expense-draft queue and
 Document-expiry shared-lock regression uses `tests/document-expiry-race.test.mjs` and `tests/helpers/document-expiry-race-child.mjs`; its HTTP storage is synthetic, not an Appwrite integration test. [[Sessions/2026-12-10-document-expiry-review]]
 
 Native team expiry preview is implemented in `../Proconsulting-App/src/TeamExpiryPreview.tsx` and the existing native `document-preview.ts` helper; server download checks are in `app/admin/documents.server.ts` and `app/admin/mobile-api.ts`. [[Sessions/2026-12-10-document-expiry-review]]
+
+Native duplicate field comparison uses `app/admin/mobile-api.ts` and the mobile repository's `src/DuplicateReview.tsx` and `src/mobile-api.ts`; the shared web comparison remains in `app/admin/crm.server.ts` and `app/admin/duplicate-review.tsx`. [[Sessions/2026-12-11-duplicate-field-comparison]]

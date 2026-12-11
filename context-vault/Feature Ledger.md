@@ -1258,3 +1258,5 @@ DOC-EXPIRY-REVIEW-01 stages default-off scoped web/native expired and upcoming d
 DOC-EXPIRY-REVIEW-01 team continuation stages separately gated active-team web access and native read-only review queue. Synthetic role/team and authenticated client checks pass; native `3c1140f` is local only. Native team document review actions, target/load and release remain pending. [[Sessions/2026-12-10-document-expiry-review]]
 
 DOC-EXPIRY-REVIEW-01 team metadata continuation stages native team status/expiry edits behind a separate default-off gate, with active-team, prior-expiry, version, replacement and uncertain-write checks. Synthetic service/API/native tests pass; native `8e5594c` local only. Target, multiprocess, device and release acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
+
+CRM-DUPLICATE-COMPARISON-01 stages separately gated, manager-only mobile comparison of source and retained enquiry fields, matching existing web comparison. Synthetic HTTP and native rendering checks pass; mobile 4d32a8c is local. Actual lifecycle/target/device and full merge remain pending. [[Sessions/2026-12-11-duplicate-field-comparison]]

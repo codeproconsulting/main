@@ -1102,3 +1102,5 @@ Native team expiry edits reuse the existing scoped review mutation and require a
 Document-expiry pagination uses an authenticated encrypted, one-hour cursor bound to the staff identity, role and team; this avoids exposing hidden record identifiers while allowing empty pages to advance. Scope remains revalidated on every request, and rotation of the session secret invalidates old cursors. [[Sessions/2026-12-10-document-expiry-review]]
 
 Team expiry preview uses the existing private document storage and an isolated native cache copy, with fresh page revalidation before the system viewer. It is separately default-off; external viewer copies cannot be remotely revoked. [[Sessions/2026-12-10-document-expiry-review]]
+
+Native duplicate contact-field comparison requires its own default-off flag in addition to the existing mobile and shared duplicate review gates, and reuses current global-manager and lead/version checks. It leaves original submissions untouched. [[Sessions/2026-12-11-duplicate-field-comparison]]
