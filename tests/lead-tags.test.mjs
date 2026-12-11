@@ -42,14 +42,17 @@ test('duplicate tag review copies only missing tags with both versions and index
  process.env.CRM_DUPLICATE_TAG_REVIEW_ENABLED='true';process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED='true';
  try{
   for(const id of ['lead-one','lead-two'])Object.assign(stores.leads.get(id),{contactGroup:'group',service:'Education',country:'Italy'});
-  await api.changeLeadTag(counselor,'lead-one',change(0,'add','Germany'));await api.changeLeadTag(counselor,'lead-one',change(1,'add','Italy'));
+  await api.changeLeadTag(counselor,'lead-one',change(0,'add','Germany'));await api.changeLeadTag(counselor,'lead-one',change(1,'add','Italy'));await api.changeLeadTag(counselor,'lead-one',change(2,'add','France'));
   await api.changeLeadTag(counselor,'lead-two',{...change(0,'add','germany'),leadVersion:2});
-  const preview=await api.previewDuplicateTags(manager,'lead-one','lead-two');assert.deepEqual(preview.missing,['Italy']);
-  const input={retainedId:'lead-two',sourceLeadVersion:1,retainedLeadVersion:2,sourceTagVersion:2,retainedTagVersion:1,reason:'Synthetic review'};
+  const preview=await api.previewDuplicateTags(manager,'lead-one','lead-two');assert.deepEqual(preview.missing,['Italy','France']);
+  const input={retainedId:'lead-two',sourceLeadVersion:1,retainedLeadVersion:2,sourceTagVersion:3,retainedTagVersion:1,selected:['Italy'],reason:'Synthetic review'};
   await assert.rejects(()=>api.previewDuplicateTags(counselor,'lead-one','lead-two'),reject(403));
   await assert.rejects(()=>api.copyDuplicateTags(manager,'lead-one',{...input,sourceTagVersion:1}),reject(409));
+  await assert.rejects(()=>api.copyDuplicateTags(manager,'lead-one',{...input,selected:[]}),reject(400));
+  await assert.rejects(()=>api.copyDuplicateTags(manager,'lead-one',{...input,selected:['Germany']}),reject(409));
+  await assert.rejects(()=>api.copyDuplicateTags(manager,'lead-one',{...input,selected:['Italy','ITALY']}),reject(400));
   const result=await api.copyDuplicateTags(manager,'lead-one',input);assert.deepEqual(result,{version:2,copied:1});
-  assert.deepEqual((await api.leadTagsFor(manager,'lead-one')).tags,['Germany','Italy']);assert.deepEqual((await api.leadTagsFor(manager,'lead-two')).tags,['germany','Italy']);
+  assert.deepEqual((await api.leadTagsFor(manager,'lead-one')).tags,['Germany','Italy','France']);assert.deepEqual((await api.leadTagsFor(manager,'lead-two')).tags,['germany','Italy']);
   assert.deepEqual(await api.verifyLeadTagIndex(manager,'lead-two'),{version:2,missing:0,stale:0});assert.ok([...stores.activities.values()].some(row=>row.event==='Duplicate tags copied to retained enquiry'));
   await assert.rejects(()=>api.copyDuplicateTags(manager,'lead-one',input),reject(409));
  }finally{delete process.env.CRM_DUPLICATE_TAG_REVIEW_ENABLED;delete process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED;}
@@ -60,7 +63,7 @@ test('duplicate tag copy rejects unconfirmed contact pairs and retains locks on 
  try{
   for(const id of ['lead-one','lead-two'])Object.assign(stores.leads.get(id),{contactGroup:'group',service:'Education',country:'Italy'});
   await api.changeLeadTag(counselor,'lead-one',change(0,'add','Italy'));
-  const input={retainedId:'lead-two',sourceLeadVersion:1,retainedLeadVersion:2,sourceTagVersion:1,retainedTagVersion:0,reason:'Synthetic review'};
+  const input={retainedId:'lead-two',sourceLeadVersion:1,retainedLeadVersion:2,sourceTagVersion:1,retainedTagVersion:0,selected:['Italy'],reason:'Synthetic review'};
   stores.leads.get('lead-two').country='Germany';await assert.rejects(()=>api.copyDuplicateTags(manager,'lead-one',input),reject(400));stores.leads.get('lead-two').country='Italy';
   failIndex=true;await assert.rejects(()=>api.copyDuplicateTags(manager,'lead-one',input),reject(503));assert.equal(stores.locks.size,3);assert.deepEqual(JSON.parse(stores.lead_tag_sets.get('lead-two').tags),['Italy']);assert.ok([...stores.activities.values()].some(row=>row.event==='Duplicate tag copy requested'));
  }finally{process.env.NODE_ENV='test';delete process.env.CRM_DUPLICATE_TAG_REVIEW_ENABLED;delete process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED;}

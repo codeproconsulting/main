@@ -990,7 +990,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       const staff=await mobileStaff(request),id=recordId(request);if(!canManage(staff))return reply({error:"Management access required."},403);
       if(!isJson(request))return reply({error:"Expected JSON."},415);
       const body=await(await boundedBody(request,4096,"Duplicate tag copy")).text().then(JSON.parse).catch(()=>null);
-      if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.retainedId!=="string"||typeof body.reason!=="string"||![body.sourceLeadVersion,body.retainedLeadVersion,body.sourceTagVersion,body.retainedTagVersion].every(Number.isSafeInteger))return reply({error:"Invalid duplicate tag review."},400);
+      if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.retainedId!=="string"||typeof body.reason!=="string"||!Array.isArray(body.selected)||![body.sourceLeadVersion,body.retainedLeadVersion,body.sourceTagVersion,body.retainedTagVersion].every(Number.isSafeInteger))return reply({error:"Invalid duplicate tag review."},400);
       await copyDuplicateTags(staff,id,body);return reply({saved:true});
     }
     if(params.resource === "duplicate-field-decision"){

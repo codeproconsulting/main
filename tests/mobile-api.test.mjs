@@ -613,7 +613,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     leads.at(-2).stage="Lost";const blockedStagePreview=await(await send("duplicate-preview?id=native-duplicate-fields-source&target=native-duplicate-fields-retained",auth)).json();assert.match(blockedStagePreview.decisions.stage.blocker,/open and unconverted/);assert.equal((await fieldDecision(stageInput)).status,409);leads.at(-2).stage="New";
     assert.equal((await fieldDecision(stageInput)).status,200);delete process.env.CRM_MOBILE_DUPLICATE_STAGE_REVIEW_ENABLED;delete process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED;
     const tagCopy=body=>send("duplicate-tag-copy?id=native-duplicate-fields-source",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
-    const tagInput={retainedId:"native-duplicate-fields-retained",sourceLeadVersion:1,retainedLeadVersion:1,sourceTagVersion:1,retainedTagVersion:0,reason:"Synthetic review"};
+    const tagInput={retainedId:"native-duplicate-fields-retained",sourceLeadVersion:1,retainedLeadVersion:1,sourceTagVersion:1,retainedTagVersion:0,selected:["Italy"],reason:"Synthetic review"};
     assert.equal((await tagCopy(tagInput)).status,404);process.env.CRM_MOBILE_DUPLICATE_TAG_REVIEW_ENABLED="true";process.env.CRM_DUPLICATE_TAG_REVIEW_ENABLED="true";process.env.CRM_LEAD_TAGS_ENABLED="true";
     tagSets.set("native-duplicate-fields-source",{$id:"native-duplicate-fields-source",leadId:"native-duplicate-fields-source",version:1,tags:JSON.stringify(["Italy"])});
     role="counselor";assert.equal((await tagCopy(tagInput)).status,403);role="manager";

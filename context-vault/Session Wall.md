@@ -13,7 +13,7 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **State:** in_progress
 
-**Objective:** Review and explicitly copy missing duplicate-enquiry tags to the retained enquiry on web and native without changing the original tag set.
+**Objective:** Review and explicitly select missing duplicate-enquiry tags to copy to the retained enquiry on web and native without changing the original tag set.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
@@ -31,7 +31,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DUPLICATE-TAGS-SOURCE | Review and copy missing tags safely from source to retained enquiry on web and native. | pending | Source staged behind separate flags; synthetic service, mobile HTTP and native interaction checks pass. Web rendered, broader concurrent-writer and uncertain audit recovery acceptance remain pending. |
+| DUPLICATE-TAGS-SOURCE | Review and copy missing tags safely from source to retained enquiry on web and native. | pending | Web/native per-tag selection requires a reason and validates both enquiry and tag versions and the selected subset; synthetic service, mobile HTTP and native checks pass. Web rendered, concurrent-writer and uncertain audit recovery acceptance remain pending. |
 | DUPLICATE-TAGS-RELEASE | Verify target tag index and coordinated web/native release. | pending | No target, device, deployment or OTA acceptance has been performed; flags remain default off. |
 
 ## Exact next actions
@@ -257,12 +257,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only.
 - Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; actual target policy-gate and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation.
 - Duplicate tag copying is separately gated and preserves source tags. Tag-set or index write uncertainty retains both lead and staff locks; pending audit/index recovery and target concurrency need acceptance before activation.
+- Duplicate tag copy now requires an explicit selected array; older staged clients that omit it are rejected. Coordinated CRM/native release is required.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T08:50:00.956Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T08:50:54.824Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/test.log`
-- **passed**: `npm run build` (2026-12-11T08:51:02.112Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T08:53:43.806Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6VzMLb/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T08:54:37.884Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6VzMLb/test.log`
+- **passed**: `npm run build` (2026-12-11T08:54:45.112Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6VzMLb/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

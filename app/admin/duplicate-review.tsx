@@ -28,7 +28,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
     else if (tags) {
       const versions=[field(form,"version"),field(form,"targetVersion"),field(form,"sourceTagVersion"),field(form,"retainedTagVersion")];
       if(!versions.every(value=>/^(0|[1-9][0-9]*)$/.test(value)))throw new Response("Invalid duplicate tag versions.",{status:400});
-      await copyDuplicateTags(staff,params.id??"",{retainedId:field(form,"retainedEnquiry",36),sourceLeadVersion:Number(versions[0]),retainedLeadVersion:Number(versions[1]),sourceTagVersion:Number(versions[2]),retainedTagVersion:Number(versions[3]),reason:field(form,"reason",1000)});
+      await copyDuplicateTags(staff,params.id??"",{retainedId:field(form,"retainedEnquiry",36),sourceLeadVersion:Number(versions[0]),retainedLeadVersion:Number(versions[1]),sourceTagVersion:Number(versions[2]),retainedTagVersion:Number(versions[3]),selected:form.getAll("selectedTags").filter((value):value is string=>typeof value==="string"),reason:field(form,"reason",1000)});
     }
     else if (stage) await reconcileDuplicateStage(staff, params.id ?? "", form);
     else if (priority) await reconcileDuplicatePriority(staff, params.id ?? "", form);
@@ -159,10 +159,10 @@ export default function DuplicateReview() {const displayDate=useStaffDate();
       <p>Tags stay on the original enquiry. Copying adds missing tags to the retained enquiry without removing its existing tags.</p>
       <p>Original: {tags.source.tags.join(", ") || "None"}</p><p>Retained: {tags.retained.tags.join(", ") || "None"}</p>
       {tags.blocker ? <p>{tags.blocker}</p> : !tags.missing.length ? <p>No missing tags to copy.</p> : <Form method="post" className="crm-form">
-        <p>Will copy: {tags.missing.join(", ")}</p><input type="hidden" name="intent" value="copy-tags"/><input type="hidden" name="retainedEnquiry" value={retained.$id}/>
+        <fieldset><legend>Select tags to copy</legend>{tags.missing.map(tag=><label key={tag}><input type="checkbox" name="selectedTags" value={tag}/>{tag}</label>)}</fieldset><input type="hidden" name="intent" value="copy-tags"/><input type="hidden" name="retainedEnquiry" value={retained.$id}/>
         <input type="hidden" name="version" value={source.version}/><input type="hidden" name="targetVersion" value={retained.version}/><input type="hidden" name="sourceTagVersion" value={tags.source.version}/><input type="hidden" name="retainedTagVersion" value={tags.retained.version}/>
         <label>Reason for copying<textarea name="reason" required maxLength={1000}/></label>
-        {result?.uncertain ? <p>Ask an administrator to reconcile the previous change before retrying.</p> : <div><Submit>Copy missing tags</Submit></div>}
+        {result?.uncertain ? <p>Ask an administrator to reconcile the previous change before retrying.</p> : <div><Submit>Copy selected tags</Submit></div>}
       </Form>}
     </section>}
     {stageReviewAvailable && <section className="crm-panel crm-padded">

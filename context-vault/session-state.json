@@ -4,7 +4,7 @@
   "sessionId": "2026-12-11-duplicate-tags",
   "sessionStatus": "in_progress",
   "activeFeature": "CRM-DUPLICATE-TAGS-01",
-  "objective": "Review and explicitly copy missing duplicate-enquiry tags to the retained enquiry on web and native without changing the original tag set.",
+  "objective": "Review and explicitly select missing duplicate-enquiry tags to copy to the retained enquiry on web and native without changing the original tag set.",
   "scope": [
     "Manager-only duplicate tag comparison and explicit missing-tag copy",
     "Version, audit and optional tag-index consistency"
@@ -18,7 +18,7 @@
       "id": "DUPLICATE-TAGS-SOURCE",
       "description": "Review and copy missing tags safely from source to retained enquiry on web and native.",
       "status": "pending",
-      "evidence": "Source staged behind separate flags; synthetic service, mobile HTTP and native interaction checks pass. Web rendered, broader concurrent-writer and uncertain audit recovery acceptance remain pending."
+      "evidence": "Web/native per-tag selection requires a reason and validates both enquiry and tag versions and the selected subset; synthetic service, mobile HTTP and native checks pass. Web rendered, concurrent-writer and uncertain audit recovery acceptance remain pending."
     },
     {
       "id": "DUPLICATE-TAGS-RELEASE",
@@ -265,7 +265,8 @@
     "Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling.",
     "Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only.",
     "Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; actual target policy-gate and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation.",
-    "Duplicate tag copying is separately gated and preserves source tags. Tag-set or index write uncertainty retains both lead and staff locks; pending audit/index recovery and target concurrency need acceptance before activation."
+    "Duplicate tag copying is separately gated and preserves source tags. Tag-set or index write uncertainty retains both lead and staff locks; pending audit/index recovery and target concurrency need acceptance before activation.",
+    "Duplicate tag copy now requires an explicit selected array; older staged clients that omit it are rejected. Coordinated CRM/native release is required."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -494,24 +495,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:50:00.956Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/typecheck.log"
+      "checkedAt": "2026-12-11T08:53:43.806Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6VzMLb/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:50:54.824Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/test.log"
+      "checkedAt": "2026-12-11T08:54:37.884Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6VzMLb/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:51:02.112Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/build.log"
+      "checkedAt": "2026-12-11T08:54:45.112Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6VzMLb/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T08:51:17.299Z",
-  "verifiedSourceFingerprint": "c70fa6903585c22df68b904d73659819e8996e90b9dd0830eb50cefd5cd46940"
+  "updatedAt": "2026-12-11T08:55:01.598Z",
+  "verifiedSourceFingerprint": "007e72ee888dd513311abd2b5072e82f476e0ccb8a9b3091e1f08ac81b52505c"
 }
