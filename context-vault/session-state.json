@@ -18,7 +18,7 @@
       "id": "EXPIRY-SOURCE",
       "description": "Verify scope, version history, paging and web/mobile workflows.",
       "status": "pending",
-      "evidence": "Synthetic scoped expiry, version, role and uncertain-write checks pass; encrypted staff-bound pagination advances across hidden pages. Team mobile review uses its own scroll container with keyboard taps; six native interaction checks, typecheck and lint pass (mobile bd6d060 local). CRM session verifier typecheck/tests/build pass. Real multiprocess access races, visual layout and authenticated device/browser acceptance remain pending."
+      "evidence": "Separate Node processes using synthetic shared HTTP storage exercised actual document review against replacement, staff revocation and lead-owner reassignment using production-mode locks. Focused checks and CRM verifier typecheck/tests/build passed. Native team metadata interaction checks passed; real Appwrite, authenticated full workspace, browser and device remain pending."
     },
     {
       "id": "EXPIRY-RELEASE",
@@ -30,11 +30,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify native team expiry update through the full workspace lifecycle and test actual cross-process reassignment, revocation and replacement races; preserve target query/load, scanner and device release gates.",
+      "action": "Implement scoped native team document preview for expiry review with fresh staff/team/lead checks, existing scan and temporary-copy safeguards, foreground revalidation and cleanup; then verify the full workspace lifecycle. Keep target Appwrite, scanner, browser and physical-device acceptance deferred.",
       "files": [
-        "app/admin/documents.server.ts",
         "app/admin/document-expiry-review.server.ts",
+        "app/admin/documents.server.ts",
         "app/admin/mobile-api.ts",
+        "/Users/fidaali/Proconsulting-App/src/document-preview.ts",
         "/Users/fidaali/Proconsulting-App/src/DocumentExpiryReview.tsx",
         "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
       ]
@@ -482,24 +483,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:42:57.947Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Yo7umB/typecheck.log"
+      "checkedAt": "2026-12-11T05:45:50.057Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eUv9tP/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:44:02.852Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Yo7umB/test.log"
+      "checkedAt": "2026-12-11T05:46:44.850Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eUv9tP/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:44:15.168Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Yo7umB/build.log"
+      "checkedAt": "2026-12-11T05:46:52.149Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eUv9tP/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T05:44:23.692Z",
-  "verifiedSourceFingerprint": "6310384ae8b15be956bd984a9e88e84972a3ce264f6bf09f0d134d622f58dbf8"
+  "updatedAt": "2026-12-11T05:47:09.039Z",
+  "verifiedSourceFingerprint": "d03c59efd3cc17f0eb7d157660ab00a54d380ba985951274f6460ee73d8ddec6"
 }

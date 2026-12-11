@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Synthetic scoped expiry, version, role and uncertain-write checks pass; encrypted staff-bound pagination advances across hidden pages. Team mobile review uses its own scroll container with keyboard taps; six native interaction checks, typecheck and lint pass (mobile bd6d060 local). CRM session verifier typecheck/tests/build pass. Real multiprocess access races, visual layout and authenticated device/browser acceptance remain pending. |
+| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Separate Node processes using synthetic shared HTTP storage exercised actual document review against replacement, staff revocation and lead-owner reassignment using production-mode locks. Focused checks and CRM verifier typecheck/tests/build passed. Native team metadata interaction checks passed; real Appwrite, authenticated full workspace, browser and device remain pending. |
 | EXPIRY-RELEASE | Verify target query load, schema and authenticated browser/device before release. | pending | All expiry and update flags default off. Target query/load, real browser/device, deployment and activation remain unverified. |
 
 ## Exact next actions
 
-1. Verify native team expiry update through the full workspace lifecycle and test actual cross-process reassignment, revocation and replacement races; preserve target query/load, scanner and device release gates.
-   Files: `app/admin/documents.server.ts`, `app/admin/document-expiry-review.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/DocumentExpiryReview.tsx`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+1. Implement scoped native team document preview for expiry review with fresh staff/team/lead checks, existing scan and temporary-copy safeguards, foreground revalidation and cleanup; then verify the full workspace lifecycle. Keep target Appwrite, scanner, browser and physical-device acceptance deferred.
+   Files: `app/admin/document-expiry-review.server.ts`, `app/admin/documents.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/document-preview.ts`, `/Users/fidaali/Proconsulting-App/src/DocumentExpiryReview.tsx`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
 2. Continue the next independent approved feature while preserving external acceptance gates.
    Files: `context-vault/Feature Ledger.md`
@@ -252,9 +252,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T05:42:57.947Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Yo7umB/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T05:44:02.852Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Yo7umB/test.log`
-- **passed**: `npm run build` (2026-12-11T05:44:15.168Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Yo7umB/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T05:45:50.057Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eUv9tP/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T05:46:44.850Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eUv9tP/test.log`
+- **passed**: `npm run build` (2026-12-11T05:46:52.149Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eUv9tP/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

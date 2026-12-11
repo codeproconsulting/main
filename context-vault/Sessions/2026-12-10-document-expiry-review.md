@@ -23,3 +23,7 @@ The team-only mobile workspace presents document review inside a fixed-height pa
 ## 11 December — separate-process access contention
 
 A local synthetic HTTP Appwrite model and two isolated Node processes exercise actual review, document-version linking and staff-access revocation services with production-mode locks. Replacement and revocation each return a conflict while review holds the applicable lock; after review, replacement and revocation succeed and later stale review is denied. The test confirms final synthetic documents and released locks. Seventeen targeted tests pass. This does not verify real Appwrite atomicity, enquiry reassignment races, crash recovery, native workspace lifecycle, browser or device acceptance. No infrastructure or production data was used.
+
+## 11 December — reassignment contention
+
+The separate-process synthetic HTTP test now exercises the real lead handoff service alongside team document review. A concurrent handoff fails on the held enquiry lock; after review completes, handoff succeeds and the former counselor is denied. The existing team manager can still review because the lead remains in that team; ownership and team are separate fields. CRM verifier typecheck/tests/build pass. Real Appwrite lock behavior, full native workspace lifecycle and authenticated browser/device acceptance remain open. Next implement scoped native preview of team documents, with fresh authorization and temporary-copy cleanup, so managers can inspect content before editing metadata.
