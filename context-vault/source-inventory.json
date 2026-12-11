@@ -575,6 +575,7 @@
   "tests/ghost-link-issues.test.mjs": "bdf2cdcad01124555c651df705d32fb1ebe8a58dc5b996b663af3acafeffcf59",
   "tests/ghost-media-check.test.mjs": "22a47806867abf4b211d2b4e0bd7090ecaa2dfe7ce9ddb8cb92e874620dd748c",
   "tests/ghost-route-manifest.test.mjs": "1c3f600575d64d7f74202a4fe6d0bb8219d21326d25e3035459e520315f7e705",
+  "tests/handoff-inspection-web.test.mjs": "518b87ff3b8a768c9a23683f859c000973f516ac26cb1723e470cf39f5ce7f01",
   "tests/handoff-inspection.test.mjs": "956b2088a35da663565d942bafca8fe8ec731b020feff91cd7c28a8025e88cc0",
   "tests/helpers/cms-preview.mjs": "2a6198df541beedc636089d74f3bb6a02fdc92e787fb4a5c05906e79174d3bcd",
   "tests/helpers/document-expiry-race-child.mjs": "d19c36bf36c159173abdd494935df337f31cb389a22d925a71c0a3da4abb41fc",

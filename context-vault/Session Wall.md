@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Web/native bounded discovery and record-level inspection staged. Synthetic service, direct mobile HTTP gate/role/audit binding, native UI and CRM verifier pass. Record-detail expansion, target pagination/concurrency and device acceptance remain pending. |
+| HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Synthetic web record disclosure and native record disclosure, access denial and late-after-unmount checks pass; CRM verifier and native typecheck/lint/full 403 tests passed before the extra focused lifecycle test. Target pagination, concurrency and device acceptance remain pending. |
 | HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Not implemented. Existing UnconfirmedMutation retains locks; delayed writes and original writer must be drained before targeted operator recovery. |
 
 ## Exact next actions
 
-1. Verify native/web record-detail expansion and stale access, then implement a supervised recovery workflow that requires independently verified writer drain and never bypasses retained locks.
-   Files: `app/admin/handoff-inspection.server.ts`, `app/admin/handoff-inspection.tsx`, `/Users/fidaali/Proconsulting-App/src/HandoffInspection.tsx`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
+1. Design and implement safe supervised handoff recovery with explicit independently verified writer drain, evidence of exact pending audit and linked state, and non-conditional lock deletion constraints. Existing audits lack a complete linked-record manifest; do not infer provenance from owner mismatches.
+   Files: `app/admin/crm.server.ts`, `scripts/espo-recover-confirmed.mjs`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
 
 2. Design and implement supervised recovery after writer-drain verification, with version, calendar and audit checks; never bypass retained locks through a client action.
    Files: `app/admin/crm.server.ts`, `deploy/CRM-DEPLOYMENT.md`
@@ -257,9 +257,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T07:29:42.612Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXceL2/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T07:30:37.564Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXceL2/test.log`
-- **passed**: `npm run build` (2026-12-11T07:30:44.909Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yXceL2/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T07:33:43.299Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Aa1L9u/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T07:34:37.360Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Aa1L9u/test.log`
+- **passed**: `npm run build` (2026-12-11T07:34:44.548Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Aa1L9u/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
