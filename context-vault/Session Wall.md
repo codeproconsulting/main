@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Default-off manager web source and 3 synthetic tests cover audit binding, stale lead, delegation and bounded scans. CRM typecheck, tests and build pass. Mobile, audit discovery, target and non-atomic scan limitations remain. |
+| HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Web/native source includes bounded audit discovery and inspection, gated by default. Five synthetic service checks, two native interaction checks, CRM verifier and native typecheck/lint/403 tests passed. Dedicated mobile HTTP, target pagination/concurrency and physical-device acceptance remain pending. |
 | HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Not implemented. Existing UnconfirmedMutation retains locks; delayed writes and original writer must be drained before targeted operator recovery. |
 
 ## Exact next actions
 
-1. Implement audit discovery and native manager inspection; verify linked-record evidence without bypassing retained locks.
-   Files: `app/admin/handoff-inspection.server.ts`, `app/admin/handoff-inspection.tsx`, `app/admin/mobile-api.ts`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
+1. Add direct mobile HTTP gate, manager scope and audit-binding acceptance for handoff inspection; verify pagination and stale access under synthetic races.
+   Files: `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `app/admin/handoff-inspection.server.ts`, `/Users/fidaali/Proconsulting-App/src/HandoffInspection.tsx`
 
 2. Design and implement supervised recovery after writer-drain verification, with version, calendar and audit checks; never bypass retained locks through a client action.
    Files: `app/admin/crm.server.ts`, `deploy/CRM-DEPLOYMENT.md`
@@ -257,9 +257,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T07:15:08.774Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xGNci2/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T07:16:02.676Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xGNci2/test.log`
-- **passed**: `npm run build` (2026-12-11T07:16:10.102Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xGNci2/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T07:26:14.538Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqMujG/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T07:27:07.931Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqMujG/test.log`
+- **passed**: `npm run build` (2026-12-11T07:27:15.035Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-SqMujG/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -484,6 +484,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **documentExpiryReview**: Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.
 - **assignedTiming**: Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.
 - **financeUi**: Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.
-- **handoffReconciliation**: Existing code reviewed; no inspection or recovery implemented; no target or lock action.
+- **handoffReconciliation**: Default-off web/native discovery and inspection source staged; no target, lock, deployment or recovery action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

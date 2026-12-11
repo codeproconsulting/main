@@ -1220,3 +1220,5 @@ Duplicate-to-contact draft handoff uses the native `ContactEnquiries.tsx`, `Dupl
 Assignment timestamps use `app/admin/crm.server.ts`, `manual-leads.server.ts`, `lead-claim.server.ts`, `lead.tsx`, `mobile-api.ts` and `scripts/appwrite-schema.mjs`; native display is in the mobile repository's `src/ContactProfile.tsx`. [[Sessions/2026-12-11-assignment-timestamp]]
 
 Handoff inspection source: `app/admin/handoff-inspection.server.ts` validates and scans; `app/admin/handoff-inspection.tsx` provides the gated web view; `tests/handoff-inspection.test.mjs` covers synthetic scope and bounds. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+Native handoff inspection: `src/HandoffInspection.tsx` and the mobile API client live in the separate native checkout; the gated HTTP adapter is `app/admin/mobile-api.ts`. [[Sessions/2026-12-11-handoff-reconciliation]]

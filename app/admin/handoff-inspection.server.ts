@@ -22,3 +22,17 @@ export async function inspectHandoff(staff:Staff,leadId:string,auditId:string){
  if(latestLead.version!==lead.version||latestLead.owner!==lead.owner||latestEvent.event!==event.event||latestEvent.details!==event.details)throw new Response('Handoff changed during inspection. Reload.',{status:409});
  return {leadId,auditId,leadVersion:lead.version,leadOwner:lead.owner,priorOwner:before,requestedOwner:after,requestedVersion:details.after.version,tasks:counts[0],applications:counts[1],appointments:counts[2],partial:counts.some(item=>item.partial)};
 }
+
+// Pages scan the enquiry's activity history rather than assuming every requested update was a handoff.
+export async function pendingHandoffs(staff:Staff,leadId:string,after:string){
+ if(process.env.CRM_HANDOFF_INSPECTION_ENABLED!=='true')throw new Response('Handoff inspection is unavailable.',{status:404});
+ if(!idPattern.test(leadId)||(after&&!idPattern.test(after)))throw new Response('Invalid enquiry or cursor.',{status:400});
+ const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&!actor.revocationPending&&canManage(actor));
+ const lead=await getDocument<Lead>('leads',leadId);
+ const page=await listDocuments<Activity>('activities',[query('equal','entityId',[leadId]),query('orderAsc','$id'),query('limit',undefined,[101]),...(after?[query('cursorAfter',undefined,[after])]:[])]);
+ if(page.documents.length>101)throw new Response('Activity history could not be bounded.',{status:503});
+ const rows=page.documents.slice(0,100),seen=new Set<string>(),pending:{id:string;createdAt:string;priorOwner:string;requestedOwner:string}[]=[],unreadable:string[]=[];
+ for(const row of rows){if(!idPattern.test(row.$id)||row.entityId!==leadId||seen.has(row.$id)||row.$id===after)throw new Response('Activity history could not be paged safely.',{status:503});seen.add(row.$id);if(row.entityType!=='lead'||row.event!=='Lead update requested')continue;let details;try{details=JSON.parse(row.details);}catch{unreadable.push(row.$id);continue;}const before=details?.before?.owner,afterOwner=details?.after?.owner;if(details?.state!=='pending'||typeof before!=='string'||typeof afterOwner!=='string'||!Number.isSafeInteger(details?.after?.version)||details.after.version<1){unreadable.push(row.$id);continue;}if(before!==afterOwner)pending.push({id:row.$id,createdAt:row.$createdAt,priorOwner:before,requestedOwner:afterOwner});}
+ const [current,fresh]=await Promise.all([getDocument<Staff>('staff',staff.$id),getDocument<Lead>('leads',leadId)]);allow(current.active&&!current.revocationPending&&canManage(current));if(fresh.version!==lead.version||fresh.owner!==lead.owner)throw new Response('Enquiry changed during discovery. Reload.',{status:409});
+ return {pending,unreadable,next:page.documents.length>100?rows.at(-1)!.$id:'',scanned:rows.length};
+}

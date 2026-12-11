@@ -1270,3 +1270,5 @@ CRM-FINANCE-UI-01 continuation: synthetic Android showed tabs displaced by secon
 CRM-HANDOFF-RECONCILIATION-01 is the next source focus. Inspection identified retained lead/staff/calendar locks after uncertain writes and legitimate delegated tasks whose owners can differ; a safe workflow must use specific pending audit evidence and supervised writer-drain procedures. No recovery or lock bypass is implemented yet. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 CRM-HANDOFF-RECONCILIATION-01 stages a default-off global-manager web inspection by pending audit ID with bounded linked counts, delegated-follow-up separation and rechecks. This is read-only live evidence; audit discovery, native workflow, real target acceptance and supervised recovery remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+CRM-HANDOFF-RECONCILIATION-01 now stages paged pending-audit discovery and separately gated native read-only inspection. Synthetic service/native interaction and general checks pass; dedicated mobile HTTP, target pagination/concurrency, device and supervised recovery remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
