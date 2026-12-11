@@ -1,55 +1,55 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-11-duplicate-stage-review",
+  "sessionId": "2026-12-11-duplicate-tags",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-DUPLICATE-STAGE-01",
-  "objective": "Enable an explicit, audited decision for differing duplicate enquiry stages on web and native while preserving original enquiry history.",
+  "activeFeature": "CRM-DUPLICATE-TAGS-01",
+  "objective": "Review and explicitly copy missing duplicate-enquiry tags to the retained enquiry on web and native without changing the original tag set.",
   "scope": [
-    "Manager-only duplicate stage review and retained-stage decision on web and native",
-    "Existing stage, custom-field, next-action and audit safeguards"
+    "Manager-only duplicate tag comparison and explicit missing-tag copy",
+    "Version, audit and optional tag-index consistency"
   ],
   "outOfScope": [
-    "Production deployment and Espo import recovery",
-    "Automatic merging or closing and reopening enquiries"
+    "Automatic merging or source tag deletion",
+    "Production deployment and Espo import recovery"
   ],
   "acceptance": [
     {
-      "id": "DUPLICATE-STAGE-SOURCE",
-      "description": "Provide gated, versioned and audited stage decisions for eligible duplicate enquiries.",
+      "id": "DUPLICATE-TAGS-SOURCE",
+      "description": "Review and copy missing tags safely from source to retained enquiry on web and native.",
       "status": "pending",
-      "evidence": "Synthetic service tests cover required-field and next-action gates, concurrent ordinary edits, authorization, stale versions, unsafe stages and ambiguous writes. Mobile HTTP and native component checks cover blocked choices; rendered web and target acceptance remain pending."
+      "evidence": "Source staged behind separate flags; synthetic service, mobile HTTP and native interaction checks pass. Web rendered, broader concurrent-writer and uncertain audit recovery acceptance remain pending."
     },
     {
-      "id": "DUPLICATE-STAGE-RELEASE",
-      "description": "Verify coordinated target and native release.",
+      "id": "DUPLICATE-TAGS-RELEASE",
+      "description": "Verify target tag index and coordinated web/native release.",
       "status": "pending",
-      "evidence": "Flags default off. No target, device, deployment or OTA acceptance has been performed."
+      "evidence": "No target, device, deployment or OTA acceptance has been performed; flags remain default off."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete rendered web and target acceptance of duplicate stage review, including actual policy gates; keep release disabled until coordinated CRM/native acceptance. Continue the next approved source feature independently.",
+      "action": "Complete duplicate-tag web rendered and concurrent-writer acceptance; review recovery of pending audit and tag-index partial outcomes before target release. Continue independent approved source work while release gates remain deferred.",
       "files": [
-        "app/admin/crm.server.ts",
+        "app/admin/lead-tags.server.ts",
         "app/admin/duplicate-review.tsx",
-        "app/admin/mobile-api.ts",
-        "tests/manual-leads.test.mjs",
+        "tests/lead-tags.test.mjs",
         "/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Continue the duplicate survivor and field-conflict workflow beyond stage review; retain source history and explicit approvals.",
+      "action": "Continue remaining duplicate survivor and field-conflict workflow while preserving original enquiries and attribution.",
       "files": [
         "context-vault/Sessions/2026-12-11-duplicate-field-comparison.md"
       ]
     },
     {
       "order": 3,
-      "action": "Keep handoff writer-drain and retained-lock acceptance, Finance device acceptance and Espo recovery pending.",
+      "action": "Keep stage-review target, handoff lock recovery, Finance device and Espo import acceptance pending.",
       "files": [
+        "context-vault/Sessions/2026-12-11-duplicate-stage-review.md",
         "context-vault/Sessions/2026-12-11-handoff-reconciliation.md",
         "docs/ESPO-LEAD-MIGRATION.md"
       ]
@@ -264,7 +264,8 @@
     "Assignment timestamp requires additive optional schema and coordinated updated owner writers. If old writers run while the flag is disabled, stored timestamps may become stale; reconcile before re-enabling. Historical dates remain unknown, and first-response reminder timing is unchanged.",
     "Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling.",
     "Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only.",
-    "Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; actual target policy-gate and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation."
+    "Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; actual target policy-gate and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation.",
+    "Duplicate tag copying is separately gated and preserves source tags. Tag-set or index write uncertainty retains both lead and staff locks; pending audit/index recovery and target concurrency need acceptance before activation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -493,24 +494,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:42:55.201Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/typecheck.log"
+      "checkedAt": "2026-12-11T08:50:00.956Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:43:49.494Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/test.log"
+      "checkedAt": "2026-12-11T08:50:54.824Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T08:43:56.824Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/build.log"
+      "checkedAt": "2026-12-11T08:51:02.112Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T08:44:04.073Z",
-  "verifiedSourceFingerprint": "f6212089f42b016ff36a0a6f1de8f5c26b5142fcae8431dc0d90caedd3a237ee"
+  "updatedAt": "2026-12-11T08:51:17.299Z",
+  "verifiedSourceFingerprint": "c70fa6903585c22df68b904d73659819e8996e90b9dd0830eb50cefd5cd46940"
 }

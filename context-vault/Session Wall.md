@@ -3,47 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-duplicate-stage-review]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-duplicate-tags]].
 
 ## Resume here
 
-**Session:** 2026-12-11-duplicate-stage-review
+**Session:** 2026-12-11-duplicate-tags
 
-**Active feature:** CRM-DUPLICATE-STAGE-01
+**Active feature:** CRM-DUPLICATE-TAGS-01
 
 **State:** in_progress
 
-**Objective:** Enable an explicit, audited decision for differing duplicate enquiry stages on web and native while preserving original enquiry history.
+**Objective:** Review and explicitly copy missing duplicate-enquiry tags to the retained enquiry on web and native without changing the original tag set.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Manager-only duplicate stage review and retained-stage decision on web and native
-- Existing stage, custom-field, next-action and audit safeguards
+- Manager-only duplicate tag comparison and explicit missing-tag copy
+- Version, audit and optional tag-index consistency
 
 ## Out of scope
 
+- Automatic merging or source tag deletion
 - Production deployment and Espo import recovery
-- Automatic merging or closing and reopening enquiries
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DUPLICATE-STAGE-SOURCE | Provide gated, versioned and audited stage decisions for eligible duplicate enquiries. | pending | Synthetic service tests cover required-field and next-action gates, concurrent ordinary edits, authorization, stale versions, unsafe stages and ambiguous writes. Mobile HTTP and native component checks cover blocked choices; rendered web and target acceptance remain pending. |
-| DUPLICATE-STAGE-RELEASE | Verify coordinated target and native release. | pending | Flags default off. No target, device, deployment or OTA acceptance has been performed. |
+| DUPLICATE-TAGS-SOURCE | Review and copy missing tags safely from source to retained enquiry on web and native. | pending | Source staged behind separate flags; synthetic service, mobile HTTP and native interaction checks pass. Web rendered, broader concurrent-writer and uncertain audit recovery acceptance remain pending. |
+| DUPLICATE-TAGS-RELEASE | Verify target tag index and coordinated web/native release. | pending | No target, device, deployment or OTA acceptance has been performed; flags remain default off. |
 
 ## Exact next actions
 
-1. Complete rendered web and target acceptance of duplicate stage review, including actual policy gates; keep release disabled until coordinated CRM/native acceptance. Continue the next approved source feature independently.
-   Files: `app/admin/crm.server.ts`, `app/admin/duplicate-review.tsx`, `app/admin/mobile-api.ts`, `tests/manual-leads.test.mjs`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`
+1. Complete duplicate-tag web rendered and concurrent-writer acceptance; review recovery of pending audit and tag-index partial outcomes before target release. Continue independent approved source work while release gates remain deferred.
+   Files: `app/admin/lead-tags.server.ts`, `app/admin/duplicate-review.tsx`, `tests/lead-tags.test.mjs`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`
 
-2. Continue the duplicate survivor and field-conflict workflow beyond stage review; retain source history and explicit approvals.
+2. Continue remaining duplicate survivor and field-conflict workflow while preserving original enquiries and attribution.
    Files: `context-vault/Sessions/2026-12-11-duplicate-field-comparison.md`
 
-3. Keep handoff writer-drain and retained-lock acceptance, Finance device acceptance and Espo recovery pending.
-   Files: `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`, `docs/ESPO-LEAD-MIGRATION.md`
+3. Keep stage-review target, handoff lock recovery, Finance device and Espo import acceptance pending.
+   Files: `context-vault/Sessions/2026-12-11-duplicate-stage-review.md`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
 
@@ -256,12 +256,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Updated assignment writers clear an existing date when changing owner while the flag is off, but older binaries and external writes may still leave stale dates; reconcile before re-enabling.
 - Mobile Today visual hierarchy was updated using the mobile-app-ui-design skill; phone, large text and narrow-screen visual acceptance remain pending. Native commit 7d25c2d is local only.
 - Duplicate stage decisions are separately gated. Only same-owner/team non-closed, non-converted enquiries qualify; actual target policy-gate and concurrency acceptance remain pending. Uncertain writes retain locks and require targeted reconciliation.
+- Duplicate tag copying is separately gated and preserves source tags. Tag-set or index write uncertainty retains both lead and staff locks; pending audit/index recovery and target concurrency need acceptance before activation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T08:42:55.201Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T08:43:49.494Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/test.log`
-- **passed**: `npm run build` (2026-12-11T08:43:56.824Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KiFe5G/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T08:50:00.956Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T08:50:54.824Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/test.log`
+- **passed**: `npm run build` (2026-12-11T08:51:02.112Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bXjwWE/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

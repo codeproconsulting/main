@@ -2,7 +2,7 @@ import {tagMembershipId,tagMembershipIdFromKey} from './lead-tag-membership';
 import {updateTagMemberships,bumpTagIndexEpoch} from './lead-tag-index.server';
 import {AppwriteError,createDocument,getDocument,updateDocument,listDocuments,query} from '~/lib/appwrite.server';
 import {canManage,canUseCRM,type Staff} from './domain';
-import {allow,audit,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation,writableEnquiry} from './crm.server';
+import {allow,audit,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation,writableEnquiry,requireDuplicatePair} from './crm.server';
 type TagRecord={leadId:string;tags:string;version:number};
 const idPattern=/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/;
 function enabled(){if(process.env.CRM_LEAD_TAGS_ENABLED!=='true')throw new Response('Enquiry tags are unavailable.',{status:404});}
@@ -198,4 +198,39 @@ export async function activateTagIndex(staff:Staff,confirmed:boolean){
   catch{throw new UnconfirmedMutation('Tag index activation needs administrator reconciliation.');}
   return {ready:true};
  }));
+}
+
+// Preserve both original tag sets; only explicitly copy missing tags to the retained enquiry.
+function duplicateTagsEnabled(){enabled();if(process.env.CRM_DUPLICATE_TAG_REVIEW_ENABLED!=='true')throw new Response('Duplicate tag review is unavailable.',{status:404});}
+async function duplicateTagContext(staff:Staff,sourceId:string,retainedId:string){
+ const current=await actor(staff);allow(canManage(current));const [source,retained]=await Promise.all([leadFor(current,sourceId),leadFor(current,retainedId)]);requireDuplicatePair(source,retained);
+ const [sourceTags,retainedTags]=await Promise.all([stored(sourceId),stored(retainedId)]);
+ return {current,source,retained,sourceTags,retainedTags};
+}
+function validateDuplicateTagIds(sourceId:string,retainedId:string){if(!idPattern.test(sourceId)||!idPattern.test(retainedId)||sourceId===retainedId)throw new Response('Choose two different enquiries.',{status:400});}
+export async function previewDuplicateTags(staff:Staff,sourceId:string,retainedId:string){
+ duplicateTagsEnabled();validateDuplicateTagIds(sourceId,retainedId);const [first,second]=[sourceId,retainedId].sort();
+ return serialized(`lead:${first}`,()=>serialized(`lead:${second}`,()=>serialized(staffAccessLock,async()=>{
+  const {source,retained,sourceTags,retainedTags}=await duplicateTagContext(staff,sourceId,retainedId);
+  const existing=new Set(retainedTags.tags.map(tag=>tag.toLowerCase()));const missing=sourceTags.tags.filter(tag=>!existing.has(tag.toLowerCase()));
+  const combined=[...retainedTags.tags,...missing];const blocker=combined.length>50||JSON.stringify(combined).length>3000?'Combined tags exceed the retained enquiry limit. Review tags separately.':null;
+  return {sourceLeadVersion:source.version,retainedLeadVersion:retained.version,source:sourceTags,retained:retainedTags,missing,blocker};
+ })));
+}
+export async function copyDuplicateTags(staff:Staff,sourceId:string,input:{retainedId:string;sourceLeadVersion:number;retainedLeadVersion:number;sourceTagVersion:number;retainedTagVersion:number;reason:string}){
+ duplicateTagsEnabled();if(!input||typeof input.retainedId!=='string')throw new Response('Invalid duplicate tag review.',{status:400});validateDuplicateTagIds(sourceId,input.retainedId);
+ if(![input.sourceLeadVersion,input.retainedLeadVersion].every(value=>Number.isSafeInteger(value)&&value>0)||![input.sourceTagVersion,input.retainedTagVersion].every(value=>Number.isSafeInteger(value)&&value>=0)||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>1000)throw new Response('Review both tag sets and enter a reason.',{status:400});
+ const [first,second]=[sourceId,input.retainedId].sort();return serialized(`lead:${first}`,()=>serialized(`lead:${second}`,()=>serialized(staffAccessLock,async()=>{
+  const {current,source,retained,sourceTags,retainedTags}=await duplicateTagContext(staff,sourceId,input.retainedId);
+  if(source.version!==input.sourceLeadVersion||retained.version!==input.retainedLeadVersion||sourceTags.version!==input.sourceTagVersion||retainedTags.version!==input.retainedTagVersion||retainedTags.version>=Number.MAX_SAFE_INTEGER)throw new Response('Enquiries or tags changed. Reload the review.',{status:409});
+  const existing=new Set(retainedTags.tags.map(tag=>tag.toLowerCase())),missing=sourceTags.tags.filter(tag=>!existing.has(tag.toLowerCase()));
+  if(!missing.length)throw new Response('No missing tags to copy. Reload the review.',{status:409});
+  const tags=[...retainedTags.tags,...missing],record={leadId:input.retainedId,tags:JSON.stringify(tags),version:retainedTags.version+1};if(tags.length>50||record.tags.length>3000)throw new Response('Combined tags exceed the retained enquiry limit.',{status:400});
+  const details={retainedId:input.retainedId,sourceTagVersion:sourceTags.version,retainedTagVersion:retainedTags.version,copied:missing,reason:input.reason.trim()};let event;
+  try{event=await audit(current,sourceId,'lead','Duplicate tag copy requested',{...details,state:'pending'});if(retainedTags.version)await updateDocument('lead_tag_sets',input.retainedId,record);else await createDocument('lead_tag_sets',record,input.retainedId);}
+  catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Duplicate tag copy could not be confirmed. Ask an administrator before retrying.');}
+  if(process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==='true')await updateTagMemberships(input.retainedId,retainedTags.tags,tags);
+  try{await updateDocument('activities',event.$id,{event:'Duplicate tags copied to retained enquiry',details:JSON.stringify({...details,state:'completed'})});}catch{throw new UnconfirmedMutation('Duplicate tag copy audit could not be confirmed. Ask an administrator before retrying.');}
+  return {version:record.version,copied:missing.length};
+ })));
 }

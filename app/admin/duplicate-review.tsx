@@ -4,14 +4,17 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
 import { field, reconcileDuplicateStage, reconcileDuplicatePriority, reconcileDuplicateFollowUp, repointDuplicateReference, moveDuplicateDocument, moveDuplicateAppointment, moveDuplicateApplication, moveDuplicateConsultation, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
 import { ActionError, Back, PageHeading, Submit } from "./ui";
+import {previewDuplicateTags,copyDuplicateTags} from "./lead-tags.server";
 import {contactMasterEnabled} from "./contact-master.server";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const staff = await requireStaff(request);
   const search = new URL(request.url).searchParams;
-  return data({...await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1", queuePage(search.get("taskPage")), queuePage(search.get("consultationPage")), queuePage(search.get("applicationPage")), queuePage(search.get("appointmentPage")), queuePage(search.get("documentPage")), queuePage(search.get("referencePage"))),contactMasterAvailable:contactMasterEnabled(),duplicateContactGuard:process.env.CRM_DUPLICATE_CONTACT_GUARD_ENABLED==='true'}, {
-    headers: { "Cache-Control": "private, no-store" },
-  });
+  const sourceId=params.id??"",retainedId=search.get("retain")??"",includePlan=search.get("merge")==="1";
+  const review=await previewDuplicate(staff,sourceId,retainedId,includePlan,queuePage(search.get("taskPage")),queuePage(search.get("consultationPage")),queuePage(search.get("applicationPage")),queuePage(search.get("appointmentPage")),queuePage(search.get("documentPage")),queuePage(search.get("referencePage")));
+  const tags=includePlan&&process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_DUPLICATE_TAG_REVIEW_ENABLED==="true"?await previewDuplicateTags(staff,sourceId,retainedId):null;
+  if(tags&&(tags.sourceLeadVersion!==review.source.version||tags.retainedLeadVersion!==review.retained.version))throw new Response("The enquiries changed. Reload the review.",{status:409});
+  return data({...review,tags,contactMasterAvailable:contactMasterEnabled(),duplicateContactGuard:process.env.CRM_DUPLICATE_CONTACT_GUARD_ENABLED==='true'},{headers:{"Cache-Control":"private, no-store"}});
 }
 
 export async function action({ request, params }: ActionFunctionArgs) {
@@ -20,8 +23,13 @@ export async function action({ request, params }: ActionFunctionArgs) {
   try {
     const form = await request.formData();
     const intent = field(form, "intent");
-    const consultation = intent === "move-consultation", application = intent === "move-application", appointment = intent === "move-appointment", document = intent === "move-document", reference = intent === "move-reference", followUpDate = intent === "reconcile-followup-date", priority = intent === "reconcile-priority", stage = intent === "reconcile-stage";
+    const consultation = intent === "move-consultation", application = intent === "move-application", appointment = intent === "move-appointment", document = intent === "move-document", reference = intent === "move-reference", followUpDate = intent === "reconcile-followup-date", priority = intent === "reconcile-priority", stage = intent === "reconcile-stage", tags = intent === "copy-tags";
     if (consultation) await moveDuplicateConsultation(staff, params.id ?? "", form);
+    else if (tags) {
+      const versions=[field(form,"version"),field(form,"targetVersion"),field(form,"sourceTagVersion"),field(form,"retainedTagVersion")];
+      if(!versions.every(value=>/^(0|[1-9][0-9]*)$/.test(value)))throw new Response("Invalid duplicate tag versions.",{status:400});
+      await copyDuplicateTags(staff,params.id??"",{retainedId:field(form,"retainedEnquiry",36),sourceLeadVersion:Number(versions[0]),retainedLeadVersion:Number(versions[1]),sourceTagVersion:Number(versions[2]),retainedTagVersion:Number(versions[3]),reason:field(form,"reason",1000)});
+    }
     else if (stage) await reconcileDuplicateStage(staff, params.id ?? "", form);
     else if (priority) await reconcileDuplicatePriority(staff, params.id ?? "", form);
     else if (followUpDate) await reconcileDuplicateFollowUp(staff, params.id ?? "", form);
@@ -52,20 +60,20 @@ export async function action({ request, params }: ActionFunctionArgs) {
       form.set("taskVersion", taskVersion ?? "");
       await moveDuplicateTask(staff, params.id ?? "", form);
     }
-    return { success: true, error: "", uncertain: false, consultation, application, appointment, document, reference, followUpDate, priority, stage };
+    return { success: true, error: "", uncertain: false, consultation, application, appointment, document, reference, followUpDate, priority, stage, tags };
   } catch (error) {
     if (error instanceof Response) {
       if (error instanceof UnconfirmedMutation || [400, 409].includes(error.status)) {
-        return data({ success: false, error: await error.text(), uncertain: error instanceof UnconfirmedMutation, consultation: false, application: false, appointment: false, document: false, reference: false, followUpDate: false, priority: false, stage: false }, { status: error.status });
+        return data({ success: false, error: await error.text(), uncertain: error instanceof UnconfirmedMutation, consultation: false, application: false, appointment: false, document: false, reference: false, followUpDate: false, priority: false, stage: false, tags: false }, { status: error.status });
       }
       throw error;
     }
-    return data({ success: false, error: "Could not confirm the move. Ask an administrator to reconcile it before retrying.", uncertain: true, consultation: false, application: false, appointment: false, document: false, reference: false, followUpDate: false, priority: false, stage: false }, { status: 503 });
+    return data({ success: false, error: "Could not confirm the move. Ask an administrator to reconcile it before retrying.", uncertain: true, consultation: false, application: false, appointment: false, document: false, reference: false, followUpDate: false, priority: false, stage: false, tags: false }, { status: 503 });
   }
 }
 
 export default function DuplicateReview() {const displayDate=useStaffDate();
-  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview, stageReviewAvailable, stageReviewBlocker, contactMasterAvailable, duplicateContactGuard } = useLoaderData<typeof loader>();
+  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview, stageReviewAvailable, stageReviewBlocker, tags, contactMasterAvailable, duplicateContactGuard } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;
   const blocked = checks.some(check => check.blocked);
@@ -74,7 +82,7 @@ export default function DuplicateReview() {const displayDate=useStaffDate();
     <PageHeading eyebrow="CONFIRMED CONTACT" title="Review duplicate enquiry"
       description="Review which enquiry to retain and resolve any linked work before archiving."/>
     <ActionError error={result?.error}/>
-    {result?.success && <p className="crm-success" role="status">{result.stage ? "Stage reconciled on the retained enquiry." : result.priority ? "Priority reconciled on the retained enquiry." : result.followUpDate ? "Follow-up date reconciled on the retained enquiry." : result.reference ? "Duplicate reference updated to the retained enquiry." : result.document ? "Document moved to the retained enquiry." : result.appointment ? "Appointment moved to the retained enquiry." : result.application ? "Application moved to the retained enquiry." : result.consultation ? "Consultation moved to the retained enquiry." : "Follow-up moved to the retained enquiry."}</p>}
+    {result?.success && <p className="crm-success" role="status">{result.tags ? "Missing tags copied to the retained enquiry." : result.stage ? "Stage reconciled on the retained enquiry." : result.priority ? "Priority reconciled on the retained enquiry." : result.followUpDate ? "Follow-up date reconciled on the retained enquiry." : result.reference ? "Duplicate reference updated to the retained enquiry." : result.document ? "Document moved to the retained enquiry." : result.appointment ? "Appointment moved to the retained enquiry." : result.application ? "Application moved to the retained enquiry." : result.consultation ? "Consultation moved to the retained enquiry." : "Follow-up moved to the retained enquiry."}</p>}
     <section className="crm-panel crm-padded">
       <h2>Enquiries</h2>
       <dl className="crm-details">
@@ -145,6 +153,16 @@ export default function DuplicateReview() {const displayDate=useStaffDate();
         <label>Priority to keep<select name="priorityChoice" required defaultValue=""><option value="" disabled>Choose a priority</option><option value="source">Use source priority</option><option value="retained">Keep retained priority</option></select></label>
         <label>Reason for reconciling<textarea name="reason" required maxLength={2000}/></label>
         {result?.uncertain ? <p>Ask an administrator to reconcile the previous change before retrying.</p> : <div><Submit>Reconcile priority</Submit></div>}
+      </Form>}
+    </section>}
+    {tags && <section className="crm-panel crm-padded"><h2>Review enquiry tags</h2>
+      <p>Tags stay on the original enquiry. Copying adds missing tags to the retained enquiry without removing its existing tags.</p>
+      <p>Original: {tags.source.tags.join(", ") || "None"}</p><p>Retained: {tags.retained.tags.join(", ") || "None"}</p>
+      {tags.blocker ? <p>{tags.blocker}</p> : !tags.missing.length ? <p>No missing tags to copy.</p> : <Form method="post" className="crm-form">
+        <p>Will copy: {tags.missing.join(", ")}</p><input type="hidden" name="intent" value="copy-tags"/><input type="hidden" name="retainedEnquiry" value={retained.$id}/>
+        <input type="hidden" name="version" value={source.version}/><input type="hidden" name="targetVersion" value={retained.version}/><input type="hidden" name="sourceTagVersion" value={tags.source.version}/><input type="hidden" name="retainedTagVersion" value={tags.retained.version}/>
+        <label>Reason for copying<textarea name="reason" required maxLength={1000}/></label>
+        {result?.uncertain ? <p>Ask an administrator to reconcile the previous change before retrying.</p> : <div><Submit>Copy missing tags</Submit></div>}
       </Form>}
     </section>}
     {stageReviewAvailable && <section className="crm-panel crm-padded">

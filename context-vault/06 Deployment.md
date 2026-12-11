@@ -1246,3 +1246,5 @@ The staged mobile handoff inspection additionally requires `CRM_MOBILE_HANDOFF_I
 `CRM_HANDOFF_AUDIT_CLOSURE_ENABLED` separately gates staged original-handoff audit review closure. Complete target scans and externally verified exclusive maintenance remain mandatory. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 Duplicate stage review is source-only: `CRM_DUPLICATE_STAGE_REVIEW_ENABLED` and `CRM_MOBILE_DUPLICATE_STAGE_REVIEW_ENABLED` default off and require coordinated accepted CRM/native releases and existing duplicate review gates. Do not enable before policy, concurrency and target acceptance. [[Sessions/2026-12-11-duplicate-stage-review]]
+
+Duplicate tag review requires existing tags and duplicate capabilities plus separately gated CRM/native releases. The new review flags remain default off until target index, recovery, role and device acceptance. [[Sessions/2026-12-11-duplicate-tags]]

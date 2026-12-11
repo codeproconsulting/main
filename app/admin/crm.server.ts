@@ -304,7 +304,7 @@ export async function writableEnquiry(staff: Staff, id: string) {
 
 const enquiryIdPattern = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/;
 
-function requireDuplicatePair(source: Lead, retained: Lead) {
+export function requireDuplicatePair(source: Lead, retained: Lead) {
   if (!source.contactGroup || source.contactGroup !== retained.contactGroup ||
       source.duplicateOf || retained.duplicateOf ||
       source.service.trim().toLowerCase() !== retained.service.trim().toLowerCase() ||
