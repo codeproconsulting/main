@@ -18,7 +18,7 @@
       "id": "DUP-COMPARE-SOURCE",
       "description": "Verify scoped mobile comparison and existing web decisions.",
       "status": "pending",
-      "evidence": "Web and native prepare mixed source/retained contact drafts with current role, group, enquiry versions and profile checks; an explicit reasoned save remains required. Synthetic web loader and combined native parent/guard tests cover mixed selection, stale versions, background and revoked access. Native typecheck/lint/399 tests pass (4a9b95b local); CRM verifier typecheck/tests/build passes. Real browser/device and target acceptance remain pending."
+      "evidence": "Duplicate-derived contact drafts now carry target version through web/native save; the service locks both enquiries and checks target version, group and matching service/destination before the existing reasoned profile save. Synthetic service and mobile HTTP stale-target tests and old-server capability checks pass. Native typecheck/lint and 400 tests passed before an additional focused provenance assertion (d58e711 local); CRM verifier passed before deployment-note update. Real target, browser and device acceptance remain pending."
     },
     {
       "id": "DUP-COMPARE-RELEASE",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify duplicate-to-contact draft on real browser/device and target access when available; preserve shared-profile version and historic-submission boundaries. Continue independent approved survivor reconciliation without automatic name-only merges.",
+      "action": "Verify duplicate contact save under real Appwrite concurrency and coordinated browser/native release; keep flags default off and continue independent approved survivor workflows. Do not enable older staged clients without the save guard.",
       "files": [
         "app/admin/duplicate-review.tsx",
         "app/admin/contact-master.server.ts",
@@ -258,7 +258,8 @@
     "Personal timezone refresh runs only on online Today/More with no protected draft; skipped refresh retries on a later eligible transition. Offline workspace may retain the prior timezone until refreshed.",
     "Document expiry review requires version-chain and expiry/owner query support; counselors over 5,000 owned enquiries fail closed. Team web and native expiry metadata updates are staged behind separate gates; actual target and cross-process acceptance remain pending; live results can change, malformed expiries are omitted, and target query/load cost is unverified.",
     "Team document preview is default-off. A device viewer may retain a copy independently; the app can only remove its own temporary copy. Scope is rechecked before opening but access changes cannot revoke material already opened.",
-    "Mobile duplicate contact-field comparison is separately default-off and exposes contact details to current global managers; target and native device privacy acceptance are pending. Historical enquiries remain unchanged; automatic merge remains unfinished."
+    "Mobile duplicate contact-field comparison is separately default-off and exposes contact details to current global managers; target and native device privacy acceptance are pending. Historical enquiries remain unchanged; automatic merge remains unfinished.",
+    "Duplicate-derived profile save protection requires CRM_DUPLICATE_CONTACT_GUARD_ENABLED and coordinated new web/API/native versions. Older staged clients or already-open old web forms can omit the guard; do not activate them as protected workflows."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -484,24 +485,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:23:06.215Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KJWPop/typecheck.log"
+      "checkedAt": "2026-12-11T06:27:48.997Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3UY3a6/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:24:02.367Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KJWPop/test.log"
+      "checkedAt": "2026-12-11T06:28:45.199Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3UY3a6/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:24:09.976Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-KJWPop/build.log"
+      "checkedAt": "2026-12-11T06:28:52.687Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-3UY3a6/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T06:24:30.020Z",
-  "verifiedSourceFingerprint": "5649c1bbd16d42a74808eeedd3d23359ad49b67df7cfd9ba96f88d8895a2ec90"
+  "updatedAt": "2026-12-11T06:29:17.795Z",
+  "verifiedSourceFingerprint": "b643018874e4ad3e2315f6c537049c4adfcb3cd3bc3fb1f47af1ead02a7c4a50"
 }

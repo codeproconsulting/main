@@ -11,9 +11,9 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   const staff = await requireStaff(request);
   const search = new URL(request.url).searchParams, page = queuePage(search.get("page"));
   const linked=await linkedContactProfile(staff,params.id!,page),master=await contactMasterFor(staff,params.id!);
-  let suggestion:{name:string;email:string;phone:string}|null=null;
+  let suggestion:{name:string;email:string;phone:string;target:string;targetVersion:number}|null=null;
   if(search.has('compare')){
-    if(!master||process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED!=='true')throw new Response('Duplicate field review is unavailable.',{status:404});
+    if(!master||process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED!=='true'||process.env.CRM_DUPLICATE_CONTACT_GUARD_ENABLED!=='true')throw new Response('Duplicate field review is unavailable.',{status:404});
     const target=search.get('compare')||'',sourceVersion=search.get('sourceVersion')||'',targetVersion=search.get('targetVersion')||'';
     const choices=(['name','email','phone'] as const).map(key=>search.get(key));
     if(!/^[1-9]\d*$/.test(sourceVersion)||!/^[1-9]\d*$/.test(targetVersion)||![sourceVersion,targetVersion].every(value=>Number.isSafeInteger(Number(value)))||choices.some(value=>value!=='source'&&value!=='retained'))throw new Response('Choose current enquiry fields before preparing a draft.',{status:400});
@@ -22,7 +22,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     if(!canManage(current))throw new Response('Management access required.',{status:403});
     if(!compared.fieldReview||compared.source.version!==Number(sourceVersion)||compared.retained.version!==Number(targetVersion)||source.version!==compared.source.version||retained.version!==compared.retained.version||master.anchorVersion!==source.version||!source.contactGroup||source.contactGroup!==master.group||source.contactGroup!==retained.contactGroup)throw new Response('The enquiries changed. Reopen the duplicate comparison.',{status:409});
     const fields=compared.fieldReview;
-    suggestion={name:fields[choices[0] as 'source'|'retained'].name||'',email:fields[choices[1] as 'source'|'retained'].email||'',phone:fields[choices[2] as 'source'|'retained'].phone||''};
+    suggestion={name:fields[choices[0] as 'source'|'retained'].name||'',email:fields[choices[1] as 'source'|'retained'].email||'',phone:fields[choices[2] as 'source'|'retained'].phone||'',target,targetVersion:retained.version};
   }
   return data({ ...linked, page,masterAvailable:contactMasterEnabled(),master,suggestion }, {
     headers: { "Cache-Control": "private, no-store" },
@@ -48,6 +48,7 @@ export default function ContactProfile() {const displayDate=useStaffDate();
       {result?.reload&&<p><a href={`/admin/leads/${anchor.$id}/contact`}>Reload current contact before another correction</a></p>}
       <Form method="post" className="crm-form" key={`${master.group}:${master.profile?.version??0}`}>
         <input type="hidden" name="group" value={master.group}/><input type="hidden" name="version" value={master.profile?.version??0}/><input type="hidden" name="anchorVersion" value={master.anchorVersion}/>
+        {suggestion&&<><input type="hidden" name="comparisonTarget" value={suggestion.target}/><input type="hidden" name="comparisonTargetVersion" value={suggestion.targetVersion}/></>}
         <fieldset className="crm-form" style={{border:0,padding:0,margin:0,minWidth:0}} disabled={busy||Boolean(result?.reload)}>
           <label>Contact name<input name="name" required maxLength={200} defaultValue={suggestion?.name??master.profile?.name??anchor.name}/></label>
           <label>Contact email<input name="email" type="email" maxLength={254} defaultValue={suggestion?.email??master.profile?.email??anchor.email}/></label>

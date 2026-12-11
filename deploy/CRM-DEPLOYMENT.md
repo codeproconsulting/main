@@ -916,3 +916,5 @@ The counselor and team scans fail closed above 5,000 scoped enquiries and fetch 
 ### Mobile duplicate field comparison (source staged)
 
 `CRM_MOBILE_DUPLICATE_FIELD_COMPARISON_ENABLED` defaults off and requires the mobile duplicate-review and shared duplicate-field-review capabilities. It exposes contact and attribution fields only to current global-management users during an online, no-store duplicate review. Coordinate the API and native releases and verify authorization, screen privacy and target behavior before enabling. Original submissions are unchanged; this comparison does not perform a merge.
+
+Duplicate-derived shared-contact drafts additionally require `CRM_DUPLICATE_CONTACT_GUARD_ENABLED` (default off). The matching web/API and native releases must be coordinated: new clients offer draft preparation only when the server advertises the guard, and guarded saves check both enquiry versions under locks. Keep previous staged clients and draft URLs disabled until compatible versions and target lock/recovery checks are accepted. Ordinary shared-contact edits remain separately available under their existing controls.

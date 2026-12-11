@@ -9,7 +9,7 @@ import {contactMasterEnabled} from "./contact-master.server";
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const staff = await requireStaff(request);
   const search = new URL(request.url).searchParams;
-  return data({...await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1", queuePage(search.get("taskPage")), queuePage(search.get("consultationPage")), queuePage(search.get("applicationPage")), queuePage(search.get("appointmentPage")), queuePage(search.get("documentPage")), queuePage(search.get("referencePage"))),contactMasterAvailable:contactMasterEnabled()}, {
+  return data({...await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1", queuePage(search.get("taskPage")), queuePage(search.get("consultationPage")), queuePage(search.get("applicationPage")), queuePage(search.get("appointmentPage")), queuePage(search.get("documentPage")), queuePage(search.get("referencePage"))),contactMasterAvailable:contactMasterEnabled(),duplicateContactGuard:process.env.CRM_DUPLICATE_CONTACT_GUARD_ENABLED==='true'}, {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
@@ -64,7 +64,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function DuplicateReview() {const displayDate=useStaffDate();
-  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview, contactMasterAvailable } = useLoaderData<typeof loader>();
+  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview, contactMasterAvailable, duplicateContactGuard } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;
   const blocked = checks.some(check => check.blocked);
@@ -132,7 +132,7 @@ export default function DuplicateReview() {const displayDate=useStaffDate();
       <div className="crm-table-wrap"><table className="crm-table"><thead><tr><th scope="col">Field</th><th scope="col">Would archive</th><th scope="col">Would retain</th></tr></thead><tbody>
         {([ ["Name", "name"], ["Email", "email"], ["Phone", "phone"], ["Stage", "stage"], ["Priority", "priority"], ["Source", "attribution"] ] as const).map(([label,key]) => <tr key={key}><th scope="row">{label}</th><td>{fieldReview.source[key] || "Not provided"}</td><td>{fieldReview.retained[key] || "Not provided"}</td></tr>)}
       </tbody></table></div>
-      {contactMasterAvailable&&<Form method="get" action={`/admin/leads/${encodeURIComponent(source.$id)}/contact`} className="crm-form">
+      {contactMasterAvailable&&duplicateContactGuard&&<Form method="get" action={`/admin/leads/${encodeURIComponent(source.$id)}/contact`} className="crm-form">
         <input type="hidden" name="compare" value={retained.$id}/><input type="hidden" name="sourceVersion" value={source.version}/><input type="hidden" name="targetVersion" value={retained.version}/>
         <p>Prepare a shared contact draft from the compared enquiries. Review the draft and provide a reason before saving.</p>
         {([['name','Name'],['email','Email'],['phone','Phone']] as const).map(([key,label])=><label key={key}>{label} to use<select name={key} defaultValue="retained"><option value="source">Use archived enquiry</option><option value="retained">Use retained enquiry</option></select></label>)}
