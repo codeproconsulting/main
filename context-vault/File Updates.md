@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 11, 2026, 2:00 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 11, 2026, 2:05 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -9,11 +9,11 @@ Review these changes and update human-authored architecture/status notes where n
 ## Modified
 
 - `app/admin/duplicate-review.tsx`
-- `app/admin/education-profile.server.ts`
-- `app/admin/education-profile.ts`
-- `app/admin/lead-education-profile.tsx`
+- `app/admin/immigration-profile.server.ts`
+- `app/admin/immigration-profile.ts`
+- `app/admin/lead-immigration-profile.tsx`
 - `app/admin/mobile-api.ts`
 - `deploy/env.example`
-- `tests/education-profile-web.test.mjs`
-- `tests/education-profile.test.mjs`
+- `tests/immigration-profile-web.test.mjs`
+- `tests/immigration-profile.test.mjs`
 - `tests/mobile-api.test.mjs`

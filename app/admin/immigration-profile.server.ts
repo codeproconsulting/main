@@ -1,6 +1,6 @@
 import {AppwriteError,createDocument,getDocument,updateDocument} from '~/lib/appwrite.server';
-import {canUseCRM,type Staff} from './domain';
-import {allow,audit,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation,writableEnquiry} from './crm.server';
+import {canManage,canUseCRM,type Staff} from './domain';
+import {allow,audit,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation,writableEnquiry,requireDuplicatePair} from './crm.server';
 import {emptyImmigrationProfile,immigrationFields,validateImmigrationProfile,type ImmigrationProfile} from './immigration-profile';
 type RecordValue=ImmigrationProfile&{leadId:string;version:number};
 const validId=(id:string)=>/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(id);
@@ -9,3 +9,32 @@ async function actor(staff:Staff){const current=await getDocument<Staff>('staff'
 async function stored(id:string){try{const row=await getDocument<RecordValue>('immigration_profiles',id);if(row.leadId!==id||!Number.isSafeInteger(row.version)||row.version<1)throw Error();const value=Object.fromEntries(Object.keys(immigrationFields).map(key=>[key,row[key as keyof ImmigrationProfile]]));return {version:row.version,value:validateImmigrationProfile(value)};}catch(error){if(error instanceof AppwriteError&&error.status===404)return {version:0,value:emptyImmigrationProfile()};if(error instanceof AppwriteError)throw error;throw new Response('Immigration profile needs review.',{status:409});}}
 export async function immigrationProfileFor(staff:Staff,id:string){enabled();if(!validId(id))throw new Response('Invalid enquiry.',{status:400});const current=await actor(staff),lead=await leadFor(current,id),profile=await stored(id),fresh=await actor(staff),latest=await leadFor(fresh,id);if(lead.version!==latest.version)throw new Response('Enquiry changed. Reload.',{status:409});return {leadVersion:lead.version,readOnly:Boolean(lead.duplicateOf),...profile};}
 export async function saveImmigrationProfile(staff:Staff,id:string,input:{leadVersion:number;version:number;value:ImmigrationProfile;reason:string}){enabled();if(!validId(id)||!input||!Number.isSafeInteger(input.leadVersion)||input.leadVersion<1||!Number.isSafeInteger(input.version)||input.version<0||input.version===Number.MAX_SAFE_INTEGER||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>1000)throw new Response('Enter a reason and valid versions.',{status:400});const value=validateImmigrationProfile(input.value);return serialized(`lead:${id}`,()=>serialized(staffAccessLock,async()=>{const current=await actor(staff),lead=await writableEnquiry(current,id);if(lead.version!==input.leadVersion)throw new Response('Enquiry changed. Reload.',{status:409});const previous=await stored(id);if(previous.version!==input.version)throw new Response('Immigration profile changed. Reload.',{status:409});const record={leadId:id,...value,version:previous.version+1};try{await audit(current,id,'lead','Immigration profile change requested',{version:previous.version,changed:Object.keys(immigrationFields).filter(key=>previous.value[key as keyof ImmigrationProfile]!==value[key as keyof ImmigrationProfile]),reason:input.reason.trim()});if(previous.version)await updateDocument('immigration_profiles',id,record);else await createDocument('immigration_profiles',record,id);}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Immigration profile could not be confirmed. Ask an administrator before retrying.');}return {version:record.version};}));}
+
+function duplicateImmigrationEnabled(){enabled();if(process.env.CRM_DUPLICATE_IMMIGRATION_REVIEW_ENABLED!=='true')throw new Response('Duplicate immigration review is unavailable.',{status:404});}
+function validatePairIds(sourceId:string,retainedId:string){if(!validId(sourceId)||!validId(retainedId)||sourceId===retainedId)throw new Response('Choose two different enquiries.',{status:400});}
+async function duplicateImmigrationContext(staff:Staff,sourceId:string,retainedId:string){
+ const current=await actor(staff);allow(canManage(current));const [source,retained]=await Promise.all([leadFor(current,sourceId),leadFor(current,retainedId)]);requireDuplicatePair(source,retained);
+ const [sourceProfile,retainedProfile]=await Promise.all([stored(sourceId),stored(retainedId)]);return {current,source,retained,sourceProfile,retainedProfile};
+}
+export async function previewDuplicateImmigration(staff:Staff,sourceId:string,retainedId:string){
+ duplicateImmigrationEnabled();validatePairIds(sourceId,retainedId);const [first,second]=[sourceId,retainedId].sort();
+ return serialized(`lead:${first}`,()=>serialized(`lead:${second}`,()=>serialized(staffAccessLock,async()=>{
+  const {source,retained,sourceProfile,retainedProfile}=await duplicateImmigrationContext(staff,sourceId,retainedId);
+  return {sourceLeadVersion:source.version,retainedLeadVersion:retained.version,source:sourceProfile,retained:retainedProfile};
+ })));
+}
+export async function copyDuplicateImmigration(staff:Staff,sourceId:string,input:{retainedId:string;sourceLeadVersion:number;retainedLeadVersion:number;sourceProfileVersion:number;retainedProfileVersion:number;selected:string[];reason:string}){
+ duplicateImmigrationEnabled();if(!input||typeof input.retainedId!=='string')throw new Response('Invalid immigration review.',{status:400});validatePairIds(sourceId,input.retainedId);
+ const keys=Object.keys(immigrationFields);if(![input.sourceLeadVersion,input.retainedLeadVersion].every(v=>Number.isSafeInteger(v)&&v>0)||![input.sourceProfileVersion,input.retainedProfileVersion].every(v=>Number.isSafeInteger(v)&&v>=0)||!Array.isArray(input.selected)||!input.selected.length||input.selected.some(key=>typeof key!=='string'||!keys.includes(key))||new Set(input.selected).size!==input.selected.length||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>1000)throw new Response('Select fields and enter a reason.',{status:400});
+ const [first,second]=[sourceId,input.retainedId].sort();return serialized(`lead:${first}`,()=>serialized(`lead:${second}`,()=>serialized(staffAccessLock,async()=>{
+  const {current,source,retained,sourceProfile,retainedProfile}=await duplicateImmigrationContext(staff,sourceId,input.retainedId);
+  if(source.version!==input.sourceLeadVersion||retained.version!==input.retainedLeadVersion||sourceProfile.version!==input.sourceProfileVersion||retainedProfile.version!==input.retainedProfileVersion||retainedProfile.version>=Number.MAX_SAFE_INTEGER)throw new Response('Enquiries or immigration profiles changed. Reload.',{status:409});
+  const selected=input.selected as (keyof ImmigrationProfile)[];if(selected.some(key=>sourceProfile.value[key]===retainedProfile.value[key]))throw new Response('Selected fields no longer differ. Reload.',{status:409});
+  const value=validateImmigrationProfile({...retainedProfile.value,...Object.fromEntries(selected.map(key=>[key,sourceProfile.value[key]]))});
+  const record={leadId:input.retainedId,...value,version:retainedProfile.version+1},details={retainedId:input.retainedId,sourceProfileVersion:sourceProfile.version,retainedProfileVersion:retainedProfile.version,fields:selected,reason:input.reason.trim()};let event;
+  try{event=await audit(current,sourceId,'lead','Duplicate immigration reconciliation requested',{...details,state:'pending'});if(retainedProfile.version)await updateDocument('immigration_profiles',input.retainedId,record);else await createDocument('immigration_profiles',record,input.retainedId);}
+  catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Immigration reconciliation could not be confirmed. Ask an administrator before retrying.');}
+  try{await updateDocument('activities',event.$id,{event:'Duplicate immigration reconciled',details:JSON.stringify({...details,state:'completed'})});}catch{throw new UnconfirmedMutation('Immigration reconciliation audit could not be confirmed. Ask an administrator before retrying.');}
+  return {version:record.version};
+ })));
+}

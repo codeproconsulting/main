@@ -1298,3 +1298,5 @@ CRM-DUPLICATE-TAGS-01 stages gated web/native comparison and reasoned copying of
 CRM-DUPLICATE-TAGS-01 continuation stages per-tag selection on web/native with explicit subset validation and storage-limit checks. Synthetic service, HTTP and native checks pass; older staged clients require a coordinated update. Target, rendered and recovery acceptance remain pending. [[Sessions/2026-12-11-duplicate-tags]]
 
 CRM-DUPLICATE-EDUCATION-01 stages gated manager education-profile comparison and selected-field reconciliation across web/native. Synthetic service, mobile HTTP and native interaction checks pass; browser, concurrency, recovery, target and phone acceptance remain pending. [[Sessions/2026-12-11-duplicate-education]]
+
+CRM-DUPLICATE-IMMIGRATION-01 stages gated manager immigration-profile comparison and selected-field reconciliation across web/native. Synthetic service, mobile HTTP and native interaction checks pass; browser, concurrency, recovery, target and phone acceptance remain pending. [[Sessions/2026-12-11-duplicate-immigration]]

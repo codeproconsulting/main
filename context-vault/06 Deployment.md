@@ -1252,3 +1252,5 @@ Duplicate tag review requires existing tags and duplicate capabilities plus sepa
 Duplicate tag copying now requires a selected-tag array. Earlier staged mobile builds cannot submit these changes; coordinate the updated server and native release after acceptance. [[Sessions/2026-12-11-duplicate-tags]]
 
 Duplicate education review requires existing education profiles, matching CRM/native releases and separately gated approval after target/recovery/device checks. [[Sessions/2026-12-11-duplicate-education]]
+
+Duplicate immigration review requires existing immigration profiles, matching CRM/native releases and separately gated approval after target/recovery/device checks. [[Sessions/2026-12-11-duplicate-immigration]]
