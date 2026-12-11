@@ -1,0 +1,18 @@
+---
+tags: [session, continuation]
+---
+# Enquiry handoff reconciliation
+
+## Scope and evidence
+
+The implementation plan requires pending/completed states and reconciliation for multi-record assignment. `updateLead` records a pending activity, transfers open and pending-recurring tasks, all linked applications and appointments, then saves the lead and completes the activity. An interruption can leave linked owners ahead of the lead. `UnconfirmedMutation` retains the lead, staff and calendar locks, so an ordinary in-app retry cannot safely acquire them. Legitimate delegated tasks can also differ from the lead owner; owner mismatch alone is not proof of a failed handoff.
+
+## Next implementation
+
+Build a separately gated global-manager inspection of a specific pending handoff using its audit identity and current lead version, with bounded linked-record scans and explicit partial-result reporting. Distinguish legitimate delegation and pre-existing differences from evidence of this specific attempted transfer. Then design supervised recovery only after an operator has proved the original writer and delayed requests are drained; never bypass or delete retained locks from an ordinary client action. Validate the intended owner, calendar conflicts, current actor, lead version, linked-record versions and audit state under coordinated locks. Preserve a reasoned audit and fail closed on ambiguous writes. Provide web and native inspection and recovery only where these safeguards can be met. No target data, retained locks, import or infrastructure changed in this review.
+
+## Read-only web inspection staged
+
+A default-off `CRM_HANDOFF_INSPECTION_ENABLED` source gate adds a global-manager web page and lead-page link. An operator supplies a pending audit ID. The server validates the audit belongs to the enquiry and describes an owner change, rechecks actor, lead and audit after scanning up to 100 records per linked collection, counts eligible follow-ups separately from delegated ones, and explicitly reports truncated scans. Results are a non-atomic live observation, not evidence that a writer has drained; no lock, audit or customer record is changed. Synthetic tests cover permission, gate, changed lead, unrelated/completed audit, delegation and truncation. Mobile inspection, audit discovery, target/query acceptance and supervised recovery are not implemented. No deployment or activation occurred.
+
+The CRM session verifier passed typecheck, full tests and build after staging the inspection route. Feature acceptance remains pending.

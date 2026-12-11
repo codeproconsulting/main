@@ -3,47 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-assigned-timing-and-finance-ui]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-handoff-reconciliation]].
 
 ## Resume here
 
-**Session:** 2026-12-11-assigned-timing-and-finance-ui
+**Session:** 2026-12-11-handoff-reconciliation
 
-**Active feature:** CRM-FINANCE-UI-01
+**Active feature:** CRM-HANDOFF-RECONCILIATION-01
 
 **State:** in_progress
 
-**Objective:** Improve Finance alignment and usability in the web CRM and native mobile app using the existing ProConsulting brand.
+**Objective:** Implement safe audit-specific inspection and supervised reconciliation of interrupted multi-record enquiry handoffs.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Finance mobile and web presentation and responsive layout
-- Preserve and verify staged assignment-based first-contact timing
+- Pending handoff evidence, bounded inspection and safe supervised recovery
+- Web and native manager workflows
 
 ## Out of scope
 
-- Production deployment and OTA publication
-- Espo import pending exclusive maintenance evidence
+- Releasing retained locks without verified writer drain
+- Production deployment and Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-UI-VISUAL | Review and improve Finance on native and web at representative screen sizes. | pending | Synthetic Android previews at approximately 320dp and 1.3 font scale verified readable stacked tabs after fixing broken labels. Synthetic web 390px preview used an earlier copied stylesheet. Authenticated browser, physical device and final web alignment remain unverified. |
-| ASSIGNED-TIMING | Verify gated assignment timing and coordinated release requirements. | pending | 57 synthetic reminder/policy checks and mobile API test passed; real Appwrite, all writers, worker and release remain unverified. Existing notice IDs preserve read state. |
+| HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Default-off manager web source and 3 synthetic tests cover audit binding, stale lead, delegation and bounded scans. CRM typecheck, tests and build pass. Mobile, audit discovery, target and non-atomic scan limitations remain. |
+| HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Not implemented. Existing UnconfirmedMutation retains locks; delayed writes and original writer must be drained before targeted operator recovery. |
 
 ## Exact next actions
 
-1. Continue the next approved mobile/web workflow from the feature ledger; keep Finance physical-device and authenticated browser checks pending.
-   Files: `app/admin/finance.tsx`, `app/admin/admin.css`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md`
+1. Implement audit discovery and native manager inspection; verify linked-record evidence without bypassing retained locks.
+   Files: `app/admin/handoff-inspection.server.ts`, `app/admin/handoff-inspection.tsx`, `app/admin/mobile-api.ts`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
 
-2. Verify assignment-time rollout against target schema and coordinated writers before enabling; retain existing pending timestamp acceptance.
-   Files: `deploy/CRM-DEPLOYMENT.md`, `context-vault/Sessions/2026-12-11-assignment-timestamp.md`
+2. Design and implement supervised recovery after writer-drain verification, with version, calendar and audit checks; never bypass retained locks through a client action.
+   Files: `app/admin/crm.server.ts`, `deploy/CRM-DEPLOYMENT.md`
 
-3. Keep Espo import paused until Hermes confirms exclusive maintenance and drained writers.
-   Files: `docs/ESPO-LEAD-MIGRATION.md`
+3. Keep Finance visual/device acceptance and Espo writer-drain recovery pending.
+   Files: `context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
 
@@ -257,9 +257,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T06:55:36.159Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AKQ7g2/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T06:56:31.697Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AKQ7g2/test.log`
-- **passed**: `npm run build` (2026-12-11T06:56:39.367Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AKQ7g2/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T07:15:08.774Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xGNci2/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T07:16:02.676Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xGNci2/test.log`
+- **passed**: `npm run build` (2026-12-11T07:16:10.102Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xGNci2/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -484,5 +484,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **documentExpiryReview**: Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.
 - **assignedTiming**: Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.
 - **financeUi**: Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.
+- **handoffReconciliation**: Existing code reviewed; no inspection or recovery implemented; no target or lock action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

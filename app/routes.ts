@@ -50,6 +50,7 @@ export default [
     route("leads/:id/qualification", "admin/lead-qualification-page.tsx"),
     route("leads/:id/handoff-staff", "admin/handoff-staff.ts"),
     route("leads/:id/handoff", "admin/lead-handoff.tsx"),
+    route("leads/:id/handoff-inspection", "admin/handoff-inspection.tsx"),
     route("leads/:id/tags", "admin/lead-tags.tsx"),
     route("leads/:id/immigration-profile", "admin/lead-immigration-profile.tsx"),
     route("leads/:id/education-profile", "admin/lead-education-profile.tsx"),

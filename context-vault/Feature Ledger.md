@@ -1266,3 +1266,7 @@ CRM-ASSIGNMENT-TIME-01 stages optional assignment timestamps for supported manua
 CRM-FINANCE-UI-01 is in progress: first web/native Finance alignment and information-order edits are staged; rendered web and emulator review remains pending. Assigned first-contact assignment timing is separately gated and source-tested, with target rollout pending. [[Sessions/2026-12-11-assigned-timing-and-finance-ui]]
 
 CRM-FINANCE-UI-01 continuation: synthetic Android showed tabs displaced by secondary actions; tabs now lead, form fields have visible labels and accessible selected choices. Synthetic web review led to non-stretching Finance panels. Physical-device and authenticated browser acceptance remain pending. [[Sessions/2026-12-11-assigned-timing-and-finance-ui]]
+
+CRM-HANDOFF-RECONCILIATION-01 is the next source focus. Inspection identified retained lead/staff/calendar locks after uncertain writes and legitimate delegated tasks whose owners can differ; a safe workflow must use specific pending audit evidence and supervised writer-drain procedures. No recovery or lock bypass is implemented yet. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+CRM-HANDOFF-RECONCILIATION-01 stages a default-off global-manager web inspection by pending audit ID with bounded linked counts, delegated-follow-up separation and rechecks. This is read-only live evidence; audit discovery, native workflow, real target acceptance and supervised recovery remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]

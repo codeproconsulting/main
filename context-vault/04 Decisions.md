@@ -1114,3 +1114,5 @@ Web duplicate-contact draft links carry identifiers, versions and choices only; 
 Duplicate-derived profile saves carry the compared enquiry version and lock both enquiries in sorted order before the staff/contact locks. A separate default-off guard and server capability protect coordinated new clients; ordinary shared-contact editing remains distinct. [[Sessions/2026-12-11-duplicate-field-comparison]]
 
 Assignment timestamps represent the server time recorded by coordinated owner writers; unknown historical values stay unknown. Existing first-response escalation timing is unchanged. [[Sessions/2026-12-11-assignment-timestamp]]
+
+An owner mismatch is not conclusive evidence of an interrupted handoff: delegated tasks are reported separately and all inspection counts are bounded, live and non-atomic. [[Sessions/2026-12-11-handoff-reconciliation]]

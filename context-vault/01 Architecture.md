@@ -1193,3 +1193,5 @@ The mobile duplicate comparison can hand a selected contact suggestion to the ex
 Web and native duplicate review prepare contact corrections without changing enquiries. Web passes only IDs, versions and choices to a private loader that re-fetches authorized values; native re-fetches comparison and shared-profile state before showing the draft. [[Sessions/2026-12-11-duplicate-field-comparison]]
 
 Supported enquiry owner writers can record an optional assignment timestamp under the same guarded mutation; existing unknown dates are not fabricated. The shared API and web detail expose it only when the capability is enabled. [[Sessions/2026-12-11-assignment-timestamp]]
+
+Handoff inspection is a default-off, read-only manager route over the existing pending lead-update activity and bounded linked-record scans. It does not acquire, release or bypass handoff locks; observations are not an atomic snapshot. [[Sessions/2026-12-11-handoff-reconciliation]]

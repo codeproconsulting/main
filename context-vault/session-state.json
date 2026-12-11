@@ -1,55 +1,56 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-11-assigned-timing-and-finance-ui",
+  "sessionId": "2026-12-11-handoff-reconciliation",
   "sessionStatus": "in_progress",
-  "activeFeature": "CRM-FINANCE-UI-01",
-  "objective": "Improve Finance alignment and usability in the web CRM and native mobile app using the existing ProConsulting brand.",
+  "activeFeature": "CRM-HANDOFF-RECONCILIATION-01",
+  "objective": "Implement safe audit-specific inspection and supervised reconciliation of interrupted multi-record enquiry handoffs.",
   "scope": [
-    "Finance mobile and web presentation and responsive layout",
-    "Preserve and verify staged assignment-based first-contact timing"
+    "Pending handoff evidence, bounded inspection and safe supervised recovery",
+    "Web and native manager workflows"
   ],
   "outOfScope": [
-    "Production deployment and OTA publication",
-    "Espo import pending exclusive maintenance evidence"
+    "Releasing retained locks without verified writer drain",
+    "Production deployment and Espo import recovery"
   ],
   "acceptance": [
     {
-      "id": "FINANCE-UI-VISUAL",
-      "description": "Review and improve Finance on native and web at representative screen sizes.",
+      "id": "HANDOFF-INSPECTION",
+      "description": "Show bounded audit-specific linked-record status without misclassifying legitimate delegation.",
       "status": "pending",
-      "evidence": "Synthetic Android previews at approximately 320dp and 1.3 font scale verified readable stacked tabs after fixing broken labels. Synthetic web 390px preview used an earlier copied stylesheet. Authenticated browser, physical device and final web alignment remain unverified."
+      "evidence": "Default-off manager web source and 3 synthetic tests cover audit binding, stale lead, delegation and bounded scans. CRM typecheck, tests and build pass. Mobile, audit discovery, target and non-atomic scan limitations remain."
     },
     {
-      "id": "ASSIGNED-TIMING",
-      "description": "Verify gated assignment timing and coordinated release requirements.",
+      "id": "HANDOFF-RECOVERY",
+      "description": "Safely reconcile a verified interrupted handoff with current versions and audited intent.",
       "status": "pending",
-      "evidence": "57 synthetic reminder/policy checks and mobile API test passed; real Appwrite, all writers, worker and release remain unverified. Existing notice IDs preserve read state."
+      "evidence": "Not implemented. Existing UnconfirmedMutation retains locks; delayed writes and original writer must be drained before targeted operator recovery."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next approved mobile/web workflow from the feature ledger; keep Finance physical-device and authenticated browser checks pending.",
+      "action": "Implement audit discovery and native manager inspection; verify linked-record evidence without bypassing retained locks.",
       "files": [
-        "app/admin/finance.tsx",
-        "app/admin/admin.css",
-        "/Users/fidaali/Proconsulting-App/src/Finance.tsx",
-        "context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md"
+        "app/admin/handoff-inspection.server.ts",
+        "app/admin/handoff-inspection.tsx",
+        "app/admin/mobile-api.ts",
+        "context-vault/Sessions/2026-12-11-handoff-reconciliation.md"
       ]
     },
     {
       "order": 2,
-      "action": "Verify assignment-time rollout against target schema and coordinated writers before enabling; retain existing pending timestamp acceptance.",
+      "action": "Design and implement supervised recovery after writer-drain verification, with version, calendar and audit checks; never bypass retained locks through a client action.",
       "files": [
-        "deploy/CRM-DEPLOYMENT.md",
-        "context-vault/Sessions/2026-12-11-assignment-timestamp.md"
+        "app/admin/crm.server.ts",
+        "deploy/CRM-DEPLOYMENT.md"
       ]
     },
     {
       "order": 3,
-      "action": "Keep Espo import paused until Hermes confirms exclusive maintenance and drained writers.",
+      "action": "Keep Finance visual/device acceptance and Espo writer-drain recovery pending.",
       "files": [
+        "context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md",
         "docs/ESPO-LEAD-MIGRATION.md"
       ]
     }
@@ -482,31 +483,32 @@
     "dashboardFollowupBounds": "Source stages honest first-page counts; native b060f5b local only. Target, browser/device and release pending.",
     "documentExpiryReview": "Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.",
     "assignedTiming": "Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.",
-    "financeUi": "Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA."
+    "financeUi": "Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.",
+    "handoffReconciliation": "Existing code reviewed; no inspection or recovery implemented; no target or lock action."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:55:36.159Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AKQ7g2/typecheck.log"
+      "checkedAt": "2026-12-11T07:15:08.774Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xGNci2/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:56:31.697Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AKQ7g2/test.log"
+      "checkedAt": "2026-12-11T07:16:02.676Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xGNci2/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:56:39.367Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AKQ7g2/build.log"
+      "checkedAt": "2026-12-11T07:16:10.102Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xGNci2/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T07:09:49.820Z",
-  "verifiedSourceFingerprint": "35ef5f4b38f4088b2ffc7c232045f937e4007121b98184b527c423f979060add"
+  "updatedAt": "2026-12-11T07:16:36.782Z",
+  "verifiedSourceFingerprint": "1569dba27c4cca79d42a5a4f4624ecda822267608a25cae91334746350a04a92"
 }
