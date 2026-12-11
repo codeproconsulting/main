@@ -1183,3 +1183,5 @@ The default-off online review scans expired and near-expiry document metadata, r
 Expiry review team continuation: separately gated restricted managers query only their active team's enquiries and revalidate team membership per item. Web links to the existing team-scoped document workspace. The native team queue is read-only; team review actions remain planned. [[Sessions/2026-12-10-document-expiry-review]]
 
 Expiry team metadata continuation: native team staff can stage status and expiry updates behind an additional default-off gate. The existing document review mutation revalidates current team and enquiry under locks and verifies the expected expiry, version and current replacement chain. This does not inspect file contents. [[Sessions/2026-12-10-document-expiry-review]]
+
+Native restricted-team expiry review can preview scanned supported documents through a separately gated private download. The server rechecks team scope and current version under locks; native rechecks the current review page before opening an isolated temporary copy. [[Sessions/2026-12-10-document-expiry-review]]

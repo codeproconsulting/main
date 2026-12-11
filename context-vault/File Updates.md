@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 11, 2026, 10:45 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 11, 2026, 10:53 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,4 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `tests/document-expiry-race.test.mjs`
-- `tests/helpers/document-expiry-race-child.mjs`
+- `deploy/CRM-DEPLOYMENT.md`

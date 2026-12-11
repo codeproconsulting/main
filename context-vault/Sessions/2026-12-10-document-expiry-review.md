@@ -27,3 +27,7 @@ A local synthetic HTTP Appwrite model and two isolated Node processes exercise a
 ## 11 December — reassignment contention
 
 The separate-process synthetic HTTP test now exercises the real lead handoff service alongside team document review. A concurrent handoff fails on the held enquiry lock; after review completes, handoff succeeds and the former counselor is denied. The existing team manager can still review because the lead remains in that team; ownership and team are separate fields. CRM verifier typecheck/tests/build pass. Real Appwrite lock behavior, full native workspace lifecycle and authenticated browser/device acceptance remain open. Next implement scoped native preview of team documents, with fresh authorization and temporary-copy cleanup, so managers can inspect content before editing metadata.
+
+## 11 December — native team document preview
+
+Staged a separate default-off mobile team preview: current staff/team/lead scope, expiry window, scan marker and current version are checked before private download; only supported MIME is projected. The native screen verifies the current page and version after download, guards edits/navigation while handling a temporary copy, and removes its copy on return from the device viewer. Viewer applications may retain their own copies. Service and authenticated HTTP tests, native interaction tests, typecheck and lint pass; real Appwrite/scanner, full workspace background/copy-failure handling and device acceptance remain pending. No deployment, flag activation or OTA.

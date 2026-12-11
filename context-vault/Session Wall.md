@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Separate Node processes using synthetic shared HTTP storage exercised actual document review against replacement, staff revocation and lead-owner reassignment using production-mode locks. Focused checks and CRM verifier typecheck/tests/build passed. Native team metadata interaction checks passed; real Appwrite, authenticated full workspace, browser and device remain pending. |
+| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Team mobile expiry preview is staged behind a separate default-off flag. Synthetic service and authenticated mobile HTTP checks cover gate, team scope, scan, due date and superseded records; native checks cover access recheck and copy cleanup. Native typecheck/lint and 378 tests pass, local commit b4b0eb4. CRM verifier typecheck/tests/build passed before deployment-document wording update. Real Appwrite/scanner, full workspace lifecycle, browser and physical-device acceptance remain pending. |
 | EXPIRY-RELEASE | Verify target query load, schema and authenticated browser/device before release. | pending | All expiry and update flags default off. Target query/load, real browser/device, deployment and activation remain unverified. |
 
 ## Exact next actions
 
-1. Implement scoped native team document preview for expiry review with fresh staff/team/lead checks, existing scan and temporary-copy safeguards, foreground revalidation and cleanup; then verify the full workspace lifecycle. Keep target Appwrite, scanner, browser and physical-device acceptance deferred.
+1. Verify native team expiry preview and metadata edit through the full workspace lifecycle, including background during download, copy cleanup failures and access changes; keep real Appwrite/scanner, authenticated browser and physical-device release gates pending.
    Files: `app/admin/document-expiry-review.server.ts`, `app/admin/documents.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/document-preview.ts`, `/Users/fidaali/Proconsulting-App/src/DocumentExpiryReview.tsx`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
 2. Continue the next independent approved feature while preserving external acceptance gates.
@@ -249,14 +249,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Unread summary scans up to 100 stored notices using per-record current-scope reads; target cost is unverified. Counts are live, capped and may include changing results; stale notices consume capacity.
 - Personal timezone refresh runs only on online Today/More with no protected draft; skipped refresh retries on a later eligible transition. Offline workspace may retain the prior timezone until refreshed.
 - Document expiry review requires version-chain and expiry/owner query support; counselors over 5,000 owned enquiries fail closed. Team web and native expiry metadata updates are staged behind separate gates; actual target and cross-process acceptance remain pending; live results can change, malformed expiries are omitted, and target query/load cost is unverified.
+- Team document preview is default-off. A device viewer may retain a copy independently; the app can only remove its own temporary copy. Scope is rechecked before opening but access changes cannot revoke material already opened.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T05:45:50.057Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eUv9tP/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T05:46:44.850Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eUv9tP/test.log`
-- **passed**: `npm run build` (2026-12-11T05:46:52.149Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-eUv9tP/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T05:51:37.523Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-T8lDZQ/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T05:52:32.303Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-T8lDZQ/test.log`
+- **passed**: `npm run build` (2026-12-11T05:52:39.520Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-T8lDZQ/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

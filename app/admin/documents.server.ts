@@ -2,7 +2,7 @@ import {documentVersionLinks} from './document-version-store.server';
 import { documentCategories, documentLimit, documentStatuses, expiryDay, type ClientDocument } from "./document-domain";
 import { createHash,randomUUID } from "node:crypto";
 import { AppwriteError, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
-import { allow, audit, definitiveWriteRejection, leadFor, writableEnquiry, serialized, UnconfirmedMutation, withCurrentTeamManager } from "./crm.server";
+import { allow, audit, definitiveWriteRejection, leadFor, writableEnquiry, serialized, staffAccessLock, UnconfirmedMutation, withCurrentTeamManager } from "./crm.server";
 import { canUseCRM, isRestrictedManager, type Staff,type Activity } from "./domain";
 import { requireActiveTeam } from "./team-scope.server";
 import { scanDocument } from "./document-scan.server";
@@ -202,12 +202,13 @@ export async function reviewClientDocument(
   return serialized(`lead:${leadId}`, () => teamScoped ? withCurrentTeamManager(staff, review) : review());
 }
 
-export async function downloadClientDocument(staff: Staff, id: string, refreshStaff?: () => Promise<Staff>) {
+export async function downloadClientDocument(staff: Staff, id: string, refreshStaff?: () => Promise<Staff>, expiryReview = false) {
   const teamScoped = isRestrictedManager(staff);
   allow(canUseCRM(staff) && (!teamScoped || Boolean(refreshStaff)));
   if (teamScoped) await requireActiveTeam(staff);
   const initial = await documentFor(id);
-  return serialized(`lead:${initial.leadId}`, async () => {
+  return serialized(`lead:${initial.leadId}`, () => {
+  const download = async () => {
   const doc = await documentFor(id);
   if (doc.leadId !== initial.leadId) throw new Response("Document moved. Refresh before downloading.", { status: 409 });
   const checkLead = (actor: Staff) => leadFor(actor, doc.leadId).catch(error => {
@@ -215,6 +216,16 @@ export async function downloadClientDocument(staff: Staff, id: string, refreshSt
     throw error;
   });
   await checkLead(staff);
+  if (expiryReview) {
+    allow(teamScoped && process.env.CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_PREVIEW_ENABLED === 'true' && process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED === 'true' && process.env.CRM_DOCUMENT_VERSIONING_ENABLED === 'true' && process.env.CRM_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED === 'true' && process.env.CRM_MOBILE_DOCUMENT_EXPIRY_REVIEW_ENABLED === 'true' && process.env.CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED === 'true');
+    if (!Number.isFinite(Date.parse(doc.expiresAt)) || Date.parse(doc.expiresAt) > Date.now() + 30 * 86400000) throw new Response('Document is no longer in expiry review.', {status: 409});
+    const history = await documentVersionLinks(doc.leadId);
+    for (const link of history.links.filter(link => link.previous === doc.$id || link.next === doc.$id)) {
+      const related = await documentFor(link.previous === doc.$id ? link.next : link.previous).catch(error => { if (error instanceof Response && error.status === 404) throw new Response('Document version history needs reconciliation.', {status: 503}); throw error; });
+      if (related.leadId !== doc.leadId || related.category !== doc.category) throw new Response('Document version history needs reconciliation.', {status: 503});
+    }
+    if (history.links.some(link => link.previous === doc.$id)) throw new Response('Document has been replaced.', {status: 409});
+  }
   const extension = Object.hasOwn(extensions, doc.mime) ? extensions[doc.mime][0] : undefined;
   if (!doc.scannedAt || !Number.isFinite(Date.parse(doc.scannedAt)) || !extension) {
     throw new Response("This document must be re-uploaded and scanned before download.", { status: 409 });
@@ -227,5 +238,7 @@ export async function downloadClientDocument(staff: Staff, id: string, refreshSt
     await checkLead(current);
   } else await checkLead(staff);
   return downloadFile(privateBucket(), doc.fileId, teamScoped ? `document.${extension}` : doc.name);
+  };
+  return expiryReview ? serialized(staffAccessLock, download) : download();
   });
 }

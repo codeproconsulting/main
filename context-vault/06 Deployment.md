@@ -1226,3 +1226,5 @@ Expiry review team access now has separately gated source; the native team queue
 The separately gated native team expiry metadata update is source-only; consult `deploy/CRM-DEPLOYMENT.md` for required gates and targeted uncertain-write reconciliation. Target and device acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
 
 Document-expiry review uses short-lived encrypted continuation tokens derived from the existing session secret. A secret rotation or staff role/team change invalidates previously issued page links; staff can restart the review. This source change has not been deployed or activated. [[Sessions/2026-12-10-document-expiry-review]]
+
+Native team document-expiry preview is source-staged behind `CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_PREVIEW_ENABLED`, default off. Its existing expiry/team/version flags and scanner/private-storage acceptance also apply; device viewer copies cannot be remotely revoked. This is not deployed. [[Sessions/2026-12-10-document-expiry-review]]

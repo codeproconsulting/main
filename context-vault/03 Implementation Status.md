@@ -1521,3 +1521,5 @@ DOC-EXPIRY-REVIEW-01 team mobile list now has a scrollable container for its fix
 DOC-EXPIRY-REVIEW-01 has separate-process synthetic shared-storage evidence for review versus replacement and staff revocation; actual Appwrite behavior, enquiry reassignment, native lifecycle and release acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
 
 DOC-EXPIRY-REVIEW-01 cross-process synthetic coverage now also exercises actual counselor reassignment and subsequent former-owner denial. Team membership is independent of counselor ownership. Real Appwrite and device/browser acceptance remain open. [[Sessions/2026-12-10-document-expiry-review]]
+
+DOC-EXPIRY-REVIEW-01 stages separately gated native team document preview with scanned/type, current team/lead, expiry and replacement checks and temporary-copy cleanup. Synthetic server/HTTP/native checks pass; target scanner, real viewer/device and release acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
