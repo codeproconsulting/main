@@ -1199,3 +1199,5 @@ Handoff inspection is a default-off, read-only manager route over the existing p
 The staged handoff operator repair performs only explicitly reviewed version-pinned task/application changes after external writer-drain and exclusive-maintenance attestations. It journals privately and never releases locks or changes appointments. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 The staged handoff repair journals to a private file and creates deterministic pending/confirmed CRM activities. The activity actor is a system label, not verified human attribution. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+Pending handoff-repair audit resolution is staged as an audit-only operator CLI operation with exact state checks and explicit unverified human attribution. It never releases locks or edits linked records. [[Sessions/2026-12-11-handoff-reconciliation]]

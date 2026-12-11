@@ -1120,3 +1120,5 @@ An owner mismatch is not conclusive evidence of an interrupted handoff: delegate
 Handoff linked-record repairs require a deliberately selected plan and independent quiescence; an owner mismatch alone never authorizes a change. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 Handoff repair activities are global-manager timeline evidence and explicitly identify a supervised system action; the operator identity is not authenticated by the server key. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+A server-key operator declaration is not an authenticated human identity; resolution activities and private journals mark it as unverified. [[Sessions/2026-12-11-handoff-reconciliation]]

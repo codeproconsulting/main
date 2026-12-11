@@ -32,11 +32,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Synthetic web record disclosure and native record disclosure, access denial and late-after-unmount checks pass; CRM verifier and native typecheck/lint/full 403 tests passed before the extra focused lifecycle test. Target pagination, concurrency and device acceptance remain pending. |
-| HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Staged default-off operator-selected task/application repair with private fsynced journal and deterministic pending/confirmed CRM activities. Thirteen synthetic repair tests, mobile HTTP privacy test and CRM verifier pass. Human operator identity, actual target/schema, crash/lost-ack, appointments and lock recovery remain unverified. |
+| HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Default-off selected task/application repair and audit-only pending repair resolution staged. Nineteen focused tests, synthetic CLI target/private journal and CRM verifier pass; final additional race test passed separately. Human identity is explicitly unverified; target/crash/appointment/lock acceptance remain pending. |
 
 ## Exact next actions
 
-1. Implement and test supervised operator-attribution and pending-audit recovery, then design appointment/calendar reconciliation. Never bypass retained locks or infer writer quiescence from an activity.
+1. Design and implement supervised appointment/calendar reconciliation and pending resolution-audit recovery; retain lock and independently verified quiescence requirements, and do not imply server-key identity authentication.
    Files: `scripts/handoff-repair.mjs`, `tests/handoff-repair.test.mjs`, `app/admin/calendar.server.ts`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
 
 2. Design and implement supervised recovery after writer-drain verification, with version, calendar and audit checks; never bypass retained locks through a client action.
@@ -257,11 +257,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T07:52:37.706Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DeWBLD/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T07:53:31.236Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DeWBLD/test.log`
-- **passed**: `npm run build` (2026-12-11T07:53:38.467Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DeWBLD/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T07:57:30.937Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hhvQq0/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T07:58:24.757Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hhvQq0/test.log`
+- **passed**: `npm run build` (2026-12-11T07:58:32.126Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hhvQq0/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -484,6 +484,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **documentExpiryReview**: Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.
 - **assignedTiming**: Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.
 - **financeUi**: Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.
-- **handoffReconciliation**: Default-off repair with private and CRM audit source staged; no target, lock, appointment, deployment or recovery action.
+- **handoffReconciliation**: Default-off selected record repair and audit-only resolution staged; no live target, lock, appointment, deployment or recovery action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -24,13 +24,13 @@
       "id": "HANDOFF-RECOVERY",
       "description": "Safely reconcile a verified interrupted handoff with current versions and audited intent.",
       "status": "pending",
-      "evidence": "Staged default-off operator-selected task/application repair with private fsynced journal and deterministic pending/confirmed CRM activities. Thirteen synthetic repair tests, mobile HTTP privacy test and CRM verifier pass. Human operator identity, actual target/schema, crash/lost-ack, appointments and lock recovery remain unverified."
+      "evidence": "Default-off selected task/application repair and audit-only pending repair resolution staged. Nineteen focused tests, synthetic CLI target/private journal and CRM verifier pass; final additional race test passed separately. Human identity is explicitly unverified; target/crash/appointment/lock acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement and test supervised operator-attribution and pending-audit recovery, then design appointment/calendar reconciliation. Never bypass retained locks or infer writer quiescence from an activity.",
+      "action": "Design and implement supervised appointment/calendar reconciliation and pending resolution-audit recovery; retain lock and independently verified quiescence requirements, and do not imply server-key identity authentication.",
       "files": [
         "scripts/handoff-repair.mjs",
         "tests/handoff-repair.test.mjs",
@@ -484,31 +484,31 @@
     "documentExpiryReview": "Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.",
     "assignedTiming": "Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.",
     "financeUi": "Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.",
-    "handoffReconciliation": "Default-off repair with private and CRM audit source staged; no target, lock, appointment, deployment or recovery action."
+    "handoffReconciliation": "Default-off selected record repair and audit-only resolution staged; no live target, lock, appointment, deployment or recovery action."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T07:52:37.706Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DeWBLD/typecheck.log"
+      "checkedAt": "2026-12-11T07:57:30.937Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hhvQq0/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T07:53:31.236Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DeWBLD/test.log"
+      "checkedAt": "2026-12-11T07:58:24.757Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hhvQq0/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T07:53:38.467Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-DeWBLD/build.log"
+      "checkedAt": "2026-12-11T07:58:32.126Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hhvQq0/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T07:53:52.980Z",
-  "verifiedSourceFingerprint": "b05294196bf33ac008f80c621765f61de005c3250c5fbd8b9969861e81871c98"
+  "updatedAt": "2026-12-11T07:59:06.858Z",
+  "verifiedSourceFingerprint": "795cd8f2461c9929a0755ed6d55686403ef76601d04d3a93d507a41753674e60"
 }
