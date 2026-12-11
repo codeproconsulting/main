@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-UI-VISUAL | Review and improve Finance on native and web at representative screen sizes. | pending | Initial source layout pass only; authenticated browser and emulator screenshots have not been reviewed. |
+| FINANCE-UI-VISUAL | Review and improve Finance on native and web at representative screen sizes. | pending | Synthetic Android preview inspected before/after ordering; record form labels and selected choices inspected in emulator. Synthetic web desktop preview inspected; panel stretch addressed in source. Narrow screens, authenticated browser and physical device remain unverified. |
 | ASSIGNED-TIMING | Verify gated assignment timing and coordinated release requirements. | pending | 57 synthetic reminder/policy checks and mobile API test passed; real Appwrite, all writers, worker and release remain unverified. Existing notice IDs preserve read state. |
 
 ## Exact next actions
 
-1. Continue Finance visual review on native emulator and web with synthetic data; improve alignment and navigation across both interfaces.
+1. Continue Finance review on narrow emulator and responsive web preview, including expense and budget states; then progress to remaining approved mobile/web UI workflows.
    Files: `app/admin/finance.tsx`, `app/admin/admin.css`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md`
 
 2. Verify assignment-time rollout against target schema and coordinated writers before enabling; retain existing pending timestamp acceptance.
@@ -257,11 +257,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T06:50:18.075Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YkNUPm/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T06:51:13.349Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YkNUPm/test.log`
-- **passed**: `npm run build` (2026-12-11T06:51:21.676Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YkNUPm/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T06:55:36.159Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AKQ7g2/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T06:56:31.697Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AKQ7g2/test.log`
+- **passed**: `npm run build` (2026-12-11T06:56:39.367Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AKQ7g2/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -483,6 +483,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **dashboardFollowupBounds**: Source stages honest first-page counts; native b060f5b local only. Target, browser/device and release pending.
 - **documentExpiryReview**: Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.
 - **assignedTiming**: Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.
-- **financeUi**: Initial web/native Finance alignment edits; no authenticated visual review, deployment or OTA.
+- **financeUi**: Finance tabs, labeled fields and selected choices staged locally; synthetic emulator and web previews inspected. No production deployment or OTA.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

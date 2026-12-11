@@ -22,3 +22,9 @@ tags: [session, continuation]
 3. Verify assignment timing on a safe target only after schema and every owner writer are coordinated; preserve the documented rollback and notification identity behavior.
 
 Final checks in this pass: native typecheck, lint and all 401 tests passed on the full rerun; the isolated offline-enquiry failure did not recur. CRM build passed again after the Finance CSS edits. The earlier CRM verifier passed typecheck, tests and build. The Finance layout has still not received a visual acceptance review.
+
+## 11 December continuation: Finance navigation and form
+
+Installed the requested mobile-app-ui-design skill. A synthetic Android emulator preview showed that offline and export controls pushed Finance navigation below the fold. The native screen now places spending, entry and budget tabs before those secondary actions; form labels remain visible, selected category/payment options are visually and accessibly identified, and related inputs are grouped. The web synthetic Finance preview exposed a summary panel stretching alongside a longer entry form; panel alignment was adjusted. Synthetic previews are not production data or authenticated release acceptance. Web CRM verifier passed typecheck, tests and build. Native typecheck and 18 focused Finance interaction tests passed; full suite recheck pending at this checkpoint. Physical device, authenticated web review, deployment and OTA remain pending.
+
+Native lint and the full suite subsequently passed (401 tests). The skill will also be available to future sessions after the skills catalog refreshes.

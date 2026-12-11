@@ -1264,3 +1264,5 @@ CRM-DUPLICATE-COMPARISON-01 stages separately gated, manager-only mobile compari
 CRM-ASSIGNMENT-TIME-01 stages optional assignment timestamps for supported manual, claim and update/routing writers, with web/native display and unknown historical dates. Synthetic checks pass; complete writer audit and target/device acceptance pending. Mobile ff4b1c8 local. [[Sessions/2026-12-11-assignment-timestamp]]
 
 CRM-FINANCE-UI-01 is in progress: first web/native Finance alignment and information-order edits are staged; rendered web and emulator review remains pending. Assigned first-contact assignment timing is separately gated and source-tested, with target rollout pending. [[Sessions/2026-12-11-assigned-timing-and-finance-ui]]
+
+CRM-FINANCE-UI-01 continuation: synthetic Android showed tabs displaced by secondary actions; tabs now lead, form fields have visible labels and accessible selected choices. Synthetic web review led to non-stretching Finance panels. Physical-device and authenticated browser acceptance remain pending. [[Sessions/2026-12-11-assigned-timing-and-finance-ui]]

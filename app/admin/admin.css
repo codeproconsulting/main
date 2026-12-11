@@ -228,6 +228,7 @@
 
 /* Finance: keep controls aligned and allow long content to wrap on small screens. */
 .crm-finance .crm-two-col > *, .crm-finance .crm-panel, .crm-finance .crm-filters > label {min-width:0}
+.crm-finance .crm-two-col > .crm-panel {align-self:start}
 .crm-finance .crm-panel h2 {line-height:1.3}
 .crm-finance .crm-filters {align-items:end;gap:12px}
 .crm-finance .crm-filters input, .crm-finance .crm-filters select, .crm-finance .crm-form input, .crm-finance .crm-form textarea {max-width:100%;min-width:0}
