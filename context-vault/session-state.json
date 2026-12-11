@@ -18,7 +18,7 @@
       "id": "EXPIRY-SOURCE",
       "description": "Verify scope, version history, paging and web/mobile workflows.",
       "status": "pending",
-      "evidence": "Synthetic scoped expiry, version, role and uncertain-write checks pass; encrypted staff-bound pagination advances across hidden pages, with native restart interaction covered. CRM session verifier typecheck/tests/build and native typecheck/lint/375 tests pass. Real multiprocess access races and authenticated browser/device acceptance remain pending."
+      "evidence": "Synthetic scoped expiry, version, role and uncertain-write checks pass; encrypted staff-bound pagination advances across hidden pages. Team mobile review uses its own scroll container with keyboard taps; six native interaction checks, typecheck and lint pass (mobile bd6d060 local). CRM session verifier typecheck/tests/build pass. Real multiprocess access races, visual layout and authenticated device/browser acceptance remain pending."
     },
     {
       "id": "EXPIRY-RELEASE",
@@ -482,24 +482,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:36:19.224Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8aEF8W/typecheck.log"
+      "checkedAt": "2026-12-11T05:39:14.674Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ukqbGn/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:37:12.632Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8aEF8W/test.log"
+      "checkedAt": "2026-12-11T05:40:09.209Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ukqbGn/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:37:19.770Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8aEF8W/build.log"
+      "checkedAt": "2026-12-11T05:40:16.483Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ukqbGn/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T05:37:26.402Z",
+  "updatedAt": "2026-12-11T05:40:33.012Z",
   "verifiedSourceFingerprint": "8b1592c01e47151fb770fbb165b79f4b38f844c8cdfcd793d2c6a133e2a2bd41"
 }

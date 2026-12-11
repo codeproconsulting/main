@@ -15,3 +15,7 @@ Team metadata continuation: separately gated native team status/expiry editing n
 ## 11 December — private continuation and recovery
 
 Implemented encrypted, one-hour staff/role/team-bound review cursors so a page containing only hidden or superseded records can advance without returning their identifiers. Each page rechecks current access; the list remains a live scan. Native has an explicit restart after a stale page; web shows a restart link when the cursor is invalid or expired. Synthetic service checks cover empty hidden pages, tampering and another staff member; native interaction covers restart. Browser, device, target query and multiprocess race acceptance remain pending; no deployment or flag activation occurred.
+
+## 11 December — team mobile list accessibility
+
+The team-only mobile workspace presents document review inside a fixed-height panel. Its list now scrolls independently, including the pager and edit controls, while the general workspace retains its existing parent scrolling. Six synthetic interaction checks, native typecheck and lint passed. Actual screen rendering, full workspace lifecycle and physical-device acceptance remain open; no deployment or OTA publication.
