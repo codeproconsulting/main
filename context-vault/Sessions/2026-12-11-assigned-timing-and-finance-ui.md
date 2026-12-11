@@ -32,3 +32,7 @@ Native lint and the full suite subsequently passed (401 tests). The skill will a
 ## Narrow-screen continuation
 
 Synthetic Android preview at approximately 320dp exposed two-row tabs; the first attempt to force one row clipped the final tab. A bounded-width, shrinking tab row was then visually checked with all three labels visible, and offline preparation was moved below the primary form. Emulator size override was reset. Synthetic web Finance was also inspected at 390px; the entry form and month controls fit the viewport. The web preview used an earlier copied stylesheet, so it does not independently verify the final panel alignment. Authenticated browser, physical device, larger text and release acceptance remain pending.
+
+## Larger-text continuation
+
+At approximately 320dp with Android font scale 1.3, the synthetic Finance preview split a tab label mid-word. Tabs now stack when font scale exceeds 1.15; the resulting full labels were visually checked in the emulator. The emulator font scale and size were restored. Native typecheck and lint passed; an initial test run exposed missing mocked window dimensions in Finance tests, corrected before all 401 native tests passed. Physical-device, authenticated web and release acceptance remain pending.

@@ -18,7 +18,7 @@
       "id": "FINANCE-UI-VISUAL",
       "description": "Review and improve Finance on native and web at representative screen sizes.",
       "status": "pending",
-      "evidence": "Synthetic Android preview inspected at approximately 320dp; tab clipping was observed and corrected with a bounded row. Synthetic web Finance inspected at 390px using earlier copied stylesheet. Larger text, authenticated browser, physical device and final web panel alignment remain unverified."
+      "evidence": "Synthetic Android previews at approximately 320dp and 1.3 font scale verified readable stacked tabs after fixing broken labels. Synthetic web 390px preview used an earlier copied stylesheet. Authenticated browser, physical device and final web alignment remain unverified."
     },
     {
       "id": "ASSIGNED-TIMING",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Review Finance with larger system text and final web stylesheet, then continue the next approved mobile/web workflow without waiting on physical-device or deployment gates.",
+      "action": "Continue the next approved mobile/web workflow from the feature ledger; keep Finance physical-device and authenticated browser checks pending.",
       "files": [
         "app/admin/finance.tsx",
         "app/admin/admin.css",
@@ -482,7 +482,7 @@
     "dashboardFollowupBounds": "Source stages honest first-page counts; native b060f5b local only. Target, browser/device and release pending.",
     "documentExpiryReview": "Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.",
     "assignedTiming": "Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.",
-    "financeUi": "Finance tabs, labeled fields and selected choices staged locally; synthetic emulator and web previews inspected. No production deployment or OTA."
+    "financeUi": "Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA."
   },
   "checks": [
     {
@@ -507,6 +507,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AKQ7g2/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T07:00:35.567Z",
+  "updatedAt": "2026-12-11T07:09:49.820Z",
   "verifiedSourceFingerprint": "35ef5f4b38f4088b2ffc7c232045f937e4007121b98184b527c423f979060add"
 }

@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-UI-VISUAL | Review and improve Finance on native and web at representative screen sizes. | pending | Synthetic Android preview inspected at approximately 320dp; tab clipping was observed and corrected with a bounded row. Synthetic web Finance inspected at 390px using earlier copied stylesheet. Larger text, authenticated browser, physical device and final web panel alignment remain unverified. |
+| FINANCE-UI-VISUAL | Review and improve Finance on native and web at representative screen sizes. | pending | Synthetic Android previews at approximately 320dp and 1.3 font scale verified readable stacked tabs after fixing broken labels. Synthetic web 390px preview used an earlier copied stylesheet. Authenticated browser, physical device and final web alignment remain unverified. |
 | ASSIGNED-TIMING | Verify gated assignment timing and coordinated release requirements. | pending | 57 synthetic reminder/policy checks and mobile API test passed; real Appwrite, all writers, worker and release remain unverified. Existing notice IDs preserve read state. |
 
 ## Exact next actions
 
-1. Review Finance with larger system text and final web stylesheet, then continue the next approved mobile/web workflow without waiting on physical-device or deployment gates.
+1. Continue the next approved mobile/web workflow from the feature ledger; keep Finance physical-device and authenticated browser checks pending.
    Files: `app/admin/finance.tsx`, `app/admin/admin.css`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md`
 
 2. Verify assignment-time rollout against target schema and coordinated writers before enabling; retain existing pending timestamp acceptance.
@@ -483,6 +483,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **dashboardFollowupBounds**: Source stages honest first-page counts; native b060f5b local only. Target, browser/device and release pending.
 - **documentExpiryReview**: Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.
 - **assignedTiming**: Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.
-- **financeUi**: Finance tabs, labeled fields and selected choices staged locally; synthetic emulator and web previews inspected. No production deployment or OTA.
+- **financeUi**: Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
