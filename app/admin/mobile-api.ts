@@ -478,6 +478,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const staff=await staffForSession(sessionFrom(request));allow(isRestrictedManager(staff));const {notices,next}=await noticesFor(staff,new URL(request.url).searchParams.get('after')||'');
       return reply({next,reminders:notices.map(notice=>({id:notice.$id,title:notice.title,eventAt:notice.eventAt,read:notice.read,target:'case',targetId:notice.sourceId}))});
     }
+    if(params.resource === "team-document-expiry-review"){
+      if(process.env.CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED!=="true"||process.env.CRM_MOBILE_DOCUMENT_EXPIRY_REVIEW_ENABLED!=="true"||process.env.CRM_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED!=="true")return reply({error:"Team document expiry review is unavailable."},404);
+      const staff=await staffForSession(sessionFrom(request));allow(isRestrictedManager(staff));return reply(await documentExpiryReview(staff,new URL(request.url).searchParams.get('after')||''));
+    }
     if(params.resource === "document-expiry-review"){
       if(process.env.CRM_MOBILE_DOCUMENT_EXPIRY_REVIEW_ENABLED!=="true")return reply({error:"Document expiry review is unavailable."},404);
       return reply(await documentExpiryReview(await mobileStaff(request),new URL(request.url).searchParams.get('after')||''));
@@ -1100,6 +1104,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       catch(error){if(error instanceof Response&&error.status===503)return reply({error:"Upload could not be confirmed. Ask an administrator to reconcile this submission before retrying."},503);throw error;}
       return reply({saved:true});
     }
+    if(params.resource === "team-document-expiry-update"){
+      if(process.env.CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_UPDATE_ENABLED!=="true"||process.env.CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED!=="true")return reply({error:"Team document update is unavailable."},404);
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const staff=await staffForSession(sessionFrom(request));allow(isRestrictedManager(staff));const id=recordId(request,"lead"),body=await(await boundedBody(request,4096,"Document expiry update")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=='documentId,expectedExpiryDay,expiryDay,reviewVersion,status'||typeof body.documentId!=="string"||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(body.documentId)||typeof body.status!=="string"||typeof body.expiryDay!=="string"||body.expiryDay.length>10||typeof body.expectedExpiryDay!=="string"||body.expectedExpiryDay.length>10||!Number.isSafeInteger(body.reviewVersion)||body.reviewVersion<0)return reply({error:"Invalid document expiry update."},400);
+      await reviewClientDocument(staff,id,body.documentId,body.status,body.expiryDay,'',String(body.reviewVersion),{expectedExpiryDay:body.expectedExpiryDay});return reply({saved:true});
+    }
     if(params.resource === "document-review"){
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);
       const staff=await mobileStaff(request),id=recordId(request,"lead");
@@ -1540,6 +1551,6 @@ export function action({ request, params }: ActionFunctionArgs) {
       await appwrite("/account/sessions/current", { method: "DELETE", session: secret });
       return reply({ error: "Could not establish a staff session." }, 503);
     }
-    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED==='true'&&!isRestrictedManager(staff)&&canUseCRM(staff)?{counselorAvailabilityAvailable:true,...(process.env.CRM_COUNSELOR_AVAILABILITY_LEAVE_ENABLED==='true'?{counselorLeaveAvailable:true}:{})}:{}),...(process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?{timezoneAvailable:true,displayTimezone:staff.displayTimezone||"Asia/Karachi"}:{}),...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamLostReasonReportAvailable:teamLostReasonReportEnabled(),teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled(),teamCaseReviewAvailable:teamCaseReviewEnabled()}:{}) });
+    return reply({ token: issueToken(secret, expiresAt), expiresAt, staffId:staff.$id,name: staff.name, role: staff.role,...(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED==='true'&&!isRestrictedManager(staff)&&canUseCRM(staff)?{counselorAvailabilityAvailable:true,...(process.env.CRM_COUNSELOR_AVAILABILITY_LEAVE_ENABLED==='true'?{counselorLeaveAvailable:true}:{})}:{}),...(process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?{timezoneAvailable:true,displayTimezone:staff.displayTimezone||"Asia/Karachi"}:{}),...(isRestrictedManager(staff)&&allowTeamCalendar?{teamCalendarOnly:true,teamLostReasonReportAvailable:teamLostReasonReportEnabled(),teamCaseTrackingAvailable:teamCaseTrackingEnabled(),teamCaseFollowUpsAvailable:teamCaseFollowUpsEnabled(),teamCaseTaskActionsAvailable:teamCaseTaskActionsEnabled(),teamCaseReviewAvailable:teamCaseReviewEnabled(),teamDocumentExpiryUpdateAvailable:process.env.CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_UPDATE_ENABLED==='true'&&process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED==='true'&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==='true'&&process.env.CRM_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED==='true'&&process.env.CRM_MOBILE_DOCUMENT_EXPIRY_REVIEW_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED==='true',teamDocumentExpiryAvailable:process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED==='true'&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==='true'&&process.env.CRM_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED==='true'&&process.env.CRM_MOBILE_DOCUMENT_EXPIRY_REVIEW_ENABLED==='true'&&process.env.CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED==='true'}:{}) });
   });
 }

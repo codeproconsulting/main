@@ -1254,3 +1254,7 @@ STAFF-TIMEZONE-LIVE-01 stages personal native cross-device timezone refresh on s
 DASHBOARD-FOLLOWUP-BOUNDS-01 stages explicit lower-bound labels when web/native dashboard follow-up counts have more pages; legacy native responses without a completeness flag are labelled potentially incomplete. Synthetic web and native checks pass; `b060f5b` local only. Target/browser/device and release remain pending. [[Sessions/2026-12-10-dashboard-followup-counts]]
 
 DOC-EXPIRY-REVIEW-01 stages default-off scoped web/native expired and upcoming document review, excluding replaced versions. Six synthetic service tests, mobile HTTP and native interaction checks pass; native `04b6e45` local only. Restricted team-manager scope, rendered web, real races, target load and release remain pending. [[Sessions/2026-12-10-document-expiry-review]]
+
+DOC-EXPIRY-REVIEW-01 team continuation stages separately gated active-team web access and native read-only review queue. Synthetic role/team and authenticated client checks pass; native `3c1140f` is local only. Native team document review actions, target/load and release remain pending. [[Sessions/2026-12-10-document-expiry-review]]
+
+DOC-EXPIRY-REVIEW-01 team metadata continuation stages native team status/expiry edits behind a separate default-off gate, with active-team, prior-expiry, version, replacement and uncertain-write checks. Synthetic service/API/native tests pass; native `8e5594c` local only. Target, multiprocess, device and release acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]

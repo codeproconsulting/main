@@ -1094,3 +1094,7 @@ UI alignment uses the repository logo and existing ProConsulting pink, blue and 
 ## Expiry review scope
 
 Query counselor-owned enquiry IDs before document metadata to avoid exposing other staff's private document pagination. Fail closed above 5,000 owned enquiries, exclude superseded versions and use a visible limited state when safe pagination cannot continue. Actual Appwrite query compatibility and load remain release gates. [[Sessions/2026-12-10-document-expiry-review]]
+
+Expiry team review uses current team membership and active-team checks with an owned/team enquiry ID scan before document queries. Native team presentation is read-only until separately scoped review actions are implemented. [[Sessions/2026-12-10-document-expiry-review]]
+
+Native team expiry edits reuse the existing scoped review mutation and require an unchanged expiry, version and current replacement chain; metadata changes do not assert that file contents were reviewed. [[Sessions/2026-12-10-document-expiry-review]]

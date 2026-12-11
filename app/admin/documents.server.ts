@@ -1,5 +1,5 @@
 import {documentVersionLinks} from './document-version-store.server';
-import { documentCategories, documentLimit, documentStatuses, type ClientDocument } from "./document-domain";
+import { documentCategories, documentLimit, documentStatuses, expiryDay, type ClientDocument } from "./document-domain";
 import { createHash,randomUUID } from "node:crypto";
 import { AppwriteError, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { allow, audit, definitiveWriteRejection, leadFor, writableEnquiry, serialized, UnconfirmedMutation, withCurrentTeamManager } from "./crm.server";
@@ -152,6 +152,7 @@ export async function uploadClientDocument(staff: Staff, leadId: string, file: F
 
 export async function reviewClientDocument(
   staff: Staff, leadId: string, id: string, status: string, expiry: string, notes: string, expected: string,
+  expiryReview?: { expectedExpiryDay: string },
 ) {
   const teamScoped = isRestrictedManager(staff);
   if (teamScoped) await leadFor(staff, leadId);
@@ -162,6 +163,19 @@ export async function reviewClientDocument(
     const doc = await documentFor(id);
     if (teamScoped && doc.leadId !== leadId) throw new Response("Document not found", { status: 404 });
     allow(doc.leadId === leadId);
+    if (expiryReview) {
+      allow(teamScoped && process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED === 'true' && process.env.CRM_DOCUMENT_VERSIONING_ENABLED === 'true' && process.env.CRM_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED === 'true' && process.env.CRM_MOBILE_DOCUMENT_EXPIRY_REVIEW_ENABLED === 'true' && process.env.CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_REVIEW_ENABLED === 'true' && process.env.CRM_MOBILE_TEAM_DOCUMENT_EXPIRY_UPDATE_ENABLED === 'true');
+      if (!expiryReview.expectedExpiryDay || !documentExpiry(expiryReview.expectedExpiryDay)) throw new Response('Choose a valid current expiry date.', { status: 400 });
+      if (expiryDay(doc.expiresAt) !== expiryReview.expectedExpiryDay) throw new Response('The expiry changed. Refresh before saving.', { status: 409 });
+      const history = await documentVersionLinks(leadId);
+      for (const link of history.links.filter(link => link.previous === id || link.next === id)) {
+        const relatedId = link.previous === id ? link.next : link.previous;
+        let related: ClientDocument;
+        try { related = await documentFor(relatedId); } catch (error) { if (error instanceof Response && error.status === 404) throw new Response('Document version history needs reconciliation.', { status: 503 }); throw error; }
+        if (related.$id !== relatedId || related.leadId !== leadId || related.category !== doc.category) throw new Response('Document version history needs reconciliation.', { status: 503 });
+      }
+      if (history.links.some(link => link.previous === id)) throw new Response('This document has been replaced. Refresh before saving.', { status: 409 });
+    }
     if (!Number.isFinite(Date.parse(doc.scannedAt || ""))) {
       throw new Response("Re-upload this document to scan it before review.", { status: 409 });
     }

@@ -1179,3 +1179,7 @@ Native Finance maintains up to five encrypted expense drafts in an owner-bound t
 ## Document expiry review (staged)
 
 The default-off online review scans expired and near-expiry document metadata, rechecks current staff and enquiry scope under existing locks, and excludes replaced versions using the private document-version chain. Global management and currently assigned counselors are supported; restricted team-manager access remains unfinished. The native screen uses the same API and opens the existing enquiry workspace. This is a bounded live review and does not send notifications or customer messages. [[Sessions/2026-12-10-document-expiry-review]]
+
+Expiry review team continuation: separately gated restricted managers query only their active team's enquiries and revalidate team membership per item. Web links to the existing team-scoped document workspace. The native team queue is read-only; team review actions remain planned. [[Sessions/2026-12-10-document-expiry-review]]
+
+Expiry team metadata continuation: native team staff can stage status and expiry updates behind an additional default-off gate. The existing document review mutation revalidates current team and enquiry under locks and verifies the expected expiry, version and current replacement chain. This does not inspect file contents. [[Sessions/2026-12-10-document-expiry-review]]

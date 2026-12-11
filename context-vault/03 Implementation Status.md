@@ -1509,3 +1509,7 @@ Web and native source can show a default-off current-access unread summary separ
 ## Document expiry review — staged
 
 Default-off web/native expiry review is implemented for global managers and assigned counselors, with version-chain filtering and a 5,000-enquiry counselor scope cap. Synthetic service, authenticated route and rendered interaction checks pass; restricted team-manager support, actual Appwrite query/load and device acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
+
+Expiry review team continuation stages active-team web access and a read-only native team queue behind separate default-off gates. Native team document review actions and target/browser/device acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
+
+Expiry team metadata updates are staged behind an additional default-off gate on native, with scope, version and uncertain-write safeguards. The app labels the action as metadata only. Real target, device and multiprocess acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
