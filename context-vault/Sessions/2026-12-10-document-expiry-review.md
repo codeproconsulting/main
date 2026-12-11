@@ -35,3 +35,7 @@ Staged a separate default-off mobile team preview: current staff/team/lead scope
 ## 11 December — preview cleanup interruption
 
 Native preview now retains the cleanup action if deleting its temporary copy fails during an access denial; it invokes the denial handler after the user successfully retries removal. Synthetic tests cover late download after background, abort, changed access, cleanup failure/retry and denial. Native typecheck/lint and 382 tests and CRM verifier typecheck/tests/build pass; mobile commit 72ae545 is local. Forced unmount and integrated workspace behavior, real device/viewer and target acceptance remain open. External viewer copies cannot be revoked.
+
+## 11 December — leftover preview recovery
+
+A separately identified leftover team-preview cache file now produces an explicit removal action on a later preview attempt, including retry if deletion fails; editing/navigation remains guarded until cleanup. The removal only addresses the app-owned copy and cannot revoke copies held by an external viewer. Native typecheck/lint and 13 focused tests pass; the full 383-test native suite passed before the final guard and one additional focused helper test. CRM verifier passed. Full workspace forced-unmount, real device and target acceptance remain pending. Native commit 70c6270 is local only.
