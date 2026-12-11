@@ -1106,3 +1106,5 @@ Team expiry preview uses the existing private document storage and an isolated n
 Native duplicate contact-field comparison requires its own default-off flag in addition to the existing mobile and shared duplicate review gates, and reuses current global-manager and lead/version checks. It leaves original submissions untouched. [[Sessions/2026-12-11-duplicate-field-comparison]]
 
 Duplicate contact reconciliation prepares an editable shared-profile suggestion only after rechecking the two enquiry versions and current profile. It requires a separate reasoned save and does not overwrite original submissions. [[Sessions/2026-12-11-duplicate-field-comparison]]
+
+Duplicate contact drafts permit per-field choices from both enquiries; each chosen value and both compared versions are rechecked before draft preparation, and the existing shared-contact save remains separately versioned and reasoned. [[Sessions/2026-12-11-duplicate-field-comparison]]

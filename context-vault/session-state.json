@@ -18,7 +18,7 @@
       "id": "DUP-COMPARE-SOURCE",
       "description": "Verify scoped mobile comparison and existing web decisions.",
       "status": "pending",
-      "evidence": "Web duplicate review links to the shared contact profile when enabled. Native can prepare a source/retained contact correction after reloading duplicate versions and current profile; explicit reason and save remain required. Synthetic component and lifecycle checks pass; mobile typecheck/lint and 393 tests pass (e25f209 local). CRM verifier typecheck/tests/build pass. Actual integrated parent navigation, target and device acceptance remain pending."
+      "evidence": "Web links to shared contact. Mobile managers can select each contact field from either compared enquiry; the draft is prepared only after both versions, selected values and the current profile/anchor are rechecked. A reason and explicit save remain mandatory. Native typecheck/lint, eight focused checks and 395 full tests pass (1dec91b local); CRM verifier typecheck/tests/build passes. Integrated parent navigation, target and device acceptance remain pending."
     },
     {
       "id": "DUP-COMPARE-RELEASE",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify the combined mobile duplicate-review to shared-contact correction navigation, account/background handling and access revocation; continue remaining approved survivor/field-conflict work without modifying historical submissions or automatically merging on name.",
+      "action": "Verify combined mobile duplicate-review to mixed-field shared-contact draft navigation, account/background and revocation behavior; continue remaining approved survivor/field-conflict work without changing historical submissions or automatic name-only merge.",
       "files": [
         "app/admin/duplicate-review.tsx",
         "app/admin/contact-master.server.ts",
@@ -484,24 +484,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:14:41.835Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IoeTzU/typecheck.log"
+      "checkedAt": "2026-12-11T06:17:52.532Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uyzbdB/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:15:34.991Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IoeTzU/test.log"
+      "checkedAt": "2026-12-11T06:18:50.081Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uyzbdB/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:15:42.051Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IoeTzU/build.log"
+      "checkedAt": "2026-12-11T06:18:58.015Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uyzbdB/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T06:16:10.387Z",
+  "updatedAt": "2026-12-11T06:19:25.886Z",
   "verifiedSourceFingerprint": "83373fa37db821a0636aacce5190d877f24b521e6174df875bc3cf50ebaa2a0a"
 }
