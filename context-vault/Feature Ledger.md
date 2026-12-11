@@ -1274,3 +1274,5 @@ CRM-HANDOFF-RECONCILIATION-01 stages a default-off global-manager web inspection
 CRM-HANDOFF-RECONCILIATION-01 now stages paged pending-audit discovery and separately gated native read-only inspection. Synthetic service/native interaction and general checks pass; dedicated mobile HTTP, target pagination/concurrency, device and supervised recovery remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 CRM-HANDOFF-RECONCILIATION-01 now exposes bounded record-level inspection evidence on web/native; synthetic direct mobile HTTP gate, scope and audit-binding checks pass. Target and rendered acceptance and supervised recovery remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+CRM-HANDOFF-RECONCILIATION-01 stages a default-off operator-selected repair CLI for version-pinned non-delegated follow-ups and applications, with durable private intent/confirmation journal and explicit maintenance attestations. No automatic lock release, appointment repair or full-handoff completion. Target/operational/crash acceptance remains pending. [[Sessions/2026-12-11-handoff-reconciliation]]

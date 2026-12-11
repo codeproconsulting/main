@@ -1116,3 +1116,5 @@ Duplicate-derived profile saves carry the compared enquiry version and lock both
 Assignment timestamps represent the server time recorded by coordinated owner writers; unknown historical values stay unknown. Existing first-response escalation timing is unchanged. [[Sessions/2026-12-11-assignment-timestamp]]
 
 An owner mismatch is not conclusive evidence of an interrupted handoff: delegated tasks are reported separately and all inspection counts are bounded, live and non-atomic. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+Handoff linked-record repairs require a deliberately selected plan and independent quiescence; an owner mismatch alone never authorizes a change. [[Sessions/2026-12-11-handoff-reconciliation]]

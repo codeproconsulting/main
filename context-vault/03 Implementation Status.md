@@ -1547,3 +1547,5 @@ CRM-ASSIGNMENT-TIME-01 current owner writers clear prior timestamps when changin
 CRM-ASSIGNMENT-TIME-01 synthetic routing, bulk and separate-process competing-claim checks pass. Actual target schema/locking and coordinated release remain pending; reminder timing remains unchanged. [[Sessions/2026-12-11-assignment-timestamp]]
 
 Handoff inspection is staged read-only behind a default-off flag; native access, discovery, target and recovery are pending. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+Handoff operator repair source is staged but target, crash, calendar and operational acceptance remain pending. It is not a full recovery or lock-release workflow. [[Sessions/2026-12-11-handoff-reconciliation]]

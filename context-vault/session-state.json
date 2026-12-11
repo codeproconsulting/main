@@ -24,16 +24,17 @@
       "id": "HANDOFF-RECOVERY",
       "description": "Safely reconcile a verified interrupted handoff with current versions and audited intent.",
       "status": "pending",
-      "evidence": "Not implemented. Existing UnconfirmedMutation retains locks; delayed writes and original writer must be drained before targeted operator recovery."
+      "evidence": "Default-off operator-selected task/application repair CLI staged with nine synthetic tests and CRM verifier pass. Explicit writer-drain/exclusive-maintenance attestations, version rechecks and fsynced private journal; no lock release or appointment/delegated-task repair. No target/crash/calendar/operational acceptance; private journal is not CRM audit."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Design and implement safe supervised handoff recovery with explicit independently verified writer drain, evidence of exact pending audit and linked state, and non-conditional lock deletion constraints. Existing audits lack a complete linked-record manifest; do not infer provenance from owner mismatches.",
+      "action": "Extend supervised recovery acceptance: verify private CLI argument/path and crash handling, add durable internal CRM audit integration, and design appointment/calendar reconciliation without releasing retained locks.",
       "files": [
-        "app/admin/crm.server.ts",
-        "scripts/espo-recover-confirmed.mjs",
+        "scripts/handoff-repair.mjs",
+        "tests/handoff-repair.test.mjs",
+        "app/admin/calendar.server.ts",
         "context-vault/Sessions/2026-12-11-handoff-reconciliation.md"
       ]
     },
@@ -483,31 +484,31 @@
     "documentExpiryReview": "Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.",
     "assignedTiming": "Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.",
     "financeUi": "Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.",
-    "handoffReconciliation": "Default-off web/native discovery and inspection source staged; no target, lock, deployment or recovery action."
+    "handoffReconciliation": "Read-only web/native inspection and default-off operator-selected task/application repair staged; no target, lock, appointment, deployment or recovery action."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T07:33:43.299Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Aa1L9u/typecheck.log"
+      "checkedAt": "2026-12-11T07:46:31.859Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vZFH6R/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T07:34:37.360Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Aa1L9u/test.log"
+      "checkedAt": "2026-12-11T07:47:25.615Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vZFH6R/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T07:34:44.548Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Aa1L9u/build.log"
+      "checkedAt": "2026-12-11T07:47:32.813Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vZFH6R/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T07:35:07.746Z",
-  "verifiedSourceFingerprint": "8a97a8eee9600bb71030c470d3dfc9a07e1e4f373b66ffaef022cacb224bb156"
+  "updatedAt": "2026-12-11T07:47:57.220Z",
+  "verifiedSourceFingerprint": "a4626cb5fd3766381c6df6eeaa518c982645a3697eb6cb13ded66b6a2b4451fb"
 }

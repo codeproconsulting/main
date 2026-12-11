@@ -1222,3 +1222,5 @@ Assignment timestamps use `app/admin/crm.server.ts`, `manual-leads.server.ts`, `
 Handoff inspection source: `app/admin/handoff-inspection.server.ts` validates and scans; `app/admin/handoff-inspection.tsx` provides the gated web view; `tests/handoff-inspection.test.mjs` covers synthetic scope and bounds. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 Native handoff inspection: `src/HandoffInspection.tsx` and the mobile API client live in the separate native checkout; the gated HTTP adapter is `app/admin/mobile-api.ts`. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+`scripts/handoff-repair.mjs` contains the disabled supervised operator repair; `tests/handoff-repair.test.mjs` covers synthetic stale, uncertain and exclusion cases. [[Sessions/2026-12-11-handoff-reconciliation]]
