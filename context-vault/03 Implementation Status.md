@@ -1513,3 +1513,5 @@ Default-off web/native expiry review is implemented for global managers and assi
 Expiry review team continuation stages active-team web access and a read-only native team queue behind separate default-off gates. Native team document review actions and target/browser/device acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
 
 Expiry team metadata updates are staged behind an additional default-off gate on native, with scope, version and uncertain-write safeguards. The app labels the action as metadata only. Real target, device and multiprocess acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
+
+DOC-EXPIRY-REVIEW-01 pagination now stages encrypted, staff-bound continuation across fully hidden pages and restart after expiry on web/native. Synthetic service and native interaction checks pass; target, browser, device and release acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]

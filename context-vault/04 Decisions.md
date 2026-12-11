@@ -1098,3 +1098,5 @@ Query counselor-owned enquiry IDs before document metadata to avoid exposing oth
 Expiry team review uses current team membership and active-team checks with an owned/team enquiry ID scan before document queries. Native team presentation is read-only until separately scoped review actions are implemented. [[Sessions/2026-12-10-document-expiry-review]]
 
 Native team expiry edits reuse the existing scoped review mutation and require an unchanged expiry, version and current replacement chain; metadata changes do not assert that file contents were reviewed. [[Sessions/2026-12-10-document-expiry-review]]
+
+Document-expiry pagination uses an authenticated encrypted, one-hour cursor bound to the staff identity, role and team; this avoids exposing hidden record identifiers while allowing empty pages to advance. Scope remains revalidated on every request, and rotation of the session secret invalidates old cursors. [[Sessions/2026-12-10-document-expiry-review]]

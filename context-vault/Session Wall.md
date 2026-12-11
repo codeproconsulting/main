@@ -31,7 +31,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Synthetic scoped expiry, version/flag/role and uncertain-write service/API tests plus native background/draft/stale-write interactions pass. CRM typecheck/tests/build passed before the final deployment-document wording update; native typecheck/lint/373 tests plus an additional focused draft test pass. Real multiprocess access races and full device/browser acceptance remain pending. |
+| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Synthetic scoped expiry, version, role and uncertain-write checks pass; encrypted staff-bound pagination advances across hidden pages, with native restart interaction covered. CRM session verifier typecheck/tests/build and native typecheck/lint/375 tests pass. Real multiprocess access races and authenticated browser/device acceptance remain pending. |
 | EXPIRY-RELEASE | Verify target query load, schema and authenticated browser/device before release. | pending | All expiry and update flags default off. Target query/load, real browser/device, deployment and activation remain unverified. |
 
 ## Exact next actions
@@ -252,11 +252,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T05:30:27.746Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JJpVec/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T05:31:22.666Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JJpVec/test.log`
-- **passed**: `npm run build` (2026-12-11T05:31:30.132Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JJpVec/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T05:36:19.224Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8aEF8W/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T05:37:12.632Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8aEF8W/test.log`
+- **passed**: `npm run build` (2026-12-11T05:37:19.770Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8aEF8W/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

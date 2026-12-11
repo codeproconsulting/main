@@ -18,7 +18,7 @@
       "id": "EXPIRY-SOURCE",
       "description": "Verify scope, version history, paging and web/mobile workflows.",
       "status": "pending",
-      "evidence": "Synthetic scoped expiry, version/flag/role and uncertain-write service/API tests plus native background/draft/stale-write interactions pass. CRM typecheck/tests/build passed before the final deployment-document wording update; native typecheck/lint/373 tests plus an additional focused draft test pass. Real multiprocess access races and full device/browser acceptance remain pending."
+      "evidence": "Synthetic scoped expiry, version, role and uncertain-write checks pass; encrypted staff-bound pagination advances across hidden pages, with native restart interaction covered. CRM session verifier typecheck/tests/build and native typecheck/lint/375 tests pass. Real multiprocess access races and authenticated browser/device acceptance remain pending."
     },
     {
       "id": "EXPIRY-RELEASE",
@@ -482,24 +482,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:30:27.746Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JJpVec/typecheck.log"
+      "checkedAt": "2026-12-11T05:36:19.224Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8aEF8W/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:31:22.666Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JJpVec/test.log"
+      "checkedAt": "2026-12-11T05:37:12.632Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8aEF8W/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T05:31:30.132Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JJpVec/build.log"
+      "checkedAt": "2026-12-11T05:37:19.770Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-8aEF8W/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T05:32:20.712Z",
-  "verifiedSourceFingerprint": "ee6a44a49160b853ee29501123849855176f0b5b4dafb795ec57e7172735f740"
+  "updatedAt": "2026-12-11T05:37:26.402Z",
+  "verifiedSourceFingerprint": "8b1592c01e47151fb770fbb165b79f4b38f844c8cdfcd793d2c6a133e2a2bd41"
 }
