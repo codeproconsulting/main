@@ -1280,3 +1280,5 @@ CRM-HANDOFF-RECONCILIATION-01 stages a default-off operator-selected repair CLI 
 CRM-HANDOFF-RECONCILIATION-01 repair now stages pending/confirmed CRM activities in addition to a private journal. Synthetic audit uncertainty and manager-only timeline projection checks pass; authenticated human operator attribution, target and crash recovery remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 CRM-HANDOFF-RECONCILIATION-01 stages explicit operator-reviewed resolution of one pending repair audit. The declared manager account is checked but human identity is not authenticated; audit-only changes, target/crash/calendar/lock acceptance still pending. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+CRM-HANDOFF-RECONCILIATION-01 stages separately gated, version/time-pinned appointment repair and audit resolution with bounded destination-calendar conflict checks; web/native inspection exposes appointment times. Actual target paging, writer drain, calendar, device and release acceptance remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]

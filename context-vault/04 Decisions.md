@@ -1122,3 +1122,5 @@ Handoff linked-record repairs require a deliberately selected plan and independe
 Handoff repair activities are global-manager timeline evidence and explicitly identify a supervised system action; the operator identity is not authenticated by the server key. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 A server-key operator declaration is not an authenticated human identity; resolution activities and private journals mark it as unverified. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+A booked appointment handoff repair requires an active eligible assignee, pinned slot and complete conflict-free bounded calendar scan; uncertain or excessive scans fail closed. [[Sessions/2026-12-11-handoff-reconciliation]]

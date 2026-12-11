@@ -1201,3 +1201,5 @@ The staged handoff operator repair performs only explicitly reviewed version-pin
 The staged handoff repair journals to a private file and creates deterministic pending/confirmed CRM activities. The activity actor is a system label, not verified human attribution. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 Pending handoff-repair audit resolution is staged as an audit-only operator CLI operation with exact state checks and explicit unverified human attribution. It never releases locks or edits linked records. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+Staged handoff appointment repair checks exact recorded slots and a bounded destination calendar under externally verified exclusive maintenance; the separate flag defaults off. [[Sessions/2026-12-11-handoff-reconciliation]]

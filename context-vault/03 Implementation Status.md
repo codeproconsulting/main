@@ -1553,3 +1553,5 @@ Handoff operator repair source is staged but target, crash, calendar and operati
 Handoff repair CRM audit is staged and default off; target permissions, human operator attribution, crash reconciliation and appointment/lock recovery remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 Pending repair-audit resolution is source-only and disabled; target, crash, authenticated operator, appointment and lock acceptance remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+Handoff appointment/calendar repair is staged behind a separate default-off gate. Real target paging, concurrency, calendar and operator acceptance remain pending. [[Sessions/2026-12-11-handoff-reconciliation]]

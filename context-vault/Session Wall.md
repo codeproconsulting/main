@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Synthetic web record disclosure and native record disclosure, access denial and late-after-unmount checks pass; CRM verifier and native typecheck/lint/full 403 tests passed before the extra focused lifecycle test. Target pagination, concurrency and device acceptance remain pending. |
-| HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Default-off selected task/application repair and audit-only pending repair resolution staged. Nineteen focused tests, synthetic CLI target/private journal and CRM verifier pass; final additional race test passed separately. Human identity is explicitly unverified; target/crash/appointment/lock acceptance remain pending. |
+| HANDOFF-INSPECTION | Show bounded audit-specific linked-record status without misclassifying legitimate delegation. | pending | Default-off web/native bounded inspection includes appointment times and separates any partial delegation metadata. Synthetic service/web/native checks and general checks pass; target paging/concurrency, browser/device and operational acceptance remain pending. |
+| HANDOFF-RECOVERY | Safely reconcile a verified interrupted handoff with current versions and audited intent. | pending | Default-off supervised repair now includes separately gated appointment repair/resolution with pinned slots, active assignee checks and bounded conflict scans. Twenty-eight targeted repair tests, CRM verifier and native general/focused checks pass. Independent writer drain, target/calendar indexes, crash recovery, identity and lock release remain unverified. |
 
 ## Exact next actions
 
-1. Design and implement supervised appointment/calendar reconciliation and pending resolution-audit recovery; retain lock and independently verified quiescence requirements, and do not imply server-key identity authentication.
-   Files: `scripts/handoff-repair.mjs`, `tests/handoff-repair.test.mjs`, `app/admin/calendar.server.ts`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
+1. Implement recovery for interrupted resolution activities with exact evidence and no automatic lock release, then verify isolated target behavior and appointment-calendar pagination before any activation.
+   Files: `scripts/handoff-repair.mjs`, `tests/handoff-repair.test.mjs`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`
 
 2. Design and implement supervised recovery after writer-drain verification, with version, calendar and audit checks; never bypass retained locks through a client action.
    Files: `app/admin/crm.server.ts`, `deploy/CRM-DEPLOYMENT.md`
@@ -257,11 +257,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T07:57:30.937Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hhvQq0/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T07:58:24.757Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hhvQq0/test.log`
-- **passed**: `npm run build` (2026-12-11T07:58:32.126Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-hhvQq0/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T08:08:39.964Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CfmaHx/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T08:09:33.783Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CfmaHx/test.log`
+- **passed**: `npm run build` (2026-12-11T08:09:40.842Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-CfmaHx/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -484,6 +484,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **documentExpiryReview**: Default-off web/native expiry review and team metadata updates staged; native 8e5594c local only. Target schema/query, browser/device, real multiprocess races and release pending.
 - **assignedTiming**: Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.
 - **financeUi**: Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.
-- **handoffReconciliation**: Default-off selected record repair and audit-only resolution staged; no live target, lock, appointment, deployment or recovery action.
+- **handoffReconciliation**: Default-off web/native inspection, supervised record repair including separately gated appointments and pending repair-audit resolution staged; no target, lock, appointment, deployment or recovery action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
