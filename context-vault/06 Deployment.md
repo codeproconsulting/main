@@ -1250,3 +1250,5 @@ Duplicate stage review is source-only: `CRM_DUPLICATE_STAGE_REVIEW_ENABLED` and 
 Duplicate tag review requires existing tags and duplicate capabilities plus separately gated CRM/native releases. The new review flags remain default off until target index, recovery, role and device acceptance. [[Sessions/2026-12-11-duplicate-tags]]
 
 Duplicate tag copying now requires a selected-tag array. Earlier staged mobile builds cannot submit these changes; coordinate the updated server and native release after acceptance. [[Sessions/2026-12-11-duplicate-tags]]
+
+Duplicate education review requires existing education profiles, matching CRM/native releases and separately gated approval after target/recovery/device checks. [[Sessions/2026-12-11-duplicate-education]]

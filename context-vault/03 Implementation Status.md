@@ -1565,3 +1565,5 @@ Mobile Today hierarchy and adjacent section actions are implemented in native so
 Duplicate stage reconciliation is implemented behind separate default-off web and mobile gates. Synthetic checks pass; policy, concurrency, target and device acceptance remain pending. [[Sessions/2026-12-11-duplicate-stage-review]]
 
 Duplicate tag comparison and copy is staged behind default-off web/mobile gates. Synthetic checks pass; recovery, target and device acceptance remain pending. [[Sessions/2026-12-11-duplicate-tags]]
+
+Duplicate education profile field review is staged on web/native behind default-off gates; browser, concurrency, recovery, target and phone acceptance remain pending. [[Sessions/2026-12-11-duplicate-education]]

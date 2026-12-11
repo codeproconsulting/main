@@ -33,7 +33,7 @@ import {collaborationOptions,addHandoffNote} from "./lead-collaboration.server";
 import {immigrationProfileFor,saveImmigrationProfile} from "./immigration-profile.server";
 import {qualificationFor,saveQualification} from "./lead-qualification.server";
 import {leadTagsFor,changeLeadTag,bulkChangeLeadTags,previewDuplicateTags,copyDuplicateTags} from "./lead-tags.server";
-import {educationProfileFor,saveEducationProfile} from "./education-profile.server";
+import {educationProfileFor,saveEducationProfile,previewDuplicateEducation,copyDuplicateEducation} from "./education-profile.server";
 import {communicationFor,saveCommunication} from "./communication-preferences.server";
 import {customFieldsFor,setCustomFieldValue,listCustomDefinitions,createCustomDefinition,editCustomDefinition,setCustomFieldActive} from "./custom-fields.server";
 import {bulkArchiveArticles} from "./article-bulk-archive.server";
@@ -387,6 +387,8 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const current=await mobileStaff(request);if(!canManage(current))return reply({error:"Management access required."},403);
       const [after,retained]=await Promise.all([leadFor(current,id),leadFor(current,target)]);
       if(!before.contactGroup||before.contactGroup!==after.contactGroup||after.contactGroup!==retained.contactGroup||after.version!==result.source.version||retained.version!==result.retained.version)return reply({error:"The enquiries changed. Reload the review."},409);
+      const education=process.env.CRM_MOBILE_DUPLICATE_EDUCATION_REVIEW_ENABLED==="true"&&process.env.CRM_DUPLICATE_EDUCATION_REVIEW_ENABLED==="true"&&process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"?await previewDuplicateEducation(current,id,target):undefined;
+      if(education&&(education.sourceLeadVersion!==result.source.version||education.retainedLeadVersion!==result.retained.version))return reply({error:"The enquiries changed. Reload the review."},409);
       const tags=process.env.CRM_MOBILE_DUPLICATE_TAG_REVIEW_ENABLED==="true"&&process.env.CRM_DUPLICATE_TAG_REVIEW_ENABLED==="true"&&process.env.CRM_LEAD_TAGS_ENABLED==="true"?await previewDuplicateTags(current,id,target):undefined;
       if(tags&&(tags.sourceLeadVersion!==result.source.version||tags.retainedLeadVersion!==result.retained.version))return reply({error:"The enquiries changed. Reload the review."},409);
       const fields=process.env.CRM_MOBILE_DUPLICATE_FIELDS_ENABLED==="true";
@@ -396,7 +398,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const linkedKinds=Object.keys(duplicateLinkedFlags).filter(duplicateLinkedEnabled);
       const linked=kind==="consultation"?{kind,page:result.consultationPage,total:result.consultationTotal,items:result.consultations.map(item=>({id:item.$id,label:item.counselorName,detail:[item.destination,item.heldOn].filter(Boolean).join(" · ")}))}:kind==="application"?{kind,page:result.applicationPage,total:result.applicationTotal,items:result.applications.map(item=>({id:item.$id,label:item.institution,detail:[item.kind,item.course,item.stage].filter(Boolean).join(" · "),version:item.version}))}:kind==="appointment"?{kind,page:result.appointmentPage,total:result.appointmentTotal,items:result.appointments.map(item=>({id:item.$id,label:item.title,detail:[item.startsAt,item.status].filter(Boolean).join(" · "),version:item.version}))}:kind==="document"?{kind,page:result.documentPage,total:result.documentTotal,items:result.documents.map(item=>({id:item.$id,label:item.name,detail:[item.category,item.status,...(!item.scannedAt?["Scan required"]:[])].filter(Boolean).join(" · "),version:item.reviewVersion??0}))}:kind==="reference"?{kind,page:result.referencePage,total:result.referenceTotal,items:result.references.map(item=>({id:item.$id,label:item.name,detail:item.stage,version:item.version}))}:undefined;
       const readiness=result.readiness.map(({label,blocked,kind,webEnabled,manual})=>({label,blocked,kind,manual,nativeEnabled:webEnabled&&(kind==="date"?process.env.CRM_MOBILE_DUPLICATE_FIELDS_ENABLED==="true":kind==="task"?process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED==="true":duplicateLinkedEnabled(kind))}));
-      return reply({source:result.source,retained:result.retained,checks:result.checks,readiness,plan:result.mergePlan,...(tags?{tags}:{}),...(process.env.CRM_MOBILE_DUPLICATE_FIELD_COMPARISON_ENABLED==="true"&&result.fieldReview?{fieldComparison:result.fieldReview,...(process.env.CRM_DUPLICATE_CONTACT_GUARD_ENABLED==="true"?{contactCommitGuard:true}:{})}:{}),...(process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED==="true"?{tasks:{page:result.taskPage,total:result.taskTotal,blocker:result.moveBlocker,items:result.movableTasks}}:{}),...(priority||followUp||stage?{decisions:{...(priority?{priority}:{}),...(followUp?{followUp}:{}),...(stage?{stage}:{})}}:{}),...(linkedKinds.length?{linkedKinds}:{}),...(linked?{linked:{...linked,blocker:result.consultationBlocker}}:{})});
+      return reply({source:result.source,retained:result.retained,checks:result.checks,readiness,plan:result.mergePlan,...(tags?{tags}:{}),...(education?{education}:{}),...(process.env.CRM_MOBILE_DUPLICATE_FIELD_COMPARISON_ENABLED==="true"&&result.fieldReview?{fieldComparison:result.fieldReview,...(process.env.CRM_DUPLICATE_CONTACT_GUARD_ENABLED==="true"?{contactCommitGuard:true}:{})}:{}),...(process.env.CRM_MOBILE_DUPLICATE_TASK_MOVE_ENABLED==="true"?{tasks:{page:result.taskPage,total:result.taskTotal,blocker:result.moveBlocker,items:result.movableTasks}}:{}),...(priority||followUp||stage?{decisions:{...(priority?{priority}:{}),...(followUp?{followUp}:{}),...(stage?{stage}:{})}}:{}),...(linkedKinds.length?{linkedKinds}:{}),...(linked?{linked:{...linked,blocker:result.consultationBlocker}}:{})});
     }
     if(params.resource === "contact-enquiries"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -983,6 +985,15 @@ export function action({ request, params }: ActionFunctionArgs) {
       else if(body.kind==="document"){form.set("documentId",body.recordId);form.set("documentVersion",String(body.recordVersion));await moveDuplicateDocument(staff,id,form);}
       else {form.set("referenceId",body.recordId);form.set("referenceVersion",String(body.recordVersion));await repointDuplicateReference(staff,id,form);}
       return reply({saved:true});
+    }
+    if(params.resource === "duplicate-education-copy"){
+      if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true"||process.env.CRM_MOBILE_DUPLICATE_EDUCATION_REVIEW_ENABLED!=="true")return reply({error:"Duplicate education review is not enabled."},404);
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request),id=recordId(request);if(!canManage(staff))return reply({error:"Management access required."},403);
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const body=await(await boundedBody(request,4096,"Duplicate education review")).text().then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.retainedId!=="string"||typeof body.reason!=="string"||!Array.isArray(body.selected)||![body.sourceLeadVersion,body.retainedLeadVersion,body.sourceProfileVersion,body.retainedProfileVersion].every(Number.isSafeInteger))return reply({error:"Invalid education review."},400);
+      await copyDuplicateEducation(staff,id,body);return reply({saved:true});
     }
     if(params.resource === "duplicate-tag-copy"){
       if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true"||process.env.CRM_MOBILE_DUPLICATE_TAG_REVIEW_ENABLED!=="true")return reply({error:"Duplicate tag review is not enabled."},404);

@@ -32,7 +32,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   const immigrationProfiles=new Map();
   const nextActionExceptions=new Map();
   const qualifications=new Map();
-  const tagSets=new Map();
+  const tagSets=new Map(),educationProfiles=new Map();
   let tagReady=false;
   const savedViews=new Map();
   const caseTracking=new Map(),inactivityPolicies=new Map();
@@ -113,8 +113,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       if(options.method==="PATCH"){const {data}=JSON.parse(options.body);tagSets.set(id,{...tagSets.get(id),...data});return Response.json(tagSets.get(id));}
       return tagSets.has(id)?Response.json(tagSets.get(id)):Response.json({}, {status:404});
     }
-    if(url.pathname.endsWith("/education_profiles/documents")){const docs=["foreign","owned"].map(id=>({$id:id,leadId:id,intake:"Autumn 2030"}));return Response.json({documents:docs,total:docs.length});}
-    if(url.pathname.includes("/education_profiles/documents/"))return Response.json({}, {status:404});
+    if(url.pathname.endsWith("/education_profiles/documents")){if(options.method==='POST'){const {data,documentId}=JSON.parse(options.body);educationProfiles.set(documentId,{$id:documentId,...data});return Response.json(educationProfiles.get(documentId));}const docs=["foreign","owned"].map(id=>({$id:id,leadId:id,intake:"Autumn 2030"}));return Response.json({documents:docs,total:docs.length});}
+    if(url.pathname.includes("/education_profiles/documents/")){const id=url.pathname.split('/').at(-1);if(options.method==='PATCH'){educationProfiles.set(id,{...educationProfiles.get(id),...JSON.parse(options.body).data});return Response.json(educationProfiles.get(id));}return educationProfiles.has(id)?Response.json(educationProfiles.get(id)):Response.json({}, {status:404});}
     if(url.pathname.endsWith("/lead_communication/documents"))return Response.json({documents:[],total:0});
     if(url.pathname.includes("/lead_communication/documents/"))return templateRestricted?Response.json({leadId:"owned",version:1,preferredName:"",whatsapp:"",channel:"",language:"",timezone:"",permission:"withdrawn",doNotContact:false,restrictionNote:""}):Response.json({}, {status:404});
     if(url.pathname.includes("/partner_directory/documents")){const id=url.pathname.split("/documents/")[1];if(options.method==='POST'){const {data,documentId}=JSON.parse(options.body);const row={$id:documentId,...data};partnerRecords.set(documentId,row);return Response.json(row);}if(options.method==='PATCH'){const row=partnerRecords.get(id);if(!row)return Response.json({}, {status:404});Object.assign(row,JSON.parse(options.body).data);return Response.json(row);}if(id)return partnerRecords.has(id)?Response.json(partnerRecords.get(id)):Response.json({}, {status:404});const queries=url.searchParams.getAll('queries[]').map(JSON.parse),active=queries.some(q=>q.attribute==='active');const rows=[...partnerRecords.values()].filter(row=>!active||row.active);if(reassignDuringPartner)leads[0].owner='other';return Response.json({documents:rows,total:rows.length});}
@@ -612,6 +612,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED="true";const stagePreview=await(await send("duplicate-preview?id=native-duplicate-fields-source&target=native-duplicate-fields-retained",auth)).json();assert.deepEqual(stagePreview.decisions.stage,{source:"New",retained:"New",blocker:null});
     leads.at(-2).stage="Lost";const blockedStagePreview=await(await send("duplicate-preview?id=native-duplicate-fields-source&target=native-duplicate-fields-retained",auth)).json();assert.match(blockedStagePreview.decisions.stage.blocker,/open and unconverted/);assert.equal((await fieldDecision(stageInput)).status,409);leads.at(-2).stage="New";
     assert.equal((await fieldDecision(stageInput)).status,200);delete process.env.CRM_MOBILE_DUPLICATE_STAGE_REVIEW_ENABLED;delete process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED;
+    const educationCopy=body=>send("duplicate-education-copy?id=native-duplicate-fields-source",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const educationInput={retainedId:"native-duplicate-fields-retained",sourceLeadVersion:1,retainedLeadVersion:1,sourceProfileVersion:1,retainedProfileVersion:0,selected:["qualification"],reason:"Synthetic review"};
+    assert.equal((await educationCopy(educationInput)).status,404);process.env.CRM_MOBILE_DUPLICATE_EDUCATION_REVIEW_ENABLED="true";process.env.CRM_DUPLICATE_EDUCATION_REVIEW_ENABLED="true";process.env.CRM_EDUCATION_PROFILE_ENABLED="true";
+    const syntheticEducation={qualification:"Synthetic qualification",subject:"",score:"",scale:"",completionYear:"",studyGaps:"",englishTest:"",englishScore:"",targetCountries:"",targetDegree:"",intake:"",budget:"",scholarship:"unknown",refusals:"unknown",notes:""};educationProfiles.set("native-duplicate-fields-source",{$id:"native-duplicate-fields-source",leadId:"native-duplicate-fields-source",version:1,...syntheticEducation});
+    role="counselor";assert.equal((await educationCopy(educationInput)).status,403);role="manager";const educationView=await(await send("duplicate-preview?id=native-duplicate-fields-source&target=native-duplicate-fields-retained",auth)).json();assert.equal(educationView.education.source.value.qualification,"Synthetic qualification");assert.equal((await educationCopy({...educationInput,sourceProfileVersion:2})).status,409);assert.equal((await educationCopy(educationInput)).status,200);assert.equal(educationProfiles.get("native-duplicate-fields-retained").qualification,"Synthetic qualification");
+    for(const key of ["CRM_MOBILE_DUPLICATE_EDUCATION_REVIEW_ENABLED","CRM_DUPLICATE_EDUCATION_REVIEW_ENABLED","CRM_EDUCATION_PROFILE_ENABLED"])delete process.env[key];educationProfiles.clear();
     const tagCopy=body=>send("duplicate-tag-copy?id=native-duplicate-fields-source",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
     const tagInput={retainedId:"native-duplicate-fields-retained",sourceLeadVersion:1,retainedLeadVersion:1,sourceTagVersion:1,retainedTagVersion:0,selected:["Italy"],reason:"Synthetic review"};
     assert.equal((await tagCopy(tagInput)).status,404);process.env.CRM_MOBILE_DUPLICATE_TAG_REVIEW_ENABLED="true";process.env.CRM_DUPLICATE_TAG_REVIEW_ENABLED="true";process.env.CRM_LEAD_TAGS_ENABLED="true";
