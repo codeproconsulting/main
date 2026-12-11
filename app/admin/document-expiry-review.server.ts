@@ -1,0 +1,40 @@
+import {AppwriteError,getDocument,listDocuments,query} from '~/lib/appwrite.server';
+import {allow,leadFor,serialized,staffAccessLock} from './crm.server';
+import {canManage,canUseCRM,isRestrictedManager,type Staff} from './domain';
+import {documentCategories,documentState,expiryDay,type ClientDocument} from './document-domain';
+import {documentVersionLinks} from './document-version-store.server';
+
+function sameStaff(original:Staff,current:Staff){allow(current.$id===original.$id&&current.active&&!current.revocationPending&&current.role===original.role&&current.managerScope===original.managerScope&&current.teamId===original.teamId&&canUseCRM(current)&&!isRestrictedManager(current));}
+const validId=(value:string)=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(value);
+export async function documentExpiryReview(staff:Staff,after:string,now=new Date().toISOString()){
+ if(process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED!=='true'||process.env.CRM_DOCUMENT_VERSIONING_ENABLED!=='true')throw new Response('Document expiry review is unavailable.',{status:404});
+ allow(staff.active&&!staff.revocationPending&&canUseCRM(staff)&&!isRestrictedManager(staff));if(after&&!validId(after))throw new Response('Invalid review cursor.',{status:400});
+ const time=Date.parse(now);if(!Number.isFinite(time))throw new Response('Invalid review time.',{status:400});const through=new Date(time+30*86400000).toISOString(),size=25;
+ const parentIds:string[]=[],seenParents=new Set<string>();
+ if(!canManage(staff)){
+  let cursor='';do{const result=await listDocuments<{$id:string}>('leads',[query('equal','owner',[staff.$id]),query('select',undefined,['$id']),query('orderAsc','$id'),query('limit',undefined,[100]),...(cursor?[query('cursorAfter',undefined,[cursor])]:[])]);if(result.documents.length>100||parentIds.length+result.documents.length>5000)throw new Response('Too many enquiries for this review. Open documents from each enquiry.',{status:503});for(const row of result.documents){if(!validId(row.$id)||seenParents.has(row.$id))throw new Response('Enquiry scope could not be paged safely.',{status:503});parentIds.push(row.$id);seenParents.add(row.$id);}const next=result.documents.length===100?result.documents.at(-1)!.$id:'';if(next&&next===cursor)throw new Response('Enquiry scope could not be paged safely.',{status:503});cursor=next;}while(cursor);
+ }
+ const batches=canManage(staff)?[undefined]:Array.from({length:Math.ceil(parentIds.length/50)},(_,i)=>parentIds.slice(i*50,i*50+50));
+ const candidates:Pick<ClientDocument,'$id'|'leadId'|'expiresAt'>[]=[];
+ for(let start=0;start<batches.length;start+=4){const pages=await Promise.all(batches.slice(start,start+4).map(ids=>listDocuments<Pick<ClientDocument,'$id'|'leadId'|'expiresAt'>>('documents',[query('select',undefined,['$id','leadId','expiresAt']),query('greaterThan','expiresAt',['']),query('lessThanEqual','expiresAt',[through]),...(ids?[query('equal','leadId',ids)]:[]),...(after?[query('greaterThan','$id',[after])]:[]),query('orderAsc','$id'),query('limit',undefined,[size+1])])));if(pages.some(page=>page.documents.length>size+1))throw new Response('Document expiry review could not be paged safely.',{status:503});candidates.push(...pages.flatMap(page=>page.documents));}
+ candidates.sort((a,b)=>a.$id<b.$id?-1:a.$id>b.$id?1:0);if(new Set(candidates.map(row=>row.$id)).size!==candidates.length)throw new Response('Document expiry review needs reconciliation.',{status:503});
+ const first=candidates.slice(0,size),items=[];
+ for(const candidate of first){
+  if(!validId(candidate.$id)||!validId(candidate.leadId))throw new Response('Document expiry review needs reconciliation.',{status:503});
+  try{const item=await serialized(`lead:${candidate.leadId}`,()=>serialized(staffAccessLock,async()=>{
+   const current=await getDocument<Staff>('staff',staff.$id);sameStaff(staff,current);await leadFor(current,candidate.leadId);
+   const doc=await getDocument<ClientDocument>('documents',candidate.$id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)return null;throw error;});if(!doc||doc.$id!==candidate.$id||doc.leadId!==candidate.leadId||doc.expiresAt!==candidate.expiresAt||!Number.isFinite(Date.parse(doc.expiresAt))||Date.parse(doc.expiresAt)>Date.parse(through))return null;
+   const history=await documentVersionLinks(doc.leadId);
+   for(const link of history.links.filter(link=>link.previous===doc.$id||link.next===doc.$id)){
+    const relatedId=link.previous===doc.$id?link.next:link.previous;
+    const related=await getDocument<ClientDocument>('documents',relatedId).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Document version history needs reconciliation.',{status:503});throw error;});
+    if(related.$id!==relatedId||related.leadId!==doc.leadId||related.category!==doc.category)throw new Response('Document version history needs reconciliation.',{status:503});
+   }
+   if(history.links.some(link=>link.previous===doc.$id))return null;
+   return {id:doc.$id,leadId:doc.leadId,category:documentCategories.some(value=>value===doc.category)?doc.category:'Other document',expiryDay:expiryDay(doc.expiresAt),state:documentState(doc,time)};
+  }));if(item)items.push(item);}catch(error){if(error instanceof Response&&[403,404].includes(error.status))continue;throw error;}
+ }
+ const current=await serialized(staffAccessLock,()=>getDocument<Staff>('staff',staff.$id));sameStaff(staff,current);
+ const more=candidates.length>size,next=more&&items.length?items.at(-1)!.id:'';
+ return {items,next,limited:more&&!next,asOf:now,through};
+}

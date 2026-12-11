@@ -66,6 +66,7 @@ export default [
     route("leads/:id/consultations", "admin/consultations.tsx"),
     route("leads/:id/documents", "admin/documents.tsx"),
     route("documents/:id/download", "admin/document-download.ts"),
+    route("document-expiry", "admin/document-expiry-review.tsx"),
     route("blog-preview", "admin/preview.ts"),
     route("leads/:id", "admin/lead.tsx"),
     route("tasks", "admin/tasks.tsx"),

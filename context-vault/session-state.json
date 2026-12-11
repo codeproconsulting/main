@@ -1,13 +1,13 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-10-dashboard-followup-counts",
+  "sessionId": "2026-12-10-document-expiry-review",
   "sessionStatus": "in_progress",
-  "activeFeature": "DASHBOARD-FOLLOWUP-BOUNDS-01",
-  "objective": "Label limited dashboard follow-up and overdue counts on web and mobile so users can distinguish lower bounds from complete counts.",
+  "activeFeature": "DOC-EXPIRY-REVIEW-01",
+  "objective": "Provide a scoped web and native review of expired and soon-expiring client documents without sending customer messages.",
   "scope": [
-    "Scoped web dashboard follow-up page metadata",
-    "Native Today partial-count labelling"
+    "Current-owner and global-management document expiry review",
+    "Web and native online paged presentation"
   ],
   "outOfScope": [
     "Production deployment, OTA publication, physical-device and target acceptance",
@@ -15,30 +15,33 @@
   ],
   "acceptance": [
     {
-      "id": "FOLLOWUP-BOUNDS-SOURCE",
-      "description": "Expose page limits honestly on web and mobile with local checks.",
+      "id": "EXPIRY-SOURCE",
+      "description": "Verify scope, version history, paging and web/mobile workflows.",
       "status": "pending",
-      "evidence": "Synthetic authenticated web route and rendered partial-count checks, CRM typecheck/tests/build and native typecheck/lint pass; native b060f5b local only. Native rendered acceptance remains pending."
+      "evidence": "Seven synthetic scoped service tests, authenticated web/mobile routes, web and native rendered checks, native typecheck/lint/370 tests and CRM typecheck/tests/build pass. Restricted team-manager scope and actual cross-process access races remain pending."
     },
     {
-      "id": "FOLLOWUP-BOUNDS-RELEASE",
-      "description": "Verify real target/browser/device presentation.",
+      "id": "EXPIRY-RELEASE",
+      "description": "Verify target query load, schema and authenticated browser/device before release.",
       "status": "pending",
-      "evidence": "Not performed; deployment and device release deferred."
+      "evidence": "Both flags default off; no target, worker or release action performed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify native Today partial-count presentation and legacy-server behavior with a rendered interaction, then continue the next approved feature.",
+      "action": "Implement restricted team-manager expiry review across web and native with active-team and current-enquiry revalidation; test role/team changes, scoped pagination and client flow. Retain target query/load and device release gates.",
       "files": [
-        "app/admin/overview.tsx",
+        "app/admin/document-expiry-review.server.ts",
+        "app/admin/document-expiry-review.tsx",
+        "app/admin/mobile-api.ts",
+        "/Users/fidaali/Proconsulting-App/src/DocumentExpiryReview.tsx",
         "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Keep timezone, reminder and first-contact target/device acceptance pending.",
+      "action": "Continue the next independent approved feature while preserving external acceptance gates.",
       "files": [
         "context-vault/Feature Ledger.md"
       ]
@@ -252,7 +255,8 @@
     "UI visual review used synthetic previews only; the narrow Android capture was obscured by the Expo development menu. Actual physical-device, authenticated browser and target acceptance are pending. Team case-review source work is incomplete and must not be treated as deployed.",
     "Assigned first-contact escalation uses creation-time working hours and a bounded shared scan. Unknown historical contact is not proof of no contact. Optional notification owner field and target and multiprocess race acceptance remain pending; synthetic long-schedule checks pass.",
     "Unread summary scans up to 100 stored notices using per-record current-scope reads; target cost is unverified. Counts are live, capped and may include changing results; stale notices consume capacity.",
-    "Personal timezone refresh runs only on online Today/More with no protected draft; skipped refresh retries on a later eligible transition. Offline workspace may retain the prior timezone until refreshed."
+    "Personal timezone refresh runs only on online Today/More with no protected draft; skipped refresh retries on a later eligible transition. Offline workspace may retain the prior timezone until refreshed.",
+    "Document expiry review requires version-chain and expiry/owner query support; counselors over 5,000 owned enquiries fail closed. Restricted team managers are unsupported; live results can change, malformed expiries are omitted, and target query/load cost is unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -470,31 +474,32 @@
     "reminderSummary": "Locally accepted source behind default-off flags; native commits 0801742 and 11e5eff local. Target load, browser/device and release pending.",
     "gitPush": "Fresh fetch confirmed remote crm-workspace at c9304e8; earlier SSH push disconnected after updating that ref. Later commits remained local at checkpoint.",
     "personalTimezoneRefresh": "Native commits 111a6f1 and c532226 local only; safe-screen refresh staged. Full workspace, device, target, deployment and OTA pending.",
-    "dashboardFollowupBounds": "Source stages honest first-page counts; native b060f5b local only. Target, browser/device and release pending."
+    "dashboardFollowupBounds": "Source stages honest first-page counts; native b060f5b local only. Target, browser/device and release pending.",
+    "documentExpiryReview": "Default-off web/native source staged; mobile 04b6e45 local only. Target schema/query, browser/device and release pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T18:20:19.381Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-aatuAM/typecheck.log"
+      "checkedAt": "2026-12-11T02:08:48.163Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q7Av3K/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T18:21:12.545Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-aatuAM/test.log"
+      "checkedAt": "2026-12-11T02:09:42.526Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q7Av3K/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-10T18:21:19.612Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-aatuAM/build.log"
+      "checkedAt": "2026-12-11T02:09:49.313Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q7Av3K/build.log"
     }
   ],
-  "updatedAt": "2026-12-10T18:21:37.947Z",
-  "verifiedSourceFingerprint": "5a9b771b241cd799fa6077569553e34532a127bd26e3dbda6be3cc551e7031d8"
+  "updatedAt": "2026-12-11T02:09:58.773Z",
+  "verifiedSourceFingerprint": "17a4139f1ced06456ee168e21fba5409492d7971b6933bfb2daa0c5f61af8dd3"
 }

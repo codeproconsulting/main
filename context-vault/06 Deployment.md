@@ -1218,3 +1218,5 @@ Counselor summary export additionally requires `CRM_PERSONAL_CONSULTATION_SUMMAR
 The locally staged prepared mobile expense form requires a matched Finance API with device drafts enabled and a compatible native release; no target or OTA activation has been verified. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]
 
 Before releasing or rolling back the native multi-expense draft queue, test upgrade, process interruption and downgrade with pending drafts. Older clients cannot read a multi-draft queue; preserve drafts and use a compatible client for recovery. Source remains local; no OTA is published. [[Sessions/2026-12-10-mobile-finance-draft-queue]]
+
+Document expiry review remains default off and depends on existing private document version chains and verified owner/expiry/lead query support; see `deploy/CRM-DEPLOYMENT.md` and [[Sessions/2026-12-10-document-expiry-review]]. Restricted team managers and production activation remain pending.

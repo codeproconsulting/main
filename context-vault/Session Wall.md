@@ -3,24 +3,24 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-dashboard-followup-counts]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-10-document-expiry-review]].
 
 ## Resume here
 
-**Session:** 2026-12-10-dashboard-followup-counts
+**Session:** 2026-12-10-document-expiry-review
 
-**Active feature:** DASHBOARD-FOLLOWUP-BOUNDS-01
+**Active feature:** DOC-EXPIRY-REVIEW-01
 
 **State:** in_progress
 
-**Objective:** Label limited dashboard follow-up and overdue counts on web and mobile so users can distinguish lower bounds from complete counts.
+**Objective:** Provide a scoped web and native review of expired and soon-expiring client documents without sending customer messages.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Scoped web dashboard follow-up page metadata
-- Native Today partial-count labelling
+- Current-owner and global-management document expiry review
+- Web and native online paged presentation
 
 ## Out of scope
 
@@ -31,15 +31,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FOLLOWUP-BOUNDS-SOURCE | Expose page limits honestly on web and mobile with local checks. | pending | Synthetic authenticated web route and rendered partial-count checks, CRM typecheck/tests/build and native typecheck/lint pass; native b060f5b local only. Native rendered acceptance remains pending. |
-| FOLLOWUP-BOUNDS-RELEASE | Verify real target/browser/device presentation. | pending | Not performed; deployment and device release deferred. |
+| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Seven synthetic scoped service tests, authenticated web/mobile routes, web and native rendered checks, native typecheck/lint/370 tests and CRM typecheck/tests/build pass. Restricted team-manager scope and actual cross-process access races remain pending. |
+| EXPIRY-RELEASE | Verify target query load, schema and authenticated browser/device before release. | pending | Both flags default off; no target, worker or release action performed. |
 
 ## Exact next actions
 
-1. Verify native Today partial-count presentation and legacy-server behavior with a rendered interaction, then continue the next approved feature.
-   Files: `app/admin/overview.tsx`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
+1. Implement restricted team-manager expiry review across web and native with active-team and current-enquiry revalidation; test role/team changes, scoped pagination and client flow. Retain target query/load and device release gates.
+   Files: `app/admin/document-expiry-review.server.ts`, `app/admin/document-expiry-review.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/DocumentExpiryReview.tsx`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
-2. Keep timezone, reminder and first-contact target/device acceptance pending.
+2. Continue the next independent approved feature while preserving external acceptance gates.
    Files: `context-vault/Feature Ledger.md`
 
 3. Await Hermes writer-drain and exclusive maintenance evidence before original Espo import recovery.
@@ -248,12 +248,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Assigned first-contact escalation uses creation-time working hours and a bounded shared scan. Unknown historical contact is not proof of no contact. Optional notification owner field and target and multiprocess race acceptance remain pending; synthetic long-schedule checks pass.
 - Unread summary scans up to 100 stored notices using per-record current-scope reads; target cost is unverified. Counts are live, capped and may include changing results; stale notices consume capacity.
 - Personal timezone refresh runs only on online Today/More with no protected draft; skipped refresh retries on a later eligible transition. Offline workspace may retain the prior timezone until refreshed.
+- Document expiry review requires version-chain and expiry/owner query support; counselors over 5,000 owned enquiries fail closed. Restricted team managers are unsupported; live results can change, malformed expiries are omitted, and target query/load cost is unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-10T18:20:19.381Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-aatuAM/typecheck.log`
-- **passed**: `npm run test` (2026-12-10T18:21:12.545Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-aatuAM/test.log`
-- **passed**: `npm run build` (2026-12-10T18:21:19.612Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-aatuAM/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T02:08:48.163Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q7Av3K/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T02:09:42.526Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q7Av3K/test.log`
+- **passed**: `npm run build` (2026-12-11T02:09:49.313Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Q7Av3K/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -475,5 +476,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **gitPush**: Fresh fetch confirmed remote crm-workspace at c9304e8; earlier SSH push disconnected after updating that ref. Later commits remained local at checkpoint.
 - **personalTimezoneRefresh**: Native commits 111a6f1 and c532226 local only; safe-screen refresh staged. Full workspace, device, target, deployment and OTA pending.
 - **dashboardFollowupBounds**: Source stages honest first-page counts; native b060f5b local only. Target, browser/device and release pending.
+- **documentExpiryReview**: Default-off web/native source staged; mobile 04b6e45 local only. Target schema/query, browser/device and release pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

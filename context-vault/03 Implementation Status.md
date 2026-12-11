@@ -1505,3 +1505,7 @@ Source extends deadline reviewers to eligible active same-team managers behind d
 ## Dashboard reminder summary — staged
 
 Web and native source can show a default-off current-access unread summary separate from overdue work. It scans up to 100 stored notices, labels capped results and does not persist the native count. Synthetic scope, API and interaction checks pass; target load and authenticated clients remain pending. [[Sessions/2026-12-10-reminder-summary]]
+
+## Document expiry review — staged
+
+Default-off web/native expiry review is implemented for global managers and assigned counselors, with version-chain filtering and a 5,000-enquiry counselor scope cap. Synthetic service, authenticated route and rendered interaction checks pass; restricted team-manager support, actual Appwrite query/load and device acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]

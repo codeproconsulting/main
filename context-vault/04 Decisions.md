@@ -1090,3 +1090,7 @@ Offline expense preparation requires an explicit fresh owner-authorized online r
 Multiple device expense drafts use an atomic two-bank array with independent submission IDs; the old single-item representation is retained when only one draft remains. Older clients cannot read a multi-draft array and require a tested rollback procedure. [[Sessions/2026-12-10-mobile-finance-draft-queue]]
 
 UI alignment uses the repository logo and existing ProConsulting pink, blue and navy. Optional offline Finance summaries remain available inside an explicit disclosure; access checks and workflows are unchanged. [[Sessions/2026-12-10-finance-ui-alignment]]
+
+## Expiry review scope
+
+Query counselor-owned enquiry IDs before document metadata to avoid exposing other staff's private document pagination. Fail closed above 5,000 owned enquiries, exclude superseded versions and use a visible limited state when safe pagination cannot continue. Actual Appwrite query compatibility and load remain release gates. [[Sessions/2026-12-10-document-expiry-review]]

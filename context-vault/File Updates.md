@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 10, 2026, 11:20 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 11, 2026, 7:08 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,5 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `app/admin/overview.tsx`
-- `tests/overview-reminder-summary.test.mjs`
+- `app/admin/document-expiry-review.server.ts`
+- `tests/document-expiry-review.test.mjs`

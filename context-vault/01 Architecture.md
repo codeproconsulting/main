@@ -1175,3 +1175,7 @@ The native mobile workspace can explicitly store up to five minimized read-only 
 Native Finance can explicitly prepare one blank, owner-bound form online for later offline device-draft creation. Consumption precedes blank-draft persistence; actual recording still uses the existing online owner check and stable-ID submission. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]
 
 Native Finance maintains up to five encrypted expense drafts in an owner-bound two-bank store. Each draft retains its own idempotency key and unconfirmed outcome state. [[Sessions/2026-12-10-mobile-finance-draft-queue]]
+
+## Document expiry review (staged)
+
+The default-off online review scans expired and near-expiry document metadata, rechecks current staff and enquiry scope under existing locks, and excludes replaced versions using the private document-version chain. Global management and currently assigned counselors are supported; restricted team-manager access remains unfinished. The native screen uses the same API and opens the existing enquiry workspace. This is a bounded live review and does not send notifications or customer messages. [[Sessions/2026-12-10-document-expiry-review]]

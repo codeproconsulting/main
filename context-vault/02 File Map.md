@@ -1202,3 +1202,5 @@ Native source outside this checkout: `src/OfflineEnquiry.tsx` handles the explic
 Native `src/finance-preparation.ts` stores and consumes the one-use blank offline expense form; `src/Finance.tsx` connects it to the existing device-draft editor. [[Sessions/2026-12-10-mobile-finance-offline-preparation]]
 
 Native `src/finance-draft.ts` owns the bounded encrypted expense-draft queue and legacy single-draft reader; `src/Finance.tsx` selects drafts for the shared editor. [[Sessions/2026-12-10-mobile-finance-draft-queue]]
+
+- `app/admin/document-expiry-review.server.ts` and `app/admin/document-expiry-review.tsx`: scoped expiry query and web review; `app/admin/mobile-api.ts` exposes its separately gated mobile route. Native implementation is `DocumentExpiryReview.tsx` in the separate mobile repository. [[Sessions/2026-12-10-document-expiry-review]]
