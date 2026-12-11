@@ -1527,3 +1527,5 @@ DOC-EXPIRY-REVIEW-01 stages separately gated native team document preview with s
 DOC-EXPIRY-REVIEW-01 native preview cleanup now retains an actionable retry after a deletion failure during access denial. Synthetic interruption and cleanup checks pass; full workspace, device and target acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
 
 DOC-EXPIRY-REVIEW-01 adds an explicit retry for leftover native team-preview cache files after interrupted cleanup. Synthetic helper and component checks pass; integrated workspace and device acceptance remain pending. [[Sessions/2026-12-10-document-expiry-review]]
+
+DOC-EXPIRY-REVIEW-01 team preview clears app-owned team cache before a new session's first preview and blocks simultaneous downloads. Synthetic session isolation checks pass; clearing is not guaranteed immediately at sign-out, and device/workspace acceptance remains pending. [[Sessions/2026-12-10-document-expiry-review]]

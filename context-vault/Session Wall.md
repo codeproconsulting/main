@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Native team preview stages default-off scoped access and cleanup. A later session can explicitly remove a leftover local copy after forced exit; native typecheck/lint and 13 focused tests pass, full 383-test suite passed before the final guard and an additional focused test (mobile 70c6270 local). CRM verifier typecheck/tests/build passed. Integrated workspace, target scanner/Appwrite, browser and device acceptance remain pending. |
+| EXPIRY-SOURCE | Verify scope, version history, paging and web/mobile workflows. | pending | Native team preview is staged default off. First preview in a new session clears the isolated team cache and blocks on failure; concurrent downloads are serialized. Native typecheck/lint and 16 focused tests pass, full 386 tests passed before the final concurrent-download guard (mobile 4ae94b3 and 46495aa local). CRM verifier typecheck/tests/build passed. Integrated workspace, real device/viewer and Appwrite/scanner acceptance remain pending. |
 | EXPIRY-RELEASE | Verify target query load, schema and authenticated browser/device before release. | pending | All expiry and update flags default off. Target query/load, real browser/device, deployment and activation remain unverified. |
 
 ## Exact next actions
 
-1. Verify team preview and metadata editing in the integrated native workspace, including forced sign-out and cleanup failures; preserve real Appwrite/scanner, authenticated browser and physical-device release gates. Continue independent approved source features after recording deferred acceptance.
+1. Verify integrated native workspace session expiry, navigation and cleanup with real preview component; keep real Appwrite/scanner and device acceptance deferred. Continue the next independent approved feature while preserving these pending gates.
    Files: `app/admin/document-expiry-review.server.ts`, `app/admin/documents.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/document-preview.ts`, `/Users/fidaali/Proconsulting-App/src/DocumentExpiryReview.tsx`, `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`
 
 2. Continue the next independent approved feature while preserving external acceptance gates.
@@ -253,9 +253,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T05:58:01.612Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MGi6fg/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T05:58:53.754Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MGi6fg/test.log`
-- **passed**: `npm run build` (2026-12-11T05:59:00.622Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MGi6fg/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T06:00:55.490Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Lmi43Z/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T06:01:47.254Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Lmi43Z/test.log`
+- **passed**: `npm run build` (2026-12-11T06:01:54.075Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Lmi43Z/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

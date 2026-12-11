@@ -39,3 +39,7 @@ Native preview now retains the cleanup action if deleting its temporary copy fai
 ## 11 December — leftover preview recovery
 
 A separately identified leftover team-preview cache file now produces an explicit removal action on a later preview attempt, including retry if deletion fails; editing/navigation remains guarded until cleanup. The removal only addresses the app-owned copy and cannot revoke copies held by an external viewer. Native typecheck/lint and 13 focused tests pass; the full 383-test native suite passed before the final guard and one additional focused helper test. CRM verifier passed. Full workspace forced-unmount, real device and target acceptance remain pending. Native commit 70c6270 is local only.
+
+## 11 December — cross-session preview isolation
+
+Before the first team preview of a new authenticated session, the app clears its isolated team-preview cache, including documents the new staff member cannot access; failure stops preview and can be retried. A single in-flight team download guard prevents an earlier session download racing that cleanup. Cleanup occurs on the next preview or app initialization, not guaranteed at sign-out, and external viewer copies cannot be removed. Native typecheck/lint and 16 focused checks pass; 386 native tests passed before the final in-flight guard. CRM verifier passed. Actual workspace, device and target acceptance remain pending. Native commits 4ae94b3 and 46495aa are local.
