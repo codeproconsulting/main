@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-UI-VISUAL | Review and improve Finance on native and web at representative screen sizes. | pending | Synthetic Android preview inspected before/after ordering; record form labels and selected choices inspected in emulator. Synthetic web desktop preview inspected; panel stretch addressed in source. Narrow screens, authenticated browser and physical device remain unverified. |
+| FINANCE-UI-VISUAL | Review and improve Finance on native and web at representative screen sizes. | pending | Synthetic Android preview inspected at approximately 320dp; tab clipping was observed and corrected with a bounded row. Synthetic web Finance inspected at 390px using earlier copied stylesheet. Larger text, authenticated browser, physical device and final web panel alignment remain unverified. |
 | ASSIGNED-TIMING | Verify gated assignment timing and coordinated release requirements. | pending | 57 synthetic reminder/policy checks and mobile API test passed; real Appwrite, all writers, worker and release remain unverified. Existing notice IDs preserve read state. |
 
 ## Exact next actions
 
-1. Continue Finance review on narrow emulator and responsive web preview, including expense and budget states; then progress to remaining approved mobile/web UI workflows.
+1. Review Finance with larger system text and final web stylesheet, then continue the next approved mobile/web workflow without waiting on physical-device or deployment gates.
    Files: `app/admin/finance.tsx`, `app/admin/admin.css`, `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `context-vault/Sessions/2026-12-11-assigned-timing-and-finance-ui.md`
 
 2. Verify assignment-time rollout against target schema and coordinated writers before enabling; retain existing pending timestamp acceptance.
