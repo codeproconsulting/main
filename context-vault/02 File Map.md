@@ -1214,3 +1214,5 @@ Document-expiry shared-lock regression uses `tests/document-expiry-race.test.mjs
 Native team expiry preview is implemented in `../Proconsulting-App/src/TeamExpiryPreview.tsx` and the existing native `document-preview.ts` helper; server download checks are in `app/admin/documents.server.ts` and `app/admin/mobile-api.ts`. [[Sessions/2026-12-10-document-expiry-review]]
 
 Native duplicate field comparison uses `app/admin/mobile-api.ts` and the mobile repository's `src/DuplicateReview.tsx` and `src/mobile-api.ts`; the shared web comparison remains in `app/admin/crm.server.ts` and `app/admin/duplicate-review.tsx`. [[Sessions/2026-12-11-duplicate-field-comparison]]
+
+Duplicate-to-contact draft handoff uses the native `ContactEnquiries.tsx`, `DuplicateReview.tsx`, and `SharedContact.tsx`; the web handoff uses `app/admin/duplicate-review.tsx`. [[Sessions/2026-12-11-duplicate-field-comparison]]

@@ -1104,3 +1104,5 @@ Document-expiry pagination uses an authenticated encrypted, one-hour cursor boun
 Team expiry preview uses the existing private document storage and an isolated native cache copy, with fresh page revalidation before the system viewer. It is separately default-off; external viewer copies cannot be remotely revoked. [[Sessions/2026-12-10-document-expiry-review]]
 
 Native duplicate contact-field comparison requires its own default-off flag in addition to the existing mobile and shared duplicate review gates, and reuses current global-manager and lead/version checks. It leaves original submissions untouched. [[Sessions/2026-12-11-duplicate-field-comparison]]
+
+Duplicate contact reconciliation prepares an editable shared-profile suggestion only after rechecking the two enquiry versions and current profile. It requires a separate reasoned save and does not overwrite original submissions. [[Sessions/2026-12-11-duplicate-field-comparison]]

@@ -4,11 +4,12 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
 import { field, reconcileDuplicatePriority, reconcileDuplicateFollowUp, repointDuplicateReference, moveDuplicateDocument, moveDuplicateAppointment, moveDuplicateApplication, moveDuplicateConsultation, moveDuplicateTask, previewDuplicate, queuePage, UnconfirmedMutation } from "./crm.server";
 import { ActionError, Back, PageHeading, Submit } from "./ui";
+import {contactMasterEnabled} from "./contact-master.server";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const staff = await requireStaff(request);
   const search = new URL(request.url).searchParams;
-  return data(await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1", queuePage(search.get("taskPage")), queuePage(search.get("consultationPage")), queuePage(search.get("applicationPage")), queuePage(search.get("appointmentPage")), queuePage(search.get("documentPage")), queuePage(search.get("referencePage"))), {
+  return data({...await previewDuplicate(staff, params.id ?? "", search.get("retain") ?? "", search.get("merge") === "1", queuePage(search.get("taskPage")), queuePage(search.get("consultationPage")), queuePage(search.get("applicationPage")), queuePage(search.get("appointmentPage")), queuePage(search.get("documentPage")), queuePage(search.get("referencePage"))),contactMasterAvailable:contactMasterEnabled()}, {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
@@ -63,7 +64,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function DuplicateReview() {const displayDate=useStaffDate();
-  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview } = useLoaderData<typeof loader>();
+  const { source, retained, checks, readiness, mergePlan, moveBlocker, movableTasks, taskPage, taskTotal, consultationMoveAvailable, consultationBlocker, consultationPage, consultations, consultationTotal, applicationMoveAvailable, applicationPage, applications, applicationTotal, appointmentMoveAvailable, appointmentPage, appointments, appointmentTotal, documentMoveAvailable, documentPage, documents, documentTotal, referenceMoveAvailable, referencePage, references, referenceTotal, followUpDateAvailable, sourceFollowUpDate, retainedFollowUpDate, fieldReview, contactMasterAvailable } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const enquiryPath = `/admin/leads/${source.$id}`;
   const blocked = checks.some(check => check.blocked);
@@ -127,6 +128,7 @@ export default function DuplicateReview() {const displayDate=useStaffDate();
     {fieldReview && <section className="crm-panel crm-padded">
       <h2>Compare enquiry fields</h2>
       <p>Original submissions and attribution remain on their enquiries. Use the shared contact profile for contact corrections; stages remain separate.</p>
+      {contactMasterAvailable&&<p><Link to={`/admin/leads/${encodeURIComponent(source.$id)}/contact`}>Open shared contact profile</Link></p>}
       <div className="crm-table-wrap"><table className="crm-table"><thead><tr><th scope="col">Field</th><th scope="col">Would archive</th><th scope="col">Would retain</th></tr></thead><tbody>
         {([ ["Name", "name"], ["Email", "email"], ["Phone", "phone"], ["Stage", "stage"], ["Priority", "priority"], ["Source", "attribution"] ] as const).map(([label,key]) => <tr key={key}><th scope="row">{label}</th><td>{fieldReview.source[key] || "Not provided"}</td><td>{fieldReview.retained[key] || "Not provided"}</td></tr>)}
       </tbody></table></div>

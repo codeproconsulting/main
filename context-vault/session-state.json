@@ -18,7 +18,7 @@
       "id": "DUP-COMPARE-SOURCE",
       "description": "Verify scoped mobile comparison and existing web decisions.",
       "status": "pending",
-      "evidence": "Synthetic mobile HTTP role, default-off, no-store and field projection checks plus native rendering pass. Native typecheck/lint and 389 tests pass (mobile 4d32a8c local); CRM typecheck/tests/build passed before deployment-doc update. Actual browser, native lifecycle and current target acceptance remain pending."
+      "evidence": "Web duplicate review links to the shared contact profile when enabled. Native can prepare a source/retained contact correction after reloading duplicate versions and current profile; explicit reason and save remain required. Synthetic component and lifecycle checks pass; mobile typecheck/lint and 393 tests pass (e25f209 local). CRM verifier typecheck/tests/build pass. Actual integrated parent navigation, target and device acceptance remain pending."
     },
     {
       "id": "DUP-COMPARE-RELEASE",
@@ -30,12 +30,13 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify comparison lifecycle on account change/background and scope revocation, then continue implementing remaining approved survivor/field-conflict workflows without changing historical submissions or automatically merging on name.",
+      "action": "Verify the combined mobile duplicate-review to shared-contact correction navigation, account/background handling and access revocation; continue remaining approved survivor/field-conflict work without modifying historical submissions or automatically merging on name.",
       "files": [
-        "app/admin/mobile-api.ts",
-        "app/admin/crm.server.ts",
+        "app/admin/duplicate-review.tsx",
+        "app/admin/contact-master.server.ts",
         "/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx",
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
+        "/Users/fidaali/Proconsulting-App/src/ContactEnquiries.tsx",
+        "/Users/fidaali/Proconsulting-App/src/SharedContact.tsx"
       ]
     },
     {
@@ -483,24 +484,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:08:01.433Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c8UvNB/typecheck.log"
+      "checkedAt": "2026-12-11T06:14:41.835Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IoeTzU/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:08:57.675Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c8UvNB/test.log"
+      "checkedAt": "2026-12-11T06:15:34.991Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IoeTzU/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-11T06:09:04.881Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c8UvNB/build.log"
+      "checkedAt": "2026-12-11T06:15:42.051Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IoeTzU/build.log"
     }
   ],
-  "updatedAt": "2026-12-11T06:09:39.800Z",
-  "verifiedSourceFingerprint": "84a42bd81a597f1a4dba004b064139a20acb10574b6f07a75b160decdca2050a"
+  "updatedAt": "2026-12-11T06:16:10.387Z",
+  "verifiedSourceFingerprint": "83373fa37db821a0636aacce5190d877f24b521e6174df875bc3cf50ebaa2a0a"
 }

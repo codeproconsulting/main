@@ -31,13 +31,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| DUP-COMPARE-SOURCE | Verify scoped mobile comparison and existing web decisions. | pending | Synthetic mobile HTTP role, default-off, no-store and field projection checks plus native rendering pass. Native typecheck/lint and 389 tests pass (mobile 4d32a8c local); CRM typecheck/tests/build passed before deployment-doc update. Actual browser, native lifecycle and current target acceptance remain pending. |
+| DUP-COMPARE-SOURCE | Verify scoped mobile comparison and existing web decisions. | pending | Web duplicate review links to the shared contact profile when enabled. Native can prepare a source/retained contact correction after reloading duplicate versions and current profile; explicit reason and save remain required. Synthetic component and lifecycle checks pass; mobile typecheck/lint and 393 tests pass (e25f209 local). CRM verifier typecheck/tests/build pass. Actual integrated parent navigation, target and device acceptance remain pending. |
 | DUP-COMPARE-RELEASE | Verify target and coordinated web/native release. | pending | New mobile comparison flag defaults off; target role, device, deployed API and OTA not verified. |
 
 ## Exact next actions
 
-1. Verify comparison lifecycle on account change/background and scope revocation, then continue implementing remaining approved survivor/field-conflict workflows without changing historical submissions or automatically merging on name.
-   Files: `app/admin/mobile-api.ts`, `app/admin/crm.server.ts`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+1. Verify the combined mobile duplicate-review to shared-contact correction navigation, account/background handling and access revocation; continue remaining approved survivor/field-conflict work without modifying historical submissions or automatically merging on name.
+   Files: `app/admin/duplicate-review.tsx`, `app/admin/contact-master.server.ts`, `/Users/fidaali/Proconsulting-App/src/DuplicateReview.tsx`, `/Users/fidaali/Proconsulting-App/src/ContactEnquiries.tsx`, `/Users/fidaali/Proconsulting-App/src/SharedContact.tsx`
 
 2. Keep document-expiry NativeWorkspace session-expiry, scanner, target and device acceptance pending.
    Files: `context-vault/Sessions/2026-12-10-document-expiry-review.md`
@@ -254,9 +254,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T06:08:01.433Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c8UvNB/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T06:08:57.675Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c8UvNB/test.log`
-- **passed**: `npm run build` (2026-12-11T06:09:04.881Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-c8UvNB/build.log`
+- **passed**: `npm run typecheck` (2026-12-11T06:14:41.835Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IoeTzU/typecheck.log`
+- **passed**: `npm run test` (2026-12-11T06:15:34.991Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IoeTzU/test.log`
+- **passed**: `npm run build` (2026-12-11T06:15:42.051Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IoeTzU/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
