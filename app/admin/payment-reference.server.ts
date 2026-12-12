@@ -54,3 +54,17 @@ export async function paymentReferenceHistory(staff:Staff,leadId:string,id:strin
  const result=await listDocuments<PaymentHistory>('payment_reference_history',[query('equal','paymentId',[id]),query('orderDesc','version'),query('limit',undefined,[26]),query('offset',undefined,[(page-1)*25])]);
  await authorize(staff,leadId);if(result.documents.some(row=>row.paymentId!==id||row.leadId!==leadId))throw new Response('Payment history requires review.',{status:409});return {records:result.documents.slice(0,25),page,hasMore:result.documents.length>25};
 }
+
+// Read-only evidence: an absence or matching record alone never proves the write outcome.
+export async function inspectPaymentChange(staff:Staff,leadId:string,input:{paymentId?:string;submissionId?:string;version:number}){
+ if(!enabled()||process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED!=='true')throw new Response('Payment inspection unavailable.',{status:404});
+ if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(leadId)||!Number.isSafeInteger(input.version)||input.version<1||input.version>=Number.MAX_SAFE_INTEGER||Boolean(input.paymentId)===Boolean(input.submissionId))throw new Response('Invalid payment inspection.',{status:400});
+ const actor=await authorize(staff,leadId);let id=input.paymentId;
+ if(input.submissionId){if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(input.submissionId)||input.version!==1)throw new Response('Invalid payment inspection.',{status:400});id=createHash('sha256').update(`payment-reference:${actor.$id}:${leadId}:${input.submissionId.toLowerCase()}`).digest('hex').slice(0,36);}
+ if(!id||!/^[a-f0-9]{36}$/.test(id))throw new Response('Invalid payment inspection.',{status:400});
+ const read=async<T>(collection:string,key:string)=>{try{return await getDocument<T>(collection,key);}catch(error){if(error instanceof AppwriteError&&error.status===404)return null;throw error;}};
+ const [payment,history,activities]=await Promise.all([read<PaymentReference>('payment_references',id),read<PaymentHistory>('payment_reference_history',historyId(id,input.version)),listDocuments<{ $id:string;entityId:string;event:string;details:string }>('activities',[query('equal','entityId',[leadId]),query('orderDesc','$createdAt'),query('limit',undefined,[100])])]);
+ if(payment&&payment.leadId!==leadId||history&&(history.leadId!==leadId||history.paymentId!==id||history.version!==input.version))throw new Response('Payment evidence needs review.',{status:409});
+ const matching=activities.documents.flatMap(row=>{try{const details=JSON.parse(row.details);return row.entityId===leadId&&details.paymentId===id&&(input.version===1?['Payment reference creation requested','Payment reference recorded'].includes(row.event):['Payment status change requested','Payment status changed'].includes(row.event)&&details.toVersion===input.version)?[{id:row.$id,event:row.event,state:typeof details.state==='string'?details.state:'unknown'}]:[];}catch{return [];}});
+ await authorize(staff,leadId);return {paymentId:id,payment:payment?{reference:payment.reference,status:payment.status,version:payment.version}:null,history:history?{fromStatus:history.fromStatus,toStatus:history.toStatus,version:history.version,state:history.state}:null,audits:matching,auditScanComplete:activities.documents.length<100,warning:'Read-only evidence is not proof that a write cannot still finish. Do not remove locks or retry until a supervised review.'};
+}

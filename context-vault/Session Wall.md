@@ -30,13 +30,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Gated owner-only service now stages private per-version pending/completed status history. Synthetic authorization, stale version, privacy, and interrupted history completion checks pass. Target and supervised recovery remain pending. |
-| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Gated web/native lead workflows and history views staged. Synthetic authenticated web loader/mobile HTTP access, privacy and native interaction checks pass. Actual browser/device and recovery acceptance remain pending. |
+| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Gated owner-only service, private per-version history and read-only inspection staged. Synthetic authorization, stale version, failed history completion and inspection privacy tests pass; supervised lock recovery and target acceptance remain pending. |
+| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Gated web/native lead workflows, history and explicit inspection staged. Synthetic authenticated mobile HTTP and native interaction checks pass; actual browser/device and recovery acceptance remain pending. |
 | PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
 
 ## Exact next actions
 
-1. Implement and verify supervised reconciliation for interrupted payment/history writes; test actual browser and native lifecycle, target authorization and coordinated release.
+1. Design and verify supervised, operation-specific reconciliation for interrupted payment writes; validate target locks, actual browser/native lifecycle and private schema before release.
    Files: `app/admin/payment-reference.server.ts`, `tests/payment-reference.test.mjs`, `app/admin/payment-references.tsx`, `/Users/fidaali/Proconsulting-App/src/PaymentReferences.tsx`
 
 2. Add targeted uncertain-write and audit reconciliation tests; verify private collection permissions and target recovery before activation.
@@ -267,12 +267,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Offline appointment service choices depend on an unexpired cached account-scoped workspace and are rechecked online before booking. Legacy snapshots do not offer choices. Actual device and target acceptance remain open.
 - Appointment service list display is scoped and gated. It is not a server-side service filter or aggregate report; actual target, browser and device acceptance remains open.
 - Payment web/native source is default-off and unreleased. Private status history is source-staged; actual schema, target behavior and uncertain-write recovery remain unverified. No payment collection or provider reconciliation.
+- Payment inspection reads bounded live evidence only; absent records or matching values do not prove final outcomes. It never writes or releases locks, and a 100-activity scan may be incomplete.
+- Automatic inspection of an uncertain payment relies on the in-memory form attempt; a restart can lose the submission ID. Manual investigation and retained lock recovery remain necessary.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T18:02:10.949Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZILcM6/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T18:03:07.529Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZILcM6/test.log`
-- **passed**: `npm run build` (2026-12-12T18:03:14.827Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZILcM6/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T18:07:00.634Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z5wXCM/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T18:07:57.478Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z5wXCM/test.log`
+- **passed**: `npm run build` (2026-12-12T18:08:04.746Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z5wXCM/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -506,6 +508,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **managerSettingsReturn**: Source-only mobile changes; no actual device, target or release acceptance.
 - **mobileAppointmentNotes**: Default-off source only; no target, device, deployment or OTA verification.
 - **appointmentService**: Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.
-- **paymentReferences**: Default-off service, history, web and native source staged; native e696a4d is local. Private target schemas, device/deployment and supervised recovery acceptance pending.
+- **paymentReferences**: Default-off service, history, and read-only inspection source staged; native b2866d9 remains local. Target schemas, device/deployment and supervised mutation recovery remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

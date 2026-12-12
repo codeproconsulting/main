@@ -17,13 +17,13 @@
       "id": "PAYMENT-SERVICE",
       "description": "Provide owner-only scoped payment records with versioned changes, audit and recovery.",
       "status": "pending",
-      "evidence": "Gated owner-only service now stages private per-version pending/completed status history. Synthetic authorization, stale version, privacy, and interrupted history completion checks pass. Target and supervised recovery remain pending."
+      "evidence": "Gated owner-only service, private per-version history and read-only inspection staged. Synthetic authorization, stale version, failed history completion and inspection privacy tests pass; supervised lock recovery and target acceptance remain pending."
     },
     {
       "id": "PAYMENT-CLIENTS",
       "description": "Connect owner-only web and mobile workflows.",
       "status": "pending",
-      "evidence": "Gated web/native lead workflows and history views staged. Synthetic authenticated web loader/mobile HTTP access, privacy and native interaction checks pass. Actual browser/device and recovery acceptance remain pending."
+      "evidence": "Gated web/native lead workflows, history and explicit inspection staged. Synthetic authenticated mobile HTTP and native interaction checks pass; actual browser/device and recovery acceptance remain pending."
     },
     {
       "id": "PAYMENT-RELEASE",
@@ -35,7 +35,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement and verify supervised reconciliation for interrupted payment/history writes; test actual browser and native lifecycle, target authorization and coordinated release.",
+      "action": "Design and verify supervised, operation-specific reconciliation for interrupted payment writes; validate target locks, actual browser/native lifecycle and private schema before release.",
       "files": [
         "app/admin/payment-reference.server.ts",
         "tests/payment-reference.test.mjs",
@@ -279,7 +279,9 @@
     "Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation.",
     "Offline appointment service choices depend on an unexpired cached account-scoped workspace and are rechecked online before booking. Legacy snapshots do not offer choices. Actual device and target acceptance remain open.",
     "Appointment service list display is scoped and gated. It is not a server-side service filter or aggregate report; actual target, browser and device acceptance remains open.",
-    "Payment web/native source is default-off and unreleased. Private status history is source-staged; actual schema, target behavior and uncertain-write recovery remain unverified. No payment collection or provider reconciliation."
+    "Payment web/native source is default-off and unreleased. Private status history is source-staged; actual schema, target behavior and uncertain-write recovery remain unverified. No payment collection or provider reconciliation.",
+    "Payment inspection reads bounded live evidence only; absent records or matching values do not prove final outcomes. It never writes or releases locks, and a 100-activity scan may be incomplete.",
+    "Automatic inspection of an uncertain payment relies on the in-memory form attempt; a restart can lose the submission ID. Manual investigation and retained lock recovery remain necessary."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -510,31 +512,31 @@
     "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance.",
     "mobileAppointmentNotes": "Default-off source only; no target, device, deployment or OTA verification.",
     "appointmentService": "Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.",
-    "paymentReferences": "Default-off service, history, web and native source staged; native e696a4d is local. Private target schemas, device/deployment and supervised recovery acceptance pending."
+    "paymentReferences": "Default-off service, history, and read-only inspection source staged; native b2866d9 remains local. Target schemas, device/deployment and supervised mutation recovery remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T18:02:10.949Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZILcM6/typecheck.log"
+      "checkedAt": "2026-12-12T18:07:00.634Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z5wXCM/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T18:03:07.529Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZILcM6/test.log"
+      "checkedAt": "2026-12-12T18:07:57.478Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z5wXCM/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T18:03:14.827Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZILcM6/build.log"
+      "checkedAt": "2026-12-12T18:08:04.746Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z5wXCM/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T18:03:22.000Z",
-  "verifiedSourceFingerprint": "0838c386a41c7155228993c32935e5f463958797dc87e7017f8ee22c5adb4e65"
+  "updatedAt": "2026-12-12T18:08:11.558Z",
+  "verifiedSourceFingerprint": "122a36030fe54bc0c37a0cba47793eaa776c1338694d0380b1d42fc384bfd64b"
 }

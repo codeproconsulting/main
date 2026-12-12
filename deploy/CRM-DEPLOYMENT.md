@@ -974,3 +974,5 @@ Appointment service classification for existing appointments is source-staged be
 Customer payment references are incomplete source only. `CRM_PAYMENT_REFERENCES_ENABLED` defaults off; do not enable until the private collection, authorization, recovery, web and mobile acceptance are complete. No payment processing is implemented.
 
 Customer payment reference mobile access additionally requires `CRM_MOBILE_PAYMENT_REFERENCES_ENABLED`; both flags default off. Private schema, private history schema, uncertain-write recovery and authenticated client acceptance remain incomplete.
+
+Read-only owner payment inspection is separately gated by `CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED` and, for mobile, `CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED`. It reads a single record and history version plus at most 100 lead activities. Evidence may be incomplete or stale and does not prove an earlier write has stopped. It never modifies records or releases locks; supervised recovery remains unfinished.

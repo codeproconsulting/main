@@ -1278,3 +1278,5 @@ Native appointment note editing requires both default-off gates CRM_APPOINTMENT_
 Appointment service classification requires the optional appointment attribute and coordinated default-off web/mobile gates; consult the CRM deployment guide before any activation. Offline choices require an unexpired cached capability and online revalidation. [[Sessions/2026-12-12-appointment-service]]
 
 Customer payment references remain disabled by default and require a private collection, verified permissions and recovery, and verified web/mobile workflows before any rollout. [[Sessions/2026-12-12-payment-references]]
+
+Read-only owner payment inspection is separately gated by `CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED` and, for mobile, `CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED`. It reads a single record and history version plus at most 100 lead activities. Evidence may be incomplete or stale and does not prove an earlier write has stopped. It never modifies records or releases locks; supervised recovery remains unfinished.
