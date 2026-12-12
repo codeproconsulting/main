@@ -1340,3 +1340,5 @@ CAL-MOBILE-NOTES-01 stages separately gated native internal appointment note rev
 CAL-MOBILE-NOTES-01 continuation stages fresh access and appointment-version checks after return while preserving unsaved notes. Synthetic unchanged, changed and revoked-access checks pass; actual Router/device and target acceptance remain pending. [[Sessions/2026-12-12-native-appointment-notes]]
 
 CAL-APPOINTMENT-SERVICE-01 stages optional service classification for existing appointments on web/native behind default-off gates. Legacy records remain unclassified. Synthetic service and mobile API checks and native suite pass; booking-time selection, rendered web, target schema, device and release acceptance remain pending. [[Sessions/2026-12-12-appointment-service]]
+
+CAL-APPOINTMENT-SERVICE-01 now stages service selection for online web and mobile booking, with retry identity bound to the selection. Offline drafts cannot retain a selected service and block saving until cleared. Synthetic booking tests pass; target, device and release remain pending. [[Sessions/2026-12-12-appointment-service]]

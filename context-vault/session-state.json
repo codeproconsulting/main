@@ -7,10 +7,11 @@
   "objective": "Classify existing appointments by service through scoped web and native workflows.",
   "scope": [
     "Optional service classification of existing appointments on web and native",
-    "Scoped versioned writes with audit and retained locks for uncertain outcomes"
+    "Scoped versioned writes with audit and retained locks for uncertain outcomes",
+    "Service classification during online web and mobile booking"
   ],
   "outOfScope": [
-    "Classification during booking and offline booking drafts",
+    "Retention of service selection in offline booking drafts",
     "Target schema provisioning, deployment and OTA publication"
   ],
   "acceptance": [
@@ -18,7 +19,7 @@
       "id": "APPOINTMENT-SERVICE-SOURCE",
       "description": "Classify existing appointments through scoped web and mobile with version and audit checks.",
       "status": "pending",
-      "evidence": "Source staged behind default-off flags; synthetic server and mobile API tests pass. Native suite passed 449 tests; rendered web and real device checks remain pending."
+      "evidence": "Existing-record and online booking source staged behind default-off gates. Synthetic booking, service and API checks pass; rendered web and real-device checks remain pending. Offline draft cannot retain selected service."
     },
     {
       "id": "APPOINTMENT-SERVICE-RELEASE",
@@ -30,12 +31,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Add service selection during web and mobile appointment booking, including safe handling of existing offline drafts, then verify rendered web and native flows.",
+      "action": "Extend offline appointment drafts to retain and review service selection safely; verify mobile API, rendered web and native booking flows.",
       "files": [
-        "app/admin/appointment-booking.server.ts",
-        "app/admin/operations.server.ts",
-        "app/admin/work.tsx",
-        "/Users/fidaali/Proconsulting-App/src/Appointments.tsx"
+        "/Users/fidaali/Proconsulting-App/src/appointment-draft.ts",
+        "/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx",
+        "tests/mobile-api.test.mjs",
+        "app/admin/work.tsx"
       ]
     },
     {
@@ -272,7 +273,8 @@
     "Follow-up date filtering is default off. It uses UTC string comparisons and a 24-hour cutoff token; target indexes, legacy timestamp formatting, real-device navigation and concurrent updates require acceptance. Pages are live, not a snapshot, and offline filtering applies only to saved records.",
     "Follow-up type/priority filtering uses target OR/null queries for legacy General/Normal defaults; classification attributes and appropriate indexes must exist and be verified. Filtered pages are live and can shift under concurrent edits; target and phone acceptance remain pending.",
     "Manager follow-up owner filtering is separately gated and rechecks current management under the staff lock. Paged staff selection includes inactive staff; staff records removed from the directory cannot be selected from it. Target cursor behavior remains unverified. Empty/null unassigned queries, target performance and device behavior remain unverified.",
-    "Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation."
+    "Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation.",
+    "Appointment service can be selected during online booking; saving an offline draft requires clearing that selection so it cannot be silently lost. Offline service selection remains unfinished."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -502,31 +504,31 @@
     "mobileChecklistSettings": "Default-off source only; no target, device, deployment or OTA verification.",
     "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance.",
     "mobileAppointmentNotes": "Default-off source only; no target, device, deployment or OTA verification.",
-    "appointmentService": "Source staged behind default-off gates; optional schema, booking-time entry, target, device and deployment acceptance pending. Native commit 2354e19 is local only."
+    "appointmentService": "Existing appointment and online booking source staged behind default-off gates; mobile commit 06d8dd6 remains local. Offline draft service retention, optional schema, target, device and deployment acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:27:50.343Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ihpCcy/typecheck.log"
+      "checkedAt": "2026-12-12T17:31:20.392Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ODZ8pE/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:28:55.218Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ihpCcy/test.log"
+      "checkedAt": "2026-12-12T17:32:16.361Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ODZ8pE/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:29:03.072Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ihpCcy/build.log"
+      "checkedAt": "2026-12-12T17:32:23.512Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ODZ8pE/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T17:29:11.368Z",
-  "verifiedSourceFingerprint": "1a37ba96749042ac53419fdae4f73a66ec3fb01564d45c5a01d38df105b80607"
+  "updatedAt": "2026-12-12T17:32:36.076Z",
+  "verifiedSourceFingerprint": "4a3009c8c876010b7b54985e197744ffab854d79f17a8030a0bf6249fbed3bd0"
 }

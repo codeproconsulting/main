@@ -547,3 +547,17 @@ test('unread dashboard summary counts current scoped reminders and labels bounde
  const result=await notices.unreadReminderSummary(staff('counselor'),now);assert.equal(result.unread,50);assert.equal(result.partial,true);assert.equal(result.asOf,now);
  stores.notifications.clear();stores.notifications.set('visible',{$id:'visible',recipient:'counselor-one',entityId:'lead-one',kind:'task',sourceId:'task-one',sourceVersion:1,dueAt:'2030-01-01T11:00:00.000Z',read:false});stores.notifications.set('other',{$id:'other',recipient:'counselor-two',entityId:'lead-one',kind:'task',sourceId:'task-one',sourceVersion:1,dueAt:'2030-01-01T11:00:00.000Z',read:false});assert.deepEqual(await notices.unreadReminderSummary(staff('counselor'),now),{unread:1,partial:false,asOf:now});stores.leads.get('lead-one').owner='counselor-two';assert.equal((await notices.unreadReminderSummary(staff('counselor'),now)).unread,0);stores.staff.get('counselor-one').active=false;await assert.rejects(()=>notices.unreadReminderSummary(staff('counselor'),now),rejects(403));
 });
+test('appointment service booking is gated and bound to retry identity on mobile and web paths',async()=>{
+ reset();const booking=await vite.ssrLoadModule('/app/admin/appointment-booking.server.ts'),operations=await vite.ssrLoadModule('/app/admin/operations.server.ts');
+ const input=changes=>bookingForm({submissionId:'d21265d0-363f-4a4c-b777-0e67b36930da',serviceType:'Education',...changes});
+ await assert.rejects(()=>booking.bookAppointment(staff('counselor'),'lead-one',input()),rejects(400));
+ process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED='true';
+ try{
+  await assert.rejects(()=>booking.bookAppointment(staff('counselor'),'lead-one',input({serviceType:'Invalid'})),rejects(400));
+  const record=await booking.bookAppointment(staff('counselor'),'lead-one',input());assert.equal(record.serviceType,'Education');
+  assert.equal((await booking.bookAppointment(staff('counselor'),'lead-one',input())).$id,record.$id);
+  await assert.rejects(()=>booking.bookAppointment(staff('counselor'),'lead-one',input({serviceType:'Immigration'})),rejects(409));
+  reset();const web=bookingForm({serviceType:'Immigration'});const created=await operations.saveAppointment(staff('counselor'),web);assert.equal(created.serviceType,'Immigration');
+  await assert.rejects(()=>operations.saveAppointment(staff('counselor'),bookingForm({id:created.$id,version:1,serviceType:'Education'})),rejects(400));
+ }finally{delete process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED;}
+});

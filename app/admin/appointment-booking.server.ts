@@ -1,3 +1,4 @@
+import {leadServices} from '~/lib/lead-contact';
 import {enforceCounselorAvailability} from './counselor-availability.server';
 import { createHash } from "node:crypto";
 import { AppwriteError, createDocument, getDocument, updateDocument } from "~/lib/appwrite.server";
@@ -28,7 +29,9 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
   const reminderSetting=form.has("reminderOffsets")?appointmentReminderSetting(field(form,"reminderOffsets",16)):undefined;
   let attendeeSetting:ReturnType<typeof appointmentAttendeeData>|undefined;
   if(form.has('attendees')){let value;try{value=JSON.parse(field(form,'attendees',4000));}catch{throw new Response('Invalid attendee details.',{status:400});}attendeeSetting=appointmentAttendeeData(value);}
-  const fingerprint = createHash("sha256").update(JSON.stringify([title,startsAt,endsAt,location,...(reminderSetting?[reminderSetting.reminderOffsets]:[]),...(attendeeSetting?[attendeeSetting.attendees]:[]),...(availabilityOverrideReason?['availabilityOverride',availabilityOverrideReason]:[])])).digest("hex");
+  const serviceType=form.has('serviceType')?field(form,'serviceType',100):undefined;
+  if(serviceType!==undefined&&(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED!=='true'||(serviceType!==''&&!leadServices.includes(serviceType))))throw new Response('Appointment service is unavailable or invalid.',{status:400});
+  const fingerprint = createHash("sha256").update(JSON.stringify([title,startsAt,endsAt,location,...(reminderSetting?[reminderSetting.reminderOffsets]:[]),...(attendeeSetting?[attendeeSetting.attendees]:[]),...(availabilityOverrideReason?['availabilityOverride',availabilityOverrideReason]:[]),...(serviceType!==undefined?['serviceType',serviceType]:[])])).digest("hex");
 
   const book = async () => {
     const actor = await getDocument<Staff>("staff",staff.$id);
@@ -43,7 +46,7 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
     const intent = await readIfPresent<Activity>("activities",appointmentId);
     let record = await readIfPresent<Appointment>("appointments",appointmentId);
     const details = {appointmentId,owner:lead.owner,fingerprint,startsAt,endsAt,...(availabilityOverrideReason?{availabilityOverrideReason}: {})};
-    const matchesPending = (item:Appointment) => item.leadId===leadId&&item.owner===lead.owner&&item.title===title&&item.startsAt===startsAt&&item.endsAt===endsAt&&item.location===location&&item.notes===""&&item.status==="Booked"&&item.version===1&&(!reminderSetting||item.reminderOffsets===reminderSetting.reminderOffsets)&&(!attendeeSetting||item.attendees===attendeeSetting.attendees);
+    const matchesPending = (item:Appointment) => item.leadId===leadId&&item.owner===lead.owner&&item.title===title&&item.startsAt===startsAt&&item.endsAt===endsAt&&item.location===location&&item.notes===""&&item.status==="Booked"&&item.version===1&&(!reminderSetting||item.reminderOffsets===reminderSetting.reminderOffsets)&&(!attendeeSetting||item.attendees===attendeeSetting.attendees)&&(serviceType===undefined||item.serviceType===serviceType);
     if (intent) {
       const original = JSON.parse(intent.details);
       if (intent.actor !== actor.$id || intent.entityId !== leadId || original.appointmentId !== appointmentId || original.fingerprint !== fingerprint) {
@@ -67,7 +70,7 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
           details:JSON.stringify({...details,state:"pending"})},appointmentId);
       }
       try {
-        record = await createDocument("appointments",{leadId,owner:lead.owner,title,startsAt,endsAt,location,notes:"",status:"Booked",version:1,...reminderSetting,...attendeeSetting},appointmentId);
+        record = await createDocument("appointments",{leadId,owner:lead.owner,title,startsAt,endsAt,location,notes:"",status:"Booked",version:1,...reminderSetting,...attendeeSetting,...(serviceType!==undefined?{serviceType}:{})},appointmentId);
       } catch (error) {
         if (definitiveWriteRejection(error)) throw error;
         record = await readIfPresent<Appointment>("appointments",appointmentId).catch(()=>null);
@@ -77,7 +80,7 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
       }
     }
     try{await updateDocument("activities",appointmentId,{event:"Appointment booked",details:JSON.stringify({...details,state:"completed"})});}
-    catch(error){if(attendeeSetting||availabilityOverrideReason||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true')throw new UnconfirmedMutation('Appointment booked but its audit needs reconciliation.');throw error;}
+    catch(error){if(attendeeSetting||serviceType!==undefined||availabilityOverrideReason||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==='true')throw new UnconfirmedMutation('Appointment booked but its audit needs reconciliation.');throw error;}
     return record;
   };
   return serialized(`lead:${leadId}`,()=>serialized(staffAccessLock,()=>serialized(appointmentCalendarLock,book)));
