@@ -31,19 +31,19 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| APPOINTMENT-DRAFT-WORKFLOW | Create and review appointment drafts offline; explicitly book online after current access and version checks. | pending | Storage and gated server version check are source-staged; creation, review UI, capabilities, booking integration and recovery are not implemented. |
+| APPOINTMENT-DRAFT-WORKFLOW | Create and review appointment drafts offline; explicitly book online after current access and version checks. | pending | Native creation and account review, full form fields, gated fresh access, version-pinned explicit booking and immutable uncertain retry are staged. Synthetic storage, component and API tests pass; lifecycle/target and physical-device acceptance remain pending. Creating a new draft currently requires an online-loaded enquiry; cold-offline creation is not implemented. |
 | APPOINTMENT-DRAFT-RELEASE | Verify target booking concurrency, device behavior and coordinated release. | pending | No target, device, production or OTA verification. |
 
 ## Exact next actions
 
-1. Implement native draft creation and an account-bound offline review/edit flow, preserve all supported booking fields, and require explicit fresh online access and gated capability before submitting.
-   Files: `/Users/fidaali/Proconsulting-App/src/AppointmentCreate.tsx`, `/Users/fidaali/Proconsulting-App/src/appointment-draft.ts`, `/Users/fidaali/Proconsulting-App/src/AccountUpdates.tsx`, `app/admin/mobile-api.ts`
+1. Verify real Router foreground/background, account switching, saved-draft cleanup and delayed/lost booking outcomes; inspect and resolve any failures before enabling flags.
+   Files: `/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx`, `/Users/fidaali/Proconsulting-App/src/appointment-draft.ts`, `app/admin/appointment-booking.server.ts`
 
-2. Add immutable attempted-booking recovery and complete focused end-to-end tests; do not enable the feature before acceptance.
-   Files: `app/admin/appointment-booking.server.ts`, `tests/mobile-api.test.mjs`, `/Users/fidaali/Proconsulting-App/tests/appointment-draft.test.mjs`
+2. Support creating a new draft from a saved enquiry while cold offline, using pre-authorized bounded metadata and fresh online validation at booking.
+   Files: `/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx`, `/Users/fidaali/Proconsulting-App/src/offline-cache.ts`, `/Users/fidaali/Proconsulting-App/src/appointment-draft.ts`
 
-3. Keep follow-up owner target, Finance device, import recovery and deployment acceptance pending.
-   Files: `context-vault/Feature Ledger.md`, `docs/ESPO-LEAD-MIGRATION.md`
+3. Verify target query, distributed locking, cancellation and ambiguity recovery, and physical device release. Continue independent approved source work while these checks remain pending.
+   Files: `context-vault/Sessions/2026-12-12-offline-appointment-drafts.md`, `context-vault/Feature Ledger.md`
 
 ## Known risks and unfinished work
 
@@ -266,9 +266,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T05:37:23.811Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NxsVu1/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T05:38:16.765Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NxsVu1/test.log`
-- **passed**: `npm run build` (2026-12-12T05:38:23.682Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NxsVu1/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T05:43:54.480Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yiDWt3/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T05:44:51.209Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yiDWt3/test.log`
+- **passed**: `npm run build` (2026-12-12T05:44:59.249Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-yiDWt3/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -495,6 +495,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **financeUi**: Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.
 - **handoffReconciliation**: Default-off web/native inspection and supervised linked-record/appointment/audit review source staged; no target, lock, deployment or recovery action.
 - **mobileFinanceDesign**: Local source only; no authenticated phone, OTA, deployment or lead import action.
-- **offlineAppointmentDraft**: Partial source only; flags remain off, no user-facing workflow or release.
+- **offlineAppointmentDraft**: Connected source staged behind two default-off flags. No authenticated target, physical device, OTA or deployment verification.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -1488,7 +1488,9 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await book(booking,"owned",{})).status,401);
     assert.equal((await book(booking,"foreign")).status,403);
     assert.equal((await book({...booking,expectedLeadVersion:1})).status,400);
+    assert.equal((await(await send("lead?id=owned",auth)).json()).offlineAppointmentDraftAvailable,undefined);
     process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED="true";process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED="true";
+    assert.equal((await(await send("lead?id=owned",auth)).json()).offlineAppointmentDraftAvailable,true);
     assert.equal((await book({...booking,expectedLeadVersion:0})).status,400);
     const originalLeadVersion=leads[0].version;
     assert.equal((await book({...booking,expectedLeadVersion:originalLeadVersion+1})).status,409);
