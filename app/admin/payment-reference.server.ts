@@ -6,6 +6,8 @@ import type {Staff} from './domain';
 
 type PaymentReference={$id:string;leadId:string;reference:string;status:string;version:number;recordedBy:string;lastChangeReason?:string};
 export const paymentStatuses=['Pending','Received','Cancelled'] as const;
+type PaymentHistory={$id:string;$createdAt?:string;paymentId:string;leadId:string;actor:string;fromStatus:string;toStatus:string;reason:string;version:number;state:string};
+const historyId=(id:string,version:number)=>createHash('sha256').update(`payment-history:${id}:${version}`).digest('hex').slice(0,36);
 const enabled=()=>process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true';
 async function authorize(staff:Staff,leadId:string){allow(canUseFinance(staff));const actor=await getDocument<Staff>('staff',staff.$id);allow(canUseFinance(actor));await leadFor(actor,leadId);return actor;}
 export async function listPaymentReferences(staff:Staff,leadId:string,page:number){
@@ -24,7 +26,9 @@ export async function createPaymentReference(staff:Staff,leadId:string,input:{su
   try{current=await getDocument<PaymentReference>('payment_references',id);}catch(error){if(error instanceof AppwriteError&&error.status===404)current=null;else throw error;}
   if(current)throw new Response('This payment form was already used. Verify the payment and audit before retrying.',{status:409});
   let event;try{event=await audit(actor,leadId,'lead','Payment reference creation requested',{paymentId:id,state:'pending'});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Payment audit requires reconciliation.');}
+  const history=historyId(id,1);try{await createDocument('payment_reference_history',{paymentId:id,leadId,actor:actor.$id,fromStatus:'',toStatus:input.status,reason:'',version:1,state:'pending'},history);}catch{throw new UnconfirmedMutation('Payment history requires reconciliation.');}
   let created:PaymentReference;try{created=await createDocument('payment_references',{leadId,reference,status:input.status,version:1,recordedBy:actor.$id},id) as PaymentReference;}catch(error){if(definitiveWriteRejection(error))throw new UnconfirmedMutation('Payment audit requires reconciliation.');throw new UnconfirmedMutation('Payment creation needs reconciliation before retrying.');}
+  await updateDocument('payment_reference_history',history,{state:'completed'}).catch(()=>{throw new UnconfirmedMutation('Payment saved but its history needs reconciliation.');});
   await updateDocument('activities',event.$id,{event:'Payment reference recorded',details:JSON.stringify({paymentId:id,state:'completed'})}).catch(()=>{throw new UnconfirmedMutation('Payment saved but its audit needs reconciliation.');});return created;
  }));
 }
@@ -36,7 +40,17 @@ export async function updatePaymentReferenceStatus(staff:Staff,leadId:string,id:
   const actor=await authorize(staff,leadId),current=await getDocument<PaymentReference>('payment_references',id);
   if(current.leadId!==leadId||current.version!==version)throw new Response('Payment reference changed. Reload before saving.',{status:409});
   let event;try{event=await audit(actor,leadId,'lead','Payment status change requested',{paymentId:id,fromVersion:version,toVersion:version+1,state:'pending'});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Payment status audit requires reconciliation.');}
+  const history=historyId(id,version+1);try{await createDocument('payment_reference_history',{paymentId:id,leadId,actor:actor.$id,fromStatus:current.status,toStatus:status,reason:reason.trim(),version:version+1,state:'pending'},history);}catch{throw new UnconfirmedMutation('Payment history requires reconciliation.');}
   let saved:PaymentReference;try{saved=await updateDocument<PaymentReference>('payment_references',id,{status,version:version+1,lastChangeReason:reason.trim()});}catch{throw new UnconfirmedMutation('Payment status needs reconciliation before retrying.');}
+  await updateDocument('payment_reference_history',history,{state:'completed'}).catch(()=>{throw new UnconfirmedMutation('Payment status saved but its history needs reconciliation.');});
   await updateDocument('activities',event.$id,{event:'Payment status changed',details:JSON.stringify({paymentId:id,fromVersion:version,toVersion:version+1,state:'completed'})}).catch(()=>{throw new UnconfirmedMutation('Payment status saved but its audit needs reconciliation.');});return saved;
  }));
+}
+
+export async function paymentReferenceHistory(staff:Staff,leadId:string,id:string,page:number){
+ if(!enabled())throw new Response('Payment references unavailable.',{status:404});
+ if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(leadId)||!/^[a-f0-9]{36}$/.test(id)||!Number.isSafeInteger(page)||page<1||page>10000)throw new Response('Invalid history request.',{status:400});
+ await authorize(staff,leadId);const payment=await getDocument<PaymentReference>('payment_references',id);if(payment.leadId!==leadId)throw new Response('Payment not found.',{status:404});
+ const result=await listDocuments<PaymentHistory>('payment_reference_history',[query('equal','paymentId',[id]),query('orderDesc','version'),query('limit',undefined,[26]),query('offset',undefined,[(page-1)*25])]);
+ await authorize(staff,leadId);if(result.documents.some(row=>row.paymentId!==id||row.leadId!==leadId))throw new Response('Payment history requires review.',{status:409});return {records:result.documents.slice(0,25),page,hasMore:result.documents.length>25};
 }

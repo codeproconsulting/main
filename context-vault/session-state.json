@@ -17,13 +17,13 @@
       "id": "PAYMENT-SERVICE",
       "description": "Provide owner-only scoped payment records with versioned changes, audit and recovery.",
       "status": "pending",
-      "evidence": "Default-off service and source-only collection staged. Synthetic owner, validation, stale version, retry and audit privacy test passes; list, failure interleavings and recovery require further checks."
+      "evidence": "Gated owner-only service now stages private per-version pending/completed status history. Synthetic authorization, stale version, privacy, and interrupted history completion checks pass. Target and supervised recovery remain pending."
     },
     {
       "id": "PAYMENT-CLIENTS",
       "description": "Connect owner-only web and mobile workflows.",
       "status": "pending",
-      "evidence": "Gated owner-only web and native lead interfaces and mobile API staged. Synthetic native uncertain-write and stale-version checks pass; dedicated authenticated HTTP, actual browser/device and recovery checks remain pending."
+      "evidence": "Gated web/native lead workflows and history views staged. Synthetic authenticated web loader/mobile HTTP access, privacy and native interaction checks pass. Actual browser/device and recovery acceptance remain pending."
     },
     {
       "id": "PAYMENT-RELEASE",
@@ -35,12 +35,12 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Add authenticated web/mobile HTTP and rendered flow checks, implement private status history and supervised reconciliation, and verify native lifecycle and scope before release.",
+      "action": "Implement and verify supervised reconciliation for interrupted payment/history writes; test actual browser and native lifecycle, target authorization and coordinated release.",
       "files": [
         "app/admin/payment-reference.server.ts",
-        "app/admin/mobile-api.ts",
-        "app/routes.ts",
-        "/Users/fidaali/Proconsulting-App/src"
+        "tests/payment-reference.test.mjs",
+        "app/admin/payment-references.tsx",
+        "/Users/fidaali/Proconsulting-App/src/PaymentReferences.tsx"
       ]
     },
     {
@@ -279,7 +279,7 @@
     "Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation.",
     "Offline appointment service choices depend on an unexpired cached account-scoped workspace and are rechecked online before booking. Legacy snapshots do not offer choices. Actual device and target acceptance remain open.",
     "Appointment service list display is scoped and gated. It is not a server-side service filter or aggregate report; actual target, browser and device acceptance remains open.",
-    "Payment web/native source is default-off and unreleased. Status history, authenticated HTTP, private schema and uncertain-write recovery remain unverified. No payment collection or provider reconciliation."
+    "Payment web/native source is default-off and unreleased. Private status history is source-staged; actual schema, target behavior and uncertain-write recovery remain unverified. No payment collection or provider reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -510,31 +510,31 @@
     "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance.",
     "mobileAppointmentNotes": "Default-off source only; no target, device, deployment or OTA verification.",
     "appointmentService": "Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.",
-    "paymentReferences": "Default-off service, web and native source staged; native c86827e is local. Private schema, authenticated HTTP, device, deployment and recovery acceptance pending."
+    "paymentReferences": "Default-off service, history, web and native source staged; native e696a4d is local. Private target schemas, device/deployment and supervised recovery acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:57:25.304Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jjZB49/typecheck.log"
+      "checkedAt": "2026-12-12T18:02:10.949Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZILcM6/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:58:21.760Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jjZB49/test.log"
+      "checkedAt": "2026-12-12T18:03:07.529Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZILcM6/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:58:28.975Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jjZB49/build.log"
+      "checkedAt": "2026-12-12T18:03:14.827Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZILcM6/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T17:58:37.212Z",
-  "verifiedSourceFingerprint": "8870212cb0d58f8077fc0e547b024100f9b889af709b1c114b605aaef511b77c"
+  "updatedAt": "2026-12-12T18:03:22.000Z",
+  "verifiedSourceFingerprint": "0838c386a41c7155228993c32935e5f463958797dc87e7017f8ee22c5adb4e65"
 }

@@ -1,4 +1,4 @@
-import {createPaymentReference,listPaymentReferences,paymentStatuses,updatePaymentReferenceStatus} from './payment-reference.server';
+import {createPaymentReference,listPaymentReferences,paymentReferenceHistory,paymentStatuses,updatePaymentReferenceStatus} from './payment-reference.server';
 import {followUpOwners} from "./follow-up-owners.server";
 import {parseTaskDueFilter,parseTaskClassification,parseTaskOwner} from "./task-due-filter";
 import {inspectHandoff,pendingHandoffs} from './handoff-inspection.server';
@@ -702,6 +702,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         hasMore: result.page < 10_000 && result.page * consultationPageSize < result.total,
         filters: { destination: result.destination, counselor: result.counselor, from: result.from, through: result.through },
       });
+    }
+    if(params.resource==='payment-reference-history'){
+      if(process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED!=='true')return reply({error:'Payment references unavailable.'},404);
+      const staff=await mobileStaff(request),url=new URL(request.url),result=await paymentReferenceHistory(staff,recordId(request,'enquiry'),url.searchParams.get('payment')||'',queuePage(url.searchParams.get('page')));
+      return reply({...result,records:result.records.map(({ $id,$createdAt,fromStatus,toStatus,reason,version,state,actor })=>({id:$id,createdAt:$createdAt,fromStatus,toStatus,reason,version,state,actor}))});
     }
     if(params.resource==='payment-references'){
       if(process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED!=='true')return reply({error:'Payment references unavailable.'},404);

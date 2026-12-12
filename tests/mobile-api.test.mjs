@@ -26,7 +26,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   let overdueHours="0",firstResponsePolicy="",digestEmail="",displayTimezone="",availabilitySchedule="",availabilityLeave="";
   const events = [];
   const activities = new Map();
-  const financeFixtures = new Map();
+  const financeFixtures = new Map(),paymentFixtures=new Map(),paymentHistory=new Map();
   const additionalStaff = [];
   const notifications=[];
   const immigrationProfiles=new Map();
@@ -67,6 +67,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   ];
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
+    if(url.pathname.includes('/payment_references/documents')||url.pathname.includes('/payment_reference_history/documents')){const store=url.pathname.includes('/payment_reference_history/')?paymentHistory:paymentFixtures,id=url.pathname.split('/documents/')[1];if(options.method==='POST'){const {documentId,data}=JSON.parse(options.body),row={$id:documentId,...data};store.set(documentId,row);return Response.json(row);}if(id&&options.method==='PATCH'){const row={...store.get(id),...JSON.parse(options.body).data};store.set(id,row);return Response.json(row);}if(id)return store.has(id)?Response.json(store.get(id)):Response.json({}, {status:404});const filters=url.searchParams.getAll('queries[]').map(JSON.parse),rows=[...store.values()].filter(row=>filters.every(q=>q.method!=='equal'||q.values.includes(row[q.attribute])));return Response.json({documents:rows,total:rows.length});}
     if(url.pathname.includes('/expenses/documents/')){const row=financeFixtures.get(url.pathname.split('/').at(-1));return row?Response.json(row):Response.json({}, {status:404});}
     if(url.pathname.endsWith('/expenses/documents'))return Response.json({documents:[],total:0});
     if(url.pathname.includes('/expense_budgets/documents/'))return Response.json({}, {status:404});
@@ -1607,6 +1608,15 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const storedAppointment=appointments.find(row=>row.$id===attendeeId);storedAppointment.version=1;storedAppointment.notes='';
     for(const [id,row] of activities)if(row.event==='Appointment notes changed')activities.delete(id);events.splice(0,events.length,...events.filter(row=>!String(row.event).startsWith('Appointment notes change')));
     delete process.env.CRM_APPOINTMENT_NOTES_ENABLED;delete process.env.CRM_MOBILE_APPOINTMENT_NOTES_ENABLED;
+    const paymentUrl='payment-references?id=owned',paymentRequest=body=>send(paymentUrl,{method:'POST',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    assert.equal((await send(paymentUrl,auth)).status,404);process.env.CRM_PAYMENT_REFERENCES_ENABLED='true';assert.equal((await send(paymentUrl,auth)).status,404);process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED='true';
+    assert.equal((await send(paymentUrl,auth)).status,403);role='owner';const initialPayment=await send(paymentUrl,auth);assert.equal(initialPayment.status,200);assert.match(initialPayment.headers.get('cache-control'),/no-store/);const paymentForm=await initialPayment.json();assert.equal(paymentForm.records.length,0);
+    assert.equal((await paymentRequest({intent:'create',submissionId:paymentForm.submissionId,reference:'Synthetic reference',status:'Pending'})).status,200);
+    const paymentList=await(await send(paymentUrl,auth)).json(),payment=paymentList.records[0];assert.equal(payment.status,'Pending');
+    assert.equal((await paymentRequest({intent:'status',id:payment.id,version:payment.version,status:'Received',reason:'Synthetic reason'})).status,200);
+    const paymentEvents=await(await send(`payment-reference-history?id=owned&payment=${payment.id}`,auth)).json();assert.equal(paymentEvents.records.length,2);assert.equal(paymentEvents.records[1].toStatus,'Received');
+    const paymentWeb=await vite.ssrLoadModule('/app/admin/payment-references.tsx');const paymentWebRequest=new Request(`https://crm.example.invalid/admin/leads/owned/payments?history=${payment.id}`,{headers:{Cookie:cookie}});const webPayment=await paymentWeb.loader({request:paymentWebRequest,params:{id:'owned'}});assert.equal(webPayment.data.records.length,1);assert.equal(webPayment.data.history.records.length,2);assert.match(webPayment.init.headers['Cache-Control'],/no-store/);
+    role='counselor';await assert.rejects(()=>paymentWeb.loader({request:paymentWebRequest,params:{id:'owned'}}),error=>error instanceof Response&&error.status===403);assert.equal((await send(`payment-reference-history?id=owned&payment=${payment.id}`,auth)).status,403);delete process.env.CRM_PAYMENT_REFERENCES_ENABLED;delete process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED;
     assert.equal((await send('appointment-service-type?id='+attendeeId,{...auth,method:'PATCH',headers:{...auth.headers,'Content-Type':'application/json'},body:'{}'})).status,404);
     process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED='true';process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED='true';
     const unclassified=await(await send('appointment?id='+attendeeId,auth)).json();assert.equal(unclassified.serviceType,'');assert.ok(unclassified.serviceTypes.includes('Education'));

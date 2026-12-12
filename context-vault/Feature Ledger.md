@@ -1354,3 +1354,5 @@ CAL-APPOINTMENT-SERVICE-01 shows the optional service in scoped web/mobile appoi
 FIN-PAYMENT-REFERENCES-01 begins approved payment reference/status tracking: owner-only gated service and private source schema staged, with initial synthetic checks. Web/mobile, history, uncertain-write recovery, target and deployment remain unfinished. [[Sessions/2026-12-12-payment-references]]
 
 FIN-PAYMENT-REFERENCES-01 now stages gated owner-only web and native lead list/create/status interfaces and mobile API. Native synthetic uncertain-write and stale-version tests pass; authenticated HTTP, history, recovery, actual device and target remain pending. [[Sessions/2026-12-12-payment-references]]
+
+FIN-PAYMENT-REFERENCES-01 stages private per-version pending/completed status history and web/native history views. Synthetic authenticated mobile HTTP, web loader, owner restriction, failed history completion and native interaction checks pass; target, device and supervised recovery remain pending. [[Sessions/2026-12-12-payment-references]]
