@@ -1280,3 +1280,5 @@ Appointment service classification requires the optional appointment attribute a
 Customer payment references remain disabled by default and require a private collection, verified permissions and recovery, and verified web/mobile workflows before any rollout. [[Sessions/2026-12-12-payment-references]]
 
 Read-only owner payment inspection is separately gated by `CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED` and, for mobile, `CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED`. It reads a single record and history version plus at most 100 lead activities. Evidence may be incomplete or stale and does not prove an earlier write has stopped. It never modifies records or releases locks; supervised recovery remains unfinished.
+
+The owner-only payment recovery queue is gated by `CRM_PAYMENT_RECOVERY_QUEUE_ENABLED`; native access additionally requires `CRM_MOBILE_PAYMENT_RECOVERY_QUEUE_ENABLED` and the existing mobile payment/inspection gates. The queue needs the source-defined activity event and payment-history state indexes, which are not provisioned. Results are bounded live evidence; overlapping or moving rows are possible. It never modifies records or releases locks.

@@ -13,7 +13,7 @@ const formatExpense = (amount: number) => new Intl.NumberFormat("en-GB", {style:
 export async function loader({ request }: LoaderFunctionArgs) {
   const month = new URL(request.url).searchParams.get("month") || new Date().toISOString().slice(0, 7);
   const staff=await requireStaff(request),report=await expenseMonth(staff,month),current=await requireStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));
-  return data({ ...report, submissionId: randomUUID(), categories: expenseCategories, paymentMethods: expensePaymentMethods }, {
+  return data({ ...report, paymentRecoveryAvailable:process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_PAYMENT_RECOVERY_QUEUE_ENABLED==='true', submissionId: randomUUID(), categories: expenseCategories, paymentMethods: expensePaymentMethods }, {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
@@ -71,7 +71,7 @@ function ExpenseEntry({formId,categories,paymentMethods,initial,uncertain,onDirt
   </>;
 }
 export default function Finance() {
-  const { month, budget, expenses, totals, totalMinor, submissionId, categories, paymentMethods } = useLoaderData<typeof loader>();
+  const { month, budget, expenses, totals, totalMinor, submissionId, categories, paymentMethods, paymentRecoveryAvailable } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const [filters, setFilters] = useState<ExpenseFilters>({ search: "", category: "", paymentMethod: "", status: "all" });
   const [draft, setDraft] = useState<{ sourceId: string; fields: ReturnType<typeof copyExpenseDraft> }>();
@@ -80,7 +80,7 @@ export default function Finance() {
   const filtered = filterExpenses(expenses, filters);
   const formId = result && !result.success && result.submissionId ? result.submissionId : submissionId;
   return <div className="crm-finance">
-    <PageHeading eyebrow="OFFICE FINANCE" title="Office expenses" description="Record office spending and review monthly totals in GBP.">
+    <PageHeading eyebrow="OFFICE FINANCE" title="Office expenses" description="Record office spending and review monthly totals in GBP.">{paymentRecoveryAvailable&&<Link className="crm-button secondary" to="/admin/payment-recovery">Payment recovery queue</Link>}
       <Link className="crm-button secondary" to={`/admin/finance-year?year=${month.slice(0,4)}`}>Yearly overview</Link>
       <Link reloadDocument className="crm-button secondary" to={`/admin/finance.csv?month=${month}`}>Export month CSV</Link>
     </PageHeading>

@@ -1,4 +1,4 @@
-import {createPaymentReference,inspectPaymentChange,listPaymentReferences,paymentReferenceHistory,paymentStatuses,updatePaymentReferenceStatus} from './payment-reference.server';
+import {createPaymentReference,inspectPaymentChange,pendingPaymentWork,listPaymentReferences,paymentReferenceHistory,paymentStatuses,updatePaymentReferenceStatus} from './payment-reference.server';
 import {followUpOwners} from "./follow-up-owners.server";
 import {parseTaskDueFilter,parseTaskClassification,parseTaskOwner} from "./task-due-filter";
 import {inspectHandoff,pendingHandoffs} from './handoff-inspection.server';
@@ -703,6 +703,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         filters: { destination: result.destination, counselor: result.counselor, from: result.from, through: result.through },
       });
     }
+    if(params.resource==='payment-recovery-queue'){
+      if(process.env.CRM_MOBILE_PAYMENT_RECOVERY_QUEUE_ENABLED!=='true'||process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED!=='true'||process.env.CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED!=='true')return reply({error:'Payment recovery queue unavailable.'},404);
+      return reply(await pendingPaymentWork(await mobileStaff(request),queuePage(new URL(request.url).searchParams.get('page'))));
+    }
     if(params.resource==='payment-reference-history'){
       if(process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED!=='true')return reply({error:'Payment references unavailable.'},404);
       const staff=await mobileStaff(request),url=new URL(request.url),result=await paymentReferenceHistory(staff,recordId(request,'enquiry'),url.searchParams.get('payment')||'',queuePage(url.searchParams.get('page')));
@@ -739,7 +743,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource === "finance") {
       const staff = await mobileStaff(request);
       const month = new URL(request.url).searchParams.get("month") || new Date().toISOString().slice(0, 7);
-      const report=await expenseMonth(staff,month),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({ ...report,nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true",draftAvailable:process.env.CRM_MOBILE_FINANCE_DRAFT_ENABLED==="true",filteredExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true"&&process.env.CRM_MOBILE_FINANCE_FILTERED_EXPORT_ENABLED==="true",receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
+      const report=await expenseMonth(staff,month),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({ ...report,paymentRecoveryAvailable:process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_PAYMENT_RECOVERY_QUEUE_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_RECOVERY_QUEUE_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true',nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true",draftAvailable:process.env.CRM_MOBILE_FINANCE_DRAFT_ENABLED==="true",filteredExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true"&&process.env.CRM_MOBILE_FINANCE_FILTERED_EXPORT_ENABLED==="true",receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
     }
     if(params.resource==="lead-activity-history"){
       const staff=await mobileStaff(request),result=await activityHistoryPage(staff,recordId(request),new URL(request.url).searchParams.get("after")||""),team=canManage(staff)?await listStaff():[],fresh=await mobileStaff(request);allow(fresh.$id===staff.$id&&(!canManage(staff)||canManage(fresh)));await leadFor(fresh,recordId(request));const names=new Map(team.map(person=>[person.$id,person.name]));

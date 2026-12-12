@@ -116,6 +116,7 @@ export default [
     route("appointments/:id", "admin/work.tsx", {id:"appointment-detail"}),
     route("appointments/:id/calendar.ics", "admin/appointment-calendar.ts"),
     route("team", "admin/team.tsx"),
+    route("payment-recovery", "admin/payment-recovery.tsx"),
     route("finance-year", "admin/finance-year.tsx"),
     route("finance-year.csv", "admin/finance-year-export.ts"),
     route("finance.csv", "admin/finance-export.ts"),

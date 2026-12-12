@@ -30,14 +30,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Gated owner-only service, private per-version history and read-only inspection staged. Synthetic authorization, stale version, failed history completion and inspection privacy tests pass; supervised lock recovery and target acceptance remain pending. |
-| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Gated web/native interfaces and inspection staged. Native source preserves a minimal owner-bound attempt marker across restarts; synthetic storage, account and interaction checks pass. Actual device, browser and recovery acceptance remain pending. |
+| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Owner-only service, private history, read-only inspection and bounded pending-work queue staged. Synthetic gate, role, malformed-data and no-write checks pass; supervised mutation recovery and target acceptance remain pending. |
+| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Web/native payment and recovery queue views staged. Synthetic authenticated mobile HTTP, native queue background and scope checks pass; actual browser/device and target acceptance remain pending. Native full suite passed 462 tests after test-fixture updates; real device remains unverified. |
 | PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
 
 ## Exact next actions
 
-1. Implement supervised reconciliation and explicit safe disposition of retained local payment markers after verified resolution; test actual device lifecycle, target locks and private schema.
-   Files: `app/admin/payment-reference.server.ts`, `/Users/fidaali/Proconsulting-App/src/payment-attempt.ts`, `/Users/fidaali/Proconsulting-App/src/PaymentReferences.tsx`
+1. Implement operation-specific supervised payment reconciliation and explicit safe marker disposition; validate query/index behavior, actual browser/native lifecycle and target locks before rollout.
+   Files: `app/admin/payment-reference.server.ts`, `app/admin/payment-recovery.tsx`, `/Users/fidaali/Proconsulting-App/src/PaymentRecoveryQueue.tsx`
 
 2. Add targeted uncertain-write and audit reconciliation tests; verify private collection permissions and target recovery before activation.
    Files: `tests/payment-reference.test.mjs`, `scripts/appwrite-schema.mjs`
@@ -269,12 +269,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Payment web/native source is default-off and unreleased. Private status history is source-staged; actual schema, target behavior and uncertain-write recovery remain unverified. No payment collection or provider reconciliation.
 - Payment inspection reads bounded live evidence only; absent records or matching values do not prove final outcomes. It never writes or releases locks, and a 100-activity scan may be incomplete.
 - Mobile retains one account- and lead-bound minimal payment attempt marker until a confirmed write; no owner-facing supervised marker disposition exists yet. Feature gates, secure storage behavior on real devices, target and recovery remain unverified.
+- Payment recovery queue lists at most 25 pending histories and 25 pending audits per live page; entries may overlap or move between pages. It performs no mutation or lock release. New history state and activity event indexes remain unapplied.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T18:11:05.597Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-PcbFAd/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T18:12:02.572Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-PcbFAd/test.log`
-- **passed**: `npm run build` (2026-12-12T18:12:09.803Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-PcbFAd/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T18:18:01.737Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2trVlP/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T18:19:05.486Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2trVlP/test.log`
+- **passed**: `npm run build` (2026-12-12T18:19:12.746Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2trVlP/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -508,6 +509,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **managerSettingsReturn**: Source-only mobile changes; no actual device, target or release acceptance.
 - **mobileAppointmentNotes**: Default-off source only; no target, device, deployment or OTA verification.
 - **appointmentService**: Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.
-- **paymentReferences**: Default-off service, history, inspection and native attempt markers staged. Mobile c31b6a4 is local only; target schemas, deployment, device and supervised recovery remain pending.
+- **paymentReferences**: Default-off payment service, private history, inspection and pending-work queue staged. Mobile 405c75f remains local. Target indexes/schema, device, deployment and supervised mutation recovery remain pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
