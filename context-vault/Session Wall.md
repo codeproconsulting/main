@@ -3,41 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-11-followup-owner-filter]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-followup-owner-directory]].
 
 ## Resume here
 
-**Session:** 2026-12-11-followup-owner-filter
+**Session:** 2026-12-12-followup-owner-directory
 
 **Active feature:** CRM-FOLLOWUP-OWNER-01
 
 **State:** in_progress
 
-**Objective:** Filter scoped open follow-ups by assigned counselor or unassigned owner before pagination on web and native for authorized managers.
+**Objective:** Filter scoped follow-ups by owner and load the full staff directory in pages for global management on web and native.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Management-only follow-up owner selection combined with due and classification filters
-- Current-role rechecks and explicit limited staff-directory disclosure
+- Global-management follow-up owner filters and paged active/inactive staff selection
+- Current-role checks and account-safe directory loading
 
 ## Out of scope
 
-- Changing task ownership or assigning unowned tasks
+- Changing task ownership or deleting staff
 - Production deployment and Espo import recovery
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FOLLOWUP-OWNER-SOURCE | Offer manager-only follow-up owner filtering before pagination on web and native. | pending | Default-off source staged; synthetic role-revocation, pagination, empty/null owner, mobile HTTP, web rendering, native selector and transport tests pass. Full native navigation and actual target query behavior remain pending. |
-| FOLLOWUP-OWNER-RELEASE | Verify target query/index, staff roster and coordinated native release. | pending | No target, physical phone, deployment or OTA acceptance has occurred; flag remains off. |
+| FOLLOWUP-OWNER-SOURCE | Offer manager-only owner filtering with paged staff selection on web and native. | pending | Default-off source staged; synthetic multi-page, inactive staff, role revocation, HTTP, web and native interaction checks pass. Actual target cursor behavior, full native navigation and device acceptance remain pending. |
+| FOLLOWUP-OWNER-RELEASE | Verify target query/index, staff roster and coordinated native release. | pending | No target, physical phone, deployment or OTA acceptance has occurred; feature gate remains off. |
 
 ## Exact next actions
 
-1. Verify full native navigation and account/background behavior, target owner null/OR/index support, staff roster scope and combined filters before activation. Continue independent approved source work.
-   Files: `app/admin/task-due-filter.ts`, `app/admin/crm.server.ts`, `app/admin/tasks.tsx`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/FollowUpOwnerFilter.tsx`, `scripts/task-due-preflight.mjs`
+1. Verify directory pagination under target Appwrite, full native navigation and account/background changes; keep the feature disabled until target and phone acceptance. Continue independent approved source work.
+   Files: `app/admin/follow-up-owners.server.ts`, `app/admin/follow-up-owner-select.tsx`, `app/admin/follow-up-owners.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/FollowUpOwnerFilter.tsx`
 
 2. Continue remaining approved CRM and native source work while preserving deferred release acceptance.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
@@ -262,13 +262,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Duplicate immigration reconciliation is separately gated. Selected blank source values can replace retained values after an explicit warning. Uncertain profile/audit writes retain both enquiry and staff locks; target and recovery acceptance remain pending.
 - Follow-up date filtering is default off. It uses UTC string comparisons and a 24-hour cutoff token; target indexes, legacy timestamp formatting, real-device navigation and concurrent updates require acceptance. Pages are live, not a snapshot, and offline filtering applies only to saved records.
 - Follow-up type/priority filtering uses target OR/null queries for legacy General/Normal defaults; classification attributes and appropriate indexes must exist and be verified. Filtered pages are live and can shift under concurrent edits; target and phone acceptance remain pending.
-- Manager follow-up owner filtering is separately gated and rechecks current management under the staff lock. Staff selection displays only the first 100 active CRM staff; inactive or additional assignees may be absent. Empty/null unassigned queries, target performance and device behavior remain unverified.
+- Manager follow-up owner filtering is separately gated and rechecks current management under the staff lock. Paged staff selection includes inactive staff; staff records removed from the directory cannot be selected from it. Target cursor behavior remains unverified. Empty/null unassigned queries, target performance and device behavior remain unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-11T09:32:41.710Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vIzpHZ/typecheck.log`
-- **passed**: `npm run test` (2026-12-11T09:33:36.052Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vIzpHZ/test.log`
-- **passed**: `npm run build` (2026-12-11T09:33:43.256Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-vIzpHZ/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T05:25:40.997Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mqaHVB/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T05:26:37.746Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mqaHVB/test.log`
+- **passed**: `npm run build` (2026-12-12T05:26:45.471Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mqaHVB/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

@@ -2126,3 +2126,14 @@ test('manager follow-up owner filter applies before paging and cannot expand cou
   profiles.set(manager.$id,{...manager,role:'counselor'});await assert.rejects(()=>crm.taskPage(manager,1,25,undefined,undefined,'other'),errorStatus(403));profiles.set(manager.$id,{...manager,revocationPending:'pending'});await assert.rejects(()=>crm.taskPage(manager,1,25,undefined,undefined,'other'),errorStatus(403));
  }finally{delete process.env.CRM_TASK_OWNER_FILTER_ENABLED;}
 });
+
+test('follow-up owner directory pages active and inactive staff only for current global management',async()=>{
+ const {followUpOwners}=await vite.ssrLoadModule('/app/admin/follow-up-owners.server.ts');await assert.rejects(()=>followUpOwners(manager),errorStatus(404));process.env.CRM_TASK_OWNER_FILTER_ENABLED='true';options.strictQueue=true;
+ try{
+  profiles.set(manager.$id,{...manager,name:'Synthetic manager'});profiles.set(counselor.$id,{...counselor,name:'Synthetic counselor'});
+  for(let i=0;i<105;i++){const id=`staff-${String(i).padStart(3,'0')}`;profiles.set(id,{$id:id,name:`Synthetic ${i}`,role:'counselor',active:i!==104});}
+  await assert.rejects(()=>followUpOwners(counselor),errorStatus(403));await assert.rejects(()=>followUpOwners(manager,'bad/id'),errorStatus(400));
+  const first=await followUpOwners(manager);assert.equal(first.people.length,50);assert.ok(first.next);const second=await followUpOwners(manager,first.next);assert.equal(second.people.length,50);const last=await followUpOwners(manager,second.next);assert.ok(last.people.some(person=>person.id==='staff-104'&&!person.active));assert.equal(last.next,'');assert.ok([...first.people,...second.people,...last.people].every(person=>Object.keys(person).sort().join(',')==='active,id,name'));
+  profiles.set(manager.$id,{...manager,active:false});await assert.rejects(()=>followUpOwners(manager),errorStatus(403));
+ }finally{delete process.env.CRM_TASK_OWNER_FILTER_ENABLED;}
+});

@@ -1262,3 +1262,5 @@ The follow-up due filter has a staged read-only aggregate format/query preflight
 Follow-up classification filters require optional task attributes, verified OR/null query/index support and a coordinated native/server release before enabling. The read-only preflight can probe query shapes. [[Sessions/2026-12-11-followup-classification-filter]]
 
 Manager follow-up owner filtering needs target owner/null query, scope and performance checks and coordinated native/server acceptance before its default-off gate is enabled. [[Sessions/2026-12-11-followup-owner-filter]]
+
+The staged follow-up owner selector now loads staff in pages, including inactive entries, and needs target staff-cursor, scope and coordinated web/native acceptance. [[Sessions/2026-12-12-followup-owner-directory]]

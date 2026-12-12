@@ -1,3 +1,4 @@
+import {followUpOwners} from "./follow-up-owners.server";
 import {parseTaskDueFilter,parseTaskClassification,parseTaskOwner} from "./task-due-filter";
 import {inspectHandoff,pendingHandoffs} from './handoff-inspection.server';
 import {documentExpiryReview} from "./document-expiry-review.server";
@@ -418,6 +419,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if(params.resource === "routing-specialties"){
       if(process.env.CRM_ROUTING_SPECIALTIES_ENABLED!=="true"||process.env.CRM_MOBILE_ROUTING_SPECIALTIES_ENABLED!=="true")return reply({error:"Routing specialties are unavailable."},404);const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);return reply({branchAvailable:process.env.CRM_ROUTING_BRANCH_ENABLED==='true'&&process.env.CRM_MOBILE_ROUTING_BRANCH_ENABLED==='true',people:(await routingStaff(staff)).filter(person=>person.active&&!person.revocationPending&&person.role==='counselor').map(person=>({id:person.$id,name:person.name,expected:person.routingSpecialties||'',value:parseRoutingSpecialties(person.routingSpecialties)}))});
+    }
+    if(params.resource === "follow-up-owners"){
+      const staff=await mobileStaff(request);return reply(await followUpOwners(staff,new URL(request.url).searchParams.get("after")||""));
     }
     if(params.resource === "lead-owners"){
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);

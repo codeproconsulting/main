@@ -1308,3 +1308,5 @@ CRM-FOLLOWUP-DUE-FILTER-01 continuation stages a read-only, bounded aggregate UT
 CRM-FOLLOWUP-CLASSIFICATION-01 stages gated type/priority filtering before paging on web/native, including legacy General/Normal defaults and combined due windows. Synthetic queue, mobile HTTP/client and web render checks pass; target null/index behavior, full navigation and phone acceptance remain pending. [[Sessions/2026-12-11-followup-classification-filter]]
 
 CRM-FOLLOWUP-OWNER-01 stages gated manager follow-up owner/unassigned filtering before paging on web/native, combined with existing filters. Synthetic role, paging, HTTP, web and native checks pass; first-100 active staff directory, target queries and device acceptance remain limitations. [[Sessions/2026-12-11-followup-owner-filter]]
+
+CRM-FOLLOWUP-OWNER-01 continuation stages paged global-management staff selection, including inactive staff, on web/native. Synthetic multi-page, role, HTTP and component checks pass; removed staff, real target cursor behavior and device acceptance remain limitations. [[Sessions/2026-12-12-followup-owner-directory]]
