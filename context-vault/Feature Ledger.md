@@ -1352,3 +1352,5 @@ CAL-APPOINTMENT-SERVICE-01 workspace HTTP coverage now verifies absent choices w
 CAL-APPOINTMENT-SERVICE-01 shows the optional service in scoped web/mobile appointment lists when gates are enabled. Mobile HTTP checks verify gated projection and omission of notes/edit options; target, rendered browser and device checks remain pending. [[Sessions/2026-12-12-appointment-service]]
 
 FIN-PAYMENT-REFERENCES-01 begins approved payment reference/status tracking: owner-only gated service and private source schema staged, with initial synthetic checks. Web/mobile, history, uncertain-write recovery, target and deployment remain unfinished. [[Sessions/2026-12-12-payment-references]]
+
+FIN-PAYMENT-REFERENCES-01 now stages gated owner-only web and native lead list/create/status interfaces and mobile API. Native synthetic uncertain-write and stale-version tests pass; authenticated HTTP, history, recovery, actual device and target remain pending. [[Sessions/2026-12-12-payment-references]]

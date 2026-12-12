@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Default-off service and source-only collection staged. Synthetic owner, validation, stale version, retry and audit privacy test passes; list, failure interleavings and recovery require further checks. |
-| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Web and mobile routes, status editing and recovery interfaces not implemented. |
+| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Gated owner-only web and native lead interfaces and mobile API staged. Synthetic native uncertain-write and stale-version checks pass; dedicated authenticated HTTP, actual browser/device and recovery checks remain pending. |
 | PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
 
 ## Exact next actions
 
-1. Implement owner-only web and native payment reference list, create and versioned status updates with safe uncertainty handling and tests.
+1. Add authenticated web/mobile HTTP and rendered flow checks, implement private status history and supervised reconciliation, and verify native lifecycle and scope before release.
    Files: `app/admin/payment-reference.server.ts`, `app/admin/mobile-api.ts`, `app/routes.ts`, `/Users/fidaali/Proconsulting-App/src`
 
 2. Add targeted uncertain-write and audit reconciliation tests; verify private collection permissions and target recovery before activation.
@@ -266,13 +266,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation.
 - Offline appointment service choices depend on an unexpired cached account-scoped workspace and are rechecked online before booking. Legacy snapshots do not offer choices. Actual device and target acceptance remain open.
 - Appointment service list display is scoped and gated. It is not a server-side service filter or aggregate report; actual target, browser and device acceptance remains open.
-- Payment references are only an initial gated service; no web/mobile access or status history exists. No payment collection. Uncertain writes retain locks for supervised reconciliation; target permissions and recovery not verified.
+- Payment web/native source is default-off and unreleased. Status history, authenticated HTTP, private schema and uncertain-write recovery remain unverified. No payment collection or provider reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T17:51:42.300Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RhNEZy/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T17:52:38.778Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RhNEZy/test.log`
-- **passed**: `npm run build` (2026-12-12T17:52:45.962Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RhNEZy/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T17:57:25.304Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jjZB49/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T17:58:21.760Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jjZB49/test.log`
+- **passed**: `npm run build` (2026-12-12T17:58:28.975Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jjZB49/build.log`
 
 Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
@@ -506,6 +506,6 @@ Source inventory matches verified checkpoint: **NO / not yet verified**. Passing
 - **managerSettingsReturn**: Source-only mobile changes; no actual device, target or release acceptance.
 - **mobileAppointmentNotes**: Default-off source only; no target, device, deployment or OTA verification.
 - **appointmentService**: Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.
-- **paymentReferences**: Source-only default-off service and schema definition; no provisioning, deployment or customer data writes.
+- **paymentReferences**: Default-off service, web and native source staged; native c86827e is local. Private schema, authenticated HTTP, device, deployment and recovery acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

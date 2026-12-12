@@ -65,6 +65,7 @@ export default [
     route("next-action-review", "admin/next-action-review.tsx"),
     route("leads/:id/custom-fields", "admin/lead-custom-fields.tsx"),
     route("leads/:id/contact", "admin/contact-profile.tsx"),
+    route("leads/:id/payments", "admin/payment-references.tsx"),
     route("leads/:id/consultations", "admin/consultations.tsx"),
     route("leads/:id/documents", "admin/documents.tsx"),
     route("documents/:id/download", "admin/document-download.ts"),

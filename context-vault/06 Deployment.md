@@ -1277,4 +1277,4 @@ Native appointment note editing requires both default-off gates CRM_APPOINTMENT_
 
 Appointment service classification requires the optional appointment attribute and coordinated default-off web/mobile gates; consult the CRM deployment guide before any activation. Offline choices require an unexpired cached capability and online revalidation. [[Sessions/2026-12-12-appointment-service]]
 
-Customer payment references remain disabled by default and require a private collection, verified permissions and recovery, and completed web/mobile workflows before any rollout. [[Sessions/2026-12-12-payment-references]]
+Customer payment references remain disabled by default and require a private collection, verified permissions and recovery, and verified web/mobile workflows before any rollout. [[Sessions/2026-12-12-payment-references]]

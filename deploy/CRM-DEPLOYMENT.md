@@ -972,3 +972,5 @@ The paged follow-up owner directory can be probed read-only with `npm run tasks:
 Appointment service classification for existing appointments is source-staged behind `CRM_APPOINTMENT_SERVICE_TYPE_ENABLED` and the additional mobile gate `CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED`, both default off. The optional appointment `serviceType` attribute is not provisioned. Verify schema, authorization, concurrency, audit recovery and actual browser/device behavior before activation. Existing appointments are unclassified until explicitly updated; offline choices require an unexpired cached capability and online revalidation.
 
 Customer payment references are incomplete source only. `CRM_PAYMENT_REFERENCES_ENABLED` defaults off; do not enable until the private collection, authorization, recovery, web and mobile acceptance are complete. No payment processing is implemented.
+
+Customer payment reference mobile access additionally requires `CRM_MOBILE_PAYMENT_REFERENCES_ENABLED`; both flags default off. Private schema, full status history, uncertain-write recovery and authenticated client acceptance remain incomplete.
