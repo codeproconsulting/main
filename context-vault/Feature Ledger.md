@@ -1322,3 +1322,5 @@ MOB-OFFLINE-APPOINTMENT-DRAFT-01 now stages cold-offline draft preparation from 
 MOB-OFFLINE-APPOINTMENT-DRAFT-01 lifecycle continuation fixes stale and stuck review state after a background transition during a draft operation. Synthetic delayed-response and preflight interruption tests pass; real Router, device, cleanup and target acceptance remain pending. [[Sessions/2026-12-12-offline-appointment-drafts]]
 
 MOB-OFFLINE-APPOINTMENT-DRAFT-01 adds confirmed removal of unsubmitted device drafts while retaining unconfirmed attempts and consumed IDs. Synthetic cleanup and background tests pass; actual SecureStore/device, Router, target and release acceptance remain pending. [[Sessions/2026-12-12-offline-appointment-drafts]]
+
+COMMS-TEMPLATE-MOBILE-SETTINGS-01 stages separately gated native manager template administration using the existing versioned, audited service. Synthetic API authorization/gate/stale-edit and native creation/uncertain-write checks pass; target, actual Router/device and release acceptance remain pending. [[Sessions/2026-12-12-mobile-template-settings]]

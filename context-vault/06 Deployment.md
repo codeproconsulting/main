@@ -1266,3 +1266,5 @@ Manager follow-up owner filtering needs target owner/null query, scope and perfo
 The staged follow-up owner selector now loads staff in pages, including inactive entries, and needs target staff-cursor, scope and coordinated web/native acceptance. [[Sessions/2026-12-12-followup-owner-directory]]
 
 The unfinished offline appointment-draft foundation uses `CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED` and `CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED`. Leave both disabled: the native review/submission workflow and target acceptance are not complete. [[Sessions/2026-12-12-offline-appointment-drafts]]
+
+Native template administration requires the existing template service gate and the separate default-off CRM_MOBILE_MESSAGE_TEMPLATE_SETTINGS_ENABLED gate. Keep disabled until target schema, audit/recovery and device acceptance are complete. [[Sessions/2026-12-12-mobile-template-settings]]

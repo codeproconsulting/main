@@ -3,44 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-offline-appointment-drafts]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-mobile-template-settings]].
 
 ## Resume here
 
-**Session:** 2026-12-12-offline-appointment-drafts
+**Session:** 2026-12-12-mobile-template-settings
 
-**Active feature:** MOB-OFFLINE-APPOINTMENT-DRAFT-01
+**Active feature:** COMMS-TEMPLATE-MOBILE-SETTINGS-01
 
 **State:** in_progress
 
-**Objective:** Build private offline appointment drafts with explicit online review, access revalidation and safe booking.
+**Objective:** Allow authorized managers to maintain reusable communication templates in native mobile using the existing shared service.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Account-bound native draft storage and review
-- Version-guarded online booking and explicit uncertainty handling
+- Manager-only native template creation, editing and activation
+- Shared version, audit and fail-closed uncertain-write behavior
 
 ## Out of scope
 
-- Automatic booking while offline
-- Production deployment, import recovery and OTA publication
+- Sending messages, provider delivery and production activation
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| APPOINTMENT-DRAFT-WORKFLOW | Create and review appointment drafts offline; explicitly book online after current access and version checks. | pending | Native cold-offline preparation, account review, full form fields and gated version-pinned online booking are staged. Synthetic account/expiry, storage failure, one-use token, component and API tests pass; real Router lifecycle, target and device acceptance remain pending. Synthetic component checks now cover backgrounding during access review and delayed booking returning after foreground; real Router and device acceptance remain pending. Synthetic tests cover deletion while backgrounded and confirmed bulk cleanup that preserves unconfirmed writes and consumed form identifiers. |
-| APPOINTMENT-DRAFT-RELEASE | Verify target booking concurrency, device behavior and coordinated release. | pending | No target, device, production or OTA verification. |
+| TEMPLATE-SETTINGS-SOURCE | Support manager template management on mobile with scoped API and stale-write safeguards. | pending | Default-off source staged; synthetic HTTP role, gating, stale version and edit plus native create and unconfirmed-write tests pass. Actual Router/device and target acceptance remain pending. |
+| TEMPLATE-SETTINGS-RELEASE | Verify target schema, audited writes and coordinated release. | pending | No target, physical phone, deployment or OTA verification. |
 
 ## Exact next actions
 
-1. Verify actual Router foreground/background, account switching, secure-store cleanup and delayed/lost booking outcomes; inspect and fix failures before enabling flags.
-   Files: `/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx`, `/Users/fidaali/Proconsulting-App/src/appointment-draft.ts`, `/Users/fidaali/Proconsulting-App/src/offline-cache.ts`
+1. Verify native Router, background/role changes and creation on a disposable target; verify template audit and retained-lock recovery before enabling the mobile settings gate.
+   Files: `app/admin/mobile-api.ts`, `app/admin/message-templates.server.ts`, `/Users/fidaali/Proconsulting-App/src/MessageTemplateSettings.tsx`
 
-2. Verify target query, distributed locking and ambiguity recovery, then physical device and coordinated release. Continue independent approved source work while external acceptance remains pending.
-   Files: `app/admin/appointment-booking.server.ts`, `context-vault/Sessions/2026-12-12-offline-appointment-drafts.md`, `context-vault/Feature Ledger.md`
+2. Continue independent approved web and mobile source work; keep appointment, Espo recovery and release acceptance pending.
+   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
 
@@ -263,9 +262,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T06:06:36.622Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kqYa0k/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T06:07:31.081Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kqYa0k/test.log`
-- **passed**: `npm run build` (2026-12-12T06:07:43.970Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kqYa0k/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T06:12:26.434Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s3toHL/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T06:13:22.514Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s3toHL/test.log`
+- **passed**: `npm run build` (2026-12-12T06:13:30.297Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s3toHL/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -493,5 +492,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **handoffReconciliation**: Default-off web/native inspection and supervised linked-record/appointment/audit review source staged; no target, lock, deployment or recovery action.
 - **mobileFinanceDesign**: Local source only; no authenticated phone, OTA, deployment or lead import action.
 - **offlineAppointmentDraft**: Connected source with short-lived offline preparation, default-off flags. No authenticated target, physical device, OTA or deployment verification.
+- **mobileTemplateSettings**: Default-off source only; no target, device, deployment, OTA or message delivery.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

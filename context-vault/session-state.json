@@ -1,49 +1,47 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-12-offline-appointment-drafts",
+  "sessionId": "2026-12-12-mobile-template-settings",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-OFFLINE-APPOINTMENT-DRAFT-01",
-  "objective": "Build private offline appointment drafts with explicit online review, access revalidation and safe booking.",
+  "activeFeature": "COMMS-TEMPLATE-MOBILE-SETTINGS-01",
+  "objective": "Allow authorized managers to maintain reusable communication templates in native mobile using the existing shared service.",
   "scope": [
-    "Account-bound native draft storage and review",
-    "Version-guarded online booking and explicit uncertainty handling"
+    "Manager-only native template creation, editing and activation",
+    "Shared version, audit and fail-closed uncertain-write behavior"
   ],
   "outOfScope": [
-    "Automatic booking while offline",
-    "Production deployment, import recovery and OTA publication"
+    "Sending messages, provider delivery and production activation"
   ],
   "acceptance": [
     {
-      "id": "APPOINTMENT-DRAFT-WORKFLOW",
-      "description": "Create and review appointment drafts offline; explicitly book online after current access and version checks.",
+      "id": "TEMPLATE-SETTINGS-SOURCE",
+      "description": "Support manager template management on mobile with scoped API and stale-write safeguards.",
       "status": "pending",
-      "evidence": "Native cold-offline preparation, account review, full form fields and gated version-pinned online booking are staged. Synthetic account/expiry, storage failure, one-use token, component and API tests pass; real Router lifecycle, target and device acceptance remain pending. Synthetic component checks now cover backgrounding during access review and delayed booking returning after foreground; real Router and device acceptance remain pending. Synthetic tests cover deletion while backgrounded and confirmed bulk cleanup that preserves unconfirmed writes and consumed form identifiers."
+      "evidence": "Default-off source staged; synthetic HTTP role, gating, stale version and edit plus native create and unconfirmed-write tests pass. Actual Router/device and target acceptance remain pending."
     },
     {
-      "id": "APPOINTMENT-DRAFT-RELEASE",
-      "description": "Verify target booking concurrency, device behavior and coordinated release.",
+      "id": "TEMPLATE-SETTINGS-RELEASE",
+      "description": "Verify target schema, audited writes and coordinated release.",
       "status": "pending",
-      "evidence": "No target, device, production or OTA verification."
+      "evidence": "No target, physical phone, deployment or OTA verification."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify actual Router foreground/background, account switching, secure-store cleanup and delayed/lost booking outcomes; inspect and fix failures before enabling flags.",
+      "action": "Verify native Router, background/role changes and creation on a disposable target; verify template audit and retained-lock recovery before enabling the mobile settings gate.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx",
-        "/Users/fidaali/Proconsulting-App/src/appointment-draft.ts",
-        "/Users/fidaali/Proconsulting-App/src/offline-cache.ts"
+        "app/admin/mobile-api.ts",
+        "app/admin/message-templates.server.ts",
+        "/Users/fidaali/Proconsulting-App/src/MessageTemplateSettings.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Verify target query, distributed locking and ambiguity recovery, then physical device and coordinated release. Continue independent approved source work while external acceptance remains pending.",
+      "action": "Continue independent approved web and mobile source work; keep appointment, Espo recovery and release acceptance pending.",
       "files": [
-        "app/admin/appointment-booking.server.ts",
-        "context-vault/Sessions/2026-12-12-offline-appointment-drafts.md",
-        "context-vault/Feature Ledger.md"
+        "context-vault/Feature Ledger.md",
+        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
       ]
     }
   ],
@@ -487,31 +485,32 @@
     "financeUi": "Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.",
     "handoffReconciliation": "Default-off web/native inspection and supervised linked-record/appointment/audit review source staged; no target, lock, deployment or recovery action.",
     "mobileFinanceDesign": "Local source only; no authenticated phone, OTA, deployment or lead import action.",
-    "offlineAppointmentDraft": "Connected source with short-lived offline preparation, default-off flags. No authenticated target, physical device, OTA or deployment verification."
+    "offlineAppointmentDraft": "Connected source with short-lived offline preparation, default-off flags. No authenticated target, physical device, OTA or deployment verification.",
+    "mobileTemplateSettings": "Default-off source only; no target, device, deployment, OTA or message delivery."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:06:36.622Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kqYa0k/typecheck.log"
+      "checkedAt": "2026-12-12T06:12:26.434Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s3toHL/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:07:31.081Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kqYa0k/test.log"
+      "checkedAt": "2026-12-12T06:13:22.514Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s3toHL/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:07:43.970Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kqYa0k/build.log"
+      "checkedAt": "2026-12-12T06:13:30.297Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s3toHL/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T06:07:44.128Z",
-  "verifiedSourceFingerprint": "b9fabf12ae517a15bf8946d8049ec0118b04dad21ef8e625302c11e71fcb94e4"
+  "updatedAt": "2026-12-12T06:13:30.450Z",
+  "verifiedSourceFingerprint": "bc36907fe68e62dfc9c9f6b498c5cc2331441131908e254169fa19705279d4ac"
 }

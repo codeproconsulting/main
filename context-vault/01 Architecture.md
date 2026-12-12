@@ -1209,3 +1209,5 @@ Interrupted handoff resolution activities have a separately gated audit-only ope
 Original handoff audit review closure is staged behind a separate flag and two bounded linked-state scans. A reviewed prior state is explicitly incomplete; the tool never releases locks. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 Offline appointment drafting is under development: private native draft storage and an optional locked server-side enquiry-version precondition are staged, but no review or submission workflow is connected. [[Sessions/2026-12-12-offline-appointment-drafts]]
+
+Native manager template administration uses the existing shared, versioned and audited communication-template service through a separately gated mobile endpoint. It is source-staged; release acceptance remains pending. [[Sessions/2026-12-12-mobile-template-settings]]

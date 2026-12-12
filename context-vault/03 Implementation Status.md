@@ -1587,3 +1587,5 @@ Offline appointment drafting is now connected in source behind default-off flags
 Offline appointment preparation from a previously saved enquiry is source-staged, with atomic one-use form consumption; it remains disabled and awaits lifecycle, device and target verification. [[Sessions/2026-12-12-offline-appointment-drafts]]
 
 Native appointment drafts now have staged explicit cleanup for unsubmitted items; unconfirmed bookings remain for reconciliation. Actual device cleanup and release acceptance remain pending. [[Sessions/2026-12-12-offline-appointment-drafts]]
+
+Native management of reusable communication templates is source-staged behind a separate default-off gate. Real target and device acceptance remain pending; no messages are sent by the settings workflow. [[Sessions/2026-12-12-mobile-template-settings]]
