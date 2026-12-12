@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| APPOINTMENT-DRAFT-WORKFLOW | Create and review appointment drafts offline; explicitly book online after current access and version checks. | pending | Native cold-offline preparation, account review, full form fields and gated version-pinned online booking are staged. Synthetic account/expiry, storage failure, one-use token, component and API tests pass; real Router lifecycle, target and device acceptance remain pending. |
+| APPOINTMENT-DRAFT-WORKFLOW | Create and review appointment drafts offline; explicitly book online after current access and version checks. | pending | Native cold-offline preparation, account review, full form fields and gated version-pinned online booking are staged. Synthetic account/expiry, storage failure, one-use token, component and API tests pass; real Router lifecycle, target and device acceptance remain pending. Synthetic component checks now cover backgrounding during access review and delayed booking returning after foreground; real Router and device acceptance remain pending. |
 | APPOINTMENT-DRAFT-RELEASE | Verify target booking concurrency, device behavior and coordinated release. | pending | No target, device, production or OTA verification. |
 
 ## Exact next actions
 
-1. Verify real Router foreground/background, account switching, saved-draft cleanup and delayed/lost booking outcomes; inspect and fix failures before enabling flags.
+1. Verify actual Router foreground/background, account switching, saved-draft cleanup and additional delayed/lost booking outcomes; inspect and fix failures before enabling flags.
    Files: `/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx`, `/Users/fidaali/Proconsulting-App/src/appointment-draft.ts`, `/Users/fidaali/Proconsulting-App/src/offline-cache.ts`
 
 2. Verify target query, distributed locking and ambiguity recovery, then physical device and coordinated release. Continue independent approved source work while external acceptance remains pending.
@@ -263,9 +263,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T05:57:32.880Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AoMyjt/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T05:58:28.693Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AoMyjt/test.log`
-- **passed**: `npm run build` (2026-12-12T05:58:35.889Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AoMyjt/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T06:01:30.389Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XW8Uic/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T06:02:28.901Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XW8Uic/test.log`
+- **passed**: `npm run build` (2026-12-12T06:02:36.877Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-XW8Uic/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

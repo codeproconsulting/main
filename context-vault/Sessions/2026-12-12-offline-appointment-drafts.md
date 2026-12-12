@@ -26,3 +26,7 @@ Native commit `74b51d6` is local only. The gated workspace can now provide one s
 
 Synthetic tests cover scope/expiry, atomic consumption, failed writes, inability to reuse a deleted form, offline preparation without booking, and the gated workspace response. Native typecheck/lint and the full 424-test suite passed, followed by focused storage tests after adding the final expiry check. Device, Router lifecycle, cleanup, target concurrency and release acceptance remain pending. No feature flags were enabled.
 The first CRM checkpoint typecheck failed because the list projection does not include duplicate metadata. The preparation path now rechecks each candidate through scoped enquiry reads; the focused API test and subsequent CRM typecheck, tests and build pass. Actual target read cost and concurrent changes still need acceptance.
+
+## Lifecycle continuation
+
+Native commit `0c98344` is local only. A synthetic delayed booking exposed a foreground return race: the review screen could retain its busy state or stale draft after an operation crossed a background transition. The native screen now re-reads the device draft after interrupted operations before unlocking, and ignores stale operation results. Synthetic tests cover returning before a delayed booking response and backgrounding during access review before a booking is sent. Actual Router, account switch, device and target acceptance remain pending.
