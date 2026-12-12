@@ -1593,3 +1593,5 @@ Native management of reusable communication templates is source-staged behind a 
 Native manager maintenance of the university and partner directory is source-staged behind a separate default-off gate. Existing application snapshots remain unchanged; target and device acceptance are pending. [[Sessions/2026-12-12-mobile-partner-settings]]
 
 Native manager maintenance of reusable application checklists is source-staged behind a separate default-off gate. Existing application snapshots remain unchanged; target and device acceptance are pending. [[Sessions/2026-12-12-mobile-checklist-settings]]
+
+Native partner and communication-template settings now stage return-to-app access/version checks. Actual device and target acceptance remains pending. [[Sessions/2026-12-12-mobile-manager-settings-return]]

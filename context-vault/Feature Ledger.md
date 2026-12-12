@@ -1332,3 +1332,5 @@ CASE-PARTNER-MOBILE-SETTINGS-01 stages separately gated global-manager native di
 CASE-CHECKLIST-MOBILE-SETTINGS-01 stages separately gated global-manager native checklist template administration using the existing versioned and audited service. Synthetic HTTP and native category/create/uncertain-write tests pass; target, actual Router/device and release acceptance remain pending. [[Sessions/2026-12-12-mobile-checklist-settings]]
 
 CASE-CHECKLIST-MOBILE-SETTINGS-01 continuation stages a fresh access and version check on return while retaining unfinished edits; synthetic unchanged, changed and revoked-access checks pass. Real Router/device and target acceptance remain pending. [[Sessions/2026-12-12-mobile-checklist-settings]]
+
+MOB-MANAGER-SETTINGS-RETURN-01 stages fresh access and version checks for native partner and communication-template settings after return, preserving unchanged drafts and locking changed records. Synthetic client tests pass; actual Router/device and target acceptance remain pending. [[Sessions/2026-12-12-mobile-manager-settings-return]]

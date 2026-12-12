@@ -1,44 +1,44 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-12-mobile-checklist-settings",
+  "sessionId": "2026-12-12-mobile-manager-settings-return",
   "sessionStatus": "in_progress",
-  "activeFeature": "CASE-CHECKLIST-MOBILE-SETTINGS-01",
-  "objective": "Allow global managers to maintain reusable application document checklists on native mobile.",
+  "activeFeature": "MOB-MANAGER-SETTINGS-RETURN-01",
+  "objective": "Revalidate current access and versions when native directory and communication-template managers return to an interrupted edit.",
   "scope": [
-    "Manager-only native checklist create, edit and activation",
-    "Shared category, version, authorization, audit and uncertain-write safeguards"
+    "Partner directory and communication-template return-to-app access checks",
+    "Preserve unsaved edits and prevent stale writes"
   ],
   "outOfScope": [
-    "Document storage changes, scanner provisioning and deployment"
+    "Target rollout, production deployment and OTA publication"
   ],
   "acceptance": [
     {
-      "id": "CHECKLIST-SETTINGS-SOURCE",
-      "description": "Support scoped manager checklist administration on mobile using the shared service.",
+      "id": "MANAGER-RETURN-SOURCE",
+      "description": "Require fresh scoped access and version checks after the manager settings screens are disabled.",
       "status": "pending",
-      "evidence": "Default-off source staged; synthetic HTTP gate, role, creation, category validation, stale version, activation and native interaction/uncertain-write tests pass. Actual Router/device and target acceptance remain pending. Synthetic return-from-background tests now cover preserved drafts, changed versions and revoked manager access."
+      "evidence": "Synthetic component tests pass unchanged draft preservation, changed version lock and revoked manager access for both screens. Actual Router/device and target acceptance remain pending."
     },
     {
-      "id": "CHECKLIST-SETTINGS-RELEASE",
-      "description": "Verify target schema, audited writes and coordinated release.",
+      "id": "MANAGER-RETURN-RELEASE",
+      "description": "Verify real device lifecycle and coordinated target release.",
       "status": "pending",
-      "evidence": "No target, physical phone, deployment or OTA verification."
+      "evidence": "No target, physical phone, production or OTA acceptance."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify actual Router/background/role changes and target audited creation/recovery before enabling mobile checklist settings.",
+      "action": "Verify actual Router/background transitions, account switches, target versions and recovery for partner and message-template settings before enabling their gates.",
       "files": [
-        "app/admin/mobile-api.ts",
-        "app/admin/case-checklists.server.ts",
-        "/Users/fidaali/Proconsulting-App/src/ChecklistTemplateSettings.tsx"
+        "/Users/fidaali/Proconsulting-App/src/PartnerSettings.tsx",
+        "/Users/fidaali/Proconsulting-App/src/MessageTemplateSettings.tsx",
+        "app/admin/mobile-api.ts"
       ]
     },
     {
       "order": 2,
-      "action": "Continue independent approved web and mobile source work while keeping Espo recovery and external acceptance pending.",
+      "action": "Continue independent approved CRM and native source work; keep Espo recovery and deployment pending.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -488,31 +488,32 @@
     "offlineAppointmentDraft": "Connected source with short-lived offline preparation, default-off flags. No authenticated target, physical device, OTA or deployment verification.",
     "mobileTemplateSettings": "Default-off source only; no target, device, deployment, OTA or message delivery.",
     "mobilePartnerSettings": "Default-off source only; no target, device, deployment or OTA verification.",
-    "mobileChecklistSettings": "Default-off source only; no target, device, deployment or OTA verification."
+    "mobileChecklistSettings": "Default-off source only; no target, device, deployment or OTA verification.",
+    "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:47:26.539Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRZ93k/typecheck.log"
+      "checkedAt": "2026-12-12T06:50:34.812Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2LRoAr/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:48:21.165Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRZ93k/test.log"
+      "checkedAt": "2026-12-12T06:51:32.516Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2LRoAr/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:48:28.326Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRZ93k/build.log"
+      "checkedAt": "2026-12-12T06:51:39.836Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2LRoAr/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T06:48:28.481Z",
+  "updatedAt": "2026-12-12T06:51:39.985Z",
   "verifiedSourceFingerprint": "1b675f903723b86288c6c20b99896e9a621e4fcda43354a4e508a3b97e1e0058"
 }
