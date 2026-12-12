@@ -23,7 +23,7 @@
       "id": "PAYMENT-CLIENTS",
       "description": "Connect owner-only web and mobile workflows.",
       "status": "pending",
-      "evidence": "Gated web/native lead workflows, history and explicit inspection staged. Synthetic authenticated mobile HTTP and native interaction checks pass; actual browser/device and recovery acceptance remain pending."
+      "evidence": "Gated web/native interfaces and inspection staged. Native source preserves a minimal owner-bound attempt marker across restarts; synthetic storage, account and interaction checks pass. Actual device, browser and recovery acceptance remain pending."
     },
     {
       "id": "PAYMENT-RELEASE",
@@ -35,11 +35,10 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Design and verify supervised, operation-specific reconciliation for interrupted payment writes; validate target locks, actual browser/native lifecycle and private schema before release.",
+      "action": "Implement supervised reconciliation and explicit safe disposition of retained local payment markers after verified resolution; test actual device lifecycle, target locks and private schema.",
       "files": [
         "app/admin/payment-reference.server.ts",
-        "tests/payment-reference.test.mjs",
-        "app/admin/payment-references.tsx",
+        "/Users/fidaali/Proconsulting-App/src/payment-attempt.ts",
         "/Users/fidaali/Proconsulting-App/src/PaymentReferences.tsx"
       ]
     },
@@ -281,7 +280,7 @@
     "Appointment service list display is scoped and gated. It is not a server-side service filter or aggregate report; actual target, browser and device acceptance remains open.",
     "Payment web/native source is default-off and unreleased. Private status history is source-staged; actual schema, target behavior and uncertain-write recovery remain unverified. No payment collection or provider reconciliation.",
     "Payment inspection reads bounded live evidence only; absent records or matching values do not prove final outcomes. It never writes or releases locks, and a 100-activity scan may be incomplete.",
-    "Automatic inspection of an uncertain payment relies on the in-memory form attempt; a restart can lose the submission ID. Manual investigation and retained lock recovery remain necessary."
+    "Mobile retains one account- and lead-bound minimal payment attempt marker until a confirmed write; no owner-facing supervised marker disposition exists yet. Feature gates, secure storage behavior on real devices, target and recovery remain unverified."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -512,31 +511,31 @@
     "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance.",
     "mobileAppointmentNotes": "Default-off source only; no target, device, deployment or OTA verification.",
     "appointmentService": "Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.",
-    "paymentReferences": "Default-off service, history, and read-only inspection source staged; native b2866d9 remains local. Target schemas, device/deployment and supervised mutation recovery remain pending."
+    "paymentReferences": "Default-off service, history, inspection and native attempt markers staged. Mobile c31b6a4 is local only; target schemas, deployment, device and supervised recovery remain pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T18:07:00.634Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z5wXCM/typecheck.log"
+      "checkedAt": "2026-12-12T18:11:05.597Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-PcbFAd/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T18:07:57.478Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z5wXCM/test.log"
+      "checkedAt": "2026-12-12T18:12:02.572Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-PcbFAd/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T18:08:04.746Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Z5wXCM/build.log"
+      "checkedAt": "2026-12-12T18:12:09.803Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-PcbFAd/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T18:08:11.558Z",
+  "updatedAt": "2026-12-12T18:12:37.512Z",
   "verifiedSourceFingerprint": "122a36030fe54bc0c37a0cba47793eaa776c1338694d0380b1d42fc384bfd64b"
 }
