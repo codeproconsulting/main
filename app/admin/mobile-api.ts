@@ -68,6 +68,7 @@ import {loadCaseTracking,saveCaseTracking,teamCasesForTracking} from './case-tra
 import {caseFollowUps,teamCaseFollowUp} from './case-followups.server';
 import {appointmentWeekToday,personalAppointmentWeek,teamAppointmentWeek,teamAppointmentDetail} from './appointment-week.server';
 import {saveAppointmentAttendees} from './appointment-attendees.server';
+import {saveAppointmentNotes} from './appointment-notes.server';
 import {parseStoredAppointmentAttendees} from './appointment-attendees';
 import { leadAppointmentPage,reconcileAppointmentAssignment,appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID, scryptSync } from "node:crypto";
@@ -212,7 +213,7 @@ function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>)
 
 function mobileAppointment(record: Appointment,staff?:Staff){
  const {$id:id,leadId,title,startsAt,endsAt,status,location,version}=record;
- return {...(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&staff&&counselorAvailabilityOverrideAvailable(staff)?{availabilityOverrideAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==='true'?{attendeesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_CALENDAR_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED==='true'&&status==='Booked'?{calendarFileAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsets:record.reminderOffsets||"60,1440",reminderOffsetsAvailable:Boolean(staff&&canManage(staff))}:{}),id,leadId,title,startsAt,endsAt,status,location,version};
+ return {...(process.env.CRM_APPOINTMENT_NOTES_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_NOTES_ENABLED==='true'&&staff?{notesAvailable:true}:{}),...(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&staff&&counselorAvailabilityOverrideAvailable(staff)?{availabilityOverrideAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==='true'?{attendeesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_CALENDAR_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED==='true'&&status==='Booked'?{calendarFileAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsets:record.reminderOffsets||"60,1440",reminderOffsetsAvailable:Boolean(staff&&canManage(staff))}:{}),id,leadId,title,startsAt,endsAt,status,location,version};
 }
 
 async function personalAgenda(staff:Staff,updatedAt:string) {
@@ -563,6 +564,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const url=new URL(request.url),raw=url.searchParams.get('page')||'1';if(!/^(?:[1-9]|1\d|20)$/.test(raw))return reply({error:'Invalid calendar page.'},400);
       const scope=url.searchParams.get('scope')||'mine';if(scope!=='mine'&&scope!=='all')return reply({error:'Invalid calendar scope.'},400);
       return reply(await personalAppointmentWeek(await mobileStaff(request),url.searchParams.get('date')||appointmentWeekToday(),Number(raw),scope));
+    }
+    if(params.resource==='appointment-notes'){
+      if(process.env.CRM_APPOINTMENT_NOTES_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_NOTES_ENABLED!=='true')return reply({error:'Appointment notes are unavailable.'},404);
+      const staff=await mobileStaff(request),id=recordId(request,'appointment'),record=await appointmentFor(staff,id);const fresh=await mobileStaff(request),latest=await appointmentFor(fresh,id);if(fresh.$id!==staff.$id||latest.version!==record.version||latest.leadId!==record.leadId||latest.owner!==record.owner)throw new Response('Appointment changed. Reload.',{status:409});if(typeof latest.notes!=='string'||latest.notes.length>10000)throw new Response('Appointment notes need administrator review.',{status:409});return reply({version:latest.version,notes:latest.notes});
     }
     if(params.resource === 'appointment-attendees'){
       if(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true')return reply({error:'Appointment attendees are unavailable.'},404);
@@ -1401,6 +1406,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       const staff=await mobileStaff(request),id=recordId(request,'application'),raw=await(await boundedBody(request,16384,'Application tracking')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='caseVersion,value,version')return reply({error:'Invalid tracking details.'},400);
       return reply(await saveCaseTracking(staff,id,body.caseVersion,body.version,body.value));
+    }
+    if(params.resource==='appointment-notes'){
+      if(process.env.CRM_APPOINTMENT_NOTES_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_NOTES_ENABLED!=='true')return reply({error:'Appointment notes are unavailable.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const staff=await mobileStaff(request),id=recordId(request,'appointment'),raw=await(await boundedBody(request,32768,'Appointment notes')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='notes,version'||typeof body.notes!=='string'||!Number.isSafeInteger(body.version))return reply({error:'Invalid appointment notes.'},400);
+      const result=await saveAppointmentNotes(staff,id,body.version,body.notes);return reply({version:result.version,notes:result.notes});
     }
     if(params.resource === 'appointment-attendees'){
       if(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true')return reply({error:'Appointment attendees are unavailable.'},404);

@@ -1,44 +1,44 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-12-mobile-manager-settings-return",
+  "sessionId": "2026-12-12-native-appointment-notes",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-MANAGER-SETTINGS-RETURN-01",
-  "objective": "Revalidate current access and versions when native directory and communication-template managers return to an interrupted edit.",
+  "activeFeature": "CAL-MOBILE-NOTES-01",
+  "objective": "Allow scoped staff to review and update internal appointment notes in the native app.",
   "scope": [
-    "Partner directory and communication-template return-to-app access checks",
-    "Preserve unsaved edits and prevent stale writes"
+    "Gated private mobile appointment note read and versioned write",
+    "Shared appointment access, audit and uncertain-write safeguards"
   ],
   "outOfScope": [
-    "Target rollout, production deployment and OTA publication"
+    "Calendar invitation content, target deployment and OTA publication"
   ],
   "acceptance": [
     {
-      "id": "MANAGER-RETURN-SOURCE",
-      "description": "Require fresh scoped access and version checks after the manager settings screens are disabled.",
+      "id": "APPOINTMENT-NOTES-SOURCE",
+      "description": "Support private scoped appointment notes in native mobile with version and audit checks.",
       "status": "pending",
-      "evidence": "Synthetic component tests pass unchanged draft preservation, changed version lock and revoked manager access for both screens. Actual Router/device and target acceptance remain pending."
+      "evidence": "Default-off source staged; synthetic HTTP, service and native tests pass, including stale version, access denial, lost acknowledgement, audit privacy and uncertain write. Actual Router/device and target acceptance pending."
     },
     {
-      "id": "MANAGER-RETURN-RELEASE",
-      "description": "Verify real device lifecycle and coordinated target release.",
+      "id": "APPOINTMENT-NOTES-RELEASE",
+      "description": "Verify target audit/locking and coordinated native release.",
       "status": "pending",
-      "evidence": "No target, physical phone, production or OTA acceptance."
+      "evidence": "No target, phone, deployment or OTA verification."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify actual Router/background transitions, account switches, target versions and recovery for partner and message-template settings before enabling their gates.",
+      "action": "Verify native Router/background, account switch, actual target concurrency and audit recovery before enabling appointment note gates.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/PartnerSettings.tsx",
-        "/Users/fidaali/Proconsulting-App/src/MessageTemplateSettings.tsx",
-        "app/admin/mobile-api.ts"
+        "app/admin/appointment-notes.server.ts",
+        "app/admin/mobile-api.ts",
+        "/Users/fidaali/Proconsulting-App/src/AppointmentNotes.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Continue independent approved CRM and native source work; keep Espo recovery and deployment pending.",
+      "action": "Continue approved independent CRM and mobile source work; preserve stopped Espo import and other release gates.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -489,31 +489,32 @@
     "mobileTemplateSettings": "Default-off source only; no target, device, deployment, OTA or message delivery.",
     "mobilePartnerSettings": "Default-off source only; no target, device, deployment or OTA verification.",
     "mobileChecklistSettings": "Default-off source only; no target, device, deployment or OTA verification.",
-    "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance."
+    "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance.",
+    "mobileAppointmentNotes": "Default-off source only; no target, device, deployment or OTA verification."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:50:34.812Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2LRoAr/typecheck.log"
+      "checkedAt": "2026-12-12T06:58:40.949Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cUSlni/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:51:32.516Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2LRoAr/test.log"
+      "checkedAt": "2026-12-12T06:59:38.153Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cUSlni/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:51:39.836Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2LRoAr/build.log"
+      "checkedAt": "2026-12-12T06:59:45.837Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cUSlni/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T06:51:39.985Z",
-  "verifiedSourceFingerprint": "1b675f903723b86288c6c20b99896e9a621e4fcda43354a4e508a3b97e1e0058"
+  "updatedAt": "2026-12-12T06:59:45.995Z",
+  "verifiedSourceFingerprint": "0ed0eb6bf5c49d2b0a01812aaaaf8d74bf128f66aa415430db2ad0bf6fe24dd3"
 }
