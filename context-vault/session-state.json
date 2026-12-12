@@ -11,7 +11,6 @@
     "Service classification during online web and mobile booking"
   ],
   "outOfScope": [
-    "Retention of service selection in offline booking drafts",
     "Target schema provisioning, deployment and OTA publication"
   ],
   "acceptance": [
@@ -19,7 +18,7 @@
       "id": "APPOINTMENT-SERVICE-SOURCE",
       "description": "Classify existing appointments through scoped web and mobile with version and audit checks.",
       "status": "pending",
-      "evidence": "Existing-record and online booking source staged behind default-off gates. Synthetic booking, service and API checks pass; rendered web and real-device checks remain pending. Offline draft cannot retain selected service."
+      "evidence": "Existing-record, online booking and preservation of selected service in mobile offline drafts staged behind default-off gates. Synthetic booking, service, draft storage and retry checks pass; rendered web and real-device checks remain pending."
     },
     {
       "id": "APPOINTMENT-SERVICE-RELEASE",
@@ -31,12 +30,11 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Extend offline appointment drafts to retain and review service selection safely; verify mobile API, rendered web and native booking flows.",
+      "action": "Verify mobile booking HTTP and rendered web/native flows; support service selection when preparing a draft entirely offline if cached capabilities are available.",
       "files": [
-        "/Users/fidaali/Proconsulting-App/src/appointment-draft.ts",
-        "/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx",
         "tests/mobile-api.test.mjs",
-        "app/admin/work.tsx"
+        "app/admin/work.tsx",
+        "/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx"
       ]
     },
     {
@@ -274,7 +272,7 @@
     "Follow-up type/priority filtering uses target OR/null queries for legacy General/Normal defaults; classification attributes and appropriate indexes must exist and be verified. Filtered pages are live and can shift under concurrent edits; target and phone acceptance remain pending.",
     "Manager follow-up owner filtering is separately gated and rechecks current management under the staff lock. Paged staff selection includes inactive staff; staff records removed from the directory cannot be selected from it. Target cursor behavior remains unverified. Empty/null unassigned queries, target performance and device behavior remain unverified.",
     "Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation.",
-    "Appointment service can be selected during online booking; saving an offline draft requires clearing that selection so it cannot be silently lost. Offline service selection remains unfinished."
+    "Selected service is retained in offline drafts created from the online booking form and rechecked on sync; drafts prepared entirely offline do not yet offer service selection. Actual device and target acceptance remain open."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -504,7 +502,7 @@
     "mobileChecklistSettings": "Default-off source only; no target, device, deployment or OTA verification.",
     "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance.",
     "mobileAppointmentNotes": "Default-off source only; no target, device, deployment or OTA verification.",
-    "appointmentService": "Existing appointment and online booking source staged behind default-off gates; mobile commit 06d8dd6 remains local. Offline draft service retention, optional schema, target, device and deployment acceptance pending."
+    "appointmentService": "Web and native source staged behind default-off gates; offline service choice retained in drafts from online forms, not selectable on entirely offline-prepared drafts. Mobile c916d24 remains local; target schema, device and deployment acceptance pending."
   },
   "checks": [
     {
@@ -529,6 +527,6 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ODZ8pE/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T17:32:36.076Z",
+  "updatedAt": "2026-12-12T17:34:06.876Z",
   "verifiedSourceFingerprint": "4a3009c8c876010b7b54985e197744ffab854d79f17a8030a0bf6249fbed3bd0"
 }

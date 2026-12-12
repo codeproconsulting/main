@@ -25,20 +25,19 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Out of scope
 
-- Retention of service selection in offline booking drafts
 - Target schema provisioning, deployment and OTA publication
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| APPOINTMENT-SERVICE-SOURCE | Classify existing appointments through scoped web and mobile with version and audit checks. | pending | Existing-record and online booking source staged behind default-off gates. Synthetic booking, service and API checks pass; rendered web and real-device checks remain pending. Offline draft cannot retain selected service. |
+| APPOINTMENT-SERVICE-SOURCE | Classify existing appointments through scoped web and mobile with version and audit checks. | pending | Existing-record, online booking and preservation of selected service in mobile offline drafts staged behind default-off gates. Synthetic booking, service, draft storage and retry checks pass; rendered web and real-device checks remain pending. |
 | APPOINTMENT-SERVICE-RELEASE | Provision optional schema and verify target, web, device and release. | pending | No target schema, deployment, OTA or real-device verification. |
 
 ## Exact next actions
 
-1. Extend offline appointment drafts to retain and review service selection safely; verify mobile API, rendered web and native booking flows.
-   Files: `/Users/fidaali/Proconsulting-App/src/appointment-draft.ts`, `/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx`, `tests/mobile-api.test.mjs`, `app/admin/work.tsx`
+1. Verify mobile booking HTTP and rendered web/native flows; support service selection when preparing a draft entirely offline if cached capabilities are available.
+   Files: `tests/mobile-api.test.mjs`, `app/admin/work.tsx`, `/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx`
 
 2. Verify optional appointment schema, scoped concurrency and uncertain audit recovery on a disposable target before coordinated deployment.
    Files: `scripts/appwrite-schema.mjs`, `app/admin/appointment-service-type.server.ts`, `deploy/CRM-DEPLOYMENT.md`
@@ -265,7 +264,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Follow-up type/priority filtering uses target OR/null queries for legacy General/Normal defaults; classification attributes and appropriate indexes must exist and be verified. Filtered pages are live and can shift under concurrent edits; target and phone acceptance remain pending.
 - Manager follow-up owner filtering is separately gated and rechecks current management under the staff lock. Paged staff selection includes inactive staff; staff records removed from the directory cannot be selected from it. Target cursor behavior remains unverified. Empty/null unassigned queries, target performance and device behavior remain unverified.
 - Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation.
-- Appointment service can be selected during online booking; saving an offline draft requires clearing that selection so it cannot be silently lost. Offline service selection remains unfinished.
+- Selected service is retained in offline drafts created from the online booking form and rechecked on sync; drafts prepared entirely offline do not yet offer service selection. Actual device and target acceptance remain open.
 
 ## Verification
 
@@ -273,7 +272,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - **passed**: `npm run test` (2026-12-12T17:32:16.361Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ODZ8pE/test.log`
 - **passed**: `npm run build` (2026-12-12T17:32:23.512Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ODZ8pE/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -504,6 +503,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileChecklistSettings**: Default-off source only; no target, device, deployment or OTA verification.
 - **managerSettingsReturn**: Source-only mobile changes; no actual device, target or release acceptance.
 - **mobileAppointmentNotes**: Default-off source only; no target, device, deployment or OTA verification.
-- **appointmentService**: Existing appointment and online booking source staged behind default-off gates; mobile commit 06d8dd6 remains local. Offline draft service retention, optional schema, target, device and deployment acceptance pending.
+- **appointmentService**: Web and native source staged behind default-off gates; offline service choice retained in drafts from online forms, not selectable on entirely offline-prepared drafts. Mobile c916d24 remains local; target schema, device and deployment acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
