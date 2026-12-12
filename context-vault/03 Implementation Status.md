@@ -1589,3 +1589,5 @@ Offline appointment preparation from a previously saved enquiry is source-staged
 Native appointment drafts now have staged explicit cleanup for unsubmitted items; unconfirmed bookings remain for reconciliation. Actual device cleanup and release acceptance remain pending. [[Sessions/2026-12-12-offline-appointment-drafts]]
 
 Native management of reusable communication templates is source-staged behind a separate default-off gate. Real target and device acceptance remain pending; no messages are sent by the settings workflow. [[Sessions/2026-12-12-mobile-template-settings]]
+
+Native manager maintenance of the university and partner directory is source-staged behind a separate default-off gate. Existing application snapshots remain unchanged; target and device acceptance are pending. [[Sessions/2026-12-12-mobile-partner-settings]]

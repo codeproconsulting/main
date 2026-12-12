@@ -3,45 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-espo-reconcile-reliability]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-mobile-partner-settings]].
 
 ## Resume here
 
-**Session:** 2026-12-12-espo-reconcile-reliability
+**Session:** 2026-12-12-mobile-partner-settings
 
-**Active feature:** MIG-ESPO-RECONCILE-RETRY-01
+**Active feature:** CASE-PARTNER-MOBILE-SETTINGS-01
 
 **State:** in_progress
 
-**Objective:** Improve the existing read-only Espo reconciliation after an unexplained target read failure.
+**Objective:** Allow global managers to maintain the existing university and partner directory in the native app.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Bounded transient retries for idempotent target reads
-- Privacy-safe failure categories and fail-closed results
+- Manager-only native directory search, paging, create, edit and activation
+- Shared version, authorization, audit and uncertain-write safeguards
 
 ## Out of scope
 
-- Import writes, lock release and production maintenance
+- External partner verification, schema provisioning and deployment
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| RECONCILE-RETRY-SOURCE | Retry only transient read failures and fail without a partial success. | pending | Seven synthetic reconciliation tests pass, including retry exhaustion and no retry on HTTP 403. Actual target behavior and maintenance acceptance pending. |
-| RECONCILE-RETRY-TARGET | Complete a current read-only reconciliation under coordinated maintenance. | pending | Previous full live read failed with unknown cause; only a later bounded 100-record read succeeded. No current full totals. |
+| PARTNER-SETTINGS-SOURCE | Support scoped manager directory administration on mobile using the shared service. | pending | Default-off source staged; synthetic HTTP gate, role, creation, stale version, activation and native search/paging/uncertainty tests pass. Actual Router/device and target acceptance remain pending. |
+| PARTNER-SETTINGS-RELEASE | Verify target schema, index, audited writes and coordinated release. | pending | No target, physical phone, deployment or OTA verification. |
 
 ## Exact next actions
 
-1. When Hermes confirms maintenance and request drainage, run a fresh read-only reconciliation using the verified private inputs; capture only aggregate results or sanitized failure category.
-   Files: `scripts/espo-reconcile.mjs`, `tests/espo-reconcile.test.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
+1. Verify native Router/background/role changes, target pagination and audited creation/recovery before enabling the mobile settings gate.
+   Files: `app/admin/mobile-api.ts`, `app/admin/partners.server.ts`, `/Users/fidaali/Proconsulting-App/src/PartnerSettings.tsx`
 
-2. If recovery prerequisites are verified, follow the supervised journal and lock procedure before resuming the create-only import; never start a second importer.
-   Files: `scripts/espo-inspect-journal.mjs`, `scripts/espo-recover-confirmed.mjs`, `context-vault/Sessions/2026-12-08-espo-source-guard.md`
-
-3. Continue independent approved web/mobile source work while external migration acceptance remains pending.
+2. Continue independent approved web and mobile source work; keep Espo recovery and other release acceptance pending.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -265,9 +262,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T06:30:16.450Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Vaa1HN/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T06:31:12.021Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Vaa1HN/test.log`
-- **passed**: `npm run build` (2026-12-12T06:31:19.346Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Vaa1HN/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T06:38:10.595Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T06:39:07.833Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/test.log`
+- **passed**: `npm run build` (2026-12-12T06:39:15.906Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -496,5 +493,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileFinanceDesign**: Local source only; no authenticated phone, OTA, deployment or lead import action.
 - **offlineAppointmentDraft**: Connected source with short-lived offline preparation, default-off flags. No authenticated target, physical device, OTA or deployment verification.
 - **mobileTemplateSettings**: Default-off source only; no target, device, deployment, OTA or message delivery.
+- **mobilePartnerSettings**: Default-off source only; no target, device, deployment or OTA verification.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

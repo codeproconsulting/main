@@ -1211,3 +1211,5 @@ Original handoff audit review closure is staged behind a separate flag and two b
 Offline appointment drafting is under development: private native draft storage and an optional locked server-side enquiry-version precondition are staged, but no review or submission workflow is connected. [[Sessions/2026-12-12-offline-appointment-drafts]]
 
 Native manager template administration uses the existing shared, versioned and audited communication-template service through a separately gated mobile endpoint. It is source-staged; release acceptance remains pending. [[Sessions/2026-12-12-mobile-template-settings]]
+
+Native manager partner administration uses the existing private directory service through a separately gated mobile endpoint; application records keep independent text snapshots. [[Sessions/2026-12-12-mobile-partner-settings]]

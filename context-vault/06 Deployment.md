@@ -1268,3 +1268,5 @@ The staged follow-up owner selector now loads staff in pages, including inactive
 The unfinished offline appointment-draft foundation uses `CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED` and `CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED`. Leave both disabled: the native review/submission workflow and target acceptance are not complete. [[Sessions/2026-12-12-offline-appointment-drafts]]
 
 Native template administration requires the existing template service gate and the separate default-off CRM_MOBILE_MESSAGE_TEMPLATE_SETTINGS_ENABLED gate. Keep disabled until target schema, audit/recovery and device acceptance are complete. [[Sessions/2026-12-12-mobile-template-settings]]
+
+Native partner management requires the existing directory gate and the separate default-off CRM_MOBILE_PARTNER_SETTINGS_ENABLED gate. Keep it disabled until schema, index, audit/recovery and device acceptance are complete. [[Sessions/2026-12-12-mobile-partner-settings]]

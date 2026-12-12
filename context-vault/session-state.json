@@ -1,53 +1,44 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-12-espo-reconcile-reliability",
+  "sessionId": "2026-12-12-mobile-partner-settings",
   "sessionStatus": "in_progress",
-  "activeFeature": "MIG-ESPO-RECONCILE-RETRY-01",
-  "objective": "Improve the existing read-only Espo reconciliation after an unexplained target read failure.",
+  "activeFeature": "CASE-PARTNER-MOBILE-SETTINGS-01",
+  "objective": "Allow global managers to maintain the existing university and partner directory in the native app.",
   "scope": [
-    "Bounded transient retries for idempotent target reads",
-    "Privacy-safe failure categories and fail-closed results"
+    "Manager-only native directory search, paging, create, edit and activation",
+    "Shared version, authorization, audit and uncertain-write safeguards"
   ],
   "outOfScope": [
-    "Import writes, lock release and production maintenance"
+    "External partner verification, schema provisioning and deployment"
   ],
   "acceptance": [
     {
-      "id": "RECONCILE-RETRY-SOURCE",
-      "description": "Retry only transient read failures and fail without a partial success.",
+      "id": "PARTNER-SETTINGS-SOURCE",
+      "description": "Support scoped manager directory administration on mobile using the shared service.",
       "status": "pending",
-      "evidence": "Seven synthetic reconciliation tests pass, including retry exhaustion and no retry on HTTP 403. Actual target behavior and maintenance acceptance pending."
+      "evidence": "Default-off source staged; synthetic HTTP gate, role, creation, stale version, activation and native search/paging/uncertainty tests pass. Actual Router/device and target acceptance remain pending."
     },
     {
-      "id": "RECONCILE-RETRY-TARGET",
-      "description": "Complete a current read-only reconciliation under coordinated maintenance.",
+      "id": "PARTNER-SETTINGS-RELEASE",
+      "description": "Verify target schema, index, audited writes and coordinated release.",
       "status": "pending",
-      "evidence": "Previous full live read failed with unknown cause; only a later bounded 100-record read succeeded. No current full totals."
+      "evidence": "No target, physical phone, deployment or OTA verification."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "When Hermes confirms maintenance and request drainage, run a fresh read-only reconciliation using the verified private inputs; capture only aggregate results or sanitized failure category.",
+      "action": "Verify native Router/background/role changes, target pagination and audited creation/recovery before enabling the mobile settings gate.",
       "files": [
-        "scripts/espo-reconcile.mjs",
-        "tests/espo-reconcile.test.mjs",
-        "docs/ESPO-LEAD-MIGRATION.md"
+        "app/admin/mobile-api.ts",
+        "app/admin/partners.server.ts",
+        "/Users/fidaali/Proconsulting-App/src/PartnerSettings.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "If recovery prerequisites are verified, follow the supervised journal and lock procedure before resuming the create-only import; never start a second importer.",
-      "files": [
-        "scripts/espo-inspect-journal.mjs",
-        "scripts/espo-recover-confirmed.mjs",
-        "context-vault/Sessions/2026-12-08-espo-source-guard.md"
-      ]
-    },
-    {
-      "order": 3,
-      "action": "Continue independent approved web/mobile source work while external migration acceptance remains pending.",
+      "action": "Continue independent approved web and mobile source work; keep Espo recovery and other release acceptance pending.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -495,31 +486,32 @@
     "handoffReconciliation": "Default-off web/native inspection and supervised linked-record/appointment/audit review source staged; no target, lock, deployment or recovery action.",
     "mobileFinanceDesign": "Local source only; no authenticated phone, OTA, deployment or lead import action.",
     "offlineAppointmentDraft": "Connected source with short-lived offline preparation, default-off flags. No authenticated target, physical device, OTA or deployment verification.",
-    "mobileTemplateSettings": "Default-off source only; no target, device, deployment, OTA or message delivery."
+    "mobileTemplateSettings": "Default-off source only; no target, device, deployment, OTA or message delivery.",
+    "mobilePartnerSettings": "Default-off source only; no target, device, deployment or OTA verification."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:30:16.450Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Vaa1HN/typecheck.log"
+      "checkedAt": "2026-12-12T06:38:10.595Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:31:12.021Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Vaa1HN/test.log"
+      "checkedAt": "2026-12-12T06:39:07.833Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:31:19.346Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Vaa1HN/build.log"
+      "checkedAt": "2026-12-12T06:39:15.906Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T06:31:19.505Z",
-  "verifiedSourceFingerprint": "830171a4e39472bd0b094037877b0fe24853e2ecc3a069418ddc7d110e9244b3"
+  "updatedAt": "2026-12-12T06:39:16.072Z",
+  "verifiedSourceFingerprint": "5a654473091ad8197f6b1a6cc156ae5dbfec99b49777d4c292fe8deaee03e5fe"
 }
