@@ -1264,3 +1264,5 @@ Follow-up classification filters require optional task attributes, verified OR/n
 Manager follow-up owner filtering needs target owner/null query, scope and performance checks and coordinated native/server acceptance before its default-off gate is enabled. [[Sessions/2026-12-11-followup-owner-filter]]
 
 The staged follow-up owner selector now loads staff in pages, including inactive entries, and needs target staff-cursor, scope and coordinated web/native acceptance. [[Sessions/2026-12-12-followup-owner-directory]]
+
+The unfinished offline appointment-draft foundation uses `CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED` and `CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED`. Leave both disabled: the native review/submission workflow and target acceptance are not complete. [[Sessions/2026-12-12-offline-appointment-drafts]]

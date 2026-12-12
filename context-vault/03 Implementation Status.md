@@ -1579,3 +1579,5 @@ Manager follow-up owner filtering is staged on web/native behind a default-off g
 Manager follow-up owner selection now stages a paged active/inactive staff directory; target cursor behavior and device acceptance remain pending. [[Sessions/2026-12-12-followup-owner-directory]]
 
 Mobile Finance monthly overview has a locally staged category disclosure and clearer budget alignment. This is source-only; phone acceptance and release remain pending. [[Sessions/2026-12-12-mobile-finance-design]]
+
+Offline appointment drafting is incomplete: version-guarded booking and native storage are staged but are not connected to a user-facing workflow. Keep both feature flags disabled. [[Sessions/2026-12-12-offline-appointment-drafts]]

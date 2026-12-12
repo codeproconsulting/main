@@ -16,6 +16,11 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(submissionId)) {
     throw new Response("Reload the enquiry to start a new booking.",{status:400});
   }
+  const expectedVersionRaw = form.has("expectedLeadVersion") ? field(form,"expectedLeadVersion",16) : undefined;
+  if (expectedVersionRaw !== undefined && (process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED !== "true" || !/^[1-9]\d{0,14}$/.test(expectedVersionRaw) || !Number.isSafeInteger(Number(expectedVersionRaw)))) {
+    throw new Response("Offline appointment review is unavailable or invalid.",{status:400});
+  }
+  const expectedLeadVersion = expectedVersionRaw === undefined ? undefined : Number(expectedVersionRaw);
   const title = field(form,"title",300), location = field(form,"location",1000), availabilityOverrideReason=field(form,"availabilityOverrideReason",1000);
   const startsAt = appointmentTime(field(form,"startsAt",40)), endsAt = appointmentTime(field(form,"endsAt",40));
   if (!title || endsAt <= startsAt) throw new Response("Enter a title and an end time after the start.",{status:400});
@@ -30,6 +35,7 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
     allow(actor.active && canUseCRM(actor) && !isRestrictedManager(actor) && !actor.revocationPending);
     if(reminderSetting)allow(canManage(actor));
     const lead = await writableEnquiry(actor,leadId);
+    if (expectedLeadVersion !== undefined && lead.version !== expectedLeadVersion) throw new Response("The enquiry changed. Review it before booking.",{status:409});
     if (!lead.owner) throw new Response("Assign the enquiry before booking an appointment.",{status:400});
     const owner = await getDocument<Staff>("staff",lead.owner);
     allow(owner.active && canUseCRM(owner) && !owner.revocationPending && (process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true" || !isRestrictedManager(owner)));

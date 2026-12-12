@@ -1487,6 +1487,19 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const book=(input,id="owned",headers=auth.headers)=>send("appointments?id="+id,{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify(input)});
     assert.equal((await book(booking,"owned",{})).status,401);
     assert.equal((await book(booking,"foreign")).status,403);
+    assert.equal((await book({...booking,expectedLeadVersion:1})).status,400);
+    process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED="true";process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED="true";
+    assert.equal((await book({...booking,expectedLeadVersion:0})).status,400);
+    const originalLeadVersion=leads[0].version;
+    assert.equal((await book({...booking,expectedLeadVersion:originalLeadVersion+1})).status,409);
+    assert.equal(appointments.some(item=>item.title===booking.title),false);
+    const guarded={...booking,startsAt:"2038-01-01T10:00:00Z",endsAt:"2038-01-01T10:30:00Z",expectedLeadVersion:originalLeadVersion};
+    const guardedResponse=await book(guarded);assert.equal(guardedResponse.status,200);const guardedId=(await guardedResponse.json()).id;
+    assert.equal((await book(guarded)).status,200);
+    leads[0].version=originalLeadVersion+1;assert.equal((await book(guarded)).status,409);leads[0].version=originalLeadVersion;
+    appointments.splice(appointments.findIndex(item=>item.$id===guardedId),1);activities.delete(guardedId);
+    delete process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED;delete process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED;
+
     for(const invalid of [{title:" "},{submissionId:"bad"},{endsAt:booking.startsAt},{startsAt:"2036-01-01T10:00"}]) {
       assert.equal((await book({...booking,...invalid})).status,400);
     }

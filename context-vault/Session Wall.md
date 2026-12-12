@@ -3,42 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-mobile-finance-design]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-offline-appointment-drafts]].
 
 ## Resume here
 
-**Session:** 2026-12-12-mobile-finance-design
+**Session:** 2026-12-12-offline-appointment-drafts
 
-**Active feature:** MOB-FINANCE-DESIGN-02
+**Active feature:** MOB-OFFLINE-APPOINTMENT-DRAFT-01
 
 **State:** in_progress
 
-**Objective:** Improve the native Finance monthly overview using the installed mobile design skill and ProConsulting branding.
+**Objective:** Build private offline appointment drafts with explicit online review, access revalidation and safe booking.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Native Finance monthly spending hierarchy, budget alignment and category disclosure
+- Account-bound native draft storage and review
+- Version-guarded online booking and explicit uncertainty handling
 
 ## Out of scope
 
-- Finance accounting behavior, production deployment and OTA publication
+- Automatic booking while offline
+- Production deployment, import recovery and OTA publication
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FINANCE-DESIGN-SOURCE | Keep monthly spending, budget and category totals readable and actions accessible. | pending | Native source updated; typecheck, lint and synthetic Finance interactions pass. Narrow-screen, large-text and authenticated phone visual acceptance remain pending. |
-| FINANCE-DESIGN-RELEASE | Verify the interface on a phone and release an approved mobile update. | pending | No physical phone, OTA publication or production deployment was performed. |
+| APPOINTMENT-DRAFT-WORKFLOW | Create and review appointment drafts offline; explicitly book online after current access and version checks. | pending | Storage and gated server version check are source-staged; creation, review UI, capabilities, booking integration and recovery are not implemented. |
+| APPOINTMENT-DRAFT-RELEASE | Verify target booking concurrency, device behavior and coordinated release. | pending | No target, device, production or OTA verification. |
 
 ## Exact next actions
 
-1. Review native Finance on a narrow screen and at large text sizes with synthetic data; verify authenticated phone behavior when release testing resumes.
-   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs`
+1. Implement native draft creation and an account-bound offline review/edit flow, preserve all supported booking fields, and require explicit fresh online access and gated capability before submitting.
+   Files: `/Users/fidaali/Proconsulting-App/src/AppointmentCreate.tsx`, `/Users/fidaali/Proconsulting-App/src/appointment-draft.ts`, `/Users/fidaali/Proconsulting-App/src/AccountUpdates.tsx`, `app/admin/mobile-api.ts`
 
-2. Continue independent approved CRM and native source work; preserve follow-up owner target and phone acceptance as pending.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+2. Add immutable attempted-booking recovery and complete focused end-to-end tests; do not enable the feature before acceptance.
+   Files: `app/admin/appointment-booking.server.ts`, `tests/mobile-api.test.mjs`, `/Users/fidaali/Proconsulting-App/tests/appointment-draft.test.mjs`
+
+3. Keep follow-up owner target, Finance device, import recovery and deployment acceptance pending.
+   Files: `context-vault/Feature Ledger.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
 
@@ -261,9 +266,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T05:32:56.201Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AnKszl/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T05:33:49.745Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AnKszl/test.log`
-- **passed**: `npm run build` (2026-12-12T05:33:56.794Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AnKszl/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T05:37:23.811Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NxsVu1/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T05:38:16.765Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NxsVu1/test.log`
+- **passed**: `npm run build` (2026-12-12T05:38:23.682Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NxsVu1/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -490,5 +495,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **financeUi**: Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.
 - **handoffReconciliation**: Default-off web/native inspection and supervised linked-record/appointment/audit review source staged; no target, lock, deployment or recovery action.
 - **mobileFinanceDesign**: Local source only; no authenticated phone, OTA, deployment or lead import action.
+- **offlineAppointmentDraft**: Partial source only; flags remain off, no user-facing workflow or release.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

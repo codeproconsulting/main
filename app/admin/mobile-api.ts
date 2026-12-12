@@ -1322,6 +1322,7 @@ export function action({ request, params }: ActionFunctionArgs) {
         if (typeof body?.[key] !== "string") return reply({error:"Invalid booking details."},400);
         form.set(key,body[key]);
       }
+      if(body.expectedLeadVersion!==undefined){if(process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED!=="true"||process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED!=="true"||!Number.isSafeInteger(body.expectedLeadVersion)||body.expectedLeadVersion<1)return reply({error:"Offline appointment review is unavailable or invalid."},400);form.set("expectedLeadVersion",String(body.expectedLeadVersion));}
       if(body.availabilityOverrideReason!==undefined){if(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED!=='true'||typeof body.availabilityOverrideReason!=='string')return reply({error:'Availability override is unavailable.'},400);form.set('availabilityOverrideReason',body.availabilityOverrideReason);}
       if(body.reminderOffsets!==undefined){if(typeof body.reminderOffsets!=="string")return reply({error:"Invalid reminder settings."},400);form.set("reminderOffsets",body.reminderOffsets);}
       if(body.attendees!==undefined){if(process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED!=='true'||!Array.isArray(body.attendees))return reply({error:'Invalid attendee details.'},400);form.set('attendees',JSON.stringify(body.attendees));}

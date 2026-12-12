@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 12, 2026, 10:25 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 12, 2026, 10:37 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,6 +8,6 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `deploy/CRM-DEPLOYMENT.md`
-- `scripts/task-due-preflight.mjs`
-- `tests/task-due-preflight.test.mjs`
+- `app/admin/appointment-booking.server.ts`
+- `app/admin/mobile-api.ts`
+- `tests/mobile-api.test.mjs`
