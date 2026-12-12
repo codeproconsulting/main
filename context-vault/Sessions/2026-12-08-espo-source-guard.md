@@ -33,3 +33,7 @@ Local read-only inspection found the reviewed CSV, original journal and local lo
 ## Private mapping recovery and target inspection — 12 December
 
 Recovered a candidate mapping by reproducing the original local preparation procedure from the session record. Offline validation against the original CSV and journal accepted all recorded journal sequences and mapped-payload fingerprints: 5,433 source rows, 4,611 confirmed and one pending confirmed entry, with no blocked source rows. A fresh read-only target inspection found the pending record matches and the import and lead locks belong to the original run; staff lock was absent. This is not proof of target quiescence, backups, schema acceptance or future write safety. The reconstructed mapping and source remain private outside Git; no lock or lead was changed. Hermes is responsible for VPS deployment, backup and writer-drain coordination; this machine retains the migration inputs.
+
+## Read-only reconciliation follow-up
+
+A fresh full target reconciliation stopped with the CLI's generic error; no records were changed and its cause was not established. A bounded 100-record read-only connectivity diagnostic subsequently completed with no observed failures. This does not validate the full source or establish current totals; rerun reconciliation after coordinated maintenance and investigate any repeated error without printing private records.
