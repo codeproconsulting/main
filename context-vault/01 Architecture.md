@@ -1213,3 +1213,5 @@ Offline appointment drafting is under development: private native draft storage 
 Native manager template administration uses the existing shared, versioned and audited communication-template service through a separately gated mobile endpoint. It is source-staged; release acceptance remains pending. [[Sessions/2026-12-12-mobile-template-settings]]
 
 Native manager partner administration uses the existing private directory service through a separately gated mobile endpoint; application records keep independent text snapshots. [[Sessions/2026-12-12-mobile-partner-settings]]
+
+Native manager checklist administration uses the existing private, audited template service through a separately gated mobile endpoint; existing applications retain independent checklist snapshots. [[Sessions/2026-12-12-mobile-checklist-settings]]

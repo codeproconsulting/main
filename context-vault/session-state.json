@@ -1,27 +1,27 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-12-mobile-partner-settings",
+  "sessionId": "2026-12-12-mobile-checklist-settings",
   "sessionStatus": "in_progress",
-  "activeFeature": "CASE-PARTNER-MOBILE-SETTINGS-01",
-  "objective": "Allow global managers to maintain the existing university and partner directory in the native app.",
+  "activeFeature": "CASE-CHECKLIST-MOBILE-SETTINGS-01",
+  "objective": "Allow global managers to maintain reusable application document checklists on native mobile.",
   "scope": [
-    "Manager-only native directory search, paging, create, edit and activation",
-    "Shared version, authorization, audit and uncertain-write safeguards"
+    "Manager-only native checklist create, edit and activation",
+    "Shared category, version, authorization, audit and uncertain-write safeguards"
   ],
   "outOfScope": [
-    "External partner verification, schema provisioning and deployment"
+    "Document storage changes, scanner provisioning and deployment"
   ],
   "acceptance": [
     {
-      "id": "PARTNER-SETTINGS-SOURCE",
-      "description": "Support scoped manager directory administration on mobile using the shared service.",
+      "id": "CHECKLIST-SETTINGS-SOURCE",
+      "description": "Support scoped manager checklist administration on mobile using the shared service.",
       "status": "pending",
-      "evidence": "Default-off source staged; synthetic HTTP gate, role, creation, stale version, activation and native search/paging/uncertainty tests pass. Actual Router/device and target acceptance remain pending."
+      "evidence": "Default-off source staged; synthetic HTTP gate, role, creation, category validation, stale version, activation and native interaction/uncertain-write tests pass. Actual Router/device and target acceptance remain pending."
     },
     {
-      "id": "PARTNER-SETTINGS-RELEASE",
-      "description": "Verify target schema, index, audited writes and coordinated release.",
+      "id": "CHECKLIST-SETTINGS-RELEASE",
+      "description": "Verify target schema, audited writes and coordinated release.",
       "status": "pending",
       "evidence": "No target, physical phone, deployment or OTA verification."
     }
@@ -29,16 +29,16 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify native Router/background/role changes, target pagination and audited creation/recovery before enabling the mobile settings gate.",
+      "action": "Verify actual native Router/background/role changes and target audited creation/recovery before enabling mobile checklist settings.",
       "files": [
         "app/admin/mobile-api.ts",
-        "app/admin/partners.server.ts",
-        "/Users/fidaali/Proconsulting-App/src/PartnerSettings.tsx"
+        "app/admin/case-checklists.server.ts",
+        "/Users/fidaali/Proconsulting-App/src/ChecklistTemplateSettings.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Continue independent approved web and mobile source work; keep Espo recovery and other release acceptance pending.",
+      "action": "Continue independent approved web and mobile source work while keeping Espo recovery and external acceptance pending.",
       "files": [
         "context-vault/Feature Ledger.md",
         "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
@@ -487,31 +487,32 @@
     "mobileFinanceDesign": "Local source only; no authenticated phone, OTA, deployment or lead import action.",
     "offlineAppointmentDraft": "Connected source with short-lived offline preparation, default-off flags. No authenticated target, physical device, OTA or deployment verification.",
     "mobileTemplateSettings": "Default-off source only; no target, device, deployment, OTA or message delivery.",
-    "mobilePartnerSettings": "Default-off source only; no target, device, deployment or OTA verification."
+    "mobilePartnerSettings": "Default-off source only; no target, device, deployment or OTA verification.",
+    "mobileChecklistSettings": "Default-off source only; no target, device, deployment or OTA verification."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:38:10.595Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/typecheck.log"
+      "checkedAt": "2026-12-12T06:43:52.931Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcLhuo/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:39:07.833Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/test.log"
+      "checkedAt": "2026-12-12T06:44:48.043Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcLhuo/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:39:15.906Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/build.log"
+      "checkedAt": "2026-12-12T06:44:55.141Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcLhuo/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T06:39:16.072Z",
-  "verifiedSourceFingerprint": "5a654473091ad8197f6b1a6cc156ae5dbfec99b49777d4c292fe8deaee03e5fe"
+  "updatedAt": "2026-12-12T06:44:55.288Z",
+  "verifiedSourceFingerprint": "1b675f903723b86288c6c20b99896e9a621e4fcda43354a4e508a3b97e1e0058"
 }

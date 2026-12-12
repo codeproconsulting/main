@@ -1328,3 +1328,5 @@ COMMS-TEMPLATE-MOBILE-SETTINGS-01 stages separately gated native manager templat
 MIG-ESPO-RECONCILE-RETRY-01 stages bounded retries for transient read-only reconciliation requests and privacy-safe failure categories after a live scan failed generically. Synthetic tests pass; the original cause and a complete current target scan remain unverified. [[Sessions/2026-12-12-espo-reconcile-reliability]]
 
 CASE-PARTNER-MOBILE-SETTINGS-01 stages separately gated global-manager native directory administration using the existing versioned and audited service. Synthetic HTTP and native search/paging/create/uncertain-write tests pass; target, actual Router/device and release acceptance remain pending. [[Sessions/2026-12-12-mobile-partner-settings]]
+
+CASE-CHECKLIST-MOBILE-SETTINGS-01 stages separately gated global-manager native checklist template administration using the existing versioned and audited service. Synthetic HTTP and native category/create/uncertain-write tests pass; target, actual Router/device and release acceptance remain pending. [[Sessions/2026-12-12-mobile-checklist-settings]]

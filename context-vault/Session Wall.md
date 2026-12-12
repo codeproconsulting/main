@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-mobile-partner-settings]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-mobile-checklist-settings]].
 
 ## Resume here
 
-**Session:** 2026-12-12-mobile-partner-settings
+**Session:** 2026-12-12-mobile-checklist-settings
 
-**Active feature:** CASE-PARTNER-MOBILE-SETTINGS-01
+**Active feature:** CASE-CHECKLIST-MOBILE-SETTINGS-01
 
 **State:** in_progress
 
-**Objective:** Allow global managers to maintain the existing university and partner directory in the native app.
+**Objective:** Allow global managers to maintain reusable application document checklists on native mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Manager-only native directory search, paging, create, edit and activation
-- Shared version, authorization, audit and uncertain-write safeguards
+- Manager-only native checklist create, edit and activation
+- Shared category, version, authorization, audit and uncertain-write safeguards
 
 ## Out of scope
 
-- External partner verification, schema provisioning and deployment
+- Document storage changes, scanner provisioning and deployment
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PARTNER-SETTINGS-SOURCE | Support scoped manager directory administration on mobile using the shared service. | pending | Default-off source staged; synthetic HTTP gate, role, creation, stale version, activation and native search/paging/uncertainty tests pass. Actual Router/device and target acceptance remain pending. |
-| PARTNER-SETTINGS-RELEASE | Verify target schema, index, audited writes and coordinated release. | pending | No target, physical phone, deployment or OTA verification. |
+| CHECKLIST-SETTINGS-SOURCE | Support scoped manager checklist administration on mobile using the shared service. | pending | Default-off source staged; synthetic HTTP gate, role, creation, category validation, stale version, activation and native interaction/uncertain-write tests pass. Actual Router/device and target acceptance remain pending. |
+| CHECKLIST-SETTINGS-RELEASE | Verify target schema, audited writes and coordinated release. | pending | No target, physical phone, deployment or OTA verification. |
 
 ## Exact next actions
 
-1. Verify native Router/background/role changes, target pagination and audited creation/recovery before enabling the mobile settings gate.
-   Files: `app/admin/mobile-api.ts`, `app/admin/partners.server.ts`, `/Users/fidaali/Proconsulting-App/src/PartnerSettings.tsx`
+1. Verify actual native Router/background/role changes and target audited creation/recovery before enabling mobile checklist settings.
+   Files: `app/admin/mobile-api.ts`, `app/admin/case-checklists.server.ts`, `/Users/fidaali/Proconsulting-App/src/ChecklistTemplateSettings.tsx`
 
-2. Continue independent approved web and mobile source work; keep Espo recovery and other release acceptance pending.
+2. Continue independent approved web and mobile source work while keeping Espo recovery and external acceptance pending.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -262,9 +262,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T06:38:10.595Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T06:39:07.833Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/test.log`
-- **passed**: `npm run build` (2026-12-12T06:39:15.906Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-kS89z3/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T06:43:52.931Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcLhuo/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T06:44:48.043Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcLhuo/test.log`
+- **passed**: `npm run build` (2026-12-12T06:44:55.141Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcLhuo/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -494,5 +494,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **offlineAppointmentDraft**: Connected source with short-lived offline preparation, default-off flags. No authenticated target, physical device, OTA or deployment verification.
 - **mobileTemplateSettings**: Default-off source only; no target, device, deployment, OTA or message delivery.
 - **mobilePartnerSettings**: Default-off source only; no target, device, deployment or OTA verification.
+- **mobileChecklistSettings**: Default-off source only; no target, device, deployment or OTA verification.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
