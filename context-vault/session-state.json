@@ -18,7 +18,7 @@
       "id": "APPOINTMENT-SERVICE-SOURCE",
       "description": "Classify existing appointments through scoped web and mobile with version and audit checks.",
       "status": "pending",
-      "evidence": "Existing appointments, online booking and cached-capability offline booking drafts are staged; focused offline storage, selection and retry checks pass. Actual browser, device and target checks remain pending."
+      "evidence": "Existing records, online booking and offline cached-capability drafts staged; synthetic service, booking, offline storage and retry checks pass. Workspace API tests confirm both capability gates. Rendered web, real device and target checks remain pending."
     },
     {
       "id": "APPOINTMENT-SERVICE-RELEASE",
@@ -30,7 +30,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify mobile workspace capability gate and rendered web/native booking flows; test target schema and coordinated release before activation.",
+      "action": "Verify rendered web/native booking, target schema and coordinated release before activation; independently proceed with the next approved missing CRM/mobile feature.",
       "files": [
         "app/admin/mobile-api.ts",
         "tests/mobile-api.test.mjs",
@@ -510,24 +510,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:35:36.562Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gDWO3N/typecheck.log"
+      "checkedAt": "2026-12-12T17:43:24.509Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-chtA1y/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:36:33.744Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gDWO3N/test.log"
+      "checkedAt": "2026-12-12T17:44:20.728Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-chtA1y/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:36:40.986Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gDWO3N/build.log"
+      "checkedAt": "2026-12-12T17:44:28.182Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-chtA1y/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T17:36:49.416Z",
-  "verifiedSourceFingerprint": "f7faa9bf4700316ef32a10a23ce8c5da62a65ca02fd133dd9d80a35253833ff9"
+  "updatedAt": "2026-12-12T17:44:28.183Z",
+  "verifiedSourceFingerprint": "a4d9e41dee5d148aa9231295a6dfa6d362e536775aec453ff358dd834aaa5461"
 }

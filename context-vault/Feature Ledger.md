@@ -1346,3 +1346,5 @@ CAL-APPOINTMENT-SERVICE-01 now stages service selection for online web and mobil
 CAL-APPOINTMENT-SERVICE-01 now preserves service selection in encrypted drafts created from online forms, rechecks availability before booking and locks the selected value after an uncertain submission. Synthetic storage and retry tests plus native typecheck/lint and 451 tests pass. Entirely offline-prepared drafts do not yet offer service selection. Mobile c916d24 remains local; target/device/release acceptance pending. [[Sessions/2026-12-12-appointment-service]]
 
 CAL-APPOINTMENT-SERVICE-01 stages account-scoped, expiring cached service choices for entirely offline-prepared appointment drafts. Synthetic cache validation and draft selection checks pass; online availability is rechecked before submission. Actual workspace endpoint, target, device and release acceptance remain pending. [[Sessions/2026-12-12-appointment-service]]
+
+CAL-APPOINTMENT-SERVICE-01 workspace HTTP coverage now verifies absent choices when either gate is off and service choices when both are enabled. Rendered web, target and device acceptance remain pending. [[Sessions/2026-12-12-appointment-service]]

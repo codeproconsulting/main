@@ -1524,6 +1524,14 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await(await send("workspace",auth)).json()).offlineAppointments,undefined);
     const preparedAppointments=(await(await send("workspace?offlineAppointments=1",auth)).json()).offlineAppointments;
     assert.equal(preparedAppointments.staffId,"staff");assert.ok(preparedAppointments.forms.some(row=>row.leadId==="owned"&&row.leadVersion===leads[0].version));assert.ok(!preparedAppointments.forms.some(row=>row.leadId==="foreign"));
+    assert.equal(preparedAppointments.serviceTypes,undefined);
+    process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED="true";
+    assert.equal((await(await send("workspace?offlineAppointments=1",auth)).json()).offlineAppointments.serviceTypes,undefined);
+    process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED="true";
+    const serviceChoices=(await(await send("workspace?offlineAppointments=1",auth)).json()).offlineAppointments.serviceTypes;
+    assert.ok(serviceChoices.includes("Education"));assert.ok(serviceChoices.includes("Immigration"));
+    delete process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED;delete process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED;
+
 
     assert.equal((await(await send("lead?id=owned",auth)).json()).offlineAppointmentDraftAvailable,true);
     assert.equal((await book({...booking,expectedLeadVersion:0})).status,400);
