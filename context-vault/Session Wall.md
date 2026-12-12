@@ -3,47 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-followup-owner-directory]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-mobile-finance-design]].
 
 ## Resume here
 
-**Session:** 2026-12-12-followup-owner-directory
+**Session:** 2026-12-12-mobile-finance-design
 
-**Active feature:** CRM-FOLLOWUP-OWNER-01
+**Active feature:** MOB-FINANCE-DESIGN-02
 
 **State:** in_progress
 
-**Objective:** Filter scoped follow-ups by owner and load the full staff directory in pages for global management on web and native.
+**Objective:** Improve the native Finance monthly overview using the installed mobile design skill and ProConsulting branding.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Global-management follow-up owner filters and paged active/inactive staff selection
-- Current-role checks and account-safe directory loading
+- Native Finance monthly spending hierarchy, budget alignment and category disclosure
 
 ## Out of scope
 
-- Changing task ownership or deleting staff
-- Production deployment and Espo import recovery
+- Finance accounting behavior, production deployment and OTA publication
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FOLLOWUP-OWNER-SOURCE | Offer manager-only owner filtering with paged staff selection on web and native. | pending | Default-off source staged; synthetic multi-page, inactive staff, role revocation, HTTP, web and native interaction checks pass. Actual target cursor behavior, full native navigation and device acceptance remain pending. |
-| FOLLOWUP-OWNER-RELEASE | Verify target query/index, staff roster and coordinated native release. | pending | No target, physical phone, deployment or OTA acceptance has occurred; feature gate remains off. |
+| FINANCE-DESIGN-SOURCE | Keep monthly spending, budget and category totals readable and actions accessible. | pending | Native source updated; typecheck, lint and synthetic Finance interactions pass. Narrow-screen, large-text and authenticated phone visual acceptance remain pending. |
+| FINANCE-DESIGN-RELEASE | Verify the interface on a phone and release an approved mobile update. | pending | No physical phone, OTA publication or production deployment was performed. |
 
 ## Exact next actions
 
-1. Verify directory pagination under target Appwrite, full native navigation and account/background changes; keep the feature disabled until target and phone acceptance. Continue independent approved source work.
-   Files: `app/admin/follow-up-owners.server.ts`, `app/admin/follow-up-owner-select.tsx`, `app/admin/follow-up-owners.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/FollowUpOwnerFilter.tsx`
+1. Review native Finance on a narrow screen and at large text sizes with synthetic data; verify authenticated phone behavior when release testing resumes.
+   Files: `/Users/fidaali/Proconsulting-App/src/Finance.tsx`, `/Users/fidaali/Proconsulting-App/tests/finance-interaction.test.mjs`
 
-2. Continue remaining approved CRM and native source work while preserving deferred release acceptance.
+2. Continue independent approved CRM and native source work; preserve follow-up owner target and phone acceptance as pending.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
-
-3. Keep duplicate-profile recovery, handoff writer-drain, Finance phone and Espo import acceptance pending.
-   Files: `context-vault/Sessions/2026-12-11-duplicate-immigration.md`, `context-vault/Sessions/2026-12-11-handoff-reconciliation.md`, `docs/ESPO-LEAD-MIGRATION.md`
 
 ## Known risks and unfinished work
 
@@ -266,9 +261,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T05:25:40.997Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mqaHVB/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T05:26:37.746Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mqaHVB/test.log`
-- **passed**: `npm run build` (2026-12-12T05:26:45.471Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mqaHVB/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T05:32:56.201Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AnKszl/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T05:33:49.745Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AnKszl/test.log`
+- **passed**: `npm run build` (2026-12-12T05:33:56.794Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AnKszl/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -494,5 +489,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **assignedTiming**: Source staged and default off; existing notices retained, progress isolated. Target and deployment unverified.
 - **financeUi**: Synthetic narrow and large-text Android layouts reviewed; web preview synthetic. No production deployment or OTA.
 - **handoffReconciliation**: Default-off web/native inspection and supervised linked-record/appointment/audit review source staged; no target, lock, deployment or recovery action.
+- **mobileFinanceDesign**: Local source only; no authenticated phone, OTA, deployment or lead import action.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

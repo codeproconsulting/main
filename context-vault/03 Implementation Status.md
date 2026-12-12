@@ -1577,3 +1577,5 @@ Follow-up type and priority filters are staged on web/native behind a default-of
 Manager follow-up owner filtering is staged on web/native behind a default-off gate; target queries, current-role and device acceptance remain pending. [[Sessions/2026-12-11-followup-owner-filter]]
 
 Manager follow-up owner selection now stages a paged active/inactive staff directory; target cursor behavior and device acceptance remain pending. [[Sessions/2026-12-12-followup-owner-directory]]
+
+Mobile Finance monthly overview has a locally staged category disclosure and clearer budget alignment. This is source-only; phone acceptance and release remain pending. [[Sessions/2026-12-12-mobile-finance-design]]
