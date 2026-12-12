@@ -8,12 +8,28 @@ import {espoLeadId,planEspoCsv} from './espo-lead-plan.mjs';
 import {sameSource} from './espo-lead-import.mjs';
 import {appwriteTarget} from './espo-target-review.mjs';
 
+// Only idempotent reads are retried. A failed scan never yields a partial success.
+function transientRead(error){
+ return error?.name==='TimeoutError'||error?.name==='AbortError'||[429,500,502,503,504].includes(error?.status)||(error instanceof TypeError&&error.message==='fetch failed');
+}
+async function retryRead(operation,wait){
+ for(let attempt=0;;attempt++){
+  try{return await operation();}catch(error){if(attempt>=2||!transientRead(error))throw error;await wait(attempt===0?250:750);}
+ }
+}
+function safeFailure(error){
+ if(Number.isInteger(error?.status)&&error.status>=400&&error.status<=599)return `target HTTP ${error.status}`;
+ if(error?.name==='TimeoutError'||error?.name==='AbortError')return 'target timeout';
+ if(error instanceof TypeError&&error.message==='fetch failed')return 'target connection failure';
+ return 'input, mapping or target validation failure';
+}
+
 // Results are aggregate only; target records and source values remain in memory.
-export async function reconcileEspoPlan(plan,target,{includeRows=false,inventory=false}={}){
+export async function reconcileEspoPlan(plan,target,{includeRows=false,inventory=false,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
  if(plan.summary.blocked||plan.candidates.length!==plan.summary.rows||plan.candidates.some(candidate=>!candidate.lead))throw new Error('The complete mapped source is required');
- const result={rows:plan.summary.rows,matched:0,missing:0,identityConflict:0,ownerChanged:0,stageChanged:0,otherChanges:0};let next=0;const records=includeRows?new Array(plan.candidates.length):null;
- async function worker(){while(next<plan.candidates.length){
-  const index=next++,candidate=plan.candidates[index],current=await target.getLead(candidate.id),entry={ordinal:index+1,targetId:candidate.id,status:'matched',changed:[]};
+ const result={rows:plan.summary.rows,matched:0,missing:0,identityConflict:0,ownerChanged:0,stageChanged:0,otherChanges:0};let next=0,stopped=false;const records=includeRows?new Array(plan.candidates.length):null;
+ async function worker(){while(!stopped&&next<plan.candidates.length){
+  const index=next++,candidate=plan.candidates[index];let current;try{current=await retryRead(()=>target.getLead(candidate.id),wait);}catch(error){stopped=true;throw error;}const entry={ordinal:index+1,targetId:candidate.id,status:'matched',changed:[]};
   if(!current){result.missing++;entry.status='missing';if(records)records[index]=entry;continue;}
   if(!sameSource(current,candidate)){result.identityConflict++;entry.status='identity-conflict';if(records)records[index]=entry;continue;}
   result.matched++;
@@ -25,7 +41,7 @@ export async function reconcileEspoPlan(plan,target,{includeRows=false,inventory
  if(inventory){
   const system=plan.candidates[0]?.source.system;if(!system||plan.candidates.some(row=>row.source.system!==system)||typeof target.scanLeadPage!=='function')throw Error('Target inventory unavailable');
   const ids=new Set(plan.candidates.map(row=>row.id));let cursor='',scanned=0,bytes=0,claimedExtra=0,invalidClaims=0;const extras=[];
-  while(true){const page=await target.scanLeadPage(cursor);if(!Array.isArray(page)||page.length>100)throw Error('Target inventory incomplete');
+  while(true){const page=await retryRead(()=>target.scanLeadPage(cursor),wait);if(!Array.isArray(page)||page.length>100)throw Error('Target inventory incomplete');
    for(const item of page){if(typeof item?.$id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(item.$id)||(cursor&&item.$id<=cursor)||++scanned>10000)throw Error('Target inventory invalid');cursor=item.$id;bytes+=Buffer.byteLength(JSON.stringify(item));if(bytes>64*1024*1024)throw Error('Target inventory limit exceeded');let source;try{source=JSON.parse(item.details||'{}').espo;}catch{continue;}if(source?.kind!=='espo-lead-v1'||source.system!==system)continue;
     let valid=false;try{const fingerprint=createHash('sha256').update(JSON.stringify([source.system,source.id,JSON.stringify(source.raw),source.mapped])).digest('hex');valid=source.fingerprint===fingerprint&&espoLeadId(source.system,source.id)===item.$id;}catch{}if(!valid){invalidClaims++;if(records)extras.push({targetId:item.$id,status:'invalid-claim'});}else if(!ids.has(item.$id)){claimedExtra++;if(records)extras.push({targetId:item.$id,status:'claimed-extra'});}
    }if(page.length<100)break;
@@ -52,4 +68,4 @@ export async function main(args,env=process.env,targetFactory=appwriteTarget){
  if(reportPath){const {records,targetClaims,...summary}=result;const report=await open(reportPath,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);try{await report.chmod(0o600);await report.writeFile(JSON.stringify({sourceChecksum:createHash('sha256').update(csv).digest('hex'),mappingChecksum:createHash('sha256').update(rawMapping).digest('hex'),checkedAt:new Date().toISOString(),summary,records,...(targetClaims?{targetClaims}:{}),readOnly:true},null,2)+'\n');await report.sync();}finally{await report.close();}return summary;}
  return result;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2)).then(report=>console.log(JSON.stringify(report))).catch(()=>{console.error('Reconciliation failed. Check private inputs, mapping and target access. No records were changed.');process.exitCode=1;});
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2)).then(report=>console.log(JSON.stringify(report))).catch(error=>{console.error('Reconciliation failed ('+safeFailure(error)+'). No records were changed.');process.exitCode=1;});

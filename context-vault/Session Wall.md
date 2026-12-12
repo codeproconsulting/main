@@ -3,42 +3,45 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-mobile-template-settings]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-espo-reconcile-reliability]].
 
 ## Resume here
 
-**Session:** 2026-12-12-mobile-template-settings
+**Session:** 2026-12-12-espo-reconcile-reliability
 
-**Active feature:** COMMS-TEMPLATE-MOBILE-SETTINGS-01
+**Active feature:** MIG-ESPO-RECONCILE-RETRY-01
 
 **State:** in_progress
 
-**Objective:** Allow authorized managers to maintain reusable communication templates in native mobile using the existing shared service.
+**Objective:** Improve the existing read-only Espo reconciliation after an unexplained target read failure.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Manager-only native template creation, editing and activation
-- Shared version, audit and fail-closed uncertain-write behavior
+- Bounded transient retries for idempotent target reads
+- Privacy-safe failure categories and fail-closed results
 
 ## Out of scope
 
-- Sending messages, provider delivery and production activation
+- Import writes, lock release and production maintenance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TEMPLATE-SETTINGS-SOURCE | Support manager template management on mobile with scoped API and stale-write safeguards. | pending | Default-off source staged; synthetic HTTP role, gating, stale version and edit plus native create and unconfirmed-write tests pass. Actual Router/device and target acceptance remain pending. |
-| TEMPLATE-SETTINGS-RELEASE | Verify target schema, audited writes and coordinated release. | pending | No target, physical phone, deployment or OTA verification. |
+| RECONCILE-RETRY-SOURCE | Retry only transient read failures and fail without a partial success. | pending | Seven synthetic reconciliation tests pass, including retry exhaustion and no retry on HTTP 403. Actual target behavior and maintenance acceptance pending. |
+| RECONCILE-RETRY-TARGET | Complete a current read-only reconciliation under coordinated maintenance. | pending | Previous full live read failed with unknown cause; only a later bounded 100-record read succeeded. No current full totals. |
 
 ## Exact next actions
 
-1. Verify native Router, background/role changes and creation on a disposable target; verify template audit and retained-lock recovery before enabling the mobile settings gate.
-   Files: `app/admin/mobile-api.ts`, `app/admin/message-templates.server.ts`, `/Users/fidaali/Proconsulting-App/src/MessageTemplateSettings.tsx`
+1. When Hermes confirms maintenance and request drainage, run a fresh read-only reconciliation using the verified private inputs; capture only aggregate results or sanitized failure category.
+   Files: `scripts/espo-reconcile.mjs`, `tests/espo-reconcile.test.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
 
-2. Continue independent approved web and mobile source work; keep appointment, Espo recovery and release acceptance pending.
+2. If recovery prerequisites are verified, follow the supervised journal and lock procedure before resuming the create-only import; never start a second importer.
+   Files: `scripts/espo-inspect-journal.mjs`, `scripts/espo-recover-confirmed.mjs`, `context-vault/Sessions/2026-12-08-espo-source-guard.md`
+
+3. Continue independent approved web/mobile source work while external migration acceptance remains pending.
    Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
 
 ## Known risks and unfinished work
@@ -262,9 +265,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T06:12:26.434Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s3toHL/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T06:13:22.514Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s3toHL/test.log`
-- **passed**: `npm run build` (2026-12-12T06:13:30.297Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s3toHL/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T06:30:16.450Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Vaa1HN/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T06:31:12.021Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Vaa1HN/test.log`
+- **passed**: `npm run build` (2026-12-12T06:31:19.346Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Vaa1HN/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

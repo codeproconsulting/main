@@ -1324,3 +1324,5 @@ MOB-OFFLINE-APPOINTMENT-DRAFT-01 lifecycle continuation fixes stale and stuck re
 MOB-OFFLINE-APPOINTMENT-DRAFT-01 adds confirmed removal of unsubmitted device drafts while retaining unconfirmed attempts and consumed IDs. Synthetic cleanup and background tests pass; actual SecureStore/device, Router, target and release acceptance remain pending. [[Sessions/2026-12-12-offline-appointment-drafts]]
 
 COMMS-TEMPLATE-MOBILE-SETTINGS-01 stages separately gated native manager template administration using the existing versioned, audited service. Synthetic API authorization/gate/stale-edit and native creation/uncertain-write checks pass; target, actual Router/device and release acceptance remain pending. [[Sessions/2026-12-12-mobile-template-settings]]
+
+MIG-ESPO-RECONCILE-RETRY-01 stages bounded retries for transient read-only reconciliation requests and privacy-safe failure categories after a live scan failed generically. Synthetic tests pass; the original cause and a complete current target scan remain unverified. [[Sessions/2026-12-12-espo-reconcile-reliability]]
