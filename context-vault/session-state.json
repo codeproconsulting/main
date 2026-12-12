@@ -17,7 +17,7 @@
       "id": "CHECKLIST-SETTINGS-SOURCE",
       "description": "Support scoped manager checklist administration on mobile using the shared service.",
       "status": "pending",
-      "evidence": "Default-off source staged; synthetic HTTP gate, role, creation, category validation, stale version, activation and native interaction/uncertain-write tests pass. Actual Router/device and target acceptance remain pending."
+      "evidence": "Default-off source staged; synthetic HTTP gate, role, creation, category validation, stale version, activation and native interaction/uncertain-write tests pass. Actual Router/device and target acceptance remain pending. Synthetic return-from-background tests now cover preserved drafts, changed versions and revoked manager access."
     },
     {
       "id": "CHECKLIST-SETTINGS-RELEASE",
@@ -29,7 +29,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify actual native Router/background/role changes and target audited creation/recovery before enabling mobile checklist settings.",
+      "action": "Verify actual Router/background/role changes and target audited creation/recovery before enabling mobile checklist settings.",
       "files": [
         "app/admin/mobile-api.ts",
         "app/admin/case-checklists.server.ts",
@@ -495,24 +495,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:43:52.931Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcLhuo/typecheck.log"
+      "checkedAt": "2026-12-12T06:47:26.539Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRZ93k/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:44:48.043Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcLhuo/test.log"
+      "checkedAt": "2026-12-12T06:48:21.165Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRZ93k/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:44:55.141Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-jcLhuo/build.log"
+      "checkedAt": "2026-12-12T06:48:28.326Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-IRZ93k/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T06:44:55.288Z",
+  "updatedAt": "2026-12-12T06:48:28.481Z",
   "verifiedSourceFingerprint": "1b675f903723b86288c6c20b99896e9a621e4fcda43354a4e508a3b97e1e0058"
 }

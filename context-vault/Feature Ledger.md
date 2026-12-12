@@ -1330,3 +1330,5 @@ MIG-ESPO-RECONCILE-RETRY-01 stages bounded retries for transient read-only recon
 CASE-PARTNER-MOBILE-SETTINGS-01 stages separately gated global-manager native directory administration using the existing versioned and audited service. Synthetic HTTP and native search/paging/create/uncertain-write tests pass; target, actual Router/device and release acceptance remain pending. [[Sessions/2026-12-12-mobile-partner-settings]]
 
 CASE-CHECKLIST-MOBILE-SETTINGS-01 stages separately gated global-manager native checklist template administration using the existing versioned and audited service. Synthetic HTTP and native category/create/uncertain-write tests pass; target, actual Router/device and release acceptance remain pending. [[Sessions/2026-12-12-mobile-checklist-settings]]
+
+CASE-CHECKLIST-MOBILE-SETTINGS-01 continuation stages a fresh access and version check on return while retaining unfinished edits; synthetic unchanged, changed and revoked-access checks pass. Real Router/device and target acceptance remain pending. [[Sessions/2026-12-12-mobile-checklist-settings]]
