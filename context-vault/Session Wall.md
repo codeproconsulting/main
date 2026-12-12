@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| APPOINTMENT-SERVICE-SOURCE | Classify existing appointments through scoped web and mobile with version and audit checks. | pending | Existing records, online booking and offline cached-capability drafts staged; synthetic service, booking, offline storage and retry checks pass. Workspace API tests confirm both capability gates. Rendered web, real device and target checks remain pending. |
+| APPOINTMENT-SERVICE-SOURCE | Classify existing appointments through scoped web and mobile with version and audit checks. | pending | Existing records, online booking, offline drafts and scoped web/mobile list display staged behind gates. Synthetic booking, draft, service and mobile list privacy checks pass; actual web/device and target checks remain pending. |
 | APPOINTMENT-SERVICE-RELEASE | Provision optional schema and verify target, web, device and release. | pending | No target schema, deployment, OTA or real-device verification. |
 
 ## Exact next actions
 
-1. Verify rendered web/native booking, target schema and coordinated release before activation; independently proceed with the next approved missing CRM/mobile feature.
+1. Verify rendered appointment lists and mobile booking on device, then verify target schema and coordinated release; proceed with the next independent approved feature.
    Files: `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `app/admin/work.tsx`, `/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx`
 
 2. Verify optional appointment schema, scoped concurrency and uncertain audit recovery on a disposable target before coordinated deployment.
@@ -265,12 +265,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Manager follow-up owner filtering is separately gated and rechecks current management under the staff lock. Paged staff selection includes inactive staff; staff records removed from the directory cannot be selected from it. Target cursor behavior remains unverified. Empty/null unassigned queries, target performance and device behavior remain unverified.
 - Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation.
 - Offline appointment service choices depend on an unexpired cached account-scoped workspace and are rechecked online before booking. Legacy snapshots do not offer choices. Actual device and target acceptance remain open.
+- Appointment service list display is scoped and gated. It is not a server-side service filter or aggregate report; actual target, browser and device acceptance remains open.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T17:43:24.509Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-chtA1y/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T17:44:20.728Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-chtA1y/test.log`
-- **passed**: `npm run build` (2026-12-12T17:44:28.182Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-chtA1y/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T17:46:43.496Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MHh0kh/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T17:47:39.604Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MHh0kh/test.log`
+- **passed**: `npm run build` (2026-12-12T17:47:46.778Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MHh0kh/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -503,6 +504,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileChecklistSettings**: Default-off source only; no target, device, deployment or OTA verification.
 - **managerSettingsReturn**: Source-only mobile changes; no actual device, target or release acceptance.
 - **mobileAppointmentNotes**: Default-off source only; no target, device, deployment or OTA verification.
-- **appointmentService**: Web and native source staged behind default-off gates; offline-prepared drafts use validated cached service choices and recheck online. Native b2d76b0 remains local; target schema, device and deployment acceptance pending.
+- **appointmentService**: Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

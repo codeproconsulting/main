@@ -552,7 +552,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource === "appointments"){
       const page=queuePage(new URL(request.url).searchParams.get("page"));
       const staff=await mobileStaff(request),{records,hasMore,leadId}=await schedulePage<Appointment>(staff,request,"appointments",page);
-      return reply({page,hasMore,leadId,weekAvailable:process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&!isRestrictedManager(staff),appointments:records.map(record=>mobileAppointment(record))});
+      return reply({page,hasMore,leadId,weekAvailable:process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&!isRestrictedManager(staff),appointments:records.map(record=>({...mobileAppointment(record),...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'?{serviceType:appointmentServiceType(record)}:{})}))});
     }
     if(params.resource==='team-appointment-week'||params.resource==='team-appointment-detail'){
       if(process.env.CRM_APPOINTMENT_WEEK_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED!=='true'||process.env.CRM_MOBILE_TEAM_CALENDAR_ENABLED!=='true')return reply({error:'Team calendar is unavailable.'},404);

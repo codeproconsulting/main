@@ -1616,6 +1616,8 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await saveService({version:1,serviceType:'Education',reason:'Synthetic'})).status,200);
     assert.equal((await saveService({version:1,serviceType:'Immigration',reason:'Synthetic'})).status,409);
     assert.equal((await(await send('appointment?id='+attendeeId,auth)).json()).serviceType,'Education');
+    const serviceList=(await(await send('appointments?leadId=owned',auth)).json()).appointments;const serviceRow=serviceList.find(row=>row.id===attendeeId);assert.equal(serviceRow.serviceType,'Education');assert.equal(serviceRow.serviceTypes,undefined);assert.equal(serviceRow.notes,undefined);
+    delete process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED;const gatedList=(await(await send('appointments?leadId=owned',auth)).json()).appointments;assert.equal(gatedList.find(row=>row.id===attendeeId).serviceType,undefined);process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED='true';
     leads[0].owner='other';assert.equal((await saveService({version:2,serviceType:'Immigration',reason:'Synthetic'})).status,403);leads[0].owner='staff';
     const savedServiceAppointment=appointments.find(row=>row.$id===attendeeId);savedServiceAppointment.version=1;delete savedServiceAppointment.serviceType;
     for(const [id,row] of activities)if(row.event==='Appointment service changed')activities.delete(id);events.splice(0,events.length,...events.filter(row=>!String(row.event).startsWith('Appointment service change')));

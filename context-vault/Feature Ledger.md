@@ -1348,3 +1348,5 @@ CAL-APPOINTMENT-SERVICE-01 now preserves service selection in encrypted drafts c
 CAL-APPOINTMENT-SERVICE-01 stages account-scoped, expiring cached service choices for entirely offline-prepared appointment drafts. Synthetic cache validation and draft selection checks pass; online availability is rechecked before submission. Actual workspace endpoint, target, device and release acceptance remain pending. [[Sessions/2026-12-12-appointment-service]]
 
 CAL-APPOINTMENT-SERVICE-01 workspace HTTP coverage now verifies absent choices when either gate is off and service choices when both are enabled. Rendered web, target and device acceptance remain pending. [[Sessions/2026-12-12-appointment-service]]
+
+CAL-APPOINTMENT-SERVICE-01 shows the optional service in scoped web/mobile appointment lists when gates are enabled. Mobile HTTP checks verify gated projection and omission of notes/edit options; target, rendered browser and device checks remain pending. [[Sessions/2026-12-12-appointment-service]]
