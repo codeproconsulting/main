@@ -1599,3 +1599,5 @@ Native partner and communication-template settings now stage return-to-app acces
 Native internal appointment note review/edit is source-staged behind separate default-off gates. Notes are absent from the list projection and audit payload; target and device acceptance remain pending. [[Sessions/2026-12-12-native-appointment-notes]]
 
 Appointment service classification of existing records is source-staged for web and native, with scoped versioned audited changes and default-off gates. Online booking selection is source-staged; target/browser/device/release checks remain pending. [[Sessions/2026-12-12-appointment-service]]
+
+Customer payment references: initial owner-only service and schema staged; web/mobile, history, recovery and deployment are unfinished. [[Sessions/2026-12-12-payment-references]]

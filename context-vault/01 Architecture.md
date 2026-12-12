@@ -1219,3 +1219,5 @@ Native manager checklist administration uses the existing private, audited templ
 Native appointment notes use a separately gated scoped detail endpoint and versioned audited service under existing lead, staff and calendar locks. Note text is excluded from audit metadata and list projections. [[Sessions/2026-12-12-native-appointment-notes]]
 
 Appointment service classification uses a separate optional appointment field and scoped versioned audit flow; blank denotes unclassified. This is source-staged and gated, pending schema and target acceptance. [[Sessions/2026-12-12-appointment-service]]
+
+A source-only, default-off owner-only customer payment reference service is separate from office expenses; no routes or deployed collection exist yet. [[Sessions/2026-12-12-payment-references]]

@@ -3,46 +3,46 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-appointment-service]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-payment-references]].
 
 ## Resume here
 
-**Session:** 2026-12-12-appointment-service
+**Session:** 2026-12-12-payment-references
 
-**Active feature:** CAL-APPOINTMENT-SERVICE-01
+**Active feature:** FIN-PAYMENT-REFERENCES-01
 
 **State:** in_progress
 
-**Objective:** Classify existing appointments by service through scoped web and native workflows.
+**Objective:** Provide owner-only customer payment reference and status tracking across web and mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Optional service classification of existing appointments on web and native
-- Scoped versioned writes with audit and retained locks for uncertain outcomes
-- Service classification during online web and mobile booking
+- Private owner-only payment reference storage and status changes
+- Lead-scoped web and native workflows with explicit reconciliation
 
 ## Out of scope
 
-- Target schema provisioning, deployment and OTA publication
+- Payment collection, accounting integration, deployment and migration
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| APPOINTMENT-SERVICE-SOURCE | Classify existing appointments through scoped web and mobile with version and audit checks. | pending | Existing records, online booking, offline drafts and scoped web/mobile list display staged behind gates. Synthetic booking, draft, service and mobile list privacy checks pass; actual web/device and target checks remain pending. |
-| APPOINTMENT-SERVICE-RELEASE | Provision optional schema and verify target, web, device and release. | pending | No target schema, deployment, OTA or real-device verification. |
+| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Default-off service and source-only collection staged. Synthetic owner, validation, stale version, retry and audit privacy test passes; list, failure interleavings and recovery require further checks. |
+| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Web and mobile routes, status editing and recovery interfaces not implemented. |
+| PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
 
 ## Exact next actions
 
-1. Verify rendered appointment lists and mobile booking on device, then verify target schema and coordinated release; proceed with the next independent approved feature.
-   Files: `app/admin/mobile-api.ts`, `tests/mobile-api.test.mjs`, `app/admin/work.tsx`, `/Users/fidaali/Proconsulting-App/src/PendingAppointmentDrafts.tsx`
+1. Implement owner-only web and native payment reference list, create and versioned status updates with safe uncertainty handling and tests.
+   Files: `app/admin/payment-reference.server.ts`, `app/admin/mobile-api.ts`, `app/routes.ts`, `/Users/fidaali/Proconsulting-App/src`
 
-2. Verify optional appointment schema, scoped concurrency and uncertain audit recovery on a disposable target before coordinated deployment.
-   Files: `scripts/appwrite-schema.mjs`, `app/admin/appointment-service-type.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+2. Add targeted uncertain-write and audit reconciliation tests; verify private collection permissions and target recovery before activation.
+   Files: `tests/payment-reference.test.mjs`, `scripts/appwrite-schema.mjs`
 
-3. Await Hermes writer-drain and recovery evidence before any Espo recovery or import; retain the original journal and locks.
+3. Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.
    Files: `context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md`
 
 ## Known risks and unfinished work
@@ -266,14 +266,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation.
 - Offline appointment service choices depend on an unexpired cached account-scoped workspace and are rechecked online before booking. Legacy snapshots do not offer choices. Actual device and target acceptance remain open.
 - Appointment service list display is scoped and gated. It is not a server-side service filter or aggregate report; actual target, browser and device acceptance remains open.
+- Payment references are only an initial gated service; no web/mobile access or status history exists. No payment collection. Uncertain writes retain locks for supervised reconciliation; target permissions and recovery not verified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T17:46:43.496Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MHh0kh/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T17:47:39.604Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MHh0kh/test.log`
-- **passed**: `npm run build` (2026-12-12T17:47:46.778Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MHh0kh/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T17:51:42.300Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RhNEZy/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T17:52:38.778Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RhNEZy/test.log`
+- **passed**: `npm run build` (2026-12-12T17:52:45.962Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-RhNEZy/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -505,5 +506,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **managerSettingsReturn**: Source-only mobile changes; no actual device, target or release acceptance.
 - **mobileAppointmentNotes**: Default-off source only; no target, device, deployment or OTA verification.
 - **appointmentService**: Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.
+- **paymentReferences**: Source-only default-off service and schema definition; no provisioning, deployment or customer data writes.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -1,0 +1,42 @@
+import {createHash} from 'node:crypto';
+import {AppwriteError,createDocument,getDocument,listDocuments,query,updateDocument} from '~/lib/appwrite.server';
+import {allow,audit,definitiveWriteRejection,leadFor,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
+import {canUseFinance} from './finance.server';
+import type {Staff} from './domain';
+
+type PaymentReference={$id:string;leadId:string;reference:string;status:string;version:number;recordedBy:string;lastChangeReason?:string};
+export const paymentStatuses=['Pending','Received','Cancelled'] as const;
+const enabled=()=>process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true';
+async function authorize(staff:Staff,leadId:string){allow(canUseFinance(staff));const actor=await getDocument<Staff>('staff',staff.$id);allow(canUseFinance(actor));await leadFor(actor,leadId);return actor;}
+export async function listPaymentReferences(staff:Staff,leadId:string,page:number){
+ if(!enabled())throw new Response('Payment references unavailable.',{status:404});
+ if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(leadId)||!Number.isSafeInteger(page)||page<1||page>10000)throw new Response('Invalid payment reference request.',{status:400});
+ await authorize(staff,leadId);
+ const result=await listDocuments<PaymentReference>('payment_references',[query('equal','leadId',[leadId]),query('orderDesc','$createdAt'),query('limit',undefined,[26]),query('offset',undefined,[(page-1)*25])]);
+ await authorize(staff,leadId);return {records:result.documents.slice(0,25),hasMore:result.documents.length>25,page};
+}
+export async function createPaymentReference(staff:Staff,leadId:string,input:{submissionId:string;reference:string;status:string}){
+ if(!enabled())throw new Response('Payment references unavailable.',{status:404});
+ if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(leadId)||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(input.submissionId)||typeof input.reference!=='string'||!input.reference.trim()||input.reference.length>200||/[\u0000-\u001f\u007f]/.test(input.reference)||!paymentStatuses.includes(input.status as typeof paymentStatuses[number]))throw new Response('Enter a valid payment reference and status.',{status:400});
+ const id=createHash('sha256').update(`payment-reference:${staff.$id}:${leadId}:${input.submissionId.toLowerCase()}`).digest('hex').slice(0,36),reference=input.reference.trim();
+ return serialized(`lead:${leadId}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await authorize(staff,leadId);let current:PaymentReference|null;
+  try{current=await getDocument<PaymentReference>('payment_references',id);}catch(error){if(error instanceof AppwriteError&&error.status===404)current=null;else throw error;}
+  if(current)throw new Response('This payment form was already used. Verify the payment and audit before retrying.',{status:409});
+  let event;try{event=await audit(actor,leadId,'lead','Payment reference creation requested',{paymentId:id,state:'pending'});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Payment audit requires reconciliation.');}
+  let created:PaymentReference;try{created=await createDocument('payment_references',{leadId,reference,status:input.status,version:1,recordedBy:actor.$id},id) as PaymentReference;}catch(error){if(definitiveWriteRejection(error))throw new UnconfirmedMutation('Payment audit requires reconciliation.');throw new UnconfirmedMutation('Payment creation needs reconciliation before retrying.');}
+  await updateDocument('activities',event.$id,{event:'Payment reference recorded',details:JSON.stringify({paymentId:id,state:'completed'})}).catch(()=>{throw new UnconfirmedMutation('Payment saved but its audit needs reconciliation.');});return created;
+ }));
+}
+
+export async function updatePaymentReferenceStatus(staff:Staff,leadId:string,id:string,version:number,status:string,reason:string){
+ if(!enabled())throw new Response('Payment references unavailable.',{status:404});
+ if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(leadId)||!/^[a-f0-9]{36}$/.test(id)||!Number.isSafeInteger(version)||version<1||version>=Number.MAX_SAFE_INTEGER||!paymentStatuses.includes(status as typeof paymentStatuses[number])||typeof reason!=='string'||!reason.trim()||reason.length>1000||/[\u0000-\u001f\u007f]/.test(reason))throw new Response('Enter a valid status and reason.',{status:400});
+ return serialized(`lead:${leadId}`,()=>serialized(staffAccessLock,async()=>{
+  const actor=await authorize(staff,leadId),current=await getDocument<PaymentReference>('payment_references',id);
+  if(current.leadId!==leadId||current.version!==version)throw new Response('Payment reference changed. Reload before saving.',{status:409});
+  let event;try{event=await audit(actor,leadId,'lead','Payment status change requested',{paymentId:id,fromVersion:version,toVersion:version+1,state:'pending'});}catch(error){if(definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation('Payment status audit requires reconciliation.');}
+  let saved:PaymentReference;try{saved=await updateDocument<PaymentReference>('payment_references',id,{status,version:version+1,lastChangeReason:reason.trim()});}catch{throw new UnconfirmedMutation('Payment status needs reconciliation before retrying.');}
+  await updateDocument('activities',event.$id,{event:'Payment status changed',details:JSON.stringify({paymentId:id,fromVersion:version,toVersion:version+1,state:'completed'})}).catch(()=>{throw new UnconfirmedMutation('Payment status saved but its audit needs reconciliation.');});return saved;
+ }));
+}
