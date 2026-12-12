@@ -23,3 +23,13 @@ A cooperative pause option is staged for future importer runs: an explicit priva
 A temporary macOS `caffeinate` assertion is tied to the active importer PID and exits when it does. This prevents idle sleep while the assertion is active; it does not guarantee operation with a closed laptop, power loss or network loss. The current importer remains unchanged.
 
 A fresh read-only reconciliation during the renewed import request returned 5,433 rows, 4,611 matched, 822 missing, zero detected identity/owner/status/other conflicts. One pending confirmed journal entry matches the target; import and lead locks belong to the stopped run and the staff lock was absent. This live read does not establish request drainage or exclusive maintenance. Hermes verification is awaited; no locks or leads were changed.
+
+## VPS handoff report and private files — 12 December
+
+User supplied a Hermes report stating the CRM remained on the earlier release and no deployment, recovery or import occurred. Hermes reported that the source CSV, mapping and original journal were absent from searched VPS locations, with backup/restore and request-drain evidence unverified. Those VPS statements are operator-reported, not independently verified here.
+
+Local read-only inspection found the reviewed CSV, original journal and local lock evidence; restricted copies were prepared in a private transfer directory outside Git and byte-compared with the originals. The mapping recorded by the local recovery pointer is missing from its temporary location, and no matching private mapping was found in the limited locations checked. No records, locks or infrastructure were changed. Do not reconstruct or substitute a mapping without validating the original journal and target fingerprints. Keep the user-accepted reviewed-export choice, prior recovery constraints and deployment gates in force.
+
+## Private mapping recovery and target inspection — 12 December
+
+Recovered a candidate mapping by reproducing the original local preparation procedure from the session record. Offline validation against the original CSV and journal accepted all recorded journal sequences and mapped-payload fingerprints: 5,433 source rows, 4,611 confirmed and one pending confirmed entry, with no blocked source rows. A fresh read-only target inspection found the pending record matches and the import and lead locks belong to the original run; staff lock was absent. This is not proof of target quiescence, backups, schema acceptance or future write safety. The reconstructed mapping and source remain private outside Git; no lock or lead was changed. Hermes is responsible for VPS deployment, backup and writer-drain coordination; this machine retains the migration inputs.
