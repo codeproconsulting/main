@@ -3,43 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-native-appointment-notes]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-appointment-service]].
 
 ## Resume here
 
-**Session:** 2026-12-12-native-appointment-notes
+**Session:** 2026-12-12-appointment-service
 
-**Active feature:** CAL-MOBILE-NOTES-01
+**Active feature:** CAL-APPOINTMENT-SERVICE-01
 
 **State:** in_progress
 
-**Objective:** Allow scoped staff to review and update internal appointment notes in the native app.
+**Objective:** Classify existing appointments by service through scoped web and native workflows.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Gated private mobile appointment note read and versioned write
-- Shared appointment access, audit and uncertain-write safeguards
+- Optional service classification of existing appointments on web and native
+- Scoped versioned writes with audit and retained locks for uncertain outcomes
 
 ## Out of scope
 
-- Calendar invitation content, target deployment and OTA publication
+- Classification during booking and offline booking drafts
+- Target schema provisioning, deployment and OTA publication
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| APPOINTMENT-NOTES-SOURCE | Support private scoped appointment notes in native mobile with version and audit checks. | pending | Default-off source staged; synthetic HTTP, service and native tests pass, including stale version, access denial, lost acknowledgement, audit privacy and uncertain write. Actual Router/device and target acceptance pending. Synthetic return-to-app checks cover preserved unsaved notes, changed appointment version and revoked access. |
-| APPOINTMENT-NOTES-RELEASE | Verify target audit/locking and coordinated native release. | pending | No target, phone, deployment or OTA verification. |
+| APPOINTMENT-SERVICE-SOURCE | Classify existing appointments through scoped web and mobile with version and audit checks. | pending | Source staged behind default-off flags; synthetic server and mobile API tests pass. Native suite passed 449 tests; rendered web and real device checks remain pending. |
+| APPOINTMENT-SERVICE-RELEASE | Provision optional schema and verify target, web, device and release. | pending | No target schema, deployment, OTA or real-device verification. |
 
 ## Exact next actions
 
-1. Verify actual native Router/background and account switching, target concurrency and audit recovery before enabling appointment note gates.
-   Files: `app/admin/appointment-notes.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/AppointmentNotes.tsx`
+1. Add service selection during web and mobile appointment booking, including safe handling of existing offline drafts, then verify rendered web and native flows.
+   Files: `app/admin/appointment-booking.server.ts`, `app/admin/operations.server.ts`, `app/admin/work.tsx`, `/Users/fidaali/Proconsulting-App/src/Appointments.tsx`
 
-2. Continue approved independent CRM and mobile source work; preserve stopped Espo import and other release gates.
-   Files: `context-vault/Feature Ledger.md`, `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`
+2. Verify optional appointment schema, scoped concurrency and uncertain audit recovery on a disposable target before coordinated deployment.
+   Files: `scripts/appwrite-schema.mjs`, `app/admin/appointment-service-type.server.ts`, `deploy/CRM-DEPLOYMENT.md`
+
+3. Await Hermes writer-drain and recovery evidence before any Espo recovery or import; retain the original journal and locks.
+   Files: `context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md`
 
 ## Known risks and unfinished work
 
@@ -259,14 +263,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Follow-up date filtering is default off. It uses UTC string comparisons and a 24-hour cutoff token; target indexes, legacy timestamp formatting, real-device navigation and concurrent updates require acceptance. Pages are live, not a snapshot, and offline filtering applies only to saved records.
 - Follow-up type/priority filtering uses target OR/null queries for legacy General/Normal defaults; classification attributes and appropriate indexes must exist and be verified. Filtered pages are live and can shift under concurrent edits; target and phone acceptance remain pending.
 - Manager follow-up owner filtering is separately gated and rechecks current management under the staff lock. Paged staff selection includes inactive staff; staff records removed from the directory cannot be selected from it. Target cursor behavior remains unverified. Empty/null unassigned queries, target performance and device behavior remain unverified.
+- Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T17:21:19.424Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T17:22:20.756Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/test.log`
-- **passed**: `npm run build` (2026-12-12T17:22:28.747Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T17:27:50.343Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ihpCcy/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T17:28:55.218Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ihpCcy/test.log`
+- **passed**: `npm run build` (2026-12-12T17:29:03.072Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ihpCcy/build.log`
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
@@ -497,5 +502,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **mobileChecklistSettings**: Default-off source only; no target, device, deployment or OTA verification.
 - **managerSettingsReturn**: Source-only mobile changes; no actual device, target or release acceptance.
 - **mobileAppointmentNotes**: Default-off source only; no target, device, deployment or OTA verification.
+- **appointmentService**: Source staged behind default-off gates; optional schema, booking-time entry, target, device and deployment acceptance pending. Native commit 2354e19 is local only.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

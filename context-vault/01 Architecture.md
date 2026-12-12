@@ -1217,3 +1217,5 @@ Native manager partner administration uses the existing private directory servic
 Native manager checklist administration uses the existing private, audited template service through a separately gated mobile endpoint; existing applications retain independent checklist snapshots. [[Sessions/2026-12-12-mobile-checklist-settings]]
 
 Native appointment notes use a separately gated scoped detail endpoint and versioned audited service under existing lead, staff and calendar locks. Note text is excluded from audit metadata and list projections. [[Sessions/2026-12-12-native-appointment-notes]]
+
+Appointment service classification uses a separate optional appointment field and scoped versioned audit flow; blank denotes unclassified. This is source-staged and gated, pending schema and target acceptance. [[Sessions/2026-12-12-appointment-service]]

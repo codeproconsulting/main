@@ -1274,3 +1274,5 @@ Native partner management requires the existing directory gate and the separate 
 Native checklist management requires the existing case-checklist gate and the separate default-off CRM_MOBILE_CHECKLIST_TEMPLATE_SETTINGS_ENABLED gate. Keep it disabled until schema, audit/recovery and device acceptance are complete. [[Sessions/2026-12-12-mobile-checklist-settings]]
 
 Native appointment note editing requires both default-off gates CRM_APPOINTMENT_NOTES_ENABLED and CRM_MOBILE_APPOINTMENT_NOTES_ENABLED. Keep them disabled until target concurrency, audit recovery and device acceptance are complete. [[Sessions/2026-12-12-native-appointment-notes]]
+
+Appointment service classification requires the optional appointment attribute and coordinated default-off web/mobile gates; consult the CRM deployment guide before any activation. Booking-time selection is still pending. [[Sessions/2026-12-12-appointment-service]]

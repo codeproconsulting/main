@@ -69,6 +69,7 @@ import {caseFollowUps,teamCaseFollowUp} from './case-followups.server';
 import {appointmentWeekToday,personalAppointmentWeek,teamAppointmentWeek,teamAppointmentDetail} from './appointment-week.server';
 import {saveAppointmentAttendees} from './appointment-attendees.server';
 import {saveAppointmentNotes} from './appointment-notes.server';
+import {appointmentServiceType,saveAppointmentServiceType} from './appointment-service-type.server';
 import {parseStoredAppointmentAttendees} from './appointment-attendees';
 import { leadAppointmentPage,reconcileAppointmentAssignment,appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID, scryptSync } from "node:crypto";
@@ -213,7 +214,7 @@ function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>)
 
 function mobileAppointment(record: Appointment,staff?:Staff){
  const {$id:id,leadId,title,startsAt,endsAt,status,location,version}=record;
- return {...(process.env.CRM_APPOINTMENT_NOTES_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_NOTES_ENABLED==='true'&&staff?{notesAvailable:true}:{}),...(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&staff&&counselorAvailabilityOverrideAvailable(staff)?{availabilityOverrideAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==='true'?{attendeesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_CALENDAR_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED==='true'&&status==='Booked'?{calendarFileAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsets:record.reminderOffsets||"60,1440",reminderOffsetsAvailable:Boolean(staff&&canManage(staff))}:{}),id,leadId,title,startsAt,endsAt,status,location,version};
+ return {...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&staff?{serviceTypeAvailable:true,serviceType:appointmentServiceType(record),serviceTypes:leadServices}:{}),...(process.env.CRM_APPOINTMENT_NOTES_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_NOTES_ENABLED==='true'&&staff?{notesAvailable:true}:{}),...(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&staff&&counselorAvailabilityOverrideAvailable(staff)?{availabilityOverrideAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==='true'?{attendeesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_CALENDAR_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED==='true'&&status==='Booked'?{calendarFileAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsets:record.reminderOffsets||"60,1440",reminderOffsetsAvailable:Boolean(staff&&canManage(staff))}:{}),id,leadId,title,startsAt,endsAt,status,location,version};
 }
 
 async function personalAgenda(staff:Staff,updatedAt:string) {
@@ -1406,6 +1407,13 @@ export function action({ request, params }: ActionFunctionArgs) {
       const staff=await mobileStaff(request),id=recordId(request,'application'),raw=await(await boundedBody(request,16384,'Application tracking')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='caseVersion,value,version')return reply({error:'Invalid tracking details.'},400);
       return reply(await saveCaseTracking(staff,id,body.caseVersion,body.version,body.value));
+    }
+    if(params.resource==='appointment-service-type'){
+      if(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED!=='true')return reply({error:'Appointment service is unavailable.'},404);
+      if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const staff=await mobileStaff(request),id=recordId(request,'appointment'),raw=await(await boundedBody(request,4096,'Appointment service')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='reason,serviceType,version'||typeof body.serviceType!=='string'||typeof body.reason!=='string'||!Number.isSafeInteger(body.version))return reply({error:'Invalid appointment service.'},400);
+      const result=await saveAppointmentServiceType(staff,id,body.version,body.serviceType,body.reason);return reply({version:result.version,serviceType:appointmentServiceType(result)});
     }
     if(params.resource==='appointment-notes'){
       if(process.env.CRM_APPOINTMENT_NOTES_ENABLED!=='true'||process.env.CRM_MOBILE_APPOINTMENT_NOTES_ENABLED!=='true')return reply({error:'Appointment notes are unavailable.'},404);

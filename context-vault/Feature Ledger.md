@@ -1338,3 +1338,5 @@ MOB-MANAGER-SETTINGS-RETURN-01 stages fresh access and version checks for native
 CAL-MOBILE-NOTES-01 stages separately gated native internal appointment note review/edit using current scope, versions and audited locking. Synthetic service, mobile API and native interaction checks pass; target, actual Router/device and release acceptance remain pending. [[Sessions/2026-12-12-native-appointment-notes]]
 
 CAL-MOBILE-NOTES-01 continuation stages fresh access and appointment-version checks after return while preserving unsaved notes. Synthetic unchanged, changed and revoked-access checks pass; actual Router/device and target acceptance remain pending. [[Sessions/2026-12-12-native-appointment-notes]]
+
+CAL-APPOINTMENT-SERVICE-01 stages optional service classification for existing appointments on web/native behind default-off gates. Legacy records remain unclassified. Synthetic service and mobile API checks and native suite pass; booking-time selection, rendered web, target schema, device and release acceptance remain pending. [[Sessions/2026-12-12-appointment-service]]

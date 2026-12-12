@@ -1,47 +1,57 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-12-native-appointment-notes",
+  "sessionId": "2026-12-12-appointment-service",
   "sessionStatus": "in_progress",
-  "activeFeature": "CAL-MOBILE-NOTES-01",
-  "objective": "Allow scoped staff to review and update internal appointment notes in the native app.",
+  "activeFeature": "CAL-APPOINTMENT-SERVICE-01",
+  "objective": "Classify existing appointments by service through scoped web and native workflows.",
   "scope": [
-    "Gated private mobile appointment note read and versioned write",
-    "Shared appointment access, audit and uncertain-write safeguards"
+    "Optional service classification of existing appointments on web and native",
+    "Scoped versioned writes with audit and retained locks for uncertain outcomes"
   ],
   "outOfScope": [
-    "Calendar invitation content, target deployment and OTA publication"
+    "Classification during booking and offline booking drafts",
+    "Target schema provisioning, deployment and OTA publication"
   ],
   "acceptance": [
     {
-      "id": "APPOINTMENT-NOTES-SOURCE",
-      "description": "Support private scoped appointment notes in native mobile with version and audit checks.",
+      "id": "APPOINTMENT-SERVICE-SOURCE",
+      "description": "Classify existing appointments through scoped web and mobile with version and audit checks.",
       "status": "pending",
-      "evidence": "Default-off source staged; synthetic HTTP, service and native tests pass, including stale version, access denial, lost acknowledgement, audit privacy and uncertain write. Actual Router/device and target acceptance pending. Synthetic return-to-app checks cover preserved unsaved notes, changed appointment version and revoked access."
+      "evidence": "Source staged behind default-off flags; synthetic server and mobile API tests pass. Native suite passed 449 tests; rendered web and real device checks remain pending."
     },
     {
-      "id": "APPOINTMENT-NOTES-RELEASE",
-      "description": "Verify target audit/locking and coordinated native release.",
+      "id": "APPOINTMENT-SERVICE-RELEASE",
+      "description": "Provision optional schema and verify target, web, device and release.",
       "status": "pending",
-      "evidence": "No target, phone, deployment or OTA verification."
+      "evidence": "No target schema, deployment, OTA or real-device verification."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify actual native Router/background and account switching, target concurrency and audit recovery before enabling appointment note gates.",
+      "action": "Add service selection during web and mobile appointment booking, including safe handling of existing offline drafts, then verify rendered web and native flows.",
       "files": [
-        "app/admin/appointment-notes.server.ts",
-        "app/admin/mobile-api.ts",
-        "/Users/fidaali/Proconsulting-App/src/AppointmentNotes.tsx"
+        "app/admin/appointment-booking.server.ts",
+        "app/admin/operations.server.ts",
+        "app/admin/work.tsx",
+        "/Users/fidaali/Proconsulting-App/src/Appointments.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Continue approved independent CRM and mobile source work; preserve stopped Espo import and other release gates.",
+      "action": "Verify optional appointment schema, scoped concurrency and uncertain audit recovery on a disposable target before coordinated deployment.",
       "files": [
-        "context-vault/Feature Ledger.md",
-        "docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md"
+        "scripts/appwrite-schema.mjs",
+        "app/admin/appointment-service-type.server.ts",
+        "deploy/CRM-DEPLOYMENT.md"
+      ]
+    },
+    {
+      "order": 3,
+      "action": "Await Hermes writer-drain and recovery evidence before any Espo recovery or import; retain the original journal and locks.",
+      "files": [
+        "context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md"
       ]
     }
   ],
@@ -261,7 +271,8 @@
     "Duplicate immigration reconciliation is separately gated. Selected blank source values can replace retained values after an explicit warning. Uncertain profile/audit writes retain both enquiry and staff locks; target and recovery acceptance remain pending.",
     "Follow-up date filtering is default off. It uses UTC string comparisons and a 24-hour cutoff token; target indexes, legacy timestamp formatting, real-device navigation and concurrent updates require acceptance. Pages are live, not a snapshot, and offline filtering applies only to saved records.",
     "Follow-up type/priority filtering uses target OR/null queries for legacy General/Normal defaults; classification attributes and appropriate indexes must exist and be verified. Filtered pages are live and can shift under concurrent edits; target and phone acceptance remain pending.",
-    "Manager follow-up owner filtering is separately gated and rechecks current management under the staff lock. Paged staff selection includes inactive staff; staff records removed from the directory cannot be selected from it. Target cursor behavior remains unverified. Empty/null unassigned queries, target performance and device behavior remain unverified."
+    "Manager follow-up owner filtering is separately gated and rechecks current management under the staff lock. Paged staff selection includes inactive staff; staff records removed from the directory cannot be selected from it. Target cursor behavior remains unverified. Empty/null unassigned queries, target performance and device behavior remain unverified.",
+    "Appointment service classification is available only after booking; existing records remain unclassified. Optional schema and both feature gates remain unapplied; uncertain mutations can retain locks for supervised reconciliation."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -490,31 +501,32 @@
     "mobilePartnerSettings": "Default-off source only; no target, device, deployment or OTA verification.",
     "mobileChecklistSettings": "Default-off source only; no target, device, deployment or OTA verification.",
     "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance.",
-    "mobileAppointmentNotes": "Default-off source only; no target, device, deployment or OTA verification."
+    "mobileAppointmentNotes": "Default-off source only; no target, device, deployment or OTA verification.",
+    "appointmentService": "Source staged behind default-off gates; optional schema, booking-time entry, target, device and deployment acceptance pending. Native commit 2354e19 is local only."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:21:19.424Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/typecheck.log"
+      "checkedAt": "2026-12-12T17:27:50.343Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ihpCcy/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:22:20.756Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/test.log"
+      "checkedAt": "2026-12-12T17:28:55.218Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ihpCcy/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T17:22:28.747Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/build.log"
+      "checkedAt": "2026-12-12T17:29:03.072Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ihpCcy/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T17:22:28.913Z",
-  "verifiedSourceFingerprint": "0ed0eb6bf5c49d2b0a01812aaaaf8d74bf128f66aa415430db2ad0bf6fe24dd3"
+  "updatedAt": "2026-12-12T17:29:11.368Z",
+  "verifiedSourceFingerprint": "1a37ba96749042ac53419fdae4f73a66ec3fb01564d45c5a01d38df105b80607"
 }

@@ -968,3 +968,5 @@ Global-management follow-up owner filtering is separately controlled by `CRM_TAS
 
 
 The paged follow-up owner directory can be probed read-only with `npm run tasks:due-preflight -- --owner-filter --owner-directory`. This tests the first staff-directory query without printing names; it does not verify cursor pagination or authorization. Verify those separately on an isolated target before enabling.
+
+Appointment service classification for existing appointments is source-staged behind `CRM_APPOINTMENT_SERVICE_TYPE_ENABLED` and the additional mobile gate `CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED`, both default off. The optional appointment `serviceType` attribute is not provisioned. Verify schema, authorization, concurrency, audit recovery and actual browser/device behavior before activation. Existing appointments are unclassified until explicitly updated; booking-time selection is not yet implemented.
