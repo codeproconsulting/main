@@ -1583,3 +1583,5 @@ Mobile Finance monthly overview has a locally staged category disclosure and cle
 Offline appointment drafting is incomplete: version-guarded booking and native storage are staged but are not connected to a user-facing workflow. Keep both feature flags disabled. [[Sessions/2026-12-12-offline-appointment-drafts]]
 
 Offline appointment drafting is now connected in source behind default-off flags. Synthetic save/review/booking checks pass; actual device, lifecycle, target and release acceptance are pending. [[Sessions/2026-12-12-offline-appointment-drafts]]
+
+Offline appointment preparation from a previously saved enquiry is source-staged, with atomic one-use form consumption; it remains disabled and awaits lifecycle, device and target verification. [[Sessions/2026-12-12-offline-appointment-drafts]]

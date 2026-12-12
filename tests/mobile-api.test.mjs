@@ -1489,7 +1489,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await book(booking,"foreign")).status,403);
     assert.equal((await book({...booking,expectedLeadVersion:1})).status,400);
     assert.equal((await(await send("lead?id=owned",auth)).json()).offlineAppointmentDraftAvailable,undefined);
+    assert.equal((await(await send("workspace?offlineAppointments=1",auth)).json()).offlineAppointments,undefined);
     process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED="true";process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED="true";
+    assert.equal((await(await send("workspace",auth)).json()).offlineAppointments,undefined);
+    const preparedAppointments=(await(await send("workspace?offlineAppointments=1",auth)).json()).offlineAppointments;
+    assert.equal(preparedAppointments.staffId,"staff");assert.ok(preparedAppointments.forms.some(row=>row.leadId==="owned"&&row.leadVersion===leads[0].version));assert.ok(!preparedAppointments.forms.some(row=>row.leadId==="foreign"));
+
     assert.equal((await(await send("lead?id=owned",auth)).json()).offlineAppointmentDraftAvailable,true);
     assert.equal((await book({...booking,expectedLeadVersion:0})).status,400);
     const originalLeadVersion=leads[0].version;
