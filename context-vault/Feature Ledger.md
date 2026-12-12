@@ -1320,3 +1320,5 @@ MOB-OFFLINE-APPOINTMENT-DRAFT-01 continuation connects device draft creation and
 MOB-OFFLINE-APPOINTMENT-DRAFT-01 now stages cold-offline draft preparation from a previously saved, account-bound enquiry form. One-use form consumption and draft creation share one secure commit. Synthetic scope, expiration, failure, offline UI and API checks pass; real lifecycle, target, device and release acceptance remain pending. [[Sessions/2026-12-12-offline-appointment-drafts]]
 
 MOB-OFFLINE-APPOINTMENT-DRAFT-01 lifecycle continuation fixes stale and stuck review state after a background transition during a draft operation. Synthetic delayed-response and preflight interruption tests pass; real Router, device, cleanup and target acceptance remain pending. [[Sessions/2026-12-12-offline-appointment-drafts]]
+
+MOB-OFFLINE-APPOINTMENT-DRAFT-01 adds confirmed removal of unsubmitted device drafts while retaining unconfirmed attempts and consumed IDs. Synthetic cleanup and background tests pass; actual SecureStore/device, Router, target and release acceptance remain pending. [[Sessions/2026-12-12-offline-appointment-drafts]]

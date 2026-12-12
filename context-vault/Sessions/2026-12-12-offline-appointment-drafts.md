@@ -30,3 +30,7 @@ The first CRM checkpoint typecheck failed because the list projection does not i
 ## Lifecycle continuation
 
 Native commit `0c98344` is local only. A synthetic delayed booking exposed a foreground return race: the review screen could retain its busy state or stale draft after an operation crossed a background transition. The native screen now re-reads the device draft after interrupted operations before unlocking, and ignores stale operation results. Synthetic tests cover returning before a delayed booking response and backgrounding during access review before a booking is sent. Actual Router, account switch, device and target acceptance remain pending.
+
+## Draft cleanup continuation
+
+Native commit `3169a05` is local only. Added an explicit, confirmed action to remove unsubmitted appointment drafts while preserving unconfirmed booking attempts and consumed form identifiers. Workspace removal and sign-out now say that appointment drafts remain on the device. Fixed a removed draft reappearing in an open form after returning from the background. Synthetic tests cover confirmation, background cancellation, preserved unconfirmed attempts and consumed forms. Physical SecureStore cleanup, actual Router/device and target acceptance remain pending; drafts still remain after sign-out unless explicitly removed.
