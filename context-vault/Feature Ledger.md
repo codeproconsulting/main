@@ -1336,3 +1336,5 @@ CASE-CHECKLIST-MOBILE-SETTINGS-01 continuation stages a fresh access and version
 MOB-MANAGER-SETTINGS-RETURN-01 stages fresh access and version checks for native partner and communication-template settings after return, preserving unchanged drafts and locking changed records. Synthetic client tests pass; actual Router/device and target acceptance remain pending. [[Sessions/2026-12-12-mobile-manager-settings-return]]
 
 CAL-MOBILE-NOTES-01 stages separately gated native internal appointment note review/edit using current scope, versions and audited locking. Synthetic service, mobile API and native interaction checks pass; target, actual Router/device and release acceptance remain pending. [[Sessions/2026-12-12-native-appointment-notes]]
+
+CAL-MOBILE-NOTES-01 continuation stages fresh access and appointment-version checks after return while preserving unsaved notes. Synthetic unchanged, changed and revoked-access checks pass; actual Router/device and target acceptance remain pending. [[Sessions/2026-12-12-native-appointment-notes]]

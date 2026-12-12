@@ -30,12 +30,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| APPOINTMENT-NOTES-SOURCE | Support private scoped appointment notes in native mobile with version and audit checks. | pending | Default-off source staged; synthetic HTTP, service and native tests pass, including stale version, access denial, lost acknowledgement, audit privacy and uncertain write. Actual Router/device and target acceptance pending. |
+| APPOINTMENT-NOTES-SOURCE | Support private scoped appointment notes in native mobile with version and audit checks. | pending | Default-off source staged; synthetic HTTP, service and native tests pass, including stale version, access denial, lost acknowledgement, audit privacy and uncertain write. Actual Router/device and target acceptance pending. Synthetic return-to-app checks cover preserved unsaved notes, changed appointment version and revoked access. |
 | APPOINTMENT-NOTES-RELEASE | Verify target audit/locking and coordinated native release. | pending | No target, phone, deployment or OTA verification. |
 
 ## Exact next actions
 
-1. Verify native Router/background, account switch, actual target concurrency and audit recovery before enabling appointment note gates.
+1. Verify actual native Router/background and account switching, target concurrency and audit recovery before enabling appointment note gates.
    Files: `app/admin/appointment-notes.server.ts`, `app/admin/mobile-api.ts`, `/Users/fidaali/Proconsulting-App/src/AppointmentNotes.tsx`
 
 2. Continue approved independent CRM and mobile source work; preserve stopped Espo import and other release gates.
@@ -262,9 +262,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T06:58:40.949Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cUSlni/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T06:59:38.153Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cUSlni/test.log`
-- **passed**: `npm run build` (2026-12-12T06:59:45.837Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cUSlni/build.log`
+- **passed**: `npm run typecheck` (2026-12-12T17:21:19.424Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/typecheck.log`
+- **passed**: `npm run test` (2026-12-12T17:22:20.756Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/test.log`
+- **passed**: `npm run build` (2026-12-12T17:22:28.747Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

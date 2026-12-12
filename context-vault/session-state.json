@@ -17,7 +17,7 @@
       "id": "APPOINTMENT-NOTES-SOURCE",
       "description": "Support private scoped appointment notes in native mobile with version and audit checks.",
       "status": "pending",
-      "evidence": "Default-off source staged; synthetic HTTP, service and native tests pass, including stale version, access denial, lost acknowledgement, audit privacy and uncertain write. Actual Router/device and target acceptance pending."
+      "evidence": "Default-off source staged; synthetic HTTP, service and native tests pass, including stale version, access denial, lost acknowledgement, audit privacy and uncertain write. Actual Router/device and target acceptance pending. Synthetic return-to-app checks cover preserved unsaved notes, changed appointment version and revoked access."
     },
     {
       "id": "APPOINTMENT-NOTES-RELEASE",
@@ -29,7 +29,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify native Router/background, account switch, actual target concurrency and audit recovery before enabling appointment note gates.",
+      "action": "Verify actual native Router/background and account switching, target concurrency and audit recovery before enabling appointment note gates.",
       "files": [
         "app/admin/appointment-notes.server.ts",
         "app/admin/mobile-api.ts",
@@ -497,24 +497,24 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:58:40.949Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cUSlni/typecheck.log"
+      "checkedAt": "2026-12-12T17:21:19.424Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:59:38.153Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cUSlni/test.log"
+      "checkedAt": "2026-12-12T17:22:20.756Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T06:59:45.837Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cUSlni/build.log"
+      "checkedAt": "2026-12-12T17:22:28.747Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-M3fd0G/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T06:59:45.995Z",
+  "updatedAt": "2026-12-12T17:22:28.913Z",
   "verifiedSourceFingerprint": "0ed0eb6bf5c49d2b0a01812aaaaf8d74bf128f66aa415430db2ad0bf6fe24dd3"
 }
