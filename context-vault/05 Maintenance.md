@@ -47,3 +47,9 @@ This is a standing user instruction, including after context compaction or a new
 ## Branch naming preference
 
 Use descriptive project branch names without the `codex/` prefix. Do not create extra branches unless release isolation or the user’s request warrants one. Existing historical branch names in dated notes are not current checkout instructions. [[09 Git and Background Work]]
+
+## Design continuation
+
+The two design guides are standing work alongside the feature backlog. On every implementation resumption check [[Mobile UI Redesign]] and [[Web UI Redesign]] for approval and the first unfinished phase. Planning alone grants no implementation permission. After explicit approval, treat each selected design package as first-class work. A generic feature-first preference must not displace the approved design sequence. Keep one active package, save the previous feature return point and respect any limits on platform, phase or public pages.
+
+Record approval scope, package, completed routes and modes, changed files, synthetic verification, failed checks, external blockers, next file and exact action in the guide cursor and session-state handoff before compaction or budget cutoff. Regenerate the wall at implementation checkpoints. Resume from evidence without repeating research. Alternate corresponding approved mobile and web packages where possible. Do not treat documentation-only heartbeats as development runs.
