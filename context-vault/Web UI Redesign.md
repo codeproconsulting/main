@@ -1,8 +1,69 @@
 # ProConsulting • Web interface specification
 
+**Jump to** · [[#Design reasoning to apply on every card|Design reasoning to apply on every card]] · [[#How to use each execution card|How to use each execution card]] · [[#W1 Shell and first screen|W1]] · [[#W2 Finance|W2]] · [[#W3 Enquiries and high-risk administration|W3]] · [[#W4 Scheduling, team work and cases|W4]] · [[#W5 Reporting, people and setup|W5]] · [[#W6 Publishing|W6]] · [[#W7 Public website • separate approval|W7]] · [[#W8 Acceptance and continuation|W8]]
+
 13 December 2026 · UI-W · Design decision draft · No UI changes approved by this document
 
 **Design for a desk where several enquiries are open.** The operator should recognise the selected person, the next commitment, who owns it and what will change before committing. Make comparison easy without flattening the product into a long series of equal panels. Give finance the rhythm of a ledger, cases the structure of a file and editorial work a readable canvas.
+
+## Read this first • decision and execution order
+
+**Decision requested later.** Approve W0 for visual baselines or W0 + W1 for the first implementation. Approval of this report alone changes no UI. Web staff workflows go first. The public site is inventoried separately because its visitors, risks and release schedule differ. Leave that package pending unless selected. Mobile follows the approved web work. A screenshot, code review, working build and production rollout are four different claims.
+
+**The key design decision** is where a person's eye lands after each navigation. On a queue it should land on the first relevant entry. On a case it should land on identity and the next obligation. On an expense it should land on the amount and accounting period. On an editor it should land on the work in progress. Test hierarchy by showing an unlabeled screenshot for five seconds, hiding it, then asking “Whose record or which period was open?” and “What would you do next?” Record the answers verbatim on synthetic examples. A wrong answer calls for a hierarchy change before decoration.
+
+| Package | Execution cards | Demonstration before moving on |
+|---|---|---|
+| W0 | Source map and baseline below | Identify each actual route, role and unresolved state. No visual patch yet. |
+| W1 | W001–004 | Sign in, reach work, navigate with keyboard and return at phone width. |
+| W2 | W005–009 | Reconcile a filtered ledger against the period, then inspect separate payment evidence. |
+| W3 | W010–039 | Locate a person, distinguish similar records, inspect tasks and history, preserve the source list. |
+| W4 | W040–051 | Handle a follow-up, booking and application without confusing their deadlines. |
+| W5 | W052–075 | Explain a number, follow its scope, change one authorised setting on a fixture. |
+| W6 | W076–080 | Recover a draft, edit, preview and review the proposed publication state. |
+| W7 | W081–130 | Separately authorised visitor templates and aliases. Verify routing and conversion paths without submitting live leads. |
+| W8 | All approved cards | Acceptance matrix and handoff. List blocked cards individually. |
+
+### W0 • evidence before implementation
+
+1. **Inventory.** Read the shell, the relevant route component and its visible child components. Make a list of entry links, query keys, form actions, hidden fields, role and feature gates, exit paths and dirty-state handling. Against each card mark present, unavailable or changed. Never introduce an action just because a drawing shows it. An alias uses one shared implementation with individual entry tests.
+2. **Capture.** Use seeded synthetic data in an isolated preview. At 1440 × 900 and 390 × 844 record the initial view, activated control, error, and return after success for each distinct template. Record role, width, zoom, release, data shape and whether the header or keyboard covers content. Compare the same viewport, scroll position and fixture after implementation. No credentials, real documents or live screenshots in the vault.
+3. **Trace.** Run a counsellor lookup, owner expense review, manager report and editor draft recovery. Note first visible record, actions to goal, backtracks, accidental submissions, lost context and any unexplained value. Where access is missing mark the case pending. Never estimate baseline timings from the source.
+4. **Sketch on paper or in a design tool before coding.** Draw opaque rectangles at the widths below. Label the first three reading positions and tab order, write actual action text and fit one long word, one missing value, a late error and a permission-restricted variant. Compare two layouts on the hardest example. Reject any option that depends on hover, hides the scope or makes cancelling look destructive.
+5. **Decide.** Choose the composition that gets the user to the correct action with the least searching. Wrong record, wrong amount, unexpected change of ownership or unintended publication are vetoes regardless of speed. If equally clear, prefer the option reusing the current component and preserving local state. Freeze the baseline before W1.
+
+## Design reasoning to apply on every card
+
+Each card names a layout and a governing principle. Read that principle, the layout recipe, the card and the common state rules together. These are design hypotheses and constraints, not a formula for user satisfaction.
+
+| Key and evidence | What it means here | How to challenge the decision |
+|---|---|---|
+| Aim · [Fitts’s law](https://lawsofux.com/fittss-law/) | Distance and target size affect pointing. Keep a repeat action beside its subject. Make the visible target generous and separate it from a destructive neighbour. | Use a trackpad and coarse pointer. Try the last row near the viewport edge. Does the menu move away or cover its own trigger? |
+| Choice · [Hick–Hyman law](https://lawsofux.com/hicks-law/) | Unfamiliar choices can slow decisions. Group by task and expose common actions. Familiar expert shortcuts and frequently compared alternatives stay visible. There is no universal ideal item count. | Ask where a rare but important command lives. If it requires opening unrelated menus, change the label or placement. |
+| Group · [Gestalt proximity](https://lawsofux.com/law-of-proximity/) and similarity | Place label, value and exception closer together than the next group. Use the same visual grammar for the same operation. | Remove colour and squint. Can a reviewer still tell which amount, field or row a warning belongs to? |
+| Recognise · [Nielsen’s usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) | Keep context, current choice, date basis and applied filters visible. People should be able to resume without remembering the previous screen. | Interrupt a task and resume from a deep link. Ask what is selected and what a change affects. |
+| Feedback · same heuristics | Show progress at the control that started it. Separate queued, saved, confirmed and unknown outcomes. Use a persistent explanation for uncertainty. | Simulate a slow response followed by a timeout. Confirm that a second write does not become the obvious next action. |
+| Prevent · same heuristics | When an error is costly, show object, consequence and existing confirmation before commitment. Make escape predictable. Avoid training users to ignore repeated low-risk prompts. | Try to void, reassign or publish with the wrong target. Can the user identify it and leave safely? |
+| Compare · [Carbon data table](https://carbondesignsystem.com/components/data-table/usage/) | Put values of the same type on a shared axis. Repeat column meaning when the layout stacks. Keep units and denominator next to the number. | Swap order or labels on a synthetic row. A reviewer should catch it without opening a detail page. |
+| Navigate · [WAI interaction patterns](https://www.w3.org/WAI/ARIA/apg/patterns/) | Use familiar link, button, disclosure, tab and dialog behaviour. Preserve browser Back, new-tab links and visible focus. | Finish without a mouse and then at phone width. Verify focus returns to a meaningful object. |
+
+### Visual directions considered
+
+| Direction | Where it helps | Decision for this application |
+|---|---|---|
+| Neumorphism or soft relief | A raised or inset surface can suggest a physical switch. | Reject as the control system. Same-colour surfaces can lose their edges without shadows. Test in forced colours. A selected switch must retain a label, position and state even when all shadows vanish. |
+| Glassmorphism and translucent chrome | May distinguish floating navigation from underlying content. [Apple’s Liquid Glass guidance](https://developer.apple.com/documentation/TechnologyOverviews/adopting-liquid-glass) describes selective platform use. | Keep web bars, tables, dialogs and data opaque. A moving name or amount behind a control makes contrast variable and can expose details. No imitation of system glass with CSS blur. |
+| Flat, typographic work surfaces | Aligns people, dates, stages and money for scanning. Flat text alone can hide interactivity. | Default staff direction. Use an explicit link affordance, visible field boundary, selected marker and consistent action placement. Keep a single elevated layer for an open menu or dialog. |
+| Modular or bento dashboards | Distinct sizes can establish priority on a broad overview. Repeating tiles fragment comparison. | Use a wide work list and narrow reminder section on Overview only where data supports both. Finance uses a single aligned strip. No masonry or KPI tile per metric. |
+| Split workspace and progressive disclosure | Allows secondary facts to remain available while the user works. Too many panes make small screens unusable. | Use a supporting column for one selected enquiry or a publishing inspector. Collapse to headings in reading order before the editor becomes cramped. Do not duplicate forms. |
+| Editorial, image-led pages | Helps visitors identify a destination or understand an article. | Public and reader-preview scope only. Lead with actual destination, claim or question. Keep evidence and caveats close to the relevant claim. No new stock imagery to fill space. |
+| Motion-led and spatial interfaces | A short transition can explain which layer just opened. | Keep the underlying row still. No parallax, expanding numbers or springy status changes in the CRM. Immediate reduced-motion equivalent. |
+
+**Characteristic detail.** On a lead, the time, event and next commitment form a vertical reading line. On a schedule the same left column holds the start time. In Finance the matching right column holds the amount. This is the visual identity of the working screens alongside the logo and colour system. If a queue could be mistaken for a collection of promotional tiles, remove a surface before changing the colours.
+
+### Which design references control which decisions
+
+Use [Vercel’s Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines/blob/main/command.md) as a critique checklist for focus, labels, long content, URL state and interaction. Use [Anthropic’s frontend-design guidance](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) to articulate the specific visual idea and critique the first composition, particularly on public pages. Use the existing Unslop skill to identify repetitive decoration. Apply W3C semantics and repository safety rules before stylistic advice. Never add a new dependency, session workflow, native package, theme or permission to satisfy a skill. This is reference selection, not a claim that a third-party audit has certified the product.
 
 ## Scope and confidence
 
@@ -57,6 +118,83 @@ Keep `public/Logo_main.png` via WorkspaceBrand. Use Inter with system fallback f
 6. **Feedback.** Initial loading reserves heading and rows. Refresh retains permitted data with busy status. Empty dataset offers permitted next action. No match offers clear filters. Access denial removes sensitive previous content. Validation is inline. Uncertain write keeps the original recovery path, never a generic retry. Partial batch shows successes and failures separately. Use polite status for results and alert for blocking errors. No toast as sole evidence.
 7. **Scope.** Introduce changes under a scoped shell modifier and login root. Check common selectors against untouched pages after each family. Keep React Router loaders/actions, permission gates, download links, editor lifecycle and server HTML intact. Do not import dashboard CSS globally.
 
+## How to use each execution card
+
+**Order of work.** Read the exact source and brief in the phase table. Locate the corresponding numbered card by path. Draw its sequence using the recipe below. The first element after the heading is the first decision, the last is the outcome or return. Apply the shared states below, then the card-specific exception. The slash after /admin distinguishes its index component in this document. It does not create a second landing URL.
+
+### Layout recipes
+
+These are reusable instructions, not new routes or required component names. Widths apply within the content area. Stack earlier if translation, zoom or real text no longer fits.
+
+| Recipe | Desktop construction | Narrow construction and exit |
+|---|---|---|
+| Frame | Place skip link before navigation. Account at foot of scrollable sidebar. One heading inside main. Utility actions follow reading order. Sign-in uses the narrower width specified below. | Header, current location, main. Opening navigation moves focus to current link or close button. Close restores menu focus. On actual route change focus the new heading. |
+| Queue | Toolbar then count or scope then semantic table then paging. Reserve 36 for selection, flexible subject at least 200, 120–160 for dates and 48 for row menu. Keep one link to the entity. | Reflow to labelled rows with subject and time first, context second, actions third. Keep selection reachable. Return to original item or nearest remaining neighbour after removal. |
+| File | Identity and exception full width. Main history or form at left, short supporting facts at right. Local links navigate to real sections. | Identity, exception, key facts, work, then secondary history. Preserve one instance of the editor and its dirty state through resize. |
+| Form | Put the affected record above a 680 maximum column. Pair short values only when each has at least 240. Use fieldset and legend for decisions. Save belongs to its own form. | One field per row. Keep the consequence directly above submit. Cancel restores the origin or runs the existing dirty guard. On invalid submit focus summary, or first invalid control when there is only one issue. |
+| Review | Show identity, then aligned before and after, then reason, then consequence and existing commit control. Evidence-only view omits editable controls entirely. | Repeat object and before/after labels inside each pair. Keep irreversible command below evidence. Focus least destructive option in a confirmation. |
+| Ledger | Keep currency, period and included set beside the total. Use tabular figures and common decimal precision. Secondary groupings below rows. | Date and purpose at left, amount at right or next line without abbreviation. Preserve void state, full amount and scope outside overflow. |
+| Schedule | Date and zone line above scope selector. Align 88 time gutter to event titles. Put conflicts and exceptions against the affected interval. | Stack by day with explicit date headings. Keep date navigation reachable at the first event. Restore day and page on return. |
+| Report | Definition, period or cohort, data limitations, value with base, breakdown, source links and allowed export. Give numeric columns at least their longest value. | Replace wide comparisons with labelled vertical groups. Keep the source list reachable. Pin no element that can cover a whole row at zoom. |
+| Studio | Writing and preview share the large area. Related controls live in the inspector. Keep save state and publication impact near their respective verbs. | Use section links and a single form. Close transient pickers into the former caret or field. Never duplicate an editor for responsive layout. |
+| Directory | Group related destinations under descriptive headings. Use up to three columns with at least 280 per item and 24 gaps. Make the title a link. | One destination per row with context before secondary action. Collapse to two then one by available width. Preserve visible search and result count if present. |
+| Reading | One h1, short lead, section index for long content, body at 68ch, supporting media and source, then contextual next link. | Keep in-flow links, persistent headings and text alternatives. Permit local scrolling for a true wide table. Restore anchor and focus when returning. |
+
+### Measurements and states shared by every recipe
+
+Computed from opaque sRGB pairs using [WCAG relative luminance and contrast](https://www.w3.org/TR/WCAG22/#contrast-minimum), rounded to two decimals for display. Recheck the actual rendered pair, including opacity and overlays. Use unrounded values for decisions.
+
+| Foreground | White | #F7F8FC | Use |
+|---|---|---|---|
+| Navy #0B1B3A | 17.04 | 16.06 | Headings and key totals |
+| Blue #2B4EAE | 7.49 | 7.06 | Links, primary fill with white label, focus |
+| Pink #E91E8C | 4.18 | 3.93 | Marker with text or brand. Avoid normal text and white small labels on pink |
+| Body #374151 | 10.31 | 9.71 | Reading and form values |
+| Secondary #40516E | 8.01 | 7.55 | Context on white or tinted canvas |
+| Existing #64748B | 4.76 | 4.48 | Avoid for normal text on the tinted canvas |
+| Rule #E5E7EB | 1.24 | 1.17 | Decorative separator only. A required boundary needs a stronger edge |
+
+- **Focus and contrast.** Use 4.5:1 minimum for normal text, 3:1 for large text and essential UI boundaries against adjacent colours. Retain native forced-colour outlines. Aim for 48 touch targets. This project target exceeds the [WCAG 2.2 AA minimum rule and exceptions](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html). Verify at 200% text and 320 CSS pixel equivalent. Do not hide overflow to make a screenshot fit.
+- **Default → hover → press → focus.** A link is blue with an underline in prose. Hover strengthens underline or background, pressed uses navy, focus always has the separate ring. Primary button blue → navy → navy with an inset edge. Secondary button white with visible edge → pale blue → stronger border. Selected navigation has current semantics and a shape change. Disabled controls explain the missing requirement in nearby readable text. Never put the reason solely in a tooltip.
+- **Keyboard.** Follow the [WAI table](https://www.w3.org/WAI/ARIA/apg/patterns/table/), [tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) and [modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) patterns. Use normal Tab order through links and controls in tables, no extra focus on static cells. Use arrows within actual tabs, Enter or Space for manual activation if content is slow. Page links remain links. Modal Tab and Shift+Tab stay inside, Escape follows cancellation and never discards protected work silently. Nonmodal disclosures keep normal document order.
+- **Reading precision.** “No matches on this page” differs from “No records yet”. Preserve unknown, withheld, empty and numeric zero as distinct values. Show all significant digits. Locally displayed time needs a labelled zone and an absolute date where a day boundary matters. Do not convert a date-only expense into a timestamp. Preserve server date interpretation for filters.
+- **Patient feedback.** Do not blank results on a slow permitted refresh. Indicate which control is busy, prevent double activation and announce the outcome once. For uncertain writes use “We couldn’t confirm this change. Check the current record before trying again.” Only display a supported recovery path. If authorisation changes, clear previous sensitive content. For partial outcomes identify the affected subset. Server validation wins over local hints.
+- **Destructive work.** Put destructive actions beyond ordinary navigation with explicit verbs. Never infer that a soft-looking button is harmless. A confirmation states the target and consequence, supports safe cancellation, and must not rely on red alone. Maintain existing guards, retry identifiers, audit and authorisation. If the design requires a missing safety capability, record that dependency before implementing the risky change.
+- **Performance.** Retain pagination and bounded data. No extra data request per row or hidden page of privileged data to support a mock-up. Reserve image dimensions. Compare layout shift and key interactions on matching fixtures. Record the measurement method and actual regression, never claim a performance improvement from visual inspection alone.
+
+### Three reference compositions for the first design review
+
+Use these redlines as a starting point on synthetic data. They are measurements to try at default font size, not fixed heights that crop text. The numbers must yield to accessible text, server warnings and permission controls.
+
+**W004 · a counsellor beginning the day, 1440 × 900.** Reserve x0–232 for navigation, y0–56 for the context bar. The work area runs from x264 to x1408. Put the page title at y80. Use roughly y132–228 for a single divided metrics strip if this role has metrics. Start the next-work list at x264, width 800, and unread reminders at x1088, width 320, aligned to the same baseline. A row reads time → subject → current status → existing link. Keep the first actual obligation above y400 with normal data. Without metrics move the list up. Without reminders reclaim the column. At 390 use x16–374 and order due work, unread context, then secondary summaries. Do not render two copies that diverge when reminders change.
+
+**W010 → W017 · finding a lead and continuing the conversation.** At 1280 the content width is 1016 after sidebar and gutters. A candidate table budget in pixels is selection 40, contact 212, service 160, stage 144, priority 100, assignee 164 and next follow-up 196, inclusive of padding. Omit selection when unavailable. Use two-line contact and service fields. If a long imported status overflows, grow the row. At 1024, retain contact, stage and next action first, then combine service with contact and priority with stage. At phone width give the name and stage separate lines. Keep next follow-up visible without expanding. Enter the lead via its real link. Bring archived warnings above the editor. Return via browser Back to the same filtered results without reconstructing private state in new query parameters.
+
+**W078 · author checking a post before publication.** At 1440, use the same 800/320 split as Overview. Centre a reading measure within the 800 lane. Above the text place title, last confirmed state and one save control. Keep the formatting tools with the text and the publication decision in the inspector. On phones use one document in this order — status, title, body, preview, placement, visibility, review. If preview is unavailable, preserve the draft and expose the reason. Test keyboard navigation from the body to the toolbar and back without losing the selection. Final review must answer “Which site section?”, “What goes live?” and “When?” before the permitted action.
+
+### Method for evaluating a design alternative
+
+For each first template compare the current layout and one proposed sketch with identical data. If a second sketch is needed, change only the disputed variable, such as inline filters versus a disclosure. Capture correct first action, time to locate the requested record, incorrect actions, backtracks and whether the participant can state scope and outcome unaided. Use a participant from the relevant role where available. Separate expert review from user feedback. A small sample is qualitative. Never report a conversion uplift or percentage without an appropriate study.
+
+| Decision | Keep the proposal when | Revise when |
+|---|---|---|
+| Exposed controls vs disclosure | Frequent actions are apparent and less common options stay discoverable. | An applied condition is invisible, or the user cannot identify why a result is missing. |
+| Split vs single column | People can compare facts while working and keyboard order remains coherent. | Fields wrap into unusable widths, secondary panels obscure errors or edits reset on resize. |
+| Dense vs spacious rows | A user can distinguish two similar contacts and reach the correct action first time. | More rows fit only because identifying context disappeared or targets overlap. |
+| Visual emphasis | The most conspicuous element answers the screen’s main question. | A decorative element, generic status or destructive control wins first attention. |
+
+### Reusable handoff for a smaller model
+
+> Work only on the approved web package and card range. Read the source row, its card, matching recipe, shared states and any Finance gate. State what the current screen actually does. Draw the wide and compact reading order before implementation. Preserve actions, scope, safety, route identity, history and draft state. Build the connected workflow and run the specific exception cases. Record confirmed results separately from remaining work. If blocked, identify the next safe approved card. Never edit production data to demonstrate a screen.
+
+Use one line per card or contiguous group with identical evidence. Example before approval follows.
+
+| Approval | Package and cards | Evidence | Unresolved | First next action |
+|---|---|---|---|---|
+| Planning only | UI-W0, W001–004 | Source review and route verification | No current rendered baseline or participant study | After approval inspect layout.tsx and capture the restricted and owner shells on synthetic data |
+
+Statuses are planned, baseline captured, implemented, visually checked, interaction verified, blocked or accepted. Never silently promote a whole phase from one successful route. Record date, revision, role, viewport, check result and next exact action when updating this row. Separate deployment status from all of these. When budget is limited, read only this handoff, the relevant linked section, its source and the exception evidence.
+
 ## W1 Shell and first screen
 
 | Path | Source | Change and acceptance |
@@ -66,17 +204,40 @@ Keep `public/Logo_main.png` via WorkspaceBrand. Use Inter with system fallback f
 | `/admin` | `app/admin/layout.tsx` | Shared shell. Replace off-screen phone link strip with full vertical menu. Verify restricted managers land on their allowed path, editorial users do not see CRM-only links, and owner can reach last item at 768 height. |
 | `/admin/` | `app/admin/overview.tsx` | Replace greeting-led hierarchy with Overview, current work and unread reminders. Render existing metrics as one divided strip with labels. Give next items a due column and record link. Empty work must not hide reminders. |
 
+### Execution cards W001–W004
+
+| ID and destination | Layout and principle | Reading and action order | Exception to demonstrate |
+|---|---|---|---|
+| **W001** · `/admin/login` | Frame · Recognise | Logo → username or email → password → sign in → recovery guidance | When setup is unavailable replace submit with the existing explanation. Check pasted credentials, invalid response and return to the correct field. |
+| **W002** · `/admin/logout` | Frame · Prevent | Account identity → sign out → signed-out destination | POST only. Trigger by keyboard. Do not let a prefetched link end a session or let stale content remain on screen. |
+| **W003** · `/admin` | Frame · Navigate | Brand → permitted groups → current location → account | At short height scroll to the final item. Close collapsed menu with Escape. Verify a restricted account has no privileged destination flash. |
+| **W004** · `/admin/` | Queue · Choice | Work due → scheduled items → reminders → existing summaries | Make overdue text visible before the first row action. Hide no unread reminder when the schedule is empty. Test a long staff name. |
+
 Root error boundary in app/root.tsx needs a short heading, safe explanation and permitted return path. Preserve status codes. Do not expose stack traces or record data. Check anonymous and expired staff routes separately.
 
 ## W2 Finance
 
-    Office expenses                 [Period]   Yearly overview   Record expense
-    December spend        Monthly budget        Remaining or over
-    £1,240.00             £1,500.00             £260.00 remaining
+### Finance currency requirement • PKR
+
+**Owner decision, 13 December 2026.** Office Finance reports must use Pakistani rupees (PKR). The following is a proposed implementation contract, not a live change. It does not apply to education worksheets, public tuition or payment-reference statuses. Propose PKR for new office expense entry and budgets to keep reports consistent. No historical conversion, exchange-rate source or data correction has been authorised by this report.
+
+**Current mismatch.** In app/admin/finance.server.ts, amountInPence accepts positive amounts with up to two decimals, expenses are written as GBP, expenseMonth rejects another currency, and expenseYear labels results GBP. The month budget has no currency in scripts/appwrite-schema.mjs. Web Finance and the native formatter also hardcode GBP. A visual relabel would misrepresent amounts. No inference about the actual contents of the production database has been made.
+
+1. **Before enabling the new unit**, classify existing data by currency, period and missing budget units using authorised aggregate checks only. Preserve original values, identifiers, audit, voids and links. For a historical GBP record verify whether it represents real pounds or an incorrectly labelled rupee entry. Never guess. Pending owner decision, isolate historical values by original unit, with clear incomplete coverage on affected PKR reports. If the existing service cannot safely separate amounts, show “PKR report unavailable for this period” instead of a misleading total. Do not silently drop records, rewrite them or apply a rate.
+2. **Define amounts once.** Use integer paisa, 100 per rupee, for new PKR records. Label inputs “Amount (PKR)” and “Monthly budget (PKR)”. Show a visible example 12500.50, allow the existing two-decimal precision, and preserve validation limits unless separately approved. Current positive-only validation means zero is a rejected entry, not a valid saved budget. A zero spend or zero remaining balance is valid. Use “No budget set” only when absence is known. Keep cash values distinct from displayed text.
+3. **Read consistently.** Format amounts as PKR 12,500.50 with two decimals and grouped digits. In tight tables put PKR in the visible column header and announce it with each value. Never squeeze a rupee code into a clipped column. Use the same currency and basis for month, year, category, method, receipt context, remaining budget, copy, draft, print/share and CSV. Missing unit is not PKR. Report scope must survive refresh, filtering and page changes.
+4. **Coordinate clients.** Review app/admin/mobile-api.ts and both clients before changing any live response. Use an explicit currency capability or version contract on reads and writes so older clients cannot display PKR as pounds or submit an ambiguous amount. Keep submission inspection and idempotency bound to the original unit. Pending drafts or unknown writes must retain their original interpretation. Version cached totals by currency. No generic retry, lossy deletion or automatic conversion.
+5. **Acceptance data.** Use two active entries PKR 12,500.50 and PKR 499.50, one void PKR 900.00 and a PKR 15,000.00 budget. Expect PKR 13,000.00 spent, PKR 2,000.00 remaining, and PKR 0.00 active when filtered to the void. Month CSV retains full month scope and the currency column. Year totals should agree with the same months. Export decimal fields as 13000.00 with currency PKR, without display grouping. Test one paisa, a rejected zero input, missing budget, an overrun, a mixed legacy month and an older client. Never mix unrelated currencies in a sum.
+
+**Release gate.** Layout prototypes may use synthetic PKR. Finance cannot pass real-data acceptance until the backend, budget attribution, export, stale-client behaviour and existing-record policy are verified. A web-first redesign must not break previous mobile installs.
+
+    Office expenses              [Period]   Yearly overview   Record expense
+    December spend          Monthly budget          Remaining or over
+    PKR 13,000.00           PKR 15,000.00           PKR 2,000.00 remaining
     Expenses       [Search] [Category] [Method] [Status] [Apply]    Export
-    4 matching records · £140.00 active spend in this view
+    1 matching record · PKR 499.50 active spend in this view
     Date     Description / payee     Category     Method    Status      Amount   …
-    08 Dec   Office supplies         Office       Cash      Active      £42.00
+    08 Dec   Office supplies         Supplies     Cash      Active      PKR 499.50
     By category                                     By payment method
 
 Synthetic geometry only. Actual controls follow current capabilities. Give ledger date 104, amount 128, status 104, action 48 and description the flexible space. When room runs out move method and category under description, then use labelled rows. Align amount with title. Never abbreviate money. Do not add month comparisons to payloads lacking them.
@@ -85,11 +246,21 @@ Synthetic geometry only. Actual controls follow current capabilities. Give ledge
 |---|---|---|
 | `/admin/finance` | `app/admin/finance.tsx` | Separate entry from review using existing expense-entry anchor and clearly headed form. Preserve direct links and validation-open state. Keep total above filters and subset next to results. Test voided items, filtered zero, previous month and unconfirmed submission. |
 | `/admin/finance-year` | `app/admin/finance-year.tsx` | Align month, spend, supplied budget and variance in a table. Optional thin bars share a zero baseline and have text equivalents. Mark missing months distinctly. Keep year and CSV scope together. Check year boundary and large values. |
-| `/admin/finance/:id/receipt` | `app/admin/expense-receipt.tsx` | Show expense context before attachment state. Selected local file and stored private receipt need distinct labels. Separate download, replace and removal. Test denied download and cancelled removal without leaking a preview. |
+| `/admin/finance/:id/receipt` | `app/admin/expense-receipt.tsx` | Show expense context before attachment state. Selected local file and stored private receipt need distinct labels. Separate attachment from download. Test denied download and cancelled file selection without leaking a preview. |
 | `/admin/leads/:id/payments` | `app/admin/payment-references.tsx` | Customer reference history belongs to the enquiry. Show state and version before change form, evidence below. Unconfirmed inspection stays persistent. Never represent a status as money collected. |
 | `/admin/payment-recovery` | `app/admin/payment-recovery.tsx` | Inspection queue needs age, event state and permitted record link together. Separate verified and pending evidence with text. No new repair or unlock action. Verify owner-only and feature-off cases. |
 
-**Entry and budget detail.** Group amount in GBP with expense date, then purpose and beneficiary, category and method, reference and optional detail as available. Keep precision, duplicate prevention and existing dirty guards. When copying an expense explicitly label it new. Place void reason away from normal save. For budget show selected month, current and proposed values before commit. Preserve missing versus zero budget. A negative remainder reads as over budget with absolute value and text. Use “Export full month CSV” for the monthly export. The current server export covers the whole month even with filters active. Compare web and phone with identical synthetic totals.
+### Execution cards W005–W009
+
+| ID and destination | Layout and principle | Reading and action order | Exception to demonstrate |
+|---|---|---|---|
+| **W005** · `/admin/finance` | Ledger · Compare | Month and full spend → budget → applied subset → entries → breakdown | Open #expense-entry directly. Pair spentOn with amount, description with category, payee with method, then reference. Preserve inspection after uncertain save. Never offer edit as a replacement for void. |
+| **W006** · `/admin/finance-year` | Ledger · Compare | Year → active spend → month, spend, budget, balance and entries → export | Read across a month at 200% zoom. Check missing budget, zero balance, overrun and December crossing. Match yearly CSV to selected year. |
+| **W007** · `/admin/finance/:id/receipt` | File · Prevent | Expense identity → existing private attachment or file chooser → download or attach | Do not add remove or replace. Cancel local selection and verify the stored file remains distinct. Access denial hides the download. |
+| **W008** · `/admin/leads/:id/payments` | Review · Feedback | Lead → reference and status → status history → proposed status and reason → evidence | Show the affected reference above its own submit. Paginate history independently. Test attempts with missing confirmation and read-only evidence. |
+| **W009** · `/admin/payment-recovery` | Queue · Recognise | Pending evidence scope → entries → open enquiry payments → queue page | Preserve separate empty-page state. Follow a row into payments and back. Never add release, approval or reconciliation buttons. |
+
+**Entry and budget detail.** Group amount in PKR with expense date, then purpose and beneficiary, category and method, reference and optional detail as available. Keep precision, duplicate prevention and existing dirty guards. When copying an expense explicitly label it new. Place void reason away from normal save. For budget show selected month, current and proposed values before commit. Preserve missing versus zero budget. A negative remainder reads as over budget with absolute value and text. Use “Export full month CSV” for the monthly export. The current server export covers the whole month even with filters active. Compare web and phone with identical synthetic totals.
 
 ## W3 Enquiries and high-risk administration
 
@@ -117,13 +288,13 @@ Provide an actual link in the first data column. At narrow sizes keep subject, d
 | `/admin/leads/:id/contact` | `app/admin/contact-profile.tsx` | Label enquiry-specific data and shared contact separately. Place correction impact before submit. Verify linked record navigation retains original enquiry context. |
 | `/admin/leads/:id/duplicate-review` | `app/admin/duplicate-review.tsx` | Two aligned columns for kept and archived record, then linked work and unresolved items. Stack with repeated labels on phones. Never select survivor by colour alone. |
 | `/admin/leads/:id/qualification` | `app/admin/lead-qualification-page.tsx` | Pair qualification state and lost reason with contextual notes. Conditional required fields stay adjacent. Check imported status without forced conversion. |
-| `/admin/leads/:id/handoff` | `app/admin/lead-handoff.tsx` | Show current and proposed assignee above handoff note and reason. Preserve team scope and destructive warning. Test stale staff selection. |
+| `/admin/leads/:id/handoff` | `app/admin/lead-handoff.tsx` | Show selected recipients above an internal note. Preserve team scope. This creates notices and does not change assignment. Test stale staff selection. |
 | `/admin/leads/:id/handoff-inspection` | `app/admin/handoff-inspection.tsx` | Present pending assignment audit as ordered evidence. Do not style inspection as an execution button. Unresolved stays visible. |
 | `/admin/leads/:id/tags` | `app/admin/lead-tags.tsx` | Render current removable tags separately from add input and change reason. Long tag names wrap. Removal has a unique accessible label. |
 | `/admin/leads/:id/education-profile` | `app/admin/lead-education-profile.tsx` | Group study goal, intake and academic fields as supplied. Keep empty optional information quiet in read mode. Check long institution names. |
 | `/admin/leads/:id/immigration-profile` | `app/admin/lead-immigration-profile.tsx` | Lead with relevant destination and case-specific fields. Keep service-specific warnings near edits. No education assumptions. |
 | `/admin/leads/:id/custom-fields` | `app/admin/lead-custom-fields.tsx` | Render type-specific labels and choices in definition order. Show missing values distinctly. Verify required and inactive choices. |
-| `/admin/leads/:id/message-templates` | `app/admin/lead-message-templates.tsx` | Channel and selected template above message preview. Distinguish preview, copy and actual external action. Never report delivery on copy. |
+| `/admin/leads/:id/message-templates` | `app/admin/lead-message-templates.tsx` | Channel and selected template above message preview. Distinguish preparation from opening the external channel. Never report delivery on launch. |
 | `/admin/leads/:id/communication` | `app/admin/lead-communication.tsx` | Group each channel with state, scope and reason. Unknown permission is explicit. No marketing-consent inference. |
 | `/admin/communication-review` | `app/admin/communication-review.tsx` | Put flagged permission and reason beside enquiry, filter context above queue. Return to same page after inspection. |
 | `/admin/leads/:id/next-action` | `app/admin/lead-next-action.tsx` | Current obligation and due date above any exception. Show expiry and reason in separate manager area. Verify expired exception. |
@@ -134,6 +305,41 @@ Provide an actual link in the first data column. At narrow sizes keep subject, d
 | `/admin/leads/:id/documents` | `app/admin/documents.tsx` | Group requirement, status, expiry and current version, then history and replacement. Keep private download and review separate. Test denied access and missing file. |
 | `/admin/leads/:id/document-requests` | `app/admin/document-requests.tsx` | Show recorded requests with date and channel. Separate logging from dispatch. Older entries retain chronological context. |
 | `/admin/document-expiry` | `app/admin/document-expiry-review.tsx` | Time-to-expiry text before file action. Distinguish expired, upcoming and unavailable. Returning from document preserves scope. |
+
+### Execution cards W010–W039
+
+| ID and destination | Layout and principle | Reading and action order | Exception to demonstrate |
+|---|---|---|---|
+| **W010** · `/admin/leads` | Queue · Recognise | Saved view → query and applied filters → selection scope → contact, service, stage, owner and next date | New mode groups name, email, phone, service, destination and notes before existing submission. Keep priority readable. Test changing a page with selection and preserving manager-only settings. |
+| **W011** · `/admin/pipeline` | Queue · Navigate | Pipeline heading → stage label and count → linked records → lane pagination | Bound scrolling to board. Tab through a long stage and verify focused item scrolls into view. A lane change must not reset other lane cursors. |
+| **W012** · `/admin/claim-queue` | Queue · Prevent | Eligibility → permitted summary → Claim enquiry → confirmed contact availability | Do not reveal contact before claim. Simulate concurrent claim and unconfirmed claim. Keep reconciliation instruction in the affected row. |
+| **W013** · `/admin/csv-review` | Review · Feedback | File and delimiter → field map → status and counsellor decisions → validation → target check → private stage → job lookup | Show local versus remote boundary before the first remote action. Keep explicit unassigned choice. Simulate missing recoverable job support, stale reference and unknown stage result. Never run a production job. |
+| **W014** · `/admin/lead-bulk-followups` | Form · Prevent | Selected set → title → due instant and applicable reminder → review → per-record result | Keep batch identity through failure. Confirm count equals submitted subset, with row-level explanation for each skipped record. |
+| **W015** · `/admin/lead-bulk-tags` | Form · Prevent | Affected set → add or remove → exact tag → reason → result | Repeat operation verb at submit. Test mixed eligibility and a tag with spaces. Never silently apply to a different page. |
+| **W016** · `/admin/lead-tag-backfill` | Review · Prevent | Verification scope → discrepancy → membership or enquiry evidence → current supported repair | Separate review, retirement and reconciliation. Read a cursor page with zero discrepancies and preserve the next scan. Never run a live repair. |
+| **W017** · `/admin/leads/:id` | File · Group | Identity and archive state → contact facts → conversation → management → follow-up | On phone expose the next due action above long history. Existing appointment, task and application links keep lead context. Test daily, weekly and monthly repeat labels in the composer. |
+| **W018** · `/admin/leads/:id/activity` | Queue · Navigate | Lead breadcrumb → activity in source order → correction link on eligible notes → older page | Preserve the boundary between pages and original actor. Simulate no visible events but more history. Do not expose a correction link for other events. |
+| **W019** · `/admin/leads/:id/notes/:noteId` | Review · Prevent | Affected note → latest text → previous revisions → correction and reason → outcome | Long multiline content wraps with preserved paragraphs. On conflict retain unsent text and distinguish reload from resubmit. |
+| **W020** · `/admin/leads/:id/contact` | File · Recognise | Enquiry facts → confirmed shared contact → linked enquiries → permitted correction | Keep group and individual values visibly labelled. Compare a changed phone across linked enquiries. A possible match is never shown as confirmed. |
+| **W021** · `/admin/leads/:id/duplicate-review` | Review · Compare | Would archive and would retain → differing fields → linked work → follow-up moves → final consequence | Stack field pairs together on narrow screens. Test a pending prior move and stale target. Preserve all existing movement prerequisites and reasons. |
+| **W022** · `/admin/leads/:id/qualification` | Form · Group | Current qualification → result → conditional lost reason → context → reason for change | Keep context distinct from audit reason. Check archived duplicate read-only rendering and a result requiring a lost reason. |
+| **W023** · `/admin/leads/:id/handoff` | Form · Recognise | Enquiry → eligible staff and selected count → handoff note → Save handoff note | Preserve up to ten mentions across Load more staff. At limit explain the cap. Success describes the note and notices, never a reassignment. |
+| **W024** · `/admin/leads/:id/handoff-inspection` | Review · Feedback | Pending audit scan → record identifiers → selected audit → Inspect → evidence | Label the inspected identifier separately from the enquiry. Empty scan can still have more activity. Inspection never promises repair. |
+| **W025** · `/admin/leads/:id/tags` | Form · Choice | Current tags → add or remove → exact tag → reason → change | Keep the control for remove visibly distinct from deleting an enquiry. Check no tags, duplicates and read-only archive. |
+| **W026** · `/admin/leads/:id/education-profile` | Form · Group | Study context → existing education field groups → change reason → save | Preserve source field types and optional blanks. Verify a long course value and a failed save with the reason still visible. |
+| **W027** · `/admin/leads/:id/immigration-profile` | Form · Group | Immigration context → existing profile values → change reason → save | Check that the study form is absent when not appropriate. Preserve current labels and privacy settings on compact screens. |
+| **W028** · `/admin/leads/:id/custom-fields` | Form · Recognise | Definition label and type → current value → applicable stage rules → field change | Keep one versioned control per definition. If a definition changed, explain the stale field before another attempt. Test multi-line choice labels. |
+| **W029** · `/admin/leads/:id/message-templates` | Review · Prevent | Channel and template → message text → Prepare → Open channel app | Separate preparation from external opening. A closed external app provides no delivery evidence. Check no templates and no valid permission. |
+| **W030** · `/admin/leads/:id/communication` | Form · Recognise | Preferred name and channel → contact details → language and zone → recorded permission → reason | Distinguish channel preference from permission. Check a present phone with unknown consent and no automatic affirmative default. |
+| **W031** · `/admin/communication-review` | Queue · Feedback | Recorded status filter → scanned range → flags → Scan next enquiries | Zero matches in a chunk still permits scanning. Keep the applied filter adjacent to the empty message and on return from a record. |
+| **W032** · `/admin/leads/:id/next-action` | File · Prevent | Current obligation → scheduling link → manager exception, expiry and reason | Separate saving and removing exception from scheduling. Test expired value, explicit offset and insufficient privilege. |
+| **W033** · `/admin/next-action-review` | Queue · Recognise | Scope → issue and subject → review target → first or next page | Identify issue text before action. A clean page does not prove all enquiries have next steps. Test sparse results. |
+| **W034** · `/admin/leads/:id/appointments` | Review · Prevent | Booking and current counsellor → assignment discrepancy → repair reason → assign to current counsellor | Keep orphan draft reasons visible when a booking leaves the page. Verify Keep editing versus explicit discard. |
+| **W035** · `/admin/leads/:id/team-follow-ups` | Queue · Aim | Lead → open follow-ups → assignee and due time → permitted task action | Use one row action per record where supported. After a successful change move focus to that result or the next remaining row. Preserve page. |
+| **W036** · `/admin/leads/:id/consultations` | Form · Recognise | Destination → date held → counsellor who held session → log → history | Distinguish held date from created time. Test a previous counsellor and a different current owner. Report totals must reflect the stored session. |
+| **W037** · `/admin/leads/:id/documents` | File · Prevent | Requirement → private file and expiry → review → previous and replacement pair → reason | Keep upload, review and link versions as separate forms. Check that choosing a replacement does not imply deletion or publication. |
+| **W038** · `/admin/leads/:id/document-requests` | Form · Feedback | Category → channel → optional note → Record request → dated history | A recorded request is a log. Check an empty history segment with an older scan available. Do not show a delivery checkmark. |
+| **W039** · `/admin/document-expiry` | Queue · Feedback | Availability → expiry window → current documents → Review documents → next | Unavailable review, no current documents and expired entries need three distinct presentations. Restart review resets only the intended scan. |
 
 ## W4 Scheduling, team work and cases
 
@@ -152,6 +358,23 @@ Provide an actual link in the first data column. At narrow sizes keep subject, d
 | `/admin/applications/:id/tracking` | `app/admin/case-tracking.tsx` | Group application facts and editable milestones, align date labels and zone. Empty milestone is unknown. Verify saved value survives return. |
 | `/admin/applications/:id/follow-ups` | `app/admin/case-followups.tsx` | Keep parent case visible above existing tasks and separate creation form. Use consistent due column and linked task path. Test cancellation and pagination. |
 
+### Execution cards W040–W051
+
+| ID and destination | Layout and principle | Reading and action order | Exception to demonstrate |
+|---|---|---|---|
+| **W040** · `/admin/tasks` | Queue · Aim | Due scope, type, priority and owner → time and subject → task action → paging | Retain as-of basis. Put assignment repair reason on affected item only. Test assigned-to-colleague and orphaned draft states. |
+| **W041** · `/admin/tasks/:id` | File · Choice | Due time and contact → outcome mode → conditional details → update → delegation | Show interval only for snooze, new date only where applicable. Keep recipient and delegation reason in a separate form. Cancel one without submitting the other. |
+| **W042** · `/admin/notifications` | Queue · Feedback | Newest reminders → unread state → mark read → older results | Announce change once without opening the record. Keep keyboard focus predictable when a row leaves the visible set. |
+| **W043** · `/admin/notifications/overdue-digest` | Report · Recognise | Preview and accessible scope → overdue rows → pages → return | Make preview apparent in heading and empty state. There is no send control. Check no accessible items on a later page. |
+| **W044** · `/admin/appointments` | Schedule · Group | Scope and week link → chronological bookings → meeting detail or existing creation | Keep subject, start and end together. Verify long meeting title, cancellation text and team scoping before entering week mode. |
+| **W045** · `/admin/appointments/week` | Schedule · Navigate | Selected week and zone → personal or permitted team scope → days → independent pages | Show when team pages use reference ordering. Previous week differs from previous page. Verify midnight and keyboard navigation across seven days. |
+| **W046** · `/admin/appointments/:id` | Schedule · Prevent | Booked status → interval and service → attendees → change status or reschedule → reminders | Preserve separate attendee save, conflict reason and end-after-start validation. Non-booked record must not inherit booked-only controls. |
+| **W047** · `/admin/applications` | Queue · Recognise | Case scope → lead and case → course and deadline → case detail | Always differentiate two cases for one lead. Test starting from the partner directory, navigating to a case and returning to the original selection. |
+| **W048** · `/admin/applications/:id` | File · Choice | Institution and applicant → current stage and deadline → checklist, tracking and work → reminders | Keep management reviewer and reminder reason separate from stage save. Distinguish no reviewer from unavailable staff. |
+| **W049** · `/admin/applications/:id/checklist` | Review · Prevent | Current requirements → missing category and due time → internal task or matching template and reason | Clearly state internal task creates no customer contact. Test no incomplete requirement and cancelling template application. |
+| **W050** · `/admin/applications/:id/tracking` | Form · Group | Application reference → conditions → decision → next action → Save tracking details | Preserve line breaks and existing discard guard. Submit failure must not erase conditions or show a false decision. |
+| **W051** · `/admin/applications/:id/follow-ups` | Queue · Aim | Parent case → linked open work → title and due time → create → remaining work link | Keep creation associated with the selected case. Show parent enquiry task-list fallback if further rows exist outside the current view. |
+
 In work.tsx check list/detail × appointments/applications explicitly. Keep appointment-attendees-form and appointment-reminder-select within booking context. Preserve task-action-form, task-reminder-select, follow-up-owner-select and case-reminder-select names, submission targets and guards. Treat display-timezone as a display dependency, never change date conversion for visual consistency.
 
 ## W5 Reporting, people and setup
@@ -164,12 +387,12 @@ Reporting template uses title, scope, date basis, applied filters, partial-data 
 | `/admin/reports/consultations` | `app/admin/consultation-report.tsx` | Keep destination, counsellor and date range together. Rows align completion date, recorded counsellor, destination and enquiry link. Check two counsellors for one destination, one counsellor across destinations and no matches. No reattribution by current lead owner. |
 | `/admin/my-consultations` | `app/admin/my-consultations.tsx` | Personal date range and destination breakdown precede records. Omit manager controls. Return restores original filters. |
 | `/admin/reports/lost-reasons` | `app/admin/lost-reason-page.tsx` | Wrap reasons with right-aligned counts and explicit unspecified group. Place CSV beside its actual scope. Compare totals to source. |
-| `/admin/reports/workload` | `app/admin/workload-report.tsx` | Show allocated volume by owner with readable breakdown and drill-through. Distinguish unassigned. Do not rank performance from volume. |
+| `/admin/reports/workload` | `app/admin/workload-report.tsx` | Show assigned open volume by owner with readable breakdown and drill-through. Explain the population. Do not rank performance from volume. |
 | `/admin/reports/workload/enquiries` | `app/admin/workload-enquiries.tsx` | Keep selected owner and workload slice above results. Restore source filter on return. Check page boundaries. |
 | `/admin/reports/aged-enquiries` | `app/admin/aged-enquiries.tsx` | Put days since record update and actual update date together. Explain age basis once. Do not imply no conversation occurred. |
 | `/admin/reports/stage-age` | `app/admin/stage-age-report.tsx` | Separate current stage from time in stage. Use text for unknown timestamps. Keep page and stage filter aligned. |
 | `/admin/reports/conversion` | `app/admin/cohort-conversion.tsx` | Put cohort period, current converted stage and denominator in one sentence. Label campaign groups. Handle empty denominator and missing labels. |
-| `/admin/reports/application-cohorts` | `app/admin/application-cohorts.tsx` | Show intake rows against current case stage counts. At narrow width stack stages under intake. Distinguish applications from people. |
+| `/admin/reports/application-cohorts` | `app/admin/application-cohorts.tsx` | Show enquiry cohorts by month with case stage counts separately. At narrow width stack stages under their cohort month. Distinguish applications from people. |
 | `/admin/reports/document-readiness` | `app/admin/document-readiness.tsx` | Put readiness and outstanding counts together, with case links underneath. Distinguish absent requirements from completed checklist. |
 | `/admin/reports/follow-up-deadlines` | `app/admin/task-deadline-report.tsx` | Owner and deadline buckets form a labelled matrix. Use actual links with descriptive names for available breakdowns. Verify boundary times. |
 | `/admin/reports/follow-up-deadlines/tasks` | `app/admin/task-deadline-entries.tsx` | Retain bucket and owner above dated task list. Show exact zone and current page. Return preserves scope. |
@@ -184,6 +407,35 @@ Reporting template uses title, scope, date basis, applied filters, partial-data 
 | `/admin/settings/message-templates` | `app/admin/message-templates.tsx` | Channel and name index, full body and reason in editor. Preview visually separate from actual communication. Verify whitespace. |
 | `/admin/settings/custom-fields` | `app/admin/custom-field-settings.tsx` | Show type, label, active state and ordered options. Keep new field creation distinct. Test wrapping and error association for choices. |
 | `/admin/settings/email-delivery` | `app/admin/email-delivery.tsx` | Outbox totals, recent entries and Resend events get separate labelled sections. Distinguish queued, accepted, delivered and failed where provided. Never infer delivery or send mail in UI tests. |
+
+### Execution cards W052–W075
+
+| ID and destination | Layout and principle | Reading and action order | Exception to demonstrate |
+|---|---|---|---|
+| **W052** · `/admin/reports` | Report · Choice | Team or workspace scope → coverage → operational links → connections and intake → permitted exports | Keep detailed lead export separate from aggregate downloads. With truncated results show the limit before any number and preserve blocked export. |
+| **W053** · `/admin/reports/consultations` | Report · Compare | Period, counsellor and destination → grouped counts → dated sessions → linked enquiry | Use one row per supplied counsellor and destination grouping. Compare Italy and Germany for the same counsellor, then return from a customer without changing the filter. |
+| **W054** · `/admin/my-consultations` | Report · Recognise | Personal scope and date bounds → destination summary → summary CSV → sessions | Show own results even if team reports also exist. Check summary download against breakdown rather than current page. |
+| **W055** · `/admin/reports/lost-reasons` | Report · Compare | Loss definition → reason labels and counts → aggregate CSV | Do not clip custom reasons to identical prefixes. Preserve unknown reasons. Compare only against the matching eligible set. |
+| **W056** · `/admin/reports/workload` | Report · Recognise | Assigned open enquiries → owner and count → View enquiries | State that this measures current assigned work. Do not invent an unassigned row. Keep truncation warning above drill-through. |
+| **W057** · `/admin/reports/workload/enquiries` | Queue · Navigate | Selected owner → open enquiries → linked record → workload return | Maintain a visible trail at phone width. On empty last page preserve Previous. Verify a restricted role sees only accessible entries. |
+| **W058** · `/admin/reports/aged-enquiries` | Report · Compare | Record age definition → last update and subject → pages | Keep unknown age distinct from recent. Test a record with updated profile and older contact to expose a misleading last-contact label. |
+| **W059** · `/admin/reports/stage-age` | Report · Compare | Stage definition → current stage and time basis → results by enquiry | Show an unknown start without assigning zero duration. Test a stage label longer than its column and opening a result on page two. |
+| **W060** · `/admin/reports/conversion` | Report · Compare | Cohort months → current converted count and base → source and campaign → aggregate export | Keep remaining sources and campaigns reachable. Do not draw a trend of conversion dates from a current-stage snapshot. |
+| **W061** · `/admin/reports/application-cohorts` | Report · Compare | Enquiry cohort month → with-case and enrolled figures if available → sources → current case stages | Enquiries with cases and cases by stage count different objects. Keep unavailable counts blank with a reason. Suppress aggregate export on incomplete data. |
+| **W062** · `/admin/reports/document-readiness` | Report · Feedback | Checklist coverage warning → current applications → readiness detail → current-page CSV | Label “Export current page CSV”. Unassessed or incomplete evidence must never read as ready. Test page two and suppressed export. |
+| **W063** · `/admin/reports/follow-up-deadlines` | Report · Compare | Open work definition → owner rows → deadline categories → View follow-ups | Keep owner label associated with each bucket. Test an empty report and compare a nonempty bucket with its detail filter. |
+| **W064** · `/admin/reports/follow-up-deadlines/tasks` | Queue · Navigate | Selected deadline group → tasks with due time → open enquiry → return to deadlines | Preserve selected bucket and date basis. A task link must not imply that the enquiry itself is overdue. |
+| **W065** · `/admin/team` | Review · Prevent | Directory → current role, team and access → edit access → explicit scope confirmation | Keep Auth reference legible but secondary. Distinguish global scope from missing team. Verify cancellation before widening access on a fixture. |
+| **W066** · `/admin/timezone` | Form · Feedback | Existing display zone → editable zone and accepted examples → save → result | Say which displayed times change. Do not suggest appointments were rescheduled. Test invalid zone and dirty Back. |
+| **W067** · `/admin/availability` | Schedule · Group | Timezone → working days → paired From and Until → following-day indicator → save | Keep overnight text adjacent to end time. At narrow width repeat day labels above each pair. Check a closed day and cancellation. |
+| **W068** · `/admin/availability/leave` | Schedule · Prevent | Existing ranges → first and last day → add or remove → save days off | Make temporary row removal distinct from saved leave. Check same-day range, invalid order and cancelling navigation. |
+| **W069** · `/admin/partners` | Directory · Choice | Search → name, kind and country → requirements → use for application or manage | Separate picking from editing. Show manage controls only to eligible roles. Preserve lead context through next directory page. |
+| **W070** · `/admin/settings` | Directory · Choice | Environment and rollout facts → personal mail preferences → escalation → response policy | Give each form its own result and save verb. Keep recipient, workdays, zone and working-minute target together. No credential values. |
+| **W071** · `/admin/settings/inactivity` | Form · Recognise | Tracking coverage → enabled state and days → reason → save | Display tracking start next to threshold. Disabled rule and incomplete historical coverage are different conditions. |
+| **W072** · `/admin/settings/checklist-templates` | Form · Group | Checklist name, kind and country → categories → active state → reason | Place change form under selected template. Check long country names, inactive template and conflict. Saving a template does not apply it to a case. |
+| **W073** · `/admin/settings/message-templates` | Form · Prevent | Title and channel → message body → active state → change reason | Preserve line breaks. Verify the preview contains no send affordance. A failed update must not replace another template. |
+| **W074** · `/admin/settings/custom-fields` | Form · Group | Label and type → choices → visibility → required stages → active state | One choice per line with explicit hint. Show stage requirements where configured. Keep creation and editing actions independently named. |
+| **W075** · `/admin/settings/email-delivery` | Report · Feedback | Outbox totals → reference, status and attempts → next attempt → provider event and time | Use traceable reference text with wrapping. Separate suppression from delivery. A queued item with no event stays queued, no synthetic delivery badge. |
 
 ## W6 Publishing
 
@@ -203,6 +455,16 @@ At wide sizes reserve 320 for publication settings and centre a readable editor 
 | `/admin/blogs/:id/edit` | `app/admin/blog-edit.tsx` | Keep title and saved state while scrolling. Group cover, search, canonical and social overrides. Distinguish scheduled from published and verify timezone, recovery and restricted publisher controls. |
 | `/admin/blogs/:id/history` | `app/admin/history.tsx` | Version, date and author list beside selected preview where space allows. Current revision clearly marked. Any restore action names target. Test no history. |
 | `/admin/media` | `app/admin/media.tsx` | Use consistent thumbnail box with object-fit contain for selection review, original dimensions when available, alt and caption labels, public visibility warning. Test missing image and keyboard choice. |
+
+### Execution cards W076–W080
+
+| ID and destination | Layout and principle | Reading and action order | Exception to demonstrate |
+|---|---|---|---|
+| **W076** · `/admin/blogs` | Queue · Choice | Title search, status, section and author → article table → selected batch → archive results | Label selection count with page scope. Test archive with mixed results and restore search on return without hidden selection. |
+| **W077** · `/admin/blogs/new` | Studio · Recognise | Title and body → excerpt → section, author and slug → status and publication time → save | Preview a long slug beside the section. Keep unsaved creation distinct from an existing draft and preserve restricted publication options. |
+| **W078** · `/admin/blogs/:id/edit` | Studio · Prevent | Current state and recovery → article editor → publication → media, metadata and auxiliary actions | Keep sanitisation acknowledgement with source mode. Check dirty main changes block tag edits or duplication. Use a separate title and URL for draft copy. |
+| **W079** · `/admin/blogs/:id/history` | Review · Compare | Current values → revision and time → restorable groups → restore consequence | Spell out which canonical, social and editorial fields stay current. Damaged metadata cannot present a usable restore action. Test no earlier versions. |
+| **W080** · `/admin/media` | Directory · Prevent | Choose image → type and size constraints → alt and caption → upload → private or public state | Keep private preview separate from public URL. Only eligible publishers change visibility. Verify a missing thumbnail, oversized image and keyboard focus after upload. |
 
 Article-media-picker and article-recovery inherit focus return and unsaved draft rules. Keep preview POST and recovery endpoints in current flows. Verify duplicate, formatted paste, nested lists, images without captions, large table, embedded media, long URL and failed preview with synthetic content. Publication controls do not constitute approval to switch Ghost delivery.
 
@@ -265,6 +527,61 @@ Audit root Navbar, components/ui/Navbar, both specialist navbars and footers in 
 | `/immigration/blog` | `app/immigration/routes/blog.tsx` | Titles and dates must remain readable when image is missing. Provide intentional empty and failure treatments. |
 | `/immigration/blog/:slug` | `app/immigration/routes/blog.$slug.tsx` | Retain GhostHtmlContent and section back link. Test wide media, lists, captions and broken embeds. |
 
+### Execution cards W081–W130
+
+| ID and destination | Layout and principle | Reading and action order | Exception to demonstrate |
+|---|---|---|---|
+| **W081** · `/` | Directory · Choice | Identity → Education and Immigration entry links → existing proof → contact | At phone width make both choices obvious before decorative content. Give carousel controls descriptive names, keyboard activation and motion control. |
+| **W082** · `/about` | Reading · Recognise | Company identity → values → story → location → contact | Keep visitor location and contextual links readable with images absent. Inspect heading order and narrow location content. |
+| **W083** · `/contact` | Form · Feedback | Contact options → enquiry fields → attribution → Send message → result | Keep entered details after a validation failure. Check a multiline message with the phone keyboard open. Test in a stub only. |
+| **W084** · `/service-locations` | Directory · Navigate | Service locations → city → available campus link | Open Islamabad by keyboard. Confirm browser Back restores the location entry. |
+| **W085** · `/locations` | Directory · Navigate | Locations alias → shared directory → city link | Use the same element order as W084. Check the alias directly and do not introduce a second canonical target. |
+| **W086** · `/service-locations/islamabad` | Directory · Group | Islamabad campus → address → test preparation programmes → enquiry | Keep campus directions distinct from course CTAs. Ensure both IELTS and TOEFL links identify the test in their accessible name. |
+| **W087** · `/islamabad` | Directory · Navigate | City alias → shared campus identity → programmes | Check direct load without a referring page. Heading and address must match W086. |
+| **W088** · `/locations/islamabad` | Directory · Navigate | Nested location alias → campus → programme link | Check root-relative links on nested entry and browser Back. No separate variant of campus copy. |
+| **W089** · `/service-locations/islamabad/ielts-preparation-in-islamabad` | Reading · Group | IELTS purpose and city → test explanation → modules → existing preparation contact | One heading for each module. Verify section links clear the sticky header and programme remains IELTS on contact. |
+| **W090** · `/service-locations/ielts-preparation-in-islamabad` | Reading · Navigate | Service IELTS alias → programme overview → module links | Reuse W089. Check destination links resolve from this shorter path. |
+| **W091** · `/ielts-preparation-in-islamabad` | Reading · Recognise | Root IELTS city alias → location → modules → contact | Confirm same city, title and contact attribution after direct entry. |
+| **W092** · `/ielts-preparation-islamabad` | Reading · Navigate | Short IELTS alias → same preparation template → return | Preserve existing redirect or canonical behaviour. Test narrow layout from a cold load. |
+| **W093** · `/service-locations/islamabad/toefl-preparation-in-islamabad` | Reading · Group | TOEFL purpose and city → test version guidance → practice sequence → contact | Preserve test-version caveats beside relevant preparation details. Check no IELTS heading or enrolment wording leaks in. |
+| **W094** · `/service-locations/toefl-preparation-in-islamabad` | Reading · Navigate | Service TOEFL alias → matching programme → contact | Reuse W093. Check navigation from service directory and direct URL. |
+| **W095** · `/toefl-preparation-in-islamabad` | Reading · Recognise | Root TOEFL city alias → matching campus → practice | Keep visible test name on phone and preserve attribution on consultation link. |
+| **W096** · `/toefl-preparation-islamabad` | Reading · Navigate | Short TOEFL alias → shared template → return | Check browser Back and canonical metadata against W093. No duplicate content edits. |
+| **W097** · `/education/` | Directory · Choice | Study goal → student services → destinations → partners and proof → consultation | Verify dropdown, carousel pause and keyboard order. Phone menu must not obstruct first destination or focused CTA. |
+| **W098** · `/apply` | Form · Recognise | Root application entry → contextual assessment → existing next step → outcome | Show correct study context on direct load. Preserve source attribution without implying a submitted university application. |
+| **W099** · `/assessment` | Form · Feedback | Root assessment → questions → review or submit as supported → response | Use the shared contact form. Check optional country context, validation and backtracking without changing answers. |
+| **W100** · `/education/contact` | Form · Group | Education contact → current country heading → relevant fields → submission | Check UK and Germany branches plus default. Hidden conditional inputs must not retain focus or display orphan errors. |
+| **W101** · `/education/apply` | Form · Navigate | Education apply alias → existing form sections → return | Maintain campaign and destination context through validation. Test keyboard-only movement to first error. |
+| **W102** · `/education/assessment` | Form · Recognise | Education assessment alias → shared questions → outcome | Verify identical question order for equivalent context and visible change in country-specific heading. Avoid a forked form. |
+| **W103** · `/education/admin` | Frame · Navigate | Legacy admin entry → permitted CRM redirect | No new page. Preserve request checks and disabled legacy action. Confirm no login fields or obsolete forms appear here. |
+| **W104** · `/education/about` | Reading · Group | Education identity → values and story → location → message | Keep existing attribution adjacent to quotations. Test office details on a phone and education navigation on return. |
+| **W105** · `/education/destinations` | Directory · Choice | Study destination prompt → country links → relevant services | Keep country text independent of images. Check New Zealand wrapping and keyboard navigation through last item. |
+| **W106** · `/education/destinations/:slug` | Reading · Recognise | Resolved country → decision questions → evidence and cost tools → consultation | Apply the variant matrix. Verify fallback, unknown slug, country-specific calculations and return from a destination link. |
+| **W107** · `/education/courses` | Directory · Navigate | Course catalogue → name and focus → linked detail | Avoid cutting off distinguishing words in similar titles. Check all visible cards have descriptive links. |
+| **W108** · `/education/courses/:slug` | Reading · Group | Course name → overview → existing study facts → related action | If optional sections are absent, omit empty headings and anchors. Test Course not found and catalogue return. |
+| **W109** · `/education/universities` | Directory · Compare | Existing representation statement → institution names and marks → relevant link | Preserve logo proportions and accessible institution names. Test low-resolution and missing logos without adding unsupported affiliations. |
+| **W110** · `/education/services` | Directory · Choice | Student services → problem each solves → specialist or general route | Check each named service enters its dedicated path. Keyboard users should understand links without reading adjacent descriptions. |
+| **W111** · `/education/services/:slug` | Reading · Navigate | Generic service title → supplied content sections → next step | Generate only anchors for present sections. Test unknown service and protect specialist route precedence. |
+| **W112** · `/education/services/admission` | Reading · Compare | Course decision → similar programme comparison → admission steps → help | Pair comparison labels at narrow width so attributes remain tied to the right course. Keep offer caveats visible. |
+| **W113** · `/education/services/interview-prep` | Reading · Recognise | Interview type → preparation sequence → example conversations → next step | Label scenarios and examples separately. Preserve any selected example while reading long answers. Check keyboard access. |
+| **W114** · `/education/services/scholarships` | Reading · Prevent | Scholarship scope → eligibility → funding limitations → scholarship check | Keep exclusions adjacent to benefits. Test amount wrapping and verify the CTA never implies an award or eligibility decision. |
+| **W115** · `/education/services/visa` | Reading · Group | Visa support → offer versus readiness → documents and stages → assistance | Keep limitations visible before contact. Verify long FAQ content and no sticky action covers the last item. |
+| **W116** · `/education/blog` | Queue · Navigate | Blog heading → search and tags → linked posts → page controls | Changing a tag must visibly update the query. Check empty search, long title and restoration of previous page. |
+| **W117** · `/education/blog/:slug` | Reading · Group | Title and metadata → Ghost body → sharing → existing enquiry and related content | Check table overflow, embeds and image captions. Separate copy-link feedback from lead form feedback. Keep article usable if sharing fails. |
+| **W118** · `/education/privacy-policy` | Reading · Navigate | Privacy heading → collection and use → retention → existing rights and contacts | Maintain the exact approved text. Focus section headings on anchor navigation. Check long addresses wrap. |
+| **W119** · `/education/terms` | Reading · Navigate | Terms heading → sections in original order → contact | Keep heading numbering stable. Confirm zoom does not clip legal language or move the reader into another section. |
+| **W120** · `/education/cookie-policy` | Reading · Recognise | Cookie explanation → current uses → management guidance → contact | Keep visible guidance consistent with existing consent choices. Do not change consent while inspecting the policy. |
+| **W121** · `/immigration/` | Directory · Choice | Immigration heading → visa services → destinations → evidence and contact | Preserve distinction between visitor intent and study intent. Check current section after menu navigation. |
+| **W122** · `/immigration/about` | Reading · Group | Company context → values and story → location → contact | Preserve original quotations and local navigation. Verify the return route is immigration even where shared text matches root About. |
+| **W123** · `/immigration/contact` | Form · Feedback | Consultation heading → visitor details → attribution → book request → outcome | Keep pending state on the actual submit. Never imply a confirmed appointment without a matching response. Test validation and retry with stubs. |
+| **W124** · `/immigration/services` | Directory · Navigate | Service catalogue → title and scope → service detail | Use meaningful link text on similarly styled cards. Test very long titles without equal-height clipping. |
+| **W125** · `/immigration/services/:slug` | Reading · Group | Service title → guidance → related actions and FAQ | Each FAQ trigger names its question and exposes expanded state. Opening a second answer must not lose focus. |
+| **W126** · `/immigration/destinations` | Directory · Choice | Country prompt → destination names → country pages | Keep country identity legible if images fail. Check keyboard and phone navigation to the last destination. |
+| **W127** · `/immigration/destinations/:slug` | Reading · Recognise | Destination → visitor context → guidance → destination FAQ → next step | Repeat country in heading, not in every button. Check unknown destination and return to list. |
+| **W128** · `/immigration/things-to-do` | Reading · Prevent | Current title → placeholder → existing footer | Log content approval as blocked. Do not add placeholder cards or approve public release of invented copy. Preserve navigation. |
+| **W129** · `/immigration/blog` | Directory · Navigate | Blog heading → article titles and dates → reader | Allow a missing image to collapse without covering the headline. Check zero results versus route failure. |
+| **W130** · `/immigration/blog/:slug` | Reading · Group | Article heading → Ghost content → return to immigration blog | Keep media fluid and captions with their image. Test a wide table and missing post separately from empty article text. |
+
 ### Bespoke destination pass
 
 Under app/education/components/destinations, use the named DestinationView modules. Keep their evidence and actual sequence. Check each independently at phone and desktop widths, including section navigation, long content, final action and any local controls.
@@ -286,20 +603,20 @@ Under app/education/components/destinations, use the named DestinationView modul
 | Sweden | Keep qualification checks and language evidence separately addressable. |
 | Spain | Separate award recognition and teaching language. Preserve practical language caveats in reading order. |
 
-### Acceptance scripts for a future implementer
+## Acceptance scripts for a future implementer
 
 | Role and start | Synthetic interaction | Required result |
 |---|---|---|
 | Counsellor, filtered enquiries | Open a record from page two by keyboard, inspect related work, then return | Focus returns to the prior record or meaningful list heading. Applied scope survives. |
 | Manager, bulk work | Select two visible rows on a multipage result, review and simulate mixed outcome | The exact selection scope is stated. Partial failure never produces an all-success banner. |
-| Owner, Finance | Use one active £42 and one void £18 expense. Filter to void only | Month £42, filtered active £0, one visible void. CSV says full month. No £60 active total. |
+| Owner, Finance | Use one active PKR 42.00 and one void PKR 18.00 expense. Filter to void only | Month PKR 42.00, filtered active PKR 0.00, one visible void. CSV says full month. No PKR 60.00 active total. |
 | Editor, article | Change title, insert media, preview, return with older revision present | Recovery, saved draft and current changes remain distinct. No extra publication capability. |
 | Restricted manager, compact width | Open menu, follow a permitted team case, then test denied owner URL with fixtures | No hidden owner label, previous data or transient amount appears. |
 | Public visitor, only if approved | Open a country worksheet, increase zoom, change an input, follow existing consultation link | Values and units remain paired. No page-wide overflow. Entry attribution preserved. |
 
 ## W8 Acceptance and continuation
 
-**Cursor UI-W0 · waiting for explicit implementation approval.** First capture synthetic baselines for W1, W2 and W3 at the current checkout. Start W1 only after approval, then W2 through W6. W7 requires public-site scope. Run W8 on completed scope even if public work is deferred. Pair with [[Mobile UI Redesign]] for terminology, money and permission states. Do not use the native tab bar on desktop.
+**Cursor UI-W0 · waiting for explicit implementation approval.** Capture baselines for the approved scope, starting with W1. Capture W2 and W3 when authorised. Start W1 only after approval, then W2 through W6. W7 requires public-site scope. Run W8 on completed scope even if public work is deferred. Complete approved web work before native redesign. Coordinate with [[Mobile UI Redesign]] for terminology, money and permission states. Do not use the native tab bar on desktop.
 
 1. Read AGENTS.md, the session wall, this cursor and the current package. Diff routes since baseline. Record affected route list and short before evidence. Start at layout.tsx, ui.tsx and admin.css for W1. Deliver one connected workflow through its nested screens per checkpoint. Reuse current navigation and data. If a proposed value is missing, omit it and log the gap.
 2. Use local synthetic fixtures. Capture 1440 × 900 and 390 × 844 per distinct template. Check 1280 × 720, 1024, 768, 320 and zoom up to 400% for shared layouts. Test keyboard only, focus restoration, screen reader names, forced colours and reduced motion. Check no clipped actions, focus hidden behind sticky bars or page-wide horizontal overflow. Verify menus and tables with long labels.

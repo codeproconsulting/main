@@ -11,7 +11,7 @@ This is the working memory for the public website, the CRM at **crm.proconsultin
 
 ## Resume implementation
 
-**Design queue · 13 December 2026.** Open [[Mobile UI Redesign]] and [[Web UI Redesign]] alongside [[Session Wall]]. Both are planning-only pending explicit approval. Once approved, resume the selected package even across context or budget limits. Follow [[05 Maintenance#Design continuation]] before selecting more feature work.
+**Design queue · 13 December 2026.** Open [[Web UI Redesign]] first, then [[Mobile UI Redesign]], alongside [[Session Wall]]. Web takes priority. Office Finance reports must use PKR. The current GBP implementation still needs a compatible data and client transition before Finance acceptance. Both are planning-only pending explicit approval. Once approved, resume the selected package even across context or budget limits. Follow [[05 Maintenance#Design continuation]] before selecting more feature work.
 
 Open [[Session Wall]] first when continuing work. It tracks one feature, acceptance evidence, failures, and exact next actions. [[Feature Ledger]] tracks the complete scope across sessions.
 
