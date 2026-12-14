@@ -40,3 +40,8 @@ Native source stores a SHA-256 intent digest alongside new owner- and lead-bound
 ## Mobile dependency patch · 14 December
 
 Updated the locked compatible patch releases for three transitive Expo dependencies flagged by npm audit. The subsequent production-dependency audit reported zero known vulnerabilities at this checkpoint. This does not establish device or release acceptance.
+
+
+## Owner inspection comparison · 14 December
+
+The existing owner-scoped read-only inspection response now includes the recorded status-change reason. Web and native source show the recorded reference and reason so an owner can compare the private server evidence with the intended change. The inspection remains no-store and role-gated. It does not establish whether a write can still arrive, authenticate an offline operator plan, clear a marker or release locks. Synthetic service, route and web component tests pass; target, browser and device acceptance remain pending.

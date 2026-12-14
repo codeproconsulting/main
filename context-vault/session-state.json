@@ -23,7 +23,7 @@
       "id": "PAYMENT-CLIENTS",
       "description": "Connect owner-only web and mobile workflows.",
       "status": "pending",
-      "evidence": "Native 99fee69 and dependency patch 8deaa08 local only. Typecheck, lint, 472 tests and Android export pass; npm production audit reports zero known vulnerabilities after compatible patches. Device and supervised disposition remain pending."
+      "evidence": "Owner-only read-only inspection now presents the recorded reference and change reason in web and native source; native 5f801b8 local only. Focused service/API/UI tests, mobile typecheck, lint, 472 tests and Android export, plus web general verification pass. Authenticated supervised disposition and device/target acceptance remain pending."
     },
     {
       "id": "PAYMENT-RELEASE",
@@ -521,26 +521,26 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:31:32.264Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-deTXf6/typecheck.log"
+      "checkedAt": "2026-12-14T05:34:20.355Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qn8hBh/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:32:28.089Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-deTXf6/test.log"
+      "checkedAt": "2026-12-14T05:35:16.738Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qn8hBh/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:32:35.130Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-deTXf6/build.log"
+      "checkedAt": "2026-12-14T05:35:23.875Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-qn8hBh/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T05:32:42.987Z",
-  "verifiedSourceFingerprint": "b3a2932c4b1cb894d444ffb8c52d739c268ed3713b5913ed1450fc06574b8c1b",
+  "updatedAt": "2026-12-14T05:35:31.255Z",
+  "verifiedSourceFingerprint": "8c610d0585c15d3ffd6ace5a21c2102ade854447effbec7031b6cff3ea953990",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
