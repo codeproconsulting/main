@@ -701,3 +701,7 @@ A local loopback service supplied synthetic sessions to the unmodified applicati
 ### W0 matched ledger and report traces · 14 December 2026
 
 The pre-W1 and current revisions used the same loopback synthetic service for a populated owner ledger and manager report. Both preserved active/void totals and keyboard report disclosure as detailed in [[Sessions/2026-12-13-web-redesign]]. The fixture used legacy GBP only; PKR transition remains separate. W0/W1 remain in progress.
+
+### W0 matched lookup and draft traces · 14 December 2026
+
+A two-record query-aware local fixture and a stale private recovery draft were compared in baseline and current previews. Both narrowed a counsellor search to the same record, but returned to an unfiltered list with page focus; track the existing context/focus gap in W3. Both kept stale recovery separate and disabled automatic loading, and preserved an unsaved title through reader preview. See [[Sessions/2026-12-13-web-redesign]] for fixture limits. W0/W1 acceptance remains pending.
