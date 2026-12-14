@@ -16,7 +16,7 @@
       "id": "UI-W0",
       "description": "Capture baseline with synthetic roles and viewports.",
       "status": "pending",
-      "evidence": "Matched baseline/current synthetic owner ledger, manager report, counsellor lookup/page-two return, stale editor recovery and populated 390px counsellor overview. Both revisions lose enquiry list context/focus on return (W3 ledger). Other roles, states, viewport captures and target query behavior remain pending."
+      "evidence": "Matched baseline/current synthetic workflow traces, 390px initial selected views and rendered DOM role matrix for seven roles at 390/1440px. Both revisions lose enquiry page/filter/focus on return (W3 ledger). Saved captures and remaining activated/error/return states, actual target queries pending."
     },
     {
       "id": "UI-W1",
@@ -28,7 +28,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete W0 remaining role/state captures and W1 actual browser zoom, screen-reader and accessibility matrix; keep W3 page/filter/focus return gap recorded. Use only non-production services and do not deploy.",
+      "action": "Finish W0 activated/error/return visual captures and W1 actual browser zoom, screen-reader and accessibility matrix. Preserve W3 page/filter/focus gap; use only non-production services and do not deploy.",
       "files": [
         "app/admin/layout.tsx",
         "app/admin/login.tsx",
@@ -530,7 +530,7 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T18:56:44.210Z",
+  "updatedAt": "2026-12-14T18:58:04.318Z",
   "verifiedSourceFingerprint": "e1cc4b89bdb1f5c4b2ef9fe68432a68313b034d66de1ae29b50edc3a05e8f79f",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",

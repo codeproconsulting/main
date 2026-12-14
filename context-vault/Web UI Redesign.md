@@ -725,3 +725,7 @@ The actual local login and logout routes were exercised against synthetic failur
 ### W1 short-height and restricted compact check · 14 December 2026
 
 A synthetic owner reached visible final sidebar controls by keyboard at 1280 × 400. Matched restricted-manager previews at 390px showed the baseline horizontal links and W1 disclosure with no Finance or editorial destinations in either accessibility tree. Actual zoom and screen-reader checks remain pending. [[Sessions/2026-12-13-web-redesign]]
+
+### W0 role/width matrix · 14 December 2026
+
+All seven synthetic role variants were loaded on both revisions at 390 and 1440 CSS pixels. Rendered DOM checks found expected landings and Finance/editorial visibility with no page-wide overflow. These checks are not saved screenshots or complete accessibility acceptance. [[Sessions/2026-12-13-web-redesign]]
