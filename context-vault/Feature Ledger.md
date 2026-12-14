@@ -1393,3 +1393,5 @@ UI-W0/W1 continuation: pre-W1 comparison revision, source action/scope inventory
 14 December 2026 · W0 synthetic trace found that returning from an enquiry using All enquiries leaves focus on the page rather than the prior record or a list heading. Track under W3 enquiry-list focus restoration; scope/filter return and baseline comparison still need representative synthetic data. [[Sessions/2026-12-13-web-redesign]]
 
 14 December 2026 · W0 matched query-aware synthetic comparison: both baseline and current enquiry lookup returned from detail to an unfiltered list with page focus. Preserve search scope and restore meaningful focus in the later W3 enquiry workflow. [[Sessions/2026-12-13-web-redesign]]
+
+14 December 2026 · W0 26-record page-two browser comparison confirmed both baseline and current enquiry lists return to page one and BODY focus after opening the second-page record and using Back. Preserve page and restore meaningful focus in W3; actual Appwrite pagination remains unverified. [[Sessions/2026-12-13-web-redesign]]

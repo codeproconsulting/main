@@ -29,12 +29,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Matched baseline/current synthetic owner ledger, manager report, two-record counsellor lookup, and stale editor recovery. Both versions lose lookup filter and focus on return (W3 ledger). Page-two, compact/state captures and actual target query behavior remain pending. |
+| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Matched baseline/current synthetic owner ledger, manager report, counsellor lookup/page-two return, stale editor recovery and populated 390px counsellor overview. Both revisions lose enquiry list context/focus on return (W3 ledger). Other roles, states, viewport captures and target query behavior remain pending. |
 | UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Local loopback synthetic service exercised real sign-in for seven roles, restricted-manager overview redirect and Finance denial, editor enquiry denial, keyboard sign-out, signed-out Back and GET logout; forced-colours current-page marker added and checked. Actual Appwrite, screen-reader, zoom, remaining state matrix remain pending. Typecheck, full tests and build pass. |
 
 ## Exact next actions
 
-1. Complete W0 compact/state captures and page-two lookup evidence; complete W1 zoom, screen-reader and remaining accessibility/state matrix. Preserve the W3 lookup return gap in the ledger; use only non-production service and do not deploy.
+1. Complete W0 role/state and viewport captures; complete W1 actual zoom, screen-reader and remaining accessibility/state matrix. Preserve the W3 page/filter/focus return gap. Use only non-production services and do not deploy.
    Files: `app/admin/layout.tsx`, `app/admin/login.tsx`, `app/admin/overview.tsx`, `app/admin/admin.css`, `context-vault/Web UI Redesign.md`, `tests/overview-redesign.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `tests/login-redesign.test.mjs`
 
 2. Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.

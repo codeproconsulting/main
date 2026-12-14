@@ -705,3 +705,7 @@ The pre-W1 and current revisions used the same loopback synthetic service for a 
 ### W0 matched lookup and draft traces · 14 December 2026
 
 A two-record query-aware local fixture and a stale private recovery draft were compared in baseline and current previews. Both narrowed a counsellor search to the same record, but returned to an unfiltered list with page focus; track the existing context/focus gap in W3. Both kept stale recovery separate and disabled automatic loading, and preserved an unsaved title through reader preview. See [[Sessions/2026-12-13-web-redesign]] for fixture limits. W0/W1 acceptance remains pending.
+
+### W0 compact and page-two check · 14 December 2026
+
+Matched 390px synthetic counsellor previews showed W1's collapsed navigation and follow-up-first hierarchy against the baseline horizontal navigation and recent-enquiry-first layout. A 26-record page-two trace returned to page one and page focus in both versions; the pre-existing issue remains in the W3 ledger. See [[Sessions/2026-12-13-web-redesign]] for limitations. W0/W1 remain in progress.
