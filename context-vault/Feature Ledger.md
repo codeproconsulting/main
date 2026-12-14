@@ -1387,3 +1387,5 @@ FIN-PAYMENT-REFERENCES-01: native read-only inspection compares visible evidence
 FIN-PAYMENT-REFERENCES-01: separately gated owner-authenticated acknowledgement of completed matching reconciliation is source-staged on web/native; payment timeline events are owner-only. It does not verify device intent, writer drain, clear markers or release locks. Target, browser/device and release remain pending. [[Sessions/2026-12-12-payment-references]]
 
 FIN-PAYMENT-REFERENCES-01: an additional default-off mobile/server comparison binds an owner-supplied fingerprint to current payment evidence, with a separate idempotent private activity. This is not device authentication or permission to clear markers or locks; target/device/release acceptance remains pending. [[Sessions/2026-12-12-payment-references]]
+
+UI-W0/W1 continuation: pre-W1 comparison revision, source action/scope inventory and proposed wide/compact reading order are recorded in [[Sessions/2026-12-13-web-redesign]]. Sixteen synthetic W1 component checks passed. Baseline screenshots, walkthroughs and real browser interaction remain blocked by unavailable local browser access; no phase is marked accepted.

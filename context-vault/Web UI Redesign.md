@@ -671,3 +671,7 @@ A cancelled compact-menu selection no longer retains its focus target after a di
 ### W002 sign-out failure state · 14 December 2026
 
 The POST-only sign-out clears the browser cookie even when remote session revocation cannot be confirmed, then returns to sign-in with a generic warning to contact an administrator. No session identifier or error detail is exposed. The sign-in response is private and no-store. Synthetic server tests cover successful and failed revocation, cookie clearing, cross-origin rejection and GET 405; a component test covers the warning. The result does not prove remote revocation, and real browser/keyboard and live authentication acceptance remain pending.
+
+### W0 source inventory · 14 December 2026
+
+[[Sessions/2026-12-13-web-redesign]] records the pre-W1 parent revision, route/actions/role inventory, wide and compact composition hypotheses, synthetic fixture and exact visual comparison steps. Sixteen focused W1 component tests passed on this continuation. Browser access is still unavailable; no W0 baseline, real keyboard or authenticated role acceptance has been claimed. W0/W1 remain in progress and the next action is the isolated before/after comparison once local browser access is enabled.

@@ -3,47 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-payment-references]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-13-web-redesign]].
 
 ## Resume here
 
-**Session:** 2026-12-12-payment-references
+**Session:** 2026-12-13-web-redesign
 
-**Active feature:** FIN-PAYMENT-REFERENCES-01
+**Active feature:** UI-W1
 
 **State:** in_progress
 
-**Objective:** Provide owner-only customer payment reference and status tracking across web and mobile.
+**Objective:** Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Private owner-only payment reference storage and status changes
-- Lead-scoped web and native workflows with explicit reconciliation
+- W0 synthetic baseline and W1 login, shell and overview
 
 ## Out of scope
 
-- Payment collection, accounting integration, deployment and migration
+- Finance changes, production deployment and public site
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Separately gated owner review can compare an owner-supplied device fingerprint against exact current payment evidence and records it in a separate idempotent owner-only activity. The comparison does not authenticate a device, verify writer drain or clear a marker. Synthetic create/update, mismatch, lost-ack, compatibility and API checks plus full web verification pass; target and distributed-lock acceptance remain pending. |
-| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Native 08c12d7 and 3997cff are local only. Capability-gated review sends the fingerprint only with explicit owner review and permits an entered audit ID when discovery is limited. Native typecheck, lint, 480 tests and Android/iOS exports pass. Device, independent quiescence and safe disposition remain pending. |
-| PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
+| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Pre-W1 parent revision and source inventory/desktop and compact comparison hypotheses recorded in Sessions/2026-12-13-web-redesign. Browser unavailable; synthetic visual capture and scenario traces pending. |
+| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Sign-in, role-scoped shell and overview source staged. 16 focused synthetic component tests passed on 14 December; actual visual, keyboard, screen-reader, authenticated-role and dirty-form acceptance remain pending. |
 
 ## Exact next actions
 
-1. Design and verify a supervised disposition that authenticates the operator and independently establishes writer quiescence. A matching owner-supplied fingerprint is not device authentication and cannot clear a marker or release a lock.
-   Files: `app/admin/payment-reference.server.ts`, `scripts/payment-reconcile.mjs`, `tests/payment-reconcile.test.mjs`, `/Users/fidaali/Proconsulting-App/src/payment-attempt.ts`
+1. Enable local browser access, then compare synthetic isolated previews at the documented pre-W1 parent and current source at desktop and compact widths; verify actual keyboard, dirty-form blocker and permitted roles.
+   Files: `app/admin/layout.tsx`, `app/admin/login.tsx`, `app/admin/overview.tsx`, `app/admin/admin.css`, `context-vault/Web UI Redesign.md`, `tests/overview-redesign.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `tests/login-redesign.test.mjs`
 
-2. Verify the disabled review gates, role isolation, actual Appwrite locking and failure/restart behavior in a disposable target and on a device; resume the W1 synthetic browser baseline when browser access is available.
-   Files: `tests/payment-reference.test.mjs`, `scripts/appwrite-schema.mjs`
-
-3. Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.
-   Files: `context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md`
+2. Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.
+   Files: `context-vault/Web UI Redesign.md`, `deploy/FINANCE-PKR.md`
 
 ## Known risks and unfinished work
 

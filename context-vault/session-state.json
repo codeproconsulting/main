@@ -1,61 +1,51 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-12-payment-references",
+  "sessionId": "2026-12-13-web-redesign",
   "sessionStatus": "in_progress",
-  "activeFeature": "FIN-PAYMENT-REFERENCES-01",
-  "objective": "Provide owner-only customer payment reference and status tracking across web and mobile.",
+  "activeFeature": "UI-W1",
+  "objective": "Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.",
   "scope": [
-    "Private owner-only payment reference storage and status changes",
-    "Lead-scoped web and native workflows with explicit reconciliation"
+    "W0 synthetic baseline and W1 login, shell and overview"
   ],
   "outOfScope": [
-    "Payment collection, accounting integration, deployment and migration"
+    "Finance changes, production deployment and public site"
   ],
   "acceptance": [
     {
-      "id": "PAYMENT-SERVICE",
-      "description": "Provide owner-only scoped payment records with versioned changes, audit and recovery.",
+      "id": "UI-W0",
+      "description": "Capture baseline with synthetic roles and viewports.",
       "status": "pending",
-      "evidence": "Separately gated owner review can compare an owner-supplied device fingerprint against exact current payment evidence and records it in a separate idempotent owner-only activity. The comparison does not authenticate a device, verify writer drain or clear a marker. Synthetic create/update, mismatch, lost-ack, compatibility and API checks plus full web verification pass; target and distributed-lock acceptance remain pending."
+      "evidence": "Pre-W1 parent revision and source inventory/desktop and compact comparison hypotheses recorded in Sessions/2026-12-13-web-redesign. Browser unavailable; synthetic visual capture and scenario traces pending."
     },
     {
-      "id": "PAYMENT-CLIENTS",
-      "description": "Connect owner-only web and mobile workflows.",
+      "id": "UI-W1",
+      "description": "Verify responsive shell, login and overview across roles and input methods.",
       "status": "pending",
-      "evidence": "Native 08c12d7 and 3997cff are local only. Capability-gated review sends the fingerprint only with explicit owner review and permits an entered audit ID when discovery is limited. Native typecheck, lint, 480 tests and Android/iOS exports pass. Device, independent quiescence and safe disposition remain pending."
-    },
-    {
-      "id": "PAYMENT-RELEASE",
-      "description": "Verify private target schema, authorization, device and rollout.",
-      "status": "pending",
-      "evidence": "No target schema, deployment or device checks."
+      "evidence": "Sign-in, role-scoped shell and overview source staged. 16 focused synthetic component tests passed on 14 December; actual visual, keyboard, screen-reader, authenticated-role and dirty-form acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Design and verify a supervised disposition that authenticates the operator and independently establishes writer quiescence. A matching owner-supplied fingerprint is not device authentication and cannot clear a marker or release a lock.",
+      "action": "Enable local browser access, then compare synthetic isolated previews at the documented pre-W1 parent and current source at desktop and compact widths; verify actual keyboard, dirty-form blocker and permitted roles.",
       "files": [
-        "app/admin/payment-reference.server.ts",
-        "scripts/payment-reconcile.mjs",
-        "tests/payment-reconcile.test.mjs",
-        "/Users/fidaali/Proconsulting-App/src/payment-attempt.ts"
+        "app/admin/layout.tsx",
+        "app/admin/login.tsx",
+        "app/admin/overview.tsx",
+        "app/admin/admin.css",
+        "context-vault/Web UI Redesign.md",
+        "tests/overview-redesign.test.mjs",
+        "tests/workspace-shell-redesign.test.mjs",
+        "tests/login-redesign.test.mjs"
       ]
     },
     {
       "order": 2,
-      "action": "Verify the disabled review gates, role isolation, actual Appwrite locking and failure/restart behavior in a disposable target and on a device; resume the W1 synthetic browser baseline when browser access is available.",
+      "action": "Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.",
       "files": [
-        "tests/payment-reference.test.mjs",
-        "scripts/appwrite-schema.mjs"
-      ]
-    },
-    {
-      "order": 3,
-      "action": "Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.",
-      "files": [
-        "context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md"
+        "context-vault/Web UI Redesign.md",
+        "deploy/FINANCE-PKR.md"
       ]
     }
   ],
@@ -539,7 +529,7 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T11:46:33.228Z",
+  "updatedAt": "2026-12-14T11:55:29.215Z",
   "verifiedSourceFingerprint": "cd0ad80669632f739bdd8ba8bbaeadb048314154b0ce1bd9da43e07389664751",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
@@ -584,51 +574,122 @@
       }
     ]
   },
-  "suspendedWebRedesign": {
-    "sessionId": "2026-12-13-web-redesign",
-    "activeFeature": "UI-W1",
-    "objective": "Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.",
+  "suspendedPaymentSession": {
+    "sessionId": "2026-12-12-payment-references",
+    "activeFeature": "FIN-PAYMENT-REFERENCES-01",
+    "objective": "Provide owner-only customer payment reference and status tracking across web and mobile.",
     "scope": [
-      "W0 synthetic baseline and W1 login, shell and overview"
+      "Private owner-only payment reference storage and status changes",
+      "Lead-scoped web and native workflows with explicit reconciliation"
     ],
     "outOfScope": [
-      "Finance changes, production deployment and public site"
+      "Payment collection, accounting integration, deployment and migration"
     ],
     "acceptance": [
       {
-        "id": "UI-W0",
-        "description": "Capture baseline with synthetic roles and viewports.",
+        "id": "PAYMENT-SERVICE",
+        "description": "Provide owner-only scoped payment records with versioned changes, audit and recovery.",
         "status": "pending",
-        "evidence": "Source inventory reviewed; browser inventory on this continuation again reported local browser access unavailable. Synthetic before/after screenshots remain pending."
+        "evidence": "Separately gated owner review can compare an owner-supplied device fingerprint against exact current payment evidence and records it in a separate idempotent owner-only activity. The comparison does not authenticate a device, verify writer drain or clear a marker. Synthetic create/update, mismatch, lost-ack, compatibility and API checks plus full web verification pass; target and distributed-lock acceptance remain pending."
       },
       {
-        "id": "UI-W1",
-        "description": "Verify responsive shell, login and overview across roles and input methods.",
+        "id": "PAYMENT-CLIENTS",
+        "description": "Connect owner-only web and mobile workflows.",
         "status": "pending",
-        "evidence": "W1 source includes sign-in, role-scoped shell, overview and an unconfirmed remote sign-out warning. Synthetic POST-only, origin, cookie, sign-out failure and login presentation checks pass; full typecheck, test and build pass. Actual visual, keyboard, screen-reader and authenticated role acceptance remain pending."
+        "evidence": "Native 08c12d7 and 3997cff are local only. Capability-gated review sends the fingerprint only with explicit owner review and permits an entered audit ID when discovery is limited. Native typecheck, lint, 480 tests and Android/iOS exports pass. Device, independent quiescence and safe disposition remain pending."
+      },
+      {
+        "id": "PAYMENT-RELEASE",
+        "description": "Verify private target schema, authorization, device and rollout.",
+        "status": "pending",
+        "evidence": "No target schema, deployment or device checks."
       }
     ],
     "nextActions": [
       {
         "order": 1,
-        "action": "Capture W0 parent-revision baseline and current W1 at desktop and phone widths with synthetic roles in an available browser. Verify real keyboard focus, blocked navigation, sign-in errors and role-specific overview.",
+        "action": "Design and verify a supervised disposition that authenticates the operator and independently establishes writer quiescence. A matching owner-supplied fingerprint is not device authentication and cannot clear a marker or release a lock.",
         "files": [
-          "app/admin/layout.tsx",
-          "app/admin/login.tsx",
-          "app/admin/overview.tsx",
-          "app/admin/admin.css",
-          "context-vault/Web UI Redesign.md",
-          "tests/overview-redesign.test.mjs",
-          "tests/workspace-shell-redesign.test.mjs",
-          "tests/login-redesign.test.mjs"
+          "app/admin/payment-reference.server.ts",
+          "scripts/payment-reconcile.mjs",
+          "tests/payment-reconcile.test.mjs",
+          "/Users/fidaali/Proconsulting-App/src/payment-attempt.ts"
         ]
       },
       {
         "order": 2,
-        "action": "Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.",
+        "action": "Verify the disabled review gates, role isolation, actual Appwrite locking and failure/restart behavior in a disposable target and on a device; resume the W1 synthetic browser baseline when browser access is available.",
         "files": [
-          "context-vault/Web UI Redesign.md",
-          "deploy/FINANCE-PKR.md"
+          "tests/payment-reference.test.mjs",
+          "scripts/appwrite-schema.mjs"
+        ]
+      },
+      {
+        "order": 3,
+        "action": "Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.",
+        "files": [
+          "context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md"
+        ]
+      }
+    ]
+  },
+  "suspendedDocumentEmail": {
+    "sessionId": "2026-12-14-document-email",
+    "activeFeature": "CASE-DOC-EMAIL-01",
+    "objective": "Provide an explicit consent-controlled document-request email workflow on web and native using the existing Resend outbox.",
+    "scope": [
+      "Versioned staff-triggered document request, consent and recipient checks, durable outbox delivery and scoped status on web/native"
+    ],
+    "outOfScope": [
+      "Automatic customer contact, real provider delivery, target provisioning and deployment"
+    ],
+    "acceptance": [
+      {
+        "id": "DOC-EMAIL-SERVICE",
+        "description": "Queue and deliver only explicitly reviewed, currently permitted document-request emails with deterministic retry and current access/consent checks.",
+        "status": "pending",
+        "evidence": "Not implemented. Must preserve existing staff reminder and digest behavior; no actual customer message is sent during development."
+      },
+      {
+        "id": "DOC-EMAIL-CLIENTS",
+        "description": "Offer explicit preview, permission confirmation, queue and honest delivery status on web and native.",
+        "status": "pending",
+        "evidence": "Not implemented. No automatic sending or delivery claim."
+      },
+      {
+        "id": "DOC-EMAIL-RELEASE",
+        "description": "Verify private schema, real provider, consent, target concurrency and device behavior before enabling.",
+        "status": "pending",
+        "evidence": "No target schema, provider action, device acceptance or deployment."
+      }
+    ],
+    "nextActions": [
+      {
+        "order": 1,
+        "action": "Implement a default-off, idempotent document-request email queue with scoped case/checklist and explicit email permission checks; protect customer data and uncertain writes.",
+        "files": [
+          "app/admin/case-checklists.server.ts",
+          "app/admin/communication-preferences.server.ts",
+          "scripts/email-outbox.mjs",
+          "scripts/appwrite-schema.mjs"
+        ]
+      },
+      {
+        "order": 2,
+        "action": "Connect explicit preview/queue/status on web and native, and add delivery-time revalidation to the existing Resend worker without affecting staff messages.",
+        "files": [
+          "app/admin/application-checklist.tsx",
+          "app/admin/mobile-api.ts",
+          "scripts/email-worker.mjs",
+          "../Proconsulting-App/src"
+        ]
+      },
+      {
+        "order": 3,
+        "action": "Run targeted and general synthetic checks and leave provider, target, browser and device acceptance pending. Resume suspended payment and W1 gates when their external dependencies are available.",
+        "files": [
+          "context-vault/Sessions/2026-12-12-payment-references.md",
+          "context-vault/Web UI Redesign.md"
         ]
       }
     ]
