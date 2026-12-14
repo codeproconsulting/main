@@ -29,7 +29,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Matched baseline/current synthetic workflow traces, 390px initial selected views and rendered DOM role matrix for seven roles at 390/1440px. Both revisions lose enquiry page/filter/focus on return (W3 ledger). Saved captures and remaining activated/error/return states, actual target queries pending. |
+| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Matched baseline/current synthetic workflows, seven-role rendered DOM matrix at 390/1440px, and compact login error/correction. Both revisions lose enquiry page/filter/focus on return (W3 ledger). Saved captures and remaining activated/error/return states and actual target queries remain pending. |
 | UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Seven synthetic authenticated roles at 390px, compact keyboard route focus, 1280×400 owner sidebar keyboard reach, valid unread reminder with empty work, forced colours, local sign-in/revocation failure and 320px error view checked. Actual zoom, screen-reader, target service and remaining state matrix pending. Typecheck, full tests and build previously passed. |
 
 ## Exact next actions

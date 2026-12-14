@@ -729,3 +729,7 @@ A synthetic owner reached visible final sidebar controls by keyboard at 1280 × 
 ### W0 role/width matrix · 14 December 2026
 
 All seven synthetic role variants were loaded on both revisions at 390 and 1440 CSS pixels. Rendered DOM checks found expected landings and Finance/editorial visibility with no page-wide overflow. These checks are not saved screenshots or complete accessibility acceptance. [[Sessions/2026-12-13-web-redesign]]
+
+### W001 matched error and return · 14 December 2026
+
+At 390px both revisions displayed the same synthetic invalid-sign-in message and reached their respective overview after password correction. W1 focused the alert; baseline left focus at the page. This is a local test-service check, not actual Appwrite or screen-reader acceptance. [[Sessions/2026-12-13-web-redesign]]

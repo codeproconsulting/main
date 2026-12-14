@@ -16,7 +16,7 @@
       "id": "UI-W0",
       "description": "Capture baseline with synthetic roles and viewports.",
       "status": "pending",
-      "evidence": "Matched baseline/current synthetic workflow traces, 390px initial selected views and rendered DOM role matrix for seven roles at 390/1440px. Both revisions lose enquiry page/filter/focus on return (W3 ledger). Saved captures and remaining activated/error/return states, actual target queries pending."
+      "evidence": "Matched baseline/current synthetic workflows, seven-role rendered DOM matrix at 390/1440px, and compact login error/correction. Both revisions lose enquiry page/filter/focus on return (W3 ledger). Saved captures and remaining activated/error/return states and actual target queries remain pending."
     },
     {
       "id": "UI-W1",
@@ -530,7 +530,7 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T18:58:04.318Z",
+  "updatedAt": "2026-12-14T18:59:19.402Z",
   "verifiedSourceFingerprint": "e1cc4b89bdb1f5c4b2ef9fe68432a68313b034d66de1ae29b50edc3a05e8f79f",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
