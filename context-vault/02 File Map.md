@@ -1226,3 +1226,23 @@ Native handoff inspection: `src/HandoffInspection.tsx` and the mobile API client
 `scripts/handoff-repair.mjs` contains the disabled supervised operator repair; `tests/handoff-repair.test.mjs` covers synthetic stale, uncertain and exclusion cases. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 `scripts/handoff-repair.mjs` also contains disabled original-handoff audit review closure; `tests/handoff-repair.test.mjs` covers synthetic scan, conflict and uncertain acknowledgement behavior. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+## Web shell redesign in progress
+
+`app/admin/layout.tsx` owns the responsive navigation disclosure and skip link. `app/admin/login.tsx` and `app/admin/admin.css` contain the staged W1 sign-in and shell presentation. See [[Web UI Redesign#W1 continued checkpoint]] for verification limits.
+
+`tests/overview-redesign.test.mjs` and `tests/workspace-shell-redesign.test.mjs` exercise synthetic W1 role and navigation behaviour. Visual inspection remains pending.
+
+`tests/login-redesign.test.mjs` checks sign-in labels, autocomplete, errors and setup-unavailable presentation.
+
+`app/admin/payment-references.tsx` and native `src/PaymentReferences.tsx` present bounded read-only payment and audit evidence. `tests/payment-inspection-ui.test.mjs` and the native payment screen tests cover its display and frozen-write behaviour.
+
+W1 shell navigation groups and contextual area labels are in `app/admin/layout.tsx`; scoped presentation is in `app/admin/admin.css`. Role and navigation tests are in `tests/workspace-shell-redesign.test.mjs`.
+
+`app/admin/finance.server.ts`, `finance.tsx`, `finance-year.tsx`, `mobile-api.ts` and `scripts/appwrite-schema.mjs` contain the staged PKR currency boundary. `deploy/FINANCE-PKR.md` records rollout dependencies.
+
+
+14 December · `app/admin/payment-reference.server.ts` verifies and records the gated review, `app/admin/payment-references.tsx` and `app/admin/mobile-api.ts` expose it, and `../Proconsulting-App/src/PaymentReferences.tsx` provides the native control. `tests/payment-review-ack.test.mjs` and `tests/payment-review-web.test.mjs` cover synthetic service and web action behavior.
+
+
+14 December · Payment device comparison spans `app/admin/payment-reference.server.ts`, `app/admin/mobile-api.ts`, and `../Proconsulting-App/src/PaymentReferences.tsx`; synthetic service/API/client tests cover the capability.

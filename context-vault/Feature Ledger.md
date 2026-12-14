@@ -1362,3 +1362,28 @@ FIN-PAYMENT-REFERENCES-01 stages separately gated owner-only read-only interrupt
 FIN-PAYMENT-REFERENCES-01 stages minimal owner-bound native attempt markers before dispatch, allowing read-only inspection after reopening. Synthetic storage/account/concurrency/restart checks and 460 native tests pass; explicit supervised marker disposition, device, target and release remain pending. Mobile af75cde local only. [[Sessions/2026-12-12-payment-references]]
 
 FIN-PAYMENT-REFERENCES-01 stages owner-only pending payment audit/history discovery on web/native, with bounded live pages and no writes. Synthetic service, mobile HTTP and background interaction checks pass; target indexes, supervised recovery, device and deployment remain pending. [[Sessions/2026-12-12-payment-references]]
+
+FIN-PAYMENT-REFERENCES-01 stages operator-attested reconciliation of exact already-visible payment writes with private journal, history/audit verification and no lock/payment mutation. Synthetic create, update, mismatch and interruption tests pass. Absent writes, interrupted reconciliation, operator authentication, target and release remain pending. [[Sessions/2026-12-12-payment-references]]
+
+FIN-PKR-01 is source-staged for opt-in web PKR reporting and writes, with rejection of mixed or unverified currency and a temporary old-mobile guard. Synthetic focused checks and full web checks pass. Native PKR, historical-data decisions, schema/target, W2 design and release remain pending. See `deploy/FINANCE-PKR.md`.
+
+
+14 December 2026 · UI-W0/W1: approved and source in progress, with focused synthetic component checks passing. Browser baseline, visual and real keyboard/role acceptance remain pending. FIN-PKR-01 also has staged web and native source, with currency-aware mobile requests, cached summaries and drafts; schema, historical data treatment, device checks and rollout remain pending. See [[Web UI Redesign]] and `deploy/FINANCE-PKR.md`.
+
+UI-W1 continuation: compact-navigation stale focus and absent-reminder layout corrected; 17 synthetic checks pass. Visual baseline and actual keyboard/role acceptance remain pending.
+
+UI-W1 W002 source now reports unconfirmed remote sign-out revocation while clearing the local cookie; synthetic route and component checks pass. Browser, authenticated target and deployment verification remain pending.
+
+FIN-PAYMENT-REFERENCES-01: supervised reconciliation now requires independently reviewed intended status and value; a mismatch stops before writes. Existing mobile markers do not supply original intent. Target and device acceptance remain pending. [[Sessions/2026-12-12-payment-references]]
+
+FIN-PAYMENT-REFERENCES-01: native source adds device-local intent comparison for new payment markers, with legacy markers preserved. Matching is advisory and cannot resolve server uncertainty. Physical device and supervised disposition remain pending. [[Sessions/2026-12-12-payment-references]]
+
+Mobile payment release prerequisite: three transitive dependency patches were updated; the follow-up production npm audit reported zero known vulnerabilities. Device and payment disposition acceptance remain pending.
+
+FIN-PAYMENT-REFERENCES-01: owner-only read-only inspection now exposes the recorded reference and status-change reason for web/native comparison. It does not resolve uncertain writes or release locks. [[Sessions/2026-12-12-payment-references]]
+
+FIN-PAYMENT-REFERENCES-01: native read-only inspection compares visible evidence against new device-bound intent fingerprints; stale or incomplete evidence remains unavailable and no marker is cleared. [[Sessions/2026-12-12-payment-references]]
+
+FIN-PAYMENT-REFERENCES-01: separately gated owner-authenticated acknowledgement of completed matching reconciliation is source-staged on web/native; payment timeline events are owner-only. It does not verify device intent, writer drain, clear markers or release locks. Target, browser/device and release remain pending. [[Sessions/2026-12-12-payment-references]]
+
+FIN-PAYMENT-REFERENCES-01: an additional default-off mobile/server comparison binds an owner-supplied fingerprint to current payment evidence, with a separate idempotent private activity. This is not device authentication or permission to clear markers or locks; target/device/release acceptance remains pending. [[Sessions/2026-12-12-payment-references]]

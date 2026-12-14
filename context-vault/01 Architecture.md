@@ -1221,3 +1221,15 @@ Native appointment notes use a separately gated scoped detail endpoint and versi
 Appointment service classification uses a separate optional appointment field and scoped versioned audit flow; blank denotes unclassified. This is source-staged and gated, pending schema and target acceptance. [[Sessions/2026-12-12-appointment-service]]
 
 A source-only, default-off owner-only customer payment reference service is separate from office expenses; no routes or deployed collection exist yet. [[Sessions/2026-12-12-payment-references]]
+
+Payment reconciliation is source-staged as a separately gated supervised operator command. It verifies an already-visible payment and its private history against a specific audit, journals its work outside the repository, and changes history/audit records only. It does not release locks or resolve absent payments; target and interrupted-operation recovery remain unverified. [[Sessions/2026-12-12-payment-references]]
+
+A separately gated source-stage payment reconciliation recovery mode resumes only an existing deterministic repair activity whose operator declaration and payment/history/audit evidence match. It never changes payments or locks. Synthetic lost-acknowledgement tests pass; disposable-target acceptance is pending. [[Sessions/2026-12-12-payment-references]]
+
+Office Finance has source-stage opt-in PKR handling. Monthly and annual reports reject incompatible expense or budget currencies instead of mixing values. PKR mode blocks older mobile finance clients; a currency-aware native client is source-staged but not released. GBP remains the default. See `deploy/FINANCE-PKR.md`.
+
+
+14 December · Payment owner review: a gated authenticated acknowledgement records a matching completed repair and never clears a device marker, releases a lock, or establishes writer drain. Non-owner activity projections hide payment reference, status and reconciliation event names.
+
+
+14 December · A gated payment review may compare an owner-supplied fingerprint to current evidence and records a separate private activity; it cannot authenticate a device or establish quiescence.
