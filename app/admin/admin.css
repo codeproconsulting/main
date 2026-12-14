@@ -258,3 +258,6 @@
 
 /* Follow-ups lead the compact reading order; desktop retains its summary strip. */
 .crm-overview-content{display:flex;flex-direction:column;gap:24px}.crm-overview-content>.crm-stats{order:-1;margin-bottom:0}@media(max-width:600px){.crm-overview-content>.crm-stats{order:0}}
+
+/* Preserve the current destination when system colours remove backgrounds. */
+@media (forced-colors: active){.crm-sidebar nav a.active{border-inline-start:3px solid Highlight}}

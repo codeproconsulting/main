@@ -30,11 +30,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | UI-W0 | Capture baseline with synthetic roles and viewports. | pending | 14 December: pre-W1 and current isolated synthetic owner overviews rendered; desktop hierarchy compared, and prior compact login viewed. Hydrated fixture required Vite allowlist and removal of unused server imports in copies. Full role/viewport captures and W0 workflow traces remain pending. |
-| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | 14 December: synthetic role navigation, compact keyboard disclosure/Escape, actual timezone component dirty-form stay/leave and destination focus, synthetic login error focus, viewport overflow checks. W004 work now precedes metrics in compact visual and reading order; desktop metrics remain first visually. Typecheck, full tests and build pass. Authentication, role access and remaining accessibility/state matrix remain pending. |
+| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Local loopback synthetic service exercised real sign-in for seven roles, restricted-manager overview redirect and Finance denial, editor enquiry denial, keyboard sign-out, signed-out Back and GET logout; forced-colours current-page marker added and checked. Actual Appwrite, screen-reader, zoom, remaining state matrix remain pending. Typecheck, full tests and build pass. |
 
 ## Exact next actions
 
-1. Continue W0 task traces and W1 authentication/role access, sign-out, zoom, forced-colours, screen-reader and remaining states in local synthetic preview; verify actual server behavior using a non-production test service. Preserve no-production-data and no-deploy constraints.
+1. Complete W0 baseline/current workflow traces with query-aware multi-record synthetic fixtures (counsellor lookup and return, owner populated expense review, manager report, editor draft recovery); complete W1 zoom, screen-reader, login/error and role-state accessibility matrix. Keep non-production service and no-deploy constraints.
    Files: `app/admin/layout.tsx`, `app/admin/login.tsx`, `app/admin/overview.tsx`, `app/admin/admin.css`, `context-vault/Web UI Redesign.md`, `tests/overview-redesign.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `tests/login-redesign.test.mjs`
 
 2. Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.
@@ -266,12 +266,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Mobile retains one account- and lead-bound minimal payment attempt marker until a confirmed write; no owner-facing supervised marker disposition exists yet. Feature gates, secure storage behavior on real devices, target and recovery remain unverified.
 - Payment recovery queue lists at most 25 pending histories and 25 pending audits per live page; entries may overlap or move between pages. It performs no mutation or lock release. New history state and activity event indexes remain unapplied.
 - Payment reconciliation only confirms an already-visible exact-version write; it requires independently drained writers and exclusive maintenance, uses a declared but unauthenticated operator, and never releases locks. Missing records and interrupted reconciliation need a separate procedure.
+- W0 current synthetic enquiry return left focus at the page rather than record or list heading; carry to W3 acceptance. Query-aware synthetic search and filtered return remain unverified.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T18:19:23.344Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YIyOts/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T18:20:28.930Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YIyOts/test.log`
-- **passed**: `npm run build` (2026-12-14T18:20:36.657Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YIyOts/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T18:34:09.025Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T18:35:09.608Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/test.log`
+- **passed**: `npm run build` (2026-12-14T18:35:17.284Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

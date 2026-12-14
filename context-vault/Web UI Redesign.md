@@ -693,3 +693,7 @@ A disposable synthetic child route using React Router's blocker retained entered
 ### W1 compact reading order · 14 December 2026
 
 The populated overview now puts follow-up work before summary metrics in document order, with desktop CSS retaining the summary first visually. The 390px synthetic browser check showed follow-ups first without page-wide overflow; the 1440px check retained the desktop metric strip. Actual timezone-component draft blocking and synthetic sign-in error focus were exercised locally. See [[Sessions/2026-12-13-web-redesign]] for scope and remaining gaps. W0/W1 remain in progress; no deployment occurred.
+
+### W1 authenticated and forced-colour checks · 14 December 2026
+
+A local loopback service supplied synthetic sessions to the unmodified application's authentication and loaders. All seven role variants signed in; restricted-manager redirect and owner-only Finance denial, editor enquiries denial, POST sign-out and GET sign-out behavior were exercised in @Browser. A forced-colours check led to a system-colour current-navigation border. This is local test-double evidence, not target Appwrite or deployment acceptance. Remaining accessibility and W0 workflow evidence is tracked in [[Sessions/2026-12-13-web-redesign]].
