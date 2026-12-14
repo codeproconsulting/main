@@ -29,12 +29,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | 14 December: pre-W1 and current isolated synthetic owner overviews rendered; desktop hierarchy compared, and prior compact login viewed. Hydrated fixture required Vite allowlist and removal of unused server imports in copies. Full role/viewport captures and W0 workflow traces remain pending. |
+| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Matched baseline/current synthetic owner ledger preserved active and void totals and CSV scope; manager report monthly disclosure and count matched. Baseline cache isolation restored hydration. Counsellor query-aware multi-record lookup, editor draft recovery, compact/state captures remain pending. |
 | UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Local loopback synthetic service exercised real sign-in for seven roles, restricted-manager overview redirect and Finance denial, editor enquiry denial, keyboard sign-out, signed-out Back and GET logout; forced-colours current-page marker added and checked. Actual Appwrite, screen-reader, zoom, remaining state matrix remain pending. Typecheck, full tests and build pass. |
 
 ## Exact next actions
 
-1. Complete W0 baseline/current workflow traces with query-aware multi-record synthetic fixtures (counsellor lookup and return, owner populated expense review, manager report, editor draft recovery); complete W1 zoom, screen-reader, login/error and role-state accessibility matrix. Keep non-production service and no-deploy constraints.
+1. Complete W0 baseline/current counsellor lookup with query-aware multi-record fixtures, editor draft recovery and compact/state captures; complete W1 zoom, screen-reader and remaining accessibility/state matrix. Keep non-production service and no-deploy constraints.
    Files: `app/admin/layout.tsx`, `app/admin/login.tsx`, `app/admin/overview.tsx`, `app/admin/admin.css`, `context-vault/Web UI Redesign.md`, `tests/overview-redesign.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `tests/login-redesign.test.mjs`
 
 2. Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.

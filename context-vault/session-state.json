@@ -16,7 +16,7 @@
       "id": "UI-W0",
       "description": "Capture baseline with synthetic roles and viewports.",
       "status": "pending",
-      "evidence": "14 December: pre-W1 and current isolated synthetic owner overviews rendered; desktop hierarchy compared, and prior compact login viewed. Hydrated fixture required Vite allowlist and removal of unused server imports in copies. Full role/viewport captures and W0 workflow traces remain pending."
+      "evidence": "Matched baseline/current synthetic owner ledger preserved active and void totals and CSV scope; manager report monthly disclosure and count matched. Baseline cache isolation restored hydration. Counsellor query-aware multi-record lookup, editor draft recovery, compact/state captures remain pending."
     },
     {
       "id": "UI-W1",
@@ -28,7 +28,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete W0 baseline/current workflow traces with query-aware multi-record synthetic fixtures (counsellor lookup and return, owner populated expense review, manager report, editor draft recovery); complete W1 zoom, screen-reader, login/error and role-state accessibility matrix. Keep non-production service and no-deploy constraints.",
+      "action": "Complete W0 baseline/current counsellor lookup with query-aware multi-record fixtures, editor draft recovery and compact/state captures; complete W1 zoom, screen-reader and remaining accessibility/state matrix. Keep non-production service and no-deploy constraints.",
       "files": [
         "app/admin/layout.tsx",
         "app/admin/login.tsx",
@@ -530,7 +530,7 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T18:35:50.944Z",
+  "updatedAt": "2026-12-14T18:38:11.503Z",
   "verifiedSourceFingerprint": "26f051393c75292f44a97fa95c664209350562e64266300a54d35ca88ba0ed6b",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",

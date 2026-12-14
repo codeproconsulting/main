@@ -697,3 +697,7 @@ The populated overview now puts follow-up work before summary metrics in documen
 ### W1 authenticated and forced-colour checks · 14 December 2026
 
 A local loopback service supplied synthetic sessions to the unmodified application's authentication and loaders. All seven role variants signed in; restricted-manager redirect and owner-only Finance denial, editor enquiries denial, POST sign-out and GET sign-out behavior were exercised in @Browser. A forced-colours check led to a system-colour current-navigation border. This is local test-double evidence, not target Appwrite or deployment acceptance. Remaining accessibility and W0 workflow evidence is tracked in [[Sessions/2026-12-13-web-redesign]].
+
+### W0 matched ledger and report traces · 14 December 2026
+
+The pre-W1 and current revisions used the same loopback synthetic service for a populated owner ledger and manager report. Both preserved active/void totals and keyboard report disclosure as detailed in [[Sessions/2026-12-13-web-redesign]]. The fixture used legacy GBP only; PKR transition remains separate. W0/W1 remain in progress.
