@@ -177,6 +177,29 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
  assert.equal(annualText.trim().split('\r\n').length,13);
  assert.match(annualText,/"2030-12","GBP","0.00","10.00","10.00","0","1"/);
 
+
+ // Currency rollout is opt-in. Existing GBP entries and unlabeled budgets must never be interpreted as PKR.
+ process.env.CRM_OFFICE_CURRENCY='PKR';
+ await assert.rejects(expenseMonth(owner,'2030-12'),e=>e.status===409);
+ await assert.rejects(recordExpense(owner,form({submissionId:'12345678-1234-1234-1234-123456789015',spentOn:'2035-01-01'})),e=>e.status===409);
+ const pkrForm=form({currency:'PKR',submissionId:'12345678-1234-1234-1234-123456789015',spentOn:'2035-01-01',amount:'12500.50'});
+ const pkrId=await recordExpense(owner,pkrForm);assert.equal(rows.get(pkrId).currency,'PKR');assert.equal(rows.get(pkrId).amountMinor,'1250050');
+ await recordExpense(owner,form({currency:'PKR',submissionId:'12345678-1234-1234-1234-123456789016',spentOn:'2035-01-02',amount:'499.50'}));
+ await saveOfficeBudget(owner,'2035-01','15000','0','PKR');assert.equal(budgets.get('2035-01').currency,'PKR');
+ const pkr=await expenseMonth(owner,'2035-01');assert.equal(pkr.currency,'PKR');assert.equal(pkr.totalMinor,1300000);assert.equal(pkr.budget.remainingMinor,200000);
+ assert.match(await(await exportExpenses(owner,'2035-01',async()=>owner)).text(),/"PKR","12500.50"/);
+ const pkrYear=await expenseYear(owner,'2035');assert.equal(pkrYear.currency,'PKR');assert.equal(pkrYear.totalMinor,1300000);
+ const legacyBudget={month:'2036-01',amountMinor:'1000',version:1,updatedBy:'owner'};budgets.set('2036-01',legacyBudget);
+ await assert.rejects(expenseMonth(owner,'2036-01'),e=>e.status===409);
+ await assert.rejects(saveOfficeBudget(owner,'2036-01','20','1','PKR'),e=>e.status===409);assert.deepEqual(budgets.get('2036-01'),legacyBudget);
+ await assert.rejects(recordExpense(owner,form({currency:'PKR',submissionId:'12345678-1234-1234-1234-123456789017',spentOn:'2030-12-01'})),e=>e.status===409);
+ await assert.rejects(voidExpense(owner,id,'Wrong currency','PKR'),e=>e.status===409);
+ process.env.CRM_OFFICE_CURRENCY='GBP';await assert.rejects(expenseMonth(owner,'2035-01'),e=>e.status===409);
+ await assert.rejects(recordExpense(owner,form({currency:'PKR',submissionId:'12345678-1234-1234-1234-123456789018',spentOn:'2037-01-01'})),e=>e.status===409);
+ await assert.rejects(saveOfficeBudget(owner,'2037-01','20','0','PKR'),e=>e.status===409);
+ await assert.rejects(voidExpense(owner,pkrId,'Wrong currency','PKR'),e=>e.status===409);
+ process.env.CRM_OFFICE_CURRENCY='invalid';await assert.rejects(expenseMonth(owner,'2038-01'),e=>e.status===503);
+
  }finally{
  globalThis.fetch=oldFetch;
  for(const k of Object.keys(process.env))if(!(k in oldEnv))delete process.env[k];

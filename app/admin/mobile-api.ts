@@ -78,7 +78,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwrite.server";
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
-import { canUseFinance, expenseYear, exportExpenseYear, exportExpenses, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, inspectExpenseSubmission, voidExpense, saveOfficeBudget } from "./finance.server";
+import { officeCurrency, canUseFinance, expenseYear, exportExpenseYear, exportExpenses, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, inspectExpenseSubmission, voidExpense, saveOfficeBudget } from "./finance.server";
 import {allow,previewDuplicate, resolveDuplicate, moveDuplicateTask, reconcileDuplicateStage, reconcileDuplicatePriority, reconcileDuplicateFollowUp, moveDuplicateConsultation, moveDuplicateApplication, moveDuplicateAppointment, moveDuplicateDocument, repointDuplicateReference, recoverRecurringTask, linkedContactProfile, addNote, activityFor, activityHistoryPage, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 import {unassignedClaimQueue,claimEnquiry} from "./lead-claim.server";
 import {noteHistory,correctNote} from "./note-revisions.server";
@@ -268,6 +268,11 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if ((params.resource === "finance" || params.resource?.startsWith("finance-") || params.resource?.startsWith("expense-receipt")) && officeCurrency() === "PKR" && request.headers.get("X-CRM-Finance-Client") !== "currency-aware-v1") { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance on this app version is unavailable while currency support is updated. Use the web workspace."},409); }
+    if ((params.resource === "finance" && request.method !== "GET" || params.resource === "finance-draft-inspect" || params.resource === "finance-filtered-export" || params.resource === "finance-month-export" || params.resource === "finance-year-export")) {
+      const expected = request.headers.get("X-CRM-Finance-Currency"), currency = officeCurrency();
+      if ((expected && expected !== currency) || (currency === "PKR" && expected !== currency)) { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance currency changed. Reload before continuing."},409); }
+    }
     if(params.resource==='handoff-inspection'){if(process.env.CRM_MOBILE_HANDOFF_INSPECTION_ENABLED!=='true')return reply({error:'Handoff inspection unavailable.'},404);const staff=await mobileStaff(request),leadId=recordId(request,'enquiry'),url=new URL(request.url),audit=url.searchParams.get('audit')||'',after=url.searchParams.get('after')||'';const result=audit?{report:await inspectHandoff(staff,leadId,audit)}:{discovery:await pendingHandoffs(staff,leadId,after)};const fresh=await mobileStaff(request);if(fresh.$id!==staff.$id||!canManage(fresh))return reply({error:'Management access changed.'},403);return reply(result);}
     if(params.resource==='next-action-task-repair'){if(process.env.CRM_MOBILE_NEXT_ACTION_ENABLED!=='true'||process.env.CRM_NEXT_ACTION_ENABLED!=='true')return reply({error:'Follow-up repair is unavailable.'},404);const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:'Management access required.'},403);const id=recordId(request,'enquiry'),result=await leadTaskPage(staff,id,'Open',queuePage(new URL(request.url).searchParams.get('page'))),fresh=await mobileStaff(request);if(!canManage(fresh))return reply({error:'Management access required.'},403);const lead=await leadFor(fresh,id);if(lead.version!==result.leadVersion)return reply({error:'Enquiry changed. Reload.'},409);return reply({leadVersion:result.leadVersion,hasMore:result.hasMore,tasks:result.records.filter(task=>result.repairIds.includes(task.$id)).map(task=>({id:task.$id,title:task.title,dueAt:task.dueAt,version:task.version}))});}
     if(params.resource==='next-action-appointment-repair'){if(process.env.CRM_MOBILE_NEXT_ACTION_ENABLED!=='true')return reply({error:'Appointment repair is unavailable.'},404);const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:'Management access required.'},403);return reply(await leadAppointmentPage(staff,recordId(request,'enquiry'),new URL(request.url).searchParams.get('after')||''));}
@@ -834,6 +839,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if ((params.resource === "finance" || params.resource?.startsWith("finance-") || params.resource?.startsWith("expense-receipt")) && officeCurrency() === "PKR" && request.headers.get("X-CRM-Finance-Client") !== "currency-aware-v1") { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance on this app version is unavailable while currency support is updated. Use the web workspace."},409); }
+    if ((params.resource === "finance" && request.method !== "GET" || params.resource === "finance-draft-inspect" || params.resource === "finance-filtered-export" || params.resource === "finance-month-export" || params.resource === "finance-year-export")) {
+      const expected = request.headers.get("X-CRM-Finance-Currency"), currency = officeCurrency();
+      if ((expected && expected !== currency) || (currency === "PKR" && expected !== currency)) { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance currency changed. Reload before continuing."},409); }
+    }
     if(params.resource==='inactivity-settings'){if(process.env.CRM_MOBILE_INACTIVITY_REVIEW_ENABLED!=='true')return reply({error:'Inactivity review is unavailable.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,4096,'Inactivity policy')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='days,enabled,reason,trackingSince,version')return reply({error:'Invalid inactivity policy.'},400);return reply(await saveInactivityPolicy(staff,body));}
     if(params.resource==='document-follow-up'){if(process.env.CRM_MOBILE_DOCUMENT_FOLLOWUPS_ENABLED!=='true')return reply({error:'Document follow-ups are unavailable.'},404);if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,4096,'Document follow-up')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='caseVersion,category,dueAt,submissionId,version')return reply({error:'Invalid document follow-up.'},400);return reply(await createDocumentFollowUp(staff,recordId(request,'application'),body));}
     if(params.resource==='application-checklist'){if(process.env.CRM_MOBILE_CASE_CHECKLISTS_ENABLED!=='true')return reply({error:'Application checklists are unavailable.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,4096,'Application checklist')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='caseVersion,reason,templateId,templateVersion,version')return reply({error:'Invalid checklist selection.'},400);return reply(await applyApplicationChecklist(staff,recordId(request,'application'),body));}
@@ -1609,8 +1619,9 @@ export function action({ request, params }: ActionFunctionArgs) {
       const raw = await (await boundedBody(request, 8192, "Expense status")).text();
       const body = await Promise.resolve(raw).then(JSON.parse).catch(() => null);
       const keys = ["submissionId", "description", "category", "spentOn", "amount", "payee", "paymentMethod", "reference"];
-      if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(key => !keys.includes(key)) || keys.slice(0, 5).some(key => typeof body[key] !== "string") || keys.slice(5).some(key => body[key] !== undefined && typeof body[key] !== "string")) return reply({error:"Invalid expense fields."}, 400);
-      const form = new FormData(); for (const key of keys) form.set(key, body[key] ?? "");
+      if ((body?.currency && body.currency !== officeCurrency()) || (officeCurrency() === "PKR" && body?.currency !== "PKR")) return reply({error:"Expense currency needs review."},409);
+      if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(key => ![...keys,'currency'].includes(key)) || keys.slice(0, 5).some(key => typeof body[key] !== "string") || keys.slice(5).some(key => body[key] !== undefined && typeof body[key] !== "string")) return reply({error:"Invalid expense fields."}, 400);
+      const form = new FormData(); for (const key of keys) form.set(key, body[key] ?? ""); if (body.currency) form.set("currency",body.currency);
       return reply(await inspectExpenseSubmission(staff, form, refresh));
     }
     if (params.resource === "finance") {
@@ -1618,17 +1629,19 @@ export function action({ request, params }: ActionFunctionArgs) {
       const staff = await mobileStaff(request);
       const body = await (await boundedBody(request, 8192, "Expense")).text().then(JSON.parse).catch(() => null);
       if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "Invalid expense." }, 400);
+      if ((body.currency && body.currency !== officeCurrency()) || (officeCurrency() === "PKR" && body.currency !== "PKR")) return reply({error:"Expense currency needs review."},409);
       if (body.intent === "budget") {
         if (typeof body.month !== "string" || typeof body.amount !== "string" || typeof body.version !== "string") return reply({ error: "Invalid budget." }, 400);
-        await saveOfficeBudget(staff, body.month, body.amount, body.version);
+        await saveOfficeBudget(staff, body.month, body.amount, body.version, body.currency);
         return reply({ saved: true });
       }
       if (body.intent === "void") {
         if (typeof body.id !== "string" || typeof body.reason !== "string") return reply({ error: "Select an expense and reason." }, 400);
-        await voidExpense(staff, body.id, body.reason);
+        await voidExpense(staff, body.id, body.reason, body.currency);
         return reply({ id: body.id });
       }
       const form = new FormData();
+      if (body.currency) form.set("currency",body.currency);
       for (const key of ["submissionId", "description", "category", "spentOn", "amount"]) {
         if (typeof body[key] !== "string") return reply({ error: "Invalid expense fields." }, 400);
         form.set(key, body[key]);

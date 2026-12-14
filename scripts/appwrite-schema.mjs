@@ -21,7 +21,7 @@ export const schema = {
  education_profiles: {fields:{leadId:36,qualification:200,subject:200,score:100,scale:100,completionYear:4,studyGaps:1000,englishTest:200,englishScore:100,targetCountries:500,targetDegree:200,intake:200,budget:200,scholarship:12,refusals:12,notes:4000,version:'integer'},indexes:{intake:['intake']}},
  lead_communication: {fields:{leadId:36,preferredName:100,whatsapp:80,channel:20,language:100,timezone:64,permission:20,doNotContact:'boolean',restrictionNote:1000,version:'integer'},indexes:{}},
  contact_profiles: {fields:{name:200,email:254,phone:80,version:'integer',updatedBy:36},indexes:{}},
- expense_budgets: {fields:{month:7,amountMinor:16,version:"integer",updatedBy:36},indexes:{}},
+ expense_budgets: {fields:{month:7,amountMinor:16,version:"integer",updatedBy:36,currency:3},indexes:{}},
  expenses: {fields:{description:500,category:40,spentOn:10,amountMinor:16,currency:3,recordedBy:36,voidedAt:40,voidedBy:36,voidReason:500,payee:200,paymentMethod:30,reference:100,receiptFileId:36,receiptName:200,receiptMime:100,receiptChecksum:64,receiptScannedAt:40},indexes:{spent:['spentOn']}},
  staff: { fields: {name:200,role:30,active:'boolean',teamId:36,managerScope:12,revocationPending:40,routingAvailability:12,routingCapacity:3,routingSpecialties:4096,reminderEmail:12,digestEmail:12,displayTimezone:64,availabilitySchedule:2048,availabilityLeave:2048,overdueHours:3,firstResponsePolicy:512}, indexes: {active:['active'],role_active:['role','active']} },
  crm_teams: {fields:{name:200,branch:150,status:12},indexes:{}},

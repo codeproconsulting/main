@@ -10,8 +10,22 @@ export const expensePaymentMethods = ["Bank transfer", "Cash", "Card", "Other"];
 export type Expense = { $id: string; description: string; category: string; spentOn: string; amountMinor: string; currency: string; recordedBy: string; payee?: string; paymentMethod?: string; reference?: string; voidedAt?: string; voidedBy?: string; voidReason?: string };
 export const canUseFinance = (staff: Staff) => staff.active && staff.role === "owner" && !staff.revocationPending;
 
-type OfficeBudget = { month: string; amountMinor: string; version: number; updatedBy: string };
-function amountInPence(amount: string) {
+type OfficeBudget = { month: string; amountMinor: string; version: number; updatedBy: string; currency?: string };
+// PKR remains opt-in until both clients and the optional budget attribute are deployed.
+export function officeCurrency(): "GBP" | "PKR" {
+ const currency = process.env.CRM_OFFICE_CURRENCY || "GBP";
+ if (currency !== "GBP" && currency !== "PKR") throw new Response("Office currency configuration needs review.", {status:503});
+ return currency;
+}
+export function assertOfficeCurrency(expected: string | null | undefined) {
+ const currency = officeCurrency();
+ if ((expected && expected !== currency) || (currency === "PKR" && expected !== currency)) throw new Response("Finance currency changed. Reload before continuing.", {status:409});
+ return currency;
+}
+function validateBudgetCurrency(budget: OfficeBudget | null, currency: "GBP" | "PKR") {
+ if (budget && (budget.currency || "GBP") !== currency) throw new Response("This budget has a different or unverified currency. Ask an administrator to review it.", {status:409});
+}
+function amountInMinorUnits(amount: string) {
   if (!/^(?:0|[1-9]\d{0,6})(?:\.\d{1,2})?$/.test(amount)) throw new Response("Enter an amount with up to two decimal places.", { status: 400 });
   const [whole, fraction = ""] = amount.split(".");
   const value = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
@@ -22,22 +36,25 @@ async function readBudget(month: string) {
   try { return await getDocument<OfficeBudget>("expense_budgets", month); }
   catch (error) { if (error instanceof AppwriteError && error.status === 404) return null; throw error; }
 }
-export async function saveOfficeBudget(staff: Staff, month: string, amount: string, expectedVersion: string) {
+export async function saveOfficeBudget(staff: Staff, month: string, amount: string, expectedVersion: string, expectedCurrency?: string) {
   allow(canUseFinance(staff));
   if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month) || !/^(?:0|[1-9]\d*)$/.test(expectedVersion)) {
     throw new Response("Choose a valid month and reload its current budget.", { status: 400 });
   }
-  const amountMinor = amountInPence(amount);
+  const amountMinor = amountInMinorUnits(amount);
   return serialized(`budget:${month}`, () => serialized(staffAccessLock, async () => {
     const actor = await getDocument<Staff>("staff", staff.$id);
     allow(canUseFinance(actor));
     const current = await readBudget(month);
+    const currency = assertOfficeCurrency(expectedCurrency);
+    validateBudgetCurrency(current, currency);
+    await expenseMonth(actor, month);
     const version = current?.version ?? 0;
     if (version !== Number(expectedVersion)) {
       if (version === Number(expectedVersion) + 1 && current?.amountMinor === amountMinor && current.updatedBy === staff.$id) return;
       throw new Response("The budget changed. Reload the month before saving.", { status: 409 });
     }
-    const values = { month, amountMinor, version: version + 1, updatedBy: staff.$id };
+    const values = { month, amountMinor, version: version + 1, updatedBy: staff.$id, ...(currency === "PKR" ? {currency} : {}) };
     await audit(actor, month, "budget", "Office budget change requested", { before: current?.amountMinor ?? "", after: amountMinor, version: values.version });
     try {
       if (current) await updateDocument("expense_budgets", month, values);
@@ -50,6 +67,7 @@ export async function saveOfficeBudget(staff: Staff, month: string, amount: stri
 }
 
 function expenseSubmission(staff: Staff, form: FormData) {
+  const currency = assertOfficeCurrency(field(form, "currency", 3));
   const submissionId = field(form, "submissionId", 36);
   const description = field(form, "description", 500);
   const category = field(form, "category", 40);
@@ -64,9 +82,9 @@ function expenseSubmission(staff: Staff, form: FormData) {
       !/^(?:0|[1-9]\d{0,6})(?:\.\d{1,2})?$/.test(amount)) {
     throw new Response("Enter a description, category, valid date and amount with up to two decimal places.", { status: 400 });
   }
-  const amountMinor = amountInPence(amount);
+  const amountMinor = amountInMinorUnits(amount);
   const id = createHash("sha256").update(staff.$id + ":" + submissionId).digest("hex").slice(0, 32);
-  const values = { description, category, spentOn, payee, paymentMethod, reference, amountMinor, currency: "GBP", recordedBy: staff.$id };
+  const values = { description, category, spentOn, payee, paymentMethod, reference, amountMinor, currency, recordedBy: staff.$id };
   return { id, values };
 }
 
@@ -88,7 +106,10 @@ export async function recordExpense(staff: Staff, form: FormData) {
   allow(canUseFinance(staff));
   const { id, values } = expenseSubmission(staff, form);
   return serialized(staffAccessLock, async () => {
-    allow(canUseFinance(await getDocument<Staff>("staff", staff.$id)));
+    const current = await getDocument<Staff>("staff", staff.$id);
+    allow(canUseFinance(current));
+    assertOfficeCurrency(values.currency);
+    await expenseMonth(current, values.spentOn.slice(0,7));
     try { await createDocument("expenses", values, id); }
     catch (error) {
       if (!(error instanceof AppwriteError && error.status === 409)) throw error;
@@ -101,7 +122,7 @@ export async function recordExpense(staff: Staff, form: FormData) {
   });
 }
 
-export async function voidExpense(staff: Staff, id: string, reason: string) {
+export async function voidExpense(staff: Staff, id: string, reason: string, expectedCurrency?: string) {
   allow(canUseFinance(staff));
   if (!/^[a-f0-9]{32}$/.test(id) || !reason.trim() || reason.length > 500) {
     throw new Response("Select an expense and enter a reason of up to 500 characters.", { status: 400 });
@@ -109,6 +130,7 @@ export async function voidExpense(staff: Staff, id: string, reason: string) {
   return serialized(`expense:${id}`, () => serialized(staffAccessLock, async () => {
     allow(canUseFinance(await getDocument<Staff>("staff", staff.$id)));
     const expense = await getDocument<Expense>("expenses", id);
+    if (expense.currency !== assertOfficeCurrency(expectedCurrency)) throw new Response("This expense has a different currency. Ask an administrator to review it.", {status:409});
     if (expense.voidedAt) {
       if (expense.voidedBy === staff.$id && expense.voidReason === reason.trim()) return;
       throw new Response("This expense has already been voided. Refresh to review it.", { status: 409 });
@@ -135,15 +157,17 @@ export async function expenseMonth(staff: Staff, month: string) {
     query("select", undefined, ["$id", "description", "category", "spentOn", "amountMinor", "currency", "voidedAt", "voidReason", "payee", "paymentMethod", "reference"]),
   ]);
   if (documents.length > 1000) throw new Response("This month exceeds the 1,000 expense view limit.", { status: 400 });
-  if (documents.some(row => row.currency !== "GBP" || !/^[1-9]\d{0,8}$/.test(row.amountMinor) || !expenseCategories.includes(row.category))) {
+  const currency = officeCurrency();
+  if (documents.some(row => row.currency !== currency || !/^[1-9]\d{0,8}$/.test(row.amountMinor) || !expenseCategories.includes(row.category))) {
     throw new Response("An expense needs administrator review before totals can be shown.", { status: 409 });
   }
   const totals = expenseCategories.map(category => ({ category, amountMinor: documents
     .filter(row => !row.voidedAt && row.category === category).reduce((sum, row) => sum + Number(row.amountMinor), 0) }));
   const budget = await readBudget(month);
+  validateBudgetCurrency(budget, currency);
   const totalMinor = totals.reduce((sum, row) => sum + row.amountMinor, 0);
   allow(canUseFinance(await getDocument<Staff>("staff", staff.$id)));
-  return { month, currency: "GBP", budget: budget ? {
+  return { month, currency, budget: budget ? {
     amountMinor: budget.amountMinor, version: budget.version, remainingMinor: Number(budget.amountMinor) - totalMinor,
   } : null, expenses: documents.map(({ $id, description, category, spentOn, amountMinor, currency, voidedAt, voidReason, payee, paymentMethod, reference }) =>
     ({ id: $id, description, category, spentOn, amountMinor, currency, voidedAt, voidReason, payee: payee || "", paymentMethod: paymentMethod || "", reference: reference || "" })), totals,
@@ -179,12 +203,14 @@ export async function exportExpenses(staff: Staff, month: string, refreshStaff: 
 export async function expenseYear(staff: Staff, year: string) {
   allow(canUseFinance(staff));
   if (!/^[1-9]\d{3}$/.test(year) || year === "9999") throw new Response("Enter a year from 1000 to 9998.", { status:400 });
+  const currency = officeCurrency();
   const months: { month: string; spentMinor: number; budgetMinor: number | null; remainingMinor: number | null; activeCount: number; voidedCount: number }[] = [];
   const categoryTotals = expenseCategories.map(category => ({ category, amountMinor:0 }));
   for (let start = 1; start <= 12; start += 3) {
     const batch = await Promise.all([start, start + 1, start + 2].map(month =>
       expenseMonth(staff, year + "-" + String(month).padStart(2,"0"))));
     for (const report of batch) {
+      if (report.currency !== currency) throw new Response("Finance currency changed. Reload before continuing.", {status:409});
       months.push({
         month:report.month, spentMinor:report.totalMinor,
         budgetMinor:report.budget ? Number(report.budget.amountMinor) : null,
@@ -199,7 +225,7 @@ export async function expenseYear(staff: Staff, year: string) {
   }
   allow(canUseFinance(await getDocument<Staff>("staff", staff.$id)));
   return {
-    year, currency:"GBP", months, categoryTotals,
+    year, currency, months, categoryTotals,
     totalMinor:months.reduce((sum, month) => sum + month.spentMinor, 0),
     budgetMinor:months.reduce((sum, month) => sum + (month.budgetMinor ?? 0), 0),
     monthsBudgeted:months.filter(month => month.budgetMinor !== null).length,
