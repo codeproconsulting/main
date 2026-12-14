@@ -90,3 +90,9 @@ A loopback synthetic service supplied an empty task page and one current unread 
 Against a loopback synthetic service, the real publisher sign-out POST encountered a simulated remote revocation 503. @Browser showed the unconfirmed-revocation warning; a subsequent direct workspace request redirected to sign-in, demonstrating the local cookie was cleared. This does not prove remote revocation or target Appwrite behavior. An invalid synthetic credential response through the actual login action focused the error alert; Shift-Tab focused the password field. At 320 × 844 the error and controls remained visible without page-wide overflow. No real credentials, production data or deployment were used.
 
 The in-app browser did not change `innerWidth` or `devicePixelRatio` when its zoom shortcut was attempted, so no actual zoom acceptance is inferred. Accessibility-tree semantics and keyboard interactions are recorded separately from actual screen-reader operation, which remains pending.
+
+### W1 short-height keyboard and restricted compact comparison · 14 December 2026
+
+At 1280 × 400, an authenticated synthetic owner tabbed through the desktop navigation in @Browser. The sidebar scrolled to the final destinations; the website link and sign-out control had visible focus and bounding rectangles within the viewport. The short-height check does not substitute for browser zoom or screen-reader operation.
+
+At 390 × 844, the same synthetic team-restricted manager reached enquiries in baseline and current previews. The baseline used a horizontally scrolling link strip; W1 presented the collapsed workspace disclosure and the current Enquiries context. Neither accessibility tree contained Finance or editorial destinations. The mock does not establish production team membership or Appwrite behavior. No source, production data or deployment changed.

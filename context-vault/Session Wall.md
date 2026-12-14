@@ -30,7 +30,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Matched baseline/current synthetic owner ledger, manager report, counsellor lookup/page-two return, stale editor recovery and populated 390px counsellor overview. Both revisions lose enquiry list context/focus on return (W3 ledger). Other roles, states, viewport captures and target query behavior remain pending. |
-| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Seven local synthetic authenticated roles, compact keyboard route focus, valid unread reminder with empty work, and forced-colours marker checked. Actual local login error focus/correction and simulated revocation failure with local cookie clearing checked; 320px error view did not overflow. Actual zoom, screen reader, target service and remaining state matrix pending. Typecheck, full tests and build previously passed. |
+| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Seven synthetic authenticated roles at 390px, compact keyboard route focus, 1280×400 owner sidebar keyboard reach, valid unread reminder with empty work, forced colours, local sign-in/revocation failure and 320px error view checked. Actual zoom, screen-reader, target service and remaining state matrix pending. Typecheck, full tests and build previously passed. |
 
 ## Exact next actions
 

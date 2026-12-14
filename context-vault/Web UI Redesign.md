@@ -721,3 +721,7 @@ A valid synthetic unread appointment reminder remained visible with zero follow-
 ### W001/W002 local failure check · 14 December 2026
 
 The actual local login and logout routes were exercised against synthetic failure responses. Unconfirmed remote revocation warned and cleared local access; invalid sign-in focused its error and Shift-Tab returned to password. The 320px error view had no page-wide overflow. Target revocation, actual browser zoom and screen-reader checks remain pending. [[Sessions/2026-12-13-web-redesign]]
+
+### W1 short-height and restricted compact check · 14 December 2026
+
+A synthetic owner reached visible final sidebar controls by keyboard at 1280 × 400. Matched restricted-manager previews at 390px showed the baseline horizontal links and W1 disclosure with no Finance or editorial destinations in either accessibility tree. Actual zoom and screen-reader checks remain pending. [[Sessions/2026-12-13-web-redesign]]
