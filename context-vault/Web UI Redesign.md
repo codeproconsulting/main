@@ -713,3 +713,7 @@ Matched 390px synthetic counsellor previews showed W1's collapsed navigation and
 ### W1 compact roles and reminder failure · 14 December 2026
 
 The real local application was exercised at 390px against a synthetic loopback service for all seven role variants. Landings, collapsed disclosure, owner-only Finance link and page width were checked; a counsellor navigated to enquiries with keyboard focus moving to main. Empty follow-ups plus an unavailable reminder service were also compared with baseline. An actual unread reminder with empty work, browser zoom, screen reader, target service and other matrix states remain pending. [[Sessions/2026-12-13-web-redesign]]
+
+### W1 empty work with unread reminder · 14 December 2026
+
+A valid synthetic unread appointment reminder remained visible with zero follow-ups at compact width. The overview now uses the singular for one reminder; focused and browser checks passed. See [[Sessions/2026-12-13-web-redesign]] for scope. W0/W1 remain in progress.

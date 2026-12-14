@@ -41,3 +41,12 @@ test('overview reclaims the reminder column only when that feature is absent',as
   await act(async()=>view.unmount());
  }
 });
+
+test('one unread reminder uses a singular label when follow-ups are empty',async()=>{
+ const view=await render({...base,staff:{name:'Synthetic staff',role:'counselor'},reminders:{unread:1,partial:false}});
+ const output=JSON.stringify(view.toJSON());
+ assert.match(output,/No open follow-ups/);
+ const section=view.root.find(x=>x.props['aria-labelledby']==='overview-reminders');
+ assert.equal(section.findByType('p').children.join(''),'1 current unread reminder.');
+ await act(async()=>view.unmount());
+});

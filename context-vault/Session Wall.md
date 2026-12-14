@@ -30,11 +30,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Matched baseline/current synthetic owner ledger, manager report, counsellor lookup/page-two return, stale editor recovery and populated 390px counsellor overview. Both revisions lose enquiry list context/focus on return (W3 ledger). Other roles, states, viewport captures and target query behavior remain pending. |
-| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Seven local synthetic authenticated roles checked at 390px: expected landings, collapsed menu, owner-only Finance and no page-wide overflow; keyboard navigation focused destination main. Empty work and simulated reminder failure compared to baseline. Actual unread reminder, browser zoom, screen reader, target service and remaining matrix states pending. Typecheck, full tests and build previously passed. |
+| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Seven local synthetic authenticated roles checked at 390px, including keyboard route focus. Empty follow-ups with a validated unread appointment reminder remained visible; singular wording corrected and checked. Reminder failure, role access and sign-out checked. Typecheck, full tests and build pass. Actual zoom, screen reader, target service and remaining state matrix pending. |
 
 ## Exact next actions
 
-1. Exercise empty follow-ups with a valid unread reminder, remaining W0 role/state captures and W1 browser zoom and screen-reader/accessibility matrix; keep W3 page/filter/focus return gap recorded. Use only non-production service and do not deploy.
+1. Complete W0 remaining role/state captures and W1 actual browser zoom, screen-reader and accessibility matrix; keep W3 page/filter/focus return gap recorded. Use only non-production services and do not deploy.
    Files: `app/admin/layout.tsx`, `app/admin/login.tsx`, `app/admin/overview.tsx`, `app/admin/admin.css`, `context-vault/Web UI Redesign.md`, `tests/overview-redesign.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `tests/login-redesign.test.mjs`
 
 2. Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.
@@ -270,9 +270,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T18:34:09.025Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T18:35:09.608Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/test.log`
-- **passed**: `npm run build` (2026-12-14T18:35:17.284Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T18:52:27.406Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T18:53:26.189Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/test.log`
+- **passed**: `npm run build` (2026-12-14T18:53:33.632Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

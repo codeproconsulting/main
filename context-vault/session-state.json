@@ -22,13 +22,13 @@
       "id": "UI-W1",
       "description": "Verify responsive shell, login and overview across roles and input methods.",
       "status": "pending",
-      "evidence": "Seven local synthetic authenticated roles checked at 390px: expected landings, collapsed menu, owner-only Finance and no page-wide overflow; keyboard navigation focused destination main. Empty work and simulated reminder failure compared to baseline. Actual unread reminder, browser zoom, screen reader, target service and remaining matrix states pending. Typecheck, full tests and build previously passed."
+      "evidence": "Seven local synthetic authenticated roles checked at 390px, including keyboard route focus. Empty follow-ups with a validated unread appointment reminder remained visible; singular wording corrected and checked. Reminder failure, role access and sign-out checked. Typecheck, full tests and build pass. Actual zoom, screen reader, target service and remaining state matrix pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Exercise empty follow-ups with a valid unread reminder, remaining W0 role/state captures and W1 browser zoom and screen-reader/accessibility matrix; keep W3 page/filter/focus return gap recorded. Use only non-production service and do not deploy.",
+      "action": "Complete W0 remaining role/state captures and W1 actual browser zoom, screen-reader and accessibility matrix; keep W3 page/filter/focus return gap recorded. Use only non-production services and do not deploy.",
       "files": [
         "app/admin/layout.tsx",
         "app/admin/login.tsx",
@@ -512,26 +512,26 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T18:34:09.025Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/typecheck.log"
+      "checkedAt": "2026-12-14T18:52:27.406Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T18:35:09.608Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/test.log"
+      "checkedAt": "2026-12-14T18:53:26.189Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T18:35:17.284Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/build.log"
+      "checkedAt": "2026-12-14T18:53:33.632Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T18:50:38.509Z",
-  "verifiedSourceFingerprint": "26f051393c75292f44a97fa95c664209350562e64266300a54d35ca88ba0ed6b",
+  "updatedAt": "2026-12-14T18:53:40.126Z",
+  "verifiedSourceFingerprint": "e1cc4b89bdb1f5c4b2ef9fe68432a68313b034d66de1ae29b50edc3a05e8f79f",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
