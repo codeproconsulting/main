@@ -17,13 +17,13 @@
       "id": "PAYMENT-SERVICE",
       "description": "Provide owner-only scoped payment records with versioned changes, audit and recovery.",
       "status": "pending",
-      "evidence": "Default-off owner-authenticated acknowledgement records only an already completed matching reconciliation and does not verify device intent or writer drain. Service, web action, mobile API, idempotent retry and non-owner privacy checks pass; target, distributed-lock and recovery acceptance remain pending."
+      "evidence": "Separately gated owner review can compare an owner-supplied device fingerprint against exact current payment evidence and records it in a separate idempotent owner-only activity. The comparison does not authenticate a device, verify writer drain or clear a marker. Synthetic create/update, mismatch, lost-ack, compatibility and API checks plus full web verification pass; target and distributed-lock acceptance remain pending."
     },
     {
       "id": "PAYMENT-CLIENTS",
       "description": "Connect owner-only web and mobile workflows.",
       "status": "pending",
-      "evidence": "Web and native owner review require explicit confirmation; native 29f33fb is local only. Mobile typecheck, lint, 477 tests and Android/iOS exports pass. Web full typecheck, tests and build pass. Acknowledgement does not clear markers or authorize payment retry; actual browser/device acceptance remains pending."
+      "evidence": "Native 08c12d7 and 3997cff are local only. Capability-gated review sends the fingerprint only with explicit owner review and permits an entered audit ID when discovery is limited. Native typecheck, lint, 480 tests and Android/iOS exports pass. Device, independent quiescence and safe disposition remain pending."
     },
     {
       "id": "PAYMENT-RELEASE",
@@ -35,7 +35,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Design and verify a supervised disposition that binds authenticated review to device intent and independently established writer quiescence. Existing acknowledgement is only an owner statement and must never authorize marker or lock removal.",
+      "action": "Design and verify a supervised disposition that authenticates the operator and independently establishes writer quiescence. A matching owner-supplied fingerprint is not device authentication and cannot clear a marker or release a lock.",
       "files": [
         "app/admin/payment-reference.server.ts",
         "scripts/payment-reconcile.mjs",
@@ -514,33 +514,33 @@
     "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance.",
     "mobileAppointmentNotes": "Default-off source only; no target, device, deployment or OTA verification.",
     "appointmentService": "Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.",
-    "paymentReferences": "Default-off payment and owner-review source staged. No target, lock, marker or production operation; web and mobile release acceptance pending."
+    "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T11:35:45.071Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NOsRpZ/typecheck.log"
+      "checkedAt": "2026-12-14T11:44:00.375Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T11:36:43.965Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NOsRpZ/test.log"
+      "checkedAt": "2026-12-14T11:45:00.433Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T11:36:51.029Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NOsRpZ/build.log"
+      "checkedAt": "2026-12-14T11:45:08.767Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T11:37:21.383Z",
-  "verifiedSourceFingerprint": "271a4436fa54a7cc638e5fdf9bb91b36d268a051d03ef84d216b40b333c59a9a",
+  "updatedAt": "2026-12-14T11:46:33.228Z",
+  "verifiedSourceFingerprint": "cd0ad80669632f739bdd8ba8bbaeadb048314154b0ce1bd9da43e07389664751",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",

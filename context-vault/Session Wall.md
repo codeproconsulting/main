@@ -30,13 +30,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Default-off owner-authenticated acknowledgement records only an already completed matching reconciliation and does not verify device intent or writer drain. Service, web action, mobile API, idempotent retry and non-owner privacy checks pass; target, distributed-lock and recovery acceptance remain pending. |
-| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Web and native owner review require explicit confirmation; native 29f33fb is local only. Mobile typecheck, lint, 477 tests and Android/iOS exports pass. Web full typecheck, tests and build pass. Acknowledgement does not clear markers or authorize payment retry; actual browser/device acceptance remains pending. |
+| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Separately gated owner review can compare an owner-supplied device fingerprint against exact current payment evidence and records it in a separate idempotent owner-only activity. The comparison does not authenticate a device, verify writer drain or clear a marker. Synthetic create/update, mismatch, lost-ack, compatibility and API checks plus full web verification pass; target and distributed-lock acceptance remain pending. |
+| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Native 08c12d7 and 3997cff are local only. Capability-gated review sends the fingerprint only with explicit owner review and permits an entered audit ID when discovery is limited. Native typecheck, lint, 480 tests and Android/iOS exports pass. Device, independent quiescence and safe disposition remain pending. |
 | PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
 
 ## Exact next actions
 
-1. Design and verify a supervised disposition that binds authenticated review to device intent and independently established writer quiescence. Existing acknowledgement is only an owner statement and must never authorize marker or lock removal.
+1. Design and verify a supervised disposition that authenticates the operator and independently establishes writer quiescence. A matching owner-supplied fingerprint is not device authentication and cannot clear a marker or release a lock.
    Files: `app/admin/payment-reference.server.ts`, `scripts/payment-reconcile.mjs`, `tests/payment-reconcile.test.mjs`, `/Users/fidaali/Proconsulting-App/src/payment-attempt.ts`
 
 2. Verify the disabled review gates, role isolation, actual Appwrite locking and failure/restart behavior in a disposable target and on a device; resume the W1 synthetic browser baseline when browser access is available.
@@ -274,9 +274,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T11:35:45.071Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NOsRpZ/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T11:36:43.965Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NOsRpZ/test.log`
-- **passed**: `npm run build` (2026-12-14T11:36:51.029Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NOsRpZ/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T11:44:00.375Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T11:45:00.433Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/test.log`
+- **passed**: `npm run build` (2026-12-14T11:45:08.767Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -510,6 +510,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **managerSettingsReturn**: Source-only mobile changes; no actual device, target or release acceptance.
 - **mobileAppointmentNotes**: Default-off source only; no target, device, deployment or OTA verification.
 - **appointmentService**: Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.
-- **paymentReferences**: Default-off payment and owner-review source staged. No target, lock, marker or production operation; web and mobile release acceptance pending.
+- **paymentReferences**: Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

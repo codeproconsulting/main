@@ -60,3 +60,11 @@ Source review confirms the native comparison is local: the inspection request ex
 ## Authenticated owner review source · 14 December
 
 Staged a separately gated owner-authenticated acknowledgement of an existing completed reconciliation on web and native. The server rechecks current access and exact payment, history, source audit and repair state before recording an idempotent activity; it does not store the private reference, reason or device digest in that activity. Both clients require an explicit review confirmation. Neither the review nor its response clears a device marker, releases a lock, proves device intent or verifies writer drain. Unconfirmed writes remain blocked for review. Payment-related activity events are now filtered from general web/native timelines for non-owner roles, preserving pagination over hidden events. Feature, schema, target, actual browser/device and distributed-lock acceptance remain pending; both new gates remain off.
+
+
+## Server comparison of an owner-supplied fingerprint · 14 December
+
+A separately gated mobile review may send the device marker fingerprint and creation submission ID to the authenticated server. The server recomputes the fingerprint from the configured dashboard origin, current owner and exact payment evidence. It records a matching comparison as a second owner-only activity without recording the original reference or reason. Existing no-fingerprint review records remain unchanged; same-ID retries reconcile the two activities independently. This is an authenticated owner declaration and a digest match, not device authentication, proof of writer drain, an absent-write decision or authorization to clear a marker or lock. The comparison gate remains off. Target, device, retention, distributed-write and release acceptance remain pending.
+
+
+The native review also accepts a manually entered audit identifier when the bounded activity scan omits it; the server still checks the exact source and completed repair. Focused service and authenticated API tests, full web verification and native typecheck/lint/480 tests/both exports passed. Native commits `08c12d7` and `3997cff` are local. No target or device acceptance is implied.
