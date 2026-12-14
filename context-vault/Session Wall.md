@@ -30,7 +30,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Source inventory reviewed; browser inventory on this continuation again reported local browser access unavailable. Synthetic before/after screenshots remain pending. |
-| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | W1 source includes compact-navigation abandoned-focus handling, responsive reminder layout and readability fixes. Seventeen focused component checks and full typecheck, tests and build passed. Actual browser visual, keyboard, screen-reader and authenticated role acceptance remain pending. |
+| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | W1 source includes sign-in, role-scoped shell, overview and an unconfirmed remote sign-out warning. Synthetic POST-only, origin, cookie, sign-out failure and login presentation checks pass; full typecheck, test and build pass. Actual visual, keyboard, screen-reader and authenticated role acceptance remain pending. |
 
 ## Exact next actions
 
@@ -269,9 +269,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T05:07:03.810Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AUmbjO/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T05:08:02.796Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AUmbjO/test.log`
-- **passed**: `npm run build` (2026-12-14T05:08:10.023Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AUmbjO/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T05:10:03.859Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T05:10:59.800Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/test.log`
+- **passed**: `npm run build` (2026-12-14T05:11:07.236Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

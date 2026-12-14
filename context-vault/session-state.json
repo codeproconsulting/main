@@ -22,7 +22,7 @@
       "id": "UI-W1",
       "description": "Verify responsive shell, login and overview across roles and input methods.",
       "status": "pending",
-      "evidence": "W1 source includes compact-navigation abandoned-focus handling, responsive reminder layout and readability fixes. Seventeen focused component checks and full typecheck, tests and build passed. Actual browser visual, keyboard, screen-reader and authenticated role acceptance remain pending."
+      "evidence": "W1 source includes sign-in, role-scoped shell, overview and an unconfirmed remote sign-out warning. Synthetic POST-only, origin, cookie, sign-out failure and login presentation checks pass; full typecheck, test and build pass. Actual visual, keyboard, screen-reader and authenticated role acceptance remain pending."
     }
   ],
   "nextActions": [
@@ -511,26 +511,26 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:07:03.810Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AUmbjO/typecheck.log"
+      "checkedAt": "2026-12-14T05:10:03.859Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:08:02.796Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AUmbjO/test.log"
+      "checkedAt": "2026-12-14T05:10:59.800Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:08:10.023Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AUmbjO/build.log"
+      "checkedAt": "2026-12-14T05:11:07.236Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T05:08:20.216Z",
-  "verifiedSourceFingerprint": "9c5c5cbeea5adf6ddeb33df70b5e9100473b9fcc7f44f3ab7d53f422cb321fec",
+  "updatedAt": "2026-12-14T05:11:13.968Z",
+  "verifiedSourceFingerprint": "9aa462ab6cad5f053a9013c09b9b39229cbfadee274ba9db18a674d0755688ad",
   "suspendedPaymentSession": {
     "sessionId": "2026-12-12-payment-references",
     "activeFeature": "FIN-PAYMENT-REFERENCES-01",

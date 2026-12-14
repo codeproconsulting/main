@@ -2,6 +2,7 @@ import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 import {fileURLToPath} from 'node:url';
+import {createCookie} from 'react-router';
 const root=fileURLToPath(new URL('../',import.meta.url));
 let server,auth,crm,intake,content,domain,transport;
 const originalFetch=globalThis.fetch;
@@ -30,6 +31,17 @@ test('cross-origin and missing-origin mutations are rejected',()=>{
  assert.throws(()=>auth.sameOrigin(request('/admin/leads',{method:'POST',headers:{Origin:'https://attacker.example'}})),failStatus(403));
  assert.throws(()=>auth.sameOrigin(request('/admin/leads',{method:'POST'})),failStatus(403));
  assert.doesNotThrow(()=>auth.sameOrigin(request('/admin/leads',{method:'POST',headers:{Origin:'http://localhost:5173'}})));
+});
+test('sign out is POST-only, clears the local cookie, and reports unconfirmed server revocation',async()=>{
+ const logout=await server.ssrLoadModule('/app/admin/logout.tsx');
+ const get=logout.loader();assert.equal(get.status,405);assert.equal(get.headers.get('Allow'),'POST');
+ const cookie=createCookie('pc_staff',{httpOnly:true,secure:false,sameSite:'strict',path:'/',secrets:[process.env.SESSION_SECRET]});
+ const header=await cookie.serialize('synthetic-session');let calls=0,fail=false;
+ globalThis.fetch=async(_url,options)=>{calls++;assert.equal(options.method,'DELETE');if(fail)throw new Error('Synthetic network failure');return reply({});};
+ const run=()=>logout.action({request:request('/admin/logout',{method:'POST',headers:{Origin:'http://localhost:5173',Cookie:header}})});
+ const success=await run();assert.equal(success.headers.get('Location'),'/admin/login');assert.match(success.headers.get('Set-Cookie'),/Max-Age=0/);assert.equal(success.headers.get('Cache-Control'),'no-store');
+ fail=true;const uncertain=await run();assert.equal(uncertain.headers.get('Location'),'/admin/login?signout=unconfirmed');assert.match(uncertain.headers.get('Set-Cookie'),/Max-Age=0/);assert.equal(calls,2);
+ await assert.rejects(()=>logout.action({request:request('/admin/logout',{method:'POST',headers:{Origin:'https://attacker.invalid',Cookie:header}})}),failStatus(403));assert.equal(calls,2);
 });
 test('counselors cannot open a different counselor’s lead',async()=>{
  globalThis.fetch=async()=>reply({...lead,owner:'counselor-b'});

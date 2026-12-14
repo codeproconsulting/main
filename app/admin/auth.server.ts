@@ -69,6 +69,10 @@ export async function signOut(request: Request) {
   dashboardRequest(request); sameOrigin(request);
   const cookie = sessionCookie();
   const session = await cookie.parse(request.headers.get("Cookie"));
-  if (session) await appwrite("/account/sessions/current", { method: "DELETE", session }).catch(() => undefined);
-  return redirect("/admin/login", { headers: { "Set-Cookie": await cookie.serialize("", { maxAge: 0 }) } });
+  let revocationUnconfirmed = false;
+  if (session) {
+    try { await appwrite("/account/sessions/current", { method: "DELETE", session }); }
+    catch { revocationUnconfirmed = true; }
+  }
+  return redirect(revocationUnconfirmed ? "/admin/login?signout=unconfirmed" : "/admin/login", { headers: { "Set-Cookie": await cookie.serialize("", { maxAge: 0 }), "Cache-Control": "no-store" } });
 }

@@ -7,7 +7,8 @@ import { rateLimit } from "~/lib/rate-limit.server";
 import { field } from "./crm.server";
 import { Submit, WorkspaceBrand } from "./ui";
 export function meta() { return [{ title: "Staff sign in | ProConsulting" }, { name: "robots", content: "noindex, nofollow" }]; }
-export function loader({ request }: LoaderFunctionArgs) { dashboardRequest(request); return { ready: configurationIssues().length === 0 }; }
+export function headers() { return { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "same-origin" }; }
+export function loader({ request }: LoaderFunctionArgs) { dashboardRequest(request); return { ready: configurationIssues().length === 0, signoutUnconfirmed: new URL(request.url).searchParams.get("signout") === "unconfirmed" }; }
 export async function action({ request }: ActionFunctionArgs) {
   dashboardRequest(request); sameOrigin(request);
   if (configurationIssues().length) return data({ error: "Staff login is awaiting server configuration." }, { status: 503 });
@@ -21,8 +22,8 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 }
 export default function Login() {
-  const { ready } = useLoaderData<typeof loader>(); const result = useActionData<typeof action>();
+  const { ready, signoutUnconfirmed } = useLoaderData<typeof loader>(); const result = useActionData<typeof action>();
   const errorRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (result?.error) errorRef.current?.focus(); }, [result]);
-  return <main className="crm-login crm-login-redesign"><section className="crm-login-form"><div className="crm-login-card"><a href="https://proconsulting.uk" className="crm-brand"><WorkspaceBrand/></a><h1>Staff sign in</h1><p className="crm-login-intro">Sign in to your ProConsulting workspace.</p>{!ready && <p className="crm-setup" role="status">Staff sign-in is unavailable while the workspace is being set up. Contact your administrator.</p>}<Form method="post"><label>Username or email<input name="email" type="text" required autoComplete="username" /></label><label>Password<input name="password" type="password" required autoComplete="current-password" /></label>{result?.error&&<p ref={errorRef} tabIndex={-1} role="alert" className="crm-alert">{result.error}</p>}{ready ? <Submit>Sign in</Submit> : <button className="crm-button" disabled>Setup in progress</button>}</Form><p className="crm-login-help">Access is limited to invited staff. Contact your administrator if you need help signing in.</p></div></section></main>;
+  return <main className="crm-login crm-login-redesign"><section className="crm-login-form"><div className="crm-login-card"><a href="https://proconsulting.uk" className="crm-brand"><WorkspaceBrand/></a><h1>Staff sign in</h1><p className="crm-login-intro">Sign in to your ProConsulting workspace.</p>{signoutUnconfirmed && <p className="crm-alert" role="alert">This browser has been signed out, but the server could not confirm that the session was revoked. Contact your administrator to review active sessions.</p>}{!ready && <p className="crm-setup" role="status">Staff sign-in is unavailable while the workspace is being set up. Contact your administrator.</p>}<Form method="post"><label>Username or email<input name="email" type="text" required autoComplete="username" /></label><label>Password<input name="password" type="password" required autoComplete="current-password" /></label>{result?.error&&<p ref={errorRef} tabIndex={-1} role="alert" className="crm-alert">{result.error}</p>}{ready ? <Submit>Sign in</Submit> : <button className="crm-button" disabled>Setup in progress</button>}</Form><p className="crm-login-help">Access is limited to invited staff. Contact your administrator if you need help signing in.</p></div></section></main>;
 }

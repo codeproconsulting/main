@@ -666,3 +666,8 @@ The user approved W0 and W1. Source implements the W001–W004 sign-in, role-sco
 ### W1 continuation · 14 December 2026
 
 A cancelled compact-menu selection no longer retains its focus target after a different route is reached. The overview reclaims its reminder column when the reminder feature is absent; unavailable and zero-count reminders remain visible. Summary text and long identities have more room to wrap, and sign out has a 44-pixel target. Seventeen synthetic component checks pass, including the abandoned-navigation and reminder states. Browser inventory still reports local access unavailable for this chat, so before/after screenshots, actual layout, keyboard and authenticated-role acceptance remain pending.
+
+
+### W002 sign-out failure state · 14 December 2026
+
+The POST-only sign-out clears the browser cookie even when remote session revocation cannot be confirmed, then returns to sign-in with a generic warning to contact an administrator. No session identifier or error detail is exposed. The sign-in response is private and no-store. Synthetic server tests cover successful and failed revocation, cookie clearing, cross-origin rejection and GET 405; a component test covers the warning. The result does not prove remote revocation, and real browser/keyboard and live authentication acceptance remain pending.
