@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import ts from 'typescript';
+import Module from 'node:module';
+import React from 'react';
+import TestRenderer, {act} from 'react-test-renderer';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+let fixture;
+const mod=new Module('overview-redesign');
+mod.filename='/synthetic/overview-redesign.js';
+mod.paths=Module._nodeModulePaths(process.cwd());
+const original=mod.require.bind(mod);
+const stub=tag=>({children,...props})=>React.createElement(tag,props,children);
+mod.require=id=>id==='react-router'?{useLoaderData:()=>fixture,Link:({children,to,...props})=>React.createElement('a',{...props,href:to},children)}:id==='./display-timezone'?{useStaffDate:()=>value=>value}:id==='./domain'?{canUseCRM:s=>s.role==='counselor',canEditContent:s=>s.role==='editor'}:id==='./ui'?{PageHeading:({title})=>React.createElement('h1',null,title),Badge:stub('span'),Empty:({title,children})=>React.createElement('div',null,React.createElement('h3',null,title),children)}:id.startsWith('./')||id.startsWith('~/')?{}:original(id);
+mod._compile(ts.transpile(fs.readFileSync(new URL('../app/admin/overview.tsx',import.meta.url),'utf8'),{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}),mod.filename);
+const Overview=mod.exports.default;
+async function render(data){fixture=data;let view;await act(async()=>{view=TestRenderer.create(React.createElement(Overview));});return view;}
+const base={leads:[],total:0,tasks:[],tasksHaveMore:false,postCount:0,reminders:undefined,documentExpiryAvailable:false};
+test('counsellor overview places follow-ups before recent enquiries and retains partial count scope',async()=>{
+ const view=await render({...base,staff:{name:'Synthetic staff',role:'counselor'},tasksHaveMore:true,tasks:[{$id:'task1',leadId:'lead1',title:'Synthetic follow-up',dueAt:'2020-01-01T10:00:00Z'}],reminders:{unread:2,partial:true}});
+ const output=JSON.stringify(view.toJSON());
+ assert.ok(output.indexOf('Next follow-ups')<output.indexOf('Recent enquiries'));
+ assert.match(output,/At least /);assert.match(output,/first 100 stored notices/);assert.match(output,/\/admin\/leads\/lead1/);assert.match(output,/\/admin\/tasks/);
+ await act(async()=>view.unmount());
+});
+test('editor overview offers publishing without counsellor or reminder sections',async()=>{
+ const view=await render({...base,staff:{name:'Synthetic editor',role:'editor'},postCount:3});
+ const output=JSON.stringify(view.toJSON());
+ assert.match(output,/Open blog studio/);assert.match(output,/\/admin\/blogs/);assert.doesNotMatch(output,/Next follow-ups|Recent enquiries|Unread reminders/);
+ await act(async()=>view.unmount());
+});

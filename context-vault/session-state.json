@@ -1,60 +1,51 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-12-payment-references",
+  "sessionId": "2026-12-13-web-redesign",
   "sessionStatus": "in_progress",
-  "activeFeature": "FIN-PAYMENT-REFERENCES-01",
-  "objective": "Provide owner-only customer payment reference and status tracking across web and mobile.",
+  "activeFeature": "UI-W1",
+  "objective": "Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.",
   "scope": [
-    "Private owner-only payment reference storage and status changes",
-    "Lead-scoped web and native workflows with explicit reconciliation"
+    "W0 synthetic baseline and W1 login, shell and overview"
   ],
   "outOfScope": [
-    "Payment collection, accounting integration, deployment and migration"
+    "Finance changes, production deployment and public site"
   ],
   "acceptance": [
     {
-      "id": "PAYMENT-SERVICE",
-      "description": "Provide owner-only scoped payment records with versioned changes, audit and recovery.",
+      "id": "UI-W0",
+      "description": "Capture baseline with synthetic roles and viewports.",
       "status": "pending",
-      "evidence": "Owner-only service, private history, read-only inspection and bounded pending-work queue staged. Synthetic gate, role, malformed-data and no-write checks pass; supervised mutation recovery and target acceptance remain pending."
+      "evidence": "Route and source inventory reviewed. Local browser access unavailable, so synthetic baseline screenshots remain pending."
     },
     {
-      "id": "PAYMENT-CLIENTS",
-      "description": "Connect owner-only web and mobile workflows.",
+      "id": "UI-W1",
+      "description": "Verify responsive shell, login and overview across roles and input methods.",
       "status": "pending",
-      "evidence": "Web/native payment and recovery queue views staged. Synthetic authenticated mobile HTTP, native queue background and scope checks pass; actual browser/device and target acceptance remain pending. Native full suite passed 462 tests after test-fixture updates; real device remains unverified."
-    },
-    {
-      "id": "PAYMENT-RELEASE",
-      "description": "Verify private target schema, authorization, device and rollout.",
-      "status": "pending",
-      "evidence": "No target schema, deployment or device checks."
+      "evidence": "W1 sign-in, overview and role-scoped shell source staged; root error page has a safe return path. Fifteen focused synthetic tests and full typecheck, test and build pass. Real browser, keyboard, screen-reader and authenticated role acceptance remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Implement operation-specific supervised payment reconciliation and explicit safe marker disposition; validate query/index behavior, actual browser/native lifecycle and target locks before rollout.",
+      "action": "Capture W0 parent-revision baseline and current W1 at desktop and phone widths with synthetic roles in an available browser. Verify real keyboard focus, blocked navigation, sign-in errors and role-specific overview.",
       "files": [
-        "app/admin/payment-reference.server.ts",
-        "app/admin/payment-recovery.tsx",
-        "/Users/fidaali/Proconsulting-App/src/PaymentRecoveryQueue.tsx"
+        "app/admin/layout.tsx",
+        "app/admin/login.tsx",
+        "app/admin/overview.tsx",
+        "app/admin/admin.css",
+        "context-vault/Web UI Redesign.md",
+        "tests/overview-redesign.test.mjs",
+        "tests/workspace-shell-redesign.test.mjs",
+        "tests/login-redesign.test.mjs"
       ]
     },
     {
       "order": 2,
-      "action": "Add targeted uncertain-write and audit reconciliation tests; verify private collection permissions and target recovery before activation.",
+      "action": "Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.",
       "files": [
-        "tests/payment-reference.test.mjs",
-        "scripts/appwrite-schema.mjs"
-      ]
-    },
-    {
-      "order": 3,
-      "action": "Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.",
-      "files": [
-        "context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md"
+        "context-vault/Web UI Redesign.md",
+        "deploy/FINANCE-PKR.md"
       ]
     }
   ],
@@ -281,7 +272,8 @@
     "Payment web/native source is default-off and unreleased. Private status history is source-staged; actual schema, target behavior and uncertain-write recovery remain unverified. No payment collection or provider reconciliation.",
     "Payment inspection reads bounded live evidence only; absent records or matching values do not prove final outcomes. It never writes or releases locks, and a 100-activity scan may be incomplete.",
     "Mobile retains one account- and lead-bound minimal payment attempt marker until a confirmed write; no owner-facing supervised marker disposition exists yet. Feature gates, secure storage behavior on real devices, target and recovery remain unverified.",
-    "Payment recovery queue lists at most 25 pending histories and 25 pending audits per live page; entries may overlap or move between pages. It performs no mutation or lock release. New history state and activity event indexes remain unapplied."
+    "Payment recovery queue lists at most 25 pending histories and 25 pending audits per live page; entries may overlap or move between pages. It performs no mutation or lock release. New history state and activity event indexes remain unapplied.",
+    "Payment reconciliation only confirms an already-visible exact-version write; it requires independently drained writers and exclusive maintenance, uses a declared but unauthenticated operator, and never releases locks. Missing records and interrupted reconciliation need a separate procedure."
   ],
   "externalState": {
     "database": "proconsulting",
@@ -512,31 +504,133 @@
     "managerSettingsReturn": "Source-only mobile changes; no actual device, target or release acceptance.",
     "mobileAppointmentNotes": "Default-off source only; no target, device, deployment or OTA verification.",
     "appointmentService": "Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.",
-    "paymentReferences": "Default-off payment service, private history, inspection and pending-work queue staged. Mobile 405c75f remains local. Target indexes/schema, device, deployment and supervised mutation recovery remain pending."
+    "paymentReferences": "Default-off payment service, private history, inspection, queue and confirmed-write reconciliation source staged. No target operation or lock removal; target, device and recovery acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T18:18:01.737Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2trVlP/typecheck.log"
+      "checkedAt": "2026-12-14T04:48:33.036Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7VSw1K/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T18:19:05.486Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2trVlP/test.log"
+      "checkedAt": "2026-12-14T04:49:29.768Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7VSw1K/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-12T18:19:12.746Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2trVlP/build.log"
+      "checkedAt": "2026-12-14T04:49:36.988Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7VSw1K/build.log"
     }
   ],
-  "updatedAt": "2026-12-12T18:19:25.867Z",
-  "verifiedSourceFingerprint": "199a9b20b579f7b39947f89ebd569ff88c1047f0a8058f1932052760cfa2d708"
+  "updatedAt": "2026-12-14T04:49:55.300Z",
+  "verifiedSourceFingerprint": "f604fd3123343919d27bb3e8a55350137c439cb1e23c180422ac05a2ad0e7620",
+  "suspendedPaymentSession": {
+    "sessionId": "2026-12-12-payment-references",
+    "activeFeature": "FIN-PAYMENT-REFERENCES-01",
+    "objective": "Provide owner-only customer payment reference and status tracking across web and mobile.",
+    "scope": [
+      "Private owner-only payment reference storage and status changes",
+      "Lead-scoped web and native workflows with explicit reconciliation"
+    ],
+    "outOfScope": [
+      "Payment collection, accounting integration, deployment and migration"
+    ],
+    "acceptance": [
+      {
+        "id": "PAYMENT-SERVICE",
+        "description": "Provide owner-only scoped payment records with versioned changes, audit and recovery.",
+        "status": "pending",
+        "evidence": "Seven synthetic reconciliation tests pass, including lost acknowledgements and final audit identity. Full web typecheck, test and build pass. Target, absent writes and locks remain unverified."
+      },
+      {
+        "id": "PAYMENT-CLIENTS",
+        "description": "Connect owner-only web and mobile workflows.",
+        "status": "pending",
+        "evidence": "Payment inspection is shown on web and mobile. Native marker mark and clear share per-key in-process exclusion. Focused race and screen tests pass; mobile typecheck, lint and 463 tests pass. Device acceptance and marker disposition remain pending."
+      },
+      {
+        "id": "PAYMENT-RELEASE",
+        "description": "Verify private target schema, authorization, device and rollout.",
+        "status": "pending",
+        "evidence": "No target schema, deployment or device checks."
+      }
+    ],
+    "nextActions": [
+      {
+        "order": 1,
+        "action": "Design verifiable payment-attempt disposition that binds the actual intended change and resolves operator-reviewed evidence without assuming absent locks prove old requests cannot complete. Validate against a disposable target before release.",
+        "files": [
+          "app/admin/payment-reference.server.ts",
+          "scripts/payment-reconcile.mjs",
+          "tests/payment-reconcile.test.mjs",
+          "/Users/fidaali/Proconsulting-App/src/payment-attempt.ts"
+        ]
+      },
+      {
+        "order": 2,
+        "action": "Add targeted uncertain-write and audit reconciliation tests; verify private collection permissions and target recovery before activation.",
+        "files": [
+          "tests/payment-reference.test.mjs",
+          "scripts/appwrite-schema.mjs"
+        ]
+      },
+      {
+        "order": 3,
+        "action": "Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.",
+        "files": [
+          "context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md"
+        ]
+      }
+    ]
+  },
+  "suspendedFinanceSession": {
+    "sessionId": "2026-12-13-finance-pkr",
+    "activeFeature": "FIN-PKR-01",
+    "objective": "Provide currency-safe PKR office finance reports and workflows across web and mobile.",
+    "scope": [
+      "PKR expense and budget currency handling, web reporting and mobile compatibility"
+    ],
+    "outOfScope": [
+      "Automatic conversion or relabelling of historical records",
+      "Production schema or configuration changes"
+    ],
+    "acceptance": [
+      {
+        "id": "PKR-WEB",
+        "description": "Provide owner-only PKR web expenses, budgets, reports and exports without mixing currencies.",
+        "status": "pending",
+        "evidence": "Opt-in source path and optional budget attribute staged. Focused synthetic mixed-currency, stale-form, monthly/yearly and CSV checks pass. Full typecheck, tests and build pass. Disposable-target, visual and deployment checks remain pending."
+      },
+      {
+        "id": "PKR-MOBILE",
+        "description": "Support PKR mobile finance without misreading existing GBP drafts or old clients.",
+        "status": "pending",
+        "evidence": "Native source now implements currency-aware requests, drafts and cached summaries. Native typecheck, lint and 469 synthetic tests pass. Device and rollout acceptance remain pending."
+      },
+      {
+        "id": "PKR-RELEASE",
+        "description": "Verify schema, historical values and coordinated rollout.",
+        "status": "pending",
+        "evidence": "No production schema, data, environment or deployment changes. Legacy currency treatment and live state are unknown."
+      }
+    ],
+    "nextActions": [
+      {
+        "order": 1,
+        "action": "Verify the staged PKR finance contract and historical-data treatment on a disposable target and device before any coordinated release.",
+        "files": [
+          "deploy/FINANCE-PKR.md",
+          "app/admin/mobile-api.ts",
+          "../Proconsulting-App/src/Finance.tsx"
+        ]
+      }
+    ]
+  }
 }

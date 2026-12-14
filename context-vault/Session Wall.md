@@ -3,47 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-payment-references]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-13-web-redesign]].
 
 ## Resume here
 
-**Session:** 2026-12-12-payment-references
+**Session:** 2026-12-13-web-redesign
 
-**Active feature:** FIN-PAYMENT-REFERENCES-01
+**Active feature:** UI-W1
 
 **State:** in_progress
 
-**Objective:** Provide owner-only customer payment reference and status tracking across web and mobile.
+**Objective:** Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Private owner-only payment reference storage and status changes
-- Lead-scoped web and native workflows with explicit reconciliation
+- W0 synthetic baseline and W1 login, shell and overview
 
 ## Out of scope
 
-- Payment collection, accounting integration, deployment and migration
+- Finance changes, production deployment and public site
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Owner-only service, private history, read-only inspection and bounded pending-work queue staged. Synthetic gate, role, malformed-data and no-write checks pass; supervised mutation recovery and target acceptance remain pending. |
-| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Web/native payment and recovery queue views staged. Synthetic authenticated mobile HTTP, native queue background and scope checks pass; actual browser/device and target acceptance remain pending. Native full suite passed 462 tests after test-fixture updates; real device remains unverified. |
-| PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
+| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Route and source inventory reviewed. Local browser access unavailable, so synthetic baseline screenshots remain pending. |
+| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | W1 sign-in, overview and role-scoped shell source staged; root error page has a safe return path. Fifteen focused synthetic tests and full typecheck, test and build pass. Real browser, keyboard, screen-reader and authenticated role acceptance remain pending. |
 
 ## Exact next actions
 
-1. Implement operation-specific supervised payment reconciliation and explicit safe marker disposition; validate query/index behavior, actual browser/native lifecycle and target locks before rollout.
-   Files: `app/admin/payment-reference.server.ts`, `app/admin/payment-recovery.tsx`, `/Users/fidaali/Proconsulting-App/src/PaymentRecoveryQueue.tsx`
+1. Capture W0 parent-revision baseline and current W1 at desktop and phone widths with synthetic roles in an available browser. Verify real keyboard focus, blocked navigation, sign-in errors and role-specific overview.
+   Files: `app/admin/layout.tsx`, `app/admin/login.tsx`, `app/admin/overview.tsx`, `app/admin/admin.css`, `context-vault/Web UI Redesign.md`, `tests/overview-redesign.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `tests/login-redesign.test.mjs`
 
-2. Add targeted uncertain-write and audit reconciliation tests; verify private collection permissions and target recovery before activation.
-   Files: `tests/payment-reference.test.mjs`, `scripts/appwrite-schema.mjs`
-
-3. Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.
-   Files: `context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md`
+2. Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.
+   Files: `context-vault/Web UI Redesign.md`, `deploy/FINANCE-PKR.md`
 
 ## Known risks and unfinished work
 
@@ -270,12 +265,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 - Payment inspection reads bounded live evidence only; absent records or matching values do not prove final outcomes. It never writes or releases locks, and a 100-activity scan may be incomplete.
 - Mobile retains one account- and lead-bound minimal payment attempt marker until a confirmed write; no owner-facing supervised marker disposition exists yet. Feature gates, secure storage behavior on real devices, target and recovery remain unverified.
 - Payment recovery queue lists at most 25 pending histories and 25 pending audits per live page; entries may overlap or move between pages. It performs no mutation or lock release. New history state and activity event indexes remain unapplied.
+- Payment reconciliation only confirms an already-visible exact-version write; it requires independently drained writers and exclusive maintenance, uses a declared but unauthenticated operator, and never releases locks. Missing records and interrupted reconciliation need a separate procedure.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-12T18:18:01.737Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2trVlP/typecheck.log`
-- **passed**: `npm run test` (2026-12-12T18:19:05.486Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2trVlP/test.log`
-- **passed**: `npm run build` (2026-12-12T18:19:12.746Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2trVlP/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T04:48:33.036Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7VSw1K/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T04:49:29.768Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7VSw1K/test.log`
+- **passed**: `npm run build` (2026-12-14T04:49:36.988Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7VSw1K/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -509,6 +505,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **managerSettingsReturn**: Source-only mobile changes; no actual device, target or release acceptance.
 - **mobileAppointmentNotes**: Default-off source only; no target, device, deployment or OTA verification.
 - **appointmentService**: Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.
-- **paymentReferences**: Default-off payment service, private history, inspection and pending-work queue staged. Mobile 405c75f remains local. Target indexes/schema, device, deployment and supervised mutation recovery remain pending.
+- **paymentReferences**: Default-off payment service, private history, inspection, queue and confirmed-write reconciliation source staged. No target operation or lock removal; target, device and recovery acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

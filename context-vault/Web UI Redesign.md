@@ -616,7 +616,7 @@ Under app/education/components/destinations, use the named DestinationView modul
 
 ## W8 Acceptance and continuation
 
-**Cursor UI-W0 · waiting for explicit implementation approval.** Capture baselines for the approved scope, starting with W1. Capture W2 and W3 when authorised. Start W1 only after approval, then W2 through W6. W7 requires public-site scope. Run W8 on completed scope even if public work is deferred. Complete approved web work before native redesign. Coordinate with [[Mobile UI Redesign]] for terminology, money and permission states. Do not use the native tab bar on desktop.
+**Cursor UI-W1 · approved and source in progress.** W0 synthetic baseline capture remains pending. Capture W2 and W3 when authorised, then proceed through the separately approved phases. W7 requires public-site scope. Run W8 on completed scope even if public work is deferred. Complete approved web work before native redesign. Coordinate with [[Mobile UI Redesign]] for terminology, money and permission states. Do not use the native tab bar on desktop.
 
 1. Read AGENTS.md, the session wall, this cursor and the current package. Diff routes since baseline. Record affected route list and short before evidence. Start at layout.tsx, ui.tsx and admin.css for W1. Deliver one connected workflow through its nested screens per checkpoint. Reuse current navigation and data. If a proposed value is missing, omit it and log the gap.
 2. Use local synthetic fixtures. Capture 1440 × 900 and 390 × 844 per distinct template. Check 1280 × 720, 1024, 768, 320 and zoom up to 400% for shared layouts. Test keyboard only, focus restoration, screen reader names, forced colours and reduced motion. Check no clipped actions, focus hidden behind sticky bars or page-wide horizontal overflow. Verify menus and tables with long labels.
@@ -625,3 +625,39 @@ Under app/education/components/destinations, use the named DestinationView modul
 5. Before stopping, update cursor, paths completed, pending modes, dependency, next exact file and action in the vault session handoff. On limited budget reuse accepted evidence, do not repeat research. Resume the first missing mode. A pending screenshot or external deployment is never a reason to erase design progress.
 
 Method informed by [Unslop by Damir Sokolovsky](https://heydamir.design/unslop), CC BY 4.0. All geometry is proposed for ProConsulting.
+
+## W1 working checkpoint
+
+13 December 2026. Work started in app/admin/layout.tsx, app/admin/admin.css and app/admin/overview.tsx. Added skip navigation, a disclosure for workspace links at narrower widths, shell sizing and an overview heading and statistics treatment. Typecheck passed after correcting the required heading prop. W0 synthetic screenshots and W1 role, keyboard and device acceptance remain pending. Sign-in redesign remains pending. The navigation disclosure currently defaults open and needs usability review. Existing payment feature changes remain untouched. Resume by capturing the W0 baseline from the parent revision and comparing the working tree using synthetic data, then finish W001–W004 and their acceptance checks.
+
+### W1 continued checkpoint
+
+The login form now uses the existing logo, persistent credential labels, setup feedback and a single sign-in action. At narrow widths workspace navigation starts collapsed and closes after link selection or Escape. Typecheck passed after these changes. W0 visual baselines, role-specific keyboard checks and full acceptance remain pending. The W1 phase is not complete. The previously staged payment reconciliation remains separate. Continue from W0 baseline capture, then inspect the responsive menu, login error state and overview at synthetic role-specific viewports.
+
+### W1 overview and targeted checks
+
+The source overview now prioritises follow-ups, places unread reminders alongside on wide screens, and provides a separate editorial landing. Synthetic component checks cover counsellor partial counts, editorial scope, restricted manager links, and narrow-menu Escape and link close. The local sign-in returned HTTP 200 with expected labels. The computer-use browser reported local access unavailable, so actual viewport, keyboard and W0 baseline capture remain unverified. A final presentation-only CSS adjustment followed the general check start. Do not treat component tests as visual acceptance. Next capture baseline and current screens in an available browser with synthetic data, then validate all permitted roles and complete W1.
+
+### W1 role and sign-in checks
+
+The menu now remains open on modified clicks, preserving the current page when opening a link separately. Focused component tests use the repository role rules for owner, admin, restricted manager, counsellor, editor and publisher. They cover expected navigation visibility, Escape focus restoration, ordinary and modified clicks. Sign-in component tests cover username/password autocomplete, error announcement, and unavailable setup state. These are synthetic component checks, not browser or server-side authorization acceptance. Browser-based W0 and keyboard/visual acceptance remain outstanding.
+
+### W1 navigation grouping
+
+The staged shell groups existing links into Work, Operations, Content and Settings, without adding new permissions. Restricted-manager links remain present when team metadata is absent, as before. A contextual area label omits record IDs. Synthetic tests cover the six role types, empty settings groups, restricted manager edge case and context-label privacy. Visual, actual keyboard and authenticated browser acceptance remain pending.
+
+### W1 navigation and login focus
+
+Compact navigation now closes on ordinary client-side link activation even when the router prevents the native browser navigation. It restores focus to its disclosure control. Escape also closes the open disclosure from its summary or links. Modified clicks keep the current menu open. Sign-in server errors receive focus and retain an alert role. Synthetic component tests cover the event handlers and mocked focus, while real browser and screen-reader acceptance remain pending.
+
+### W1 destination focus
+
+After an ordinary compact-menu link selects a different CRM route, the shell moves focus to the main region once that route is current. Selecting the current route or opening a link in another tab does not focus a different destination. A synthetic component test covers this sequence. Actual browser focus, cancellation of blocked navigation and assistive technology remain unverified.
+
+### PKR source-stage progress
+
+Web finance source can render and write PKR when explicitly enabled. Mixed currency and unverified legacy budgets fail closed. Older mobile finance endpoints are blocked in PKR mode; the native PKR implementation remains unfinished. The default and deployed currency have not been changed. See `deploy/FINANCE-PKR.md`. This does not complete the W2 visual redesign.
+
+### W0 and W1 checkpoint · 14 December 2026
+
+The user approved W0 and W1. Source implements the W001–W004 sign-in, role-scoped shell and overview changes; the root error boundary now uses a safe explanation and public return path. Fifteen synthetic component checks passed for login, overview, reminders and shell. These checks do not establish visual, real keyboard or authenticated acceptance. W0 before/after screenshots at the specified viewports, representative role walkthroughs and assistive technology checks remain pending because local browser access was unavailable. W1 is not complete or deployed. Continue with the synthetic baseline from the parent revision and the current implementation in an available browser; verify blocked-navigation focus and each permitted role.
