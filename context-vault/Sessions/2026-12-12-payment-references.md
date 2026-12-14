@@ -35,3 +35,8 @@ The source-stage supervised reconciliation requires the operator’s independent
 ## Native original-intent comparison · 14 December
 
 Native source stores a SHA-256 intent digest alongside new owner- and lead-bound secure payment markers. The original reference or reason is not stored in that marker or sent to the inspection endpoint. On an uncertain attempt the owner can locally compare a candidate status and value; a match is not proof of server outcome, authenticated operator intent, writer drain or permission to retry, clear a marker or release locks. Legacy markers are retained and require independent evidence. Source uses a pure JavaScript hash dependency; no native module was added. Android bundle export passed. One unrelated offline-enquiry test failed in the first full run and passed individually and in the subsequent full run. The npm production dependency audit reports one low, one moderate and one high advisory in Expo dependency chains; assess separately before release. Device and target acceptance remain pending.
+
+
+## Mobile dependency patch · 14 December
+
+Updated the locked compatible patch releases for three transitive Expo dependencies flagged by npm audit. The subsequent production-dependency audit reported zero known vulnerabilities at this checkpoint. This does not establish device or release acceptance.

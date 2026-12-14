@@ -23,7 +23,7 @@
       "id": "PAYMENT-CLIENTS",
       "description": "Connect owner-only web and mobile workflows.",
       "status": "pending",
-      "evidence": "Native 99fee69 local only: new device-local intent digest comparison and legacy marker support; mobile typecheck, lint, 472 tests on rerun and Android export pass. One unrelated offline-enquiry test failed once then passed individually and in two full runs. npm audit reports low, moderate and high advisories in Expo dependency chains. Device and supervised disposition remain pending."
+      "evidence": "Native 99fee69 and dependency patch 8deaa08 local only. Typecheck, lint, 472 tests and Android export pass; npm production audit reports zero known vulnerabilities after compatible patches. Device and supervised disposition remain pending."
     },
     {
       "id": "PAYMENT-RELEASE",
@@ -521,25 +521,25 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:28:45.394Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/typecheck.log"
+      "checkedAt": "2026-12-14T05:31:32.264Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-deTXf6/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:29:43.984Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/test.log"
+      "checkedAt": "2026-12-14T05:32:28.089Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-deTXf6/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:29:51.651Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/build.log"
+      "checkedAt": "2026-12-14T05:32:35.130Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-deTXf6/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T05:29:59.836Z",
+  "updatedAt": "2026-12-14T05:32:42.987Z",
   "verifiedSourceFingerprint": "b3a2932c4b1cb894d444ffb8c52d739c268ed3713b5913ed1450fc06574b8c1b",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",

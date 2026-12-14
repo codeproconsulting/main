@@ -31,7 +31,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Source-stage reconciliation requires independently reviewed intended status and reference or change reason and rejects mismatches before writing. Eleven focused synthetic checks plus full typecheck, tests and build pass. Independent original-intent evidence, target, absent writes and locks remain unresolved. |
-| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Native 99fee69 local only: new device-local intent digest comparison and legacy marker support; mobile typecheck, lint, 472 tests on rerun and Android export pass. One unrelated offline-enquiry test failed once then passed individually and in two full runs. npm audit reports low, moderate and high advisories in Expo dependency chains. Device and supervised disposition remain pending. |
+| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Native 99fee69 and dependency patch 8deaa08 local only. Typecheck, lint, 472 tests and Android export pass; npm production audit reports zero known vulnerabilities after compatible patches. Device and supervised disposition remain pending. |
 | PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
 
 ## Exact next actions
@@ -274,9 +274,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T05:28:45.394Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T05:29:43.984Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/test.log`
-- **passed**: `npm run build` (2026-12-14T05:29:51.651Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T05:31:32.264Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-deTXf6/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T05:32:28.089Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-deTXf6/test.log`
+- **passed**: `npm run build` (2026-12-14T05:32:35.130Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-deTXf6/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
