@@ -11,3 +11,22 @@ Native source now stores a minimal owner- and lead-bound attempt marker before a
 Follow-up source validates marker fields strictly, remounts the payment workspace on account or lead changes, and permits navigation after an uncertain attempt while keeping new payment writes blocked. Synthetic tests and typecheck/lint pass; physical device and supervised marker disposition remain pending.
 
 The owner-only payment recovery queue is gated by `CRM_PAYMENT_RECOVERY_QUEUE_ENABLED`; native access additionally requires `CRM_MOBILE_PAYMENT_RECOVERY_QUEUE_ENABLED` and the existing mobile payment/inspection gates. The queue needs the source-defined activity event and payment-history state indexes, which are not provisioned. Results are bounded live evidence; overlapping or moving rows are possible. It never modifies records or releases locks.
+
+Confirmed-write payment reconciliation is source-staged behind `CRM_PAYMENT_RECONCILIATION_ENABLED`, default off. It requires independently verified writer drain and exclusive maintenance, a private plan/journal and an active declared owner; human identity is not authenticated. It changes history/audit only and never releases locks. Absent writes, interrupted reconciliation and target acceptance remain unresolved; see `deploy/PAYMENT-RECONCILIATION.md`.
+
+## Interrupted reconciliation recovery, 13 December
+
+Added a separately gated supervised recovery path for an existing deterministic repair activity. Six synthetic tests pass, including lost acknowledgements after repair creation, history completion, source audit completion and repair completion, as well as mismatched evidence. It does not change payment records, release locks, clear mobile markers or authenticate the declared operator. Disposable-target tests, mobile marker disposition and deployed acceptance remain pending. Preserve W1 redesign changes while continuing.
+
+## Inspection evidence, 13 December
+
+Web and native owner-only inspection now expose the already-returned payment ID and matching audit IDs, events and states. A bounded scan explicitly warns when older entries may exist. Inspection remains read-only and does not clear the mobile marker, release locks or establish a write outcome. Focused web and native component tests pass; mobile typecheck, lint and full tests pass. Native source checkpoint is local. Actual device, disposable-target and deployment acceptance remain pending.
+
+## Marker race and final audit identity
+
+Native marker mark and clear share per-key in-process exclusion, and the active owner session is rechecked before deletion. A synthetic delayed deletion test verifies another mark cannot race it. This does not provide cross-process exclusion or resolve an unknown server outcome. The operator recovery now verifies final repair identity and writes confirmation when revisiting a completed repair. Seven reconciliation tests and eight focused mobile tests pass; mobile typecheck, lint and full tests passed. Device and disposable-target acceptance remain pending.
+
+
+## Reviewed intent requirement · 14 December
+
+The source-stage supervised reconciliation requires the operator’s independently reviewed intended status and intended reference for creation or status-change reason for later versions. It rejects a mismatch before journal or target writes. Eleven focused synthetic payment checks pass, including mismatches and interruption recovery. The plan contains sensitive evidence and must remain private. Existing mobile markers lack the original values, so the tool cannot prove original intent and must not be used where independent intent evidence is absent. Target, device, lock disposition and release acceptance remain pending.

@@ -3,42 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-13-web-redesign]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-12-payment-references]].
 
 ## Resume here
 
-**Session:** 2026-12-13-web-redesign
+**Session:** 2026-12-12-payment-references
 
-**Active feature:** UI-W1
+**Active feature:** FIN-PAYMENT-REFERENCES-01
 
 **State:** in_progress
 
-**Objective:** Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.
+**Objective:** Provide owner-only customer payment reference and status tracking across web and mobile.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- W0 synthetic baseline and W1 login, shell and overview
+- Private owner-only payment reference storage and status changes
+- Lead-scoped web and native workflows with explicit reconciliation
 
 ## Out of scope
 
-- Finance changes, production deployment and public site
+- Payment collection, accounting integration, deployment and migration
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Source inventory reviewed; browser inventory on this continuation again reported local browser access unavailable. Synthetic before/after screenshots remain pending. |
-| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | W1 source includes sign-in, role-scoped shell, overview and an unconfirmed remote sign-out warning. Synthetic POST-only, origin, cookie, sign-out failure and login presentation checks pass; full typecheck, test and build pass. Actual visual, keyboard, screen-reader and authenticated role acceptance remain pending. |
+| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Source-stage reconciliation requires independently reviewed intended status and reference or change reason and rejects mismatches before writing. Eleven focused synthetic checks plus full typecheck, tests and build pass. Independent original-intent evidence, target, absent writes and locks remain unresolved. |
+| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Payment inspection is shown on web and mobile. Native marker mark and clear share per-key in-process exclusion. Focused race and screen tests pass; mobile typecheck, lint and 463 tests pass. Device acceptance and marker disposition remain pending. |
+| PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
 
 ## Exact next actions
 
-1. Capture W0 parent-revision baseline and current W1 at desktop and phone widths with synthetic roles in an available browser. Verify real keyboard focus, blocked navigation, sign-in errors and role-specific overview.
-   Files: `app/admin/layout.tsx`, `app/admin/login.tsx`, `app/admin/overview.tsx`, `app/admin/admin.css`, `context-vault/Web UI Redesign.md`, `tests/overview-redesign.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `tests/login-redesign.test.mjs`
+1. Design and implement privacy-preserving, verifiable binding of a mobile payment attempt to its original intended change; preserve legacy markers and do not clear them without reviewed evidence. Existing review-plan values are operator supplied and do not prove original intent.
+   Files: `app/admin/payment-reference.server.ts`, `scripts/payment-reconcile.mjs`, `tests/payment-reconcile.test.mjs`, `/Users/fidaali/Proconsulting-App/src/payment-attempt.ts`
 
-2. Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.
-   Files: `context-vault/Web UI Redesign.md`, `deploy/FINANCE-PKR.md`
+2. Verify recovery and client disposition in a disposable target and device before activation. Resume W1 synthetic browser baseline and acceptance when browser access is available.
+   Files: `tests/payment-reference.test.mjs`, `scripts/appwrite-schema.mjs`
+
+3. Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.
+   Files: `context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md`
 
 ## Known risks and unfinished work
 
@@ -269,9 +274,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T05:10:03.859Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T05:10:59.800Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/test.log`
-- **passed**: `npm run build` (2026-12-14T05:11:07.236Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T05:13:28.941Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T05:14:24.957Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/test.log`
+- **passed**: `npm run build` (2026-12-14T05:14:32.037Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

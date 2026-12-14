@@ -1,51 +1,61 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-13-web-redesign",
+  "sessionId": "2026-12-12-payment-references",
   "sessionStatus": "in_progress",
-  "activeFeature": "UI-W1",
-  "objective": "Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.",
+  "activeFeature": "FIN-PAYMENT-REFERENCES-01",
+  "objective": "Provide owner-only customer payment reference and status tracking across web and mobile.",
   "scope": [
-    "W0 synthetic baseline and W1 login, shell and overview"
+    "Private owner-only payment reference storage and status changes",
+    "Lead-scoped web and native workflows with explicit reconciliation"
   ],
   "outOfScope": [
-    "Finance changes, production deployment and public site"
+    "Payment collection, accounting integration, deployment and migration"
   ],
   "acceptance": [
     {
-      "id": "UI-W0",
-      "description": "Capture baseline with synthetic roles and viewports.",
+      "id": "PAYMENT-SERVICE",
+      "description": "Provide owner-only scoped payment records with versioned changes, audit and recovery.",
       "status": "pending",
-      "evidence": "Source inventory reviewed; browser inventory on this continuation again reported local browser access unavailable. Synthetic before/after screenshots remain pending."
+      "evidence": "Source-stage reconciliation requires independently reviewed intended status and reference or change reason and rejects mismatches before writing. Eleven focused synthetic checks plus full typecheck, tests and build pass. Independent original-intent evidence, target, absent writes and locks remain unresolved."
     },
     {
-      "id": "UI-W1",
-      "description": "Verify responsive shell, login and overview across roles and input methods.",
+      "id": "PAYMENT-CLIENTS",
+      "description": "Connect owner-only web and mobile workflows.",
       "status": "pending",
-      "evidence": "W1 source includes sign-in, role-scoped shell, overview and an unconfirmed remote sign-out warning. Synthetic POST-only, origin, cookie, sign-out failure and login presentation checks pass; full typecheck, test and build pass. Actual visual, keyboard, screen-reader and authenticated role acceptance remain pending."
+      "evidence": "Payment inspection is shown on web and mobile. Native marker mark and clear share per-key in-process exclusion. Focused race and screen tests pass; mobile typecheck, lint and 463 tests pass. Device acceptance and marker disposition remain pending."
+    },
+    {
+      "id": "PAYMENT-RELEASE",
+      "description": "Verify private target schema, authorization, device and rollout.",
+      "status": "pending",
+      "evidence": "No target schema, deployment or device checks."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Capture W0 parent-revision baseline and current W1 at desktop and phone widths with synthetic roles in an available browser. Verify real keyboard focus, blocked navigation, sign-in errors and role-specific overview.",
+      "action": "Design and implement privacy-preserving, verifiable binding of a mobile payment attempt to its original intended change; preserve legacy markers and do not clear them without reviewed evidence. Existing review-plan values are operator supplied and do not prove original intent.",
       "files": [
-        "app/admin/layout.tsx",
-        "app/admin/login.tsx",
-        "app/admin/overview.tsx",
-        "app/admin/admin.css",
-        "context-vault/Web UI Redesign.md",
-        "tests/overview-redesign.test.mjs",
-        "tests/workspace-shell-redesign.test.mjs",
-        "tests/login-redesign.test.mjs"
+        "app/admin/payment-reference.server.ts",
+        "scripts/payment-reconcile.mjs",
+        "tests/payment-reconcile.test.mjs",
+        "/Users/fidaali/Proconsulting-App/src/payment-attempt.ts"
       ]
     },
     {
       "order": 2,
-      "action": "Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.",
+      "action": "Verify recovery and client disposition in a disposable target and device before activation. Resume W1 synthetic browser baseline and acceptance when browser access is available.",
       "files": [
-        "context-vault/Web UI Redesign.md",
-        "deploy/FINANCE-PKR.md"
+        "tests/payment-reference.test.mjs",
+        "scripts/appwrite-schema.mjs"
+      ]
+    },
+    {
+      "order": 3,
+      "action": "Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.",
+      "files": [
+        "context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md"
       ]
     }
   ],
@@ -511,85 +521,26 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:10:03.859Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/typecheck.log"
+      "checkedAt": "2026-12-14T05:13:28.941Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:10:59.800Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/test.log"
+      "checkedAt": "2026-12-14T05:14:24.957Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:11:07.236Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-p0h37h/build.log"
+      "checkedAt": "2026-12-14T05:14:32.037Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T05:11:13.968Z",
-  "verifiedSourceFingerprint": "9aa462ab6cad5f053a9013c09b9b39229cbfadee274ba9db18a674d0755688ad",
-  "suspendedPaymentSession": {
-    "sessionId": "2026-12-12-payment-references",
-    "activeFeature": "FIN-PAYMENT-REFERENCES-01",
-    "objective": "Provide owner-only customer payment reference and status tracking across web and mobile.",
-    "scope": [
-      "Private owner-only payment reference storage and status changes",
-      "Lead-scoped web and native workflows with explicit reconciliation"
-    ],
-    "outOfScope": [
-      "Payment collection, accounting integration, deployment and migration"
-    ],
-    "acceptance": [
-      {
-        "id": "PAYMENT-SERVICE",
-        "description": "Provide owner-only scoped payment records with versioned changes, audit and recovery.",
-        "status": "pending",
-        "evidence": "Seven synthetic reconciliation tests pass, including lost acknowledgements and final audit identity. Full web typecheck, test and build pass. Target, absent writes and locks remain unverified."
-      },
-      {
-        "id": "PAYMENT-CLIENTS",
-        "description": "Connect owner-only web and mobile workflows.",
-        "status": "pending",
-        "evidence": "Payment inspection is shown on web and mobile. Native marker mark and clear share per-key in-process exclusion. Focused race and screen tests pass; mobile typecheck, lint and 463 tests pass. Device acceptance and marker disposition remain pending."
-      },
-      {
-        "id": "PAYMENT-RELEASE",
-        "description": "Verify private target schema, authorization, device and rollout.",
-        "status": "pending",
-        "evidence": "No target schema, deployment or device checks."
-      }
-    ],
-    "nextActions": [
-      {
-        "order": 1,
-        "action": "Design verifiable payment-attempt disposition that binds the actual intended change and resolves operator-reviewed evidence without assuming absent locks prove old requests cannot complete. Validate against a disposable target before release.",
-        "files": [
-          "app/admin/payment-reference.server.ts",
-          "scripts/payment-reconcile.mjs",
-          "tests/payment-reconcile.test.mjs",
-          "/Users/fidaali/Proconsulting-App/src/payment-attempt.ts"
-        ]
-      },
-      {
-        "order": 2,
-        "action": "Add targeted uncertain-write and audit reconciliation tests; verify private collection permissions and target recovery before activation.",
-        "files": [
-          "tests/payment-reference.test.mjs",
-          "scripts/appwrite-schema.mjs"
-        ]
-      },
-      {
-        "order": 3,
-        "action": "Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.",
-        "files": [
-          "context-vault/Sessions/2026-12-12-espo-reconcile-reliability.md"
-        ]
-      }
-    ]
-  },
+  "updatedAt": "2026-12-14T05:14:44.120Z",
+  "verifiedSourceFingerprint": "a7698a90a344466543269bbc87d72192f463cc0a8b1483b74e2acfa321b932d5",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -629,6 +580,55 @@
           "deploy/FINANCE-PKR.md",
           "app/admin/mobile-api.ts",
           "../Proconsulting-App/src/Finance.tsx"
+        ]
+      }
+    ]
+  },
+  "suspendedWebRedesign": {
+    "sessionId": "2026-12-13-web-redesign",
+    "activeFeature": "UI-W1",
+    "objective": "Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.",
+    "scope": [
+      "W0 synthetic baseline and W1 login, shell and overview"
+    ],
+    "outOfScope": [
+      "Finance changes, production deployment and public site"
+    ],
+    "acceptance": [
+      {
+        "id": "UI-W0",
+        "description": "Capture baseline with synthetic roles and viewports.",
+        "status": "pending",
+        "evidence": "Source inventory reviewed; browser inventory on this continuation again reported local browser access unavailable. Synthetic before/after screenshots remain pending."
+      },
+      {
+        "id": "UI-W1",
+        "description": "Verify responsive shell, login and overview across roles and input methods.",
+        "status": "pending",
+        "evidence": "W1 source includes sign-in, role-scoped shell, overview and an unconfirmed remote sign-out warning. Synthetic POST-only, origin, cookie, sign-out failure and login presentation checks pass; full typecheck, test and build pass. Actual visual, keyboard, screen-reader and authenticated role acceptance remain pending."
+      }
+    ],
+    "nextActions": [
+      {
+        "order": 1,
+        "action": "Capture W0 parent-revision baseline and current W1 at desktop and phone widths with synthetic roles in an available browser. Verify real keyboard focus, blocked navigation, sign-in errors and role-specific overview.",
+        "files": [
+          "app/admin/layout.tsx",
+          "app/admin/login.tsx",
+          "app/admin/overview.tsx",
+          "app/admin/admin.css",
+          "context-vault/Web UI Redesign.md",
+          "tests/overview-redesign.test.mjs",
+          "tests/workspace-shell-redesign.test.mjs",
+          "tests/login-redesign.test.mjs"
+        ]
+      },
+      {
+        "order": 2,
+        "action": "Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.",
+        "files": [
+          "context-vault/Web UI Redesign.md",
+          "deploy/FINANCE-PKR.md"
         ]
       }
     ]
