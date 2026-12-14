@@ -22,7 +22,7 @@
       "id": "UI-W1",
       "description": "Verify responsive shell, login and overview across roles and input methods.",
       "status": "pending",
-      "evidence": "Seven synthetic authenticated roles at 390px, keyboard navigation, short-height focus, empty work with unread reminder, forced colours, login and logout failure paths, and invalidated local session redirects checked. Actual browser zoom, screen-reader operation, target service and remaining state matrix pending. Typecheck, full tests and build previously passed."
+      "evidence": "Seven synthetic authenticated roles and compact keyboard navigation; empty work/unread reminder, forced colours, login/logout failure and expired session checked. Simulated staff outage returned a safe 503; its return action now has visible underline and focus, checked at 390px. Actual zoom, screen-reader operation, target service and remaining state matrix pending. Typecheck, full tests and build pass."
     }
   ],
   "nextActions": [
@@ -512,26 +512,26 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T18:52:27.406Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/typecheck.log"
+      "checkedAt": "2026-12-14T19:02:13.790Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T18:53:26.189Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/test.log"
+      "checkedAt": "2026-12-14T19:03:14.952Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T18:53:33.632Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/build.log"
+      "checkedAt": "2026-12-14T19:03:22.918Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T19:00:34.634Z",
-  "verifiedSourceFingerprint": "e1cc4b89bdb1f5c4b2ef9fe68432a68313b034d66de1ae29b50edc3a05e8f79f",
+  "updatedAt": "2026-12-14T19:03:31.427Z",
+  "verifiedSourceFingerprint": "408ad16cc20bc0f278908c57e3317ab77362e5bf9dfd51a2839127484666b7b4",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",

@@ -1601,3 +1601,5 @@ Native internal appointment note review/edit is source-staged behind separate de
 Appointment service classification of existing records is source-staged for web and native, with scoped versioned audited changes and default-off gates. Online booking selection is source-staged; target/browser/device/release checks remain pending. [[Sessions/2026-12-12-appointment-service]]
 
 Customer payment references: initial owner-only service and schema staged; web/mobile source is staged; target history, recovery and deployment remain unverified. [[Sessions/2026-12-12-payment-references]]
+
+15 December 2026 · UI-W1: the local workspace route-error boundary now gives its recovery link visible underline and keyboard focus styling outside the shell. A simulated staff-service outage and 390px browser check were exercised; full W0/W1 accessibility acceptance and deployment remain pending. [[Sessions/2026-12-13-web-redesign]]

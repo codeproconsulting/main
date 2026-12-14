@@ -30,7 +30,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Matched baseline/current synthetic workflows, seven-role rendered DOM matrix at 390/1440px, and compact login error/correction. Both revisions lose enquiry page/filter/focus on return (W3 ledger). Saved captures and remaining activated/error/return states and actual target queries remain pending. |
-| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Seven synthetic authenticated roles at 390px, keyboard navigation, short-height focus, empty work with unread reminder, forced colours, login and logout failure paths, and invalidated local session redirects checked. Actual browser zoom, screen-reader operation, target service and remaining state matrix pending. Typecheck, full tests and build previously passed. |
+| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Seven synthetic authenticated roles and compact keyboard navigation; empty work/unread reminder, forced colours, login/logout failure and expired session checked. Simulated staff outage returned a safe 503; its return action now has visible underline and focus, checked at 390px. Actual zoom, screen-reader operation, target service and remaining state matrix pending. Typecheck, full tests and build pass. |
 
 ## Exact next actions
 
@@ -270,9 +270,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T18:52:27.406Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T18:53:26.189Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/test.log`
-- **passed**: `npm run build` (2026-12-14T18:53:33.632Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T19:02:13.790Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T19:03:14.952Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/test.log`
+- **passed**: `npm run build` (2026-12-14T19:03:22.918Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

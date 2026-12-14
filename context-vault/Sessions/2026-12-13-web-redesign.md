@@ -108,3 +108,7 @@ At 390 × 844, both revisions used the same loopback synthetic authentication se
 ### Expired synthetic session · 15 December 2026
 
 Signed in to the unmodified local application as a synthetic counsellor against the loopback service, then restarted that service to invalidate its in-memory session. Reloading the overview returned to sign-in; directly requesting an enquiries URL also returned to sign-in. This is a test-double authentication check, not target Appwrite session-expiry verification. The in-app browser's host application is unavailable to computer-use automation, and the attempted page-level zoom shortcuts did not change the measured viewport or device scale; actual zoom and screen-reader acceptance remain pending. No production service, data or deployment was changed.
+
+### W1 service-failure boundary · 15 December 2026
+
+After a synthetic owner signed in to the unmodified local application, the loopback service was stopped and an enquiries request returned a safe 503 without prior fixture records or a stack trace. At 390px the boundary's return action appeared as plain text because the normal workspace shell was absent. Added `.crm-error` presentation in `app/admin/admin.css` and applied it to the existing layout boundary: heading hierarchy, underlined return link, 44px target and visible keyboard focus. @Browser verified the focused link and no page-wide overflow at 390px. This does not establish behavior of a real target outage or full assistive-technology acceptance. No production data or deployment changed.

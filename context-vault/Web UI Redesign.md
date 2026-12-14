@@ -737,3 +737,7 @@ At 390px both revisions displayed the same synthetic invalid-sign-in message and
 ### W1 expired synthetic session · 15 December 2026
 
 The actual local application redirected an invalidated synthetic session to sign-in on overview reload and an enquiries deep link. Target Appwrite expiry, actual browser zoom and screen-reader acceptance remain pending. [[Sessions/2026-12-13-web-redesign]]
+
+### W1 route error recovery · 15 December 2026
+
+The local synthetic service-outage check exposed an unstyled workspace return link outside the shell. The W1 boundary now gives the safe 503 message a clear heading and visibly underlined, keyboard-focusable return action. A 390px browser check passed; target and actual assistive-technology checks remain separate. [[Sessions/2026-12-13-web-redesign]]
