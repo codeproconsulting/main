@@ -717,3 +717,7 @@ The real local application was exercised at 390px against a synthetic loopback s
 ### W1 empty work with unread reminder · 14 December 2026
 
 A valid synthetic unread appointment reminder remained visible with zero follow-ups at compact width. The overview now uses the singular for one reminder; focused and browser checks passed. See [[Sessions/2026-12-13-web-redesign]] for scope. W0/W1 remain in progress.
+
+### W001/W002 local failure check · 14 December 2026
+
+The actual local login and logout routes were exercised against synthetic failure responses. Unconfirmed remote revocation warned and cleared local access; invalid sign-in focused its error and Shift-Tab returned to password. The 320px error view had no page-wide overflow. Target revocation, actual browser zoom and screen-reader checks remain pending. [[Sessions/2026-12-13-web-redesign]]

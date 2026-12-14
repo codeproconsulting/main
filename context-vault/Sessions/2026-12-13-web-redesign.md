@@ -84,3 +84,9 @@ With the same synthetic empty task page and a simulated notification-service 503
 ### Empty follow-ups with unread reminder · 14 December 2026
 
 A loopback synthetic service supplied an empty task page and one current unread appointment reminder. The application validated the appointment and lead against the fixture. Baseline and W1 both displayed the unread count despite empty work; at 390px W1 showed the empty follow-up section followed by the reminder and its inbox link. W1 originally rendered “1 current unread reminders”; `app/admin/overview.tsx` now uses the singular and the browser verified it. A focused test covers the singular empty-work state. The synthetic service is not actual Appwrite or notification delivery. No production data or deployment changed. Browser zoom and screen-reader operation remain pending; a browser zoom shortcut attempted in the in-app browser did not change viewport or device scale, so it is not counted as zoom evidence.
+
+### W001/W002 real local failure paths · 14 December 2026
+
+Against a loopback synthetic service, the real publisher sign-out POST encountered a simulated remote revocation 503. @Browser showed the unconfirmed-revocation warning; a subsequent direct workspace request redirected to sign-in, demonstrating the local cookie was cleared. This does not prove remote revocation or target Appwrite behavior. An invalid synthetic credential response through the actual login action focused the error alert; Shift-Tab focused the password field. At 320 × 844 the error and controls remained visible without page-wide overflow. No real credentials, production data or deployment were used.
+
+The in-app browser did not change `innerWidth` or `devicePixelRatio` when its zoom shortcut was attempted, so no actual zoom acceptance is inferred. Accessibility-tree semantics and keyboard interactions are recorded separately from actual screen-reader operation, which remains pending.
