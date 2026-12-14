@@ -50,3 +50,8 @@ The existing owner-scoped read-only inspection response now includes the recorde
 ## Native comparison of inspected evidence · 14 December
 
 Native source compares a new device-bound intent digest with the currently visible server reference or change reason and the recorded status. Missing fields, older clients, a different payment, version drift and inconsistent current status produce an unavailable comparison; a mismatch is reported separately. Prior inspection evidence is cleared before requesting a refresh. A match is only a comparison, not confirmation, a disposition or permission to retry. No marker or lock is cleared. Target and device verification remain pending.
+
+
+## Disposition trust boundary · 14 December
+
+Source review confirms the native comparison is local: the inspection request explicitly removes `intentDigest`, and the supervised reconciliation command compares operator-supplied plan values rather than receiving an authenticated device attestation. The stored digest is an unkeyed SHA-256 comparison value, not a signature or proof of who entered an intent. A matching comparison therefore cannot establish writer drain, confirm an absent write, authorize marker deletion, or prove an authenticated operator approved the original attempt. Do not implement marker clearing based on this comparison alone. A complete disposition still needs a design that binds authenticated operator review to independently established maintenance and durable recovery evidence, followed by disposable-target and device checks.
