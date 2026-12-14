@@ -22,13 +22,13 @@
       "id": "UI-W1",
       "description": "Verify responsive shell, login and overview across roles and input methods.",
       "status": "pending",
-      "evidence": "Local loopback synthetic service exercised real sign-in for seven roles, restricted-manager overview redirect and Finance denial, editor enquiry denial, keyboard sign-out, signed-out Back and GET logout; forced-colours current-page marker added and checked. Actual Appwrite, screen-reader, zoom, remaining state matrix remain pending. Typecheck, full tests and build pass."
+      "evidence": "Seven local synthetic authenticated roles checked at 390px: expected landings, collapsed menu, owner-only Finance and no page-wide overflow; keyboard navigation focused destination main. Empty work and simulated reminder failure compared to baseline. Actual unread reminder, browser zoom, screen reader, target service and remaining matrix states pending. Typecheck, full tests and build previously passed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete W0 role/state and viewport captures; complete W1 actual zoom, screen-reader and remaining accessibility/state matrix. Preserve the W3 page/filter/focus return gap. Use only non-production services and do not deploy.",
+      "action": "Exercise empty follow-ups with a valid unread reminder, remaining W0 role/state captures and W1 browser zoom and screen-reader/accessibility matrix; keep W3 page/filter/focus return gap recorded. Use only non-production service and do not deploy.",
       "files": [
         "app/admin/layout.tsx",
         "app/admin/login.tsx",
@@ -530,7 +530,7 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-HJgGrP/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T18:48:51.368Z",
+  "updatedAt": "2026-12-14T18:50:38.509Z",
   "verifiedSourceFingerprint": "26f051393c75292f44a97fa95c664209350562e64266300a54d35ca88ba0ed6b",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",

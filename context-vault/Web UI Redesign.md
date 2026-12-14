@@ -709,3 +709,7 @@ A two-record query-aware local fixture and a stale private recovery draft were c
 ### W0 compact and page-two check · 14 December 2026
 
 Matched 390px synthetic counsellor previews showed W1's collapsed navigation and follow-up-first hierarchy against the baseline horizontal navigation and recent-enquiry-first layout. A 26-record page-two trace returned to page one and page focus in both versions; the pre-existing issue remains in the W3 ledger. See [[Sessions/2026-12-13-web-redesign]] for limitations. W0/W1 remain in progress.
+
+### W1 compact roles and reminder failure · 14 December 2026
+
+The real local application was exercised at 390px against a synthetic loopback service for all seven role variants. Landings, collapsed disclosure, owner-only Finance link and page width were checked; a counsellor navigated to enquiries with keyboard focus moving to main. Empty follow-ups plus an unavailable reminder service were also compared with baseline. An actual unread reminder with empty work, browser zoom, screen reader, target service and other matrix states remain pending. [[Sessions/2026-12-13-web-redesign]]
