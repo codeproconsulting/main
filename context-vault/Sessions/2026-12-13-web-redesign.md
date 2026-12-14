@@ -104,3 +104,7 @@ Using actual local sign-in against the loopback synthetic service, each of owner
 ### Matched W001 error and correction · 14 December 2026
 
 At 390 × 844, both revisions used the same loopback synthetic authentication service and rejected an invalid synthetic password with the same generic error. The baseline left focus on the page; W1 focused the error alert. Correcting the password and activating Sign in by keyboard reached the appropriate owner overview in each revision. The compact error views were inspected in @Browser; screenshots were not stored in the vault. No real credentials, production data or deployment were used. Screen-reader and actual zoom acceptance remain pending.
+
+### Expired synthetic session · 15 December 2026
+
+Signed in to the unmodified local application as a synthetic counsellor against the loopback service, then restarted that service to invalidate its in-memory session. Reloading the overview returned to sign-in; directly requesting an enquiries URL also returned to sign-in. This is a test-double authentication check, not target Appwrite session-expiry verification. The in-app browser's host application is unavailable to computer-use automation, and the attempted page-level zoom shortcuts did not change the measured viewport or device scale; actual zoom and screen-reader acceptance remain pending. No production service, data or deployment was changed.

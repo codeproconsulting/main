@@ -22,13 +22,13 @@
       "id": "UI-W1",
       "description": "Verify responsive shell, login and overview across roles and input methods.",
       "status": "pending",
-      "evidence": "Seven synthetic authenticated roles at 390px, compact keyboard route focus, 1280×400 owner sidebar keyboard reach, valid unread reminder with empty work, forced colours, local sign-in/revocation failure and 320px error view checked. Actual zoom, screen-reader, target service and remaining state matrix pending. Typecheck, full tests and build previously passed."
+      "evidence": "Seven synthetic authenticated roles at 390px, keyboard navigation, short-height focus, empty work with unread reminder, forced colours, login and logout failure paths, and invalidated local session redirects checked. Actual browser zoom, screen-reader operation, target service and remaining state matrix pending. Typecheck, full tests and build previously passed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Finish W0 activated/error/return visual captures and W1 actual browser zoom, screen-reader and accessibility matrix. Preserve W3 page/filter/focus gap; use only non-production services and do not deploy.",
+      "action": "Complete W0 activated/error/return visual captures and W1 actual browser zoom, screen-reader and remaining accessibility matrix. In-app host controls are unavailable to automation; preserve W3 page/filter/focus gap. Use only non-production services and do not deploy.",
       "files": [
         "app/admin/layout.tsx",
         "app/admin/login.tsx",
@@ -530,7 +530,7 @@
       "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Qo4I0f/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T18:59:19.402Z",
+  "updatedAt": "2026-12-14T19:00:34.634Z",
   "verifiedSourceFingerprint": "e1cc4b89bdb1f5c4b2ef9fe68432a68313b034d66de1ae29b50edc3a05e8f79f",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",

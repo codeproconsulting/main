@@ -733,3 +733,7 @@ All seven synthetic role variants were loaded on both revisions at 390 and 1440 
 ### W001 matched error and return · 14 December 2026
 
 At 390px both revisions displayed the same synthetic invalid-sign-in message and reached their respective overview after password correction. W1 focused the alert; baseline left focus at the page. This is a local test-service check, not actual Appwrite or screen-reader acceptance. [[Sessions/2026-12-13-web-redesign]]
+
+### W1 expired synthetic session · 15 December 2026
+
+The actual local application redirected an invalidated synthetic session to sign-in on overview reload and an enquiries deep link. Target Appwrite expiry, actual browser zoom and screen-reader acceptance remain pending. [[Sessions/2026-12-13-web-redesign]]

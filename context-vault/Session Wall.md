@@ -30,11 +30,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Matched baseline/current synthetic workflows, seven-role rendered DOM matrix at 390/1440px, and compact login error/correction. Both revisions lose enquiry page/filter/focus on return (W3 ledger). Saved captures and remaining activated/error/return states and actual target queries remain pending. |
-| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Seven synthetic authenticated roles at 390px, compact keyboard route focus, 1280×400 owner sidebar keyboard reach, valid unread reminder with empty work, forced colours, local sign-in/revocation failure and 320px error view checked. Actual zoom, screen-reader, target service and remaining state matrix pending. Typecheck, full tests and build previously passed. |
+| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Seven synthetic authenticated roles at 390px, keyboard navigation, short-height focus, empty work with unread reminder, forced colours, login and logout failure paths, and invalidated local session redirects checked. Actual browser zoom, screen-reader operation, target service and remaining state matrix pending. Typecheck, full tests and build previously passed. |
 
 ## Exact next actions
 
-1. Finish W0 activated/error/return visual captures and W1 actual browser zoom, screen-reader and accessibility matrix. Preserve W3 page/filter/focus gap; use only non-production services and do not deploy.
+1. Complete W0 activated/error/return visual captures and W1 actual browser zoom, screen-reader and remaining accessibility matrix. In-app host controls are unavailable to automation; preserve W3 page/filter/focus gap. Use only non-production services and do not deploy.
    Files: `app/admin/layout.tsx`, `app/admin/login.tsx`, `app/admin/overview.tsx`, `app/admin/admin.css`, `context-vault/Web UI Redesign.md`, `tests/overview-redesign.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `tests/login-redesign.test.mjs`
 
 2. Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.
