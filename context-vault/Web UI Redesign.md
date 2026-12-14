@@ -661,3 +661,8 @@ Web finance source can render and write PKR when explicitly enabled. Mixed curre
 ### W0 and W1 checkpoint · 14 December 2026
 
 The user approved W0 and W1. Source implements the W001–W004 sign-in, role-scoped shell and overview changes; the root error boundary now uses a safe explanation and public return path. Fifteen synthetic component checks passed for login, overview, reminders and shell. These checks do not establish visual, real keyboard or authenticated acceptance. W0 before/after screenshots at the specified viewports, representative role walkthroughs and assistive technology checks remain pending because local browser access was unavailable. W1 is not complete or deployed. Continue with the synthetic baseline from the parent revision and the current implementation in an available browser; verify blocked-navigation focus and each permitted role.
+
+
+### W1 continuation · 14 December 2026
+
+A cancelled compact-menu selection no longer retains its focus target after a different route is reached. The overview reclaims its reminder column when the reminder feature is absent; unavailable and zero-count reminders remain visible. Summary text and long identities have more room to wrap, and sign out has a 44-pixel target. Seventeen synthetic component checks pass, including the abandoned-navigation and reminder states. Browser inventory still reports local access unavailable for this chat, so before/after screenshots, actual layout, keyboard and authenticated-role acceptance remain pending.

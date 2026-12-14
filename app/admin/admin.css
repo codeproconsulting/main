@@ -252,3 +252,6 @@
 .crm-navigation nav{display:block}.crm-navigation nav section+section{margin-top:20px}.crm-nav-group-title{margin:0 12px 8px;font-size:12px;line-height:18px;font-weight:600;color:#40516e}.crm-navigation nav section{display:grid;gap:4px}.crm-topbar-role{font-size:13px;color:#40516e;text-transform:capitalize}@media(max-width:900px){.crm-navigation nav section+section{margin-top:16px}.crm-navigation nav section{display:grid}.crm-navigation nav{display:block}}
 .crm-content:focus-visible{outline:2px solid #2B4EAE;outline-offset:-4px}
 .crm-login-redesign .crm-alert:focus-visible{outline:2px solid #2B4EAE;outline-offset:2px}
+/* Keep long identities and summary labels readable at compact widths. */
+.crm-profile>div{min-width:0;overflow-wrap:anywhere}.crm-profile button{min-width:44px;min-height:44px}.crm-stat p{font-size:12px;line-height:1.45}.crm-stat small{font-size:12px;line-height:1.45}.crm-stat{min-width:0;overflow-wrap:anywhere}.crm-overview-grid .crm-list-row>div{min-width:0;overflow-wrap:anywhere}.crm-overview-grid .crm-badge{white-space:normal;overflow-wrap:anywhere}
+.crm-overview-no-reminders{grid-template-columns:minmax(0,1fr)}

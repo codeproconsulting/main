@@ -22,7 +22,7 @@ export default function Overview() {const displayDate=useStaffDate();
   <PageHeading eyebrow="Workspace" title="Overview" description="Your enquiries, follow-ups and reminders."/>
   {documentExpiryAvailable && <p><Link to="/admin/document-expiry">Review document expiry</Link></p>}
   <div className="crm-stats" aria-label="Workspace summary">{cards.map(c=><article className="crm-stat" key={c.label}><div><p>{c.label}</p><c.icon size={19} aria-hidden="true"/></div><strong>{tasksHaveMore&&["Open follow-ups","Overdue follow-ups"].includes(c.label)?"At least ":""}{c.value}</strong><small>{c.detail}</small></article>)}</div>
-  {canUseCRM(staff) ? <div className="crm-overview-grid">
+  {canUseCRM(staff) ? <div className={`crm-overview-grid${reminders === undefined ? " crm-overview-no-reminders" : ""}`}>
    <section className="crm-panel crm-overview-work" aria-labelledby="overview-followups"><div className="crm-panel-heading"><div><h2 id="overview-followups">Next follow-ups</h2><p>Open follow-ups from your current list{tasksHaveMore ? "; more are available" : ""}.</p></div><Link to="/admin/tasks">View follow-ups <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
     {tasks.length ? <div className="crm-list">{tasks.slice(0,5).map(t=><Link className="crm-task-row" to={`/admin/leads/${t.leadId}`} key={t.$id}><span className="crm-overview-time">{displayDate(t.dueAt)}</span><strong>{t.title}</strong>{Date.parse(t.dueAt)<Date.now() && <Badge tone="danger">Overdue</Badge>}</Link>)}</div> : <Empty title="No open follow-ups">Open follow-ups in your scope will appear here.</Empty>}
    </section>

@@ -31,3 +31,12 @@ test('editor overview offers publishing without counsellor or reminder sections'
  assert.match(output,/Open blog studio/);assert.match(output,/\/admin\/blogs/);assert.doesNotMatch(output,/Next follow-ups|Recent enquiries|Unread reminders/);
  await act(async()=>view.unmount());
 });
+test('overview reclaims the reminder column only when that feature is absent',async()=>{
+ for(const [reminders,expected] of [[undefined,true],[null,false],[{unread:0,partial:false},false]]){
+  const view=await render({...base,staff:{name:'Synthetic staff',role:'counselor'},reminders});
+  const grid=view.root.find(x=>typeof x.props.className==='string'&&x.props.className.includes('crm-overview-grid'));
+  assert.equal(grid.props.className.includes('crm-overview-no-reminders'),expected);
+  if(reminders!==undefined)assert.match(JSON.stringify(view.toJSON()),/Unread reminders/);
+  await act(async()=>view.unmount());
+ }
+});

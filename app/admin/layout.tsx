@@ -22,9 +22,11 @@ export default function Layout() {
  const pendingNavigation = useRef<string | null>(null);
  useEffect(() => {
   if (pendingNavigation.current === pathname) {
-   pendingNavigation.current = null;
    document.getElementById("crm-main-content")?.focus();
   }
+  // Any route change supersedes a previous compact-menu selection, including
+  // one cancelled by a dirty-form blocker and followed by a different route.
+  pendingNavigation.current = null;
  }, [pathname]);
  useEffect(() => { const media = window.matchMedia("(max-width: 900px)"); const update = () => setNavigationOpen(!media.matches); update(); media.addEventListener("change", update); return () => media.removeEventListener("change", update); }, []);
  return <div className="crm-shell"><a className="crm-skip" href="#crm-main-content">Skip to content</a><aside className="crm-sidebar"><NavLink to={isRestrictedManager(staff) ? "/admin/leads" : "/admin"} className="crm-brand"><WorkspaceBrand/></NavLink><details className="crm-navigation" open={navigationOpen} onToggle={event => setNavigationOpen(event.currentTarget.open)} onKeyDown={event => { if (event.key === "Escape" && event.currentTarget.open && window.matchMedia("(max-width: 900px)").matches) { event.preventDefault(); setNavigationOpen(false); event.currentTarget.querySelector("summary")?.focus(); } }}><summary>Workspace navigation</summary><nav aria-label="Workspace" onClick={event => { if (window.matchMedia("(max-width: 900px)").matches && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { const link = (event.target as Element).closest("a"); if (!link) return; const href = link.getAttribute("href"); if (href && href.startsWith("/admin") && !href.startsWith("//")) { const target = new URL(href, window.location.origin); pendingNavigation.current = target.pathname !== pathname ? target.pathname : null; } setNavigationOpen(false); event.currentTarget.parentElement?.querySelector("summary")?.focus(); } }}><section aria-labelledby="crm-nav-work"><h2 id="crm-nav-work" className="crm-nav-group-title">Work</h2>

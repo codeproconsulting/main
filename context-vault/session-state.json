@@ -16,13 +16,13 @@
       "id": "UI-W0",
       "description": "Capture baseline with synthetic roles and viewports.",
       "status": "pending",
-      "evidence": "Route and source inventory reviewed. Local browser access unavailable, so synthetic baseline screenshots remain pending."
+      "evidence": "Source inventory reviewed; browser inventory on this continuation again reported local browser access unavailable. Synthetic before/after screenshots remain pending."
     },
     {
       "id": "UI-W1",
       "description": "Verify responsive shell, login and overview across roles and input methods.",
       "status": "pending",
-      "evidence": "W1 sign-in, overview and role-scoped shell source staged; root error page has a safe return path. Fifteen focused synthetic tests and full typecheck, test and build pass. Real browser, keyboard, screen-reader and authenticated role acceptance remain pending."
+      "evidence": "W1 source includes compact-navigation abandoned-focus handling, responsive reminder layout and readability fixes. Seventeen focused component checks and full typecheck, tests and build passed. Actual browser visual, keyboard, screen-reader and authenticated role acceptance remain pending."
     }
   ],
   "nextActions": [
@@ -511,26 +511,26 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T04:48:33.036Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7VSw1K/typecheck.log"
+      "checkedAt": "2026-12-14T05:07:03.810Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AUmbjO/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T04:49:29.768Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7VSw1K/test.log"
+      "checkedAt": "2026-12-14T05:08:02.796Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AUmbjO/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T04:49:36.988Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-7VSw1K/build.log"
+      "checkedAt": "2026-12-14T05:08:10.023Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AUmbjO/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T04:49:55.300Z",
-  "verifiedSourceFingerprint": "f604fd3123343919d27bb3e8a55350137c439cb1e23c180422ac05a2ad0e7620",
+  "updatedAt": "2026-12-14T05:08:20.216Z",
+  "verifiedSourceFingerprint": "9c5c5cbeea5adf6ddeb33df70b5e9100473b9fcc7f44f3ab7d53f422cb321fec",
   "suspendedPaymentSession": {
     "sessionId": "2026-12-12-payment-references",
     "activeFeature": "FIN-PAYMENT-REFERENCES-01",
