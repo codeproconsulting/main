@@ -1,4 +1,4 @@
-import {createPaymentReference,inspectPaymentChange,pendingPaymentWork,listPaymentReferences,paymentReferenceHistory,paymentStatuses,updatePaymentReferenceStatus} from './payment-reference.server';
+import {acknowledgePaymentReview,createPaymentReference,inspectPaymentChange,pendingPaymentWork,listPaymentReferences,paymentReferenceHistory,paymentStatuses,updatePaymentReferenceStatus} from './payment-reference.server';
 import {followUpOwners} from "./follow-up-owners.server";
 import {parseTaskDueFilter,parseTaskClassification,parseTaskOwner} from "./task-due-filter";
 import {inspectHandoff,pendingHandoffs} from './handoff-inspection.server';
@@ -1581,7 +1581,14 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(request.method!=='POST'||!isJson(request))return reply({error:'Expected JSON POST.'},405);
       const staff=await mobileStaff(request),id=recordId(request,'enquiry'),raw=await(await boundedBody(request,2048,'Payment inspection')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||!Number.isSafeInteger(body.version)||Object.keys(body).some(key=>!['paymentId','submissionId','version'].includes(key))||body.paymentId!==undefined&&typeof body.paymentId!=='string'||body.submissionId!==undefined&&typeof body.submissionId!=='string')return reply({error:'Invalid inspection details.'},400);
-      return reply(await inspectPaymentChange(staff,id,body));
+      return reply({...await inspectPaymentChange(staff,id,body),...(process.env.CRM_PAYMENT_REVIEW_ACK_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REVIEW_ACK_ENABLED==='true'?{reviewAvailable:true}:{})});
+    }
+    if(params.resource==='payment-reference-review'){
+      if(process.env.CRM_MOBILE_PAYMENT_REVIEW_ACK_ENABLED!=='true')return reply({error:'Payment review unavailable.'},404);
+      if(request.method!=='POST'||!isJson(request))return reply({error:'Expected JSON POST.'},405);
+      const staff=await mobileStaff(request),id=recordId(request,'enquiry'),raw=await(await boundedBody(request,2048,'Payment review')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='confirmed,paymentId,reviewId,sourceAudit,version'||typeof body.paymentId!=='string'||typeof body.sourceAudit!=='string'||typeof body.reviewId!=='string'||!Number.isSafeInteger(body.version)||body.confirmed!==true)return reply({error:'Invalid payment review.'},400);
+      return reply(await acknowledgePaymentReview(staff,id,body));
     }
     if(params.resource==='payment-references'){
       if(process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED!=='true')return reply({error:'Payment references unavailable.'},404);

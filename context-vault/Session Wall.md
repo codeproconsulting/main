@@ -30,16 +30,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Source-stage reconciliation requires independently reviewed intended status and reference or change reason and rejects mismatches before writing. Eleven focused synthetic checks plus full typecheck, tests and build pass. Independent original-intent evidence, target, absent writes and locks remain unresolved. |
-| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Native 955b295 local only: current inspected evidence compares to the device intent as match, different or unavailable, without clearing markers. Mobile typecheck, lint, 474 tests and Android export pass; web general checks pass. Authenticated disposition and device/target verification remain pending. |
+| PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Default-off owner-authenticated acknowledgement records only an already completed matching reconciliation and does not verify device intent or writer drain. Service, web action, mobile API, idempotent retry and non-owner privacy checks pass; target, distributed-lock and recovery acceptance remain pending. |
+| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Web and native owner review require explicit confirmation; native 29f33fb is local only. Mobile typecheck, lint, 477 tests and Android/iOS exports pass. Web full typecheck, tests and build pass. Acknowledgement does not clear markers or authorize payment retry; actual browser/device acceptance remains pending. |
 | PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
 
 ## Exact next actions
 
-1. Design an authenticated supervised disposition tying device-local intent comparison to reviewed server evidence, without treating matching evidence or absent locks as proof that an old request cannot complete. Preserve legacy markers.
+1. Design and verify a supervised disposition that binds authenticated review to device intent and independently established writer quiescence. Existing acknowledgement is only an owner statement and must never authorize marker or lock removal.
    Files: `app/admin/payment-reference.server.ts`, `scripts/payment-reconcile.mjs`, `tests/payment-reconcile.test.mjs`, `/Users/fidaali/Proconsulting-App/src/payment-attempt.ts`
 
-2. Verify recovery and client disposition in a disposable target and device before activation. Resume W1 synthetic browser baseline and acceptance when browser access is available.
+2. Verify the disabled review gates, role isolation, actual Appwrite locking and failure/restart behavior in a disposable target and on a device; resume the W1 synthetic browser baseline when browser access is available.
    Files: `tests/payment-reference.test.mjs`, `scripts/appwrite-schema.mjs`
 
 3. Await Hermes verified maintenance and recovery evidence before Espo import; retain original journal and locks.
@@ -274,9 +274,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T05:37:29.546Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S8Fz0P/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T05:38:25.981Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S8Fz0P/test.log`
-- **passed**: `npm run build` (2026-12-14T05:38:32.931Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S8Fz0P/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T11:35:45.071Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NOsRpZ/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T11:36:43.965Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NOsRpZ/test.log`
+- **passed**: `npm run build` (2026-12-14T11:36:51.029Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-NOsRpZ/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -510,6 +510,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **managerSettingsReturn**: Source-only mobile changes; no actual device, target or release acceptance.
 - **mobileAppointmentNotes**: Default-off source only; no target, device, deployment or OTA verification.
 - **appointmentService**: Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.
-- **paymentReferences**: Default-off payment service, private history, inspection, queue and confirmed-write reconciliation source staged. No target operation or lock removal; target, device and recovery acceptance pending.
+- **paymentReferences**: Default-off payment and owner-review source staged. No target, lock, marker or production operation; web and mobile release acceptance pending.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
