@@ -45,3 +45,8 @@ Updated the locked compatible patch releases for three transitive Expo dependenc
 ## Owner inspection comparison · 14 December
 
 The existing owner-scoped read-only inspection response now includes the recorded status-change reason. Web and native source show the recorded reference and reason so an owner can compare the private server evidence with the intended change. The inspection remains no-store and role-gated. It does not establish whether a write can still arrive, authenticate an offline operator plan, clear a marker or release locks. Synthetic service, route and web component tests pass; target, browser and device acceptance remain pending.
+
+
+## Native comparison of inspected evidence · 14 December
+
+Native source compares a new device-bound intent digest with the currently visible server reference or change reason and the recorded status. Missing fields, older clients, a different payment, version drift and inconsistent current status produce an unavailable comparison; a mismatch is reported separately. Prior inspection evidence is cleared before requesting a refresh. A match is only a comparison, not confirmation, a disposition or permission to retry. No marker or lock is cleared. Target and device verification remain pending.
