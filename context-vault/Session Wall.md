@@ -31,12 +31,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | PAYMENT-SERVICE | Provide owner-only scoped payment records with versioned changes, audit and recovery. | pending | Source-stage reconciliation requires independently reviewed intended status and reference or change reason and rejects mismatches before writing. Eleven focused synthetic checks plus full typecheck, tests and build pass. Independent original-intent evidence, target, absent writes and locks remain unresolved. |
-| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Payment inspection is shown on web and mobile. Native marker mark and clear share per-key in-process exclusion. Focused race and screen tests pass; mobile typecheck, lint and 463 tests pass. Device acceptance and marker disposition remain pending. |
+| PAYMENT-CLIENTS | Connect owner-only web and mobile workflows. | pending | Native 99fee69 local only: new device-local intent digest comparison and legacy marker support; mobile typecheck, lint, 472 tests on rerun and Android export pass. One unrelated offline-enquiry test failed once then passed individually and in two full runs. npm audit reports low, moderate and high advisories in Expo dependency chains. Device and supervised disposition remain pending. |
 | PAYMENT-RELEASE | Verify private target schema, authorization, device and rollout. | pending | No target schema, deployment or device checks. |
 
 ## Exact next actions
 
-1. Design and implement privacy-preserving, verifiable binding of a mobile payment attempt to its original intended change; preserve legacy markers and do not clear them without reviewed evidence. Existing review-plan values are operator supplied and do not prove original intent.
+1. Design an authenticated supervised disposition tying device-local intent comparison to reviewed server evidence, without treating matching evidence or absent locks as proof that an old request cannot complete. Preserve legacy markers.
    Files: `app/admin/payment-reference.server.ts`, `scripts/payment-reconcile.mjs`, `tests/payment-reconcile.test.mjs`, `/Users/fidaali/Proconsulting-App/src/payment-attempt.ts`
 
 2. Verify recovery and client disposition in a disposable target and device before activation. Resume W1 synthetic browser baseline and acceptance when browser access is available.
@@ -274,9 +274,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T05:13:28.941Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T05:14:24.957Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/test.log`
-- **passed**: `npm run build` (2026-12-14T05:14:32.037Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T05:28:45.394Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T05:29:43.984Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/test.log`
+- **passed**: `npm run build` (2026-12-14T05:29:51.651Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

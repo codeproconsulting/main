@@ -23,7 +23,7 @@
       "id": "PAYMENT-CLIENTS",
       "description": "Connect owner-only web and mobile workflows.",
       "status": "pending",
-      "evidence": "Payment inspection is shown on web and mobile. Native marker mark and clear share per-key in-process exclusion. Focused race and screen tests pass; mobile typecheck, lint and 463 tests pass. Device acceptance and marker disposition remain pending."
+      "evidence": "Native 99fee69 local only: new device-local intent digest comparison and legacy marker support; mobile typecheck, lint, 472 tests on rerun and Android export pass. One unrelated offline-enquiry test failed once then passed individually and in two full runs. npm audit reports low, moderate and high advisories in Expo dependency chains. Device and supervised disposition remain pending."
     },
     {
       "id": "PAYMENT-RELEASE",
@@ -35,7 +35,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Design and implement privacy-preserving, verifiable binding of a mobile payment attempt to its original intended change; preserve legacy markers and do not clear them without reviewed evidence. Existing review-plan values are operator supplied and do not prove original intent.",
+      "action": "Design an authenticated supervised disposition tying device-local intent comparison to reviewed server evidence, without treating matching evidence or absent locks as proof that an old request cannot complete. Preserve legacy markers.",
       "files": [
         "app/admin/payment-reference.server.ts",
         "scripts/payment-reconcile.mjs",
@@ -521,26 +521,26 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:13:28.941Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/typecheck.log"
+      "checkedAt": "2026-12-14T05:28:45.394Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:14:24.957Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/test.log"
+      "checkedAt": "2026-12-14T05:29:43.984Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T05:14:32.037Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YyUP6N/build.log"
+      "checkedAt": "2026-12-14T05:29:51.651Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6IcV2w/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T05:14:44.120Z",
-  "verifiedSourceFingerprint": "a7698a90a344466543269bbc87d72192f463cc0a8b1483b74e2acfa321b932d5",
+  "updatedAt": "2026-12-14T05:29:59.836Z",
+  "verifiedSourceFingerprint": "b3a2932c4b1cb894d444ffb8c52d739c268ed3713b5913ed1450fc06574b8c1b",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",

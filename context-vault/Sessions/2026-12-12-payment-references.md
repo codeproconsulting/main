@@ -30,3 +30,8 @@ Native marker mark and clear share per-key in-process exclusion, and the active 
 ## Reviewed intent requirement · 14 December
 
 The source-stage supervised reconciliation requires the operator’s independently reviewed intended status and intended reference for creation or status-change reason for later versions. It rejects a mismatch before journal or target writes. Eleven focused synthetic payment checks pass, including mismatches and interruption recovery. The plan contains sensitive evidence and must remain private. Existing mobile markers lack the original values, so the tool cannot prove original intent and must not be used where independent intent evidence is absent. Target, device, lock disposition and release acceptance remain pending.
+
+
+## Native original-intent comparison · 14 December
+
+Native source stores a SHA-256 intent digest alongside new owner- and lead-bound secure payment markers. The original reference or reason is not stored in that marker or sent to the inspection endpoint. On an uncertain attempt the owner can locally compare a candidate status and value; a match is not proof of server outcome, authenticated operator intent, writer drain or permission to retry, clear a marker or release locks. Legacy markers are retained and require independent evidence. Source uses a pure JavaScript hash dependency; no native module was added. Android bundle export passed. One unrelated offline-enquiry test failed in the first full run and passed individually and in the subsequent full run. The npm production dependency audit reports one low, one moderate and one high advisory in Expo dependency chains; assess separately before release. Device and target acceptance remain pending.
