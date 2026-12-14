@@ -255,3 +255,6 @@
 /* Keep long identities and summary labels readable at compact widths. */
 .crm-profile>div{min-width:0;overflow-wrap:anywhere}.crm-profile button{min-width:44px;min-height:44px}.crm-stat p{font-size:12px;line-height:1.45}.crm-stat small{font-size:12px;line-height:1.45}.crm-stat{min-width:0;overflow-wrap:anywhere}.crm-overview-grid .crm-list-row>div{min-width:0;overflow-wrap:anywhere}.crm-overview-grid .crm-badge{white-space:normal;overflow-wrap:anywhere}
 .crm-overview-no-reminders{grid-template-columns:minmax(0,1fr)}
+
+/* Follow-ups lead the compact reading order; desktop retains its summary strip. */
+.crm-overview-content{display:flex;flex-direction:column;gap:24px}.crm-overview-content>.crm-stats{order:-1;margin-bottom:0}@media(max-width:600px){.crm-overview-content>.crm-stats{order:0}}

@@ -29,12 +29,12 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Pre-W1 parent revision and source inventory/desktop and compact comparison hypotheses recorded in Sessions/2026-12-13-web-redesign. Browser unavailable; synthetic visual capture and scenario traces pending. |
-| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Sign-in, role-scoped shell and overview source staged. 16 focused synthetic component tests passed on 14 December; actual visual, keyboard, screen-reader, authenticated-role and dirty-form acceptance remain pending. |
+| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | 14 December: pre-W1 and current isolated synthetic owner overviews rendered; desktop hierarchy compared, and prior compact login viewed. Hydrated fixture required Vite allowlist and removal of unused server imports in copies. Full role/viewport captures and W0 workflow traces remain pending. |
+| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | 14 December: synthetic role navigation, compact keyboard disclosure/Escape, actual timezone component dirty-form stay/leave and destination focus, synthetic login error focus, viewport overflow checks. W004 work now precedes metrics in compact visual and reading order; desktop metrics remain first visually. Typecheck, full tests and build pass. Authentication, role access and remaining accessibility/state matrix remain pending. |
 
 ## Exact next actions
 
-1. Enable local browser access, then compare synthetic isolated previews at the documented pre-W1 parent and current source at desktop and compact widths; verify actual keyboard, dirty-form blocker and permitted roles.
+1. Continue W0 task traces and W1 authentication/role access, sign-out, zoom, forced-colours, screen-reader and remaining states in local synthetic preview; verify actual server behavior using a non-production test service. Preserve no-production-data and no-deploy constraints.
    Files: `app/admin/layout.tsx`, `app/admin/login.tsx`, `app/admin/overview.tsx`, `app/admin/admin.css`, `context-vault/Web UI Redesign.md`, `tests/overview-redesign.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `tests/login-redesign.test.mjs`
 
 2. Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.
@@ -269,9 +269,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T11:44:00.375Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T11:45:00.433Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/test.log`
-- **passed**: `npm run build` (2026-12-14T11:45:08.767Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/build.log`
+- **passed**: `npm run typecheck` (2026-12-14T18:19:23.344Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YIyOts/typecheck.log`
+- **passed**: `npm run test` (2026-12-14T18:20:28.930Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YIyOts/test.log`
+- **passed**: `npm run build` (2026-12-14T18:20:36.657Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YIyOts/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

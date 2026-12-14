@@ -16,19 +16,19 @@
       "id": "UI-W0",
       "description": "Capture baseline with synthetic roles and viewports.",
       "status": "pending",
-      "evidence": "Pre-W1 parent revision and source inventory/desktop and compact comparison hypotheses recorded in Sessions/2026-12-13-web-redesign. Browser unavailable; synthetic visual capture and scenario traces pending."
+      "evidence": "14 December: pre-W1 and current isolated synthetic owner overviews rendered; desktop hierarchy compared, and prior compact login viewed. Hydrated fixture required Vite allowlist and removal of unused server imports in copies. Full role/viewport captures and W0 workflow traces remain pending."
     },
     {
       "id": "UI-W1",
       "description": "Verify responsive shell, login and overview across roles and input methods.",
       "status": "pending",
-      "evidence": "Sign-in, role-scoped shell and overview source staged. 16 focused synthetic component tests passed on 14 December; actual visual, keyboard, screen-reader, authenticated-role and dirty-form acceptance remain pending."
+      "evidence": "14 December: synthetic role navigation, compact keyboard disclosure/Escape, actual timezone component dirty-form stay/leave and destination focus, synthetic login error focus, viewport overflow checks. W004 work now precedes metrics in compact visual and reading order; desktop metrics remain first visually. Typecheck, full tests and build pass. Authentication, role access and remaining accessibility/state matrix remain pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Enable local browser access, then compare synthetic isolated previews at the documented pre-W1 parent and current source at desktop and compact widths; verify actual keyboard, dirty-form blocker and permitted roles.",
+      "action": "Continue W0 task traces and W1 authentication/role access, sign-out, zoom, forced-colours, screen-reader and remaining states in local synthetic preview; verify actual server behavior using a non-production test service. Preserve no-production-data and no-deploy constraints.",
       "files": [
         "app/admin/layout.tsx",
         "app/admin/login.tsx",
@@ -511,26 +511,26 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T11:44:00.375Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/typecheck.log"
+      "checkedAt": "2026-12-14T18:19:23.344Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YIyOts/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T11:45:00.433Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/test.log"
+      "checkedAt": "2026-12-14T18:20:28.930Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YIyOts/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-14T11:45:08.767Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-0epuz4/build.log"
+      "checkedAt": "2026-12-14T18:20:36.657Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-YIyOts/build.log"
     }
   ],
-  "updatedAt": "2026-12-14T11:55:29.215Z",
-  "verifiedSourceFingerprint": "cd0ad80669632f739bdd8ba8bbaeadb048314154b0ce1bd9da43e07389664751",
+  "updatedAt": "2026-12-14T18:21:40.798Z",
+  "verifiedSourceFingerprint": "1f0f821c715cb9eb40c465f8ea96f3fa5a9128ce5be7126eba51fe9d724df09e",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",

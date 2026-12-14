@@ -675,3 +675,21 @@ The POST-only sign-out clears the browser cookie even when remote session revoca
 ### W0 source inventory · 14 December 2026
 
 [[Sessions/2026-12-13-web-redesign]] records the pre-W1 parent revision, route/actions/role inventory, wide and compact composition hypotheses, synthetic fixture and exact visual comparison steps. Sixteen focused W1 component tests passed on this continuation. Browser access is still unavailable; no W0 baseline, real keyboard or authenticated role acceptance has been claimed. W0/W1 remain in progress and the next action is the isolated before/after comparison once local browser access is enabled.
+
+
+### W0/W1 browser continuation · 14 December 2026
+
+@Browser inspected setup-disabled login on current source and pre-W1 revision `4bc1862d0643252f35a4def45799be9fcebba172` with Appwrite disabled. At the default desktop viewport the earlier revision uses a split marketing panel; current source presents a centred branded card with labelled fields and a disabled setup action. The earlier revision was also viewed at 390 × 844. On current source the first Tab focused the brand link. These observations do not establish full responsive or keyboard acceptance. The baseline server reported a Vite filesystem allowlist error for symlinked dependencies, so hydrated interaction there was not verified. Synthetic authenticated roles, errors, dirty forms, viewport matrix and W0 traces remain pending. The first local request redirected to the configured CRM hostname; it was closed without sign-in or data changes. Subsequent preview pinned the local origin and disabled Appwrite. Neither production data nor deployment was changed. Next use self-contained dependencies or an explicit safe Vite allowlist in an isolated copy, confirm hydration, and build synthetic role fixtures before comparison.
+
+
+### Hydrated synthetic browser continuation · 14 December 2026
+
+Disposable copies of current HEAD and pre-W1 `4bc1862d0643252f35a4def45799be9fcebba172` used localhost-only servers with Appwrite disabled. A Vite filesystem allowlist permitted the shared dependency directory; removing unused server-only imports after replacing the copies' loaders resolved client hydration. No application source or live data was changed. An initial unhydrated compact-menu observation was a fixture failure, not evidence of an application defect.
+
+@Browser compared the synthetic owner overview at desktop: baseline placed reminders above recent enquiries and follow-ups; W1 placed follow-ups first alongside reminders. At compact width, W1 navigation started collapsed after hydration; keyboard Tab reached skip, brand and disclosure, Enter opened it, and Escape closed it with focus on the disclosure. Synthetic owner, admin, global manager, restricted manager, counsellor, editor and publisher loader data produced the expected navigation differences, including owner-only Finance and no owner/content links for the restricted manager. This injected fixture bypassed real authentication and the restricted-manager overview redirect; it is not authorization acceptance.
+
+A disposable synthetic child route using React Router's blocker retained entered text after blocked navigation and Stay; Leave completed the transition and focused the destination main region. This does not verify any actual child form. The synthetic populated owner overview had document scroll width equal to viewport at 320, 390, 768, 1024, 1280 and 1440 CSS pixels. The checks did not establish zoom, forced colours, assistive technology, full visual captures, all role/state combinations or the W0 lookup, finance, report and draft traces. No application fix was identified in this limited pass. Both acceptance criteria remain pending.
+
+### W1 compact reading order · 14 December 2026
+
+The populated overview now puts follow-up work before summary metrics in document order, with desktop CSS retaining the summary first visually. The 390px synthetic browser check showed follow-ups first without page-wide overflow; the 1440px check retained the desktop metric strip. Actual timezone-component draft blocking and synthetic sign-in error focus were exercised locally. See [[Sessions/2026-12-13-web-redesign]] for scope and remaining gaps. W0/W1 remain in progress; no deployment occurred.

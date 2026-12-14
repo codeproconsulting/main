@@ -22,6 +22,7 @@ test('counsellor overview places follow-ups before recent enquiries and retains 
  const view=await render({...base,staff:{name:'Synthetic staff',role:'counselor'},tasksHaveMore:true,tasks:[{$id:'task1',leadId:'lead1',title:'Synthetic follow-up',dueAt:'2020-01-01T10:00:00Z'}],reminders:{unread:2,partial:true}});
  const output=JSON.stringify(view.toJSON());
  assert.ok(output.indexOf('Next follow-ups')<output.indexOf('Recent enquiries'));
+ assert.ok(output.indexOf('Next follow-ups')<output.indexOf('Workspace summary'), 'work precedes secondary metrics in reading order');
  assert.match(output,/At least /);assert.match(output,/first 100 stored notices/);assert.match(output,/\/admin\/leads\/lead1/);assert.match(output,/\/admin\/tasks/);
  await act(async()=>view.unmount());
 });
