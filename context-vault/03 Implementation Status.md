@@ -1611,3 +1611,5 @@ Native Today now combines loaded upcoming follow-ups and meetings in a chronolog
 The native account hierarchy groups app updates, saved workspace and pending device work; checkpoint `4895779` is local and unpublished. Device, lifecycle and accessibility acceptance remain pending. [[Sessions/2026-12-15-mobile-account]]
 
 Native shell checkpoint `8cf5760` stages role-filtered tabs and capability-scoped team navigation. It is local and unpublished; real Router, target authorization, lifecycle and device checks remain pending. [[Sessions/2026-12-15-mobile-shell]]
+
+Native Today compact summary and overflow meeting previews are staged locally at `a943204`, with synthetic tests and Android preview; no mobile publication or production deployment. [[Sessions/2026-12-15-mobile-today-compact]]

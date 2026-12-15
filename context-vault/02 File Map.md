@@ -1252,3 +1252,5 @@ Mobile saved-agenda location: `app/admin/mobile-api.ts` conditionally projects t
 Mobile `src/daily-work.ts` builds the Today timeline, `src/TodayAction.tsx` renders an accessible work row, and `src/NativeWorkspace.tsx` connects its existing online/offline routes. [[Sessions/2026-12-15-mobile-today-timeline]]
 
 Mobile `src/WorkspaceNavigation.tsx` owns the role-filtered tab bar, restricted team choices and capability fallback; `src/NativeWorkspace.tsx` retains session, route and draft guards. [[Sessions/2026-12-15-mobile-shell]]
+
+Mobile `src/TodaySummary.tsx` presents the scoped overdue count and review action; `src/daily-work.ts` retains meetings outside the visible timeline preview. [[Sessions/2026-12-15-mobile-today-compact]]
