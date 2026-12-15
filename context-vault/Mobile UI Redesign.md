@@ -367,3 +367,7 @@ For each package capture a synthetic before and after on Android at 360 × 740 a
 Run mobile lint, TypeScript no-emit and affected tests once per connected batch, full mobile tests at integration. On budget cutoff finish a safe boundary and save phase, completed routes and modes, changed paths, checks, evidence location, blockers, next file and first missing action here and in the active session handoff. Never start from research again. Resume missing modes first. Revert only the isolated presentation changes if a guard, amount, visibility rule or draft regresses. No rollout from static review.
 
 Design method informed by mobile-app-ui-design and [Unslop by Damir Sokolovsky](https://heydamir.design/unslop), CC BY 4.0. Product examples inform interaction choices only.
+
+### Mobile-first direction · 15 December 2026
+
+The user explicitly prioritised mobile functionality, followed by mobile redesign, and deferred the web redesign until further instruction. M1 is the active mobile design package. Account saved-workspace removal now requires an explicit confirmation with cancellation; the focused synthetic test passes. Actual device and accessibility acceptance and the other M1 cards remain pending. Continue from [[Sessions/2026-12-15-mobile-priority]].

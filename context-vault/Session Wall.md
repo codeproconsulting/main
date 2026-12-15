@@ -3,42 +3,44 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-13-web-redesign]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-15-mobile-priority]].
 
 ## Resume here
 
-**Session:** 2026-12-13-web-redesign
+**Session:** 2026-12-15-mobile-priority
 
-**Active feature:** UI-W1
+**Active feature:** UI-M1
 
 **State:** in_progress
 
-**Objective:** Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.
+**Objective:** Prioritize missing native mobile functionality and redesign the M1 shell, Today, More and Account workflows.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- W0 synthetic baseline and W1 login, shell and overview
+- Native mobile feature gaps, followed by M1 foundations, Today, More and Account
 
 ## Out of scope
 
-- Finance changes, production deployment and public site
+- Web redesign until user resumes it
+- Production deployment, Appwrite changes, OTA publication and real customer data
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| UI-W0 | Capture baseline with synthetic roles and viewports. | pending | Matched baseline/current synthetic workflows, seven-role rendered DOM matrix at 390/1440px, and compact login error/correction. Both revisions lose enquiry page/filter/focus on return (W3 ledger). Saved captures and remaining activated/error/return states and actual target queries remain pending. |
-| UI-W1 | Verify responsive shell, login and overview across roles and input methods. | pending | Seven synthetic authenticated roles and compact keyboard navigation; empty work/unread reminder, forced colours, login/logout failure and expired session checked. Simulated staff outage returned a safe 503; its return action now has visible underline and focus, checked at 390px. Actual zoom, screen-reader operation, target service and remaining state matrix pending. Typecheck, full tests and build pass. |
+| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Account saved-workspace removal now has explicit confirmation and cancellation; focused synthetic interaction test passes. Broader feature inventory and connected workflows remain pending. |
+| M1-DESIGN | Implement and inspect M001–M004 across supported roles and device states. | pending | User approved mobile-first work on 15 December. No new M1 device baseline or full redesign acceptance yet; emulator is not currently running. |
+| M1-RELEASE | Verify device and release prerequisites. | pending | No target, device, build, OTA or deployment acceptance. |
 
 ## Exact next actions
 
-1. Complete W0 activated/error/return visual captures and W1 actual browser zoom, screen-reader and remaining accessibility matrix. In-app host controls are unavailable to automation; preserve W3 page/filter/focus gap. Use only non-production services and do not deploy.
-   Files: `app/admin/layout.tsx`, `app/admin/login.tsx`, `app/admin/overview.tsx`, `app/admin/admin.css`, `context-vault/Web UI Redesign.md`, `tests/overview-redesign.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `tests/login-redesign.test.mjs`
+1. Inventory and implement the next missing mobile feature in the approved ledger, preserving existing offline, session and access guards; then continue the M1 shell, Today, More and Account redesign.
+   Files: `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/AccountUpdates.tsx`, `context-vault/Mobile UI Redesign.md`, `context-vault/Feature Ledger.md`
 
-2. Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.
-   Files: `context-vault/Web UI Redesign.md`, `deploy/FINANCE-PKR.md`
+2. Capture synthetic mobile baseline and verify M001–M004 on an available emulator or device; record unverified accessibility and lifecycle states.
+   Files: `context-vault/Sessions/2026-12-15-mobile-priority.md`
 
 ## Known risks and unfinished work
 
@@ -270,11 +272,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-14T19:02:13.790Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/typecheck.log`
-- **passed**: `npm run test` (2026-12-14T19:03:14.952Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/test.log`
-- **passed**: `npm run build` (2026-12-14T19:03:22.918Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/build.log`
+No checks recorded for this checkpoint.
 
-Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

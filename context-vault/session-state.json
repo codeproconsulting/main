@@ -1,51 +1,53 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-13-web-redesign",
+  "sessionId": "2026-12-15-mobile-priority",
   "sessionStatus": "in_progress",
-  "activeFeature": "UI-W1",
-  "objective": "Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.",
+  "activeFeature": "UI-M1",
+  "objective": "Prioritize missing native mobile functionality and redesign the M1 shell, Today, More and Account workflows.",
   "scope": [
-    "W0 synthetic baseline and W1 login, shell and overview"
+    "Native mobile feature gaps, followed by M1 foundations, Today, More and Account"
   ],
   "outOfScope": [
-    "Finance changes, production deployment and public site"
+    "Web redesign until user resumes it",
+    "Production deployment, Appwrite changes, OTA publication and real customer data"
   ],
   "acceptance": [
     {
-      "id": "UI-W0",
-      "description": "Capture baseline with synthetic roles and viewports.",
+      "id": "M1-FEATURES",
+      "description": "Identify and implement missing mobile functionality needed for the M1 workflows.",
       "status": "pending",
-      "evidence": "Matched baseline/current synthetic workflows, seven-role rendered DOM matrix at 390/1440px, and compact login error/correction. Both revisions lose enquiry page/filter/focus on return (W3 ledger). Saved captures and remaining activated/error/return states and actual target queries remain pending."
+      "evidence": "Account saved-workspace removal now has explicit confirmation and cancellation; focused synthetic interaction test passes. Broader feature inventory and connected workflows remain pending."
     },
     {
-      "id": "UI-W1",
-      "description": "Verify responsive shell, login and overview across roles and input methods.",
+      "id": "M1-DESIGN",
+      "description": "Implement and inspect M001–M004 across supported roles and device states.",
       "status": "pending",
-      "evidence": "Seven synthetic authenticated roles and compact keyboard navigation; empty work/unread reminder, forced colours, login/logout failure and expired session checked. Simulated staff outage returned a safe 503; its return action now has visible underline and focus, checked at 390px. Actual zoom, screen-reader operation, target service and remaining state matrix pending. Typecheck, full tests and build pass."
+      "evidence": "User approved mobile-first work on 15 December. No new M1 device baseline or full redesign acceptance yet; emulator is not currently running."
+    },
+    {
+      "id": "M1-RELEASE",
+      "description": "Verify device and release prerequisites.",
+      "status": "pending",
+      "evidence": "No target, device, build, OTA or deployment acceptance."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete W0 activated/error/return visual captures and W1 actual browser zoom, screen-reader and remaining accessibility matrix. In-app host controls are unavailable to automation; preserve W3 page/filter/focus gap. Use only non-production services and do not deploy.",
+      "action": "Inventory and implement the next missing mobile feature in the approved ledger, preserving existing offline, session and access guards; then continue the M1 shell, Today, More and Account redesign.",
       "files": [
-        "app/admin/layout.tsx",
-        "app/admin/login.tsx",
-        "app/admin/overview.tsx",
-        "app/admin/admin.css",
-        "context-vault/Web UI Redesign.md",
-        "tests/overview-redesign.test.mjs",
-        "tests/workspace-shell-redesign.test.mjs",
-        "tests/login-redesign.test.mjs"
+        "../Proconsulting-App/src/NativeWorkspace.tsx",
+        "../Proconsulting-App/src/AccountUpdates.tsx",
+        "context-vault/Mobile UI Redesign.md",
+        "context-vault/Feature Ledger.md"
       ]
     },
     {
       "order": 2,
-      "action": "Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.",
+      "action": "Capture synthetic mobile baseline and verify M001–M004 on an available emulator or device; record unverified accessibility and lifecycle states.",
       "files": [
-        "context-vault/Web UI Redesign.md",
-        "deploy/FINANCE-PKR.md"
+        "context-vault/Sessions/2026-12-15-mobile-priority.md"
       ]
     }
   ],
@@ -507,31 +509,9 @@
     "appointmentService": "Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.",
     "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
-  "checks": [
-    {
-      "command": "npm run typecheck",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-14T19:02:13.790Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/typecheck.log"
-    },
-    {
-      "command": "npm run test",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-14T19:03:14.952Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/test.log"
-    },
-    {
-      "command": "npm run build",
-      "status": "passed",
-      "exitCode": 0,
-      "checkedAt": "2026-12-14T19:03:22.918Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-krsNhb/build.log"
-    }
-  ],
-  "updatedAt": "2026-12-14T19:03:31.427Z",
-  "verifiedSourceFingerprint": "408ad16cc20bc0f278908c57e3317ab77362e5bf9dfd51a2839127484666b7b4",
+  "checks": [],
+  "updatedAt": "2026-12-15T05:03:27.537Z",
+  "verifiedSourceFingerprint": "",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -691,6 +671,55 @@
         "files": [
           "context-vault/Sessions/2026-12-12-payment-references.md",
           "context-vault/Web UI Redesign.md"
+        ]
+      }
+    ]
+  },
+  "suspendedWebRedesign": {
+    "sessionId": "2026-12-13-web-redesign",
+    "activeFeature": "UI-W1",
+    "objective": "Redesign CRM sign-in, responsive navigation and overview under approved W0 and W1.",
+    "scope": [
+      "W0 synthetic baseline and W1 login, shell and overview"
+    ],
+    "outOfScope": [
+      "Finance changes, production deployment and public site"
+    ],
+    "acceptance": [
+      {
+        "id": "UI-W0",
+        "description": "Capture baseline with synthetic roles and viewports.",
+        "status": "pending",
+        "evidence": "Matched baseline/current synthetic workflows, seven-role rendered DOM matrix at 390/1440px, and compact login error/correction. Both revisions lose enquiry page/filter/focus on return (W3 ledger). Saved captures and remaining activated/error/return states and actual target queries remain pending."
+      },
+      {
+        "id": "UI-W1",
+        "description": "Verify responsive shell, login and overview across roles and input methods.",
+        "status": "pending",
+        "evidence": "Seven synthetic authenticated roles and compact keyboard navigation; empty work/unread reminder, forced colours, login/logout failure and expired session checked. Simulated staff outage returned a safe 503; its return action now has visible underline and focus, checked at 390px. Actual zoom, screen-reader operation, target service and remaining state matrix pending. Typecheck, full tests and build pass."
+      }
+    ],
+    "nextActions": [
+      {
+        "order": 1,
+        "action": "Complete W0 activated/error/return visual captures and W1 actual browser zoom, screen-reader and remaining accessibility matrix. In-app host controls are unavailable to automation; preserve W3 page/filter/focus gap. Use only non-production services and do not deploy.",
+        "files": [
+          "app/admin/layout.tsx",
+          "app/admin/login.tsx",
+          "app/admin/overview.tsx",
+          "app/admin/admin.css",
+          "context-vault/Web UI Redesign.md",
+          "tests/overview-redesign.test.mjs",
+          "tests/workspace-shell-redesign.test.mjs",
+          "tests/login-redesign.test.mjs"
+        ]
+      },
+      {
+        "order": 2,
+        "action": "Finish W1 acceptance before starting another redesign phase; then resume the separately staged PKR finance acceptance.",
+        "files": [
+          "context-vault/Web UI Redesign.md",
+          "deploy/FINANCE-PKR.md"
         ]
       }
     ]

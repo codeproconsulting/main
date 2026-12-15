@@ -1395,3 +1395,5 @@ UI-W0/W1 continuation: pre-W1 comparison revision, source action/scope inventory
 14 December 2026 · W0 matched query-aware synthetic comparison: both baseline and current enquiry lookup returned from detail to an unfiltered list with page focus. Preserve search scope and restore meaningful focus in the later W3 enquiry workflow. [[Sessions/2026-12-13-web-redesign]]
 
 14 December 2026 · W0 26-record page-two browser comparison confirmed both baseline and current enquiry lists return to page one and BODY focus after opening the second-page record and using Back. Preserve page and restore meaningful focus in W3; actual Appwrite pagination remains unverified. [[Sessions/2026-12-13-web-redesign]]
+
+UI-M1 mobile priority: the user directed remaining mobile functionality first and native redesign next. Account saved-workspace removal now has explicit review and cancellation; synthetic confirmation/background tests pass. M1 remains in progress; device, accessibility and broader feature acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
