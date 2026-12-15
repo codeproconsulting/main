@@ -11,3 +11,7 @@ Verification checkpoint: native typecheck and lint passed, and the complete nati
 ## More menu continuation
 
 The More menu had a separate immediate saved-data removal shortcut, bypassing Account confirmation. The shortcut now opens Account for review, where the confirmed removal flow is used. The owner/admin/manager menu separates reports from management/setup, content is grouped, the external browser link is labelled, and sign-out has its own section. Existing role and capability conditions are unchanged in source. Native `6ea611a` is local only; typecheck, lint and 481 tests pass. No real Router, device, visual or assistive-technology verification was performed. Verify menu access, navigation and the review/cancel path on a synthetic device before acceptance.
+
+## Today direct access
+
+Native Today now shows up to three overdue follow-ups before the upcoming list and provides direct actions for listed meetings and applications. The actions open the existing native detail components, which load records using the current session; they are disabled for stale offline data. Existing full-list links, partial-list explanations and role-based editorial landing remain. Mobile commit `442fb2c` is local; typecheck, lint and 481 existing tests pass. The current suite does not specifically exercise these new Today actions; add focused navigation/role/offline tests and verify on a synthetic device before accepting M002. No OTA, target or deployment occurred.

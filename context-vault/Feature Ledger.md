@@ -1399,3 +1399,5 @@ UI-W0/W1 continuation: pre-W1 comparison revision, source action/scope inventory
 UI-M1 mobile priority: the user directed remaining mobile functionality first and native redesign next. Account saved-workspace removal now has explicit review and cancellation; synthetic confirmation/background tests pass. M1 remains in progress; device, accessibility and broader feature acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
 
 UI-M1 continuation: More's saved-data entry routes to Account for confirmation and the long menu is split into management/setup, reports and session. Native `6ea611a` local; typecheck, lint and 481 tests pass. Real Router/device and role acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+UI-M1 Today: native `442fb2c` stages visible overdue work and direct native meeting/application entry, disabled on stale snapshots. Typecheck, lint and 481 existing tests pass; dedicated interaction and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]

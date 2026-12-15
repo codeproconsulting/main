@@ -17,7 +17,7 @@
       "id": "M1-FEATURES",
       "description": "Identify and implement missing mobile functionality needed for the M1 workflows.",
       "status": "pending",
-      "evidence": "Account removal and More shortcut now use explicit review/cancel; focused synthetic test and native 481-test suite, typecheck and lint pass. Connected mobile feature inventory remains pending."
+      "evidence": "Today now stages direct native appointment/application entry and overdue follow-ups; saved-workspace removal requires confirmation. Existing 481-test suite, typecheck and lint pass; targeted Today navigation and offline tests pending."
     },
     {
       "id": "M1-DESIGN",
@@ -35,7 +35,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Inventory and implement the next missing mobile feature in the approved ledger, preserving existing offline, session and access guards; then continue the M1 shell, Today, More and Account redesign.",
+      "action": "Add focused Today navigation, role and stale/offline interaction checks for mobile commit 442fb2c; then continue remaining connected mobile features and M1 cards.",
       "files": [
         "../Proconsulting-App/src/NativeWorkspace.tsx",
         "../Proconsulting-App/src/AccountUpdates.tsx",
@@ -510,7 +510,7 @@
     "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
   "checks": [],
-  "updatedAt": "2026-12-15T05:05:12.697Z",
+  "updatedAt": "2026-12-15T05:06:39.997Z",
   "verifiedSourceFingerprint": "",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
