@@ -17,13 +17,13 @@
       "id": "M1-FEATURES",
       "description": "Identify and implement missing mobile functionality needed for the M1 workflows.",
       "status": "pending",
-      "evidence": "Account saved-workspace removal now has explicit confirmation and cancellation; focused synthetic interaction test passes. Broader feature inventory and connected workflows remain pending."
+      "evidence": "Account removal and More shortcut now use explicit review/cancel; focused synthetic test and native 481-test suite, typecheck and lint pass. Connected mobile feature inventory remains pending."
     },
     {
       "id": "M1-DESIGN",
       "description": "Implement and inspect M001–M004 across supported roles and device states.",
       "status": "pending",
-      "evidence": "User approved mobile-first work on 15 December. No new M1 device baseline or full redesign acceptance yet; emulator is not currently running."
+      "evidence": "More menu sections and external action labelled in native source; mobile commit 6ea611a local. Synthetic-device roles, Router, visual and accessibility acceptance pending."
     },
     {
       "id": "M1-RELEASE",
@@ -510,7 +510,7 @@
     "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
   "checks": [],
-  "updatedAt": "2026-12-15T05:03:27.537Z",
+  "updatedAt": "2026-12-15T05:05:12.697Z",
   "verifiedSourceFingerprint": "",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",

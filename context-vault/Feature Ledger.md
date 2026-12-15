@@ -1397,3 +1397,5 @@ UI-W0/W1 continuation: pre-W1 comparison revision, source action/scope inventory
 14 December 2026 · W0 26-record page-two browser comparison confirmed both baseline and current enquiry lists return to page one and BODY focus after opening the second-page record and using Back. Preserve page and restore meaningful focus in W3; actual Appwrite pagination remains unverified. [[Sessions/2026-12-13-web-redesign]]
 
 UI-M1 mobile priority: the user directed remaining mobile functionality first and native redesign next. Account saved-workspace removal now has explicit review and cancellation; synthetic confirmation/background tests pass. M1 remains in progress; device, accessibility and broader feature acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+UI-M1 continuation: More's saved-data entry routes to Account for confirmation and the long menu is split into management/setup, reports and session. Native `6ea611a` local; typecheck, lint and 481 tests pass. Real Router/device and role acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]

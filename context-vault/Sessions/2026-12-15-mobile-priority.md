@@ -7,3 +7,7 @@ The native Account screen now asks for confirmation before removing the saved re
 Next: identify and deliver the next missing connected mobile feature from [[Feature Ledger]], then implement the remaining M1 cards against [[Mobile UI Redesign]]. Inspect real roles and guard behavior before editing. No production data, release, deployment or OTA changed.
 
 Verification checkpoint: native typecheck and lint passed, and the complete native test suite passed 481 tests. Mobile commit `d98c5bd` is local only; no mobile remote is configured. The correction is implemented, not visually accepted or published. The M1 package remains in progress.
+
+## More menu continuation
+
+The More menu had a separate immediate saved-data removal shortcut, bypassing Account confirmation. The shortcut now opens Account for review, where the confirmed removal flow is used. The owner/admin/manager menu separates reports from management/setup, content is grouped, the external browser link is labelled, and sign-out has its own section. Existing role and capability conditions are unchanged in source. Native `6ea611a` is local only; typecheck, lint and 481 tests pass. No real Router, device, visual or assistive-technology verification was performed. Verify menu access, navigation and the review/cancel path on a synthetic device before acceptance.

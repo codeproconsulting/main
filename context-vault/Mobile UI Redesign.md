@@ -371,3 +371,5 @@ Design method informed by mobile-app-ui-design and [Unslop by Damir Sokolovsky](
 ### Mobile-first direction · 15 December 2026
 
 The user explicitly prioritised mobile functionality, followed by mobile redesign, and deferred the web redesign until further instruction. M1 is the active mobile design package. Account saved-workspace removal now requires an explicit confirmation with cancellation; the focused synthetic test passes. Actual device and accessibility acceptance and the other M1 cards remain pending. Continue from [[Sessions/2026-12-15-mobile-priority]].
+
+M003 source continuation: More groups management/setup, reports and session separately and labels the external browser destination. Its saved-data shortcut now enters Account's confirmation flow instead of deleting immediately. Native typecheck, lint and 481 tests pass; synthetic-device role, navigation and visual acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]

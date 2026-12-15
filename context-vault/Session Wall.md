@@ -30,8 +30,8 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Account saved-workspace removal now has explicit confirmation and cancellation; focused synthetic interaction test passes. Broader feature inventory and connected workflows remain pending. |
-| M1-DESIGN | Implement and inspect M001–M004 across supported roles and device states. | pending | User approved mobile-first work on 15 December. No new M1 device baseline or full redesign acceptance yet; emulator is not currently running. |
+| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Account removal and More shortcut now use explicit review/cancel; focused synthetic test and native 481-test suite, typecheck and lint pass. Connected mobile feature inventory remains pending. |
+| M1-DESIGN | Implement and inspect M001–M004 across supported roles and device states. | pending | More menu sections and external action labelled in native source; mobile commit 6ea611a local. Synthetic-device roles, Router, visual and accessibility acceptance pending. |
 | M1-RELEASE | Verify device and release prerequisites. | pending | No target, device, build, OTA or deployment acceptance. |
 
 ## Exact next actions
