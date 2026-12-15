@@ -2,13 +2,13 @@
 
 **Jump to** · [[#Design reasoning to apply on every card|Design reasoning to apply on every card]] · [[#How to use each execution card|How to use each execution card]] · [[#W1 Shell and first screen|W1]] · [[#W2 Finance|W2]] · [[#W3 Enquiries and high-risk administration|W3]] · [[#W4 Scheduling, team work and cases|W4]] · [[#W5 Reporting, people and setup|W5]] · [[#W6 Publishing|W6]] · [[#W7 Public website • separate approval|W7]] · [[#W8 Acceptance and continuation|W8]]
 
-13 December 2026 · UI-W · Design decision draft · No UI changes approved by this document
+15 December 2026 · UI-W · W0 and W1 approved and paused · [[Session Wall]]
 
 **Design for a desk where several enquiries are open.** The operator should recognise the selected person, the next commitment, who owns it and what will change before committing. Make comparison easy without flattening the product into a long series of equal panels. Give finance the rhythm of a ledger, cases the structure of a file and editorial work a readable canvas.
 
 ## Read this first • decision and execution order
 
-**Decision requested later.** Approve W0 for visual baselines or W0 + W1 for the first implementation. Approval of this report alone changes no UI. Web staff workflows go first. The public site is inventoried separately because its visitors, risks and release schedule differ. Leave that package pending unless selected. Mobile follows the approved web work. A screenshot, code review, working build and production rollout are four different claims.
+**Web is paused.** The user prioritised [[Design/Mobile Dashboard Execution]]. Resume the approved web scope only when requested. W0 and W1 already have local source and partial browser evidence. Additional web packages and public-site work require their own scope. See [[#W8 Acceptance and continuation]] and [[Sessions/2026-12-13-web-redesign]].
 
 **The key design decision** is where a person's eye lands after each navigation. On a queue it should land on the first relevant entry. On a case it should land on identity and the next obligation. On an expense it should land on the amount and accounting period. On an editor it should land on the work in progress. Test hierarchy by showing an unlabeled screenshot for five seconds, hiding it, then asking “Whose record or which period was open?” and “What would you do next?” Record the answers verbatim on synthetic examples. A wrong answer calls for a hierarchy change before decoration.
 
@@ -187,11 +187,11 @@ For each first template compare the current layout and one proposed sketch with 
 
 > Work only on the approved web package and card range. Read the source row, its card, matching recipe, shared states and any Finance gate. State what the current screen actually does. Draw the wide and compact reading order before implementation. Preserve actions, scope, safety, route identity, history and draft state. Build the connected workflow and run the specific exception cases. Record confirmed results separately from remaining work. If blocked, identify the next safe approved card. Never edit production data to demonstrate a screen.
 
-Use one line per card or contiguous group with identical evidence. Example before approval follows.
+Use one line per card or contiguous group with identical evidence. This row is the paused web checkpoint.
 
 | Approval | Package and cards | Evidence | Unresolved | First next action |
 |---|---|---|---|---|
-| Planning only | UI-W0, W001–004 | Source review and route verification | No current rendered baseline or participant study | After approval inspect layout.tsx and capture the restricted and owner shells on synthetic data |
+| W0/W1 approved, paused | W001–W004 | Source, matched synthetic baselines, local login and role checks | Remaining return, error, zoom, assistive technology and target checks | On explicit web resumption compare [[Sessions/2026-12-13-web-redesign]] with current files |
 
 Statuses are planned, baseline captured, implemented, visually checked, interaction verified, blocked or accepted. Never silently promote a whole phase from one successful route. Record date, revision, role, viewport, check result and next exact action when updating this row. Separate deployment status from all of these. When budget is limited, read only this handoff, the relevant linked section, its source and the exception evidence.
 
@@ -229,7 +229,7 @@ Root error boundary in app/root.tsx needs a short heading, safe explanation and 
 4. **Coordinate clients.** Review app/admin/mobile-api.ts and both clients before changing any live response. Use an explicit currency capability or version contract on reads and writes so older clients cannot display PKR as pounds or submit an ambiguous amount. Keep submission inspection and idempotency bound to the original unit. Pending drafts or unknown writes must retain their original interpretation. Version cached totals by currency. No generic retry, lossy deletion or automatic conversion.
 5. **Acceptance data.** Use two active entries PKR 12,500.50 and PKR 499.50, one void PKR 900.00 and a PKR 15,000.00 budget. Expect PKR 13,000.00 spent, PKR 2,000.00 remaining, and PKR 0.00 active when filtered to the void. Month CSV retains full month scope and the currency column. Year totals should agree with the same months. Export decimal fields as 13000.00 with currency PKR, without display grouping. Test one paisa, a rejected zero input, missing budget, an overrun, a mixed legacy month and an older client. Never mix unrelated currencies in a sum.
 
-**Release gate.** Layout prototypes may use synthetic PKR. Finance cannot pass real-data acceptance until the backend, budget attribution, export, stale-client behaviour and existing-record policy are verified. A web-first redesign must not break previous mobile installs.
+**Release gate.** Layout prototypes may use synthetic PKR. Finance cannot pass real-data acceptance until the backend, budget attribution, export, stale-client behaviour and existing-record policy are verified. Preserve compatibility with previous mobile installs.
 
     Office expenses              [Period]   Yearly overview   Record expense
     December spend          Monthly budget          Remaining or over
@@ -616,7 +616,7 @@ Under app/education/components/destinations, use the named DestinationView modul
 
 ## W8 Acceptance and continuation
 
-**Cursor UI-W1 · approved and source in progress.** W0 synthetic baseline capture remains pending. Capture W2 and W3 when authorised, then proceed through the separately approved phases. W7 requires public-site scope. Run W8 on completed scope even if public work is deferred. Complete approved web work before native redesign. Coordinate with [[Mobile UI Redesign]] for terminology, money and permission states. Do not use the native tab bar on desktop.
+**Paused W0/W1.** After the user returns to web, check the saved acceptance gaps in `suspendedWebRedesign` and [[Sessions/2026-12-13-web-redesign]]. Reuse captured baselines. Finish only the missing interaction, accessibility and role checks. Later web packages depend on their own approval. W7 covers public pages. Use [[Design/Mobile Dashboard Execution]] for shared terminology, currency and permission boundaries. Keep desktop navigation appropriate to the web.
 
 1. Read AGENTS.md, the session wall, this cursor and the current package. Diff routes since baseline. Record affected route list and short before evidence. Start at layout.tsx, ui.tsx and admin.css for W1. Deliver one connected workflow through its nested screens per checkpoint. Reuse current navigation and data. If a proposed value is missing, omit it and log the gap.
 2. Use local synthetic fixtures. Capture 1440 × 900 and 390 × 844 per distinct template. Check 1280 × 720, 1024, 768, 320 and zoom up to 400% for shared layouts. Test keyboard only, focus restoration, screen reader names, forced colours and reduced motion. Check no clipped actions, focus hidden behind sticky bars or page-wide horizontal overflow. Verify menus and tables with long labels.
@@ -627,6 +627,8 @@ Under app/education/components/destinations, use the named DestinationView modul
 Method informed by [Unslop by Damir Sokolovsky](https://heydamir.design/unslop), CC BY 4.0. All geometry is proposed for ProConsulting.
 
 ## W1 working checkpoint
+
+The dated entries below are historical local results. The paused W0/W1 row above is the current web handoff.
 
 13 December 2026. Work started in app/admin/layout.tsx, app/admin/admin.css and app/admin/overview.tsx. Added skip navigation, a disclosure for workspace links at narrower widths, shell sizing and an overview heading and statistics treatment. Typecheck passed after correcting the required heading prop. W0 synthetic screenshots and W1 role, keyboard and device acceptance remain pending. Sign-in redesign remains pending. The navigation disclosure currently defaults open and needs usability review. Existing payment feature changes remain untouched. Resume by capturing the W0 baseline from the parent revision and comparing the working tree using synthetic data, then finish W001–W004 and their acceptance checks.
 

@@ -1,6 +1,6 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-10-29
+updated: 2026-12-15
 ---
 # Decisions
 
@@ -420,9 +420,9 @@ MOB-32 adds overdue and upcoming saved views and optional-query compatibility. C
 
 MOB-33 adds up to 12 personal application summaries to the encrypted workspace and renders them in `src/SavedApplications.tsx` when offline. Local search and stage filters operate on the saved list. Optional-query fallback supports older installations. CRM typecheck, 193 tests and build passed. Mobile typecheck, lint, 13 tests and both exports passed. API checks verified personal scope and projection. Storage checks verified restore and malformed data handling. Simulated controls verified offline restart, search, stage filters, background hiding and signout. Mobile `e3a9e50` is local. Release and handset checks remain pending. [[Sessions/2026-11-28-04]]
 
-## Mobile redesign programme
+## Mobile design authority
 
-The planned six-phase execution programme is recorded in `docs/MOBILE-CRM-REDESIGN-PLAN.md`. Rendered previews established the navigation and density problems. Phase 1 covers the complete navigation foundation. Design implementation and physical-device acceptance are pending. Compatible updates can target the generated Android 1.0.4 preview runtime.
+[[Design/Mobile Dashboard Execution]] contains the current mobile design and delivery order. [[Session Wall]] is the active handoff. The following earlier engineering decisions describe the implemented foundations and constraints. [[Sessions/2026-12-15-mobile-baseline]] preserves their test evidence.
 
 ## Mobile navigation redesign
 
@@ -1132,3 +1132,15 @@ A reviewed prior handoff state cannot prove no write occurred because the origin
 For the mobile offline agenda, optional meeting location requires both a new-client request and a default-off server gate. It uses the current scoped appointment snapshot and existing encrypted storage; old clients keep the previous projection. Do not treat it as enabled or deployed until release acceptance. [[Sessions/2026-12-15-offline-agenda-location]]
 
 The optional Finance expense preview stores only the fields needed for a brief read-only review, limits access to one hour and requires explicit confirmation. It preserves recorded currency and does not imply that expiration deletes the stored bytes. [[Sessions/2026-12-15-offline-finance-expenses]]
+
+## 15 December 2026 · Mobile dashboard review
+
+The opening identifies ProConsulting once. Use the unaltered pink and blue logo on white, with a small settle and automatic exit. The preview takes about 570 ms, or 270 ms without motion. Native should use existing startup time and avoid a second logo screen. Keep the compact white mark in the Today masthead, a separate title and date and no location line.
+
+Show meaningful progress only for unresolved tab reads. Keep navigation reachable, allow an immediate ready view and retry only the requested read. The latest permitted selection wins. The [preview](Design/Mobile-dashboard-preview.html) includes manual replay and timing controls outside the phone for review only. See [[Design/Mobile Dashboard Execution#First impression and tab loading]].
+
+The user asked that later plans replace earlier directions. Keep the route and testing detail in [[Design/Mobile Dashboard Execution]] and the next action in [[Session Wall]]. Earlier guide paths keep links only. Retain evidence and unresolved dependencies in [[History/Checkpoint reference]].
+
+### Native implementation approved · 15 December
+
+The user requested actual mobile source. Keep the short original-colour logo on white, a small white mark in the home masthead, a separate day line, three appearance modes and no city subtitle. Use the shared components that exist in `src/ui`. A pending write must show review on both task lists across reconnect and restart. Never remove an open task on local save alone. The approved implementation leaves the public site, Ghost, live import and release channels untouched.

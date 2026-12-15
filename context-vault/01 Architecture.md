@@ -1,6 +1,6 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-10-29
+updated: 2026-12-15
 ---
 # Architecture
 
@@ -1237,3 +1237,15 @@ Office Finance has source-stage opt-in PKR handling. Monthly and annual reports 
 Mobile saved-agenda location is staged behind a default-off server flag and a client request capability. The existing scoped appointment snapshot may include the meeting location for newer requesting clients; it is retained only in the existing encrypted account-bound snapshot and shown in the read-only saved agenda. This does not add public delivery or change scheduling. [[Sessions/2026-12-15-offline-agenda-location]]
 
 Native Finance can explicitly save a minimal, bounded, owner-bound expense preview in device secure storage. Access expires within one hour; expiry does not itself delete bytes. Existing summary cleanup also attempts removal. This is read-only, source-staged and separate from server records. [[Sessions/2026-12-15-offline-finance-expenses]]
+
+## 15 December 2026 · Mobile dashboard review
+
+The [interactive review](Design/Mobile-dashboard-preview.html) is a self-contained design document with fictional state, local artwork and no API calls. It stays outside both applications. The proposed native structure in [[Design/Mobile Dashboard Execution]] uses the existing Expo shell and navigation guard. Show the brand once at cold launch, then resolve access. Later waits belong to the selected route. Discard late reads after a tab or identity change and keep mutation recovery separate. Native integration remains pending.
+
+The CRM vault owns one execution guide and one top-level session. The native vault links to them across the sibling checkout. Historical checkpoints are evidence only. [[History/Checkpoint reference]] indexes earlier risks and external observations. The active wall generator reads `session-state.json` without loading that archive.
+
+### Native dashboard implementation · 15 December
+
+`src/app/_layout.tsx` in the mobile project wraps the existing router and workspace in the appearance provider. The cold opening overlaps session restoration. The shared tab bar observes route changes. Today orders eligible tasks, appointments and deadlines by actual time, preserving staff display dates and limited coverage. Enquiry actions use the existing versioned API and retain their origin. Owner Finance checks the requested reporting period and keeps original currencies and held drafts distinct.
+
+Today and Tasks subscribe to a status index read from the same account-bound device queue. A current prepared form can be spent once. Pending updates for a task block a second submission even with a new form. Reconnection and explicit sync are separate. A successful confirmation removes the task from open lists. The user can review an uncertain response using the same identity. See [[Sessions/2026-12-15-mobile-implementation]].

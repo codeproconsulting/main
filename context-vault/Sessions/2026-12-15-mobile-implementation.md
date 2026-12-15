@@ -1,0 +1,28 @@
+---
+tags: [session, mobile, implementation]
+updated: 2026-12-15
+---
+# Native staff dashboard implementation
+
+[[../Session Wall]] · [[../Design/Mobile Dashboard Execution]] · [[2026-12-15-mobile-dashboard-review]] · [[2026-12-15-mobile-baseline]]
+
+## Native source checkpoint
+
+Mobile `3bdbe7f` is local on `mobile-staff`. The Expo project has no Git remote. The approved native source replaces the earlier design-only state. Installation, signed binaries, real-device acceptance, cloud builds, provider operations and OTA publication remain separate.
+
+| Scope | Source and observed behaviour | Remaining evidence |
+|---|---|---|
+| D1 opening, tabs and Today | `src/ui/Theme.tsx`, `Kit.tsx`, `TabBar.tsx`, `use-tab-request.ts`, `daily-work.ts` and `TodayAgenda.tsx`. Restoration starts behind the short original logo on white. Warm navigation skips the intro. Ready tabs open immediately. Current actions prioritise a current or imminent appointment and overdue work. | Signed launch and platform accessibility matrix. |
+| D2 owner Finance | Ledger, amount and calendar, yearly totals, budget and receipt controls, saved device drafts, server period validation and confirmed-void cleanup. Earlier ref lint failures resolved. | Disposable target and signed device for real storage, currency adoption, receipts, recovery and role isolation. |
+| D3 records | Search, pipeline, contact context, creation, workload and owner review. Explicit assignment leaves historical consultation attribution independent of current ownership. | Finish connected historical-credit and uncertain assignment checks and remaining linked-record states. |
+| Offline work | Both lists show account-specific pending status. Review is reachable after restoring the workspace and on reconnect. Unknown delivery preserves the submission. Only confirmation removes the open item. | Repeat the corrected review and sync flow on a signed client when that gate resumes. |
+| D4–D7 | Existing operational, reporting and editorial features inherit common colours. Route-specific layout, interruption and release checks are separate. | Use the current next action rather than restarting D1. |
+
+## Evidence
+
+- In a copied, isolated Expo Go 58 harness the ProConsulting Android emulator used synthetic calls and an owner role. At approximately 411dp and default type, inspected Today in Light, Navy and Monochrome, completion via keyboard, promotion of the next task, PKR expense views and calendar, enquiry creation, pipeline stage return, discard interruption and workload reassignment. The synthetic unassigned count moved from one to zero while the total stayed three. At 320dp with 130% type, Leads, More and Finance stacked without a clipped action. No live staff or applicant records were used.
+- A cold offline restore showed a prepared follow-up. After queueing, the earlier Today action still offered to queue it. The secure queue already blocked a duplicate token. Added the shared status index, duplicate-task protection across fresh forms and direct review. `tests/saved-task-roundtrip.test.mjs` mounts the native components, simulates storage restart and a lost response, then confirms one recorded mutation after retry. It also checks spent forms, different accounts and unavailable storage. This corrected path was checked in the renderer, separate from the emulator captures.
+- Mobile `npm test` passed 527 checks. Lint identified a clock read during render. Moved expiry handling to the timer and resume listener. Typecheck, lint and 38 connected checks then passed. An earlier stub failed to load the shared case component and now uses the real shared kit.
+- The Android and iOS exports include 101 and 98 asset references respectively. All paths matched the archived export. No synthetic API fixture was included. The source ZIP, 13-screen offline gallery and bundle ZIP passed checksum validation. See `../Proconsulting-App/docs/MOBILE-1.0.5.md`. A 1.0.4 install needs a matching newer signed app before it can receive 1.0.5 updates.
+
+CRM verification at this checkpoint passed TypeScript, all 1,126 tests and the production build. The 35 route IDs match the Expo files. The internal link audit and comparison of eight prior mobile acceptance records, 229 external observations and 225 historical risks passed. Four obsolete risk instructions were rewritten as historical evidence.

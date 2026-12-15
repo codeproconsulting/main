@@ -1,9 +1,11 @@
 {
+  "recordType": "historical-evidence",
+  "currentSession": "../session-state.json",
+  "sessionId": "2026-11-28-04",
+  "statusAtCheckpoint": "completed",
+  "featureAtCheckpoint": "MOB-33",
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-11-28-04",
-  "sessionStatus": "completed",
-  "activeFeature": "MOB-33",
   "objective": "Browse saved application summaries offline.",
   "scope": [
     "Personal snapshots, secure storage, offline search and stage filters"
@@ -17,17 +19,6 @@
       "description": "Verify scope, storage and offline browsing.",
       "status": "passed",
       "evidence": "CRM typecheck, 193 tests and build passed. Mobile typecheck, lint, 13 tests and both exports passed. API checks verified personal scope and projection. Storage checks verified restore and malformed data handling. Simulated controls verified offline restart, search, stage filters, background hiding and signout."
-    }
-  ],
-  "nextActions": [
-    {
-      "order": 1,
-      "action": "Implement phase 1 of the mobile redesign plan, starting with rendered role-aware baseline captures and the complete navigation/account foundation. Define and verify its acceptance before completion.",
-      "files": [
-        "docs/MOBILE-CRM-REDESIGN-PLAN.md",
-        "/Users/fidaali/Proconsulting-App/src/NativeWorkspace.tsx",
-        "/Users/fidaali/Proconsulting-App/src/app/_layout.tsx"
-      ]
     }
   ],
   "knownRisks": [

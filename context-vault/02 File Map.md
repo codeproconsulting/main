@@ -1,6 +1,6 @@
 ---
 tags: [files, implementation]
-updated: 2026-10-29
+updated: 2026-12-15
 ---
 # File map
 
@@ -1258,3 +1258,22 @@ Mobile `src/TodaySummary.tsx` presents the scoped overdue count and review actio
 Mobile `src/finance-offline-summary.ts` validates and stores owner-bound expense previews; `src/Finance.tsx` provides explicit confirmation, review and snapshot removal. [[Sessions/2026-12-15-offline-finance-expenses]]
 
 Mobile `src/Finance.tsx` presents the M005 loaded-period summary and expense ledger; per-expense actions, filters and server-backed mutation paths remain in the same component. [[Sessions/2026-12-15-mobile-finance-ledger]]
+
+## 15 December 2026 · Mobile dashboard review
+
+| Entry | Purpose |
+| --- | --- |
+| [[Design/Mobile Dashboard Execution]] | Current visual and interaction rules, source mapping for the layout and 34 Expo routes, D1–D7 task sheets and acceptance boundaries. |
+| [Interactive review](Design/Mobile-dashboard-preview.html) | Standalone local prototype with embedded assets, fictional workflows, theme choices, a brief intro and tab loading examples. |
+| [Illustrated walkthrough](Design/output/pdf/Mobile-dashboard-review.pdf) | Fifteen bookmarked pages with historical synthetic Android comparisons, proposed screens, evidence and icon notices. |
+| [[Sessions/2026-12-15-mobile-dashboard-review]] | Scope, measured results, earlier native draft interruption and next file. |
+| `../Proconsulting-App/src/Finance.tsx` and `../Proconsulting-App/src/SavedFinanceDraft.tsx` | Owner expense entry, local drafts, retry and offline recovery in the separate Expo checkout. |
+| [[Sessions/2026-12-15-mobile-baseline]] | Earlier source results and observations only. |
+| [[History/Checkpoint reference]] and [[History/Feature evidence through 2026-12-15]] | Prior risks, external observations, feature results and unresolved gates. |
+| `docs/MOBILE-CRM-REDESIGN-PLAN.md` and `context-vault/Mobile UI Redesign.md` | Short links for earlier bookmarks. Neither holds an alternate plan. |
+| `../Proconsulting-App/context-vault/Session Wall.md` | Native link to the single CRM handoff. Earlier builds are recorded in the native `Build history.md`. |
+| `../Proconsulting-App/src/ui/` and `assets/dashboard/` | Theme, opening, navigation, progress, rows, case and finance components, local art and licence. |
+| `src/TodayAgenda.tsx`, `daily-work.ts` and `NativeWorkspace.tsx` in the mobile checkout | Timeline, staff date labels, selected detail and return state. |
+| `use-saved-tasks.ts`, `saved-task-status.ts`, `queued-followups.ts`, `SavedFollowUpForm.tsx`, `PendingFollowUps.tsx` | Scoped device storage, list status and explicit review. See `tests/saved-task-roundtrip.test.mjs`. |
+| `WorkloadReport.tsx`, `LeadAssignment.tsx`, `Pipeline.tsx`, `ConsultationReport.tsx` and `PersonalConsultations.tsx` | Scoped enquiries, ownership preview and historical credit. |
+| `../Proconsulting-App/docs/MOBILE-1.0.5.md` | Local release files, signing and device gates. |

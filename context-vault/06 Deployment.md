@@ -1,6 +1,6 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-10-29
+updated: 2026-12-15
 ---
 # Deployment
 
@@ -1298,3 +1298,13 @@ Office Finance PKR is source-staged and opt-in only. Legacy budgets and expenses
 `CRM_MOBILE_OFFLINE_AGENDA_LOCATION_ENABLED` is a new default-off source gate. When enabled, the server only includes the existing appointment location for mobile clients explicitly requesting `agendaLocation=1`. Confirm target appointment field/index and scoped access, encrypted cache, storage-limit fallback, old-client behavior and device lifecycle before enabling; coordinate server and mobile releases. No target configuration has been changed. [[Sessions/2026-12-15-offline-agenda-location]]
 
 Mobile offline expense previews are source-staged only. Verify device secure-storage behavior, owner/session lifecycle, deletion failures and target currency compatibility before a separately authorized mobile release; no server schema change is required for this addition. [[Sessions/2026-12-15-offline-finance-expenses]]
+
+## 15 December 2026 · Mobile dashboard review
+
+Local design review only. Open the [HTML](Design/Mobile-dashboard-preview.html) from disk. It needs no server, credentials, VPS or application build. Keep it out of the public route tree and Expo bundle. Confirm native splash configuration and installed runtime before deciding between JS-only changes and a compatible signed binary. A real cold launch and warm return remain release checks. No deployment, OTA publication, APK, provisioning, import or live CRM action occurred for this review. See [[Sessions/2026-12-15-mobile-dashboard-review]].
+
+For mobile release checks use [[Design/Mobile Dashboard Execution#D7 release evidence]] and the actual installed version. Treat dated installation instructions and recorded previews as history. Both workspaces point to the same current handoff. The documentation consolidation changed no runtime, package or release channel.
+
+### 15 December · Mobile 1.0.5 source
+
+The sibling `mobile-staff` branch has no Git remote. Local archive, synthetic Android preview and verified Hermes exports are under `../Proconsulting-App/artifacts/release-1.0.5/`. Read `../Proconsulting-App/docs/MOBILE-1.0.5.md`. Android code 6 and iOS build 6 target runtime 1.0.5. The earlier 1.0.4 binary cannot accept these bundles. A matching signed build and release acceptance are still required. Never use the old generated local Android tree as release evidence. No APK, signed iOS build, OTA, service change or deployment occurred. A CRM documentation push does not deliver the mobile app.

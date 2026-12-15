@@ -1,6 +1,6 @@
 ---
 tags: [status, verification]
-updated: 2026-10-29
+updated: 2026-12-15
 ---
 # Implementation status
 
@@ -8,7 +8,9 @@ This note distinguishes **code written**, **checks passed**, **remote resources 
 
 ## Current session and continuation
 
-**Read [[Session Wall]] and [[Feature Ledger]] first.** CMS-02 public-readiness work is complete. CMS-03 visual editor/revisions/scheduling acceptance is complete locally. The next bounded feature is MEDIA-01; read the Session Wall for exact actions. All later modules written during this session are staged and require their own acceptance work. Historical foundation verification below applies to its recorded checkpoint, not automatically to all subsequent changes.
+**Read [[Session Wall]] and [[Feature Ledger]] first.** The user approved mobile implementation. Native `3bdbe7f` includes Today, navigation, themes, owner Finance, enquiry tools and offline follow-up review. See [[Sessions/2026-12-15-mobile-implementation]] for tested paths and remaining gates. [[Design/Mobile Dashboard Execution]] remains the only route guide.
+
+**Earlier foundation checkpoint.** CMS-02 public-readiness work is complete. CMS-03 visual editor/revisions/scheduling acceptance is complete locally. The next bounded feature is MEDIA-01; read the Session Wall for exact actions. All later modules written during this session are staged and require their own acceptance work. Historical foundation verification below applies to its recorded checkpoint, not automatically to all subsequent changes.
 
 ## Implemented in the working tree
 
@@ -1617,3 +1619,11 @@ Native Today compact summary and overflow meeting previews are staged locally at
 Owner Finance offline expense preview is staged in mobile `942722a`, local only. It saves at most five entries after confirmation and a fresh read; real device and secure-storage lifecycle acceptance remain pending. [[Sessions/2026-12-15-offline-finance-expenses]]
 
 The native M005 Finance ledger overview is source-staged in local mobile `074246a`; synthetic owner preview and tests pass. PKR production rollout, real device and accessibility acceptance remain separate. [[Sessions/2026-12-15-mobile-finance-ledger]]
+
+### 15 December · Design continuity
+
+The old design paths now link to [[Design/Mobile Dashboard Execution]]. Previous native evidence is indexed under [[Sessions/2026-12-15-mobile-baseline]]. [[History/Checkpoint reference]] retains archived results. The prototype is separate from the native build. Production acceptance remains open. [[Session Wall]] is authoritative for the next action.
+
+### 15 December · First native checkpoint
+
+`3bdbe7f` on local `mobile-staff` passed type checking, 527 tests, then 38 focused tests and lint after the expiry check was moved out of render. Both platform exports and all referenced assets are present. Android Expo Go used synthetic API data. The queued follow-up correction has a restart and retry renderer test. The signed device, live service and rollout checks remain separate. See [[Sessions/2026-12-15-mobile-implementation]].

@@ -1,7 +1,7 @@
 ---
 title: ProConsulting Context Vault
 tags: [proconsulting, context, index]
-updated: 2026-10-29
+updated: 2026-12-15
 ---
 # ProConsulting context vault
 
@@ -11,11 +11,11 @@ This is the working memory for the public website, the CRM at **crm.proconsultin
 
 ## Resume implementation
 
-**Design queue · 13 December 2026.** Open [[Web UI Redesign]] first, then [[Mobile UI Redesign]], alongside [[Session Wall]]. Web takes priority. Office Finance reports must use PKR. The current GBP implementation still needs a compatible data and client transition before Finance acceptance. W0 and W1 web redesign are approved and source-staged; their visual and interaction acceptance remains pending. Later web packages and mobile redesign remain subject to their recorded approval scope. Resume the selected package even across context or budget limits. Follow [[05 Maintenance#Design continuation]] before selecting more feature work.
+**Start with [[Session Wall]].** Its source is the top level of `session-state.json`. Confirm the active feature in [[Feature Ledger]]. Follow the latest user instruction, then the current wall and linked guide. Historical checkpoints describe previous revisions. They cannot queue work or authorise a release.
 
-Open [[Session Wall]] first when continuing work. It tracks one feature, acceptance evidence, failures, and exact next actions. [[Feature Ledger]] tracks the complete scope across sessions.
+**Native dashboard** · [[Design/Mobile Dashboard Execution|Mobile guide]] · [[Sessions/2026-12-15-mobile-implementation]] · [Design reference](Design/Mobile-dashboard-preview.html) · [Illustrated walkthrough](Design/output/pdf/Mobile-dashboard-review.pdf). The native first checkpoint is local to the sibling Expo project. Web W0/W1 remains paused. Office reporting uses PKR and records retain their original currency.
 
-The user wants missing end-to-end features implemented first, in substantial connected batches across web and mobile. Avoid repeated tiny refinements and redundant tests; defer nonblocking polish until the core feature work is complete. Safety and required verification still apply. Continue to the next approved feature without waiting for another prompt, and keep external acceptance and deployment status explicit. This preference survives context summaries and restarts; see [[05 Maintenance#User priority for future sessions]].
+Follow [[05 Maintenance#Design continuation]] when a plan changes. Preserve Finance recovery and the distinction between drafts and recorded expenses. Work in connected batches and check each changed workflow at a meaningful checkpoint. Defer small polish while approved functionality is incomplete.
 
 ## Start here
 
@@ -27,14 +27,14 @@ The user wants missing end-to-end features implemented first, in substantial con
 - [[06 Deployment]] — VPS topology, environment variable names, and deployment gates.
 - [[07 Data and Permissions]] — collections, roles, and current access rules.
 - [[09 Git and Background Work]] — checkpoints, GitHub integration, and unattended-work boundaries.
-- [[08 Roadmap]] — delivery phases and next work.
+- [[08 Roadmap]] — implementation history and links to the current queue.
 - [[Changes/2026-10-29]] — the initial implementation journal.
 - [[File Updates]] — generated file changes since the previous inventory.
 - [[Source Inventory]] — source-file hashes and paths for documentation drift checks.
 
 ## Canonical documents
 
-The detailed approved plan lives at `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md` in the repository root. Operational instructions live at `deploy/CRM-DEPLOYMENT.md`. Paths in notes are relative to the repository root unless specified otherwise. This vault supplements those documents rather than copying the full specification.
+The wider product backlog is in `docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md`. It defines CRM requirements. Use [[Design/Mobile Dashboard Execution]] for the mobile interface, [[Web UI Redesign]] for web and `deploy/CRM-DEPLOYMENT.md` for operations. Paths in the guides identify their own project roots.
 
 ## Privacy boundary
 
