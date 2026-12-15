@@ -1409,3 +1409,5 @@ UI-M1 Today: loaded overdue follow-ups are ordered oldest first and upcoming fol
 UI-M1 sign-in: API 36 emulator baseline exposed placeholder-only field labels; native `a95311a` adds persistent labels. Typecheck, lint and 483 tests pass; post-change emulator reload, keyboard and device accessibility remain pending. [[Sessions/2026-12-15-mobile-priority]]
 
 UI-M1 Android baseline continuation: fresh Expo Go bundle visually confirmed persistent sign-in labels and synthetic username entry with keyboard at default emulator settings. Other widths, password keyboard, screen reader and roles remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+UI-M1 Today: overdue shortcut clears earlier task classification and owner filters to match its unfiltered loaded-page summary. Native `0177987` local; typecheck, lint and 483 existing tests pass; direct shortcut interaction and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]

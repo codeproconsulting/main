@@ -27,3 +27,7 @@ Started the existing ProConsulting API 36 Android emulator and Expo Go against t
 ### Fresh Android sign-in check
 
 A fresh API 36 emulator boot and cleared local Metro cache loaded mobile commit `a95311a` in Expo Go. The username/email and password labels were visible above their fields. After entering synthetic text in the username field, its label remained visible and the password field and sign-in control remained above the open keyboard at the emulator's default display settings. No authentication request was submitted. This resolves the prior stale-bundle observation only; small widths, larger fonts, password input, screen reader and authenticated roles remain pending. The Expo Go development overlay is not product UI. Emulator and Metro were stopped after the check.
+
+## Today overdue filter scope
+
+Today derives its overdue count from the loaded task snapshot without the task screen's type, priority or owner filters. Its Review tasks shortcut previously reused those filters when requesting overdue work, potentially narrowing the result unexpectedly. The shortcut now clears those three filters for both online and saved-data paths; the online reset is applied only after the filtered request succeeds. Native typecheck, lint, six relevant existing tests and all 483 tests pass. Those tests do not exercise the shortcut itself; synthetic Router, earlier-filter and offline interaction acceptance remain pending. Native commit `0177987` remains local, and server-filtered results may cover more records than the loaded Today page.

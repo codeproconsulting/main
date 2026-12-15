@@ -17,7 +17,7 @@
       "id": "M1-FEATURES",
       "description": "Identify and implement missing mobile functionality needed for the M1 workflows.",
       "status": "pending",
-      "evidence": "Loaded overdue follow-ups sort oldest first; upcoming and other Today actions have labelled disabled guards. Native typecheck, lint and 483 tests pass. Actual Router, role and offline navigation acceptance remain pending."
+      "evidence": "Today overdue shortcut resets prior owner, type and priority filters; native typecheck, lint and 483 existing tests pass. Direct Router, previous-filter and offline interaction acceptance remains pending."
     },
     {
       "id": "M1-DESIGN",
@@ -35,7 +35,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Test Today appointment, application and overdue navigation with isolated synthetic role/stale fixtures; verify remaining M1 device states and continue missing connected mobile workflows.",
+      "action": "Verify Today overdue shortcut with previously applied owner/type/priority filters and offline data, plus appointment/application navigation using isolated synthetic fixtures.",
       "files": [
         "../Proconsulting-App/src/NativeWorkspace.tsx",
         "../Proconsulting-App/src/AccountUpdates.tsx",
@@ -510,7 +510,7 @@
     "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
   "checks": [],
-  "updatedAt": "2026-12-15T05:13:31.638Z",
+  "updatedAt": "2026-12-15T05:15:46.186Z",
   "verifiedSourceFingerprint": "",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",

@@ -30,13 +30,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Loaded overdue follow-ups sort oldest first; upcoming and other Today actions have labelled disabled guards. Native typecheck, lint and 483 tests pass. Actual Router, role and offline navigation acceptance remain pending. |
+| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Today overdue shortcut resets prior owner, type and priority filters; native typecheck, lint and 483 existing tests pass. Direct Router, previous-filter and offline interaction acceptance remains pending. |
 | M1-DESIGN | Implement and inspect M001–M004 across supported roles and device states. | pending | API 36 Expo Go fresh bundle visually confirmed persistent labels and username entry with keyboard at default display settings. Other widths, password keyboard, role, Router and screen-reader acceptance remain pending. |
 | M1-RELEASE | Verify device and release prerequisites. | pending | No target, device, build, OTA or deployment acceptance. |
 
 ## Exact next actions
 
-1. Test Today appointment, application and overdue navigation with isolated synthetic role/stale fixtures; verify remaining M1 device states and continue missing connected mobile workflows.
+1. Verify Today overdue shortcut with previously applied owner/type/priority filters and offline data, plus appointment/application navigation using isolated synthetic fixtures.
    Files: `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/AccountUpdates.tsx`, `context-vault/Mobile UI Redesign.md`, `context-vault/Feature Ledger.md`
 
 2. Capture synthetic mobile baseline and verify M001–M004 on an available emulator or device; record unverified accessibility and lifecycle states.
