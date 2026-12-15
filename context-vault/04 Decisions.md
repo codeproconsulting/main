@@ -1130,3 +1130,5 @@ A missing or contradictory resolution audit is not recreated during resumption. 
 A reviewed prior handoff state cannot prove no write occurred because the original audit did not capture a complete before image. The staged closure records this explicitly. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 For the mobile offline agenda, optional meeting location requires both a new-client request and a default-off server gate. It uses the current scoped appointment snapshot and existing encrypted storage; old clients keep the previous projection. Do not treat it as enabled or deployed until release acceptance. [[Sessions/2026-12-15-offline-agenda-location]]
+
+The optional Finance expense preview stores only the fields needed for a brief read-only review, limits access to one hour and requires explicit confirmation. It preserves recorded currency and does not imply that expiration deletes the stored bytes. [[Sessions/2026-12-15-offline-finance-expenses]]

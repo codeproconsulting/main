@@ -1296,3 +1296,5 @@ Office Finance PKR is source-staged and opt-in only. Legacy budgets and expenses
 14 December · The payment device comparison gate remains off pending target, privacy, retention, compatibility and device verification; see `deploy/PAYMENT-RECONCILIATION.md`.
 
 `CRM_MOBILE_OFFLINE_AGENDA_LOCATION_ENABLED` is a new default-off source gate. When enabled, the server only includes the existing appointment location for mobile clients explicitly requesting `agendaLocation=1`. Confirm target appointment field/index and scoped access, encrypted cache, storage-limit fallback, old-client behavior and device lifecycle before enabling; coordinate server and mobile releases. No target configuration has been changed. [[Sessions/2026-12-15-offline-agenda-location]]
+
+Mobile offline expense previews are source-staged only. Verify device secure-storage behavior, owner/session lifecycle, deletion failures and target currency compatibility before a separately authorized mobile release; no server schema change is required for this addition. [[Sessions/2026-12-15-offline-finance-expenses]]

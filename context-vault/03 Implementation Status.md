@@ -1613,3 +1613,5 @@ The native account hierarchy groups app updates, saved workspace and pending dev
 Native shell checkpoint `8cf5760` stages role-filtered tabs and capability-scoped team navigation. It is local and unpublished; real Router, target authorization, lifecycle and device checks remain pending. [[Sessions/2026-12-15-mobile-shell]]
 
 Native Today compact summary and overflow meeting previews are staged locally at `a943204`, with synthetic tests and Android preview; no mobile publication or production deployment. [[Sessions/2026-12-15-mobile-today-compact]]
+
+Owner Finance offline expense preview is staged in mobile `942722a`, local only. It saves at most five entries after confirmation and a fresh read; real device and secure-storage lifecycle acceptance remain pending. [[Sessions/2026-12-15-offline-finance-expenses]]

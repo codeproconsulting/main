@@ -1254,3 +1254,5 @@ Mobile `src/daily-work.ts` builds the Today timeline, `src/TodayAction.tsx` rend
 Mobile `src/WorkspaceNavigation.tsx` owns the role-filtered tab bar, restricted team choices and capability fallback; `src/NativeWorkspace.tsx` retains session, route and draft guards. [[Sessions/2026-12-15-mobile-shell]]
 
 Mobile `src/TodaySummary.tsx` presents the scoped overdue count and review action; `src/daily-work.ts` retains meetings outside the visible timeline preview. [[Sessions/2026-12-15-mobile-today-compact]]
+
+Mobile `src/finance-offline-summary.ts` validates and stores owner-bound expense previews; `src/Finance.tsx` provides explicit confirmation, review and snapshot removal. [[Sessions/2026-12-15-offline-finance-expenses]]

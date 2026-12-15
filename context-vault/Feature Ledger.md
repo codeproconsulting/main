@@ -1439,3 +1439,5 @@ UI-M1-SHELL stages role-aware mobile tabs and restricted team navigation with cu
 UI-M1-SHELL synthetic Android continuation: counsellor Today/More/Account and restricted-team chooser/application navigation were inspected with all fetch intercepted; actual capability revocation, lifecycle and device acceptance remain open. Today’s summary uses too much vertical space at the observed default size. [[Sessions/2026-12-15-mobile-shell]]
 
 UI-M1-TODAY-COMPACT: native `a943204` compacts the overdue summary and retains meetings beyond the timeline preview; 497 tests and synthetic Android display/Review navigation pass. Real device, accessibility and target acceptance remain pending. [[Sessions/2026-12-15-mobile-today-compact]]
+
+MOB-FINANCE-OFFLINE-EXPENSES stages an owner-only explicitly saved five-entry expense preview, with currency, expiration and removal. Native `942722a` local; synthetic storage and UI checks pass; physical device, storage failure and role-revocation acceptance remain pending. [[Sessions/2026-12-15-offline-finance-expenses]]
