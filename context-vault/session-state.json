@@ -17,7 +17,7 @@
       "id": "M1-FEATURES",
       "description": "Identify and implement missing mobile functionality needed for the M1 workflows.",
       "status": "pending",
-      "evidence": "Saved agenda supports local search, sorting and missing-date handling; focused component/pure checks and 489 full native tests, typecheck and lint pass. Actual device keyboard, lifecycle and target acceptance remain pending."
+      "evidence": "Saved agenda supports local search and selecting any saved meeting/deadline for scoped read-only details. Focused component and 490 full native tests pass; actual Router/background/account-switch and expiry behavior remain pending."
     },
     {
       "id": "M1-DESIGN",
@@ -35,7 +35,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue implementing remaining connected mobile features from the ledger, preserving M1 and saved agenda device, Router and lifecycle acceptance as pending.",
+      "action": "Continue implementing remaining connected mobile features; verify saved agenda selection through actual Router and lifecycle at the next meaningful integration checkpoint.",
       "files": [
         "../Proconsulting-App/src/NativeWorkspace.tsx",
         "../Proconsulting-App/src/AccountUpdates.tsx",
@@ -510,7 +510,7 @@
     "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
   "checks": [],
-  "updatedAt": "2026-12-15T09:38:48.679Z",
+  "updatedAt": "2026-12-15T09:40:31.142Z",
   "verifiedSourceFingerprint": "",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",

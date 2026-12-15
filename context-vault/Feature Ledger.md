@@ -1423,3 +1423,5 @@ UI-M1 Today: API 36 synthetic Expo Go preview verified native navigation to a fo
 UI-M1 offline: synthetic API 36 test opened a saved deadline and returned to agenda, and opened a prepared follow-up form without submission. Native `4730643` fixes its contextual Back label and overflowing agenda filters; post-fix device and actual sync remain pending. User directs next work toward unfinished connected mobile features rather than repeated polish. [[Sessions/2026-12-15-mobile-priority]]
 
 UI-M1 saved agenda: native `5fc311c` adds offline snapshot search and chronological ordering, and distinguishes unknown deadline dates. Focused tests, typecheck, lint and 489 native tests pass; search covers only the saved snapshot and device acceptance remains pending. [[Sessions/2026-12-15-mobile-priority]]
+
+UI-M1 saved agenda: native `18697b1` lets staff open any listed saved appointment/deadline, preserving local search when returning and binding the selection to the active unexpired session/snapshot. Focused and 490 full native tests pass; actual Router/lifecycle/device acceptance remains pending. [[Sessions/2026-12-15-mobile-priority]]
