@@ -393,3 +393,5 @@ M002 offline emulator: synthetic loss of connectivity opened a matching saved de
 Saved agenda source now supports local snapshot search, chronological ordering and explicit unavailable deadline dates while retaining partial-snapshot warnings. Focused tests and all 489 native tests pass; actual device keyboard and accessibility remain pending. [[Sessions/2026-12-15-mobile-priority]]
 
 Saved-agenda lists now provide native entry to each selected read-only snapshot, including items outside Today. Search remains on return while the view stays mounted. Focused and 490 full native tests pass; Router, lifecycle and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+Saved applications now support read-only snapshot detail and return to the retained search/filter, with session/snapshot binding. Typecheck, lint and 491 native tests pass; Router and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
