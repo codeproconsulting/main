@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-15-mobile-account]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-15-mobile-shell]].
 
 ## Resume here
 
-**Session:** 2026-12-15-mobile-account
+**Session:** 2026-12-15-mobile-shell
 
-**Active feature:** UI-M1-ACCOUNT
+**Active feature:** UI-M1-SHELL
 
 **State:** in_progress
 
-**Objective:** Implement the approved native account and updates hierarchy without risking pending work.
+**Objective:** Implement the approved mobile shell navigation and role-scoped team workspace.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Native account, app updates, saved workspace and pending-work hierarchy
+- Native tabs and capability-scoped restricted-team chooser
 
 ## Out of scope
 
-- OTA publication, deployment and physical device acceptance
+- Production deployment, OTA publication and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| ACCOUNT-WORKFLOW | Present installed version, update actions, saved workspace and distinct pending work while preserving restart and removal safeguards. | pending | Native commit 4895779; typecheck, lint and 493 tests pass including synthetic layout order and existing removal cancel/background. Real draft lifecycle and restart/device verification remain pending. |
-| ACCOUNT-DEVICE | Verify account screen and lifecycle with synthetic data on Android and accessibility/device acceptance. | pending | Not yet verified. |
+| SHELL-NAV | Display role-appropriate navigation and guard restricted team tools on current capabilities. | pending | Native 8cf5760: role and capability helper/component tests pass; native typecheck, lint and 495 tests pass. Actual Router and target authorization remain unverified. |
+| SHELL-DEVICE | Verify actual Router, accessibility and device lifecycle for all role variants. | pending | Deferred device acceptance. |
 
 ## Exact next actions
 
-1. Continue approved M1 shell and restricted-role navigation work using Mobile UI Redesign, preserving role and draft guards.
-   Files: `context-vault/Mobile UI Redesign.md`, `../Proconsulting-App/src/NativeWorkspace.tsx`
+1. Use synthetic Android data to inspect M1 shell, restricted team capability changes, Today and Account navigation; preserve actual device and target acceptance separately.
+   Files: `context-vault/Mobile UI Redesign.md`, `../Proconsulting-App/src/WorkspaceNavigation.tsx`, `../Proconsulting-App/src/NativeWorkspace.tsx`
 
-2. Use synthetic Android data to verify Today and Account navigation, and keep real device, accessibility and release acceptance open.
-   Files: `context-vault/Sessions/2026-12-15-mobile-account.md`, `context-vault/Sessions/2026-12-15-mobile-today-timeline.md`
+2. Continue next approved connected mobile source work when synthetic setup is unavailable or after inspection; do not block on physical device or publication.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Mobile UI Redesign.md`
 
 ## Known risks and unfinished work
 
@@ -270,9 +270,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-15T10:00:16.871Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AQ8Qus/typecheck.log`
-- **passed**: `npm run test` (2026-12-15T10:01:16.715Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AQ8Qus/test.log`
-- **passed**: `npm run build` (2026-12-15T10:01:24.249Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AQ8Qus/build.log`
+- **passed**: `npm run typecheck` (2026-12-15T10:03:52.495Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-auA9PB/typecheck.log`
+- **passed**: `npm run test` (2026-12-15T10:04:53.198Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-auA9PB/test.log`
+- **passed**: `npm run build` (2026-12-15T10:05:01.245Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-auA9PB/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

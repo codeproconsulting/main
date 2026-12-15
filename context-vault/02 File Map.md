@@ -1250,3 +1250,5 @@ W1 shell navigation groups and contextual area labels are in `app/admin/layout.t
 Mobile saved-agenda location: `app/admin/mobile-api.ts` conditionally projects the existing location field, while the native `src/mobile-api.ts`, `src/offline-cache.ts`, `src/saved-agenda-search.ts` and `src/SavedAgenda.tsx` request, validate, search and display it. [[Sessions/2026-12-15-offline-agenda-location]]
 
 Mobile `src/daily-work.ts` builds the Today timeline, `src/TodayAction.tsx` renders an accessible work row, and `src/NativeWorkspace.tsx` connects its existing online/offline routes. [[Sessions/2026-12-15-mobile-today-timeline]]
+
+Mobile `src/WorkspaceNavigation.tsx` owns the role-filtered tab bar, restricted team choices and capability fallback; `src/NativeWorkspace.tsx` retains session, route and draft guards. [[Sessions/2026-12-15-mobile-shell]]

@@ -1,45 +1,46 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-15-mobile-account",
+  "sessionId": "2026-12-15-mobile-shell",
   "sessionStatus": "in_progress",
-  "activeFeature": "UI-M1-ACCOUNT",
-  "objective": "Implement the approved native account and updates hierarchy without risking pending work.",
+  "activeFeature": "UI-M1-SHELL",
+  "objective": "Implement the approved mobile shell navigation and role-scoped team workspace.",
   "scope": [
-    "Native account, app updates, saved workspace and pending-work hierarchy"
+    "Native tabs and capability-scoped restricted-team chooser"
   ],
   "outOfScope": [
-    "OTA publication, deployment and physical device acceptance"
+    "Production deployment, OTA publication and physical-device acceptance"
   ],
   "acceptance": [
     {
-      "id": "ACCOUNT-WORKFLOW",
-      "description": "Present installed version, update actions, saved workspace and distinct pending work while preserving restart and removal safeguards.",
+      "id": "SHELL-NAV",
+      "description": "Display role-appropriate navigation and guard restricted team tools on current capabilities.",
       "status": "pending",
-      "evidence": "Native commit 4895779; typecheck, lint and 493 tests pass including synthetic layout order and existing removal cancel/background. Real draft lifecycle and restart/device verification remain pending."
+      "evidence": "Native 8cf5760: role and capability helper/component tests pass; native typecheck, lint and 495 tests pass. Actual Router and target authorization remain unverified."
     },
     {
-      "id": "ACCOUNT-DEVICE",
-      "description": "Verify account screen and lifecycle with synthetic data on Android and accessibility/device acceptance.",
+      "id": "SHELL-DEVICE",
+      "description": "Verify actual Router, accessibility and device lifecycle for all role variants.",
       "status": "pending",
-      "evidence": "Not yet verified."
+      "evidence": "Deferred device acceptance."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue approved M1 shell and restricted-role navigation work using Mobile UI Redesign, preserving role and draft guards.",
+      "action": "Use synthetic Android data to inspect M1 shell, restricted team capability changes, Today and Account navigation; preserve actual device and target acceptance separately.",
       "files": [
         "context-vault/Mobile UI Redesign.md",
+        "../Proconsulting-App/src/WorkspaceNavigation.tsx",
         "../Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Use synthetic Android data to verify Today and Account navigation, and keep real device, accessibility and release acceptance open.",
+      "action": "Continue next approved connected mobile source work when synthetic setup is unavailable or after inspection; do not block on physical device or publication.",
       "files": [
-        "context-vault/Sessions/2026-12-15-mobile-account.md",
-        "context-vault/Sessions/2026-12-15-mobile-today-timeline.md"
+        "context-vault/Feature Ledger.md",
+        "context-vault/Mobile UI Redesign.md"
       ]
     }
   ],
@@ -506,25 +507,25 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T10:00:16.871Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AQ8Qus/typecheck.log"
+      "checkedAt": "2026-12-15T10:03:52.495Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-auA9PB/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T10:01:16.715Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AQ8Qus/test.log"
+      "checkedAt": "2026-12-15T10:04:53.198Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-auA9PB/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T10:01:24.249Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AQ8Qus/build.log"
+      "checkedAt": "2026-12-15T10:05:01.245Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-auA9PB/build.log"
     }
   ],
-  "updatedAt": "2026-12-15T10:01:28.017Z",
+  "updatedAt": "2026-12-15T10:05:05.492Z",
   "verifiedSourceFingerprint": "cf6fd3f9b5750f301d4084fcb833b0b57209c9fc7b8669ef310a52d11c9ebf49",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
@@ -862,6 +863,42 @@
         "order": 2,
         "action": "Verify timeline and role-specific navigation using synthetic data on Android; retain physical-device and release gates.",
         "files": [
+          "context-vault/Sessions/2026-12-15-mobile-today-timeline.md"
+        ]
+      }
+    ]
+  },
+  "suspendedAccountHierarchy": {
+    "sessionId": "2026-12-15-mobile-account",
+    "activeFeature": "UI-M1-ACCOUNT",
+    "acceptance": [
+      {
+        "id": "ACCOUNT-WORKFLOW",
+        "description": "Present installed version, update actions, saved workspace and distinct pending work while preserving restart and removal safeguards.",
+        "status": "pending",
+        "evidence": "Native commit 4895779; typecheck, lint and 493 tests pass including synthetic layout order and existing removal cancel/background. Real draft lifecycle and restart/device verification remain pending."
+      },
+      {
+        "id": "ACCOUNT-DEVICE",
+        "description": "Verify account screen and lifecycle with synthetic data on Android and accessibility/device acceptance.",
+        "status": "pending",
+        "evidence": "Not yet verified."
+      }
+    ],
+    "nextActions": [
+      {
+        "order": 1,
+        "action": "Continue approved M1 shell and restricted-role navigation work using Mobile UI Redesign, preserving role and draft guards.",
+        "files": [
+          "context-vault/Mobile UI Redesign.md",
+          "../Proconsulting-App/src/NativeWorkspace.tsx"
+        ]
+      },
+      {
+        "order": 2,
+        "action": "Use synthetic Android data to verify Today and Account navigation, and keep real device, accessibility and release acceptance open.",
+        "files": [
+          "context-vault/Sessions/2026-12-15-mobile-account.md",
           "context-vault/Sessions/2026-12-15-mobile-today-timeline.md"
         ]
       }

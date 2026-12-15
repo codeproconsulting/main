@@ -1609,3 +1609,5 @@ Mobile saved meeting location is source-staged behind a default-off flag and exp
 Native Today now combines loaded upcoming follow-ups and meetings in a chronological 24-hour list; mobile source checkpoint `bc16498` is local and not published. Tests pass; real device and role acceptance remain pending. [[Sessions/2026-12-15-mobile-today-timeline]]
 
 The native account hierarchy groups app updates, saved workspace and pending device work; checkpoint `4895779` is local and unpublished. Device, lifecycle and accessibility acceptance remain pending. [[Sessions/2026-12-15-mobile-account]]
+
+Native shell checkpoint `8cf5760` stages role-filtered tabs and capability-scoped team navigation. It is local and unpublished; real Router, target authorization, lifecycle and device checks remain pending. [[Sessions/2026-12-15-mobile-shell]]
