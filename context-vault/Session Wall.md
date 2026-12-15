@@ -3,44 +3,43 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-15-mobile-priority]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-15-offline-agenda-location]].
 
 ## Resume here
 
-**Session:** 2026-12-15-mobile-priority
+**Session:** 2026-12-15-offline-agenda-location
 
-**Active feature:** UI-M1
+**Active feature:** MOB-OFFLINE-AGENDA-LOCATION-01
 
 **State:** in_progress
 
-**Objective:** Prioritize missing native mobile functionality and redesign the M1 shell, Today, More and Account workflows.
+**Objective:** Provide scoped meeting locations in opted-in encrypted mobile agenda snapshots.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Native mobile feature gaps, followed by M1 foundations, Today, More and Account
+- Gated scoped mobile API projection, compatible offline snapshot and native saved agenda
 
 ## Out of scope
 
-- Web redesign until user resumes it
-- Production deployment, Appwrite changes, OTA publication and real customer data
+- Live provisioning, deployment, OTA publication and real data tests
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Saved applications open existing snapshot details with search/filter retention and account/snapshot checks. Focused component, typecheck, lint and 491 tests pass; actual Router, lifecycle and device remain pending. |
-| M1-DESIGN | Implement and inspect M001–M004 across supported roles and device states. | pending | API 36 Expo Go fresh bundle visually confirmed persistent labels and username entry with keyboard at default display settings. Other widths, password keyboard, role, Router and screen-reader acceptance remain pending. |
-| M1-RELEASE | Verify device and release prerequisites. | pending | No target, device, build, OTA or deployment acceptance. |
+| LOCATION-API | Expose location only to eligible opted-in mobile requests with feature enabled. | pending | Synthetic flag-off, client opt-in, scoped projection and malformed/oversized omission checks pass; CRM typecheck, full tests and build pass. Target scope, indexes and concurrent ownership changes remain unverified. |
+| LOCATION-NATIVE | Keep optional location in valid private snapshots and show it in saved agenda. | pending | Native typecheck, lint and 491 tests pass, including synthetic encrypted cache, display and search checks; local mobile commit cb22601. Router, physical device and older-client release compatibility remain unverified. |
+| LOCATION-RELEASE | Verify coordinated release and target privacy. | pending | Flag remains default off; target, device and production deployment are unverified. |
 
 ## Exact next actions
 
-1. Continue remaining connected mobile features from the ledger, deferring device/Router validation to a meaningful integration checkpoint.
-   Files: `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/AccountUpdates.tsx`, `context-vault/Mobile UI Redesign.md`, `context-vault/Feature Ledger.md`
+1. Continue the next approved mobile source feature from the mobile priority session; do not repeat completed verification without a change.
+   Files: `context-vault/Sessions/2026-12-15-mobile-priority.md`, `context-vault/Feature Ledger.md`
 
-2. Capture synthetic mobile baseline and verify M001–M004 on an available emulator or device; record unverified accessibility and lifecycle states.
-   Files: `context-vault/Sessions/2026-12-15-mobile-priority.md`
+2. Keep agenda location flag off until target scope, concurrent ownership, compatibility and device acceptance are verified; coordinate release separately.
+   Files: `context-vault/Sessions/2026-12-15-offline-agenda-location.md`, `app/admin/mobile-api.ts`
 
 ## Known risks and unfinished work
 
@@ -272,9 +271,11 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-No checks recorded for this checkpoint.
+- **passed**: `npm run typecheck` (2026-12-15T09:51:30.561Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ewiJZ5/typecheck.log`
+- **passed**: `npm run test` (2026-12-15T09:52:35.517Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ewiJZ5/test.log`
+- **passed**: `npm run build` (2026-12-15T09:52:43.402Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ewiJZ5/build.log`
 
-Source inventory matches verified checkpoint: **NO / not yet verified**. Passing general checks does not automatically complete feature acceptance.
+Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 

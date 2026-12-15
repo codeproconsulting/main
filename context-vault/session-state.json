@@ -1,53 +1,51 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-15-mobile-priority",
+  "sessionId": "2026-12-15-offline-agenda-location",
   "sessionStatus": "in_progress",
-  "activeFeature": "UI-M1",
-  "objective": "Prioritize missing native mobile functionality and redesign the M1 shell, Today, More and Account workflows.",
+  "activeFeature": "MOB-OFFLINE-AGENDA-LOCATION-01",
+  "objective": "Provide scoped meeting locations in opted-in encrypted mobile agenda snapshots.",
   "scope": [
-    "Native mobile feature gaps, followed by M1 foundations, Today, More and Account"
+    "Gated scoped mobile API projection, compatible offline snapshot and native saved agenda"
   ],
   "outOfScope": [
-    "Web redesign until user resumes it",
-    "Production deployment, Appwrite changes, OTA publication and real customer data"
+    "Live provisioning, deployment, OTA publication and real data tests"
   ],
   "acceptance": [
     {
-      "id": "M1-FEATURES",
-      "description": "Identify and implement missing mobile functionality needed for the M1 workflows.",
+      "id": "LOCATION-API",
+      "description": "Expose location only to eligible opted-in mobile requests with feature enabled.",
       "status": "pending",
-      "evidence": "Saved applications open existing snapshot details with search/filter retention and account/snapshot checks. Focused component, typecheck, lint and 491 tests pass; actual Router, lifecycle and device remain pending."
+      "evidence": "Synthetic flag-off, client opt-in, scoped projection and malformed/oversized omission checks pass; CRM typecheck, full tests and build pass. Target scope, indexes and concurrent ownership changes remain unverified."
     },
     {
-      "id": "M1-DESIGN",
-      "description": "Implement and inspect M001–M004 across supported roles and device states.",
+      "id": "LOCATION-NATIVE",
+      "description": "Keep optional location in valid private snapshots and show it in saved agenda.",
       "status": "pending",
-      "evidence": "API 36 Expo Go fresh bundle visually confirmed persistent labels and username entry with keyboard at default display settings. Other widths, password keyboard, role, Router and screen-reader acceptance remain pending."
+      "evidence": "Native typecheck, lint and 491 tests pass, including synthetic encrypted cache, display and search checks; local mobile commit cb22601. Router, physical device and older-client release compatibility remain unverified."
     },
     {
-      "id": "M1-RELEASE",
-      "description": "Verify device and release prerequisites.",
+      "id": "LOCATION-RELEASE",
+      "description": "Verify coordinated release and target privacy.",
       "status": "pending",
-      "evidence": "No target, device, build, OTA or deployment acceptance."
+      "evidence": "Flag remains default off; target, device and production deployment are unverified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue remaining connected mobile features from the ledger, deferring device/Router validation to a meaningful integration checkpoint.",
+      "action": "Continue the next approved mobile source feature from the mobile priority session; do not repeat completed verification without a change.",
       "files": [
-        "../Proconsulting-App/src/NativeWorkspace.tsx",
-        "../Proconsulting-App/src/AccountUpdates.tsx",
-        "context-vault/Mobile UI Redesign.md",
+        "context-vault/Sessions/2026-12-15-mobile-priority.md",
         "context-vault/Feature Ledger.md"
       ]
     },
     {
       "order": 2,
-      "action": "Capture synthetic mobile baseline and verify M001–M004 on an available emulator or device; record unverified accessibility and lifecycle states.",
+      "action": "Keep agenda location flag off until target scope, concurrent ownership, compatibility and device acceptance are verified; coordinate release separately.",
       "files": [
-        "context-vault/Sessions/2026-12-15-mobile-priority.md"
+        "context-vault/Sessions/2026-12-15-offline-agenda-location.md",
+        "app/admin/mobile-api.ts"
       ]
     }
   ],
@@ -509,9 +507,31 @@
     "appointmentService": "Web and native source staged behind default-off gates; mobile 76fba54 remains local. Target schema, rendered browser, device and deployment acceptance pending.",
     "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
-  "checks": [],
-  "updatedAt": "2026-12-15T09:47:59.078Z",
-  "verifiedSourceFingerprint": "",
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-15T09:51:30.561Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ewiJZ5/typecheck.log"
+    },
+    {
+      "command": "npm run test",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-15T09:52:35.517Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ewiJZ5/test.log"
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-15T09:52:43.402Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ewiJZ5/build.log"
+    }
+  ],
+  "updatedAt": "2026-12-15T09:54:11.537Z",
+  "verifiedSourceFingerprint": "cf6fd3f9b5750f301d4084fcb833b0b57209c9fc7b8669ef310a52d11c9ebf49",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -720,6 +740,57 @@
         "files": [
           "context-vault/Web UI Redesign.md",
           "deploy/FINANCE-PKR.md"
+        ]
+      }
+    ]
+  },
+  "suspendedMobileRedesign": {
+    "sessionId": "2026-12-15-mobile-priority",
+    "activeFeature": "UI-M1",
+    "objective": "Prioritize missing native mobile functionality and redesign the M1 shell, Today, More and Account workflows.",
+    "scope": [
+      "Native mobile feature gaps, followed by M1 foundations, Today, More and Account"
+    ],
+    "outOfScope": [
+      "Web redesign until user resumes it",
+      "Production deployment, Appwrite changes, OTA publication and real customer data"
+    ],
+    "acceptance": [
+      {
+        "id": "M1-FEATURES",
+        "description": "Identify and implement missing mobile functionality needed for the M1 workflows.",
+        "status": "pending",
+        "evidence": "Saved applications open existing snapshot details with search/filter retention and account/snapshot checks. Focused component, typecheck, lint and 491 tests pass; actual Router, lifecycle and device remain pending."
+      },
+      {
+        "id": "M1-DESIGN",
+        "description": "Implement and inspect M001–M004 across supported roles and device states.",
+        "status": "pending",
+        "evidence": "API 36 Expo Go fresh bundle visually confirmed persistent labels and username entry with keyboard at default display settings. Other widths, password keyboard, role, Router and screen-reader acceptance remain pending."
+      },
+      {
+        "id": "M1-RELEASE",
+        "description": "Verify device and release prerequisites.",
+        "status": "pending",
+        "evidence": "No target, device, build, OTA or deployment acceptance."
+      }
+    ],
+    "nextActions": [
+      {
+        "order": 1,
+        "action": "Continue remaining connected mobile features from the ledger, deferring device/Router validation to a meaningful integration checkpoint.",
+        "files": [
+          "../Proconsulting-App/src/NativeWorkspace.tsx",
+          "../Proconsulting-App/src/AccountUpdates.tsx",
+          "context-vault/Mobile UI Redesign.md",
+          "context-vault/Feature Ledger.md"
+        ]
+      },
+      {
+        "order": 2,
+        "action": "Capture synthetic mobile baseline and verify M001–M004 on an available emulator or device; record unverified accessibility and lifecycle states.",
+        "files": [
+          "context-vault/Sessions/2026-12-15-mobile-priority.md"
         ]
       }
     ]

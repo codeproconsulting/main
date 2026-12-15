@@ -1427,3 +1427,5 @@ UI-M1 saved agenda: native `5fc311c` adds offline snapshot search and chronologi
 UI-M1 saved agenda: native `18697b1` lets staff open any listed saved appointment/deadline, preserving local search when returning and binding the selection to the active unexpired session/snapshot. Focused and 490 full native tests pass; actual Router/lifecycle/device acceptance remains pending. [[Sessions/2026-12-15-mobile-priority]]
 
 UI-M1 offline applications: native `389b3c8` adds read-only details from existing saved snapshots, retaining search/filter on return and binding selection to account and expiry. Focused component and 491 full tests pass; Router, lifecycle and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+MOB-OFFLINE-AGENDA-LOCATION-01: source stages default-off, scoped meeting-location projection for opted-in native clients and encrypted offline display/search. Focused synthetic server, cache and component tests pass; target, actual device and coordinated release remain pending. [[Sessions/2026-12-15-offline-agenda-location]]

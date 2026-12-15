@@ -1603,3 +1603,5 @@ Appointment service classification of existing records is source-staged for web 
 Customer payment references: initial owner-only service and schema staged; web/mobile source is staged; target history, recovery and deployment remain unverified. [[Sessions/2026-12-12-payment-references]]
 
 15 December 2026 · UI-W1: the local workspace route-error boundary now gives its recovery link visible underline and keyboard focus styling outside the shell. A simulated staff-service outage and 390px browser check were exercised; full W0/W1 accessibility acceptance and deployment remain pending. [[Sessions/2026-12-13-web-redesign]]
+
+Mobile saved meeting location is source-staged behind a default-off flag and explicit client request. Focused synthetic tests cover projection gating, omission of private unrelated fields, cache validation and display. Target privacy/scope, old-client compatibility, real device and deployment remain pending. [[Sessions/2026-12-15-offline-agenda-location]]

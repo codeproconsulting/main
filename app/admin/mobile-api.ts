@@ -218,9 +218,9 @@ function mobileAppointment(record: Appointment,staff?:Staff){
  return {...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&staff?{serviceTypeAvailable:true,serviceType:appointmentServiceType(record),serviceTypes:leadServices}:{}),...(process.env.CRM_APPOINTMENT_NOTES_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_NOTES_ENABLED==='true'&&staff?{notesAvailable:true}:{}),...(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&staff&&counselorAvailabilityOverrideAvailable(staff)?{availabilityOverrideAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==='true'?{attendeesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_CALENDAR_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED==='true'&&status==='Booked'?{calendarFileAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsets:record.reminderOffsets||"60,1440",reminderOffsetsAvailable:Boolean(staff&&canManage(staff))}:{}),id,leadId,title,startsAt,endsAt,status,location,version};
 }
 
-async function personalAgenda(staff:Staff,updatedAt:string) {
+async function personalAgenda(staff:Staff,updatedAt:string,includeLocation:boolean) {
   const filters = [query("greaterThanEqual","startsAt",[updatedAt]),query("orderAsc","startsAt"),
-    query("select",undefined,["$id","leadId","title","startsAt","endsAt","status"])];
+    query("select",undefined,["$id","leadId","title","startsAt","endsAt","status",...(includeLocation?["location"]:[])])];
   let page;
   try { page = await scopedQueue<Appointment>(staff,"appointments",filters,1,25,true); }
   catch (error) {
@@ -230,7 +230,7 @@ async function personalAgenda(staff:Staff,updatedAt:string) {
   }
   const {records,hasMore} = page;
   const booked = records.filter(record=>record.status==="Booked");
-  return { meetings:booked.slice(0,12).map(({$id:id,title,startsAt,endsAt})=>({id,title,startsAt,endsAt})), limited:hasMore || booked.length>12 };
+  return { meetings:booked.slice(0,12).map(({$id:id,title,startsAt,endsAt,location})=>({id,title,startsAt,endsAt,...(includeLocation&&typeof location==="string"&&location.length<=1000?{location}: {})})), limited:hasMore || booked.length>12 };
 }
 
 async function personalDeadlines(staff:Staff,now:string) {
@@ -806,7 +806,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(!canUseCRM(staff)&&canEditContent(staff))return reply({contentOnly:true,updatedAt,timezoneProfile,totalLeads:0,leads:[],tasks:[],leadsHaveMore:false,tasksHaveMore:false});
     const includeAgenda = new URL(request.url).searchParams.get("agenda")==="1";
     const [leads, { records: tasks, hasMore }, agenda, deadlines, applications] = await Promise.all([
-      leadsFor(staff), taskPage(staff,1), includeAgenda ? personalAgenda(staff,updatedAt) : undefined,
+      leadsFor(staff), taskPage(staff,1), includeAgenda ? personalAgenda(staff,updatedAt,process.env.CRM_MOBILE_OFFLINE_AGENDA_LOCATION_ENABLED==="true"&&new URL(request.url).searchParams.get("agendaLocation")==="1") : undefined,
       new URL(request.url).searchParams.get("deadlines")==="1" ? personalDeadlines(staff,updatedAt) : undefined,
       new URL(request.url).searchParams.get("applications")==="1" ? personalApplications(staff) : undefined,
     ]);

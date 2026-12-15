@@ -1128,3 +1128,5 @@ A booked appointment handoff repair requires an active eligible assignee, pinned
 A missing or contradictory resolution audit is not recreated during resumption. Server-key operator declarations remain unverified human attribution. [[Sessions/2026-12-11-handoff-reconciliation]]
 
 A reviewed prior handoff state cannot prove no write occurred because the original audit did not capture a complete before image. The staged closure records this explicitly. [[Sessions/2026-12-11-handoff-reconciliation]]
+
+For the mobile offline agenda, optional meeting location requires both a new-client request and a default-off server gate. It uses the current scoped appointment snapshot and existing encrypted storage; old clients keep the previous projection. Do not treat it as enabled or deployed until release acceptance. [[Sessions/2026-12-15-offline-agenda-location]]

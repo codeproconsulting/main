@@ -1233,3 +1233,5 @@ Office Finance has source-stage opt-in PKR handling. Monthly and annual reports 
 
 
 14 December · A gated payment review may compare an owner-supplied fingerprint to current evidence and records a separate private activity; it cannot authenticate a device or establish quiescence.
+
+Mobile saved-agenda location is staged behind a default-off server flag and a client request capability. The existing scoped appointment snapshot may include the meeting location for newer requesting clients; it is retained only in the existing encrypted account-bound snapshot and shown in the read-only saved agenda. This does not add public delivery or change scheduling. [[Sessions/2026-12-15-offline-agenda-location]]
