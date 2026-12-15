@@ -17,7 +17,7 @@
       "id": "M1-FEATURES",
       "description": "Identify and implement missing mobile functionality needed for the M1 workflows.",
       "status": "pending",
-      "evidence": "Synthetic API 36 Expo Go fixture verified Today navigation to follow-up, application and appointment; follow-up returned to Today. Offline, other roles, lifecycle and target checks remain pending."
+      "evidence": "Synthetic Android offline test opened saved deadline and prepared follow-up form; no queue submission. Native 4730643 adjusts contextual return and wraps agenda filters; focused tests, typecheck and lint pass. Actual sync, account-switch and device verification remain pending."
     },
     {
       "id": "M1-DESIGN",
@@ -35,7 +35,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify Today saved agenda and prepared follow-up flows through actual Router with synthetic offline, background, account-switch and expiry fixtures; continue remaining connected mobile functionality.",
+      "action": "Identify and implement the next unfinished approved connected mobile feature from the ledger, prioritizing functionality over repetitive UI refinement; preserve M1 acceptance as pending.",
       "files": [
         "../Proconsulting-App/src/NativeWorkspace.tsx",
         "../Proconsulting-App/src/AccountUpdates.tsx",
@@ -510,7 +510,7 @@
     "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
   "checks": [],
-  "updatedAt": "2026-12-15T05:24:58.828Z",
+  "updatedAt": "2026-12-15T09:36:09.444Z",
   "verifiedSourceFingerprint": "",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
