@@ -17,7 +17,7 @@
       "id": "M1-FEATURES",
       "description": "Identify and implement missing mobile functionality needed for the M1 workflows.",
       "status": "pending",
-      "evidence": "Today opens selected saved meeting/deadline snapshots read-only when stale; selection is session-bound. Focused component, typecheck, lint and 484 native tests pass. Actual Router, account-switch, expiry and device checks remain pending."
+      "evidence": "Saved agenda selections are bound to the session and exact unexpired snapshot and cleared with the snapshot. Focused synthetic and 485 full native tests pass; actual Router, background and device checks remain pending."
     },
     {
       "id": "M1-DESIGN",
@@ -35,7 +35,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify Today saved appointment/deadline entry and return under actual Router, account switch, background and snapshot expiry; also check overdue shortcut with previous filters and online role fixtures.",
+      "action": "Verify saved agenda navigation with actual Router, background and account-switch fixtures; then continue unfinished mobile functionality and M1 design.",
       "files": [
         "../Proconsulting-App/src/NativeWorkspace.tsx",
         "../Proconsulting-App/src/AccountUpdates.tsx",
@@ -510,7 +510,7 @@
     "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
   "checks": [],
-  "updatedAt": "2026-12-15T05:17:28.926Z",
+  "updatedAt": "2026-12-15T05:18:54.765Z",
   "verifiedSourceFingerprint": "",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
