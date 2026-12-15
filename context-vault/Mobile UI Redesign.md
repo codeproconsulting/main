@@ -379,3 +379,5 @@ M002 source continuation: Today exposes up to three overdue follow-ups and direc
 M002 action rows now include the item subject in their accessibility labels and reject disabled activation; a focused component test passes alongside 482 native tests. Full Router/role/offline and device acceptance remains pending. [[Sessions/2026-12-15-mobile-priority]]
 
 M001: an Android API 36 Expo Go baseline showed placeholder-only sign-in fields. Source now renders persistent labels; native typecheck, lint and 483 tests pass. The post-change emulator reload showed cached content or the launcher, so updated visual/keyboard acceptance remains pending. [[Sessions/2026-12-15-mobile-priority]]
+
+M001 Android continuation: a fresh API 36 Expo Go bundle displayed persistent labels; the username label remained visible with synthetic text and the default keyboard open. Password field and sign-in control remained visible in that state. Other widths, password keyboard, screen reader and authenticated roles remain pending. [[Sessions/2026-12-15-mobile-priority]]

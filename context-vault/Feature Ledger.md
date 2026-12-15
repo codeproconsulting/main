@@ -1407,3 +1407,5 @@ UI-M1 Today action rows now guard disabled activation and include the subject in
 UI-M1 Today: loaded overdue follow-ups are ordered oldest first and upcoming follow-ups use subject-labelled guarded actions. Native `8a1ba58` local; focused and 483 full tests pass. Scope remains the loaded page; device and Router acceptance are pending. [[Sessions/2026-12-15-mobile-priority]]
 
 UI-M1 sign-in: API 36 emulator baseline exposed placeholder-only field labels; native `a95311a` adds persistent labels. Typecheck, lint and 483 tests pass; post-change emulator reload, keyboard and device accessibility remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+UI-M1 Android baseline continuation: fresh Expo Go bundle visually confirmed persistent sign-in labels and synthetic username entry with keyboard at default emulator settings. Other widths, password keyboard, screen reader and roles remain pending. [[Sessions/2026-12-15-mobile-priority]]
