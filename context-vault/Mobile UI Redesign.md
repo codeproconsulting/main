@@ -383,3 +383,5 @@ M001: an Android API 36 Expo Go baseline showed placeholder-only sign-in fields.
 M001 Android continuation: a fresh API 36 Expo Go bundle displayed persistent labels; the username label remained visible with synthetic text and the default keyboard open. Password field and sign-in control remained visible in that state. Other widths, password keyboard, screen reader and authenticated roles remain pending. [[Sessions/2026-12-15-mobile-priority]]
 
 M002 offline source continuation: a stale Today meeting or deadline now opens its selected read-only saved snapshot with sync time, change warning and a route back to the full saved agenda. Focused component and 484 full native tests pass; Router, account-switch, expiry and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+M002 offline follow-ups: Today now enters the existing prepared encrypted queue flow for eligible saved tasks and explicitly distinguishes queued work from server updates. Scope and expiry are rechecked at tap. Focused and full native checks pass; actual Router and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]

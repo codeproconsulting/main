@@ -1415,3 +1415,5 @@ UI-M1 Today: overdue shortcut clears earlier task classification and owner filte
 UI-M1 Today offline: native `223958f` opens selected saved meeting/deadline snapshots with sync time and return to saved agenda; selection is bound to the current session in memory. Typecheck, lint and 484 tests pass. Router, account-switch, expiry and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
 
 UI-M1 saved agenda: native `fa6428c` binds selection to session and exact unexpired snapshot and clears it with the snapshot. Focused synthetic and 485 full tests pass; actual Router/background/device acceptance remains pending. [[Sessions/2026-12-15-mobile-priority]]
+
+UI-M1 offline Today: native `bafe40b` connects prepared non-delegated follow-up updates to the existing queue form, rechecking account, role and expiry. Focused synthetic tests and 486 native tests pass; actual Router/device and release remain pending. [[Sessions/2026-12-15-mobile-priority]]
