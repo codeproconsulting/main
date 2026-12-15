@@ -30,13 +30,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Synthetic Android offline test opened saved deadline and prepared follow-up form; no queue submission. Native 4730643 adjusts contextual return and wraps agenda filters; focused tests, typecheck and lint pass. Actual sync, account-switch and device verification remain pending. |
+| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Saved agenda supports local search, sorting and missing-date handling; focused component/pure checks and 489 full native tests, typecheck and lint pass. Actual device keyboard, lifecycle and target acceptance remain pending. |
 | M1-DESIGN | Implement and inspect M001–M004 across supported roles and device states. | pending | API 36 Expo Go fresh bundle visually confirmed persistent labels and username entry with keyboard at default display settings. Other widths, password keyboard, role, Router and screen-reader acceptance remain pending. |
 | M1-RELEASE | Verify device and release prerequisites. | pending | No target, device, build, OTA or deployment acceptance. |
 
 ## Exact next actions
 
-1. Identify and implement the next unfinished approved connected mobile feature from the ledger, prioritizing functionality over repetitive UI refinement; preserve M1 acceptance as pending.
+1. Continue implementing remaining connected mobile features from the ledger, preserving M1 and saved agenda device, Router and lifecycle acceptance as pending.
    Files: `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/AccountUpdates.tsx`, `context-vault/Mobile UI Redesign.md`, `context-vault/Feature Ledger.md`
 
 2. Capture synthetic mobile baseline and verify M001–M004 on an available emulator or device; record unverified accessibility and lifecycle states.
