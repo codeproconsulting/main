@@ -1441,3 +1441,5 @@ UI-M1-SHELL synthetic Android continuation: counsellor Today/More/Account and re
 UI-M1-TODAY-COMPACT: native `a943204` compacts the overdue summary and retains meetings beyond the timeline preview; 497 tests and synthetic Android display/Review navigation pass. Real device, accessibility and target acceptance remain pending. [[Sessions/2026-12-15-mobile-today-compact]]
 
 MOB-FINANCE-OFFLINE-EXPENSES stages an owner-only explicitly saved five-entry expense preview, with currency, expiration and removal. Native `942722a` local; synthetic storage and UI checks pass; physical device, storage failure and role-revocation acceptance remain pending. [[Sessions/2026-12-15-offline-finance-expenses]]
+
+UI-M2-FINANCE-LEDGER stages the approved period, spend, budget and expense overview with per-expense action disclosure. Native `074246a` local; typecheck, lint, 500 tests and synthetic Android owner preview pass. Small-screen, accessibility, target currency rollout and device acceptance remain pending. [[Sessions/2026-12-15-mobile-finance-ledger]]

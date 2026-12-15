@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-15-offline-finance-expenses]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-15-mobile-finance-ledger]].
 
 ## Resume here
 
-**Session:** 2026-12-15-offline-finance-expenses
+**Session:** 2026-12-15-mobile-finance-ledger
 
-**Active feature:** MOB-FINANCE-OFFLINE-EXPENSES
+**Active feature:** UI-M2-FINANCE-LEDGER
 
 **State:** in_progress
 
-**Objective:** Provide an explicitly saved owner-only recent expense preview for offline Finance.
+**Objective:** Build the approved mobile Finance ledger hierarchy while preserving currency, scope and draft safeguards.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Bounded secure owner-scoped expense preview and native review
+- Native Finance period, spending summary and expense ledger
 
 ## Out of scope
 
-- Live production data, new schema, OTA and deployment
+- Production deployment, OTA publication, currency migration and physical device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| FIN-OFFLINE-EXPENSES | Save and review a limited, currency-correct owner-only expense snapshot without losing existing summary behavior. | pending | Native 942722a: typecheck/lint and 499 tests passed before a confirmation-copy change; 23 focused Finance tests passed after. Synthetic confirmation, owner, expiry, currency and removal checks pass; target and actual device lifecycle remain unverified. |
-| FIN-OFFLINE-DEVICE | Verify secure storage, account switch and expiry on physical devices. | pending | Physical device acceptance deferred. |
+| FIN-LEDGER | Show the period, actual currency, total, budget and expenses with usable entry and filtering. | pending | Native 074246a; typecheck, lint and 500 tests pass. Synthetic API 36 owner preview showed PKR totals, budget and first expense; expanded copy/receipt/void controls. Target data and full filter/share/recheck flows remain unverified. |
+| FIN-DEVICE | Verify the complete ledger on Android, physical devices, larger text and accessibility services. | pending | Default-size emulator preview only; 360×740, large text, accessibility and physical-device acceptance pending. |
 
 ## Exact next actions
 
-1. Continue the next approved connected mobile feature; do not repeat tests for unchanged source.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Mobile UI Redesign.md`
+1. Continue approved connected mobile work, including remaining M2 Finance modes; do not repeat unchanged verification.
+   Files: `context-vault/Mobile UI Redesign.md`, `context-vault/Feature Ledger.md`, `../Proconsulting-App/src/Finance.tsx`
 
-2. Verify actual secure storage, account switch, expiration, deletion failure and role revocation on device before release.
-   Files: `context-vault/Sessions/2026-12-15-offline-finance-expenses.md`
+2. Verify small screens, accessibility, actual owner and draft lifecycle against a safe target before release.
+   Files: `context-vault/Sessions/2026-12-15-mobile-finance-ledger.md`
 
 ## Known risks and unfinished work
 
@@ -270,9 +270,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-15T10:19:26.451Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fqCtUG/typecheck.log`
-- **passed**: `npm run test` (2026-12-15T10:20:24.734Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fqCtUG/test.log`
-- **passed**: `npm run build` (2026-12-15T10:20:31.945Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fqCtUG/build.log`
+- **passed**: `npm run typecheck` (2026-12-15T10:26:40.297Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s1dkfC/typecheck.log`
+- **passed**: `npm run test` (2026-12-15T10:27:39.027Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s1dkfC/test.log`
+- **passed**: `npm run build` (2026-12-15T10:27:46.227Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s1dkfC/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 

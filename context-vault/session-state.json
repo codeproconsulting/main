@@ -1,44 +1,45 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-15-offline-finance-expenses",
+  "sessionId": "2026-12-15-mobile-finance-ledger",
   "sessionStatus": "in_progress",
-  "activeFeature": "MOB-FINANCE-OFFLINE-EXPENSES",
-  "objective": "Provide an explicitly saved owner-only recent expense preview for offline Finance.",
+  "activeFeature": "UI-M2-FINANCE-LEDGER",
+  "objective": "Build the approved mobile Finance ledger hierarchy while preserving currency, scope and draft safeguards.",
   "scope": [
-    "Bounded secure owner-scoped expense preview and native review"
+    "Native Finance period, spending summary and expense ledger"
   ],
   "outOfScope": [
-    "Live production data, new schema, OTA and deployment"
+    "Production deployment, OTA publication, currency migration and physical device acceptance"
   ],
   "acceptance": [
     {
-      "id": "FIN-OFFLINE-EXPENSES",
-      "description": "Save and review a limited, currency-correct owner-only expense snapshot without losing existing summary behavior.",
+      "id": "FIN-LEDGER",
+      "description": "Show the period, actual currency, total, budget and expenses with usable entry and filtering.",
       "status": "pending",
-      "evidence": "Native 942722a: typecheck/lint and 499 tests passed before a confirmation-copy change; 23 focused Finance tests passed after. Synthetic confirmation, owner, expiry, currency and removal checks pass; target and actual device lifecycle remain unverified."
+      "evidence": "Native 074246a; typecheck, lint and 500 tests pass. Synthetic API 36 owner preview showed PKR totals, budget and first expense; expanded copy/receipt/void controls. Target data and full filter/share/recheck flows remain unverified."
     },
     {
-      "id": "FIN-OFFLINE-DEVICE",
-      "description": "Verify secure storage, account switch and expiry on physical devices.",
+      "id": "FIN-DEVICE",
+      "description": "Verify the complete ledger on Android, physical devices, larger text and accessibility services.",
       "status": "pending",
-      "evidence": "Physical device acceptance deferred."
+      "evidence": "Default-size emulator preview only; 360×740, large text, accessibility and physical-device acceptance pending."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the next approved connected mobile feature; do not repeat tests for unchanged source.",
+      "action": "Continue approved connected mobile work, including remaining M2 Finance modes; do not repeat unchanged verification.",
       "files": [
+        "context-vault/Mobile UI Redesign.md",
         "context-vault/Feature Ledger.md",
-        "context-vault/Mobile UI Redesign.md"
+        "../Proconsulting-App/src/Finance.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Verify actual secure storage, account switch, expiration, deletion failure and role revocation on device before release.",
+      "action": "Verify small screens, accessibility, actual owner and draft lifecycle against a safe target before release.",
       "files": [
-        "context-vault/Sessions/2026-12-15-offline-finance-expenses.md"
+        "context-vault/Sessions/2026-12-15-mobile-finance-ledger.md"
       ]
     }
   ],
@@ -505,25 +506,25 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T10:19:26.451Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fqCtUG/typecheck.log"
+      "checkedAt": "2026-12-15T10:26:40.297Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s1dkfC/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T10:20:24.734Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fqCtUG/test.log"
+      "checkedAt": "2026-12-15T10:27:39.027Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s1dkfC/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T10:20:31.945Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-fqCtUG/build.log"
+      "checkedAt": "2026-12-15T10:27:46.227Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-s1dkfC/build.log"
     }
   ],
-  "updatedAt": "2026-12-15T10:20:35.397Z",
+  "updatedAt": "2026-12-15T10:27:49.621Z",
   "verifiedSourceFingerprint": "cf6fd3f9b5750f301d4084fcb833b0b57209c9fc7b8669ef310a52d11c9ebf49",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
@@ -969,6 +970,41 @@
         "action": "Verify M1 on physical device and assistive technology only when release acceptance is resumed.",
         "files": [
           "context-vault/Sessions/2026-12-15-mobile-today-compact.md"
+        ]
+      }
+    ]
+  },
+  "suspendedFinanceOffline": {
+    "sessionId": "2026-12-15-offline-finance-expenses",
+    "activeFeature": "MOB-FINANCE-OFFLINE-EXPENSES",
+    "acceptance": [
+      {
+        "id": "FIN-OFFLINE-EXPENSES",
+        "description": "Save and review a limited, currency-correct owner-only expense snapshot without losing existing summary behavior.",
+        "status": "pending",
+        "evidence": "Native 942722a: typecheck/lint and 499 tests passed before a confirmation-copy change; 23 focused Finance tests passed after. Synthetic confirmation, owner, expiry, currency and removal checks pass; target and actual device lifecycle remain unverified."
+      },
+      {
+        "id": "FIN-OFFLINE-DEVICE",
+        "description": "Verify secure storage, account switch and expiry on physical devices.",
+        "status": "pending",
+        "evidence": "Physical device acceptance deferred."
+      }
+    ],
+    "nextActions": [
+      {
+        "order": 1,
+        "action": "Continue the next approved connected mobile feature; do not repeat tests for unchanged source.",
+        "files": [
+          "context-vault/Feature Ledger.md",
+          "context-vault/Mobile UI Redesign.md"
+        ]
+      },
+      {
+        "order": 2,
+        "action": "Verify actual secure storage, account switch, expiration, deletion failure and role revocation on device before release.",
+        "files": [
+          "context-vault/Sessions/2026-12-15-offline-finance-expenses.md"
         ]
       }
     ]

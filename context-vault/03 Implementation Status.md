@@ -1615,3 +1615,5 @@ Native shell checkpoint `8cf5760` stages role-filtered tabs and capability-scope
 Native Today compact summary and overflow meeting previews are staged locally at `a943204`, with synthetic tests and Android preview; no mobile publication or production deployment. [[Sessions/2026-12-15-mobile-today-compact]]
 
 Owner Finance offline expense preview is staged in mobile `942722a`, local only. It saves at most five entries after confirmation and a fresh read; real device and secure-storage lifecycle acceptance remain pending. [[Sessions/2026-12-15-offline-finance-expenses]]
+
+The native M005 Finance ledger overview is source-staged in local mobile `074246a`; synthetic owner preview and tests pass. PKR production rollout, real device and accessibility acceptance remain separate. [[Sessions/2026-12-15-mobile-finance-ledger]]
