@@ -30,13 +30,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Today now stages direct native appointment/application entry and overdue follow-ups; saved-workspace removal requires confirmation. Existing 481-test suite, typecheck and lint pass; targeted Today navigation and offline tests pending. |
+| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Today action rows use subject-specific labels and reject disabled activation; focused component test plus native 482-test suite, typecheck and lint pass. Actual Router, role and offline navigation acceptance remain pending. |
 | M1-DESIGN | Implement and inspect M001–M004 across supported roles and device states. | pending | More menu sections and external action labelled in native source; mobile commit 6ea611a local. Synthetic-device roles, Router, visual and accessibility acceptance pending. |
 | M1-RELEASE | Verify device and release prerequisites. | pending | No target, device, build, OTA or deployment acceptance. |
 
 ## Exact next actions
 
-1. Add focused Today navigation, role and stale/offline interaction checks for mobile commit 442fb2c; then continue remaining connected mobile features and M1 cards.
+1. Verify Today appointment, application and overdue navigation with actual Router and role/stale fixtures; then continue missing connected mobile workflows and M1 cards.
    Files: `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/AccountUpdates.tsx`, `context-vault/Mobile UI Redesign.md`, `context-vault/Feature Ledger.md`
 
 2. Capture synthetic mobile baseline and verify M001–M004 on an available emulator or device; record unverified accessibility and lifecycle states.

@@ -375,3 +375,5 @@ The user explicitly prioritised mobile functionality, followed by mobile redesig
 M003 source continuation: More groups management/setup, reports and session separately and labels the external browser destination. Its saved-data shortcut now enters Account's confirmation flow instead of deleting immediately. Native typecheck, lint and 481 tests pass; synthetic-device role, navigation and visual acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
 
 M002 source continuation: Today exposes up to three overdue follow-ups and direct native meeting/application actions when online. Stale snapshots do not enable record-opening actions. Existing suite passes; dedicated navigation/offline tests and synthetic device/accessibility acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+M002 action rows now include the item subject in their accessibility labels and reject disabled activation; a focused component test passes alongside 482 native tests. Full Router/role/offline and device acceptance remains pending. [[Sessions/2026-12-15-mobile-priority]]
