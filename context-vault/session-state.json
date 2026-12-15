@@ -17,7 +17,7 @@
       "id": "M1-FEATURES",
       "description": "Identify and implement missing mobile functionality needed for the M1 workflows.",
       "status": "pending",
-      "evidence": "Today action rows use subject-specific labels and reject disabled activation; focused component test plus native 482-test suite, typecheck and lint pass. Actual Router, role and offline navigation acceptance remain pending."
+      "evidence": "Loaded overdue follow-ups sort oldest first; upcoming and other Today actions have labelled disabled guards. Native typecheck, lint and 483 tests pass. Actual Router, role and offline navigation acceptance remain pending."
     },
     {
       "id": "M1-DESIGN",
@@ -510,7 +510,7 @@
     "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
   "checks": [],
-  "updatedAt": "2026-12-15T05:08:00.423Z",
+  "updatedAt": "2026-12-15T05:09:12.650Z",
   "verifiedSourceFingerprint": "",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",

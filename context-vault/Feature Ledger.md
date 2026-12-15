@@ -1403,3 +1403,5 @@ UI-M1 continuation: More's saved-data entry routes to Account for confirmation a
 UI-M1 Today: native `442fb2c` stages visible overdue work and direct native meeting/application entry, disabled on stale snapshots. Typecheck, lint and 481 existing tests pass; dedicated interaction and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
 
 UI-M1 Today action rows now guard disabled activation and include the subject in accessibility labels. Native `166da3f` local; focused test and full 482-test suite pass. Actual navigation, roles and device remain unverified. [[Sessions/2026-12-15-mobile-priority]]
+
+UI-M1 Today: loaded overdue follow-ups are ordered oldest first and upcoming follow-ups use subject-labelled guarded actions. Native `8a1ba58` local; focused and 483 full tests pass. Scope remains the loaded page; device and Router acceptance are pending. [[Sessions/2026-12-15-mobile-priority]]

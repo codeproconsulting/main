@@ -30,7 +30,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Today action rows use subject-specific labels and reject disabled activation; focused component test plus native 482-test suite, typecheck and lint pass. Actual Router, role and offline navigation acceptance remain pending. |
+| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Loaded overdue follow-ups sort oldest first; upcoming and other Today actions have labelled disabled guards. Native typecheck, lint and 483 tests pass. Actual Router, role and offline navigation acceptance remain pending. |
 | M1-DESIGN | Implement and inspect M001–M004 across supported roles and device states. | pending | More menu sections and external action labelled in native source; mobile commit 6ea611a local. Synthetic-device roles, Router, visual and accessibility acceptance pending. |
 | M1-RELEASE | Verify device and release prerequisites. | pending | No target, device, build, OTA or deployment acceptance. |
 
