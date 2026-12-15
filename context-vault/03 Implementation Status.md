@@ -8,7 +8,7 @@ This note distinguishes **code written**, **checks passed**, **remote resources 
 
 ## Current session and continuation
 
-**Read [[Session Wall]] and [[Feature Ledger]] first.** The user approved mobile implementation. Native `3bdbe7f` includes Today, navigation, themes, owner Finance, enquiry tools and offline follow-up review. See [[Sessions/2026-12-15-mobile-implementation]] for tested paths and remaining gates. [[Design/Mobile Dashboard Execution]] remains the only route guide.
+**Read [[Session Wall]] and [[Feature Ledger]] first.** The user approved mobile and remaining CRM features. Native `7c57d5d` adds consultation recovery, report drill-through and the checklist email panel to the tested dashboard foundation. The CRM includes scoped receipts and the default-off document email service and worker. See [[Sessions/2026-12-15-mobile-implementation]] for tested paths and remaining gates. [[Design/Mobile Dashboard Execution]] remains the only route guide.
 
 **Earlier foundation checkpoint.** CMS-02 public-readiness work is complete. CMS-03 visual editor/revisions/scheduling acceptance is complete locally. The next bounded feature is MEDIA-01; read the Session Wall for exact actions. All later modules written during this session are staged and require their own acceptance work. Historical foundation verification below applies to its recorded checkpoint, not automatically to all subsequent changes.
 

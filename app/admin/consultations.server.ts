@@ -28,7 +28,7 @@ export async function consultationStaff(teamId?: string) {
   let cursor: string | undefined;
   do {
     const { documents } = await listDocuments<Staff>("staff", [
-      query("select", undefined, ["$id", "name", "role", "active"]),
+      query("select", undefined, ["$id", "name", "role", "active", "revocationPending"]),
       ...(teamId ? [query("equal", "teamId", [teamId])] : []),
       query("orderAsc", "$id"), query("limit", undefined, [100]),
       ...(cursor ? [query("cursorAfter", undefined, [cursor])] : []),
@@ -54,6 +54,47 @@ export function consultationPage(params: URLSearchParams) {
   return Number.isSafeInteger(page) && page > 0 ? Math.min(page, 10_000) : 1;
 }
 
+const submissionFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function consultationId(actor: string, lead: string, submission: string) {
+  if (!submissionFormat.test(submission)) throw new Response("Invalid consultation reference.", {status:400});
+  return createHash("sha256").update(`consultation:${actor}:${lead}:${submission.toLowerCase()}`).digest("hex").slice(0,36);
+}
+
+async function currentConsultationStaff(staff: Staff, leadId?: string) {
+  allow(staff.active && !staff.revocationPending && canUseCRM(staff));
+  const actor = await getDocument<Staff>("staff", staff.$id);
+  allow(actor.$id === staff.$id && actor.active && !actor.revocationPending && actor.role === staff.role &&
+    canUseCRM(actor) && isRestrictedManager(actor) === isRestrictedManager(staff));
+  if (isRestrictedManager(actor)) {
+    allow(actor.teamId === staff.teamId);
+    await requireActiveTeam(actor);
+  }
+  if (leadId !== undefined) await leadFor(actor, leadId);
+  return actor;
+}
+
+// Lookup is scoped to the signed-in recorder and original enquiry.
+// A missing row is inconclusive. It does not rule out a write in progress.
+export async function checkConsultation(staff: Staff, leadId: string, submission: string) {
+  const id = consultationId(staff.$id, leadId, submission);
+  await currentConsultationStaff(staff, leadId);
+  let saved: Consultation | undefined;
+  try {
+    saved = await getDocument<Consultation>(collection, id);
+  } catch (error) {
+    if (!(error instanceof AppwriteError && error.status === 404)) throw error;
+  }
+  await currentConsultationStaff(staff, leadId);
+  if (!saved) return { status: "unconfirmed" as const };
+  if (saved.$id !== id || saved.leadId !== leadId || saved.recordedBy !== staff.$id) {
+    throw new Response("This consultation requires review. Check enquiry history before logging another.", {status:409});
+  }
+  return { status:"recorded" as const, record:{
+    id: saved.$id, destination: saved.destination, heldOn: saved.heldOn, counselorName: saved.counselorName,
+  } };
+}
+
 export async function leadConsultations(staff: Staff, leadId: string, page: number) {
   allow(staff.active && canUseCRM(staff));
   const lead = await leadFor(staff, leadId);
@@ -62,12 +103,12 @@ export async function leadConsultations(staff: Staff, leadId: string, page: numb
     listConsultations([query("equal", "leadId", [leadId])], page),
     teamScoped ? consultationStaff(staff.teamId) : canManage(staff) ? consultationStaff() : Promise.resolve([staff]),
   ]);
-  if (teamScoped) await leadFor(staff, leadId);
+  await currentConsultationStaff(staff, leadId);
   return {
     teamScoped,
     lead: { id: lead.$id, name: lead.name, country: lead.country },
     history: teamScoped ? { total: history.total, documents: history.documents.map(({ $id, destination, counselorName, heldOn }) => ({ $id, destination, counselorName, heldOn })) } : history,
-    people: people.filter(person => person.active && (teamScoped ? person.role === "counselor" : canUseCRM(person))).map(person => ({ id: person.$id, name: person.name })),
+    people: people.filter(person => person.active && !person.revocationPending && (teamScoped ? person.role === "counselor" : canUseCRM(person))).map(person => ({ id: person.$id, name: person.name })),
     manager: canManage(staff),
   };
 }
@@ -84,12 +125,12 @@ export async function recordConsultation(staff: Staff, leadId: string, form: For
   const today = new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
   if (!key || destination.length > 150 || key.length > 100 || !/^\d{4}-\d{2}-\d{2}$/.test(heldOn) ||
       !Number.isFinite(+parsed) || parsed.toISOString().slice(0, 10) !== heldOn || heldOn > today ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)) {
+      !submissionFormat.test(token)) {
     throw new Response("Enter a destination and a valid consultation date on or before today.", { status: 400 });
   }
   return serialized(`lead:${leadId}`, () => serialized(staffAccessLock, async () => {
     const actor = await getDocument<Staff>("staff", staff.$id);
-    allow(actor.active && canUseCRM(actor) && isRestrictedManager(actor) === teamScoped);
+    allow(actor.$id === staff.$id && actor.active && !actor.revocationPending && actor.role === staff.role && canUseCRM(actor) && isRestrictedManager(actor) === teamScoped);
     if (teamScoped) {
       allow(actor.teamId === staff.teamId);
       await requireActiveTeam(actor);
@@ -99,7 +140,7 @@ export async function recordConsultation(staff: Staff, leadId: string, form: For
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(counselor)) {
       throw new Response("Choose the counselor who held the consultation.", { status: 400 });
     }
-    const id = createHash("sha256").update(`consultation:${actor.$id}:${leadId}:${token.toLowerCase()}`).digest("hex").slice(0, 36);
+    const id = consultationId(actor.$id,leadId,token);
     const sameRecord = (row: Consultation) => row.leadId === leadId && row.counselor === counselor &&
       row.destinationKey === key && row.heldOn === heldOn && row.recordedBy === actor.$id;
     let person: Staff;
@@ -112,7 +153,7 @@ export async function recordConsultation(staff: Staff, leadId: string, form: For
     if (teamScoped && (person.role !== "counselor" || person.teamId !== actor.teamId)) {
       throw new Response("Choose an active counselor from your team.", { status: 400 });
     }
-    if (!person.active || !canUseCRM(person)) throw new Response("Choose an active counselor.", { status: 400 });
+    if (person.$id !== counselor || !person.active || person.revocationPending || !canUseCRM(person)) throw new Response("Choose an active counselor.", { status: 400 });
     try {
       return await createDocument(collection, {
         leadId, counselor, counselorName: person.name, destination, destinationKey: key, heldOn, recordedBy: actor.$id,
@@ -169,13 +210,17 @@ export async function consultationReport(staff: Staff, params: URLSearchParams) 
     ]);
     for (const lead of leads.documents) names.set(lead.$id, lead.name);
   }
+  await currentConsultationStaff(staff);
   const visible = teamScoped ? history.documents.filter(row => names.has(row.leadId)) : history.documents;
   return {
-    history: visible.map(row => ({ ...row, leadName: names.get(row.leadId) })),
+    history: visible.map(({ $id, leadId, destination, counselorName, heldOn }) => ({
+      $id, leadId, destination, counselorName, heldOn, leadName: names.get(leadId),
+    })),
     total: history.total, page, destination, counselor, from, through, teamScoped, after,
     next: scoped?.next === visible.at(-1)?.$id ? scoped?.next ?? "" : "",
     incomplete: Boolean(scoped?.incomplete || (scoped?.next && scoped.next !== visible.at(-1)?.$id)),
-    people: people.map(person => ({ id: person.$id, name: person.name })),
+    people: people.filter(person => !teamScoped || person.role === "counselor")
+      .map(person => ({ id: person.$id, name: person.name })),
   };
 }
 

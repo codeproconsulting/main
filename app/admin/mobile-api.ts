@@ -1,3 +1,4 @@
+import {documentEmail,documentEmailEnabled} from './document-email.server';
 import {acknowledgePaymentReview,createPaymentReference,inspectPaymentChange,pendingPaymentWork,listPaymentReferences,paymentReferenceHistory,paymentStatuses,updatePaymentReferenceStatus} from './payment-reference.server';
 import {followUpOwners} from "./follow-up-owners.server";
 import {parseTaskDueFilter,parseTaskClassification,parseTaskOwner} from "./task-due-filter";
@@ -85,7 +86,7 @@ import {noteHistory,correctNote} from "./note-revisions.server";
 import {contactMasterEnabled,contactMasterFor,saveContactMaster} from "./contact-master.server";
 import {nativeExpenseReceipt,attachExpenseReceipt,downloadExpenseReceipt,receiptLimit} from "./expense-receipts.server";
 
-import { consultationReport, consultationSummary, exportConsultationSummary, personalConsultations, personalConsultationSummary, exportPersonalConsultationSummary, consultationStaff, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
+import { consultationReport, consultationSummary, exportConsultationSummary, personalConsultations, personalConsultationSummary, exportPersonalConsultationSummary, consultationStaff, consultationPage, consultationPageSize, leadConsultations, checkConsultation, recordConsultation } from "./consultations.server";
 
 import { canUseCRM, canManage, canEditContent, caseStages, caseStagesFor, isRestrictedManager, closureStages, priorities, stages, type Staff, type Lead, type Task } from "./domain";
 
@@ -284,7 +285,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:'Management access required.'},403);
       return reply({templates:await checklistTemplates(staff,true),categories:documentCategories,newId:randomUUID()});
     }
-    if(params.resource==='application-checklist'){if(process.env.CRM_MOBILE_CASE_CHECKLISTS_ENABLED!=='true')return reply({error:'Application checklists are unavailable.'},404);const result=await applicationChecklist(await mobileStaff(request),recordId(request,'application'));return reply({...result,documentFollowUpsAvailable:result.documentFollowUpsAvailable&&process.env.CRM_MOBILE_DOCUMENT_FOLLOWUPS_ENABLED==='true'});}
+    if(params.resource==='application-checklist'){if(process.env.CRM_MOBILE_CASE_CHECKLISTS_ENABLED!=='true')return reply({error:'Application checklists are unavailable.'},404);const result=await applicationChecklist(await mobileStaff(request),recordId(request,'application'));return reply({...result,documentEmailAvailable:documentEmailEnabled(true),documentFollowUpsAvailable:result.documentFollowUpsAvailable&&process.env.CRM_MOBILE_DOCUMENT_FOLLOWUPS_ENABLED==='true'});}
     if(params.resource==='partner-settings'){
       if(process.env.CRM_MOBILE_PARTNER_SETTINGS_ENABLED!=='true')return reply({error:'Partner settings are unavailable.'},404);
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:'Management access required.'},403);
@@ -728,7 +729,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const page = consultationPage(new URL(request.url).searchParams);
       const result = await leadConsultations(staff, recordId(request), page);
       return reply({
-        lead: result.lead, people: result.people, manager: result.manager,
+        lead: result.lead, people: result.people, manager: result.manager, receiptAvailable: true,
         history: result.history.documents.map(({ $id, destination, counselorName, heldOn }) => ({ id: $id, destination, counselorName, heldOn })),
         page, hasMore: page < 10_000 && page * consultationPageSize < result.history.total,
         total: result.history.total, submissionId: randomUUID(),
@@ -845,6 +846,18 @@ export function action({ request, params }: ActionFunctionArgs) {
       if ((expected && expected !== currency) || (currency === "PKR" && expected !== currency)) { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance currency changed. Reload before continuing."},409); }
     }
     if(params.resource==='inactivity-settings'){if(process.env.CRM_MOBILE_INACTIVITY_REVIEW_ENABLED!=='true')return reply({error:'Inactivity review is unavailable.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,4096,'Inactivity policy')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='days,enabled,reason,trackingSince,version')return reply({error:'Invalid inactivity policy.'},400);return reply(await saveInactivityPolicy(staff,body));}
+    if(params.resource==='document-request-email'){
+      if(!documentEmailEnabled(true))return reply({error:"Document email is unavailable."},404);
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      const staff=await mobileStaff(request);
+      const caseId=recordId(request,"application");
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const raw=await (await boundedBody(request,1500,"Document email")).text();
+      let input:unknown;
+      try{input=JSON.parse(raw);}catch{return reply({error:"Invalid document email action."},400);}
+      const result=await documentEmail(staff,caseId,input,true);
+      return reply({...result,caseId});
+    }
     if(params.resource==='document-follow-up'){if(process.env.CRM_MOBILE_DOCUMENT_FOLLOWUPS_ENABLED!=='true')return reply({error:'Document follow-ups are unavailable.'},404);if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,4096,'Document follow-up')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='caseVersion,category,dueAt,submissionId,version')return reply({error:'Invalid document follow-up.'},400);return reply(await createDocumentFollowUp(staff,recordId(request,'application'),body));}
     if(params.resource==='application-checklist'){if(process.env.CRM_MOBILE_CASE_CHECKLISTS_ENABLED!=='true')return reply({error:'Application checklists are unavailable.'},404);if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,4096,'Application checklist')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='caseVersion,reason,templateId,templateVersion,version')return reply({error:'Invalid checklist selection.'},400);return reply(await applyApplicationChecklist(staff,recordId(request,'application'),body));}
     if(params.resource==='message-handoff'){if(process.env.CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED!=='true')return reply({error:'Communication templates are unavailable.'},404);if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,4096,'Message handoff')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='leadVersion,preferencesVersion,templateId,templateVersion')return reply({error:'Invalid template selection.'},400);return reply(await prepareMessageHandoff(staff,recordId(request,'enquiry'),body));}
@@ -1599,6 +1612,24 @@ export function action({ request, params }: ActionFunctionArgs) {
       else if(body.intent==='status'&&Object.keys(body).sort().join(',')==='id,intent,reason,status,version'&&typeof body.id==='string'&&typeof body.status==='string'&&typeof body.reason==='string'&&Number.isSafeInteger(body.version))await updatePaymentReferenceStatus(staff,id,body.id,body.version,body.status,body.reason);
       else return reply({error:'Invalid payment details.'},400);
       return reply({saved:true});
+    }
+    if (params.resource === "consultation-receipt") {
+      if (request.method !== "POST") return reply({error:"Method not allowed."},405);
+      const staff = await mobileStaff(request);
+      const id = recordId(request);
+      if (!isJson(request)) return reply({error:"Expected JSON."},415);
+      const raw = await (await boundedBody(request, 512, "Consultation reference")).text();
+      let input: unknown;
+      try { input = JSON.parse(raw); } catch { input = null; }
+      if (!input || typeof input !== "object" || Array.isArray(input) ||
+          Object.keys(input).length !== 1 || !("submissionId" in input) || typeof input.submissionId !== "string") {
+        return reply({error:"Invalid consultation reference."},400);
+      }
+      const result = await checkConsultation(staff, id, input.submissionId);
+      const current = await mobileStaff(request);
+      allow(staff.$id === current.$id && current.role === staff.role);
+      await leadFor(current, id);
+      return reply({...result, leadId:id, submissionId:input.submissionId});
     }
     if (params.resource === "consultations") {
       if (request.method !== "POST") return reply({ error: "Method not allowed." }, 405);

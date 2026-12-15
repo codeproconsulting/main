@@ -13,7 +13,7 @@ This is the working memory for the public website, the CRM at **crm.proconsultin
 
 **Start with [[Session Wall]].** Its source is the top level of `session-state.json`. Confirm the active feature in [[Feature Ledger]]. Follow the latest user instruction, then the current wall and linked guide. Historical checkpoints describe previous revisions. They cannot queue work or authorise a release.
 
-**Native dashboard** · [[Design/Mobile Dashboard Execution|Mobile guide]] · [[Sessions/2026-12-15-mobile-implementation]] · [Design reference](Design/Mobile-dashboard-preview.html) · [Illustrated walkthrough](Design/output/pdf/Mobile-dashboard-review.pdf). The native first checkpoint is local to the sibling Expo project. Web W0/W1 remains paused. Office reporting uses PKR and records retain their original currency.
+**Native dashboard** · [[Design/Mobile Dashboard Execution|Mobile guide]] · [[Sessions/2026-12-15-mobile-implementation]] · [Design reference](Design/Mobile-dashboard-preview.html) · [Illustrated walkthrough](Design/output/pdf/Mobile-dashboard-review.pdf). The latest mobile commits are local to the sibling Expo project. The CRM also includes an optional document request email flow. See [[06 Deployment]] before considering activation. Web W0/W1 remains paused. Office reporting uses PKR and records retain their original currency.
 
 Follow [[05 Maintenance#Design continuation]] when a plan changes. Preserve Finance recovery and the distinction between drafts and recorded expenses. Work in connected batches and check each changed workflow at a meaningful checkpoint. Defer small polish while approved functionality is incomplete.
 

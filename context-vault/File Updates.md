@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 15, 2026, 5:27 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 15, 2026, 11:21 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,8 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `AGENTS.md`
-- `docs/MOBILE-CRM-REDESIGN-PLAN.md`
+- `app/admin/consultation-report.tsx`
+- `app/admin/consultations.server.ts`
+- `deploy/CRM-DEPLOYMENT.md`
+- `tests/consultation-form.test.mjs`
+- `tests/manual-leads.test.mjs`

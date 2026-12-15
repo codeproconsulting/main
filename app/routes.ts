@@ -108,6 +108,7 @@ export default [
     route("partners", "admin/partners.tsx"),
     route("applications", "admin/work.tsx", {id:"applications-list"}),
     route("applications/:id/checklist", "admin/application-checklist.tsx"),
+    route("applications/:id/checklist/email", "admin/document-email.ts"),
     route("applications/:id/tracking", "admin/case-tracking.tsx"),
     route("applications/:id/follow-ups", "admin/case-followups.tsx"),
     route("applications/:id", "admin/work.tsx", {id:"application-detail"}),

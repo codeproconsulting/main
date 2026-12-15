@@ -1,7 +1,7 @@
 import {staffDigestConfig,staffDigestEmail} from './staff-digest-email.mjs';
 import {staffReminderConfig,staffReminderEmail} from "./staff-reminder-email.mjs";
 import { api, loadEnvironment } from './appwrite-client.mjs';
-import { deliverEmailPage, sendResend } from './email-outbox.mjs';
+import { deliverEmailPage, emailLock, sendResend } from './email-outbox.mjs';
 import { runReminderLoop } from './reminder-runner.mjs';
 
 loadEnvironment();
@@ -14,9 +14,24 @@ const controller = new AbortController();
 for (const signal of ['SIGTERM','SIGINT']) process.on(signal, () => controller.abort());
 try {
   const config = staffReminderConfig(process.env);
-  if (!config) throw new Error("Staff reminder email opt-in required");
-  const reminderEmail = staffReminderEmail({api,database:process.env.APPWRITE_DATABASE_ID,config});
-  const digestConfig=staffDigestConfig(process.env,config);
+  const database = process.env.APPWRITE_DATABASE_ID;
+  const documents = process.env.CRM_DOCUMENT_REQUEST_EMAIL_ENABLED === 'true'
+    ? await import('./document-email.mjs') : null;
+  const documentConfig = documents?.documentEmailConfig(process.env);
+  if(documents && !documentConfig)throw new Error("Document email configuration is incomplete");
+  if(!config && !documentConfig)throw new Error("Email opt-in required");
+  const documentMail=documentConfig ? documents.documentEmailService({api,database,config:documentConfig}) : null;
+  const locked=emailLock({api,database});
+  const transport=delivery=>sendResend({...delivery,key});
+  const send=message=>{
+    if(message.documentCaseId){
+      return documentMail ? documentMail.send(message,transport,{locked,signal:controller.signal}) : Promise.resolve({suppressed:true});
+    }
+    if(message.digestId) return digest ? digest.send(message,transport,{signal:controller.signal}) : Promise.resolve({suppressed:true});
+    return reminderEmail ? reminderEmail.send(message,transport) : Promise.resolve({suppressed:true});
+  };
+  const reminderEmail = config ? staffReminderEmail({api,database,config}) : null;
+  const digestConfig=config ? staffDigestConfig(process.env,config) : null;
   const digest=digestConfig?staffDigestEmail({api,database:process.env.APPWRITE_DATABASE_ID,config:digestConfig,reminder:reminderEmail,delegationEnabled:process.env.CRM_TASK_DELEGATION_ENABLED==="true"}):null;
   const result = await runReminderLoop({
     signal: controller.signal, once: process.argv.includes('--once'),
@@ -26,7 +41,7 @@ try {
       if(digest&&!controller.signal.aborted)try{digestResult=await digest.enqueueDue({signal:controller.signal});}catch{digestResult.failed++;}
       const result = await deliverEmailPage({
         api, database: process.env.APPWRITE_DATABASE_ID, signal: controller.signal,
-        send: message => message.digestId ? (digest ? digest.send(message, delivery => sendResend({ ...delivery, key }),{signal:controller.signal}) : Promise.resolve({suppressed:true})) : reminderEmail.send(message, delivery => sendResend({ ...delivery, key })),
+        send, documentOnly: !config,
       });
       if(digest)result.digest=digestResult;
       console.log(JSON.stringify(result));

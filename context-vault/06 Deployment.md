@@ -1308,3 +1308,7 @@ For mobile release checks use [[Design/Mobile Dashboard Execution#D7 release evi
 ### 15 December · Mobile 1.0.5 source
 
 The sibling `mobile-staff` branch has no Git remote. Local archive, synthetic Android preview and verified Hermes exports are under `../Proconsulting-App/artifacts/release-1.0.5/`. Read `../Proconsulting-App/docs/MOBILE-1.0.5.md`. Android code 6 and iOS build 6 target runtime 1.0.5. The earlier 1.0.4 binary cannot accept these bundles. A matching signed build and release acceptance are still required. Never use the old generated local Android tree as release evidence. No APK, signed iOS build, OTA, service change or deployment occurred. A CRM documentation push does not deliver the mobile app.
+
+## Consultation recovery and customer request email · 15 December 2026
+
+The source checkpoint introduces a read-only consultation confirmation endpoint using the existing collection. Phones detect it through the history response. Older servers retain same-reference retry. The separate document email capability needs matching web, API and worker code, private additive outbox fields and a case/category index, approved sender, suppression events, shared signing secret and independent web/mobile opt-ins. The rollout, test and pause sequence is in [CRM deployment](../deploy/CRM-DEPLOYMENT.md#customer-document-email-through-resend). No worker was run against a target, no schema was applied and no email was sent. The signed mobile runtime, VPS and Ghost cutover remain separate release decisions.

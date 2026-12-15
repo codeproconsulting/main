@@ -26,3 +26,13 @@ Mobile `3bdbe7f` is local on `mobile-staff`. The Expo project has no Git remote.
 - The Android and iOS exports include 101 and 98 asset references respectively. All paths matched the archived export. No synthetic API fixture was included. The source ZIP, 13-screen offline gallery and bundle ZIP passed checksum validation. See `../Proconsulting-App/docs/MOBILE-1.0.5.md`. A 1.0.4 install needs a matching newer signed app before it can receive 1.0.5 updates.
 
 CRM verification at this checkpoint passed TypeScript, all 1,126 tests and the production build. The 35 route IDs match the Expo files. The internal link audit and comparison of eight prior mobile acceptance records, 229 external observations and 225 historical risks passed. Four obsolete risk instructions were rewritten as historical evidence.
+
+## Enquiry attribution and recovery
+
+Native `7c57d5d` extends `3bdbe7f` on the local `mobile-staff` branch. Open an enquiry, choose consultation history, review the recorded counsellor and destination, then explicitly save. The read-only receipt is usable after a lost response. The same-tab web recovery and the native protected marker both guard against a changed retry. Country totals open dated events. A synthetic transfer kept five Germany and three Italy credits on the original counsellor. Scoped reads, interrupted assignment, lead contact links, pipeline and return paths have local coverage. A full real-device role matrix remains pending.
+
+## Customer document requests
+
+The approved CRM follow-on adds a default-off checklist preview, explicit permission confirmation, duplicate-safe queue, cancellation and scoped status to both clients. The API shares the eligibility rules with the Resend worker. Synthetic tests exercised contact withdrawal, account and document changes, invalidated previews, time windows, duplicate and interrupted requests, cancellation after worker selection, provider retries and delivery events. The manual request log remains independent.
+
+Native type checking and lint passed, 61 focused checks and all 539 tests passed. Local Android and iOS exports matched their archived bundles. The source archive contains 547 entries. The 13-image gallery remains evidence for the earlier synthetic dashboard only. An initial native lint failure was corrected by resetting report state at the account boundary. An initial CRM regression run rejected inconsistent team-manager fixture data. The fixture now reflects the current role and includes explicit denial after scope changes. No production, account, payment, import or distribution operation took place.

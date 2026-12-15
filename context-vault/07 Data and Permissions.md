@@ -545,3 +545,9 @@ Staged checklist template records hold service, destination, categories and vers
 Document follow-up intents record case/checklist versions and the category in existing task audit details. Staff must have current lead/application access; no customer contact, private file contents or consent claim is generated. [[Sessions/2026-12-06-document-followups]]
 
 Staged `inactivity_review_policy` contains only enablement, days, coverage start and version. Global management controls it. Generated activity audit stores source event identifier/time, threshold and task identity; task detail exposes only timestamp and threshold after task authorization. [[Sessions/2026-12-06-inactivity-review]]
+
+## Consultation recovery and email approval · 15 December 2026
+
+Only a random reference and digest persist across a mobile restart or same-tab reload. The lookup uses the active recorder and the accessible enquiry, excludes raw staff IDs from the receipt, and cannot reassign credit. A missing receipt is inconclusive. A stale team scope is denied.
+
+Document emails require active non-restricted CRM access to the case and its current parent. Counsellors need both assigned to them. The recipient comes from the CRM and must have an affirmative email preference, no contact ban and no recorded bounce or complaint. Previews are transient and excluded from offline storage. Outbox payloads and approval metadata are private. A scoped status check returns no address, message body, approval, actor or provider ID. The requester or a permitted manager can cancel before the claim. Keep worker logs aggregate-only. See [[04 Decisions]] and [[06 Deployment]].

@@ -11,7 +11,7 @@ const counselor={$id:'counselor',role:'counselor',active:true,name:'Synthetic co
 const foreign={$id:'foreign',role:'counselor',active:true,name:'Synthetic other counselor'};
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
 const status=code=>error=>error instanceof Response&&error.status===code;
-let vite, service, records, loseAcknowledgment;
+let vite, service, records, loseAcknowledgment, afterReceiptRead;
 
 function form(values={}){
  const data=new FormData();
@@ -39,6 +39,7 @@ before(async()=>{
    if(loseAcknowledgment)throw new Error('Synthetic lost acknowledgment');
    return Response.json(saved);
   }
+  if(collection==='consultations'&&id&&afterReceiptRead)afterReceiptRead();
   if(id)return store.has(id)?Response.json(store.get(id)):Response.json({}, {status:404});
   const queries=url.searchParams.getAll('queries[]').map(JSON.parse);
   const rows=[...store.values()].filter(row=>queries.every(q=>q.method!=='equal'||q.values.includes(row[q.attribute])));
@@ -53,7 +54,7 @@ beforeEach(()=>{
   leads:new Map([['lead-one',{$id:'lead-one',name:'Synthetic customer',owner:counselor.$id,country:'Germany'}]]),
   consultations:new Map(),
  };
- loseAcknowledgment=false;
+ loseAcknowledgment=false;afterReceiptRead=undefined;
 });
 after(async()=>{
  globalThis.fetch=originalFetch;
@@ -105,4 +106,53 @@ test('management report combines normalized destination and counselor filters an
  assert.equal(report.history.length,1);
  assert.equal(report.history[0].leadName,'Synthetic customer');
  assert.equal(report.history[0].destination,'Germany');
+});
+
+
+test('receipt checks bind the original recorder, preserve historical credit and recheck enquiry access',async()=>{
+ const saved=await service.recordConsultation(counselor,'lead-one',form());
+ const outcome=await service.checkConsultation(counselor,'lead-one',token);
+ assert.deepEqual(outcome,{status:'recorded',record:{id:saved.$id,destination:'Germany',heldOn:'2026-01-01',counselorName:counselor.name}});
+ assert.deepEqual(await service.checkConsultation(manager,'lead-one',token),{status:'unconfirmed'});
+ await assert.rejects(()=>service.checkConsultation(counselor,'lead-one','bad'),status(400));
+ afterReceiptRead=()=>{records.leads.get('lead-one').owner=foreign.$id;};
+ await assert.rejects(()=>service.checkConsultation(counselor,'lead-one',token),status(403));
+ const history=await service.leadConsultations(foreign,'lead-one',1);
+ assert.equal(history.history.documents[0].counselorName,counselor.name);
+ assert.equal(records.consultations.size,1);
+});
+test('revocation, changed role, moved record and storage failures cannot be reported as success or an empty receipt',async()=>{
+ const saved=await service.recordConsultation(manager,'lead-one',form());
+ for(const state of [{active:false},{role:'counselor'},{revocationPending:'yes'}]){
+   records.staff.set(manager.$id,{...manager,...state});
+   await assert.rejects(()=>service.checkConsultation(manager,'lead-one',token),status(403));
+   await assert.rejects(()=>service.recordConsultation(manager,'lead-one',form()),status(403));
+ }
+ records.staff.set(manager.$id,manager);
+ records.consultations.get(saved.$id).leadId='moved';
+ await assert.rejects(()=>service.checkConsultation(manager,'lead-one',token),status(409));
+ afterReceiptRead=()=>{throw new Error('Synthetic outage');};
+ await assert.rejects(()=>service.checkConsultation(manager,'lead-one',token));
+ assert.equal(records.consultations.size,1);
+});
+test('recorded country totals and filtered session list agree after the enquiry owner changes',async()=>{
+ const previous=process.env.CRM_CONSULTATION_SUMMARY_ENABLED;
+ process.env.CRM_CONSULTATION_SUMMARY_ENABLED='true';
+ try{
+   for(let i=0;i<8;i++) {
+     await service.recordConsultation(manager,'lead-one',form({destination:i<5?'Germany':'Italy',submissionId:token.slice(0,-1)+i}));
+   }
+   records.leads.get('lead-one').owner=foreign.$id;
+   records.consultations=new Map([...records.consultations].sort(([a],[b])=>a.localeCompare(b)));
+   const summary=await service.consultationSummary(manager,new URLSearchParams(),async()=>manager);
+   assert.equal(summary.matched,8);assert.equal(summary.truncated,false);
+   assert.deepEqual(summary.rows.map(row=>[row.counselorId,row.destination,row.count]),[[counselor.$id,'Germany',5],[counselor.$id,'Italy',3]]);
+   const item=summary.rows[1];
+   const rows=await service.consultationReport(manager,new URLSearchParams({counselor:item.counselorId,destination:item.destination}));
+   assert.equal(rows.total,3);
+   assert.ok(rows.history.every(row=>row.counselorName===counselor.name && row.destination==='Italy'));
+ }finally{
+   if(previous===undefined)delete process.env.CRM_CONSULTATION_SUMMARY_ENABLED;
+   else process.env.CRM_CONSULTATION_SUMMARY_ENABLED=previous;
+ }
 });

@@ -31,7 +31,7 @@ export const schema = {
  activities: {fields:{actor:36,entityId:36,entityType:30,event:100,details:65536},indexes:{entity:['entityId'],event:['event']}},
  posts: {fields:{title:300,slug:200,section:30,status:30,body:1000000,excerpt:2000,image:2000,publishedAt:40,metaTitle:300,metaDescription:1000,author:200,legacyId:36,metadata:65536,version:'integer'},indexes:{title_search:{type:'fulltext',attributes:['title']},author:['author'],public:['section','status','publishedAt'],schedule:['status','publishedAt'],url:{type:'unique',attributes:['section','slug']},legacy:['legacyId']}},
  content_sources: {fields:{kind:30,checksum:64,payload:1000000},indexes:{kind:["kind"]}},
- email_outbox: {fields:{noticeId:36,digestId:36,payload:8000,status:20,nextAt:40,attempts:'integer',providerId:100},indexes:{due:['status','nextAt'],provider:['providerId']}},
+ email_outbox: {fields:{noticeId:36,digestId:36,documentCaseId:36,documentLeadId:36,documentActorId:36,documentCategory:40,documentPreviousId:32,documentDigest:64,documentApproval:64,documentApprovalUntil:40,documentCancelledBy:36,payload:8000,status:20,nextAt:40,attempts:'integer',providerId:100},indexes:{due:['status','nextAt'],provider:['providerId'],case_category:['documentCaseId','documentCategory']}},
  staff_digest_runs: {fields:{recipient:36,period:10},indexes:{recipient_period:['recipient','period']}},
  email_events: {fields:{providerId:100,kind:30,occurredAt:40,recipientKey:64},indexes:{provider:['providerId'],suppression:['recipientKey','kind']}},
  notifications: {fields:{recipient:36,entityId:36,title:300,body:2000,kind:30,read:'boolean',sourceId:36,sourceVersion:'integer',dueAt:40,escalationHours:3,reminderOffset:4,policyHash:64,assignedOwner:36},indexes:{recipient:['recipient']}},

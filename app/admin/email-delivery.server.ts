@@ -3,7 +3,7 @@ import { allow } from "./crm.server";
 import { canManageStaff } from "./team.server";
 import type { Staff } from "./domain";
 
-const queueStates = ["queued", "accepted", "failed", "review", "suppressed"];
+const queueStates = ["queued", "accepted", "failed", "review", "suppressed", "cancelled"];
 const eventKinds = ["email.delivered", "email.bounced", "email.complained"];
 type QueueRow = { $id: string; status: string; attempts: number; nextAt: string; providerId: string };
 type EventRow = { $id: string; kind: string; occurredAt: string; providerId: string };

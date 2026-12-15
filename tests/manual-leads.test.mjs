@@ -781,6 +781,7 @@ test('personal consultation paging hides a lead reassigned while the page is loa
 test('team consultations filter date, counselor and destination without returning outside records',async()=>{
  options.strictQueue=true;
  const actor={...manager,managerScope:'team',teamId:'team-alpha'};
+ profiles.set(actor.$id,{...actor,name:'Synthetic manager'});
  dependencies.crm_teams.set('team-alpha',{$id:'team-alpha',status:'active'});
  leads.set('alpha',{$id:'alpha',teamId:'team-alpha',name:'Synthetic Alpha'});
  leads.set('beta',{$id:'beta',teamId:'team-beta',name:'Synthetic Beta'});
@@ -798,6 +799,11 @@ test('team consultations filter date, counselor and destination without returnin
  assert.ok((await consultations.leadConsultations(actor,'alpha',1)).history.documents.every(row=>!('recordedBy' in row)));
  await assert.rejects(()=>consultations.leadConsultations(actor,'beta',1),errorStatus(404));
 
+ profiles.set(actor.$id,manager);
+ await assert.rejects(()=>consultations.leadConsultations(actor,'alpha',1),errorStatus(403));
+ await assert.rejects(()=>consultations.consultationReport(actor,params),errorStatus(403));
+ profiles.set(actor.$id,{...actor,name:'Synthetic manager',teamId:'team-beta'});
+ await assert.rejects(()=>consultations.leadConsultations(actor,'alpha',1),errorStatus(403));
  params.set('from','2026-11-03');
  await assert.rejects(()=>consultations.consultationReport(actor,params),errorStatus(400));
 });

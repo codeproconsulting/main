@@ -65,8 +65,29 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     { $id: "task", owner: "staff", leadId: "owned", title: "Follow up", status: "Open", dueAt: "2026-12-01T10:00:00Z", outcome: "", version: 1 },
     { $id: "transferred", owner: "staff", leadId: "foreign", title: "Private task", status: "Open", dueAt: "2026-12-01T10:00:00Z", outcome: "", version: 1 },
   ];
+  const documentEmails=new Map();
+  let testingMail=false;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input);
+    if(testingMail){
+      if(url.pathname.endsWith('/lead_communication/documents/owned'))
+        return Response.json({$id:'owned',leadId:'owned',version:1,permission:'permitted',doNotContact:false,channel:'email',timezone:''});
+      if(url.pathname.endsWith('/email_events/documents')||url.pathname.endsWith('/documents/documents'))
+        return Response.json({documents:[],total:0});
+      if(url.pathname.includes('/email_outbox/documents')){
+        const id=url.pathname.split('/documents/')[1];
+        if(options.method==='POST'){
+          const {documentId,data,permissions}=JSON.parse(options.body);
+          assert.deepEqual(permissions,[]);
+          if(documentEmails.has(documentId))return Response.json({},{status:409});
+          const row={$id:documentId,$createdAt:new Date().toISOString(),...data};
+          documentEmails.set(documentId,row);return Response.json(row);
+        }
+        if(options.method==='PATCH')Object.assign(documentEmails.get(id),JSON.parse(options.body).data);
+        if(id)return Response.json(documentEmails.get(id));
+        return Response.json({documents:[...documentEmails.values()],total:documentEmails.size});
+      }
+    }
     if(url.pathname.includes('/payment_references/documents')||url.pathname.includes('/payment_reference_history/documents')){const store=url.pathname.includes('/payment_reference_history/')?paymentHistory:paymentFixtures,id=url.pathname.split('/documents/')[1];if(options.method==='POST'){const {documentId,data}=JSON.parse(options.body),row={$id:documentId,...data};store.set(documentId,row);return Response.json(row);}if(id&&options.method==='PATCH'){const row={...store.get(id),...JSON.parse(options.body).data};store.set(id,row);return Response.json(row);}if(id)return store.has(id)?Response.json(store.get(id)):Response.json({}, {status:404});const filters=url.searchParams.getAll('queries[]').map(JSON.parse),rows=[...store.values()].filter(row=>filters.every(q=>q.method!=='equal'||q.values.includes(row[q.attribute])));return Response.json({documents:rows,total:rows.length});}
     if(url.pathname.includes('/expenses/documents/')){const row=financeFixtures.get(url.pathname.split('/').at(-1));return row?Response.json(row):Response.json({}, {status:404});}
     if(url.pathname.endsWith('/expenses/documents'))return Response.json({documents:[],total:0});
@@ -317,6 +338,34 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const { token,staffId } = await login.json();assert.equal(staffId,"staff");
     assert.ok(!Buffer.from(token, "base64url").includes(Buffer.from("synthetic-appwrite-session")));
     const auth = { headers: { Authorization: `Bearer ${token}` } };
+    {
+      const optIn={CRM_DOCUMENT_REQUEST_EMAIL_ENABLED:'true',CRM_MOBILE_DOCUMENT_REQUEST_EMAIL_ENABLED:'true',
+        CRM_CASE_CHECKLISTS_ENABLED:'true',CRM_MOBILE_CASE_CHECKLISTS_ENABLED:'true',CRM_COMMUNICATION_PREFERENCES_ENABLED:'true',
+        ENABLE_RESEND_OUTBOX:'true',RESEND_FROM:'team@example.invalid',CRM_DOCUMENT_EMAIL_SECRET:'synthetic'.repeat(5)};
+      const sendMail=(input,method='POST')=>send('document-request-email?id=case',
+        {method,headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(input)});
+      const preview={intent:'preview',category:'Passport',version:0,caseVersion:1};
+      assert.equal((await sendMail(preview)).status,404);
+      Object.assign(process.env,optIn);testingMail=true;
+      try{
+        assert.equal((await send('document-request-email?id=case',{method:'POST'})).status,401);
+        assert.equal((await sendMail(preview,'PATCH')).status,405);
+        assert.equal((await sendMail({...preview,to:'override@example.invalid'})).status,400);
+        assert.equal((await sendMail({...preview,category:'a'.repeat(1600)})).status,413);
+        const response=await sendMail(preview);assert.equal(response.status,200);assert.match(response.headers.get('Cache-Control'),/no-store/);
+        const {caseId,kind,approval,previous,expiresAt}=await response.json();
+        assert.equal(caseId,'case');assert.equal(kind,'preview');assert.equal(documentEmails.size,0);
+        const input={...preview,intent:'queue',confirm:true,approval,previous,expiresAt};
+        const queued=await(await sendMail(input)).json();assert.equal(queued.status,'queued');
+        assert.equal((await(await sendMail(input)).json()).requestId,queued.requestId);assert.equal(documentEmails.size,1);
+        const result=await(await sendMail({intent:'status',category:'Passport'})).json();
+        assert.equal(result.canCancel,true);assert.doesNotMatch(JSON.stringify(result),/example\.invalid|approval|payload|documentActor|subject/);
+        cases[0].owner='other';
+        assert.equal((await sendMail({intent:'status',category:'Passport'})).status,403);
+        cases[0].owner='staff';
+        assert.equal((await(await sendMail({intent:'cancel',category:'Passport',requestId:queued.requestId})).json()).status,'cancelled');
+      }finally{testingMail=false;cases[0].owner='staff';for(const name of Object.keys(optIn))delete process.env[name];}
+    }
     assert.equal((await send('offline-lead-edit?id=owned',{method:'POST',headers:{...auth.headers,'Content-Type':'application/json'},body:'{}'})).status,404);
     process.env.CRM_OFFLINE_LEAD_EDIT_ENABLED='true';const savedLeadBeforeOffline={...leads[0]},leadEditWorkspace=await(await send('workspace?offlineLeadEdits=1',auth)).json(),leadEditForm=leadEditWorkspace.offlineLeadEdits.forms.find(row=>row.leadId==='owned');assert.ok(leadEditForm);assert.equal(leadEditForm.leadVersion,1);assert.ok(leadEditWorkspace.offlineLeadEdits.stages.includes('Contacted'));
     const editOffline=body=>send('offline-lead-edit?id=owned',{method:'POST',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});const leadEditInput={submissionId:leadEditForm.submissionId,leadVersion:1,stage:'Contacted',priority:'High',reason:''};assert.equal((await editOffline({...leadEditInput,owner:'other'})).status,400);assert.equal((await editOffline(leadEditInput)).status,200);assert.equal((await editOffline(leadEditInput)).status,200);assert.equal((await editOffline({...leadEditInput,priority:'Urgent'})).status,409);assert.equal(leads[0].stage,'Contacted');const timelineChanges=await(await send('lead-activity?id=owned',auth)).json();assert.ok(timelineChanges.activities.some(row=>row.changes?.some(change=>change.field==='stage'&&change.to==='Contacted')));Object.assign(leads[0],savedLeadBeforeOffline);delete leads[0].offlineChangeId;for(const [id,row] of activities)if(row.event==='Lead updated'&&JSON.parse(row.details).offline)activities.delete(id);events.splice(0,events.length,...events.filter(row=>!row.details||!JSON.parse(row.details).offline));delete process.env.CRM_OFFLINE_LEAD_EDIT_ENABLED;
@@ -1166,6 +1215,18 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const consultationForm = await consultationPage.json();
     assert.equal(consultationForm.total, 0);
     assert.deepEqual(consultationForm.people, [{id:"staff",name:"Synthetic counselor"}]);
+    assert.equal(consultationForm.receiptAvailable,true);
+    const receipt = (body, id = 'owned', method = 'POST') =>
+      send(`consultation-receipt?id=${id}`,{method,headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const reference = {submissionId:consultationForm.submissionId};
+    assert.equal((await send('consultation-receipt?id=owned',{method:'POST'})).status,401);
+    assert.equal((await receipt(reference,'owned','PATCH')).status,405);
+    assert.equal((await receipt(reference,'foreign')).status,403);
+    assert.equal((await receipt({submissionId:'not-an-id'})).status,400);
+    assert.equal((await receipt({submissionId:reference.submissionId,leadId:'foreign'})).status,400);
+    assert.equal((await receipt({submissionId:'x'.repeat(800)})).status,413);
+    assert.deepEqual(await (await receipt(reference)).json(),{...reference,leadId:'owned',status:'unconfirmed'});
+    assert.equal(consultations.length,0);
     const input = {submissionId:consultationForm.submissionId,destination:"Germany",heldOn:"2026-01-01",counselor:"other"};
     const record = (body, id = "owned", headers = {}) => send(`consultations?id=${id}`, {method:"POST",headers:{...auth.headers,"Content-Type":"application/json",...headers},body:JSON.stringify(body)});
     assert.equal((await record(input,"foreign")).status, 403);
@@ -1178,6 +1239,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const logged = await record(input);
     assert.equal(logged.status, 200);
     assert.equal(consultations.length, 1);
+    const recovered=await receipt(reference);
+    assert.equal(recovered.status,200);
+    assert.match(recovered.headers.get('Cache-Control'),/private, no-store/);
+    assert.deepEqual(await recovered.json(),{...reference,status:'recorded',leadId:'owned',
+      record:{id:consultations[0].$id,heldOn:input.heldOn,destination:input.destination,counselorName:'Synthetic counselor'}});
     assert.equal(consultations[0].counselor, "staff"); // counselors cannot forge credit
     assert.equal((await send('my-consultations',auth)).status,404);process.env.CRM_PERSONAL_CONSULTATIONS_ENABLED='true';const personalResponse=await send('my-consultations?destination=Germany',auth);assert.equal(personalResponse.status,200);assert.match(personalResponse.headers.get('Cache-Control'),/private, no-store/);const personalData=await personalResponse.json();assert.equal(personalData.history.length,1);assert.equal(personalData.history[0].leadId,'owned');assert.equal((await(await send('workspace',auth)).json()).personalConsultationsAvailable,true);assert.equal((await send('my-consultations?counselor=other',auth)).status,403);assert.equal((await send('my-consultation-summary',auth)).status,404);process.env.CRM_PERSONAL_CONSULTATION_SUMMARY_ENABLED='true';const personalSummary=await send('my-consultation-summary?destination=Germany',auth);assert.equal(personalSummary.status,200);assert.equal((await personalSummary.json()).count,1);assert.match(personalSummary.headers.get('Cache-Control'),/no-store/);assert.equal((await send('my-consultation-summary?export=1',auth)).status,404);process.env.CRM_PERSONAL_CONSULTATION_SUMMARY_EXPORT_ENABLED='true';const personalCsv=await send('my-consultation-summary?export=1',auth);assert.equal(personalCsv.status,200);assert.match((await personalCsv.json()).csv,/Destination/);delete process.env.CRM_PERSONAL_CONSULTATION_SUMMARY_EXPORT_ENABLED;delete process.env.CRM_PERSONAL_CONSULTATION_SUMMARY_ENABLED;role='manager';assert.equal((await send('my-consultations',auth)).status,403);role='counselor';delete process.env.CRM_PERSONAL_CONSULTATIONS_ENABLED;
     assert.equal((await record(input)).status, 200);
@@ -1193,6 +1259,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal(nextHistory.hasMore,false);
     leads[0].owner = "other";
     assert.equal((await send("consultations?id=owned",auth)).status,403);
+    assert.equal((await receipt(reference)).status,403);
     assert.equal((await record(input)).status,403);
     leads[0].owner = "staff";
     assert.equal((await send("consultation-report")).status,401);

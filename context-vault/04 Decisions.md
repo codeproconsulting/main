@@ -298,7 +298,7 @@ Keep the base edge check usable for older CRM deployments; opt into monthly/year
 
 ## Native consultations — 21 November
 
-Use the existing consultation service on web and native rather than a second recording workflow. Keep history and drafts out of offline snapshots. After an uncertain save, lock the same form for retry; restarting/signing out requires inspecting web history before another entry. User explicitly deferred Finance deployment to resume feature work.
+Use the existing consultation service on web and native rather than a second recording workflow. Keep history and drafts out of offline snapshots. The 15 December recovery flow retains the original reference and a digest in a scoped device marker or tab session. Check the original save under the same account. A retry must match the original details. On older servers, inspect history before retrying the same entry. User explicitly deferred Finance deployment to resume feature work.
 
 ## Native consultation reports — 21 November
 
@@ -1144,3 +1144,7 @@ The user asked that later plans replace earlier directions. Keep the route and t
 ### Native implementation approved · 15 December
 
 The user requested actual mobile source. Keep the short original-colour logo on white, a small white mark in the home masthead, a separate day line, three appearance modes and no city subtitle. Use the shared components that exist in `src/ui`. A pending write must show review on both task lists across reconnect and restart. Never remove an open task on local save alone. The approved implementation leaves the public site, Ghost, live import and release channels untouched.
+
+## Consent-controlled checklist email · 15 December 2026
+
+Logging a request and setting an internal reminder remain separate from contacting the customer. A customer email is a fixed-template, staff-approved action under a current application. An expiring, server-signed preview and a single predecessor-bound private job prevent unreviewed substitutions and duplicate submissions. Timing changes to contact preference, document state or scope invalidate delivery. Only explicit email permission and an email contact channel are eligible. Use Resend for provider delivery. Keep browser and mobile capability flags off until private target and provider acceptance. See [[06 Deployment]].

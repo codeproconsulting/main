@@ -41,11 +41,12 @@ export async function sendResend({ key, id, payload, request = fetch }) {
   return { retry };
 }
 
-export async function deliverEmailPage({ api, database, send, clock = Date.now, signal }) {
+export async function deliverEmailPage({ api, database, send, clock = Date.now, signal, documentOnly = false }) {
   const result = { accepted: 0, deferred: 0, failed: 0, review: 0, suppressed: 0, contended: false };
   if (signal?.aborted) return result;
   const outbox = collection(database, 'email_outbox');
   const locks = collection(database, 'locks');
+  const claimLock=emailLock({api,database,clock});
   const key = 'worker:email-outbox', lock = locks + '/' + hash(key), owner = randomUUID();
   const now = new Date(clock()).toISOString();
   try {
@@ -56,30 +57,51 @@ export async function deliverEmailPage({ api, database, send, clock = Date.now, 
   }
   try {
     const params = new URLSearchParams();
-    for (const item of [q('equal','status',['queued']),q('lessThanEqual','nextAt',[now]),q('orderAsc','nextAt'),q('limit',undefined,[25])]) {
+    for (const item of [...(documentOnly?[q('isNotNull','documentCaseId')]:[]),q('equal','status',['queued']),q('lessThanEqual','nextAt',[now]),q('orderAsc','nextAt'),q('limit',undefined,[25])]) {
       params.append('queries[]', item);
     }
     const { documents } = await api(outbox + '?' + params);
     for (const row of documents) {
       if (signal?.aborted) break;
       const path = outbox + '/' + encodeURIComponent(row.$id);
-      const expires = Date.parse(row.$createdAt) + retryWindow;
-      if (!Number.isFinite(expires) || clock() >= expires) {
-        await api(path,'PATCH',{data:{status:'review'}});
-        result.review++;
-        continue;
+      if (documentOnly && !row.documentCaseId) continue;
+      // Lock the claim and reread the row so a cancellation committed after
+      // selection cannot be overwritten by a stale attempt or expiry update.
+      async function claim() {
+        const current=row.documentCaseId ? await api(path) : row;
+        if (current.status!=='queued' || current.$id!==row.$id ||
+            (row.documentCaseId && (current.documentLeadId!==row.documentLeadId || current.documentCaseId!==row.documentCaseId)))return null;
+        const expires = Date.parse(current.$createdAt) + retryWindow;
+        if (!Number.isFinite(expires) || clock() >= expires) {
+          await api(path,'PATCH',{data:{status:'review'}});
+          result.review++;
+          return null;
+        }
+        if (signal?.aborted) return null;
+        const attempts = current.attempts + 1;
+        const nextAt = new Date(clock() + Math.min(60, 2 ** Math.min(attempts, 6)) * 60000).toISOString();
+        await api(path,'PATCH',{data:{attempts,nextAt}});
+        return {current,attempts,expires};
       }
-      const attempts = row.attempts + 1;
-      const nextAt = new Date(clock() + Math.min(60, 2 ** Math.min(attempts, 6)) * 60000).toISOString();
-      await api(path,'PATCH',{data:{attempts,nextAt}});
+      let work;
+      if (row.documentCaseId) {
+        if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(row.documentLeadId || '')){
+          await api(path,'PATCH',{data:{status:'review'}});result.review++;continue;
+        }
+        try { work=await claimLock('lead:'+row.documentLeadId,claim); }
+        catch(error){ if(error.status!==409)throw error; result.deferred++; continue; }
+      } else work=await claim();
+      if(!work)continue;
+      const {current,attempts,expires}=work;
       if (signal?.aborted || clock() >= expires) break;
-      const outcome = await send({id:row.$id,payload:row.payload,noticeId:row.noticeId,digestId:row.digestId}).catch(() => ({retry:true}));
+      const outcome = await send({id:current.$id,payload:current.payload,noticeId:current.noticeId,digestId:current.digestId,documentCaseId:current.documentCaseId}).catch(() => ({retry:true}));
+      if (outcome.cancelled) continue;
       if (outcome.id) {
         await api(path,'PATCH',{data:{status:'accepted',providerId:outcome.id}});
         result.accepted++;
       } else if (outcome.retry) result.deferred++;
       else {
-        const status = attempts > 1 ? 'review' : outcome.suppressed ? 'suppressed' : 'failed';
+        const status = outcome.review || attempts > 1 ? 'review' : outcome.suppressed ? 'suppressed' : 'failed';
         await api(path,'PATCH',{data:{status}});
         result[status]++;
       }
@@ -89,4 +111,19 @@ export async function deliverEmailPage({ api, database, send, clock = Date.now, 
     await api(lock,'DELETE');
   }
   return result;
+}
+
+// Customer mail uses the same lock keys and order as interactive CRM updates.
+// Customer-only delivery must not require staff notification subscriptions.
+export function emailLock({api,database,clock=Date.now}) {
+  const locks=collection(database,'locks');
+  return async function locked(key,operation) {
+    const owner=randomUUID(), id=hash(key);
+    await api(locks,'POST',{documentId:id,permissions:[],data:{key,owner,acquiredAt:new Date(clock()).toISOString()}});
+    try {return await operation();}
+    finally {
+      if((await api(locks+'/'+id)).owner!==owner)throw Error('Email lock ownership changed');
+      await api(locks+'/'+id,'DELETE');
+    }
+  };
 }

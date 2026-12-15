@@ -9,11 +9,12 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
-| UI-MOBILE-DASHBOARD | [[Design/Mobile Dashboard Execution]] | Native execution active. D1 and D2 source checkpoint plus the D3 enquiry and workload path are recorded in [[Sessions/2026-12-15-mobile-implementation]]. Continue with the first unfinished connected path on the wall. |
+| UI-MOBILE-DASHBOARD | [[Design/Mobile Dashboard Execution]] | Native execution active. D1, D2 and D3 source checkpoints are recorded in [[Sessions/2026-12-15-mobile-implementation]]. Continue with the first unfinished connected path on the wall. |
 | UI-M2-FINANCE-DRAFTS | Owner expense entry and recovery | Incorporated in native `3bdbe7f`. The ref lint finding is resolved. Failure, retry and local cleanup are covered in source checks. Real storage and signed device acceptance remain open. |
 | FIN-PKR-01 | PKR reporting | Web and mobile contracts staged. Confirm runtime, budgets, historical currency, old clients and recovery before adoption. Never relabel GBP. See `deploy/FINANCE-PKR.md`. |
 | UI-W0/W1 | [[Web UI Redesign]] | Approved and paused. Local baseline, role and error evidence in [[Sessions/2026-12-13-web-redesign]]. Accessibility, remaining states and target acceptance are open. |
-| FIN-PAYMENT-REFERENCES-01 and CASE-DOC-EMAIL-01 | Separate suspended work | See their saved records in `session-state.json` only when resuming those features. Retain write holds and use Resend for email. |
+| CASE-DOC-EMAIL-01 | Application checklist request email | Web, CRM, native and Resend worker source verified with synthetic data. Default off. See [[Sessions/2026-12-15-mobile-implementation#Customer document requests]] and [[06 Deployment]]. Target acceptance pending. |
+| FIN-PAYMENT-REFERENCES-01 | Supervised disposition | Owner review stays separate from disposition. Preserve unresolved markers and locks. See the payment record in `session-state.json`. |
 | Mobile source foundations | [[Sessions/2026-12-15-mobile-baseline]] | Evidence up to `074246a`. For the integrated Finance work, check [[Sessions/2026-12-15-mobile-implementation]]. |
 | Production gates | [[06 Deployment]] and [[07 Data and Permissions]] | Ghost remains active. No import, writer or lock recovery, distribution or service change follows from a design checkpoint. |
 

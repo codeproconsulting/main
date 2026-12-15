@@ -1277,3 +1277,13 @@ Mobile `src/Finance.tsx` presents the M005 loaded-period summary and expense led
 | `use-saved-tasks.ts`, `saved-task-status.ts`, `queued-followups.ts`, `SavedFollowUpForm.tsx`, `PendingFollowUps.tsx` | Scoped device storage, list status and explicit review. See `tests/saved-task-roundtrip.test.mjs`. |
 | `WorkloadReport.tsx`, `LeadAssignment.tsx`, `Pipeline.tsx`, `ConsultationReport.tsx` and `PersonalConsultations.tsx` | Scoped enquiries, ownership preview and historical credit. |
 | `../Proconsulting-App/docs/MOBILE-1.0.5.md` | Local release files, signing and device gates. |
+
+## Consultation verification and document requests · 15 December 2026
+
+| Scope | Files |
+|---|---|
+| Consultation review, access and receipt | `app/admin/consultations.tsx`, `consultations.server.ts`, `consultation-report.tsx` and `mobile-api.ts` in the same directory |
+| Web document email | `app/routes.ts` and `app/admin/application-checklist.tsx`, `case-checklists.server.ts`, `document-email-panel.tsx`, `document-email.ts` and `document-email.server.ts` |
+| Delivery | `scripts/document-email.mjs` and its `.d.mts` declaration, `scripts/appwrite-schema.mjs`, `email-outbox.mjs` and `email-worker.mjs`, `app/admin/email-delivery.server.ts` and `email-delivery.tsx` |
+| CRM tests | `tests/consultation-form.test.mjs`, `consultations.test.mjs`, `manual-leads.test.mjs`, `mobile-api.test.mjs`, `document-email.test.mjs`, `document-email-web.test.mjs` |
+| Native sibling | `src/NativeWorkspace.tsx`, `Consultations.tsx`, `consultation-attempt.ts`, `ConsultationReport.tsx`, `PersonalConsultations.tsx`, `ApplicationChecklistTemplates.tsx`, `DocumentEmail.tsx` and `mobile-api.ts`. See [[Sessions/2026-12-15-mobile-implementation]]. |

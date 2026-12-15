@@ -12,6 +12,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 const labels: Record<string, string> = {
+  cancelled: "Cancelled",
   queued: "Queued", accepted: "Accepted by Resend", failed: "Failed", review: "Needs review",
   suppressed: "Suppressed before send", "email.delivered": "Delivered", "email.bounced": "Bounced",
   "email.complained": "Complaint",
@@ -22,7 +23,7 @@ export default function EmailDelivery() {const displayDate=useStaffDate();
   return <>
     <Back to="/admin/settings">Workspace setup</Back>
     <PageHeading eyebrow="EMAIL OPERATIONS" title="Email delivery"
-      description="Check reminder delivery and see which messages need investigation."/>
+      description="Check staff and document email delivery and see which messages need investigation."/>
     <section className="crm-panel crm-padded">
       <h2>Outbox totals</h2>
       <dl className="crm-details">{queueCounts.map(({ state, total }) =>
@@ -32,11 +33,11 @@ export default function EmailDelivery() {const displayDate=useStaffDate();
       <h2>Provider events</h2>
       <dl className="crm-details">{eventCounts.map(({ state, total }) =>
         <div key={state}><dt>{labels[state]}</dt><dd>{total.toLocaleString("en-GB")}</dd></div>)}</dl>
-      <p>Resend acceptance means the message was queued for delivery. Bounces and complaints each block future reminders to the affected address.</p>
+      <p>Resend acceptance means the message was queued for delivery. Bounces and complaints each block future emails to the affected address.</p>
     </section>
     <section className="crm-panel crm-padded">
       <h2>Recent outbox entries</h2>
-      {!outbox.length ? <Empty title="No email queued">Messages appear here when the reminder worker queues them.</Empty> :
+      {!outbox.length ? <Empty title="No email queued">Messages appear here when the CRM queues them.</Empty> :
         <div className="crm-table-wrap"><table className="crm-table">
           <thead><tr><th>Outbox reference</th><th>Status</th><th>Attempts</th><th>Next attempt</th><th>Resend reference</th></tr></thead>
           <tbody>{outbox.map(row => <tr key={row.$id}><td>{row.$id}</td>

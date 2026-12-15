@@ -4,14 +4,14 @@
   "sessionId": "2026-12-15-mobile-implementation",
   "sessionStatus": "in_progress",
   "activeFeature": "UI-MOBILE-DASHBOARD",
-  "objective": "Implement the approved native staff dashboard in connected workflows. Finish enquiry attribution and safe return, then progress daily work, reports, editorial tools and verification in the shared mobile guide.",
+  "objective": "Finish the connected native staff workflows and approved CRM counterparts. Continue daily operations, then scoped management, editorial and release checks using the single mobile guide.",
   "scope": [
-    "Native dashboard implementation in ../Proconsulting-App and the corresponding synthetic checks.",
-    "One shared mobile design guide, current file mapping and checkpoint evidence."
+    "Mobile implementation in ../Proconsulting-App and approved CRM workflows in this checkout, one connected feature at a time.",
+    "Keep the single design guide, delivery evidence and both context vaults current."
   ],
   "outOfScope": [
     "No live data changes, import, APK, cloud build, OTA, provider delivery, physical-device acceptance or tooling installation.",
-    "Web design W0/W1 remains paused. Keep independent CRM source features in the ledger."
+    "Visual W0/W1 remains paused. Functional CRM changes and corresponding mobile workflows are approved."
   ],
   "acceptance": [
     {
@@ -35,8 +35,8 @@
     {
       "id": "D3-RECORDS",
       "description": "Complete assignment, recorded consultation attribution, linked enquiries and recovery.",
-      "status": "pending",
-      "evidence": "First scoped synthetic assignment and pipeline return passed. Check historical credit after transfer and interrupted writes on the actual connected source."
+      "status": "passed",
+      "evidence": "Source verified. Native 7c57d5d and CRM tests cover assignment and interruption, protected consultation recovery, saved credit after reassignment, country counts, contact links, share scope and return. Signed lifecycle and role screenshots are D7."
     },
     {
       "id": "D4-OPERATIONS",
@@ -66,18 +66,6 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete the D3 enquiry workflow. Verify assigned workload, preserving recorded consultation credit, uncertain assignment, pending edits and named return through scoped records.",
-      "files": [
-        "../Proconsulting-App/src/LeadAssignment.tsx",
-        "../Proconsulting-App/src/NativeWorkspace.tsx",
-        "../Proconsulting-App/src/Consultations.tsx",
-        "../Proconsulting-App/src/ConsultationReport.tsx",
-        "../Proconsulting-App/src/WorkloadReport.tsx",
-        "../Proconsulting-App/tests/native-records.test.mjs"
-      ]
-    },
-    {
-      "order": 2,
       "action": "Continue D4 with the reminder to task, history and appointment or application path. Reuse the mounted shell, expiry, offline and version checks.",
       "files": [
         "../Proconsulting-App/src/Reminders.tsx",
@@ -88,7 +76,7 @@
       ]
     },
     {
-      "order": 3,
+      "order": 2,
       "action": "Apply D5 and D6 to the remaining report, settings, editorial and restricted tools. Preserve release gates, then continue approved independent source work.",
       "files": [
         "../Proconsulting-App/src/ConnectionReport.tsx",
@@ -108,34 +96,35 @@
   "externalState": {
     "gitBranch": "crm-workspace",
     "mobileDashboardDesign": "Source implementation approved. The HTML and PDF remain reference artefacts.",
-    "nativeSource": "Local mobile-staff 3bdbe7f. 527 mobile tests passed. Typecheck, lint, 38 focused checks and Android and iOS exports passed after the last change.",
+    "nativeSource": "Local mobile-staff 7c57d5d. All 539 tests, type checking, lint, both local exports and archive checks passed. No mobile remote, cloud build or OTA.",
     "emulatorControl": "Earlier synthetic Android Expo Go evidence only on the authorised emulator. Physical-device and signed acceptance deferred.",
-    "production": "No production verification, deployment, import or release. See [[06 Deployment]] and [[History/Checkpoint reference]]."
+    "production": "No production verification, deployment, import or release. See [[06 Deployment]] and [[History/Checkpoint reference]].",
+    "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T17:35:59.816Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mRTWKo/typecheck.log"
+      "checkedAt": "2026-12-15T18:21:34.711Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mT4SIA/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T17:36:59.180Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mRTWKo/test.log"
+      "checkedAt": "2026-12-15T18:22:35.754Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mT4SIA/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T17:37:07.519Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mRTWKo/build.log"
+      "checkedAt": "2026-12-15T18:22:43.171Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mT4SIA/build.log"
     }
   ],
-  "updatedAt": "2026-12-15T17:37:30.537Z",
+  "updatedAt": "2026-12-15T18:22:43.398Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -252,14 +241,14 @@
       {
         "id": "DOC-EMAIL-SERVICE",
         "description": "Queue and deliver only explicitly reviewed, currently permitted document-request emails with deterministic retry and current access/consent checks.",
-        "status": "pending",
-        "evidence": "Not implemented. Must preserve existing staff reminder and digest behavior; no actual customer message is sent during development."
+        "status": "passed",
+        "evidence": "Deterministic shared outbox, locked delivery rechecks, contact restrictions, case/checklist changes, quiet hours, replay, suppression, cancellation and simulated Resend events passed."
       },
       {
         "id": "DOC-EMAIL-CLIENTS",
         "description": "Offer explicit preview, permission confirmation, queue and honest delivery status on web and native.",
-        "status": "pending",
-        "evidence": "Not implemented. No automatic sending or delivery claim."
+        "status": "passed",
+        "evidence": "Web renderer and action, authenticated mobile API, native 7c57d5d checklist and recovery interactions passed. Real target and signed device acceptance remain separate."
       },
       {
         "id": "DOC-EMAIL-RELEASE",
@@ -271,29 +260,11 @@
     "nextActions": [
       {
         "order": 1,
-        "action": "Implement a default-off, idempotent document-request email queue with scoped case/checklist and explicit email permission checks; protect customer data and uncertain writes.",
+        "action": "Only for an authorised test release, verify private schema, lock contention, verified sender, webhook, permission policy and actual browser/device interactions before enabling.",
         "files": [
-          "app/admin/case-checklists.server.ts",
-          "app/admin/communication-preferences.server.ts",
-          "scripts/email-outbox.mjs",
-          "scripts/appwrite-schema.mjs"
-        ]
-      },
-      {
-        "order": 2,
-        "action": "Connect explicit preview/queue/status on web and native, and add delivery-time revalidation to the existing Resend worker without affecting staff messages.",
-        "files": [
-          "app/admin/application-checklist.tsx",
-          "app/admin/mobile-api.ts",
-          "scripts/email-worker.mjs",
-          "../Proconsulting-App/src"
-        ]
-      },
-      {
-        "order": 3,
-        "action": "Run targeted and general synthetic checks and leave provider, target, browser and device acceptance pending.",
-        "files": [
-          "context-vault/Feature Ledger.md"
+          "deploy/CRM-DEPLOYMENT.md",
+          "scripts/document-email.mjs",
+          "scripts/email-worker.mjs"
         ]
       }
     ]
@@ -394,8 +365,8 @@
       "D7"
     ],
     "status": "implementation",
-    "nextNativeBatch": "D3",
+    "nextNativeBatch": "D4",
     "historyIndex": "context-vault/History/Checkpoint reference.md"
   },
-  "verifiedSourceFingerprint": "ddcd86252c071b112e84599aaa06c54e03fc2b0071622df671c600bc2bc0eae4"
+  "verifiedSourceFingerprint": "2f60f92895df8c1a53056e6ebf923c9db3fb6d8ea516e353800cfc21fadb1990"
 }
