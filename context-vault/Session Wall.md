@@ -29,16 +29,16 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SHELL-NAV | Display role-appropriate navigation and guard restricted team tools on current capabilities. | pending | Native 8cf5760: role and capability helper/component tests pass; native typecheck, lint and 495 tests pass. Actual Router and target authorization remain unverified. |
-| SHELL-DEVICE | Verify actual Router, accessibility and device lifecycle for all role variants. | pending | Deferred device acceptance. |
+| SHELL-NAV | Display role-appropriate navigation and guard restricted team tools on current capabilities. | pending | Native 8cf5760; typecheck, lint and 495 tests pass. Synthetic Android counsellor Today/More/Account and restricted-team chooser/application navigation observed with all fetch intercepted. Real target access and mounted capability revocation remain unverified. |
+| SHELL-DEVICE | Verify actual Router, accessibility and device lifecycle for all role variants. | pending | API 36 synthetic Android routes observed; Today priority hierarchy is too tall. Full role, lifecycle, screen-reader and physical-device acceptance remain pending. |
 
 ## Exact next actions
 
-1. Use synthetic Android data to inspect M1 shell, restricted team capability changes, Today and Account navigation; preserve actual device and target acceptance separately.
-   Files: `context-vault/Mobile UI Redesign.md`, `../Proconsulting-App/src/WorkspaceNavigation.tsx`, `../Proconsulting-App/src/NativeWorkspace.tsx`
+1. Compact the observed oversized Today introduction and overdue summary while preserving count scope, direct actions and offline behavior; inspect the result with synthetic Android data.
+   Files: `../Proconsulting-App/src/NativeWorkspace.tsx`, `context-vault/Mobile UI Redesign.md`
 
-2. Continue next approved connected mobile source work when synthetic setup is unavailable or after inspection; do not block on physical device or publication.
-   Files: `context-vault/Feature Ledger.md`, `context-vault/Mobile UI Redesign.md`
+2. Continue remaining approved connected mobile work; keep actual target, device, accessibility, OTA and deployment acceptance open.
+   Files: `context-vault/Feature Ledger.md`, `context-vault/Sessions/2026-12-15-mobile-shell.md`
 
 ## Known risks and unfinished work
 

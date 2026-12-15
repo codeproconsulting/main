@@ -1435,3 +1435,5 @@ UI-M1-TODAY stages the approved combined chronological 24-hour timeline and acti
 UI-M1-ACCOUNT stages M004 account hierarchy, including distinct saved workspace and pending work. Native `4895779` is local; typecheck, lint and 493 tests pass; device and accessibility acceptance remain pending. [[Sessions/2026-12-15-mobile-account]]
 
 UI-M1-SHELL stages role-aware mobile tabs and restricted team navigation with current-capability fallback. Native `8cf5760` is local; typecheck, lint and 495 tests pass; real Router, target and device acceptance remain pending. [[Sessions/2026-12-15-mobile-shell]]
+
+UI-M1-SHELL synthetic Android continuation: counsellor Today/More/Account and restricted-team chooser/application navigation were inspected with all fetch intercepted; actual capability revocation, lifecycle and device acceptance remain open. Today’s summary uses too much vertical space at the observed default size. [[Sessions/2026-12-15-mobile-shell]]
