@@ -30,13 +30,13 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Offline Today opens prepared non-delegated follow-up queue forms with account, role and expiry rechecks; focused synthetic and 486 full tests pass. Actual Router, background and device acceptance remain pending. |
+| M1-FEATURES | Identify and implement missing mobile functionality needed for the M1 workflows. | pending | Synthetic API 36 Expo Go fixture verified Today navigation to follow-up, application and appointment; follow-up returned to Today. Offline, other roles, lifecycle and target checks remain pending. |
 | M1-DESIGN | Implement and inspect M001–M004 across supported roles and device states. | pending | API 36 Expo Go fresh bundle visually confirmed persistent labels and username entry with keyboard at default display settings. Other widths, password keyboard, role, Router and screen-reader acceptance remain pending. |
 | M1-RELEASE | Verify device and release prerequisites. | pending | No target, device, build, OTA or deployment acceptance. |
 
 ## Exact next actions
 
-1. Verify Today saved agenda and prepared follow-up flows through actual Router with background, account-switch and expiry fixtures; continue remaining connected mobile functionality.
+1. Verify Today saved agenda and prepared follow-up flows through actual Router with synthetic offline, background, account-switch and expiry fixtures; continue remaining connected mobile functionality.
    Files: `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/AccountUpdates.tsx`, `context-vault/Mobile UI Redesign.md`, `context-vault/Feature Ledger.md`
 
 2. Capture synthetic mobile baseline and verify M001–M004 on an available emulator or device; record unverified accessibility and lifecycle states.

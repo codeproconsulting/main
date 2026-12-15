@@ -1417,3 +1417,5 @@ UI-M1 Today offline: native `223958f` opens selected saved meeting/deadline snap
 UI-M1 saved agenda: native `fa6428c` binds selection to session and exact unexpired snapshot and clears it with the snapshot. Focused synthetic and 485 full tests pass; actual Router/background/device acceptance remains pending. [[Sessions/2026-12-15-mobile-priority]]
 
 UI-M1 offline Today: native `bafe40b` connects prepared non-delegated follow-up updates to the existing queue form, rechecking account, role and expiry. Focused synthetic tests and 486 native tests pass; actual Router/device and release remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+UI-M1 Today: API 36 synthetic Expo Go preview verified native navigation to a follow-up, application and appointment; follow-up returned to Today. All fetch was intercepted. Offline, role, lifecycle and target acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]

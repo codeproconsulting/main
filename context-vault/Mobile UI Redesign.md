@@ -385,3 +385,5 @@ M001 Android continuation: a fresh API 36 Expo Go bundle displayed persistent la
 M002 offline source continuation: a stale Today meeting or deadline now opens its selected read-only saved snapshot with sync time, change warning and a route back to the full saved agenda. Focused component and 484 full native tests pass; Router, account-switch, expiry and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
 
 M002 offline follow-ups: Today now enters the existing prepared encrypted queue flow for eligible saved tasks and explicitly distinguishes queued work from server updates. Scope and expiry are rechecked at tap. Focused and full native checks pass; actual Router and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+M002 Android continuation: an isolated Expo Go fixture with every fetch intercepted opened the corresponding synthetic overdue follow-up, application and appointment from Today; follow-up Back returned to Today. Offline flows, role scope, lifecycle and device accessibility remain pending. [[Sessions/2026-12-15-mobile-priority]]
