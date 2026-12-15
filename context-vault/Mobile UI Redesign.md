@@ -395,3 +395,5 @@ Saved agenda source now supports local snapshot search, chronological ordering a
 Saved-agenda lists now provide native entry to each selected read-only snapshot, including items outside Today. Search remains on return while the view stays mounted. Focused and 490 full native tests pass; Router, lifecycle and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
 
 Saved applications now support read-only snapshot detail and return to the retained search/filter, with session/snapshot binding. Typecheck, lint and 491 native tests pass; Router and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
+
+M002 timeline continuation: native `bc16498` combines loaded 24-hour follow-ups and meetings into chronological actionable rows. Overdue items, later meetings, deadlines, snapshot limitations and offline routing remain. Native typecheck, lint and 492 tests pass; actual Router, role, device and screen-reader acceptance remains pending. [[Sessions/2026-12-15-mobile-today-timeline]]

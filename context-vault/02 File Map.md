@@ -1248,3 +1248,5 @@ W1 shell navigation groups and contextual area labels are in `app/admin/layout.t
 14 December · Payment device comparison spans `app/admin/payment-reference.server.ts`, `app/admin/mobile-api.ts`, and `../Proconsulting-App/src/PaymentReferences.tsx`; synthetic service/API/client tests cover the capability.
 
 Mobile saved-agenda location: `app/admin/mobile-api.ts` conditionally projects the existing location field, while the native `src/mobile-api.ts`, `src/offline-cache.ts`, `src/saved-agenda-search.ts` and `src/SavedAgenda.tsx` request, validate, search and display it. [[Sessions/2026-12-15-offline-agenda-location]]
+
+Mobile `src/daily-work.ts` builds the Today timeline, `src/TodayAction.tsx` renders an accessible work row, and `src/NativeWorkspace.tsx` connects its existing online/offline routes. [[Sessions/2026-12-15-mobile-today-timeline]]

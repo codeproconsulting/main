@@ -3,43 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-15-offline-agenda-location]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-15-mobile-today-timeline]].
 
 ## Resume here
 
-**Session:** 2026-12-15-offline-agenda-location
+**Session:** 2026-12-15-mobile-today-timeline
 
-**Active feature:** MOB-OFFLINE-AGENDA-LOCATION-01
+**Active feature:** UI-M1-TODAY
 
 **State:** in_progress
 
-**Objective:** Provide scoped meeting locations in opted-in encrypted mobile agenda snapshots.
+**Objective:** Build the approved native Today timeline while preserving scoped online and offline workflows.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Gated scoped mobile API projection, compatible offline snapshot and native saved agenda
+- Mobile Today timeline, compact work rows, and synthetic tests
 
 ## Out of scope
 
-- Live provisioning, deployment, OTA publication and real data tests
+- Production deployment, OTA publication and physical-device acceptance
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| LOCATION-API | Expose location only to eligible opted-in mobile requests with feature enabled. | pending | Synthetic flag-off, client opt-in, scoped projection and malformed/oversized omission checks pass; CRM typecheck, full tests and build pass. Target scope, indexes and concurrent ownership changes remain unverified. |
-| LOCATION-NATIVE | Keep optional location in valid private snapshots and show it in saved agenda. | pending | Native typecheck, lint and 491 tests pass, including synthetic encrypted cache, display and search checks; local mobile commit cb22601. Router, physical device and older-client release compatibility remain unverified. |
-| LOCATION-RELEASE | Verify coordinated release and target privacy. | pending | Flag remains default off; target, device and production deployment are unverified. |
+| TODAY-TIMELINE | Show a time-ordered next-24-hours list of loaded follow-ups and meetings, preserving accessible actions and snapshot limitations. | pending | Native source bc16498; typecheck, lint and 492 synthetic tests pass, including ordering, empty timeline and row disabled activation. Full Router and role acceptance remain pending. |
+| TODAY-DEVICE | Verify visual, navigation, offline and role behavior on actual devices. | pending | Not yet verified; release deferred. |
 
 ## Exact next actions
 
-1. Continue the next approved mobile source feature from the mobile priority session; do not repeat completed verification without a change.
-   Files: `context-vault/Sessions/2026-12-15-mobile-priority.md`, `context-vault/Feature Ledger.md`
+1. Continue the approved M1 native package: inspect the existing shell and account screen against M001 and M004, implement remaining connected source work; avoid repeating unchanged tests.
+   Files: `context-vault/Mobile UI Redesign.md`, `../Proconsulting-App/src/NativeWorkspace.tsx`, `../Proconsulting-App/src/AccountUpdates.tsx`
 
-2. Keep agenda location flag off until target scope, concurrent ownership, compatibility and device acceptance are verified; coordinate release separately.
-   Files: `context-vault/Sessions/2026-12-15-offline-agenda-location.md`, `app/admin/mobile-api.ts`
+2. Verify timeline and role-specific navigation using synthetic data on Android; retain physical-device and release gates.
+   Files: `context-vault/Sessions/2026-12-15-mobile-today-timeline.md`
 
 ## Known risks and unfinished work
 
@@ -271,9 +270,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-15T09:51:30.561Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ewiJZ5/typecheck.log`
-- **passed**: `npm run test` (2026-12-15T09:52:35.517Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ewiJZ5/test.log`
-- **passed**: `npm run build` (2026-12-15T09:52:43.402Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ewiJZ5/build.log`
+- **passed**: `npm run typecheck` (2026-12-15T09:57:02.972Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bp7eu2/typecheck.log`
+- **passed**: `npm run test` (2026-12-15T09:58:03.320Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bp7eu2/test.log`
+- **passed**: `npm run build` (2026-12-15T09:58:11.048Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bp7eu2/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
