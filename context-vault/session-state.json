@@ -23,7 +23,7 @@
       "id": "M1-DESIGN",
       "description": "Implement and inspect M001–M004 across supported roles and device states.",
       "status": "pending",
-      "evidence": "More menu sections and external action labelled in native source; mobile commit 6ea611a local. Synthetic-device roles, Router, visual and accessibility acceptance pending."
+      "evidence": "Unauthenticated Android API 36 Expo Go baseline captured; source adds persistent sign-in labels. Post-change reload showed cached content or launcher, so visual, keyboard, role and accessibility acceptance remain pending. Native typecheck, lint and 483 tests pass."
     },
     {
       "id": "M1-RELEASE",
@@ -35,7 +35,7 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Verify Today appointment, application and overdue navigation with actual Router and role/stale fixtures; then continue missing connected mobile workflows and M1 cards.",
+      "action": "Reproduce a fresh Android emulator bundle and verify persistent login labels with keyboard; then test Today navigation with isolated synthetic role/stale fixtures.",
       "files": [
         "../Proconsulting-App/src/NativeWorkspace.tsx",
         "../Proconsulting-App/src/AccountUpdates.tsx",
@@ -510,7 +510,7 @@
     "paymentReferences": "Owner review and device-fingerprint comparison source staged behind default-off gates. No target, lock, marker or production operation; target, device, retention and release acceptance pending."
   },
   "checks": [],
-  "updatedAt": "2026-12-15T05:09:12.650Z",
+  "updatedAt": "2026-12-15T05:12:12.797Z",
   "verifiedSourceFingerprint": "",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",

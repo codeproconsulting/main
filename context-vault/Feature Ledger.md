@@ -1405,3 +1405,5 @@ UI-M1 Today: native `442fb2c` stages visible overdue work and direct native meet
 UI-M1 Today action rows now guard disabled activation and include the subject in accessibility labels. Native `166da3f` local; focused test and full 482-test suite pass. Actual navigation, roles and device remain unverified. [[Sessions/2026-12-15-mobile-priority]]
 
 UI-M1 Today: loaded overdue follow-ups are ordered oldest first and upcoming follow-ups use subject-labelled guarded actions. Native `8a1ba58` local; focused and 483 full tests pass. Scope remains the loaded page; device and Router acceptance are pending. [[Sessions/2026-12-15-mobile-priority]]
+
+UI-M1 sign-in: API 36 emulator baseline exposed placeholder-only field labels; native `a95311a` adds persistent labels. Typecheck, lint and 483 tests pass; post-change emulator reload, keyboard and device accessibility remain pending. [[Sessions/2026-12-15-mobile-priority]]
