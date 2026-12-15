@@ -1431,3 +1431,5 @@ UI-M1 offline applications: native `389b3c8` adds read-only details from existin
 MOB-OFFLINE-AGENDA-LOCATION-01: source stages default-off, scoped meeting-location projection for opted-in native clients and encrypted offline display/search. Focused synthetic server, cache and component tests pass; target, actual device and coordinated release remain pending. [[Sessions/2026-12-15-offline-agenda-location]]
 
 UI-M1-TODAY stages the approved combined chronological 24-hour timeline and actionable work rows. Native `bc16498` is local; typecheck, lint and 492 tests pass. Loaded data may be partial; actual device, role and accessibility acceptance remain pending. [[Sessions/2026-12-15-mobile-today-timeline]]
+
+UI-M1-ACCOUNT stages M004 account hierarchy, including distinct saved workspace and pending work. Native `4895779` is local; typecheck, lint and 493 tests pass; device and accessibility acceptance remain pending. [[Sessions/2026-12-15-mobile-account]]

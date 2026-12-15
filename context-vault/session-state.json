@@ -1,44 +1,44 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-15-mobile-today-timeline",
+  "sessionId": "2026-12-15-mobile-account",
   "sessionStatus": "in_progress",
-  "activeFeature": "UI-M1-TODAY",
-  "objective": "Build the approved native Today timeline while preserving scoped online and offline workflows.",
+  "activeFeature": "UI-M1-ACCOUNT",
+  "objective": "Implement the approved native account and updates hierarchy without risking pending work.",
   "scope": [
-    "Mobile Today timeline, compact work rows, and synthetic tests"
+    "Native account, app updates, saved workspace and pending-work hierarchy"
   ],
   "outOfScope": [
-    "Production deployment, OTA publication and physical-device acceptance"
+    "OTA publication, deployment and physical device acceptance"
   ],
   "acceptance": [
     {
-      "id": "TODAY-TIMELINE",
-      "description": "Show a time-ordered next-24-hours list of loaded follow-ups and meetings, preserving accessible actions and snapshot limitations.",
+      "id": "ACCOUNT-WORKFLOW",
+      "description": "Present installed version, update actions, saved workspace and distinct pending work while preserving restart and removal safeguards.",
       "status": "pending",
-      "evidence": "Native source bc16498; typecheck, lint and 492 synthetic tests pass, including ordering, empty timeline and row disabled activation. Full Router and role acceptance remain pending."
+      "evidence": "Native commit 4895779; typecheck, lint and 493 tests pass including synthetic layout order and existing removal cancel/background. Real draft lifecycle and restart/device verification remain pending."
     },
     {
-      "id": "TODAY-DEVICE",
-      "description": "Verify visual, navigation, offline and role behavior on actual devices.",
+      "id": "ACCOUNT-DEVICE",
+      "description": "Verify account screen and lifecycle with synthetic data on Android and accessibility/device acceptance.",
       "status": "pending",
-      "evidence": "Not yet verified; release deferred."
+      "evidence": "Not yet verified."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the approved M1 native package: inspect the existing shell and account screen against M001 and M004, implement remaining connected source work; avoid repeating unchanged tests.",
+      "action": "Continue approved M1 shell and restricted-role navigation work using Mobile UI Redesign, preserving role and draft guards.",
       "files": [
         "context-vault/Mobile UI Redesign.md",
-        "../Proconsulting-App/src/NativeWorkspace.tsx",
-        "../Proconsulting-App/src/AccountUpdates.tsx"
+        "../Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Verify timeline and role-specific navigation using synthetic data on Android; retain physical-device and release gates.",
+      "action": "Use synthetic Android data to verify Today and Account navigation, and keep real device, accessibility and release acceptance open.",
       "files": [
+        "context-vault/Sessions/2026-12-15-mobile-account.md",
         "context-vault/Sessions/2026-12-15-mobile-today-timeline.md"
       ]
     }
@@ -506,25 +506,25 @@
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T09:57:02.972Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bp7eu2/typecheck.log"
+      "checkedAt": "2026-12-15T10:00:16.871Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AQ8Qus/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T09:58:03.320Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bp7eu2/test.log"
+      "checkedAt": "2026-12-15T10:01:16.715Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AQ8Qus/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T09:58:11.048Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-bp7eu2/build.log"
+      "checkedAt": "2026-12-15T10:01:24.249Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-AQ8Qus/build.log"
     }
   ],
-  "updatedAt": "2026-12-15T09:58:14.085Z",
+  "updatedAt": "2026-12-15T10:01:28.017Z",
   "verifiedSourceFingerprint": "cf6fd3f9b5750f301d4084fcb833b0b57209c9fc7b8669ef310a52d11c9ebf49",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
@@ -827,6 +827,42 @@
         "files": [
           "context-vault/Sessions/2026-12-15-offline-agenda-location.md",
           "app/admin/mobile-api.ts"
+        ]
+      }
+    ]
+  },
+  "suspendedTodayTimeline": {
+    "sessionId": "2026-12-15-mobile-today-timeline",
+    "activeFeature": "UI-M1-TODAY",
+    "acceptance": [
+      {
+        "id": "TODAY-TIMELINE",
+        "description": "Show a time-ordered next-24-hours list of loaded follow-ups and meetings, preserving accessible actions and snapshot limitations.",
+        "status": "pending",
+        "evidence": "Native source bc16498; typecheck, lint and 492 synthetic tests pass, including ordering, empty timeline and row disabled activation. Full Router and role acceptance remain pending."
+      },
+      {
+        "id": "TODAY-DEVICE",
+        "description": "Verify visual, navigation, offline and role behavior on actual devices.",
+        "status": "pending",
+        "evidence": "Not yet verified; release deferred."
+      }
+    ],
+    "nextActions": [
+      {
+        "order": 1,
+        "action": "Continue the approved M1 native package: inspect the existing shell and account screen against M001 and M004, implement remaining connected source work; avoid repeating unchanged tests.",
+        "files": [
+          "context-vault/Mobile UI Redesign.md",
+          "../Proconsulting-App/src/NativeWorkspace.tsx",
+          "../Proconsulting-App/src/AccountUpdates.tsx"
+        ]
+      },
+      {
+        "order": 2,
+        "action": "Verify timeline and role-specific navigation using synthetic data on Android; retain physical-device and release gates.",
+        "files": [
+          "context-vault/Sessions/2026-12-15-mobile-today-timeline.md"
         ]
       }
     ]

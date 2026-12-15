@@ -397,3 +397,5 @@ Saved-agenda lists now provide native entry to each selected read-only snapshot,
 Saved applications now support read-only snapshot detail and return to the retained search/filter, with session/snapshot binding. Typecheck, lint and 491 native tests pass; Router and device acceptance remain pending. [[Sessions/2026-12-15-mobile-priority]]
 
 M002 timeline continuation: native `bc16498` combines loaded 24-hour follow-ups and meetings into chronological actionable rows. Overdue items, later meetings, deadlines, snapshot limitations and offline routing remain. Native typecheck, lint and 492 tests pass; actual Router, role, device and screen-reader acceptance remains pending. [[Sessions/2026-12-15-mobile-today-timeline]]
+
+M004 account continuation: native `4895779` places app updates and saved workspace before pending device work and working preferences; it retains confirmation and restart guards and points to expense drafts in Finance. Native typecheck, lint and 493 tests pass; actual device, draft lifecycle and screen-reader acceptance remain pending. [[Sessions/2026-12-15-mobile-account]]

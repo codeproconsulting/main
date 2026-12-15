@@ -1607,3 +1607,5 @@ Customer payment references: initial owner-only service and schema staged; web/m
 Mobile saved meeting location is source-staged behind a default-off flag and explicit client request. Focused synthetic tests cover projection gating, omission of private unrelated fields, cache validation and display. Target privacy/scope, old-client compatibility, real device and deployment remain pending. [[Sessions/2026-12-15-offline-agenda-location]]
 
 Native Today now combines loaded upcoming follow-ups and meetings in a chronological 24-hour list; mobile source checkpoint `bc16498` is local and not published. Tests pass; real device and role acceptance remain pending. [[Sessions/2026-12-15-mobile-today-timeline]]
+
+The native account hierarchy groups app updates, saved workspace and pending device work; checkpoint `4895779` is local and unpublished. Device, lifecycle and accessibility acceptance remain pending. [[Sessions/2026-12-15-mobile-account]]
