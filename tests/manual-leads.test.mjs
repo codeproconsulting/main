@@ -2143,3 +2143,42 @@ test('follow-up owner directory pages active and inactive staff only for current
   profiles.set(manager.$id,{...manager,active:false});await assert.rejects(()=>followUpOwners(manager),errorStatus(403));
  }finally{delete process.env.CRM_TASK_OWNER_FILTER_ENABLED;}
 });
+
+test('manual enquiry fields require explicit opt-in, resolve before preview and recheck on handoff',async()=>{
+ const service=await vite.ssrLoadModule('/app/admin/message-templates.server.ts');
+ const input={title:'Draft',channel:'email',body:'For {{name}} · {{country}}\n{{service}}',active:true,version:0,reason:'Synthetic'};
+ const choice={templateId:'one',templateVersion:2,leadVersion:1,preferencesVersion:0};
+ process.env.CRM_MESSAGE_TEMPLATES_ENABLED='true';
+ process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED='true';
+ const lead={$id:'lead',owner:counselor.$id,stage:'New',version:1,name:'Sample & demo',country:'Example destination',email:'synthetic@example.invalid'};
+ leads.set('lead',lead);
+ const first=async()=>(await service.messageTemplatesForLead(counselor,'lead')).templates[0];
+ const prepare=()=>service.prepareMessageHandoff(counselor,'lead',choice);
+ try {
+  await assert.rejects(()=>service.saveMessageTemplate(manager,'one',{...input,usesFields:true}),errorStatus(400));
+  await service.saveMessageTemplate(manager,'one',input);
+  process.env.CRM_MESSAGE_FIELDS_ENABLED='true';
+  assert.equal((await first()).body,input.body);
+  await assert.rejects(()=>service.saveMessageTemplate(manager,'one',{...input,version:1,usesFields:true,body:'{{phone}}'}),errorStatus(400));
+  await service.saveMessageTemplate(manager,'one',{...input,version:1,usesFields:true});
+  assert.equal((await first()).body,'');assert.match((await first()).issue,/Service/);
+  await assert.rejects(prepare,errorStatus(409));
+  await assert.rejects(()=>service.saveMessageTemplate(manager,'one',{...input,version:2}),errorStatus(409));
+  leads.set('lead',{...lead,service:'Sample service'});
+  const resolved=await first();
+  assert.equal(resolved.body,'For Sample & demo · Example destination\nSample service');
+  const prepared=await prepare();
+  assert.equal(new URL(prepared.url).searchParams.get('body'),resolved.body);
+  leads.set('lead',{...lead,version:2});
+  await assert.rejects(prepare,errorStatus(409));
+  delete process.env.CRM_MESSAGE_FIELDS_ENABLED;
+  assert.match((await first()).issue,/disabled/);
+  process.env.CRM_MESSAGE_FIELDS_ENABLED='true';
+  await service.saveMessageTemplate(manager,'one',{...input,version:2,usesFields:false});
+  assert.equal((await first()).body,input.body);
+ }finally{
+  delete process.env.CRM_MESSAGE_TEMPLATES_ENABLED;
+  delete process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED;
+  delete process.env.CRM_MESSAGE_FIELDS_ENABLED;
+ }
+});

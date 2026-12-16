@@ -4,7 +4,7 @@
   "sessionId": "2026-12-15-mobile-implementation",
   "sessionStatus": "in_progress",
   "activeFeature": "UI-MOBILE-DASHBOARD",
-  "objective": "Finish management, reporting, publishing and recovery workflows across the native staff app and approved CRM counterparts. Preserve role checks, drafts and release boundaries.",
+  "objective": "Complete native blog editing, review, recovery, team and pending work. Follow with available native acceptance and release compatibility evidence.",
   "scope": [
     "Mobile implementation in ../Proconsulting-App and approved CRM workflows in this checkout, one connected feature at a time.",
     "Keep the single design guide, delivery evidence and both context vaults current."
@@ -47,8 +47,8 @@
     {
       "id": "D5-MANAGEMENT",
       "description": "Connect scoped reports and versioned settings with clear filter and coverage states.",
-      "status": "pending",
-      "evidence": "Use D5 in the guide after daily operations."
+      "status": "passed",
+      "evidence": "Native ffae01b passed type checking, lint and 571 tests. Full CRM verification passed type checking, 1,155 tests and production build. Offline isolated Chrome exercised field insertion, review, validation, stale drafts, blocked handoff, changed enquiry versions and anchored deadline navigation. Source checks cover complete, partial and zero bases, changing filters mid-read, access after backgrounding and preserving settings drafts."
     },
     {
       "id": "D6-STUDIO",
@@ -66,24 +66,21 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue D5. Give each management report a precise scope and coverage, guard competing reads and CSV shares, and preserve editable settings on conflict.",
+      "action": "Finish D6 publishing. Connect the saved article to one editor, media and preview, protect insertion points and require a reviewed, authorised publication change.",
       "files": [
-        "../Proconsulting-App/src/ConnectionReport.tsx",
-        "../Proconsulting-App/src/IntakeReport.tsx",
-        "../Proconsulting-App/src/ApplicationCohorts.tsx",
-        "../Proconsulting-App/src/ChecklistTemplateSettings.tsx",
-        "../Proconsulting-App/src/MessageTemplateSettings.tsx",
-        "../Proconsulting-App/src/PartnerSettings.tsx"
+        "../Proconsulting-App/src/ArticleLibrary.tsx",
+        "../Proconsulting-App/src/ArticleVisualEditor.tsx",
+        "../Proconsulting-App/src/ArticlePublicationEditor.tsx",
+        "../Proconsulting-App/src/ArticleRecovery.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Complete the D6 editorial, team and local queue workflows. Gather available D7 evidence and distinguish outstanding external checks.",
+      "action": "Complete D6 team and pending queue variants, then use the guide for D7 acceptance and record unmet release dependencies.",
       "files": [
-        "../Proconsulting-App/src/ArticleLibrary.tsx",
-        "../Proconsulting-App/src/ArticlePublicationEditor.tsx",
-        "../Proconsulting-App/src/TeamCalendar.tsx",
-        "../Proconsulting-App/src/PendingFollowUps.tsx"
+        "../Proconsulting-App/src/TeamReviewReminders.tsx",
+        "../Proconsulting-App/src/PendingFollowUps.tsx",
+        "../Proconsulting-App/src/PendingLeadEdits.tsx"
       ]
     }
   ],
@@ -97,36 +94,37 @@
   "externalState": {
     "gitBranch": "crm-workspace",
     "mobileDashboardDesign": "Source implementation approved. The HTML and PDF remain reference artefacts.",
-    "nativeSource": "Local mobile-staff 0b54ea2. 555 tests, lint and type checking passed. Existing 1.0.5 archives predate these edits until the next combined export. No mobile remote or distribution.",
+    "nativeSource": "Local mobile-staff ffae01b. 571 tests, lint and type checking passed. Rebuild local archives at the integrated checkpoint.",
     "emulatorControl": "Earlier synthetic Android Expo Go evidence only on the authorised emulator. Physical-device and signed acceptance deferred.",
     "production": "No production verification, deployment, import or release. See [[06 Deployment]] and [[History/Checkpoint reference]].",
     "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
-    "dailyOperations": "Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation."
+    "dailyOperations": "Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation.",
+    "managementReports": "Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-16T05:08:08.856Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2HBKWf/typecheck.log"
+      "checkedAt": "2026-12-16T05:41:38.779Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zLWA7Q/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-16T05:09:06.249Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2HBKWf/test.log"
+      "checkedAt": "2026-12-16T05:42:42.045Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zLWA7Q/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-16T05:09:13.324Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2HBKWf/build.log"
+      "checkedAt": "2026-12-16T05:42:49.836Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zLWA7Q/build.log"
     }
   ],
-  "updatedAt": "2026-12-16T05:09:19.690Z",
+  "updatedAt": "2026-12-16T05:43:28.461Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -367,8 +365,8 @@
       "D7"
     ],
     "status": "implementation",
-    "nextNativeBatch": "D5",
+    "nextNativeBatch": "D6",
     "historyIndex": "context-vault/History/Checkpoint reference.md"
   },
-  "verifiedSourceFingerprint": "f0063db25720d461f4ece6c9cea88c0ddacd82a992119d8ae8b63ead1260ea1a"
+  "verifiedSourceFingerprint": "c30e221233920a899412783e719b984224239ce2060613407edd892d35ac544b"
 }

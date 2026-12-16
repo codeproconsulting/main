@@ -13,7 +13,7 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **State:** in_progress
 
-**Objective:** Finish management, reporting, publishing and recovery workflows across the native staff app and approved CRM counterparts. Preserve role checks, drafts and release boundaries.
+**Objective:** Complete native blog editing, review, recovery, team and pending work. Follow with available native acceptance and release compatibility evidence.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
@@ -36,17 +36,17 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | D2-SOURCE | Owner ledger, period and currency guards, device draft recovery and receipts. | passed | Mobile 3bdbe7f resolves the prior ref lint errors. Typecheck, lint and mobile tests passed. Disposable target and device checks remain open. |
 | D3-RECORDS | Complete assignment, recorded consultation attribution, linked enquiries and recovery. | passed | Source verified. Native 7c57d5d and CRM tests cover assignment and interruption, protected consultation recovery, saved credit after reassignment, country counts, contact links, share scope and return. Signed lifecycle and role screenshots are D7. |
 | D4-OPERATIONS | Connect reminders, tasks, history, appointments and applications to saved and interrupted states. | passed | Mobile 0b54ea2 passed type checking, lint and 555 tests. The 15 daily workflow checks include reminder to closed history and back, cross-midnight overlaps, rescheduling, cancellation, lost responses, wrong IDs and versions, checklist holds and manager conflicts. Two expiry boundaries are independently covered. CRM passed type checking, 1,151 tests and production build. Isolated Chrome verified the escalation review, case type, deadlines and snooze preview. |
-| D5-MANAGEMENT | Connect scoped reports and versioned settings with clear filter and coverage states. | pending | Use D5 in the guide after daily operations. |
+| D5-MANAGEMENT | Connect scoped reports and versioned settings with clear filter and coverage states. | passed | Native ffae01b passed type checking, lint and 571 tests. Full CRM verification passed type checking, 1,155 tests and production build. Offline isolated Chrome exercised field insertion, review, validation, stale drafts, blocked handoff, changed enquiry versions and anchored deadline navigation. Source checks cover complete, partial and zero bases, changing filters mid-read, access after backgrounding and preserving settings drafts. |
 | D6-STUDIO | Connect publishing, restricted roles and remaining local queues. | pending | Preserve original role checks and explicitly selected delivery actions. |
 | D7-ACCEPTANCE | Verify the remaining route, lifecycle and accessibility matrix and signed release compatibility. | pending | Synthetic Android subset and both local exports verified. Signed, physical, iOS and authenticated external checks deferred. |
 
 ## Exact next actions
 
-1. Continue D5. Give each management report a precise scope and coverage, guard competing reads and CSV shares, and preserve editable settings on conflict.
-   Files: `../Proconsulting-App/src/ConnectionReport.tsx`, `../Proconsulting-App/src/IntakeReport.tsx`, `../Proconsulting-App/src/ApplicationCohorts.tsx`, `../Proconsulting-App/src/ChecklistTemplateSettings.tsx`, `../Proconsulting-App/src/MessageTemplateSettings.tsx`, `../Proconsulting-App/src/PartnerSettings.tsx`
+1. Finish D6 publishing. Connect the saved article to one editor, media and preview, protect insertion points and require a reviewed, authorised publication change.
+   Files: `../Proconsulting-App/src/ArticleLibrary.tsx`, `../Proconsulting-App/src/ArticleVisualEditor.tsx`, `../Proconsulting-App/src/ArticlePublicationEditor.tsx`, `../Proconsulting-App/src/ArticleRecovery.tsx`
 
-2. Complete the D6 editorial, team and local queue workflows. Gather available D7 evidence and distinguish outstanding external checks.
-   Files: `../Proconsulting-App/src/ArticleLibrary.tsx`, `../Proconsulting-App/src/ArticlePublicationEditor.tsx`, `../Proconsulting-App/src/TeamCalendar.tsx`, `../Proconsulting-App/src/PendingFollowUps.tsx`
+2. Complete D6 team and pending queue variants, then use the guide for D7 acceptance and record unmet release dependencies.
+   Files: `../Proconsulting-App/src/TeamReviewReminders.tsx`, `../Proconsulting-App/src/PendingFollowUps.tsx`, `../Proconsulting-App/src/PendingLeadEdits.tsx`
 
 ## Known risks and unfinished work
 
@@ -58,9 +58,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-16T05:08:08.856Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2HBKWf/typecheck.log`
-- **passed**: `npm run test` (2026-12-16T05:09:06.249Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2HBKWf/test.log`
-- **passed**: `npm run build` (2026-12-16T05:09:13.324Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2HBKWf/build.log`
+- **passed**: `npm run typecheck` (2026-12-16T05:41:38.779Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zLWA7Q/typecheck.log`
+- **passed**: `npm run test` (2026-12-16T05:42:42.045Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zLWA7Q/test.log`
+- **passed**: `npm run build` (2026-12-16T05:42:49.836Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-zLWA7Q/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -68,10 +68,11 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 
 - **gitBranch**: crm-workspace
 - **mobileDashboardDesign**: Source implementation approved. The HTML and PDF remain reference artefacts.
-- **nativeSource**: Local mobile-staff 0b54ea2. 555 tests, lint and type checking passed. Existing 1.0.5 archives predate these edits until the next combined export. No mobile remote or distribution.
+- **nativeSource**: Local mobile-staff ffae01b. 571 tests, lint and type checking passed. Rebuild local archives at the integrated checkpoint.
 - **emulatorControl**: Earlier synthetic Android Expo Go evidence only on the authorised emulator. Physical-device and signed acceptance deferred.
 - **production**: No production verification, deployment, import or release. See [[06 Deployment]] and [[History/Checkpoint reference]].
 - **documentEmail**: Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.
 - **dailyOperations**: Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation.
+- **managementReports**: Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -158,3 +158,20 @@ test('rendered weekly and reminder routes keep the selected day, inbox scope and
   assert.match(page, /\/admin\/appointments\/b\?after=older&amp;view=unread&amp;from=reminders/);
   assert.match(page, /1 unread of 1/);
 });
+
+test('deadline return reconstructs only validated report state and discards outside destinations', async () => {
+  const { deadlineReturn, reportClock, taskReportPath } = await import('../app/admin/deadline-scope.ts');
+  const asOf = '2026-11-20T11:00:00.000Z';
+  const scope = { owner: 'staff-1', page: 2, filter: 'next24', asOf };
+  const params = new URLSearchParams({ ...scope, from: 'deadlines', returnTo: 'https://example.invalid' });
+  assert.equal(deadlineReturn(params.toString()), taskReportPath(scope));
+  assert.equal(reportClock(asOf, Date.parse(asOf) + 86_400_000), asOf);
+  for (const offset of [86_400_001, -60_001]) {
+    assert.throws(() => reportClock(asOf, Date.parse(asOf) + offset), { status: 400 });
+  }
+  for (const [key, value] of Object.entries({ from: 'mail', owner: '../staff', page: '1.5', filter: '*', asOf: '2026' })) {
+    const invalid = new URLSearchParams(params);
+    invalid.set(key, value);
+    assert.equal(deadlineReturn(invalid.toString()), undefined);
+  }
+});

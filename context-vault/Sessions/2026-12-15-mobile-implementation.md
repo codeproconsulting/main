@@ -17,7 +17,8 @@ Mobile `3bdbe7f` is local on `mobile-staff`. The Expo project has no Git remote.
 | D3 records | Search, pipeline, contact context, creation, workload and owner review. Explicit assignment leaves historical consultation attribution independent of current ownership. | Finish connected historical-credit and uncertain assignment checks and remaining linked-record states. |
 | Offline work | Both lists show account-specific pending status. Review is reachable after restoring the workspace and on reconnect. Unknown delivery preserves the submission. Only confirmation removes the open item. | Repeat the corrected review and sync flow on a signed client when that gate resumes. |
 | D4 daily operations | See [[#Daily work and reminders]]. | Signed and target checks are separate. |
-| D5–D7 | Existing operational, reporting and editorial features inherit common colours. Route-specific layout, interruption and release checks are separate. | Use the current next action rather than restarting D1. |
+| D5 management | See [[#Reports and settings]]. | Optional template fields need the upgraded CRM. |
+| D6–D7 | Existing operational, reporting and editorial features inherit common colours. Route-specific layout, interruption and release checks are separate. | Use the current next action rather than restarting D1. |
 
 ## Evidence
 
@@ -41,3 +42,7 @@ Native type checking and lint passed, 61 focused checks and all 539 tests passed
 ## Daily work and reminders
 
 Mobile 0b54ea2 passed type checking, lint and 555 tests. The 15 daily workflow checks include reminder to closed history and back, cross-midnight overlaps, rescheduling, cancellation, lost responses, wrong IDs and versions, checklist holds and manager conflicts. Two expiry boundaries are independently covered. CRM passed type checking, 1,151 tests and production build. Isolated Chrome verified the escalation review, case type, deadlines and snooze preview. Staff can see selected-day and partial-page coverage, estimate a snooze, compare a conflicted escalation, and review meeting and case changes before saving. The online case editor keeps details separate from progress and no longer resets its unsaved fields when a child holds the form. Reconnecting is required to refresh the saved view after a write. See [[../Changes/2026-12-16]].
+
+## Reports and settings
+
+Native ffae01b passed type checking, lint and 571 tests. Full CRM verification passed type checking, 1,155 tests and production build. Offline isolated Chrome exercised field insertion, review, validation, stale drafts, blocked handoff, changed enquiry versions and anchored deadline navigation. Source checks cover complete, partial and zero bases, changing filters mid-read, access after backgrounding and preserving settings drafts. The workspace retains applied reporting periods, selected deadlines and current partner search. Checklists, partners and templates use an explicit review. Unknown acknowledgements retain the draft and stop retries. Custom fields validate choices and role restrictions. Timezone examples share one instant. No sending or production changes.

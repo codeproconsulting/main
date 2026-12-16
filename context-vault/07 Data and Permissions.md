@@ -555,3 +555,7 @@ Document emails require active non-restricted CRM access to the case and its cur
 ## Daily operations · 16 December 2026
 
 The escalation directory scans active management profiles by cursor, filters out team-only and revoked accounts, and rechecks the viewer between reads. Return parameters can select only existing list scopes. Each destination still authorises the record. Mobile rejects mismatched linked identities and removes saved rows on expiry. Offline review never emits a live change.
+
+## Manual message fields and reports · 16 December 2026
+
+The optional `message_templates.templateFormat` attribute is a 20-character string. Empty means literal. Only `fields-v1` allows name, destination and service. Unknown values never resolve. Legacy editors cannot overwrite personalised rows. Scope checks, contact restrictions and current versions remain mandatory. No notes, email, phone or private fields may be substituted. Detailed CSV is a separate privileged action. No additional fields enter the offline cache.

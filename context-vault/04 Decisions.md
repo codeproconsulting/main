@@ -1152,3 +1152,7 @@ Logging a request and setting an internal reminder remain separate from contacti
 ## Calendar, deadlines and escalation · 16 December 2026
 
 Show cross-midnight meetings on every overlapping office day, with the exact end excluded. Warn only about simultaneous booked appointments for the same counselor on this page. Confirm conflicts on the server. Keep calendar, inbox and task changes separate. An unconfirmed write requires a read before any subsequent attempt. Never clear application details to start a reminder edit.
+
+## Management review · 16 December 2026
+
+Only explicitly personalised message templates substitute approved fields. Existing text keeps its literal meaning. Missing data prevents external handoff. Deadline reports keep a consistent elapsed-time reference for up to a day while live access and task changes still apply. Incomplete scans suppress rates and unsafe export actions.

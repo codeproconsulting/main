@@ -1,3 +1,4 @@
+import {deadlineFilters,reportClock} from './deadline-scope';
 import {lostReasonCategory,lostReasonReportLimit,type LostReasonCategory} from "./lost-reason-report";
 import {lostReasons} from "./lead-qualification";
 import { AppwriteError, getDocument, listDocuments, query } from "~/lib/appwrite.server";
@@ -133,7 +134,7 @@ export async function workloadEnquiries(staff:Staff,refreshStaff:()=>Promise<Sta
   return {page,total,hasMore:page<10000&&page*size<total,records:documents.map(({ $id,name,stage,country,service })=>({id:$id,name,stage,country,service}))};
 }
 
-export const deadlineFilters=['all','overdue','next24','later','invalid'] as const;
+export { deadlineFilters } from './deadline-scope';
 function deadlineBucket(dueAt:string,now:number) {
   const due=typeof dueAt==='string'&&/(Z|[+-]\d\d:\d\d)$/.test(dueAt)?Date.parse(dueAt):NaN;
   return !Number.isFinite(due)?'invalid':due<now?'overdue':due<=now+86_400_000?'next24':'later';
@@ -173,15 +174,16 @@ export async function taskDeadlineReport(staff:Staff,refreshStaff:()=>Promise<St
   return {asOf,count,truncated,totals,rows,remainingAssignees:Math.max(0,sorted.length-20)};
 }
 
-export async function taskDeadlineEntries(staff:Staff,refreshStaff:()=>Promise<Staff>,owner:string,pageValue:string|null,filter='all') {
+export async function taskDeadlineEntries(staff:Staff,refreshStaff:()=>Promise<Staff>,owner:string,pageValue:string|null,filter='all',anchor?:string|null) {
   requireReportAccess(staff);
   const unassigned=owner==='-';
   if(!unassigned&&!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(owner))throw new Response('Choose a valid task owner.',{status:400});
   if(!deadlineFilters.some(value=>value===filter))throw new Response('Choose a valid deadline filter.',{status:400});
   const page=queuePage(pageValue),size=25;
+  const asOf=reportClock(anchor);
   const ownerQuery=unassigned?query('or',undefined,[{method:'equal',attribute:'owner',values:['']},{method:'isNull',attribute:'owner'}]):query('equal','owner',[owner]);
   if(filter!=='all'){
-    const now=Date.now(),seen=new Set<string>(),records: {id:string;title:string;leadId:string;dueAt:string}[]=[];
+    const now=Date.parse(asOf),seen=new Set<string>(),records: {id:string;title:string;leadId:string;dueAt:string}[]=[];
     let cursor:string|undefined,scanned=0,total=0,truncated=false;
     while(true){
       const limit=Math.min(pageSize,reportLimit+1-scanned);
@@ -199,7 +201,7 @@ export async function taskDeadlineEntries(staff:Staff,refreshStaff:()=>Promise<S
       cursor=documents.at(-1)!.$id;
     }
     const current=await refreshStaff();requireReportAccess(current);allow(current.$id===staff.$id);
-    return {page,total,hasMore:page<10000&&page*size<total,records,filter,truncated};
+    return {asOf,page,total,hasMore:page<10000&&page*size<total,records,filter,truncated};
   }
   const {documents,total}=await listDocuments<Pick<Task,'$id'|'title'|'leadId'|'owner'|'status'|'dueAt'>>('tasks',[
     query('select',undefined,['$id','title','leadId','owner','status','dueAt']),query('equal','status',['Open']),
@@ -208,7 +210,7 @@ export async function taskDeadlineEntries(staff:Staff,refreshStaff:()=>Promise<S
   ]);
   if(documents.length>size||documents.some(task=>task.status!=='Open'||(unassigned?task.owner!=null&&task.owner!=='':task.owner!==owner)))throw new Response('Task report could not be scoped safely.',{status:503});
   const current=await refreshStaff();requireReportAccess(current);allow(current.$id===staff.$id);
-  return {page,total,hasMore:page<10000&&page*size<total,records:documents.map(({ $id,title,leadId,dueAt })=>({id:$id,title,leadId,dueAt})),filter,truncated:false};
+  return {asOf,page,total,hasMore:page<10000&&page*size<total,records:documents.map(({ $id,title,leadId,dueAt })=>({id:$id,title,leadId,dueAt})),filter,truncated:false};
 }
 
 export async function operationalReport(staff: Staff, refreshStaff?: () => Promise<Staff>, period=12) {
@@ -257,7 +259,7 @@ export async function operationalReport(staff: Staff, refreshStaff?: () => Promi
   }, teamScoped ? staff.teamId : undefined);
   if(connection.timed)connection.averageHours=elapsedMilliseconds/connection.timed/3_600_000;
   if (teamScoped) requireSameTeam(staff, await refreshStaff!());
-  return { teamScoped, total: count, truncated, unassigned, converted, connection:connectionAvailable?connection:null, intake:{months:months.map(month=>({month,total:cohorts.get(month)!.total,sources:groups(cohorts.get(month)!.sources)})),invalidCreationDates,futureCreationDates}, stages: groups(stages), sources: groups(sources), countries: groups(countries) };
+  return { asOf:now.toISOString(),teamScoped, total: count, truncated, unassigned, converted, connection:connectionAvailable?connection:null, intake:{months:months.map(month=>({month,total:cohorts.get(month)!.total,sources:groups(cohorts.get(month)!.sources)})),invalidCreationDates,futureCreationDates}, stages: groups(stages), sources: groups(sources), countries: groups(countries) };
 }
 
 export async function lostReasonReport(staff:Staff,refreshStaff:()=>Promise<Staff>) {

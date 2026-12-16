@@ -45,3 +45,5 @@ No API keys, passwords, session tokens, `.env` contents, applicant information, 
 The user requests project-specific branch names without the `codex/` prefix. The CRM development branch is `crm-workspace`, the focused migration release candidate is `espo-compat`, and the local mobile branch is `mobile-staff`. Preserve historical notes as history. [[09 Git and Background Work]]
 
 **16 December 2026** · [[Changes/2026-12-16|Daily workflows and verification]] · [[Session Wall|Current action]]
+
+**16 December 2026** · [[Changes/2026-12-16#Management and reports · D5|Management workflows]] · [[Session Wall|Current action]]

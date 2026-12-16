@@ -1259,3 +1259,7 @@ The CRM and email worker share `scripts/document-email.mjs`. Web and mobile subm
 ## Daily work across clients · 16 December 2026
 
 The web calendar and reminder inbox rebuild safe return links from a small set of query parameters. The mobile shell owns the selected week, inbox page and history scope. Both use office day boundaries, staff display times and explicit page coverage. Escalation settings share a paged directory with first-response settings. CRM writes still verify actor, recipient and expected values. See [[Changes/2026-12-16]].
+
+## Management reports and message review · 16 December 2026
+
+Deadline links use one validated ISO reference across the summary, owner, due window, pagination and lead return. Queries still recheck access and current tasks. Each mobile share is tied to its visible report. Structured messages use one-pass substitution from the current scoped enquiry. The manager sees examples, while the communication screen receives resolved text or an explanation. Handoff rechecks both record and preference versions under the existing locks. See [[07 Data and Permissions]].

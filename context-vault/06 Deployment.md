@@ -1316,3 +1316,7 @@ The source checkpoint introduces a read-only consultation confirmation endpoint 
 ## Daily workflows · 16 December 2026
 
 The web and mobile source changes use existing routes and permissions. No new schema, worker or scheduling changes. For a future release, check a scoped calendar page and reminder return link, a conflicted escalation, a changed case deadline, expiry and a lost save on a test account. The isolated checks are recorded in [[Changes/2026-12-16]].
+
+## Management release dependencies · 16 December 2026
+
+See `deploy/CRM-DEPLOYMENT.md` under Manual message templates. The optional personalisation gate stays off until the private string attribute, all serving processes, field resolution, access and rollback have been checked. Updated deadline drill-downs need the upgraded backend. No target changes or sends occurred.

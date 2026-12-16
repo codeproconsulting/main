@@ -27,7 +27,7 @@ import {nextActionReviewPage,readNextAction,saveNextActionException} from './nex
 import {inactivityPolicy,inactivityHealth,saveInactivityPolicy,inactivityTaskContext} from './inactivity-review.server';
 import {applicationChecklist,applyApplicationChecklist,createDocumentFollowUp,checklistTemplates,saveChecklistTemplate} from './case-checklists.server';
 import {partners,savePartner} from './partners.server';
-import {messageTemplates,messageTemplatesForLead,prepareMessageHandoff,saveMessageTemplate} from './message-templates.server';
+import {messageFieldsEnabled,messageTemplates,messageTemplatesForLead,prepareMessageHandoff,saveMessageTemplate} from './message-templates.server';
 import {appointmentCalendarFile} from './appointment-calendar.server';
 import {taggedLeadsFor} from './tagged-leads.server';
 import {applyOfflineFollowUp} from "./offline-follow-up.server";
@@ -296,7 +296,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource==='message-template-settings'){
       if(process.env.CRM_MOBILE_MESSAGE_TEMPLATE_SETTINGS_ENABLED!=='true')return reply({error:'Template settings are unavailable.'},404);
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:'Management access required.'},403);
-      return reply({templates:await messageTemplates(staff,true),newId:randomUUID()});
+      return reply({templates:await messageTemplates(staff,true),newId:randomUUID(),fieldsAvailable:messageFieldsEnabled()});
     }
     if(params.resource==='message-templates'){if(process.env.CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED!=='true')return reply({error:'Communication templates are unavailable.'},404);return reply(await messageTemplatesForLead(await mobileStaff(request),recordId(request,'enquiry')));}
     if(params.resource==='article-visual-blocks'){
@@ -642,7 +642,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "task-deadline-entries") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);
-      return reply(await taskDeadlineEntries(await refresh(),refresh,url.searchParams.get('owner')||'',url.searchParams.get('page'),url.searchParams.get('filter')||'all'));
+      return reply(await taskDeadlineEntries(await refresh(),refresh,url.searchParams.get('owner')||'',url.searchParams.get('page'),url.searchParams.get('filter')||'all',url.searchParams.get('asOf')));
     }
     if (params.resource === "task-deadline-report") {
       const refresh=()=>mobileStaff(request);
@@ -670,7 +670,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource === "intake-report") {
       const refresh=()=>mobileStaff(request);
       const report=await operationalReport(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get("months")));
-      return reply({intake:report.intake,total:report.total,truncated:report.truncated,...(process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED==="true"&&process.env.CRM_MOBILE_DETAILED_LEAD_EXPORT_ENABLED==="true"?{detailedLeadExportAvailable:true}:{})});
+      return reply({asOf:report.asOf,teamScoped:report.teamScoped,intake:report.intake,total:report.total,truncated:report.truncated,...(process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED==="true"&&process.env.CRM_MOBILE_DETAILED_LEAD_EXPORT_ENABLED==="true"?{detailedLeadExportAvailable:true}:{})});
     }
     if (params.resource === "lost-reason-report") {
       if(process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED!=="true")return reply({error:"Report unavailable."},404);
@@ -687,7 +687,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource === "connection-report") {
       const refresh=()=>mobileStaff(request);
       const report=await operationalReport(await refresh(),refresh);
-      return reply({connection:report.connection,total:report.total,truncated:report.truncated});
+      return reply({asOf:report.asOf,teamScoped:report.teamScoped,connection:report.connection,total:report.total,truncated:report.truncated});
     }
     if(params.resource === "csv-review"){
       if(process.env.CRM_MOBILE_CSV_REVIEW_ENABLED!=="true"||process.env.CRM_CSV_REVIEW_ENABLED!=="true")return reply({error:"CSV review is unavailable."},404);const refresh=()=>mobileStaff(request),staff=await refresh();allow(staff.active&&!staff.revocationPending&&["owner","admin"].includes(staff.role));if(request.method==="GET"){const people=(await consultationStaff()).filter(person=>person.active&&person.role==="counselor").map(person=>({id:person.$id,name:person.name}));const current=await refresh();allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&["owner","admin"].includes(current.role));return reply({submissionId:randomUUID(),...(process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'?{stageRecoveryAvailable:true,stageId:randomUUID()}:{}),...(process.env.CRM_CSV_DISCOVERY_ENABLED==='true'&&process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'&&process.env.CRM_CSV_STAGE_ENABLED==='true'?{discoveryAvailable:true}:{}),people,stages,stageIntentRecoveryAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'&&process.env.CRM_CSV_STAGE_INTENT_RECOVERY_ENABLED==='true',deletionRecoveryAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_DELETE_ENABLED==='true'&&process.env.CRM_CSV_DELETION_RECOVERY_ENABLED==='true',jobsAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true',retentionRecoveryAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_RETENTION_RECOVERY_ENABLED==='true',retentionAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_RETENTION_ENABLED==='true',inspectAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_INSPECT_ENABLED==='true',reconcileAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_RECONCILE_ENABLED==='true',deleteAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_DELETE_ENABLED==='true',jobRequestsAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_PREFLIGHT_ENABLED==='true'&&process.env.CRM_CSV_EXECUTION_ENABLED==='true'&&process.env.CRM_ESPO_IMPORT_ENABLED==='true'});}if(request.method!=="POST")return reply({error:"Method not allowed."},405);return reply(await csvReviewRequest(staff,request,refresh));
@@ -1381,7 +1381,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
       const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:'Management access required.'},403);
       const raw=await(await boundedBody(request,16384,'Template')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
-      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='active,body,channel,id,reason,title,version'||typeof body.id!=='string'||typeof body.title!=='string'||typeof body.channel!=='string'||typeof body.body!=='string'||typeof body.active!=='boolean'||typeof body.reason!=='string'||!Number.isSafeInteger(body.version))return reply({error:'Invalid template details.'},400);
+      if(!body||typeof body!=='object'||Array.isArray(body)||!['active,body,channel,id,reason,title,version','active,body,channel,id,reason,title,usesFields,version'].includes(Object.keys(body).sort().join(',')) || ('usesFields' in body&&typeof body.usesFields!=='boolean')||typeof body.id!=='string'||typeof body.title!=='string'||typeof body.channel!=='string'||typeof body.body!=='string'||typeof body.active!=='boolean'||typeof body.reason!=='string'||!Number.isSafeInteger(body.version))return reply({error:'Invalid template details.'},400);
       return reply(await saveMessageTemplate(staff,body.id,body));
     }
     if(params.resource==='partner-settings'){
