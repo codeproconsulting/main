@@ -14,7 +14,7 @@ test('escalation policy requires current eligible management and elapsed overdue
  for(const changes of [{status:'Pending recurrence'},{status:'Completed'},{status:'Cancelled'},{owner:'other'},{dueAt:'invalid'},{version:0}])assert.equal(overdueTask({...task,...changes},lead,now,24),false);
  assert.equal(overdueTask(task,{...lead,stage:'Lost'},now,24),false);assert.equal(overdueTask(task,lead,now,0),false);
 });
-let vite,service,profiles,events,loseAck,failWrite;const originalFetch=globalThis.fetch,originalEnv={...process.env};
+let vite,service,profiles,events,loseAck,failWrite,simulatePage;const originalFetch=globalThis.fetch,originalEnv={...process.env};
 before(async()=>{
  const root=fileURLToPath(new URL('../',import.meta.url));Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_DATABASE_ID:'synthetic',APPWRITE_API_KEY:'synthetic'});
  vite=await createServer({configFile:false,root,resolve:{alias:{'~':root+'app'}},server:{middlewareMode:true,hmr:false,ws:false},logLevel:'error'});service=await vite.ssrLoadModule('/app/admin/task-escalation.server.ts');
@@ -22,14 +22,18 @@ before(async()=>{
   const [,collection,id]=new URL(input).pathname.match(/\/collections\/(\w+)\/documents(?:\/([^/]+))?$/)||[];
   if(collection==='activities'){events.push(JSON.parse(options.body).data);return Response.json({$id:'audit'});}
   assert.equal(collection,'staff');
-  if(!id){const queries=new URL(input).searchParams.getAll('queries[]').map(JSON.parse);assert.ok(queries.some(q=>q.method==='limit'&&q.values[0]===100));assert.ok(!queries.some(q=>q.method==='select'));return Response.json({documents:[...profiles.values()]});}
+  if(!id){const queries=new URL(input).searchParams.getAll('queries[]').map(JSON.parse);assert.ok(queries.some(q=>q.method==='limit'&&q.values[0]===100));assert.ok(!queries.some(q=>q.method==='select'));const after=queries.find(q=>q.method==='cursorAfter')?.values?.[0];
+   assert.ok(queries.some(q=>q.method==='orderAsc'&&q.attribute==='$id'));
+   const all=[...profiles.values()].sort((a,b)=>a.$id<b.$id?-1:1);
+   if(simulatePage)return Response.json({documents:simulatePage(all,after)});
+   return Response.json({documents:all.filter(item=>!after||item.$id>after).slice(0,100)});}
   if(options.method==='PATCH'){
    assert.deepEqual(Object.keys(JSON.parse(options.body).data),['overdueHours']);if(failWrite)throw Error('Synthetic unknown write');Object.assign(profiles.get(id),JSON.parse(options.body).data);if(loseAck)throw Error('Synthetic lost acknowledgement');
   }
   return profiles.has(id)?Response.json(profiles.get(id)):Response.json({}, {status:404});
  };
 });
-beforeEach(()=>{profiles=new Map([['manager',{...manager}],['recipient',{...manager,$id:'recipient',overdueHours:'0'}]]);events=[];loseAck=failWrite=false;});
+beforeEach(()=>{simulatePage=undefined;profiles=new Map([['manager',{...manager}],['recipient',{...manager,$id:'recipient',overdueHours:'0'}]]);events=[];loseAck=failWrite=false;});
 after(async()=>{globalThis.fetch=originalFetch;await vite.close();for(const key of Object.keys(process.env))if(!(key in originalEnv))delete process.env[key];Object.assign(process.env,originalEnv);});
 function form(changes={}){const data=new FormData();for(const[k,v]of Object.entries({recipient:'recipient',overdueHours:'24',expectedHours:'0',...changes}))data.set(k,v);return data;}
 test('settings authorize current actor/recipient, enforce bounds and reject stale edits',async()=>{
@@ -50,4 +54,23 @@ test('settings directory reads actual thresholds and returns only eligible minim
  profiles.set('scoped',{...manager,$id:'scoped',managerScope:'team'});profiles.set('counselor',{...manager,$id:'counselor',role:'counselor'});profiles.set('revoked',{...manager,$id:'revoked',revocationPending:'pending'});
  const rows=await service.taskEscalationSettings(manager);assert.deepEqual(rows,[{id:'manager',name:'Synthetic manager',hours:'24'},{id:'recipient',name:'Synthetic manager',hours:'0'}]);
  profiles.get('manager').active=false;await assert.rejects(()=>service.taskEscalationSettings(manager),rejects(403));
+});
+
+test('staff over the first directory page remain selectable without returning restricted profiles',async()=>{
+ for(let i=0;i<210;i++){
+  const id='staff'+String(i).padStart(3,'0');
+  profiles.set(id,{...manager,$id:id,managerScope:i===203?'team':'global'});
+ }
+ const results=await service.taskEscalationSettings(manager);
+ assert.equal(results.length,211);
+ assert.equal(results.at(-1).id,'staff209');
+ assert.equal(results.some(row=>row.id==='staff203'),false);
+ assert.deepEqual(Object.keys(results.at(-1)).sort(),['hours','id','name']);
+});
+test('a repeated page and access revoked mid-read cannot return a partial directory',async()=>{
+ for(let i=0;i<100;i++){const id='p'+i;profiles.set(id,{...manager,$id:id});}
+ simulatePage=all=>all.slice(0,100);
+ await assert.rejects(()=>service.taskEscalationSettings(manager),rejects(503));
+ simulatePage=all=>{profiles.get('manager').active=false;return all.slice(0,100);};
+ await assert.rejects(()=>service.taskEscalationSettings(manager),rejects(403));
 });

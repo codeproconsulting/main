@@ -1,0 +1,160 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
+import { fileURLToPath } from 'node:url';
+import {
+  calendarDays,
+  calendarLink,
+  inboxLink,
+  workOrigin,
+  overlappingBookings,
+} from '../app/admin/work-navigation.ts';
+
+const date = '2030-01-07';
+const a = {
+  id: 'a',
+  title: 'Synthetic meeting',
+  startsAt: '2030-01-07T18:00Z',
+  endsAt: '2030-01-07T19:00Z',
+  status: 'Booked',
+  owner: 'one',
+};
+const b = { ...a, id: 'b', startsAt: '2030-01-07T18:30Z', endsAt: '2030-01-07T20:00Z' };
+const c = { ...a, id: 'c', startsAt: '2030-01-07T20:00Z', endsAt: '2030-01-07T21:00Z' };
+
+test('the CRM week shows midnight-spanning appointments twice and excludes exact end boundaries', () => {
+  const days = calendarDays(date, [c, b, a]);
+  assert.equal(days.length, 7);
+  assert.deepEqual(days[0].items, [a, b]);
+  assert.deepEqual(days[1].items, [b, c]);
+  assert.equal(days[6].key, '2030-01-13');
+});
+test('overlap cues require two active bookings for the same known counselor in team and management views', () => {
+  assert.deepEqual([...overlappingBookings([a, b, c], 'all')], ['a', 'b']);
+  for (const scope of ['team', 'all']) {
+    assert.equal(overlappingBookings([a, { ...b, owner: 'two' }], scope).size, 0);
+    assert.equal(
+      overlappingBookings(
+        [
+          { ...a, owner: '' },
+          { ...b, owner: '' },
+        ],
+        scope,
+      ).size,
+      0,
+    );
+  }
+  assert.deepEqual(
+    [
+      ...overlappingBookings(
+        [
+          { ...a, owner: '' },
+          { ...b, owner: '' },
+        ],
+        'mine',
+      ),
+    ],
+    ['a', 'b'],
+  );
+  assert.equal(overlappingBookings([a, { ...b, status: 'Cancelled' }], 'mine').size, 0);
+});
+test('weekly day filters and correct paging mechanism survive detail navigation and updates', () => {
+  for (const scope of ['team', 'all', 'mine']) {
+    const link = calendarLink({ date, scope, page: 3, after: 'cursor', day: '2030-01-08' });
+    const origin = workOrigin(link.split('?')[1] + '&from=week', true);
+    assert.equal(origin.url, link);
+    assert.equal(workOrigin(origin.detailSearch, true).url, link);
+    assert.equal(link.includes('after=cursor'), scope === 'team');
+    assert.equal(link.includes('page=3'), scope !== 'team');
+    assert.ok(link.includes('day=2030-01-08'));
+  }
+});
+test('only fixed destinations and bounded parameters can be used as return links', () => {
+  assert.equal(workOrigin('?from=week&date=2030-01-07&scope=mine', false), null);
+  for (const from of [
+    'https://example.invalid',
+    'lead',
+    '//example.invalid',
+    '',
+    'week&date=2030-02-31&scope=mine',
+    'week&date=2030-01-08&scope=all',
+  ]) {
+    assert.equal(workOrigin('?from=' + from, true), null);
+  }
+  assert.equal(
+    workOrigin('?from=week&date=2030-01-07&scope=all&day=2030-01-14&after=x&page=21', true).url,
+    '/admin/appointments/week?date=2030-01-07&scope=all',
+  );
+  const saved = workOrigin('?from=reminders&view=unread&after=page2&next=outside', false);
+  assert.equal(saved.url, inboxLink('page2', true));
+  assert.deepEqual(workOrigin(saved.detailSearch, true), saved);
+  assert.equal(workOrigin('?from=reminders&view=bad&after=bad%2Fpage', true).url, '/admin/notifications');
+});
+
+test('rendered weekly and reminder routes keep the selected day, inbox scope and empty-page exit', async (t) => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const vite = await createServer({
+    root,
+    configFile: false,
+    plugins: [
+      {
+        name: 'router-for-tests',
+        resolveId(id) {
+          if (id === 'virtual:test-router') return '\0virtual:test-router';
+        },
+        load(id) {
+          if (id === '\0virtual:test-router') return "export {createMemoryRouter,RouterProvider} from 'react-router'";
+        },
+      },
+    ],
+    resolve: { alias: { '~': root + 'app' } },
+    server: { middlewareMode: true, hmr: false, ws: false },
+    esbuild: { jsx: 'automatic' },
+    logLevel: 'error',
+  });
+  t.after(() => vite.close());
+  const { createMemoryRouter, RouterProvider } = await vite.ssrLoadModule('virtual:test-router');
+  const render = async (file, search, loaderData) => {
+    const { default: Component } = await vite.ssrLoadModule('/app/admin/' + file + '.tsx');
+    const router = createMemoryRouter([{ id: 'test', path: '/', Component, loader: () => loaderData }], {
+      initialEntries: ['/' + search],
+      hydrationData: { loaderData: { test: loaderData } },
+    });
+    try {
+      return renderToStaticMarkup(React.createElement(RouterProvider, { router }));
+    } finally {
+      router.dispose();
+    }
+  };
+  const week = await render('appointment-week', '?day=2030-01-08&page=2', {
+    start: date,
+    end: '2030-01-14',
+    scope: 'all',
+    page: 2,
+    hasMore: true,
+    canViewAll: true,
+    appointments: [a, b, c],
+  });
+  assert.match(week, /Calendar scope/);
+  assert.ok(
+    week.includes('/admin/appointments/b?date=2030-01-07&amp;scope=all&amp;page=2&amp;day=2030-01-08&amp;from=week'),
+  );
+  assert.doesNotMatch(week, /\/admin\/appointments\/a\?/);
+  assert.match(week, /Next page/);
+  assert.match(week, /only the current page/);
+  const notices = [
+    { $id: 'notice', sourceId: 'b', kind: 'appointment', title: 'Synthetic notice', body: 'Synthetic', read: true },
+  ];
+  const unread = await render('notifications', '?after=older&view=unread', { notices, next: '' });
+  assert.match(unread, /This page is all read/);
+  assert.match(unread, /Newest reminders/);
+  assert.doesNotMatch(unread, /Synthetic notice|Older reminders/);
+  const page = await render('notifications', '?after=older&view=unread', {
+    notices: [{ ...notices[0], read: false }],
+    next: 'another',
+  });
+  assert.match(page, /\/admin\/appointments\/b\?after=older&amp;view=unread&amp;from=reminders/);
+  assert.match(page, /1 unread of 1/);
+});

@@ -1,6 +1,6 @@
 ---
 tags: [status, verification]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Implementation status
 
@@ -1627,3 +1627,7 @@ The old design paths now link to [[Design/Mobile Dashboard Execution]]. Previous
 ### 15 December · First native checkpoint
 
 `3bdbe7f` on local `mobile-staff` passed type checking, 527 tests, then 38 focused tests and lint after the expiry check was moved out of render. Both platform exports and all referenced assets are present. Android Expo Go used synthetic API data. The queued follow-up correction has a restart and retry renderer test. The signed device, live service and rollout checks remain separate. See [[Sessions/2026-12-15-mobile-implementation]].
+
+## 16 December 2026 · D4 daily work
+
+Mobile 0b54ea2 passed type checking, lint and 555 tests. The 15 daily workflow checks include reminder to closed history and back, cross-midnight overlaps, rescheduling, cancellation, lost responses, wrong IDs and versions, checklist holds and manager conflicts. Two expiry boundaries are independently covered. CRM passed type checking, 1,151 tests and production build. Isolated Chrome verified the escalation review, case type, deadlines and snooze preview. No live deployment or device acceptance. See [[Changes/2026-12-16]].

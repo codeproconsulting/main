@@ -1,6 +1,6 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # File map
 
@@ -1287,3 +1287,9 @@ Mobile `src/Finance.tsx` presents the M005 loaded-period summary and expense led
 | Delivery | `scripts/document-email.mjs` and its `.d.mts` declaration, `scripts/appwrite-schema.mjs`, `email-outbox.mjs` and `email-worker.mjs`, `app/admin/email-delivery.server.ts` and `email-delivery.tsx` |
 | CRM tests | `tests/consultation-form.test.mjs`, `consultations.test.mjs`, `manual-leads.test.mjs`, `mobile-api.test.mjs`, `document-email.test.mjs`, `document-email-web.test.mjs` |
 | Native sibling | `src/NativeWorkspace.tsx`, `Consultations.tsx`, `consultation-attempt.ts`, `ConsultationReport.tsx`, `PersonalConsultations.tsx`, `ApplicationChecklistTemplates.tsx`, `DocumentEmail.tsx` and `mobile-api.ts`. See [[Sessions/2026-12-15-mobile-implementation]]. |
+
+## Daily work · 16 December 2026
+
+- `app/admin/work-navigation.ts` supports `appointment-week.tsx`, `notifications.tsx`, `task-detail.tsx` and `work.tsx`. `case-progress-fields.tsx` and `task-action-form.tsx` show the consequences of time and stage changes.
+- `app/admin/escalation-directory.server.ts` supplies paged staff reads. `escalation-editor.tsx` participates in the existing settings action. See `tests/work-navigation.test.mjs` and `tests/task-escalation.test.mjs`.
+- The mobile sibling adds `src/daily-operations.ts` and `tests/daily-operations.test.mjs`. [[Sessions/2026-12-15-mobile-implementation#Daily work and reminders]] records the connection to the workspace.

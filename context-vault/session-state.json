@@ -4,7 +4,7 @@
   "sessionId": "2026-12-15-mobile-implementation",
   "sessionStatus": "in_progress",
   "activeFeature": "UI-MOBILE-DASHBOARD",
-  "objective": "Finish the connected native staff workflows and approved CRM counterparts. Continue daily operations, then scoped management, editorial and release checks using the single mobile guide.",
+  "objective": "Finish management, reporting, publishing and recovery workflows across the native staff app and approved CRM counterparts. Preserve role checks, drafts and release boundaries.",
   "scope": [
     "Mobile implementation in ../Proconsulting-App and approved CRM workflows in this checkout, one connected feature at a time.",
     "Keep the single design guide, delivery evidence and both context vaults current."
@@ -41,8 +41,8 @@
     {
       "id": "D4-OPERATIONS",
       "description": "Connect reminders, tasks, history, appointments and applications to saved and interrupted states.",
-      "status": "pending",
-      "evidence": "Today and the offline queue share state. Continue with the daily tool routes."
+      "status": "passed",
+      "evidence": "Mobile 0b54ea2 passed type checking, lint and 555 tests. The 15 daily workflow checks include reminder to closed history and back, cross-midnight overlaps, rescheduling, cancellation, lost responses, wrong IDs and versions, checklist holds and manager conflicts. Two expiry boundaries are independently covered. CRM passed type checking, 1,151 tests and production build. Isolated Chrome verified the escalation review, case type, deadlines and snooze preview."
     },
     {
       "id": "D5-MANAGEMENT",
@@ -66,23 +66,24 @@
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue D4 with the reminder to task, history and appointment or application path. Reuse the mounted shell, expiry, offline and version checks.",
+      "action": "Continue D5. Give each management report a precise scope and coverage, guard competing reads and CSV shares, and preserve editable settings on conflict.",
       "files": [
-        "../Proconsulting-App/src/Reminders.tsx",
-        "../Proconsulting-App/src/FollowUpHistory.tsx",
-        "../Proconsulting-App/src/SavedAgenda.tsx",
-        "../Proconsulting-App/src/Appointments.tsx",
-        "../Proconsulting-App/src/Applications.tsx"
+        "../Proconsulting-App/src/ConnectionReport.tsx",
+        "../Proconsulting-App/src/IntakeReport.tsx",
+        "../Proconsulting-App/src/ApplicationCohorts.tsx",
+        "../Proconsulting-App/src/ChecklistTemplateSettings.tsx",
+        "../Proconsulting-App/src/MessageTemplateSettings.tsx",
+        "../Proconsulting-App/src/PartnerSettings.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "Apply D5 and D6 to the remaining report, settings, editorial and restricted tools. Preserve release gates, then continue approved independent source work.",
+      "action": "Complete the D6 editorial, team and local queue workflows. Gather available D7 evidence and distinguish outstanding external checks.",
       "files": [
-        "../Proconsulting-App/src/ConnectionReport.tsx",
-        "../Proconsulting-App/src/ChecklistTemplateSettings.tsx",
         "../Proconsulting-App/src/ArticleLibrary.tsx",
-        "../Proconsulting-App/src/TeamCalendar.tsx"
+        "../Proconsulting-App/src/ArticlePublicationEditor.tsx",
+        "../Proconsulting-App/src/TeamCalendar.tsx",
+        "../Proconsulting-App/src/PendingFollowUps.tsx"
       ]
     }
   ],
@@ -96,35 +97,36 @@
   "externalState": {
     "gitBranch": "crm-workspace",
     "mobileDashboardDesign": "Source implementation approved. The HTML and PDF remain reference artefacts.",
-    "nativeSource": "Local mobile-staff 7c57d5d. All 539 tests, type checking, lint, both local exports and archive checks passed. No mobile remote, cloud build or OTA.",
+    "nativeSource": "Local mobile-staff 0b54ea2. 555 tests, lint and type checking passed. Existing 1.0.5 archives predate these edits until the next combined export. No mobile remote or distribution.",
     "emulatorControl": "Earlier synthetic Android Expo Go evidence only on the authorised emulator. Physical-device and signed acceptance deferred.",
     "production": "No production verification, deployment, import or release. See [[06 Deployment]] and [[History/Checkpoint reference]].",
-    "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact."
+    "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
+    "dailyOperations": "Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T18:21:34.711Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mT4SIA/typecheck.log"
+      "checkedAt": "2026-12-16T05:08:08.856Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2HBKWf/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T18:22:35.754Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mT4SIA/test.log"
+      "checkedAt": "2026-12-16T05:09:06.249Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2HBKWf/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-15T18:22:43.171Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mT4SIA/build.log"
+      "checkedAt": "2026-12-16T05:09:13.324Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-2HBKWf/build.log"
     }
   ],
-  "updatedAt": "2026-12-15T18:22:43.398Z",
+  "updatedAt": "2026-12-16T05:09:19.690Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -365,8 +367,8 @@
       "D7"
     ],
     "status": "implementation",
-    "nextNativeBatch": "D4",
+    "nextNativeBatch": "D5",
     "historyIndex": "context-vault/History/Checkpoint reference.md"
   },
-  "verifiedSourceFingerprint": "2f60f92895df8c1a53056e6ebf923c9db3fb6d8ea516e353800cfc21fadb1990"
+  "verifiedSourceFingerprint": "f0063db25720d461f4ece6c9cea88c0ddacd82a992119d8ae8b63ead1260ea1a"
 }

@@ -1,6 +1,6 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Decisions
 
@@ -1148,3 +1148,7 @@ The user requested actual mobile source. Keep the short original-colour logo on 
 ## Consent-controlled checklist email · 15 December 2026
 
 Logging a request and setting an internal reminder remain separate from contacting the customer. A customer email is a fixed-template, staff-approved action under a current application. An expiring, server-signed preview and a single predecessor-bound private job prevent unreviewed substitutions and duplicate submissions. Timing changes to contact preference, document state or scope invalidate delivery. Only explicit email permission and an email contact channel are eligible. Use Resend for provider delivery. Keep browser and mobile capability flags off until private target and provider acceptance. See [[06 Deployment]].
+
+## Calendar, deadlines and escalation · 16 December 2026
+
+Show cross-midnight meetings on every overlapping office day, with the exact end excluded. Warn only about simultaneous booked appointments for the same counselor on this page. Confirm conflicts on the server. Keep calendar, inbox and task changes separate. An unconfirmed write requires a read before any subsequent attempt. Never clear application details to start a reminder edit.

@@ -1,6 +1,6 @@
 ---
 tags: [roadmap, implementation]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Roadmap
 
@@ -196,3 +196,7 @@ MOB-39 next connects explicit queueing to LeadTimeline, preserving the original 
 ## MOB-39 connected native workflow
 
 MOB-39 connected acceptance is in final verification. One explicit remaining offline gap is note creation from a saved enquiry after cold offline start: current queueing requires an already loaded online form and server nonce. Keep that as the next named source workflow, with current permission checks and no fresh-ID uncertain retry.
+
+## Daily work · 16 December 2026
+
+The connected D4 workflow passed local source checks. [[Session Wall]] owns unfinished work. The remaining target and release limits in [[06 Deployment]] continue to apply.

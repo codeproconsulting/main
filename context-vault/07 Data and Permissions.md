@@ -1,6 +1,6 @@
 ---
 tags: [data, permissions, appwrite]
-updated: 2026-10-29
+updated: 2026-12-16
 ---
 # Data and permissions
 
@@ -551,3 +551,7 @@ Staged `inactivity_review_policy` contains only enablement, days, coverage start
 Only a random reference and digest persist across a mobile restart or same-tab reload. The lookup uses the active recorder and the accessible enquiry, excludes raw staff IDs from the receipt, and cannot reassign credit. A missing receipt is inconclusive. A stale team scope is denied.
 
 Document emails require active non-restricted CRM access to the case and its current parent. Counsellors need both assigned to them. The recipient comes from the CRM and must have an affirmative email preference, no contact ban and no recorded bounce or complaint. Previews are transient and excluded from offline storage. Outbox payloads and approval metadata are private. A scoped status check returns no address, message body, approval, actor or provider ID. The requester or a permitted manager can cancel before the claim. Keep worker logs aggregate-only. See [[04 Decisions]] and [[06 Deployment]].
+
+## Daily operations · 16 December 2026
+
+The escalation directory scans active management profiles by cursor, filters out team-only and revoked accounts, and rechecks the viewer between reads. Return parameters can select only existing list scopes. Each destination still authorises the record. Mobile rejects mismatched linked identities and removes saved rows on expiry. Offline review never emits a live change.

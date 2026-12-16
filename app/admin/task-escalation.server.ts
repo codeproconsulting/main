@@ -1,4 +1,5 @@
-import {AppwriteError,getDocument,listDocuments,query,updateDocument} from '~/lib/appwrite.server';
+import {escalationDirectory} from './escalation-directory.server';
+import {AppwriteError,getDocument,updateDocument} from '~/lib/appwrite.server';
 import {allow,audit,definitiveWriteRejection,field,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
 import {canManage,type Staff} from './domain';
 
@@ -24,8 +25,5 @@ export async function saveTaskEscalation(staff:Staff,form:FormData){
 }
 
 export async function taskEscalationSettings(staff:Staff){
- allow(staff.active&&canManage(staff)&&!staff.revocationPending);
- const roster=await listDocuments<Staff>('staff',[query('equal','active',[true]),query('limit',undefined,[100])]);
- const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&canManage(actor)&&!actor.revocationPending);
- return roster.documents.filter(person=>person.active&&canManage(person)&&!person.revocationPending).map(person=>({id:person.$id,name:person.name,hours:person.overdueHours||'0'}));
+ return escalationDirectory(staff,person=>({id:person.$id,name:person.name,hours:person.overdueHours||'0'}));
 }

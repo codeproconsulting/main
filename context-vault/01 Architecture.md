@@ -1,6 +1,6 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Architecture
 
@@ -1255,3 +1255,7 @@ Today and Tasks subscribe to a status index read from the same account-bound dev
 The shared consultation service derives a single record identity from recorder, enquiry and original random submission. Browser and mobile status checks look up that identity without writing. Active staff, team membership and enquiry visibility are checked around the lookup. The historical counsellor remains independent of current assignment.
 
 The CRM and email worker share `scripts/document-email.mjs`. Web and mobile submit a category and current versions. The server constructs an expiring approval for the fixed message, recipient, actor, permissions and document state. A queue request requires explicit confirmation. A single private outbox creation records the approval and actor, linking to the previous request for that case and category. Repeating an approval reads the same entry. The worker claims the row under the enquiry lock and rechecks eligibility under enquiry and staff locks before sending. Provider acceptance and signed delivery events remain separate. See [[07 Data and Permissions]] and [[06 Deployment]].
+
+## Daily work across clients · 16 December 2026
+
+The web calendar and reminder inbox rebuild safe return links from a small set of query parameters. The mobile shell owns the selected week, inbox page and history scope. Both use office day boundaries, staff display times and explicit page coverage. Escalation settings share a paged directory with first-response settings. CRM writes still verify actor, recipient and expected values. See [[Changes/2026-12-16]].

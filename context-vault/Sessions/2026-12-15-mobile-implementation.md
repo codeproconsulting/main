@@ -1,6 +1,6 @@
 ---
 tags: [session, mobile, implementation]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Native staff dashboard implementation
 
@@ -16,7 +16,8 @@ Mobile `3bdbe7f` is local on `mobile-staff`. The Expo project has no Git remote.
 | D2 owner Finance | Ledger, amount and calendar, yearly totals, budget and receipt controls, saved device drafts, server period validation and confirmed-void cleanup. Earlier ref lint failures resolved. | Disposable target and signed device for real storage, currency adoption, receipts, recovery and role isolation. |
 | D3 records | Search, pipeline, contact context, creation, workload and owner review. Explicit assignment leaves historical consultation attribution independent of current ownership. | Finish connected historical-credit and uncertain assignment checks and remaining linked-record states. |
 | Offline work | Both lists show account-specific pending status. Review is reachable after restoring the workspace and on reconnect. Unknown delivery preserves the submission. Only confirmation removes the open item. | Repeat the corrected review and sync flow on a signed client when that gate resumes. |
-| D4–D7 | Existing operational, reporting and editorial features inherit common colours. Route-specific layout, interruption and release checks are separate. | Use the current next action rather than restarting D1. |
+| D4 daily operations | See [[#Daily work and reminders]]. | Signed and target checks are separate. |
+| D5–D7 | Existing operational, reporting and editorial features inherit common colours. Route-specific layout, interruption and release checks are separate. | Use the current next action rather than restarting D1. |
 
 ## Evidence
 
@@ -36,3 +37,7 @@ Native `7c57d5d` extends `3bdbe7f` on the local `mobile-staff` branch. Open an e
 The approved CRM follow-on adds a default-off checklist preview, explicit permission confirmation, duplicate-safe queue, cancellation and scoped status to both clients. The API shares the eligibility rules with the Resend worker. Synthetic tests exercised contact withdrawal, account and document changes, invalidated previews, time windows, duplicate and interrupted requests, cancellation after worker selection, provider retries and delivery events. The manual request log remains independent.
 
 Native type checking and lint passed, 61 focused checks and all 539 tests passed. Local Android and iOS exports matched their archived bundles. The source archive contains 547 entries. The 13-image gallery remains evidence for the earlier synthetic dashboard only. An initial native lint failure was corrected by resetting report state at the account boundary. An initial CRM regression run rejected inconsistent team-manager fixture data. The fixture now reflects the current role and includes explicit denial after scope changes. No production, account, payment, import or distribution operation took place.
+
+## Daily work and reminders
+
+Mobile 0b54ea2 passed type checking, lint and 555 tests. The 15 daily workflow checks include reminder to closed history and back, cross-midnight overlaps, rescheduling, cancellation, lost responses, wrong IDs and versions, checklist holds and manager conflicts. Two expiry boundaries are independently covered. CRM passed type checking, 1,151 tests and production build. Isolated Chrome verified the escalation review, case type, deadlines and snooze preview. Staff can see selected-day and partial-page coverage, estimate a snooze, compare a conflicted escalation, and review meeting and case changes before saving. The online case editor keeps details separate from progress and no longer resets its unsaved fields when a child holds the form. Reconnecting is required to refresh the saved view after a write. See [[../Changes/2026-12-16]].

@@ -1,6 +1,6 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Deployment
 
@@ -1312,3 +1312,7 @@ The sibling `mobile-staff` branch has no Git remote. Local archive, synthetic An
 ## Consultation recovery and customer request email · 15 December 2026
 
 The source checkpoint introduces a read-only consultation confirmation endpoint using the existing collection. Phones detect it through the history response. Older servers retain same-reference retry. The separate document email capability needs matching web, API and worker code, private additive outbox fields and a case/category index, approved sender, suppression events, shared signing secret and independent web/mobile opt-ins. The rollout, test and pause sequence is in [CRM deployment](../deploy/CRM-DEPLOYMENT.md#customer-document-email-through-resend). No worker was run against a target, no schema was applied and no email was sent. The signed mobile runtime, VPS and Ghost cutover remain separate release decisions.
+
+## Daily workflows · 16 December 2026
+
+The web and mobile source changes use existing routes and permissions. No new schema, worker or scheduling changes. For a future release, check a scoped calendar page and reminder return link, a conflicted escalation, a changed case deadline, expiry and a lost save on a test account. The isolated checks are recorded in [[Changes/2026-12-16]].

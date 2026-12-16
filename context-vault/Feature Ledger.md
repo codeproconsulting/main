@@ -9,7 +9,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
-| UI-MOBILE-DASHBOARD | [[Design/Mobile Dashboard Execution]] | Native execution active. D1, D2 and D3 source checkpoints are recorded in [[Sessions/2026-12-15-mobile-implementation]]. Continue with the first unfinished connected path on the wall. |
+| UI-MOBILE-DASHBOARD | [[Design/Mobile Dashboard Execution]] | Native execution active. D1 through D4 source checkpoints are recorded in [[Sessions/2026-12-15-mobile-implementation]]. Continue with the first unfinished connected path on the wall. |
 | UI-M2-FINANCE-DRAFTS | Owner expense entry and recovery | Incorporated in native `3bdbe7f`. The ref lint finding is resolved. Failure, retry and local cleanup are covered in source checks. Real storage and signed device acceptance remain open. |
 | FIN-PKR-01 | PKR reporting | Web and mobile contracts staged. Confirm runtime, budgets, historical currency, old clients and recovery before adoption. Never relabel GBP. See `deploy/FINANCE-PKR.md`. |
 | UI-W0/W1 | [[Web UI Redesign]] | Approved and paused. Local baseline, role and error evidence in [[Sessions/2026-12-13-web-redesign]]. Accessibility, remaining states and target acceptance are open. |
