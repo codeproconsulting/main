@@ -1,3 +1,4 @@
+import {officeToday} from "./office-date";
 import {documentEmail,documentEmailEnabled} from './document-email.server';
 import {acknowledgePaymentReview,createPaymentReference,inspectPaymentChange,pendingPaymentWork,listPaymentReferences,paymentReferenceHistory,paymentStatuses,updatePaymentReferenceStatus} from './payment-reference.server';
 import {followUpOwners} from "./follow-up-owners.server";
@@ -47,7 +48,7 @@ import {mobileArticle,mobileArticles,mobileArticleCanonical,mobileArticleFeature
 import {mobileArticleBlocks} from "./mobile-article-blocks.server";
 import type {VisualStructureOperation} from "./mobile-visual-blocks.server";
 import {mediaForm,setMobileMediaVisibility,uploadMobileMedia} from "./media.server";
-import {appendMobileContent,createMobilePost,duplicatePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,updateArticleCanonical,updateArticleFeatured,updateArticleImageDetails,updateArticleSocial,updateArticleTags,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
+import {requestEditorialReview,previewMobileVisual,appendMobileContent,createMobilePost,duplicatePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,updateArticleCanonical,updateArticleFeatured,updateArticleImageDetails,updateArticleSocial,updateArticleTags,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
 import {lostReasonReport,exportLostReasons,agedEnquiries,enquiryAge,exportIntake,exportLeads,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
@@ -743,12 +744,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED!=="true")return reply({error:"Finance export is unavailable."},404);const refresh=()=>mobileStaff(request),staff=await refresh(),year=new URL(request.url).searchParams.get("year")||"";const result=await exportExpenseYear(staff,year,refresh);return reply({csv:await result.text()});
     }
     if (params.resource === "finance-year") {
-      const year = new URL(request.url).searchParams.get("year") || String(new Date().getUTCFullYear());
+      const year = new URL(request.url).searchParams.get("year") || officeToday().slice(0,4);
       const staff=await mobileStaff(request),report=await expenseYear(staff,year),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({...report,nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true"});
     }
     if (params.resource === "finance") {
       const staff = await mobileStaff(request);
-      const month = new URL(request.url).searchParams.get("month") || new Date().toISOString().slice(0, 7);
+      const month = new URL(request.url).searchParams.get("month") || officeToday().slice(0,7);
       const report=await expenseMonth(staff,month),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({ ...report,paymentRecoveryAvailable:process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_PAYMENT_RECOVERY_QUEUE_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_RECOVERY_QUEUE_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true',nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true",draftAvailable:process.env.CRM_MOBILE_FINANCE_DRAFT_ENABLED==="true",filteredExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true"&&process.env.CRM_MOBILE_FINANCE_FILTERED_EXPORT_ENABLED==="true",receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
     }
     if(params.resource==="lead-activity-history"){
@@ -897,6 +898,19 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).join(',')!=='entries'||!Array.isArray(body.entries))return reply({error:'Invalid archive selection.'},400);
       return reply(await bulkArchiveArticles(staff,body.entries,refresh));
     }
+    if(params.resource==='article-visual-preview'){
+      if(process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true')return reply({error:'Visual editing is not enabled.'},404);
+      if(request.method!=='POST')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article');
+      const body=await boundedBody(request,2*1024*1024,'Article preview').then(blob=>blob.text()).then(text=>{try{return JSON.parse(text);}catch{return null;}});
+      if(!body||typeof body!=='object'||Array.isArray(body)||!Number.isSafeInteger(body.version))return reply({error:'Invalid preview.'},400);
+      const keys=Object.keys(body).sort().join(',');
+      if(keys==='changes,version'&&Array.isArray(body.changes))return reply(await previewMobileVisual(staff,id,body.version,body.changes,refresh));
+      if(keys!=='operation,version'||!body.operation||typeof body.operation!=='object'||Array.isArray(body.operation))return reply({error:'Choose one change to preview.'},400);
+      if(['video','video-edit','video-delete'].includes(body.operation.type)&&process.env.CRM_MOBILE_ARTICLE_VIDEO_ENABLED!=='true')return reply({error:'Video insertion is unavailable.'},404);
+      return reply(await previewMobileVisual(staff,id,body.version,[],refresh,body.operation as VisualStructureOperation));
+    }
     if(params.resource==='article-visual-structure'){
       if(process.env.CRM_MOBILE_ARTICLE_VISUAL_ENABLED!=='true')return reply({error:'Visual editing is not enabled.'},404);
       if(request.method!=='PATCH')return reply({error:'Method not allowed.'},405);
@@ -1028,6 +1042,15 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null),keys=['version','heading','text'];
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==keys.length||keys.some(key=>!Object.hasOwn(body,key)))return reply({error:'Invalid article content.'},400);
       return reply(await appendMobileContent(staff,id,body as MobileAppendInput,refresh));
+    }
+    if(params.resource==='article-review'){
+      if(process.env.CRM_MOBILE_ARTICLE_PUBLICATION_ENABLED!=='true')return reply({error:'Editorial review is not enabled.'},404);
+      if(request.method!=='POST')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),id=recordId(request,'article');
+      const body=await boundedBody(request,2048,'Article review').then(blob=>blob.text()).then(text=>{try{return JSON.parse(text);}catch{return null;}});
+      if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).length!==1||!Object.hasOwn(body,'version')||!Number.isSafeInteger(body.version))return reply({error:'A current article version is required.'},400);
+      return reply(await requestEditorialReview(staff,id,{version:body.version},refresh));
     }
     if(params.resource==='article-publication'){
       if(process.env.CRM_MOBILE_ARTICLE_PUBLICATION_ENABLED!=='true')return reply({error:'Article publication is not enabled.'},404);

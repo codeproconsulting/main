@@ -11,6 +11,8 @@
     "appwrite:setup": "node scripts/setup-appwrite.mjs --apply",
     "context:sync": "node scripts/sync-context-vault.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "preview:paired": "node scripts/open-paired-preview.mjs",
+    "preview:check": "node scripts/check-paired-preview.mjs",
     "session:status": "node scripts/session-wall.mjs",
     "session:verify": "node scripts/session-wall.mjs --verify",
     "espo:review": "node scripts/espo-lead-review.mjs",

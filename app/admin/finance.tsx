@@ -1,3 +1,4 @@
+import {officeToday} from "./office-date";
 import { useEffect, useRef, useState } from "react";
 import { copyExpenseDraft, filterExpenses, type ExpenseFilters } from "~/lib/expense-search";
 import { randomUUID } from "node:crypto";
@@ -11,7 +12,7 @@ import { ActionError, PageHeading, Submit } from "./ui";
 const formatExpense = (amount: number, currency: "GBP" | "PKR") => new Intl.NumberFormat("en-GB", {style:"currency", currency, minimumFractionDigits:2, maximumFractionDigits:2}).format(amount / 100);
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const month = new URL(request.url).searchParams.get("month") || new Date().toISOString().slice(0, 7);
+  const month = new URL(request.url).searchParams.get("month") || officeToday().slice(0,7);
   const staff=await requireStaff(request),report=await expenseMonth(staff,month),current=await requireStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));
   return data({ ...report, paymentRecoveryAvailable:process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_PAYMENT_RECOVERY_QUEUE_ENABLED==='true', submissionId: randomUUID(), categories: expenseCategories, paymentMethods: expensePaymentMethods }, {
     headers: { "Cache-Control": "private, no-store" },

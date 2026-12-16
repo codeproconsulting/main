@@ -1,3 +1,4 @@
+import {editorialHints,publicationEffect,scheduledInstant} from './publication';
 import { randomUUID } from "node:crypto";
 import { useEffect,useRef,useState } from "react";
 import { Form,Link,data,redirect,useActionData,useBlocker,useLoaderData,useNavigation,useSearchParams } from "react-router";
@@ -44,12 +45,29 @@ function EditorForm({recoveryAvailable,name,publisher,post,imageAlt:initialAlt,d
   const [author,setAuthor]=useState(post?.author??name), [excerpt,setExcerpt]=useState(post?.excerpt??"");
   const [image,setImage]=useState(post?.image??""), [imageAlt,setImageAlt]=useState(initialAlt);
   const [metaTitle,setMetaTitle]=useState(post?.metaTitle??""), [metaDescription,setMetaDescription]=useState(post?.metaDescription??"");
+  const [schedule,setSchedule]=useState(post?.status==='scheduled'?post.publishedAt:'');
+  const scheduled=status==='scheduled'?scheduledInstant(schedule):undefined;
+  const hints=editorialHints({author,title,excerpt,image:!!image,alt:!!imageAlt?.trim(),metaTitle,metaDescription});
   const publisherRequired=Boolean(post && ["published","scheduled"].includes(post.status) && !publisher);
   const readOnly=publisherRequired||saving||editorBusy||recoveryBusy||Boolean(auxDraft)||Boolean(result?.uncertain);
   const submitAux=(name:string,event:React.FormEvent<HTMLFormElement>)=>{
     if(dirty||saving||editorBusy||recoveryBusy||result?.uncertain||(auxDraft&&auxDraft!==name)){event.preventDefault();return;}
     submitting.current=true;queueMicrotask(()=>{submitting.current=false;});
   };
+  function submitArticle(event:React.FormEvent<HTMLFormElement>){
+    if(readOnly){event.preventDefault();return;}
+    if(status==='scheduled'&&(!scheduled||Date.parse(scheduled)<=Date.now())){
+      event.preventDefault();
+      const input=event.currentTarget.elements.namedItem('publishedAt');
+      if(input instanceof HTMLInputElement){
+        input.setCustomValidity('Choose a valid future time with a UTC offset.');
+        input.reportValidity();
+      }
+      return;
+    }
+    submitting.current=true;
+    queueMicrotask(()=>{submitting.current=false;});
+  }
   const markEdited=()=>{setDirty(true);setEditSequence(value=>value+1);};
   const autosave=useArticleAutosave(recoveryAvailable&&post?post.$id:undefined,post?.version??0,editSequence,readOnly,editorForm);
   async function applyRecovery(content:RecoveryContent){
@@ -71,7 +89,7 @@ function EditorForm({recoveryAvailable,name,publisher,post,imageAlt:initialAlt,d
     {editorBusy&&<p className="crm-muted" role="status">Preparing article preview…</p>}
     {recoveryAvailable&&post&&<ArticleRecovery id={post.$id} disabled={unsaved||readOnly} onApply={applyRecovery} onBusyChange={setRecoveryBusy} onApplied={autosave.resume} onDiscarded={autosave.discarded} onDiscardFailure={autosave.stop}/>}
     {recoveryAvailable&&post&&autosave.message&&<p role="status" className="crm-muted">{autosave.message}</p>}
-    <Form ref={editorForm} method="post" className="crm-editor-grid" onSubmit={e=>{if(readOnly){e.preventDefault();return;}submitting.current=true;queueMicrotask(()=>{submitting.current=false;});}}>
+    <Form ref={editorForm} method="post" className="crm-editor-grid" onSubmit={submitArticle}>
       <input type="hidden" name="version" value={post?.version??0}/>
       <section className="crm-panel crm-padded crm-form crm-writing">
         <label>Article title<input name="title" required maxLength={300} value={title} readOnly={readOnly} onChange={e=>{
@@ -88,8 +106,14 @@ function EditorForm({recoveryAvailable,name,publisher,post,imageAlt:initialAlt,d
           <label>Section<select name="section" value={section} onChange={e=>setSection(e.target.value)}>{["education","immigration","general"].filter(s=>!post||s===post.section).map(s=><option key={s}>{s}</option>)}</select></label>
           <label>URL slug<input required name="slug" value={slug} readOnly={Boolean(post)} pattern="([a-z0-9]+-)*[a-z0-9]+" maxLength={200} onChange={e=>{setCustomSlug(true);setSlug(e.target.value);}}/></label>
           <label>Author<input name="author" value={author} maxLength={200} onChange={e=>setAuthor(e.target.value)}/></label>
-          <label>Status<select name="status" value={status} onChange={e=>setStatus(e.target.value)}>{["draft","review",...(publisher||readOnly?["published","scheduled"]:[]),"archived"].map(s=><option key={s}>{s}</option>)}</select></label>
-          <label hidden={status!=="scheduled"}>Scheduled publish date (with timezone)<input disabled={status!=="scheduled"} required={status==="scheduled"} name="publishedAt" defaultValue={post?.publishedAt} placeholder="2030-11-02T09:00:00+05:00"/></label>
+          <label>Status<select name="status" value={status} onChange={e=>setStatus(e.target.value)}>{["draft","review",...(publisher||publisherRequired?["published","scheduled"]:[]),"archived"].map(s=><option key={s}>{s}</option>)}</select></label>
+          <label hidden={status!=="scheduled"}>Scheduled publish date (with timezone)<input disabled={status!=="scheduled"} required={status==="scheduled"} name="publishedAt" value={schedule} onChange={event=>{event.target.setCustomValidity("");setSchedule(event.target.value);}} placeholder="2030-11-02T09:00:00+05:00"/></label>
+          <section className="crm-snippet" aria-label="Publication review">
+            <strong>{post?.status||'New'} → {status}</strong>
+            <p>{publicationEffect(post?.status||'draft',status)}</p>
+            {status==='scheduled'&&<p role="status">{scheduled?`Scheduled in UTC · ${scheduled}`:'Enter a future date, time and UTC offset.'}</p>}
+            {!!hints.length&&<details><summary>{hints.length} editorial notes</summary><ul>{hints.map(hint=><li key={hint}>{hint}</li>)}</ul></details>}
+          </section>
           {!readOnly&&<Submit>Save article</Submit>}
         </fieldset>
         {post&&<Link to={`/admin/blogs/${post.$id}/history`}>Revision history →</Link>}

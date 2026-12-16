@@ -8,17 +8,18 @@ updated: 2026-12-16
 
 ## Native source checkpoint
 
-Mobile `3bdbe7f` is local on `mobile-staff`. The Expo project has no Git remote. The approved native source replaces the earlier design-only state. Installation, signed binaries, real-device acceptance, cloud builds, provider operations and OTA publication remain separate.
+Current native source `20ecafb` follows the original `3bdbe7f` on local `mobile-staff`. The Expo project has no Git remote. The approved native source replaces the earlier design-only state. Installation, signed binaries, real-device acceptance, cloud builds, provider operations and OTA publication remain separate.
 
 | Scope | Source and observed behaviour | Remaining evidence |
 |---|---|---|
 | D1 opening, tabs and Today | `src/ui/Theme.tsx`, `Kit.tsx`, `TabBar.tsx`, `use-tab-request.ts`, `daily-work.ts` and `TodayAgenda.tsx`. Restoration starts behind the short original logo on white. Warm navigation skips the intro. Ready tabs open immediately. Current actions prioritise a current or imminent appointment and overdue work. | Signed launch and platform accessibility matrix. |
 | D2 owner Finance | Ledger, amount and calendar, yearly totals, budget and receipt controls, saved device drafts, server period validation and confirmed-void cleanup. Earlier ref lint failures resolved. | Disposable target and signed device for real storage, currency adoption, receipts, recovery and role isolation. |
-| D3 records | Search, pipeline, contact context, creation, workload and owner review. Explicit assignment leaves historical consultation attribution independent of current ownership. | Finish connected historical-credit and uncertain assignment checks and remaining linked-record states. |
+| D3 records | Search, pipeline, contact context, creation, workload and owner review. Explicit assignment leaves historical consultation attribution independent of current ownership. | Historical credit and uncertainty paths passed local checks. Target-backed permissions and restoration still need a device. |
 | Offline work | Both lists show account-specific pending status. Review is reachable after restoring the workspace and on reconnect. Unknown delivery preserves the submission. Only confirmation removes the open item. | Repeat the corrected review and sync flow on a signed client when that gate resumes. |
 | D4 daily operations | See [[#Daily work and reminders]]. | Signed and target checks are separate. |
 | D5 management | See [[#Reports and settings]]. | Optional template fields need the upgraded CRM. |
-| D6–D7 | Existing operational, reporting and editorial features inherit common colours. Route-specific layout, interruption and release checks are separate. | Use the current next action rather than restarting D1. |
+| D6 publishing and recovery | [[#Publishing and pending work]]. Versioned editor preview and review, role boundaries and scoped queues passed local checks. | Target flags and real storage remain separate. |
+| D7 acceptance | [[../Changes/2026-12-16#D6 and the paired preview]]. One Mac runs a shared local CRM and native Android screens. | Device lifecycle, platform accessibility, upgrade, signing and designated backend still open. |
 
 ## Evidence
 
@@ -46,3 +47,9 @@ Mobile 0b54ea2 passed type checking, lint and 555 tests. The 15 daily workflow c
 ## Reports and settings
 
 Native ffae01b passed type checking, lint and 571 tests. Full CRM verification passed type checking, 1,155 tests and production build. Offline isolated Chrome exercised field insertion, review, validation, stale drafts, blocked handoff, changed enquiry versions and anchored deadline navigation. Source checks cover complete, partial and zero bases, changing filters mid-read, access after backgrounding and preserving settings drafts. The workspace retains applied reporting periods, selected deadlines and current partner search. Checklists, partners and templates use an explicit review. Unknown acknowledgements retain the draft and stop retries. Custom fields validate choices and role restrictions. Timezone examples share one instant. No sending or production changes.
+
+## Publishing and pending work
+
+Native `20ecafb` and this CRM checkpoint connect private article changes, review and publisher decisions. The D6 branch also includes role-restricted team views, pending work across six account-bound stores, finance defaults on the Karachi office calendar and Android keyboard handling. The real API and preview are separate. [Paired setup](../../docs/PAIRED-PREVIEW.md) · [[../Changes/2026-12-16#D6 and the paired preview]] · [[../Session Wall]].
+
+The app and CRM are ready for local review. Earlier gallery or project version references above describe their original checkpoints. The [device checklist](../../../Proconsulting-App/docs/DEVICE-ACCEPTANCE.md) and [[../Design/Mobile Dashboard Execution#D7 release evidence]] own the remaining tests. No main-branch promotion, live rollout or installed Staff update is implied.

@@ -1,0 +1,228 @@
+// Exercise the mobile checkout's actual client against the compiled local CRM.
+import { fork } from 'node:child_process';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const native = resolve(root, '../Proconsulting-App');
+const child = fork(resolve(root, 'tests/helpers/paired-preview.mjs'), ['--ephemeral'], {
+  cwd: root,
+  env: { PATH: process.env.PATH },
+  stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+});
+const stages = [];
+const deadline = AbortSignal.timeout(60000);
+const stopped = once(child, 'exit');
+async function run() {
+  const [ready] = await Promise.race([once(child, 'message', { signal: deadline }), stopped]);
+  const base = ready?.origin;
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base)) throw Error('Build CRM first');
+  async function local(path, options = {}) {
+    const dest = new URL(path, base);
+    assert.equal(dest.origin, base);
+    return fetch(dest, { ...options, redirect: 'manual', signal: deadline });
+  }
+  // Bundling this client is deliberately separate from the real Staff release.
+  const exports = {};
+  const code = await readFile(resolve(native, 'src/mobile-api.ts'), 'utf8');
+  const compiled = ts.transpileModule(code, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  });
+  runInNewContext(compiled.outputText, {
+    exports,
+    process: { env: {} },
+    URLSearchParams,
+    URL,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    TextEncoder,
+    TextDecoder,
+    require(name) {
+      assert.equal(name, './workspace');
+      return { workspaceOrigin: () => base };
+    },
+    fetch(url, options) {
+      const route = new URL(url);
+      assert.equal(route.origin, base);
+      assert.ok(route.pathname.startsWith('/admin/mobile/v1/'));
+      return local(url, options);
+    },
+  });
+  const api = exports;
+  const profile = async (role) => {
+    const r = await local('/__preview/mobile', { method: 'POST', body: new URLSearchParams({ role }) });
+    assert.equal(r.status, 200);
+    const session = await r.json();
+    assert.equal(session.role, role);
+    assert.ok(session.token);
+    return session.token;
+  };
+  function select(role) {
+    return local('/__preview/open', {
+      method: 'POST',
+      headers: { Origin: base },
+      body: new URLSearchParams({ role }),
+    });
+  }
+  const entered = await select('owner');
+  assert.equal(entered.status, 302);
+  const cookie = entered.headers.get('Set-Cookie').split(';')[0];
+  const web = async (path, form) => {
+    const result = await local('/admin' + path, {
+      method: form ? 'POST' : 'GET',
+      headers: { cookie, Origin: base },
+      body: form && new URLSearchParams(form),
+    });
+    assert.equal(result.status, 200);
+    assert.match(result.headers.get('Cache-Control'), /no-store/);
+    return result.text();
+  };
+  assert.equal((await local('/__preview/open', { method: 'POST', body: 'role=owner' })).status, 403);
+  assert.equal(
+    (await local('/__preview/mobile', { method: 'POST', headers: { Origin: base }, body: 'role=owner' }))
+      .status,
+    403,
+  );
+  assert.equal((await local('/__preview/mobile', { method: 'POST', body: 'role=unknown' })).status, 400);
+  assert.equal((await local('/admin/mobile/v1/session', { method: 'POST', body: '{}' })).status, 405);
+  assert.equal((await local('/admin/mobile/v1/workspace')).status, 401);
+  assert.equal((await local('/admin/mobile/v1/finance')).status, 401);
+  assert.equal(
+    (await local('/admin/mobile/v1/session', { method: 'DELETE', headers: { Origin: base } })).status,
+    403,
+  );
+  assert.equal(
+    (
+      await local('/__preview/open', {
+        method: 'POST',
+        headers: { Origin: 'https://example.invalid' },
+        body: 'role=owner',
+      })
+    ).status,
+    403,
+  );
+  stages.push('preview isolation');
+  const [owner, counselor, manager, editor, publisher] = await Promise.all(
+    ['owner', 'counselor', 'manager', 'editor', 'publisher'].map(profile),
+  );
+  assert.equal((await api.loadWorkspace(owner)).data.totalLeads, 3);
+  assert.equal((await api.loadWorkspace(counselor)).data.totalLeads, 1);
+  assert.equal((await api.loadWorkspace(editor)).data.totalLeads, 0);
+  const team = await api.loadTeamCases(manager, '');
+  assert.equal(team.applications.length, 1);
+  assert.equal((await api.loadTeamCaseTracking(manager, team.applications[0].id)).caseVersion, 1);
+  assert.equal(
+    (
+      await api.loadTeamAppointmentWeek(
+        manager,
+        new Date(Date.now() + 30 * 60000 + 5 * 3600000).toISOString().slice(0, 10),
+        '',
+      )
+    ).appointments.length,
+    1,
+  );
+  const status = (expected) => (err) => err?.status === expected;
+  await assert.rejects(api.loadWorkspace(manager), status(403));
+  await assert.rejects(api.loadLead(counselor, 'enquiry-B'), status(403));
+  await assert.rejects(api.loadArticle(counselor, 'germany'), status(403));
+  const grouping = await api.loadConsultationSummary(owner, {
+    destination: '',
+    counselor: '',
+    from: '',
+    through: '',
+  });
+  assert.equal(grouping.rows.length, 2);
+  for (const row of grouping.rows) assert.equal(row.count, 1);
+  assert.deepEqual(Array.from(grouping.rows, (r) => r.destination).sort(), ['Germany', 'Italy']);
+  stages.push('five roles, linked enquiries, team calendar, application tracking and consultation credit');
+  const date = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10),
+    month = date.slice(0, 7);
+  for (const token of [counselor, manager, editor, publisher])
+    await assert.rejects(api.loadFinance(token, month), status(403));
+  const before = await api.loadFinance(owner, month);
+  assert.equal(before.currency, 'PKR');
+  assert.equal(before.totalMinor, 1300000);
+  const expense = {
+    submissionId: before.submissionId,
+    category: 'Rent',
+    description: 'Preview office rent',
+    amount: '2500',
+    currency: 'PKR',
+    spentOn: date,
+    paymentMethod: 'Cash',
+  };
+  await assert.rejects(api.saveExpense(owner, { ...expense, currency: 'GBP' }), status(409));
+  const posted = await api.saveExpense(owner, expense);
+  assert.equal((await api.saveExpense(owner, expense)).id, posted.id);
+  assert.equal((await api.inspectExpenseDraft(owner, expense)).status, 'matched');
+  assert.equal((await api.loadFinance(owner, month)).budget.remainingMinor, -50000);
+  assert.equal((await api.loadFinanceYear(owner, month.slice(0, 4))).totalMinor, 1550000);
+  const ledger = await web('/finance?month=' + month);
+  assert.ok(ledger.includes('Preview office rent') && ledger.includes('15,500.00'));
+  await web('/finance?month=' + month, {
+    intent: 'budget',
+    currency: 'PKR',
+    version: String(before.budget.version),
+    amount: '18000',
+    month,
+  });
+  const after = await api.loadFinance(owner, month);
+  assert.equal(after.budget.remainingMinor, 250000);
+  assert.equal(after.totalMinor, 1550000);
+  assert.equal(after.expenses.length, 3);
+  stages.push('Android expense → CRM, same submission retry, annual report, CRM budget → Android');
+  const draft = await api.loadArticle(editor, 'germany');
+  assert.equal(draft.reviewAvailable, true);
+  assert.equal(draft.publicationAvailable, false);
+  const changes = [{ index: 0, text: 'Check deadlines before applying' }];
+  const preview = await api.previewVisualArticle(editor, draft.id, draft.version, { changes });
+  assert.equal(preview.canSave, true);
+  assert.equal(preview.body.blocks[0].runs[0].text, changes[0].text);
+  assert.equal((await api.loadArticle(editor, draft.id)).version, draft.version);
+  assert.ok(!(await web('/blogs/germany/edit')).includes(changes[0].text));
+  const saved = await api.saveVisualArticleBlocks(editor, draft.id, draft.version, changes);
+  assert.ok((await web('/blogs/germany/edit')).includes(changes[0].text));
+  await assert.rejects(api.previewVisualArticle(editor, draft.id, draft.version, { changes }), status(409));
+  await assert.rejects(api.requestArticleReview(editor, draft.id, draft.version), status(409));
+  const reviewed = await api.requestArticleReview(editor, draft.id, saved.version);
+  assert.equal((await api.loadArticle(publisher, draft.id)).status, 'review');
+  const publish = { version: reviewed.version, status: 'published', publishedAt: '' };
+  await assert.rejects(api.saveArticlePublication(editor, draft.id, publish), status(403));
+  await api.saveArticlePublication(publisher, draft.id, publish);
+  assert.equal((await api.loadArticle(publisher, draft.id)).status, 'published');
+  assert.equal((await api.loadArticle(editor, draft.id)).visualEditAvailable, false);
+  assert.equal((await api.loadArticleRevisions(publisher, draft.id, 1)).total, 3);
+  stages.push(
+    'native article preview → edit → CRM view → private review → publisher, version protection and history',
+  );
+  await api.signOut(owner);
+  await assert.rejects(api.loadFinance(owner, month), status(401));
+  stages.push('session revocation');
+}
+try {
+  await run();
+  console.log('Shared sample passed');
+} catch (error) {
+  // HTTP request contents and API responses never enter the check log.
+  const frame = String(error.stack || '').match(/check-paired-preview\.mjs:(\d+)/)?.[1];
+  console.error(
+    'Shared sample failed at line',
+    frame ?? 'unknown',
+    'after',
+    stages.length,
+    'stages.',
+    error.name,
+    Number.isInteger(error.status) ? error.status : '',
+  );
+  process.exitCode = 1;
+} finally {
+  for (const name of stages) console.log('✓', name);
+  if (child.exitCode === null) child.kill('SIGTERM');
+  await stopped;
+}

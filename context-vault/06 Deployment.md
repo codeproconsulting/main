@@ -4,7 +4,7 @@ updated: 2026-12-16
 ---
 # Deployment
 
-Full runbook: `deploy/CRM-DEPLOYMENT.md`.
+Use the [operator runbook](../deploy/CRM-DEPLOYMENT.md) for the VPS. The [paired local preview](../docs/PAIRED-PREVIEW.md) is a development tool. Never add it to Nginx or PM2.
 
 | Surface | Host | Upstream |
 | --- | --- | --- |
@@ -1320,3 +1320,9 @@ The web and mobile source changes use existing routes and permissions. No new sc
 ## Management release dependencies · 16 December 2026
 
 See `deploy/CRM-DEPLOYMENT.md` under Manual message templates. The optional personalisation gate stays off until the private string attribute, all serving processes, field resolution, access and rollback have been checked. Updated deadline drill-downs need the upgraded backend. No target changes or sends occurred.
+
+## 16 December · Paired preview and deployment separation
+
+Use [paired instructions](../docs/PAIRED-PREVIEW.md) on the development Mac. Both servers bind to loopback. Ports 4173 and 8091 are development-only. The native Wi-Fi launcher can perform real writes and must stay on a trusted network. The separately signed sample is offline and cannot update Staff. Clean Staff source targets 1.0.5, build 6. The ignored native folders are older. Verify the original signature, package, update channel, runtime and upgrade preservation before a pilot.
+
+For a future release use [the Hermes handoff](../deploy/HAMY-CRM-HANDOFF.md) with an exact reviewed revision. The mobile visual and publication capabilities require their matching server code. Verify default-off behavior, stale versions and separate editor and publisher access in a non-public test workspace. Apply [PKR rollout checks](../deploy/FINANCE-PKR.md) independently. No DNS, Nginx, database, worker, Ghost, live finance, distribution or rollout changes were made here.

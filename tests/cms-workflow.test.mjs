@@ -393,3 +393,53 @@ test('combined revision modes require all three acknowledgements',async()=>{cons
 
 test('bulk archive uses publication authorization and retains independent revision history',async()=>{reset();process.env.CRM_ARTICLE_BULK_ARCHIVE_ENABLED='true';try{posts.set('second',{...basePost(),$id:'second',title:'Second'});const staff=user('publisher');const result=await bulk.bulkArchiveArticles(staff,[{id:'article-one',version:1},{id:'second',version:99}],async()=>staff);assert.deepEqual(result.results.map(item=>item.status),['archived','conflict']);assert.equal(posts.get('article-one').status,'archived');assert.equal(posts.get('second').status,'draft');assert.equal(revisions.size,1);}finally{delete process.env.CRM_ARTICLE_BULK_ARCHIVE_ENABLED;}});
 test('web saves require review of altered source and retain the original raw revision',async()=>{const raw='<p>Original</p><script>unsafe()</script>';reset({...basePost(),body:raw});const staff=user('publisher');const editor=await content.postFor(staff,'article-one');assert.equal(editor.sourceNeedsReview,true);assert.equal(editor.body,'<p>Original</p>');await assert.rejects(()=>content.savePost(staff,'article-one',form({body:editor.body})),reject(409));assert.equal(posts.get('article-one').body,raw);assert.equal(revisions.size,0);const accepted=form({body:editor.body});accepted.set('acceptSourceSanitization','true');await content.savePost(staff,'article-one',accepted);assert.equal(posts.get('article-one').body,'<p>Original</p>');assert.equal(JSON.parse([...revisions.values()][0].payload).body,raw);});
+
+test('visual preview resolves edits and tables without writing, and rejects invalid or revoked access',async()=>{
+ const editor=user('editor'),publisher=user('publisher'),refresh=async()=>editor;
+ const proposed=(changes,operation)=>content.previewMobileVisual(editor,'article-one',1,changes,refresh,operation);
+ reset();
+ const before=structuredClone(posts.get('article-one'));
+ const result=await proposed([{index:0,text:'Example',marks:[{start:0,end:7,kind:'bold'}]}]);
+ assert.equal(result.version,1);assert.equal(result.canSave,true);assert.equal(result.body.blocks[0].runs[0].bold,true);
+ const table=await proposed([],{type:'table',after:0,headers:['Stage','Deadline'],rows:[['Review','Friday']]});
+ assert.deepEqual(table.body.blocks[1].tableRow,{group:1,heading:true,cells:['Stage','Deadline']});
+ assert.deepEqual(table.body.blocks[2].tableRow.cells,['Review','Friday']);
+ assert.equal(table.body.blocks[2].runs[0].text,'Review  |  Friday');
+ assert.deepEqual(posts.get('article-one'),before);assert.equal(revisions.size+activities.size+locks.size,0);
+ await assert.rejects(()=>proposed([{index:99,text:'Incorrect'}]),reject(400));
+ await assert.rejects(()=>content.previewMobileVisual(editor,'article-one',1,[{index:0,text:'Other'}],async()=>({...editor,active:false})),reject(403));
+ reset({...basePost(),status:'published'});
+ await assert.rejects(()=>proposed([{index:0,text:'Other'}]),reject(403));
+ const empty=await content.previewMobileVisual(publisher,'article-one',1,[],async()=>publisher,{type:'delete',index:0});
+ assert.equal(empty.canSave,false);
+ assert.equal(revisions.size+activities.size+locks.size,0);
+});
+test('review requests can only move a current nonempty draft to review, never publish',async()=>{
+ const editor=user('editor'),submit=()=>content.requestEditorialReview(editor,'article-one',{version:1},async()=>editor);
+ reset();assert.deepEqual(await submit(),{version:2,unchanged:false});
+ assert.equal(posts.get('article-one').status,'review');assert.equal(revisions.size,1);
+ await assert.rejects(submit,reject(409));
+ reset({...basePost(),status:'published'});await assert.rejects(submit,reject(403));
+ reset({...basePost(),status:'scheduled'});await assert.rejects(submit,reject(403));
+ reset({...basePost(),status:'archived'});await assert.rejects(submit,reject(409));
+ reset({...basePost(),body:''});await assert.rejects(submit,reject(400));
+ reset();await assert.rejects(()=>content.requestEditorialReview(editor,'article-one',{version:1},async()=>user('counselor')),reject(403));
+ assert.equal(revisions.size+activities.size+locks.size,0);
+});
+test('invalid calendar dates fail before scheduling and withdrawn future schedules cannot leak into publish now',async()=>{
+ const publisher=user('publisher'),apply=(status,publishedAt='')=>content.updateMobilePublication(publisher,'article-one',{status,publishedAt,version:1},async()=>publisher);
+ reset();await assert.rejects(()=>apply('scheduled','2099-02-29T09:00:00+05:00'),reject(400));
+ await assert.rejects(()=>content.savePost(publisher,'article-one',form({status:'scheduled',publishedAt:'2099-02-29T09:00:00+05:00'})),reject(400));
+ reset({...basePost(),publishedAt:'2099-12-01T09:00:00Z'});
+ await apply('published');assert.ok(Date.parse(posts.get('article-one').publishedAt)<=Date.now());
+});
+
+test('web review and the mobile publisher workflow reject empty sanitised submissions without writes', async()=>{
+ const publisher=user('publisher');
+ reset();
+ await assert.rejects(()=>content.savePost(user('editor'),'article-one',form({status:'review',body:'<p> &nbsp; </p>'})),reject(400));
+ assert.equal(posts.get('article-one').version,1);assert.equal(revisions.size,0);
+ reset({...basePost(),body:'<p> &nbsp; </p>'});
+ await assert.rejects(()=>content.updateMobilePublication(publisher,'article-one',{version:1,status:'review',publishedAt:''},async()=>publisher),reject(400));
+ assert.equal(posts.get('article-one').version,1);assert.equal(revisions.size,0);
+});

@@ -6,7 +6,7 @@ updated: 2026-12-16
 
 ## Current direction
 
-Follow [[Session Wall]] and [[Feature Ledger]]. [[Design/Mobile Dashboard Execution]] is the only mobile design sequence. Web W0/W1 remains paused. [[Sessions/2026-12-15-mobile-dashboard-review]] records the prototype evidence. [[Sessions/2026-12-15-mobile-implementation]] records implemented mobile source and pending acceptance.
+Follow [[Session Wall]] and [[Feature Ledger]]. [[Design/Mobile Dashboard Execution]] is the only mobile design sequence. D1–D6 source checks passed. Continue D7 using the uncovered checks on the wall and the [device checklist](../../Proconsulting-App/docs/DEVICE-ACCEPTANCE.md). Web W0/W1 remains paused. [[Sessions/2026-12-15-mobile-dashboard-review]] records the prototype evidence. [[Sessions/2026-12-15-mobile-implementation]] records implemented mobile source and pending acceptance.
 
 ## Earlier project milestones
 

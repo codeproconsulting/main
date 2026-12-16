@@ -1,3 +1,4 @@
+import {officeToday} from "./office-date";
 import { Form, Link, data, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
 import { requireStaff } from "./auth.server";
@@ -7,7 +8,7 @@ import { Back, PageHeading } from "./ui";
 
 const money = (minor: number, currency: "GBP" | "PKR") => new Intl.NumberFormat("en-GB",{style:"currency",currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(minor/100);
 export async function loader({request}: LoaderFunctionArgs) {
-  const year = new URL(request.url).searchParams.get("year") || String(new Date().getUTCFullYear());
+  const year = new URL(request.url).searchParams.get("year") || officeToday().slice(0,4);
   const staff=await requireStaff(request),report=await expenseYear(staff,year),current=await requireStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));
   return data(report,{headers:{"Cache-Control":"private, no-store"}});
 }

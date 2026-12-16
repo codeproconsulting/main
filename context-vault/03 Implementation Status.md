@@ -8,7 +8,7 @@ This note distinguishes **code written**, **checks passed**, **remote resources 
 
 ## Current session and continuation
 
-**Read [[Session Wall]] and [[Feature Ledger]] first.** The user approved mobile and remaining CRM features. Native `7c57d5d` adds consultation recovery, report drill-through and the checklist email panel to the tested dashboard foundation. The CRM includes scoped receipts and the default-off document email service and worker. See [[Sessions/2026-12-15-mobile-implementation]] for tested paths and remaining gates. [[Design/Mobile Dashboard Execution]] remains the only route guide.
+**Read [[Session Wall]] and [[Feature Ledger]] first.** The user approved mobile and remaining CRM features. Native `20ecafb` includes the connected publishing, pending queue, team and office calendar changes. D7 remains open. See [[Changes/2026-12-16#D6 and the paired preview]]. Earlier native `7c57d5d` added consultation recovery, report drill-through and the checklist email panel to the tested dashboard foundation. The CRM includes scoped receipts and the default-off document email service and worker. See [[Sessions/2026-12-15-mobile-implementation]] for tested paths and remaining gates. [[Design/Mobile Dashboard Execution]] remains the only route guide.
 
 **Earlier foundation checkpoint.** CMS-02 public-readiness work is complete. CMS-03 visual editor/revisions/scheduling acceptance is complete locally. The next bounded feature is MEDIA-01; read the Session Wall for exact actions. All later modules written during this session are staged and require their own acceptance work. Historical foundation verification below applies to its recorded checkpoint, not automatically to all subsequent changes.
 
@@ -1635,3 +1635,7 @@ Mobile 0b54ea2 passed type checking, lint and 555 tests. The 15 daily workflow c
 ## 16 December 2026 · D5 management
 
 Native ffae01b passed type checking, lint and 571 tests. Full CRM verification passed type checking, 1,155 tests and production build. Offline isolated Chrome exercised field insertion, review, validation, stale drafts, blocked handoff, changed enquiry versions and anchored deadline navigation. Source checks cover complete, partial and zero bases, changing filters mid-read, access after backgrounding and preserving settings drafts. No new provisioned or production state. [[Session Wall]] tracks the current implementation.
+
+## 16 December 2026 · D6 and partial D7
+
+CRM passed type checking, 1,165 tests and build. Mobile `20ecafb` passed type checking, lint and 592 tests. Local direct client checks covered five roles, session revocation, expense retry and budget return, consultation attribution, article versions and review. Android Expo Go and Chrome shared the temporary records. The folder can be reopened using [these instructions](../docs/PAIRED-PREVIEW.md). The sample is separate from signed acceptance. [[Changes/2026-12-16#D6 and the paired preview]] lists blocked release checks.

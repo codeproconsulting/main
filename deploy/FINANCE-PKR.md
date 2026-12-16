@@ -19,3 +19,7 @@ The user requested PKR for office finance. The current source adds an opt-in PKR
 6. Confirm PKR month, year, filtered amounts and CSV, missing budgets, voids, old records, old web forms, older mobile versions and owner-only access. Verify incomplete reports are visibly rejected. Treat deployment and real-device acceptance separately from local test results.
 
 `CRM_OFFICE_CURRENCY` accepts `GBP` or `PKR`. An invalid setting fails closed. No production setting was changed by the source work. Do not enable PKR until the schema, legacy record treatment and client compatibility are ready.
+
+## Reporting dates
+
+The default month and year on the web, both CSV routes, the mobile API and Staff 1.0.5 use the Asia/Karachi office date. The mobile date picker uses the same calendar for “Use today’s date”. Selected periods and previously entered dates stay unchanged. No amount or currency is converted. In a disposable workspace check the December to January boundary at 19:00 UTC and leap day. Save a private draft and confirm it stays out of totals. Submit once, compare both clients and change the budget on the web. A retry with the same submission ID must leave one entry.

@@ -1299,3 +1299,13 @@ Mobile `src/Finance.tsx` presents the M005 loaded-period summary and expense led
 - `app/admin/deadline-scope.ts`, `reports.server.ts`, `task-deadline-report.tsx`, `task-deadline-entries.tsx` and `lead.tsx` anchor the drill-down. The mobile API exposes the same reference and reporting scope.
 - `app/admin/message-fields.ts`, both message template routes, the template service and `scripts/appwrite-schema.mjs` own field resolution and manual handoff. `tests/message-fields.test.mjs` and the integration tests cover validation and access.
 - The native sibling uses `src/ui/Management.tsx`, `src/message-fields.ts` and `tests/management-flows.test.mjs` for report coverage, protected sharing, review and access changes.
+
+## Paired review and article publishing · 16 December
+
+| File group | Responsibility |
+| --- | --- |
+| `app/admin/publication.ts`, `blog-edit.tsx`, `blogs.tsx`, `content.server.ts` | Publication labels, transitions, date validation, editorial hints and review writes. |
+| `app/admin/mobile-api.ts`, `mobile-content.server.ts`, `mobile-article-blocks.server.ts` | Guarded editor review, proposed blocks and preview without a write. |
+| `app/admin/office-date.ts` and monthly, annual, CSV and mobile Finance loaders | Default periods in the Karachi office time zone. |
+| `scripts/open-paired-preview.mjs`, `scripts/check-paired-preview.mjs`, `tests/helpers/paired-preview.mjs`, `preview-appwrite.mjs`, `workspace-records.mjs` and `cms-preview.mjs` | Local launcher, synthetic store, isolated web service and direct native client checks. See [instructions](../docs/PAIRED-PREVIEW.md). |
+| `../Proconsulting-App/scripts/` and sibling `src/ArticleVisualReview.tsx`, `src/ui/Studio.tsx`, `src/PendingWork.tsx`, `src/pending-work.ts` and `src/ui/use-queue-lifecycle.ts` | Native test launchers, editorial flow and account-scoped device review. |

@@ -1,9 +1,11 @@
+import {scheduledInstant} from './publication';
+import {mobileArticleBlocks} from './mobile-article-blocks.server';
 import { createHash, randomUUID } from "node:crypto";
 import { safeArticle, hasArticleContent } from "~/lib/article-html";
 export { safeArticle } from "~/lib/article-html";
 import { AppwriteError, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { canEditContent, canPublish, type Post, type Staff } from "./domain";
-import { allow, audit, definitiveWriteRejection, field, dateField, serialized, staffAccessLock, UnconfirmedMutation, queuePage } from "./crm.server";
+import { allow, audit, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation, queuePage } from "./crm.server";
 import {imageTypes,mediaFor} from "./media.server";
 import {changeVisualStructure,replaceVisualBlocks,type VisualMark,type VisualStructureOperation} from "./mobile-visual-blocks.server";
 export const protectedPublication = (post: Post) => ["published", "scheduled"].includes(post.status);
@@ -93,21 +95,46 @@ async function snapshot(staff: Staff, post: Post) {
 export type MobileMetadataInput={version:number;title:string;excerpt:string;metaTitle:string;metaDescription:string;author:string};
 export type MobilePublicationInput={version:number;status:string;publishedAt:string};
 export type MobileBodyInput={version:number;body:string;acceptSanitization:boolean};
-export async function updateMobileVisualBlocks(staff:Staff,id:string,version:number,changes:{index:number;text?:string;marks?:VisualMark[];runs?:{index:number;text:string;marks?:VisualMark[];removeFormat?:boolean;linkUrl?:string}[]}[],refresh:()=>Promise<Staff>,operation?:VisualStructureOperation){
+type VisualChanges=Parameters<typeof replaceVisualBlocks>[1];
+function validateVisual(staff:Staff,id:string,version:number,changes:VisualChanges,operation?:VisualStructureOperation){
  allow(staff.active&&canEditContent(staff));
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(version)||version<1||!Array.isArray(changes)||(!operation&&changes.length<1)||(operation&&changes.length>0)||changes.length>100||changes.some(change=>!change||typeof change!=='object'||(Object.keys(change).length!==2&&!(Object.keys(change).length===3&&Object.hasOwn(change,'marks')&&Object.hasOwn(change,'text')))||!Object.hasOwn(change,'index')||!(Object.hasOwn(change,'text')||Object.hasOwn(change,'runs'))))throw new Response('Invalid article blocks.',{status:400});
  if((operation?.type==='image'||operation?.type==='image-replace')&&(typeof operation.mediaId!=='string'||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(operation.mediaId)))throw new Response('Invalid image block.',{status:400});
- const save=()=>serialized(staffAccessLock,async()=>{
-  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
-  const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
-  if(post.version!==version)throw new Response('This article changed. Reload before saving.',{status:409});allow(!protectedPublication(post)||canPublish(actor));
-  if(typeof post.body!=='string'||post.body.length>500000)throw new Response('Article content needs review on the web.',{status:409});
+}
+async function visualCandidate(post:Post,changes:VisualChanges,operation?:VisualStructureOperation){
   let image:{src:string;alt:string;caption:string}|undefined;
   if(operation?.type==='image'||operation?.type==='image-replace'){
    const media=await mediaFor(operation.mediaId);if(!media.published||!imageTypes.includes(media.mime)||typeof media.alt!=='string'||!media.alt.trim()||media.alt.length>300||media.caption!=null&&(typeof media.caption!=='string'||media.caption.length>1000))throw new Response('This image is no longer available for public use.',{status:409});
    let origin:string;try{const url=new URL(process.env.VITE_APP_URL||'https://proconsulting.uk');if(url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error();origin=url.origin;}catch{throw new Response('Public website address needs review.',{status:503});}image={src:`${origin}/media/${operation.mediaId}`,alt:media.alt,caption:media.caption};
   }
-  const body=operation?changeVisualStructure(post.body,operation,image):replaceVisualBlocks(post.body,changes);if(body===post.body)return {version:post.version,unchanged:true};if(protectedPublication(post)&&!hasArticleContent(safeArticle(body)))throw new Response('A published or scheduled article needs content.',{status:400});
+  const body=operation?changeVisualStructure(post.body,operation,image):replaceVisualBlocks(post.body,changes);
+  return body;
+}
+
+// A preview performs reads only. No revision, lock, activity or post write is made.
+export async function previewMobileVisual(staff:Staff,id:string,version:number,changes:{index:number;text?:string;marks?:VisualMark[];runs?:{index:number;text:string;marks?:VisualMark[];removeFormat?:boolean;linkUrl?:string}[]}[],refresh:()=>Promise<Staff>,operation?:VisualStructureOperation){
+ validateVisual(staff,id,version,changes,operation);
+ const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
+ if(post.version!==version)throw new Response('This article changed. Reload before previewing.',{status:409});
+ allow(!protectedPublication(post)||canPublish(staff));
+ if(typeof post.body!=='string'||post.body.length>500000)throw new Response('Article content needs review on the web.',{status:409});
+ const proposed=await visualCandidate(post,changes,operation);
+ const clean=safeArticle(proposed);
+ const latest=await getDocument<Post>('posts',id);
+ const current=await refresh();
+ allow(current.$id===staff.$id&&current.active&&canEditContent(current)&&(!protectedPublication(latest)||canPublish(current)));
+ if(latest.version!==post.version||latest.status!==post.status)throw new Response('This article changed. Reload before previewing.',{status:409});
+ return {version,bodyVersion:1,body:mobileArticleBlocks(clean,{src:post.image||'',alt:featureImageAlt(post)}),sanitizedChanged:clean!==proposed,canSave:!protectedPublication(post)||hasArticleContent(clean)};
+}
+
+export async function updateMobileVisualBlocks(staff:Staff,id:string,version:number,changes:{index:number;text?:string;marks?:VisualMark[];runs?:{index:number;text:string;marks?:VisualMark[];removeFormat?:boolean;linkUrl?:string}[]}[],refresh:()=>Promise<Staff>,operation?:VisualStructureOperation){
+ validateVisual(staff,id,version,changes,operation);
+ const save=()=>serialized(staffAccessLock,async()=>{
+  const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
+  const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
+  if(post.version!==version)throw new Response('This article changed. Reload before saving.',{status:409});allow(!protectedPublication(post)||canPublish(actor));
+  if(typeof post.body!=='string'||post.body.length>500000)throw new Response('Article content needs review on the web.',{status:409});
+  const body=await visualCandidate(post,changes,operation);if(body===post.body)return {version:post.version,unchanged:true};if(protectedPublication(post)&&!hasArticleContent(safeArticle(body)))throw new Response('A published or scheduled article needs content.',{status:400});
   try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
   let intent:{$id:string}|undefined;
   try{intent=await audit(actor,id,'post','Post blocks change requested',{fromVersion:version,version:version+1,state:'pending'});await updateDocument('posts',id,{body,version:version+1});await updateDocument('activities',intent.$id,{event:'Post blocks changed',details:JSON.stringify({version:version+1,state:'completed'})});return {version:version+1,unchanged:false};}
@@ -241,17 +268,27 @@ export async function appendMobileContent(staff:Staff,id:string,input:MobileAppe
  }));
 }
 export async function updateMobilePublication(staff:Staff,id:string,input:MobilePublicationInput,refresh:()=>Promise<Staff>){
+ return publicationChange(staff,id,input,refresh,false);
+}
+export async function requestEditorialReview(staff:Staff,id:string,input:{version:number},refresh:()=>Promise<Staff>){
+ return publicationChange(staff,id,{version:input.version,status:'review',publishedAt:''},refresh,true);
+}
+async function publicationChange(staff:Staff,id:string,input:MobilePublicationInput,refresh:()=>Promise<Staff>,reviewOnly:boolean){
  allow(staff.active&&canEditContent(staff));
  if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!Number.isSafeInteger(input.version)||input.version<1||typeof input.status!=='string'||!['draft','review','scheduled','published','archived'].includes(input.status)||typeof input.publishedAt!=='string'||input.publishedAt.length>40)throw new Response('Invalid publication settings.',{status:400});
  return serialized(`post:${id}`,()=>serialized(staffAccessLock,async()=>{
   const actor=await refresh();allow(actor.active&&actor.$id===staff.$id&&canEditContent(actor));
   const post=await getDocument<Post>('posts',id).catch(error=>{if(error instanceof AppwriteError&&error.status===404)throw new Response('Article not found.',{status:404});throw error;});
   if(post.version!==input.version)throw new Response('This article changed. Reload before saving.',{status:409});
-  allow(canPublish(actor));
+  if(reviewOnly){
+   allow(!protectedPublication(post));
+   if(post.status!=='draft')throw new Response('Only a draft can be submitted for review.',{status:409});
+  }else allow(canPublish(actor));
+  if(input.status==='review'&&!hasArticleContent(safeArticle(post.body)))throw new Response('Add article content before requesting review.',{status:400});
   if(['published','scheduled'].includes(input.status)&&!hasArticleContent(safeArticle(post.body)))throw new Response('Add article content before publishing or scheduling.',{status:400});
   let publishedAt=post.publishedAt||'';
-  if(input.status==='scheduled'){publishedAt=dateField(input.publishedAt);if(!publishedAt||Date.parse(publishedAt)<=Date.now())throw new Response('Choose a future publishing date with a timezone.',{status:400});}
-  else if(input.status==='published'&&(!publishedAt||post.status==='scheduled'))publishedAt=new Date().toISOString();
+  if(input.status==='scheduled'){publishedAt=scheduledInstant(input.publishedAt)||'';if(!publishedAt||Date.parse(publishedAt)<=Date.now())throw new Response('Choose a future publishing date with a timezone.',{status:400});}
+  else if(input.status==='published'&&(!publishedAt||post.status==='scheduled'||!Number.isFinite(Date.parse(publishedAt))||Date.parse(publishedAt)>Date.now()))publishedAt=new Date().toISOString();
   if(post.status===input.status&&post.publishedAt===publishedAt)return {version:post.version,unchanged:true};
   try{await snapshot(actor,post);}catch(error){if(definitiveWriteRejection(error)||error instanceof Response&&[400,409].includes(error.status))throw error;throw new UnconfirmedMutation('Article revision could not be confirmed. Contact an administrator before retrying.');}
   let intent:{$id:string}|undefined;
@@ -304,12 +341,13 @@ export async function savePost(staff: Staff, id: string, form: FormData, revisio
     const image = field(form, "image", 2000);
     if (image && !/^https:\/\//i.test(image)) throw new Response("Image URLs must use HTTPS.", { status: 400 });
     const body = safeArticle(field(form, "body", 500000));
+    if (status==="review"&&!hasArticleContent(body))throw new Response('Add article content before requesting review.',{status:400});
     if (["published", "scheduled"].includes(status) && !hasArticleContent(body)) throw new Response("Add article content before publishing or scheduling.", { status: 400 });
-    const requestedDate = status === "scheduled" ? dateField(field(form, "publishedAt", 40)) : "";
+    const requestedDate = status === "scheduled" ? scheduledInstant(field(form,"publishedAt",40))||"" : "";
     if (status === "scheduled" && (!requestedDate || Date.parse(requestedDate) <= Date.now())) throw new Response("Choose a future publishing date with a timezone.", { status: 400 });
     let publishedAt = existing?.publishedAt || "";
     if (status === "scheduled") publishedAt = requestedDate;
-    else if (status === "published" && (!publishedAt || existing?.status === "scheduled")) publishedAt = new Date().toISOString();
+    else if (status === "published" && (!publishedAt || existing?.status === "scheduled" || !Number.isFinite(Date.parse(publishedAt)) || Date.parse(publishedAt)>Date.now())) publishedAt = new Date().toISOString();
     let imageChange: {metadata?:string} = {};
     if (form.has("imageAlt") && form.get("imageAlt") !== featureImageAlt(existing)) {
       const alt = field(form,"imageAlt",300);

@@ -13,11 +13,7 @@ export function appointmentWeekBounds(day:string){
  const monday=new Date(utc.getTime()-((utc.getUTCDay()+6)%7)*86400000),start=monday.toISOString().slice(0,10),end=new Date(monday.getTime()+7*86400000).toISOString().slice(0,10);
  return {start,end,from:new Date(`${start}T00:00:00+05:00`).toISOString(),until:new Date(`${end}T00:00:00+05:00`).toISOString()};
 }
-export function appointmentWeekToday(now=new Date()){
- const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
- const part=(type:string)=>parts.find(item=>item.type===type)?.value;
- return `${part('year')}-${part('month')}-${part('day')}`;
-}
+export { officeToday as appointmentWeekToday } from './office-date';
 export async function teamAppointmentDetail(staff:Staff,id:string){
  if(process.env.CRM_APPOINTMENT_WEEK_ENABLED!=='true')throw new Response('Weekly calendar is unavailable.',{status:404});
  allow(staff.active&&!staff.revocationPending&&isRestrictedManager(staff)&&canUseCRM(staff));

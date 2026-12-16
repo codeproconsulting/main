@@ -2,7 +2,16 @@
 
 The VPS operator reports that the ProConsulting repository is already pulled into a folder named `main` and that the application is working through Nginx. Start with the existing checkout and active service. The absolute path, deployed commit, PM2 process layout and hostnames currently served still need to be confirmed on the VPS. The folder name `main` does not identify its Git branch.
 
-The tested CRM application baseline for this handoff is commit `e424fee` on [crm-workspace](https://github.com/codeproconsulting/main/tree/crm-workspace). Typecheck, tests and the production build passed for that commit. The deployed revision may differ. On 20 November, HTTPS login, HTTP redirect and anonymous workspace checks passed. Both Finance API routes returned HTTP 404 instead of their expected anonymous HTTP 401, so the Finance release is not yet evidenced on the served API. Confirm the actual deployed commit before updating.
+The historical November rehearsal used commit `e424fee` on [crm-workspace](https://github.com/codeproconsulting/main/tree/crm-workspace). Typecheck, tests and the production build passed for that commit. The deployed revision may differ. On 20 November, HTTPS login, HTTP redirect and anonymous workspace checks passed. Both Finance API routes returned HTTP 404 instead of their expected anonymous HTTP 401, so the Finance release is not yet evidenced on the served API. Confirm the actual deployed commit before updating.
+
+## 16 December 2026 · Staff and CRM compatibility
+
+The D6 candidate includes guarded article previews, editor requests for review, consistent publication dates and office-calendar reporting. Use the reviewed commit on `crm-workspace`. A directory called `main` does not establish which branch or release is running. The last operator report described separate PM2 release directories and a detached CRM checkout with locally edited vault notes. Verify the current state, preserve those files, record the rollback reference and prepare a separate release. Never reset that checkout or deploy a moving branch tip.
+
+- Keep the current website, Nginx routes, Ghost provider and Appwrite data unchanged during discovery. The two local preview commands in [the sample guide](../docs/PAIRED-PREVIEW.md) are for a developer Mac only. They must stay off the VPS, outside PM2 and outside Nginx.
+- [CRM deployment](CRM-DEPLOYMENT.md) covers the opt-in mobile API flags. Prove the target has `article-visual-preview` and `article-review` with appropriate editor and publisher permissions before enabling those workflows. Staff 1.0.5 can be prepared separately. A Git pull cannot update a phone.
+- [Finance PKR](FINANCE-PKR.md) covers database and old-client checks. A successful PKR demo does not establish the currency or compatibility of any existing ledger. Check monthly, annual and CSV periods across office midnight. Keep historical amounts in their recorded currencies.
+- Preserve the Espo journal, locks and import pause. Keep customer email disabled during acceptance. Do not change production until the intended revision, rollback, recovery evidence and release approval are confirmed.
 
 ## What has been built
 

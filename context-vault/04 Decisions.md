@@ -1156,3 +1156,7 @@ Show cross-midnight meetings on every overlapping office day, with the exact end
 ## Management review · 16 December 2026
 
 Only explicitly personalised message templates substitute approved fields. Existing text keeps its literal meaning. Missing data prevents external handoff. Deadline reports keep a consistent elapsed-time reference for up to a day while live access and task changes still apply. Incomplete scans suppress rates and unsafe export actions.
+
+## 16 December · Review without touching production
+
+Use one isolated local service for connected Android and CRM tests, with the real client and route code. Keep the phone demo independent and the connected Wi-Fi launcher explicitly labelled. No sample staff login belongs in the shipped client or production router. Keep a new review request private, preserve explicit publisher authority and split preview from saving. Use the same Karachi calendar at every default Finance boundary, independent of device and server time zones. Historical currency remains attached to its original record. [[01 Architecture]] · [[06 Deployment]].

@@ -1263,3 +1263,9 @@ The web calendar and reminder inbox rebuild safe return links from a small set o
 ## Management reports and message review · 16 December 2026
 
 Deadline links use one validated ISO reference across the summary, owner, due window, pagination and lead return. Queries still recheck access and current tasks. Each mobile share is tied to its visible report. Structured messages use one-pass substitution from the current scoped enquiry. The manager sees examples, while the communication screen receives resolved text or an explanation. Handoff rechecks both record and preference versions under the existing locks. See [[07 Data and Permissions]].
+
+## Native editorial handoff and local preview · 16 December
+
+Web and mobile share the publication policy, content lock, version and revision history. A non-writing preview runs against the saved article. Editorial review accepts only a version and rechecks the draft and current access. The library presents the actual publication state. Owner expense date defaults in all report entry points use the office calendar. Saved dates, currency and draft identity are preserved.
+
+The [paired harness](../docs/PAIRED-PREVIEW.md) starts the built web handler against an isolated in-memory test store. A disposable Expo copy uses a role selector, isolated storage keys, its own Metro cache and loopback transport on the designated emulator. Refresh re-reads the same service from either client. No preview endpoint is registered in the production router. [[07 Data and Permissions]] · [[06 Deployment]].

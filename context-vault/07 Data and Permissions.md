@@ -559,3 +559,9 @@ The escalation directory scans active management profiles by cursor, filters out
 ## Manual message fields and reports · 16 December 2026
 
 The optional `message_templates.templateFormat` attribute is a 20-character string. Empty means literal. Only `fields-v1` allows name, destination and service. Unknown values never resolve. Legacy editors cannot overwrite personalised rows. Scope checks, contact restrictions and current versions remain mandatory. No notes, email, phone or private fields may be substituted. Detailed CSV is a separate privileged action. No additional fields enter the offline cache.
+
+## 16 December · Review, queues and the test store
+
+Review submission is a version-only change to a nonempty draft under existing publication controls. An editor cannot publish through it. Visual preview has bounded input, requires edit rights and does not persist changes. A fresh read and server permission checks remain authoritative. Device work distinguishes unsent, unconfirmed, review and appointment drafts. A read failure is not an empty queue. The app clears obsolete results on account changes and checks expiry before continuing. Expense drafts stay in owner Finance.
+
+Only fictional records belong in the [paired preview](../docs/PAIRED-PREVIEW.md). No export, private file, real sign-in or applicant information is needed. The role picker is isolated from production. Stopping the preview drops the temporary server state. No new Appwrite permissions were provisioned.
