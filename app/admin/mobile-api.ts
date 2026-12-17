@@ -1,3 +1,4 @@
+import { staffRelease } from "./staff-release.server";
 import {officeToday} from "./office-date";
 import {documentEmail,documentEmailEnabled} from './document-email.server';
 import {acknowledgePaymentReview,createPaymentReference,inspectPaymentChange,pendingPaymentWork,listPaymentReferences,paymentReferenceHistory,paymentStatuses,updatePaymentReferenceStatus} from './payment-reference.server';
@@ -270,6 +271,10 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if (params.resource === "staff-release") {
+      await staffForSession(sessionFrom(request));
+      return reply({ schema: 1, release: await staffRelease() });
+    }
     if ((params.resource === "finance" || params.resource?.startsWith("finance-") || params.resource?.startsWith("expense-receipt")) && officeCurrency() === "PKR" && request.headers.get("X-CRM-Finance-Client") !== "currency-aware-v1") { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance on this app version is unavailable while currency support is updated. Use the web workspace."},409); }
     if ((params.resource === "finance" && request.method !== "GET" || params.resource === "finance-draft-inspect" || params.resource === "finance-filtered-export" || params.resource === "finance-month-export" || params.resource === "finance-year-export")) {
       const expected = request.headers.get("X-CRM-Finance-Currency"), currency = officeCurrency();

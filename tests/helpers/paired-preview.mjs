@@ -219,7 +219,7 @@ async function runPreview(port) {
     const logo = await readFile(resolve(root, 'public/Logo_main.png'));
     let origin;
     service.on('request', async (req, res) => {
-      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Cache-Control', 'private, no-store');
       res.setHeader('X-ProConsulting-Preview', 'local');
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       res.setHeader('X-Frame-Options', 'DENY');

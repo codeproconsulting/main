@@ -1,5 +1,7 @@
 # ProConsulting CRM handoff for Hermes
 
+For an existing VPS serving the CRM, follow the [Staff Android and web sign-in release](STAFF-ANDROID.md) for the current build, canary, private installer, readiness checks and rollback. Earlier release examples identify historical checkpoints only.
+
 The VPS operator reports that the ProConsulting repository is already pulled into a folder named `main` and that the application is working through Nginx. Start with the existing checkout and active service. The absolute path, deployed commit, PM2 process layout and hostnames currently served still need to be confirmed on the VPS. The folder name `main` does not identify its Git branch.
 
 The historical November rehearsal used commit `e424fee` on [crm-workspace](https://github.com/codeproconsulting/main/tree/crm-workspace). Typecheck, tests and the production build passed for that commit. The deployed revision may differ. On 20 November, HTTPS login, HTTP redirect and anonymous workspace checks passed. Both Finance API routes returned HTTP 404 instead of their expected anonymous HTTP 401, so the Finance release is not yet evidenced on the served API. Confirm the actual deployed commit before updating.

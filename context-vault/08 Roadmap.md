@@ -6,7 +6,7 @@ updated: 2026-12-17
 
 ## Current direction
 
-Follow [[Session Wall]] and [[Feature Ledger]]. [[Design/Mobile Dashboard Execution]] is the only mobile design sequence. D1–D6 source checks passed. See [[Changes/2026-12-17#Android recovery and shared CRM]] before continuing D7 using the uncovered checks on the wall and the [device checklist](../../Proconsulting-App/docs/DEVICE-ACCEPTANCE.md). Web W0/W1 remains paused. [[Sessions/2026-12-15-mobile-dashboard-review]] records the prototype evidence. [[Sessions/2026-12-15-mobile-implementation]] records implemented mobile source and pending acceptance.
+Follow [[Session Wall]] and [[Feature Ledger]]. [[Design/Mobile Dashboard Execution]] is the only mobile design sequence. D1–D6 source checks passed. The signed installer and local web checks passed. Review [[Changes/2026-12-17#Signed Staff and light sign-in]] and [[Changes/2026-12-17#Android recovery and shared CRM]] before continuing D7 using the uncovered checks on the wall and the [device checklist](../../Proconsulting-App/docs/DEVICE-ACCEPTANCE.md). Web W0/W1 remains paused. [[Sessions/2026-12-15-mobile-dashboard-review]] records the prototype evidence. [[Sessions/2026-12-15-mobile-implementation]] records implemented mobile source and pending acceptance.
 
 ## Earlier project milestones
 

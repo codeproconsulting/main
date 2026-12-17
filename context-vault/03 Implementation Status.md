@@ -8,7 +8,7 @@ This note distinguishes **code written**, **checks passed**, **remote resources 
 
 ## Current session and continuation
 
-**17 December · D7 remains open.** Local CRM build, types and 1,167 tests passed. Mobile `841d16b` passed lint, types, 615 tests and exports for Android and iOS. [[Changes/2026-12-17#Android recovery and shared CRM]] records device evidence and outstanding work. No live or signed release is inferred.
+**17 December · D7 remains open.** Signed Staff build 7 passed the Android emulator upgrade and cold login. Web and mobile sign-in use the original logo. The private installer passed six local staff profiles and an exact download comparison. CRM typecheck, build, 1,173 tests and paired workflows passed. Mobile lint, typecheck, 624 tests, both exports and the runtime guard passed. See [[Changes/2026-12-17#Signed Staff and light sign-in]] for release boundaries and [[Changes/2026-12-17#Android recovery and shared CRM]] for earlier recovery evidence.
 
 **Read [[Session Wall]] and [[Feature Ledger]] first.** The user approved mobile and remaining CRM features. The D6 checkpoint `20ecafb` includes the connected publishing, pending queue, team and office calendar changes. D7 remains open. See [[Changes/2026-12-16#D6 and the paired preview]]. Earlier native `7c57d5d` added consultation recovery, report drill-through and the checklist email panel to the tested dashboard foundation. The CRM includes scoped receipts and the default-off document email service and worker. See [[Sessions/2026-12-15-mobile-implementation]] for tested paths and remaining gates. [[Design/Mobile Dashboard Execution]] remains the only route guide.
 

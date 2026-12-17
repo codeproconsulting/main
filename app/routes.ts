@@ -30,10 +30,12 @@ export default [
   route("apply", "education/routes/contact.tsx", { id: "root-apply" }),
   route("assessment", "education/routes/contact.tsx", { id: "root-assessment" }),
   route("admin/mobile/v1/:resource", "admin/mobile-api.ts"),
+  route("admin/staff-app/download", "admin/staff-download.ts"),
   route("admin/login", "admin/login.tsx"),
   route("admin/logout", "admin/logout.tsx"),
   route("admin", "admin/layout.tsx", [
     index("admin/overview.tsx"),
+    route("staff-app", "admin/staff-app.tsx"),
     route("leads", "admin/leads.tsx"),
     route("follow-up-owners", "admin/follow-up-owners.ts"),
     route("csv-review", "admin/csv-review.tsx"),

@@ -4,6 +4,10 @@ updated: 2026-12-17
 ---
 # Architecture
 
+## Staff delivery · 17 December 2026
+
+The light sign-in on Android and the CRM uses the existing full-colour logo. The signed app renders locally and authenticates online. An older server without identity metadata uses a limited online path. The mobile release query uses a staff bearer. The fixed browser installer uses a separate cookie session, a fixed return path and a fresh authorization check for the bytes. A public approval containing the digest and signer is part of the server build. The APK and matching manifest live outside the repository. A missing release disables the offer. See [[07 Data and Permissions]] and [[Changes/2026-12-17#Signed Staff and light sign-in]].
+
 ## Target topology
 
 ```mermaid

@@ -1,14 +1,18 @@
 ---
 tags: [design, mobile, dashboard, execution]
-updated: 2026-12-15
+updated: 2026-12-17
 status: implementation
 ---
 # ProConsulting mobile dashboard
 
-**Current design decision, 15 December 2026** · [[../Session Wall|Resume point]] · [Interactive review](Mobile-dashboard-preview.html) · [Visual walkthrough](output/pdf/Mobile-dashboard-review.pdf) · [[#Complete route-by-route build map|All routes]] · [[#Implementation order after review|Delivery order]]
+**Current design decision, 17 December 2026** · [[../Session Wall|Resume point]] · [Interactive review](Mobile-dashboard-preview.html) · [Visual walkthrough](output/pdf/Mobile-dashboard-review.pdf) · [[#Complete route-by-route build map|All routes]] · [[#Implementation order after review|Delivery order]]
 
 > [!important] Scope
-> The user approved native source implementation. Follow [[../Session Wall]] and [[../Sessions/2026-12-15-mobile-implementation]]. The HTML and PDF are design references and must stay outside the running app. The earlier review is in [[../Sessions/2026-12-15-mobile-dashboard-review]]. The web redesign remains paused. Source implementation does not authorise a release.
+> The user approved the internal signed Android build, matching web sign-in and operator handoff. Follow [[../Session Wall]] and [[../Sessions/2026-12-15-mobile-implementation]]. The HTML and PDF are design references and must stay outside the running app. The earlier review is in [[../Sessions/2026-12-15-mobile-dashboard-review]]. Wider W0/W1 remains paused. A public rollout, VPS change and OTA publication are separate.
+
+## Current sign-in · 17 December
+
+The signed Android client and web CRM use a white sign-in in every workspace appearance. Use the existing original-colour logo directly above the local study-abroad skyline. Keep the artwork decorative, hide or compact it for the keyboard and let the form scroll at large text sizes. Show persistent username or email and password labels, autofill, Next and Submit, an accessible eye control, a primary blue sign-in action and local help. Conceal on background or submission. Keep errors adjacent to the form and allow retry. On desktop the logo and art occupy the left side. The form is on the right. Narrow screens stack them. An installer visit returns to the fixed Staff page after login. Preserve the existing short launch and dashboard appearance. See [[../Changes/2026-12-17#Signed Staff and light sign-in]]. This entry supersedes the older sign-in sample.
 
 ## How to resume
 
@@ -214,7 +218,7 @@ For native delivery first inspect the binary for a supported local vector render
 
 | Session | Landing and available tools | Exclusion that must survive a deep link |
 |---|---|---|
-| Signed out, expired, rechecking | Neutral check or sign-in with two persistent labels and a single accessible action. Use recovery when allowed. | No lead name, owner figure, reminder count, last route content or saved title before authorization. |
+| Signed out, expired, rechecking | Use [[#Current sign-in · 17 December]] with persistent labels and one primary action. Use recovery when allowed. | No lead name, owner figure, reminder count, last route content or saved title before authorization. |
 | Counsellor | Today, Leads, Tasks, More. Personal agenda and permitted personal consultations. | No management workload or office spending. A delegated task keeps its original restrictions. |
 | Manager | Same primary tabs, scoped team work and report actions when permitted. | No Finance. A team restriction follows every drill-down and return. |
 | Administrator | Management and permitted setup, plus the actual publishing capability. | No owner-only budget, cost or receipt. No implied full scope when team-restricted. |

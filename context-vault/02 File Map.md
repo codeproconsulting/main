@@ -4,6 +4,13 @@ updated: 2026-12-17
 ---
 # File map
 
+## Staff installation and sign-in · 17 December
+
+- `app/admin/login.tsx`, `admin.css`, `study-abroad.png`, `auth.server.ts` and `layout.tsx` supply the web entry, fixed installer return and staff link. `app/routes.ts` connects the web routes.
+- `app/admin/staff-app.tsx`, `staff-download.ts`, `staff-release.server.ts`, `staff-android-approved.json` and `mobile-api.ts` control the authenticated installer, byte verification and mobile offer.
+- `scripts/stage-staff-installer.mjs`, `check-staff-schema.mjs`, `check-staff-session.mjs`, `check-crm-edge.mjs` and `check-paired-preview.mjs` support the [Staff release procedure](../deploy/STAFF-ANDROID.md). See `tests/staff-release.test.mjs`, `login-redesign.test.mjs`, `workspace-shell-redesign.test.mjs` and `crm-edge.test.mjs`.
+- The sibling mobile project owns `src/ui/StaffSignIn.tsx`, `assets/dashboard/study-abroad.png`, `src/mobile-api.ts`, `scripts/android-runtime.json`, `check-android-update.mjs` and `verify-android.mjs`. [Mobile installation notes](../../Proconsulting-App/docs/MOBILE-1.0.5.md).
+
 | Area | Repository files | Responsibility |
 | --- | --- | --- |
 | Routing and document | `app/routes.ts`, `app/root.tsx` | Admin routes, process surface guard, tracking boundary |

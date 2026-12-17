@@ -26,7 +26,8 @@ export async function requireStaff(request: Request, allowTeamManager = false): 
   dashboardRequest(request);
   if (configurationIssues().length) throw redirect("/admin/login");
   const session = await sessionCookie().parse(request.headers.get("Cookie"));
-  if (typeof session !== "string" || !session) throw redirect("/admin/login");
+  const login = new URL(request.url).pathname === "/admin/staff-app" ? "/admin/login?staffApp=1" : "/admin/login";
+  if (typeof session !== "string" || !session) throw redirect(login);
   try {
     const staff = await staffForSession(session);
     if (!allowTeamManager && isRestrictedManager(staff)) {
@@ -34,7 +35,7 @@ export async function requireStaff(request: Request, allowTeamManager = false): 
     }
     return staff;
   } catch (error) {
-    if (error instanceof AppwriteError && [401, 404].includes(error.status)) throw redirect("/admin/login");
+    if (error instanceof AppwriteError && [401, 404].includes(error.status)) throw redirect(login);
     if (error instanceof Response) throw error;
     throw new Response("The staff service is temporarily unavailable. Please retry.", { status: 503 });
   }
@@ -60,10 +61,10 @@ export async function openStaffSession(email: string, password: string, allowTea
   }
 }
 
-export async function signIn(request: Request, email: string, password: string) {
+export async function signIn(request: Request, email: string, password: string, staffApp = false) {
   dashboardRequest(request); sameOrigin(request);
   const session = await openStaffSession(email, password);
-  return redirect(isRestrictedManager(session.staff) ? "/admin/leads" : "/admin", { headers: { "Set-Cookie": await sessionCookie().serialize(session.secret, { expires: new Date(session.expire) }) } });
+  return redirect(staffApp ? "/admin/staff-app" : isRestrictedManager(session.staff) ? "/admin/leads" : "/admin", { headers: { "Set-Cookie": await sessionCookie().serialize(session.secret, { expires: new Date(session.expire) }) } });
 }
 export async function signOut(request: Request) {
   dashboardRequest(request); sameOrigin(request);

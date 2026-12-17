@@ -7,6 +7,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
+import { checkStaffSession } from './check-staff-session.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const native = resolve(root, '../Proconsulting-App');
@@ -125,6 +126,44 @@ async function run() {
     ['owner', 'counselor', 'manager', 'editor', 'publisher', 'admin'].map(profile),
   );
   const status = (expected) => (err) => err?.status === expected;
+  const androidPath = '/admin/staff-app';
+  const releasePath = '/admin/mobile/v1/staff-release';
+  const anonymous = await local(androidPath);
+  assert.equal(anonymous.status, 302);
+  assert.equal(anonymous.headers.get('location'), '/admin/login?staffApp=1');
+  assert.equal((await local(androidPath + '/download')).status, 302);
+  assert.equal((await local(releasePath)).status, 401);
+  assert.equal((await local(releasePath, {headers: {Origin:base}})).status, 403);
+  for (const token of [owner,counselor,manager,editor,publisher,admin]) {
+    const info = await api.loadStaffRelease(token);
+    assert.equal(info.schema, 1);
+    assert.equal(info.release, null);
+  }
+  const probe = (role, token, installer = false) => checkStaffSession({
+    role, token, installer, finance: true,
+    request: (url, options) => {
+      const path = new URL(url);
+      assert.equal(path.origin, 'https://crm.proconsulting.uk');
+      assert.equal(options.redirect, 'error');
+      assert.equal(options.method ?? 'GET', path.pathname.endsWith('/leads') ? 'POST' : 'GET');
+      return local(path.pathname + path.search, options);
+    },
+  });
+  for (const [role, token] of [['owner', owner], ['counselor', counselor]])
+  {
+    const result = await probe(role, token);
+    if (!result.ok) stages.push('probe stopped at ' + result.stage);
+    assert.deepEqual(result, { ok: true, installer: false, finance: true });
+  }
+  assert.deepEqual(await probe('owner', counselor), {ok:false,stage:'identity'});
+  assert.deepEqual(await probe('owner', owner, true), {ok:false,stage:'staff-release'});
+  stages.push('read-only Staff acceptance, PKR owner reporting and counselor denial');
+  const staffPage = await web('/staff-app');
+  assert.match(staffPage, /No installer available/);
+  assert.doesNotMatch(staffPage, /download\?sha256=/);
+  const unavailable = await local(androidPath + '/download?sha256=' + '0'.repeat(64), {headers:{cookie}});
+  assert.equal(unavailable.status,404);
+  stages.push('staff-only Android distribution, six roles and no installer fallback');
   const identity = await api.confirmStaffIdentity(owner);
   const currentOwner = await api.loadWorkspace(owner, identity);
   assert.equal(currentOwner.data.totalLeads, 3);

@@ -13,19 +13,19 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **State:** in_progress
 
-**Objective:** Finish D7 for the native Staff and web CRM pair. Carry the working Mac preview forward and close remaining case, document and signed-device checks. Keep data migration and distribution separate.
+**Objective:** Deliver Staff 1.0.5 (7) and the matching CRM sign-in and installer. Continue D7 from the physical pilot, target verification and uncovered device workflows. Preserve installed data and versioned API compatibility.
 
 A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Mobile implementation in ../Proconsulting-App and approved CRM workflows in this checkout, one connected feature at a time.
+- One connected Staff release in ../Proconsulting-App and this CRM. Signed internal Android build and operator handoff approved. See deploy/STAFF-ANDROID.md.
 - Keep the single design guide, delivery evidence and both context vaults current.
 
 ## Out of scope
 
-- No production writes, Espo import, VPS changes, public blog cutover, provider delivery, cloud build, Staff signing, distribution or OTA. The local sample is separate from release acceptance.
-- Visual W0/W1 remains paused. Functional CRM changes and corresponding mobile workflows are approved.
+- No direct VPS action, production writes, Espo import, recovery, public blog change, provider delivery, store rollout or OTA publication. An internal APK is not approval for broad rollout.
+- Wider W0/W1 remains paused. The shared branded sign-in and authenticated Staff installer are the requested web changes.
 
 ## Acceptance checks
 
@@ -38,43 +38,47 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | D4-OPERATIONS | Connect reminders, tasks, history, appointments and applications to saved and interrupted states. | passed | Mobile 0b54ea2 passed type checking, lint and 555 tests. The 15 daily workflow checks include reminder to closed history and back, cross-midnight overlaps, rescheduling, cancellation, lost responses, wrong IDs and versions, checklist holds and manager conflicts. Two expiry boundaries are independently covered. CRM passed type checking, 1,151 tests and production build. Isolated Chrome verified the escalation review, case type, deadlines and snooze preview. |
 | D5-MANAGEMENT | Connect scoped reports and versioned settings with clear filter and coverage states. | passed | Native ffae01b passed type checking, lint and 571 tests. Full CRM verification passed type checking, 1,155 tests and production build. Offline isolated Chrome exercised field insertion, review, validation, stale drafts, blocked handoff, changed enquiry versions and anchored deadline navigation. Source checks cover complete, partial and zero bases, changing filters mid-read, access after backgrounding and preserving settings drafts. |
 | D6-STUDIO | Connect publishing, restricted roles and remaining local queues. | passed | Source and isolated integration passed. Native 20ecafb passed lint, types and 592 tests. CRM passed type checking, 1,165 tests and build. Editor preview, versioned review, publisher visibility, team routes, six scoped queues and expense retries covered. See [[Changes/2026-12-16#D6 and the paired preview]]. |
-| D7-ACCEPTANCE | Verify the remaining route, lifecycle and accessibility matrix and signed release compatibility. | pending | Paired Android API 36 and Chrome shared fictional Finance and blog changes. Cold restore, interrupted expense, booking and follow-up, denied and delayed reads, account switch, removal retry and storage failures exercised. Four widths, keyboard, Back and a bound TalkBack service checked. Local CRM typecheck, 1,167 tests and build passed. Mobile typecheck, lint, 615 tests, both exports and clean native generation passed. Signed upgrade, remaining case and document interruptions, spoken accessibility, physical Android, iOS and target acceptance are open. |
+| D7-STAFF-INSTALLER | Verify a signed Android build with the light original-logo login, matching Android identity, web return and protected installer against local staff fixtures. | passed | Staff source 6bbfa73 and release tools fca0109. Android build 7 matched the original 1.0.4 signer. API 36 upgraded 5 → 6 → 7 and retained app UID and first-install time. Offline startup and cold reopen showed the light login. Web at 320, 390 and 1376 px, six sample roles, digest refusal, full download checksum, older API coexistence and monthly and yearly PKR role checks passed. CRM types, 1,173 tests, production build and paired check passed. Mobile types, lint, 624 tests, Android and iOS exports and native compatibility guard passed. No production claim. |
+| D7-ACCEPTANCE | Verify the remaining route, lifecycle and accessibility matrix and signed release compatibility. | pending | Paired Android API 36 and browser samples covered cold restore, interrupted expenses, booking and follow-up, access changes, removal retry, storage failures, role switching, four widths, keyboard, Back and bound TalkBack. Signed emulator upgrades passed. Physical pending-work continuity, target sign-in, case and document interruptions, spoken accessibility, iOS and real update activation remain open. See [[Changes/2026-12-17#Signed Staff and light sign-in]]. |
 
 ## Exact next actions
 
-1. Use the paired Mac preview and fictional data for interrupted application and checklist changes, attachment permission failures, stale access and retry after an uncertain save. Check for one recorded outcome on the web. Fix blockers in the connected workflow. Skip the already exercised expense, booking, follow-up and account scenarios unless their code changes.
+1. Use the operator handoff for the pinned CRM release. Record a sanitized deployment report, actual PM2 cwd and revision, schema and anonymous checks, approved test-role reads, PKR readiness and authenticated installer digest. Use one physical phone for a direct 1.0.4 → 1.0.5 (7) update with protected test drafts and pending work. Keep the existing app. Resolve any mismatch before wider installation.
+   Files: `deploy/STAFF-ANDROID.md`, `scripts/check-staff-schema.mjs`, `scripts/check-crm-edge.mjs`, `scripts/check-staff-session.mjs`, `deploy/FINANCE-PKR.md`, `../Proconsulting-App/docs/MOBILE-1.0.5.md`
+
+2. Use the paired Mac preview and fictional data for interrupted application and checklist changes, attachment permission failures, stale access and retry after an uncertain save. Check for one recorded outcome on the web. Fix blockers in the connected workflow. Skip the already exercised expense, booking, follow-up and account scenarios unless their code changes.
    Files: `docs/PAIRED-PREVIEW.md`, `tests/helpers/paired-preview.mjs`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/Applications.tsx`, `../Proconsulting-App/src/DocumentUpload.tsx`, `../Proconsulting-App/docs/DEVICE-ACCEPTANCE.md`
 
-2. Verify a signed, same-identity 1.0.5 test upgrade with retained pending work on physical Android. Check spoken TalkBack and iOS VoiceOver, update activation and target API capabilities on a designated test service. The inspected 1.0.4 installer has the earlier runtime. Do not publish or use production records as part of these checks.
-   Files: `../Proconsulting-App/docs/ACCOUNT-UPDATE-ACCEPTANCE.md`, `../Proconsulting-App/docs/MOBILE-1.0.5.md`, `deploy/CRM-DEPLOYMENT.md`, `deploy/FINANCE-PKR.md`
+3. Finish physical spoken TalkBack, iOS VoiceOver and the pending accessibility matrix. Exercise a separately approved compatible update, restart and rollback with synthetic saved work on a designated pilot. Do not publish to staff for testing.
+   Files: `../Proconsulting-App/docs/ACCOUNT-UPDATE-ACCEPTANCE.md`, `../Proconsulting-App/docs/DEVICE-ACCEPTANCE.md`, `../Proconsulting-App/context-vault/Over-the-air updates.md`, `../Proconsulting-App/scripts/check-android-update.mjs`
 
 ## Known risks and unfinished work
 
-- The local mobile project has no Git remote. A CRM push cannot deliver mobile source. The 1.0.4 binary cannot receive 1.0.5 updates.
-- The emulator and renderer used synthetic records. Signed Android, physical and iOS checks, real Appwrite acceptance and release remain separate.
+- Mobile source is local and archived separately. The 1.0.4 runtime cannot receive 1.0.5 OTA updates. Do not distribute intermediate build 6 or the separate sample APK. An Expo download is temporary.
+- Only synthetic accounts were used. Emulator identity continuity does not prove physical pending-work retention or server acceptance. The test run first exposed a stale empty-settings assertion. The corrected check covers the single installer link and denial of privileged destinations. All repository checks now pass.
 - Keep currency and draft identity bound to the original record. No silent conversion, repeated submission or loss of a blocked draft.
 - Ghost delivery stays active. Espo import and recovery remain outside scope. No duplicate import, lock change, production or provider action from this plan.
 - Historical observations and unresolved checks from other workflows are indexed in [[History/Checkpoint reference]]. Consult the relevant evidence when switching scope.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-17T05:57:45.739Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dndMqz/typecheck.log`
-- **passed**: `npm run test` (2026-12-17T05:58:44.334Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dndMqz/test.log`
-- **passed**: `npm run build` (2026-12-17T05:58:51.456Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dndMqz/build.log`
+- **passed**: `npm run typecheck` (2026-12-17T10:12:15.029Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LAzlUe/typecheck.log`
+- **passed**: `npm run test` (2026-12-17T10:13:16.912Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LAzlUe/test.log`
+- **passed**: `npm run build` (2026-12-17T10:13:24.324Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LAzlUe/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
 - **gitBranch**: crm-workspace
-- **mobileDashboardDesign**: Source implementation approved. The HTML and PDF remain reference artefacts.
-- **nativeSource**: Local mobile-staff 841d16b. SDK 58, target 1.0.5 build 6. Typecheck, lint and 615 tests passed. Connected Android and iOS exports and clean native configuration verified. The mobile repository has no Git remote.
+- **mobileDashboardDesign**: Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.
+- **nativeSource**: Local mobile-staff fca0109 contains release tooling for binary source 6bbfa73. SDK 58. Android Staff 1.0.5 (7), iOS source build 6. No mobile remote. The reviewed build has matching native fingerprints. Mobile lint, typecheck, 624 tests and both platform exports passed.
 - **emulatorControl**: ADB use limited to ProConsulting_API_36. Isolated Android recovery test instance closed. Paired windowed Expo Go and both loopback services reopened on 17 December. Check availability before reusing the launcher.
-- **production**: Prior live CRM reports do not prove this candidate is live. Ghost and the Espo checkpoint are unchanged. PKR is enabled in the local sample. Live adoption requires coordinated verification. See [[06 Deployment]].
+- **production**: No deployment by this session. The last supplied CRM checkout was detached at 6456c0d. Earlier live anonymous checks showed core routes and some missing newer endpoints. Obtain the actual served revision and use [[06 Deployment]]. Ghost and Espo remain unchanged. Live PKR and schema acceptance are pending.
 - **documentEmail**: Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.
 - **dailyOperations**: Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation.
 - **managementReports**: Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed.
 - **pairedPreview**: ProConsulting-Preview/Start Both.command opens the local CRM on 4173 with Metro on 8091. Six fictional roles. Browser recovery controls affect the paired Android service only. The separate offline sample APK predates the latest fixes. The Wi-Fi launcher uses the actual CRM.
-- **releaseBoundaries**: The inspected Staff 1.0.4 installer is build 5 on an older runtime. Use the clean 1.0.5 source for a signed upgrade. Ignored native directories are stale. Signed installation, physical device, iOS and actual backend acceptance remain unverified. No live change, OTA, lead import or release.
+- **releaseBoundaries**: An internal EAS Android build completed on 17 December. The signed APK, original signer, preview runtime, staged digest and emulator 5 → 6 → 7 sequence passed. First attempt stopped on an absolute project path and was superseded by a clean archive. No OTA, public release, production write, import or iOS binary. See [[Changes/2026-12-17#Signed Staff and light sign-in]].
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

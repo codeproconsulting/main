@@ -4,6 +4,10 @@ updated: 2026-12-17
 ---
 # Decisions
 
+## 17 December · Preserve installed Staff clients
+
+Serve compatible API changes on the existing versioned routes. Compatible JavaScript and assets may use a separately approved Android update. New native requirements need a higher signed APK and compatible runtime. Preserve package and signer. Never instruct staff to uninstall to fix a conflict. A pinned private installer makes the current APK retrievable after the hosted link expires. Staff sign in separately in a browser. The light login retains the original logo in every workspace appearance. See [[Changes/2026-12-17#Signed Staff and light sign-in]].
+
 ## ADR-001: Same codebase, separate website and CRM processes
 
 **Accepted:** 2026-10-29. Use one React Router build with loopback ports 3000 and 3001 and hostname routing at the VPS edge. This preserves the public site and allows independent process restarts. Shared build, VPS, and backend still create shared failure domains.

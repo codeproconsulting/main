@@ -9,7 +9,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
-| UI-MOBILE-DASHBOARD | [[Design/Mobile Dashboard Execution]] | D1 through D6 source checkpoints are recorded in [[Sessions/2026-12-15-mobile-implementation]]. [[Changes/2026-12-17#Android recovery and shared CRM|D7 Android recovery]] passed the sampled workflows. Case interruptions, signed and physical acceptance remain. Use [[Session Wall]] and the [paired preview](../docs/PAIRED-PREVIEW.md). |
+| UI-MOBILE-DASHBOARD | [[Design/Mobile Dashboard Execution]] | D1–D6 source and D7 signed build 7 passed local checks. [[Changes/2026-12-17#Signed Staff and light sign-in]] records the installer and light entry. Continue [[Session Wall]] for target acceptance, physical upgrade, case and document interruptions, accessibility and update activation. |
 | UI-M2-FINANCE-DRAFTS | Owner expense entry and recovery | Incorporated in native `3bdbe7f`. The ref lint finding is resolved. Failure, retry and local cleanup are covered in source checks. Real storage and signed device acceptance remain open. |
 | FIN-PKR-01 | PKR reporting | Web and mobile contracts staged. Confirm runtime, budgets, historical currency, old clients and recovery before adoption. Never relabel GBP. See `deploy/FINANCE-PKR.md`. |
 | UI-W0/W1 | [[Web UI Redesign]] | Approved and paused. Local baseline, role and error evidence in [[Sessions/2026-12-13-web-redesign]]. Accessibility, remaining states and target acceptance are open. |

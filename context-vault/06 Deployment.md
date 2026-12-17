@@ -4,6 +4,10 @@ updated: 2026-12-17
 ---
 # Deployment
 
+## Android 1.0.5 build 7 and matching CRM · 17 December
+
+[Staff release procedure](../deploy/STAFF-ANDROID.md) · [[Changes/2026-12-17#Signed Staff and light sign-in]]. Keep the public process, Ghost and prior CRM release intact. The operator must verify the deployed revision and readiness in a clean CRM candidate, stage the exact approved APK outside the web roots, check the candidate and switch only the CRM. The directory setting is optional. No data migration is bundled with the installer. Authenticated download and PKR checks passed on local fixtures only. An internal APK is available. VPS deployment and physical pilot remain pending.
+
 Use the [operator runbook](../deploy/CRM-DEPLOYMENT.md) for the VPS. The [paired local preview](../docs/PAIRED-PREVIEW.md) is a development tool. Never add it to Nginx or PM2.
 
 **17 December · Staff workspace pilot pending.** The local API change requires no new schema, grants or worker. Before a pilot, verify the workspace and identity routes on the intended test deployment with designated test staff. Cover a role change during a read, expired access, intermittent connectivity, locked storage and a cold reopen after removal. Use one running paired preview for a cold reopen because restarting the launcher isolates storage again. Check signed upgrades and preservation of pending work separately. See [[Changes/2026-12-17]] and the [sign-out procedure](../docs/PAIRED-PREVIEW.md#test-sign-out-and-local-removal). There is no deployment evidence for this change.

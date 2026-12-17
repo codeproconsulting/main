@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "platform": "android",
+  "packageName": "uk.proconsulting.staff",
+  "version": "1.0.5",
+  "code": 7,
+  "channel": "preview",
+  "runtime": "1.0.5",
+  "signer": "a4f542d32655d55fb9f73a73fdf8dd877e8cd50e32067ae387607af12c2a6b28",
+  "sha256": "f655febd4a6837f5212dd367a2897d3d5b85ad84b8b41c693948de81102dc603",
+  "bytes": 95827312
+}

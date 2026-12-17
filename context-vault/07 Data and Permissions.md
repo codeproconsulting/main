@@ -4,6 +4,10 @@ updated: 2026-12-17
 ---
 # Data and permissions
 
+## Staff installer access · 17 December
+
+All active, authorized staff roles may see the signed Android installer. Team managers still require an active team. The new link grants no Finance or team-management access. The mobile endpoint returns a pinned descriptor or no release. A separate browser login and current authorization protect the binary. No personal token goes in the installer URL. Installation approval remains with Android. The optional operator probes consume no write credentials and never print private response data. Use approved test sessions only. See [Staff release procedure](../deploy/STAFF-ANDROID.md).
+
 The current implementation uses Appwrite's collection/document REST API. Collections have no public grants and are accessed through authorized server code. Setup is additive and repeatable; there are no destructive drop/recreate operations.
 
 | Collection | Responsibility |

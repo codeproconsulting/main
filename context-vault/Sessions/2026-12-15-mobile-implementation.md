@@ -4,6 +4,10 @@ updated: 2026-12-17
 ---
 # Native staff dashboard implementation
 
+## 17 December · Current handoff
+
+[[../Changes/2026-12-17#Signed Staff and light sign-in]] supersedes earlier build and installer status. Keep [[../Session Wall]] as the active task list. See [operator procedure](../../deploy/STAFF-ANDROID.md) for the CRM and Android rollout. A signed internal installer exists. Physical pending work, remaining interruption tests and production acceptance stay open.
+
 [[../Session Wall]] · [[../Design/Mobile Dashboard Execution]] · [[2026-12-15-mobile-dashboard-review]] · [[2026-12-15-mobile-baseline]]
 
 ## Native source checkpoint
