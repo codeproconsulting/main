@@ -1,6 +1,6 @@
 ---
 tags: [data, permissions, appwrite]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Data and permissions
 
@@ -565,3 +565,13 @@ The optional `message_templates.templateFormat` attribute is a 20-character stri
 Review submission is a version-only change to a nonempty draft under existing publication controls. An editor cannot publish through it. Visual preview has bounded input, requires edit rights and does not persist changes. A fresh read and server permission checks remain authoritative. Device work distinguishes unsent, unconfirmed, review and appointment drafts. A read failure is not an empty queue. The app clears obsolete results on account changes and checks expiry before continuing. Expense drafts stay in owner Finance.
 
 Only fictional records belong in the [paired preview](../docs/PAIRED-PREVIEW.md). No export, private file, real sign-in or applicant information is needed. The role picker is isolated from production. Stopping the preview drops the temporary server state. No new Appwrite permissions were provisioned.
+
+## Workspace response scope · 17 December
+
+The viewer fields come from authenticated staff records. They grant no access. The full workspace checks staff ID and role again before releasing records or offline forms. A same-role record reassignment is outside this comparison. Existing record-level permission checks still apply. Editors receive empty CRM lists and restricted managers use their team routes. The response remains private and non-cacheable over HTTP.
+
+For a shared device, verify that the next user cannot see the previous user's saved views or pending work. Retry incomplete removal before handing off the device. Check protected drafts separately. [[Changes/2026-12-17]] · [[06 Deployment]]
+
+## 17 December · Saved views and drafts
+
+The latest paired selection includes Administrator without Finance. Sign-out removes saved workspace views, including Finance and the saved enquiry, before account reuse. Drafts and queued items remain restricted to their original account. Recovery may require unlocking storage. If every persistent write fails before a process is killed, a durable removal marker cannot be guaranteed. Offline access never gains extra time from an unavailable server. See [[01 Architecture#D7 recovery · 17 December]].

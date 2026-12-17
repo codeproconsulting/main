@@ -108,12 +108,38 @@ async function run() {
     403,
   );
   stages.push('preview isolation');
-  const [owner, counselor, manager, editor, publisher] = await Promise.all(
-    ['owner', 'counselor', 'manager', 'editor', 'publisher'].map(profile),
+  const connection = '/__preview/connection';
+  const choose = (mode, origin = base) =>
+    local(connection, { method: 'POST', headers: { Origin: origin }, body: new URLSearchParams({ mode }) });
+  const simulate = async (mode) => {
+    const r = await choose(mode);
+    assert.equal(r.status, 303);
+    assert.equal(r.headers.get('location'), connection);
+  };
+  assert.equal((await local(connection)).status, 200);
+  assert.equal((await local(connection, { method: 'POST', body: 'mode=offline' })).status, 403);
+  assert.equal((await choose('slow', 'https://example.invalid')).status, 403);
+  assert.equal((await choose('unknown')).status, 400);
+  assert.equal((await choose('x'.repeat(520))).status, 413);
+  const [owner, counselor, manager, editor, publisher, admin] = await Promise.all(
+    ['owner', 'counselor', 'manager', 'editor', 'publisher', 'admin'].map(profile),
   );
-  assert.equal((await api.loadWorkspace(owner)).data.totalLeads, 3);
+  const status = (expected) => (err) => err?.status === expected;
+  const identity = await api.confirmStaffIdentity(owner);
+  const currentOwner = await api.loadWorkspace(owner, identity);
+  assert.equal(currentOwner.data.totalLeads, 3);
+  assert.equal(currentOwner.data.viewer.staffId, identity.staffId);
+  assert.equal(currentOwner.data.viewer.role, 'owner');
+  await assert.rejects(api.loadWorkspace(counselor, identity), status(403));
+  await assert.rejects(api.loadWorkspace(owner, { ...identity, role: 'counselor' }), status(403));
   assert.equal((await api.loadWorkspace(counselor)).data.totalLeads, 1);
-  assert.equal((await api.loadWorkspace(editor)).data.totalLeads, 0);
+  const adminView = await api.loadWorkspace(admin, await api.confirmStaffIdentity(admin));
+  assert.equal(adminView.data.viewer.role, 'admin');
+  assert.equal(adminView.data.totalLeads, 3);
+  const library = await api.loadWorkspace(editor, await api.confirmStaffIdentity(editor));
+  assert.equal(library.data.totalLeads, 0);
+  assert.equal(library.data.viewer.role, 'editor');
+  stages.push('workspace identity, changed role and account isolation');
   const team = await api.loadTeamCases(manager, '');
   assert.equal(team.applications.length, 1);
   assert.equal((await api.loadTeamCaseTracking(manager, team.applications[0].id)).caseVersion, 1);
@@ -127,7 +153,6 @@ async function run() {
     ).appointments.length,
     1,
   );
-  const status = (expected) => (err) => err?.status === expected;
   await assert.rejects(api.loadWorkspace(manager), status(403));
   await assert.rejects(api.loadLead(counselor, 'enquiry-B'), status(403));
   await assert.rejects(api.loadArticle(counselor, 'germany'), status(403));
@@ -140,10 +165,30 @@ async function run() {
   assert.equal(grouping.rows.length, 2);
   for (const row of grouping.rows) assert.equal(row.count, 1);
   assert.deepEqual(Array.from(grouping.rows, (r) => r.destination).sort(), ['Germany', 'Italy']);
-  stages.push('five roles, linked enquiries, team calendar, application tracking and consultation credit');
+  stages.push('six roles, linked enquiries, team calendar, application tracking and consultation credit');
+  await simulate('offline');
+  await assert.rejects(api.loadWorkspace(owner, identity), status(503));
+  assert.equal((await select('owner')).status, 302);
+  await simulate('denied');
+  await assert.rejects(api.confirmStaffIdentity(owner), status(403));
+  assert.equal((await api.confirmStaffIdentity(owner)).role, 'owner');
+  await simulate('task');
+  const prepared = currentOwner.data.offlineFollowUps.forms[0];
+  const update = {
+    submissionId: prepared.submissionId,
+    version: prepared.version,
+    intent: 'complete',
+    outcome: 'Checklist confirmed',
+  };
+  await assert.rejects(api.sendOfflineFollowUp(owner, prepared.taskId, update), status(0));
+  const retried = await api.sendOfflineFollowUp(owner, prepared.taskId, update);
+  assert.equal(retried.confirmed, true);
+  assert.equal(retried.version, prepared.version + 1);
+  assert.ok(!(await api.loadWorkspace(owner, identity)).data.tasks.some((t) => t.id === prepared.taskId));
+  stages.push('Android offline, denied access and lost follow-up reply with same-request retry');
   const date = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10),
     month = date.slice(0, 7);
-  for (const token of [counselor, manager, editor, publisher])
+  for (const token of [counselor, manager, editor, publisher, admin])
     await assert.rejects(api.loadFinance(token, month), status(403));
   const before = await api.loadFinance(owner, month);
   assert.equal(before.currency, 'PKR');
@@ -158,6 +203,9 @@ async function run() {
     paymentMethod: 'Cash',
   };
   await assert.rejects(api.saveExpense(owner, { ...expense, currency: 'GBP' }), status(409));
+  await simulate('expense');
+  await assert.rejects(api.saveExpense(owner, expense), status(0));
+  assert.equal((await api.inspectExpenseDraft(owner, expense)).status, 'matched');
   const posted = await api.saveExpense(owner, expense);
   assert.equal((await api.saveExpense(owner, expense)).id, posted.id);
   assert.equal((await api.inspectExpenseDraft(owner, expense)).status, 'matched');

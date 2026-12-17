@@ -1,6 +1,6 @@
 ---
 tags: [status, verification]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Implementation status
 
@@ -8,7 +8,9 @@ This note distinguishes **code written**, **checks passed**, **remote resources 
 
 ## Current session and continuation
 
-**Read [[Session Wall]] and [[Feature Ledger]] first.** The user approved mobile and remaining CRM features. Native `20ecafb` includes the connected publishing, pending queue, team and office calendar changes. D7 remains open. See [[Changes/2026-12-16#D6 and the paired preview]]. Earlier native `7c57d5d` added consultation recovery, report drill-through and the checklist email panel to the tested dashboard foundation. The CRM includes scoped receipts and the default-off document email service and worker. See [[Sessions/2026-12-15-mobile-implementation]] for tested paths and remaining gates. [[Design/Mobile Dashboard Execution]] remains the only route guide.
+**17 December · D7 remains open.** Local CRM build, types and 1,167 tests passed. Mobile `841d16b` passed lint, types, 615 tests and exports for Android and iOS. [[Changes/2026-12-17#Android recovery and shared CRM]] records device evidence and outstanding work. No live or signed release is inferred.
+
+**Read [[Session Wall]] and [[Feature Ledger]] first.** The user approved mobile and remaining CRM features. The D6 checkpoint `20ecafb` includes the connected publishing, pending queue, team and office calendar changes. D7 remains open. See [[Changes/2026-12-16#D6 and the paired preview]]. Earlier native `7c57d5d` added consultation recovery, report drill-through and the checklist email panel to the tested dashboard foundation. The CRM includes scoped receipts and the default-off document email service and worker. See [[Sessions/2026-12-15-mobile-implementation]] for tested paths and remaining gates. [[Design/Mobile Dashboard Execution]] remains the only route guide.
 
 **Earlier foundation checkpoint.** CMS-02 public-readiness work is complete. CMS-03 visual editor/revisions/scheduling acceptance is complete locally. The next bounded feature is MEDIA-01; read the Session Wall for exact actions. All later modules written during this session are staged and require their own acceptance work. Historical foundation verification below applies to its recorded checkpoint, not automatically to all subsequent changes.
 

@@ -1,10 +1,12 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Deployment
 
 Use the [operator runbook](../deploy/CRM-DEPLOYMENT.md) for the VPS. The [paired local preview](../docs/PAIRED-PREVIEW.md) is a development tool. Never add it to Nginx or PM2.
+
+**17 December · Staff workspace pilot pending.** The local API change requires no new schema, grants or worker. Before a pilot, verify the workspace and identity routes on the intended test deployment with designated test staff. Cover a role change during a read, expired access, intermittent connectivity, locked storage and a cold reopen after removal. Use one running paired preview for a cold reopen because restarting the launcher isolates storage again. Check signed upgrades and preservation of pending work separately. See [[Changes/2026-12-17]] and the [sign-out procedure](../docs/PAIRED-PREVIEW.md#test-sign-out-and-local-removal). There is no deployment evidence for this change.
 
 | Surface | Host | Upstream |
 | --- | --- | --- |
@@ -1326,3 +1328,7 @@ See `deploy/CRM-DEPLOYMENT.md` under Manual message templates. The optional pers
 Use [paired instructions](../docs/PAIRED-PREVIEW.md) on the development Mac. Both servers bind to loopback. Ports 4173 and 8091 are development-only. The native Wi-Fi launcher can perform real writes and must stay on a trusted network. The separately signed sample is offline and cannot update Staff. Clean Staff source targets 1.0.5, build 6. The ignored native folders are older. Verify the original signature, package, update channel, runtime and upgrade preservation before a pilot.
 
 For a future release use [the Hermes handoff](../deploy/HAMY-CRM-HANDOFF.md) with an exact reviewed revision. The mobile visual and publication capabilities require their matching server code. Verify default-off behavior, stale versions and separate editor and publisher access in a non-public test workspace. Apply [PKR rollout checks](../deploy/FINANCE-PKR.md) independently. No DNS, Nginx, database, worker, Ghost, live finance, distribution or rollout changes were made here.
+
+## 17 December · Local preview and Staff runtime
+
+[Run the paired launcher](../docs/PAIRED-PREVIEW.md) on the development Mac. Keep both ports and the test controls out of PM2, Nginx and public routing. The private release folder contains separate source archives and connected bundles. The older offline demo is a separate install. The inspected Staff installer uses 1.0.4 build 5. The clean SDK 58 project targets 1.0.5 build 6. Do not use stale native directories or publish the new export to the old runtime. Preserve the signing identity, installed data and pending queues during a later test upgrade. See [[Changes/2026-12-17#Android recovery and shared CRM]].

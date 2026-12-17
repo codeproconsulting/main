@@ -4,7 +4,7 @@
   "sessionId": "2026-12-15-mobile-implementation",
   "sessionStatus": "in_progress",
   "activeFeature": "UI-MOBILE-DASHBOARD",
-  "objective": "Finish D7 acceptance for the connected Staff and CRM workflows. Use the paired local preview for remaining device checks. Keep deployment and distribution separate.",
+  "objective": "Finish D7 for the native Staff and web CRM pair. Carry the working Mac preview forward and close remaining case, document and signed-device checks. Keep data migration and distribution separate.",
   "scope": [
     "Mobile implementation in ../Proconsulting-App and approved CRM workflows in this checkout, one connected feature at a time.",
     "Keep the single design guide, delivery evidence and both context vaults current."
@@ -60,23 +60,25 @@
       "id": "D7-ACCEPTANCE",
       "description": "Verify the remaining route, lifecycle and accessibility matrix and signed release compatibility.",
       "status": "pending",
-      "evidence": "Android Expo Go and Chrome shared fictional expenses and article changes. The Android sample covered four screen widths, larger type, keyboard, Back and team tracking. Connected bundles exported for both platforms. Signed upgrade, full accessibility, interrupted device recovery, iOS and target acceptance are not proven."
+      "evidence": "Paired Android API 36 and Chrome shared fictional Finance and blog changes. Cold restore, interrupted expense, booking and follow-up, denied and delayed reads, account switch, removal retry and storage failures exercised. Four widths, keyboard, Back and a bound TalkBack service checked. Local CRM typecheck, 1,167 tests and build passed. Mobile typecheck, lint, 615 tests, both exports and clean native generation passed. Signed upgrade, remaining case and document interruptions, spoken accessibility, physical Android, iOS and target acceptance are open."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Use the paired launcher and the outstanding device checklist. Prioritise interrupted writes and cold restore, stale restricted views after account or access changes, slow reads and TalkBack. Do not repeat the completed keyboard, basic role and finance handoffs without a change.",
+      "action": "Use the paired Mac preview and fictional data for interrupted application and checklist changes, attachment permission failures, stale access and retry after an uncertain save. Check for one recorded outcome on the web. Fix blockers in the connected workflow. Skip the already exercised expense, booking, follow-up and account scenarios unless their code changes.",
       "files": [
         "docs/PAIRED-PREVIEW.md",
-        "../Proconsulting-App/docs/DEVICE-ACCEPTANCE.md",
-        "../Proconsulting-App/src/NativeWorkspace.tsx",
-        "../Proconsulting-App/src/PendingWork.tsx"
+        "tests/helpers/paired-preview.mjs",
+        "app/admin/mobile-api.ts",
+        "../Proconsulting-App/src/Applications.tsx",
+        "../Proconsulting-App/src/DocumentUpload.tsx",
+        "../Proconsulting-App/docs/DEVICE-ACCEPTANCE.md"
       ]
     },
     {
       "order": 2,
-      "action": "Before any distribution, compare a clean native project and the installed binary with the 1.0.5 source, channel and original signing identity. Verify pending work survives an upgrade, test iOS and VoiceOver on a suitable device, then confirm a designated test CRM has the corresponding capability flags. Record blocks separately. Do not ship or touch production from this checkpoint.",
+      "action": "Verify a signed, same-identity 1.0.5 test upgrade with retained pending work on physical Android. Check spoken TalkBack and iOS VoiceOver, update activation and target API capabilities on a designated test service. The inspected 1.0.4 installer has the earlier runtime. Do not publish or use production records as part of these checks.",
       "files": [
         "../Proconsulting-App/docs/ACCOUNT-UPDATE-ACCEPTANCE.md",
         "../Proconsulting-App/docs/MOBILE-1.0.5.md",
@@ -95,39 +97,39 @@
   "externalState": {
     "gitBranch": "crm-workspace",
     "mobileDashboardDesign": "Source implementation approved. The HTML and PDF remain reference artefacts.",
-    "nativeSource": "Local mobile-staff 20ecafb. SDK 58, target 1.0.5 build 6. 592 tests, lint and type checking passed. Source and connected Android/iOS bundle archives verified. The mobile repository has no remote.",
-    "emulatorControl": "Confirmed the paired role chooser after a fresh windowed boot of ProConsulting_API_36. Expo Go and synthetic records only. ADB approval covers only this emulator. A developer server is temporary. Check its port before reopening.",
+    "nativeSource": "Local mobile-staff 841d16b. SDK 58, target 1.0.5 build 6. Typecheck, lint and 615 tests passed. Connected Android and iOS exports and clean native configuration verified. The mobile repository has no Git remote.",
+    "emulatorControl": "ADB use limited to ProConsulting_API_36. Isolated Android recovery test instance closed. Paired windowed Expo Go and both loopback services reopened on 17 December. Check availability before reusing the launcher.",
     "production": "Prior live CRM reports do not prove this candidate is live. Ghost and the Espo checkpoint are unchanged. PKR is enabled in the local sample. Live adoption requires coordinated verification. See [[06 Deployment]].",
     "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
     "dailyOperations": "Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation.",
     "managementReports": "Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed.",
-    "pairedPreview": "Sibling ProConsulting-Preview/Start Both.command starts the isolated Mac workspace. The separate Wi-Fi command uses the real staff API. The local offline ARM64 APK has a distinct test ID and no internet permission. It cannot update Staff.",
-    "releaseBoundaries": "Use a clean source archive for native builds. Ignored native folders on this Mac still describe older versions. The API checks are local and use a test store. No Staff signing, OTA, production verification, live import or deployment."
+    "pairedPreview": "ProConsulting-Preview/Start Both.command opens the local CRM on 4173 with Metro on 8091. Six fictional roles. Browser recovery controls affect the paired Android service only. The separate offline sample APK predates the latest fixes. The Wi-Fi launcher uses the actual CRM.",
+    "releaseBoundaries": "The inspected Staff 1.0.4 installer is build 5 on an older runtime. Use the clean 1.0.5 source for a signed upgrade. Ignored native directories are stale. Signed installation, physical device, iOS and actual backend acceptance remain unverified. No live change, OTA, lead import or release."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-16T18:35:53.637Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WlMjqr/typecheck.log"
+      "checkedAt": "2026-12-17T05:57:45.739Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dndMqz/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-16T18:36:52.540Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WlMjqr/test.log"
+      "checkedAt": "2026-12-17T05:58:44.334Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dndMqz/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-16T18:36:59.827Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-WlMjqr/build.log"
+      "checkedAt": "2026-12-17T05:58:51.456Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-dndMqz/build.log"
     }
   ],
-  "updatedAt": "2026-12-16T18:42:46.813Z",
+  "updatedAt": "2026-12-17T06:00:57.506Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -371,5 +373,5 @@
     "nextNativeBatch": "D7",
     "historyIndex": "context-vault/History/Checkpoint reference.md"
   },
-  "verifiedSourceFingerprint": "1fd97b0c35f95ae87fff6d78f4daf90da0961ddea092288e33c73956c678700d"
+  "verifiedSourceFingerprint": "dae4f4f6fe7d7718db072fa46ddfd04957e9fab8dfebdba76abe8492f6a2ac85"
 }

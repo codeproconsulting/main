@@ -1,6 +1,6 @@
 ---
 tags: [session, mobile, implementation]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Native staff dashboard implementation
 
@@ -8,7 +8,7 @@ updated: 2026-12-16
 
 ## Native source checkpoint
 
-Current native source `20ecafb` follows the original `3bdbe7f` on local `mobile-staff`. The Expo project has no Git remote. The approved native source replaces the earlier design-only state. Installation, signed binaries, real-device acceptance, cloud builds, provider operations and OTA publication remain separate.
+Current native source `841d16b` follows D6 `20ecafb` and the original `3bdbe7f` on local `mobile-staff`. The Expo project has no Git remote. The approved native source replaces the earlier design-only state. Installation, signed binaries, real-device acceptance, cloud builds, provider operations and OTA publication remain separate.
 
 | Scope | Source and observed behaviour | Remaining evidence |
 |---|---|---|
@@ -19,7 +19,7 @@ Current native source `20ecafb` follows the original `3bdbe7f` on local `mobile-
 | D4 daily operations | See [[#Daily work and reminders]]. | Signed and target checks are separate. |
 | D5 management | See [[#Reports and settings]]. | Optional template fields need the upgraded CRM. |
 | D6 publishing and recovery | [[#Publishing and pending work]]. Versioned editor preview and review, role boundaries and scoped queues passed local checks. | Target flags and real storage remain separate. |
-| D7 acceptance | [[../Changes/2026-12-16#D6 and the paired preview]]. One Mac runs a shared local CRM and native Android screens. | Device lifecycle, platform accessibility, upgrade, signing and designated backend still open. |
+| D7 acceptance | [[../Changes/2026-12-17#Android recovery and shared CRM]]. Android lifecycle, recovery and role changes verified against disposable records. | Case and document interruptions, physical upgrade, spoken accessibility, iOS and backend acceptance remain. |
 
 ## Evidence
 

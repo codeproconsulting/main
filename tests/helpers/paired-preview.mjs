@@ -1,6 +1,7 @@
 // A separate, loopback-only test process. Production scripts never import this module.
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
+import { setTimeout as wait } from 'node:timers/promises';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
@@ -20,12 +21,121 @@ export function rolePicker() {
 main{max-width:580px;margin:5vh auto;padding:24px}img{max-width:156px}p{margin:6px 0 20px}h1{font-size:2rem;line-height:1.2;letter-spacing:-.04em}
 form{display:grid;gap:10px}button{display:grid;gap:.15rem;border:1px solid #2b4eae40;border-radius:12px;background:white;text-align:left;color:inherit;cursor:pointer;padding:13px 18px;font:inherit}
 strong{color:#2b4eae}button:hover,button:focus-visible{outline:2px solid #2b4eae}button:first-child{background:#0b1b3a;color:white;border-left:6px solid #e91e8c}button:first-child strong{color:white}
-small{display:block;margin-top:20px;color:#475774}</style>
+small{display:block;margin-top:20px;color:#475774}a{color:#2b4eae;display:inline-block;font-weight:600;padding:12px 0}a:focus-visible{outline:3px solid #e91e8c}</style>
 <main><img src="/Logo_main.png" alt="ProConsulting">
 <h1>Choose a preview role</h1>
 <p>This browser and the paired emulator share fictional records. Refresh a page to see changes from the other device.</p>
 <form method="post" action="/__preview/open">${[...profiles].map(([role, [label, description]]) => `<button name="role" value="${role}"><strong>${label}</strong><span>${description}</span></button>`).join('')}</form>
+<a href="/__preview/connection" target="_blank" rel="noopener">Test Android recovery ↗</a>
 <small>Use sample details only. Sign out to change role. Stopping the preview clears the shared workspace.</small></main></html>`;
+}
+
+// Only the disposable, loopback-only test server imports this module. There is no
+// production switch. The mode belongs to this process, never to a staff record.
+const rehearsals = {
+  online: ['Online', 'Resume normal requests and cancel any pending simulation.'],
+  offline: [
+    'Take Android offline',
+    'Mobile requests fail. Open a saved follow-up or device draft, then come back here to reconnect.',
+  ],
+  slow: [
+    'Slow access checks',
+    'Access checks and workspace reads take four extra seconds. Leave the app and come back.',
+  ],
+  expense: [
+    'Lose one expense reply',
+    'The next new expense is saved. Android misses the confirmation. Review the draft and check its recording status.',
+  ],
+  task: [
+    'Lose one follow-up reply',
+    'Sync a queued update. Android misses one successful reply. Retry that same update to confirm it.',
+  ],
+  denied: [
+    'Deny one access check',
+    'The next account or workspace check refuses access. Return to the app to test local sign-out.',
+  ],
+};
+
+export function connectionPage(mode) {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Android connection · ProConsulting preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fd;color:#0b1b3a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:clamp(16px,4vw,40px)}header,.state{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+img{width:146px;max-width:100%}a{color:#2b4eae;display:inline-block;padding:10px 0;font-weight:600}
+h1{font-size:clamp(1.75rem,5vw,2.25rem);letter-spacing:-.04em;line-height:1.18;margin:.95em 0 .35em}p{margin:0 0 20px;color:#40516e}
+.state{padding:14px 20px;background:#0b1b3a;color:white;border-radius:14px;border-left:6px solid #e91e8c}
+.state a{color:white}.state b{display:block;font-size:1.2rem}.state span{color:#dae3fa;font-size:.875rem}
+form{margin:18px 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+button{padding:18px;text-align:left;cursor:pointer;font:inherit;background:white;border:1px solid #d6dfef;color:#40516e;border-radius:14px;display:flex;flex-direction:column;gap:6px}
+strong{color:#0b1b3a;font-size:1.0625rem}button[aria-pressed=true]{background:#eef3fb;border-color:#2b4eae;box-shadow:inset 0 0 0 1px #2b4eae}
+button[aria-pressed=true] strong{color:#2b4eae}button:hover{border-color:#2b4eae}:focus-visible{outline:3px solid #e91e8c;outline-offset:3px}small{color:#40516e}
+</style></head><body><main>
+<header><img alt="ProConsulting" src="/Logo_main.png"><a href="/">Choose a role</a></header>
+<h1>Test Android recovery</h1>
+<p>Only the local Staff preview changes. The browser CRM stays online. Use fictional records throughout.</p>
+<section aria-label="Current setting" class="state"><div><span>Android preview</span><b>${rehearsals[mode][0]}</b></div><a href="/__preview/connection">Refresh status</a></section>
+<form action="/__preview/connection" method="post" aria-label="Choose a test">${Object.entries(rehearsals)
+    .map(
+      ([key, [label, help]]) =>
+        `<button name="mode" value="${key}" aria-pressed="${mode === key}"><strong>${label}</strong><span>${help}</span></button>`,
+    )
+    .join('')}</form>
+<small>Choose Online at any time. Simulations reset after ten minutes. A missed reply or denial resets after one matching request. Refresh status to see the change. Restarting the preview clears all sample records.</small>
+</main></body></html>`;
+}
+
+export function previewConnection(now = Date.now) {
+  let selection = { mode: 'online', until: 0 };
+  function mode() {
+    return selection.until > now() ? selection.mode : 'online';
+  }
+  function select(value) {
+    if (typeof value !== 'string' || !Object.hasOwn(rehearsals, value)) return false;
+    selection = { mode: value, until: now() + 600_000 };
+    return true;
+  }
+  function plan(route, method, body) {
+    const active = mode();
+    if (active === 'online' || (!route.startsWith('/admin/mobile/v1/') && route !== '/__preview/mobile'))
+      return;
+    const access = method === 'GET' && /^\/admin\/mobile\/v1\/(workspace|identity)$/.test(route);
+    if (active === 'offline')
+      return {
+        error: 503,
+        message: 'Android preview is offline. Choose Online in the local browser, then reconnect.',
+      };
+    if (access && active === 'slow') return { delay: 4000 };
+    if (access && active === 'denied') {
+      select('online');
+      return { error: 403, message: 'Sample workspace access changed.' };
+    }
+    if (method !== 'POST') return;
+    if (
+      (active === 'task' && route === '/admin/mobile/v1/offline-follow-up') ||
+      (active === 'expense' && route === '/admin/mobile/v1/finance')
+    ) {
+      let form;
+      try {
+        form = JSON.parse(body.toString());
+      } catch {
+        return;
+      }
+      if (!form?.submissionId || (active === 'expense' && form.intent)) return;
+      // Consume only a successful matching response. A changed setting or a
+      // concurrent request must not cause a second dropped reply.
+      const started = selection;
+      return {
+        loseReply(result) {
+          if (!result.ok || selection !== started || mode() !== active) return false;
+          select('online');
+          return true;
+        },
+      };
+    }
+  }
+  return { select, mode, plan };
 }
 
 async function listen(server, port) {
@@ -47,6 +157,7 @@ async function runPreview(port) {
   const secret = fresh(),
     privateKey = fresh();
   const { stores, authUsers } = exampleRecords();
+  const connection = previewConnection();
   const provider = previewAppwrite({
     stores,
     authUsers,
@@ -143,9 +254,22 @@ async function runPreview(port) {
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
           return res.end(rolePicker());
         }
+        const controls = route === '/__preview/connection';
+        if (controls && read) {
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          return res.end(connectionPage(connection.mode()));
+        }
+        if (controls && req.method !== 'POST') return fail(405);
+        if (controls && req.headers.origin !== origin) return fail(403);
         const webEntry = route === '/__preview/open';
         const mobileEntry = route === '/__preview/mobile';
-        if (!webEntry && !mobileEntry && !/^\/admin(?:\/|$|\.data$)/.test(route) && route !== '/__manifest')
+        if (
+          !controls &&
+          !webEntry &&
+          !mobileEntry &&
+          !/^\/admin(?:\/|$|\.data$)/.test(route) &&
+          route !== '/__manifest'
+        )
           return fail(404);
         if (
           !read &&
@@ -167,14 +291,22 @@ async function runPreview(port) {
           let length = 0;
           for await (const part of req) {
             length += part.length;
-            if (length > (webEntry || mobileEntry ? 512 : 6 * 1024 * 1024)) return fail(413);
+            if (length > (controls || webEntry || mobileEntry ? 512 : 6 * 1024 * 1024)) return fail(413);
             parts.push(part);
           }
           body = Buffer.concat(parts);
         }
+        if (controls) {
+          const fields = new URLSearchParams(body.toString());
+          if (fields.size !== 1 || !connection.select(fields.get('mode'))) return fail(400);
+          res.writeHead(303, { Location: '/__preview/connection' });
+          return res.end();
+        }
         if (webEntry || mobileEntry) {
           if (req.method !== 'POST') return fail(405);
-          if (webEntry ? req.headers.origin !== origin : headers.has('origin') || headers.has('sec-fetch-site'))
+          if (
+            webEntry ? req.headers.origin !== origin : headers.has('origin') || headers.has('sec-fetch-site')
+          )
             return fail(403);
           const fields = new URLSearchParams(body.toString());
           const role = fields.get('role');
@@ -185,8 +317,20 @@ async function runPreview(port) {
           headers.set('content-type', webEntry ? 'application/x-www-form-urlencoded' : 'application/json');
           body = webEntry ? new URLSearchParams(input).toString() : JSON.stringify(input);
         }
+        const simulation = connection.plan(route, req.method, body);
+        if (simulation?.error) {
+          res.writeHead(simulation.error, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: simulation.message }));
+        }
+        if (simulation?.delay) await wait(simulation.delay);
         const request = new Request(url, { method: req.method, headers, body });
         const result = await handler(request);
+        if (simulation?.loseReply?.(result)) {
+          await result.body?.cancel();
+          // Close only the mobile connection. The handler already persisted
+          // the change and the browser can independently confirm the result.
+          return res.destroy();
+        }
         res.statusCode = result.status;
         for (const [key, value] of result.headers) {
           if (

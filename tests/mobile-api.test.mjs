@@ -22,6 +22,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   const reviewRecord={$id:"passport",leadId:"owned",name:"Synthetic passport",category:"Passport",status:"Pending review",expiresAt:"",scannedAt:"2020-01-01",reviewVersion:0,reviewNotes:""};
   let active = true;
   let role = "counselor";
+  let changeAccessOnRead = 0;
   let managerScope = "";
   let overdueHours="0",firstResponsePolicy="",digestEmail="",displayTimezone="",availabilitySchedule="",availabilityLeave="";
   const events = [];
@@ -154,6 +155,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     if(url.pathname.endsWith("/staff/documents/assignment-target"))return Response.json({$id:"assignment-target",role:"counselor",active:true,revocationPending:targetRevocation,name:"Synthetic target"});
     if (url.pathname.endsWith("/staff/documents/staff")) {
       if(options.method==="PATCH"){const {data}=JSON.parse(options.body);if("overdueHours" in data)overdueHours=data.overdueHours;else if("firstResponsePolicy" in data)firstResponsePolicy=data.firstResponsePolicy;else if("digestEmail" in data)digestEmail=data.digestEmail;else if("displayTimezone" in data)displayTimezone=data.displayTimezone;else if("availabilitySchedule" in data)availabilitySchedule=data.availabilitySchedule;else if("availabilityLeave" in data)availabilityLeave=data.availabilityLeave;else assert.fail("Unexpected staff update");}
+      if (changeAccessOnRead > 0 && --changeAccessOnRead === 0) role = "counselor";
       return Response.json({ overdueHours,firstResponsePolicy,digestEmail,displayTimezone,availabilitySchedule,availabilityLeave,$id: "staff", role, managerScope, teamId: "synthetic-team", name: "Synthetic counselor", active });
     }
     if (url.pathname.endsWith("/staff/documents")) return Response.json({documents:[
@@ -499,9 +501,16 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const lostReport=await send('lost-reason-report',auth);assert.equal(lostReport.status,200);assert.match(lostReport.headers.get('Cache-Control'),/no-store/);assert.equal((await lostReport.json()).lost,0);
     assert.equal((await(await send('workspace',auth)).json()).lostReasonReportAvailable,true);role='counselor';
     delete process.env.CRM_LEAD_QUALIFICATION_ENABLED;delete process.env.CRM_LOST_REASON_REPORT_ENABLED;delete process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED;
+    role = 'manager';
+    changeAccessOnRead = 2;
+    const changed = await send("workspace?offlineNotes=1", auth);
+    assert.equal(changed.status, 403);
+    assert.equal((await changed.json()).leads, undefined);
+    assert.equal(role, "counselor");
     const snapshot = await send("workspace", auth);
     assert.equal(snapshot.status, 200);
     const data = await snapshot.json();
+    assert.deepEqual(data.viewer,{staffId:'staff',role:'counselor'});
     assert.equal(data.offlineNotes,undefined);
     const savedForms=(await(await send("workspace?offlineNotes=1",auth)).json()).offlineNotes;
     assert.equal(savedForms.staffId,"staff");
@@ -1360,7 +1369,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     managerScope = "";
     role = "editor";
     assert.equal((await send("consultation-report",auth)).status,403);
-    const editorialWorkspace=await send("workspace",auth);assert.equal(editorialWorkspace.status,200);const editorialData=await editorialWorkspace.json();assert.equal(editorialData.contentOnly,true);assert.deepEqual(editorialData.leads,[]);assert.deepEqual(editorialData.tasks,[]);
+    const editorialWorkspace=await send("workspace",auth);assert.equal(editorialWorkspace.status,200);const editorialData=await editorialWorkspace.json();assert.equal(editorialData.contentOnly,true);assert.deepEqual(editorialData.viewer,{staffId:'staff',role});assert.deepEqual(editorialData.leads,[]);assert.deepEqual(editorialData.tasks,[]);
     const articleList=await send("articles?page=1",auth);assert.equal(articleList.status,200);assert.match(articleList.headers.get("Cache-Control"),/private, no-store/);const articles=await articleList.json();assert.equal(articles.articles[0].id,"synthetic-article");assert.equal(articles.filterAvailable,false);assert.equal(articles.searchAvailable,false);assert.equal((await send("articles?search=Germany",auth)).status,404);process.env.CRM_MOBILE_ARTICLE_SEARCH_ENABLED="true";assert.equal((await send("articles?search=ab",auth)).status,400);assert.equal((await send("articles?search=Germany",auth)).status,200);delete process.env.CRM_MOBILE_ARTICLE_SEARCH_ENABLED;assert.equal((await send("articles?status=draft",auth)).status,404);process.env.CRM_MOBILE_ARTICLE_FILTER_ENABLED="true";assert.equal((await send("articles?status=invalid",auth)).status,400);assert.equal((await send("articles?status=draft&section=education",auth)).status,200);assert.equal((await send("articles?author=Synthetic",auth)).status,200);delete process.env.CRM_MOBILE_ARTICLE_FILTER_ENABLED;assert.doesNotMatch(JSON.stringify(articles),/private metadata|Synthetic body/);
     assert.equal((await send("article-duplicate",auth)).status,404);process.env.CRM_ARTICLE_DUPLICATE_ENABLED="true";const duplicateForm=await send("article-duplicate",auth);assert.equal(duplicateForm.status,200);const duplicateToken=(await duplicateForm.json()).submissionId;assert.match(duplicateToken,/^[a-f0-9-]{36}$/);assert.equal((await (await send("article?id=synthetic-article",auth)).json()).duplicateAvailable,true);const duplicateRequest=body=>({...auth,method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});assert.equal((await send("article-duplicate?id=synthetic-article",duplicateRequest({submissionId:duplicateToken,version:1,title:"Copy",slug:"copy",extra:true}))).status,400);assert.equal((await send("article-duplicate?id=synthetic-article",duplicateRequest({submissionId:duplicateToken,version:99,title:"Copy",slug:"copy"}))).status,409);delete process.env.CRM_ARTICLE_DUPLICATE_ENABLED;
     assert.equal((await send("article-tags?id=synthetic-article",auth)).status,404);process.env.CRM_ARTICLE_TAGS_ENABLED="true";const tagResponse=await send("article-tags?id=synthetic-article",auth);assert.equal(tagResponse.status,200);assert.equal((await (await send("article?id=synthetic-article",auth)).json()).tagsAvailable,true);const tagRequest=body=>({...auth,method:"PATCH",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify(body)});assert.equal((await send("article-tags?id=synthetic-article",tagRequest({version:1,operation:{action:"add",name:"X",slug:"Bad Slug"}}))).status,400);assert.equal((await send("article-tags?id=synthetic-article",tagRequest({version:99,operation:{action:"add",name:"X",slug:"x"}}))).status,409);delete process.env.CRM_ARTICLE_TAGS_ENABLED;

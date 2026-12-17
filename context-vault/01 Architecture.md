@@ -1,6 +1,6 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Architecture
 
@@ -1269,3 +1269,13 @@ Deadline links use one validated ISO reference across the summary, owner, due wi
 Web and mobile share the publication policy, content lock, version and revision history. A non-writing preview runs against the saved article. Editorial review accepts only a version and rechecks the draft and current access. The library presents the actual publication state. Owner expense date defaults in all report entry points use the office calendar. Saved dates, currency and draft identity are preserved.
 
 The [paired harness](../docs/PAIRED-PREVIEW.md) starts the built web handler against an isolated in-memory test store. A disposable Expo copy uses a role selector, isolated storage keys, its own Metro cache and loopback transport on the designated emulator. Refresh re-reads the same service from either client. No preview endpoint is registered in the production router. [[07 Data and Permissions]] · [[06 Deployment]].
+
+## Staff identity on workspace reads · 17 December
+
+The CRM returns `viewer.staffId` and `viewer.role` on successful mobile workspace reads. For a full workspace, the loader records the authenticated staff identity, assembles records and optional offline forms, then resolves the staff member again before returning the result. If the ID or role differs, it discards the result and returns HTTP 403. The content-only path uses the initial check and returns the viewer with empty lead and task lists. It skips the slow queries. Restricted managers continue to use team routes.
+
+The existing identity endpoint lets a compatible client compare its active account with an older workspace response that lacks viewer metadata. See [[07 Data and Permissions]] for limits and [[Changes/2026-12-17]] for evidence.
+
+## D7 recovery · 17 December
+
+The native client covers the old view while resolving access. It checks the viewer or requests identity from older servers. Rejected or changed access triggers saved-view removal. A non-sensitive marker allows cleanup to resume before a different user can sign in. Queued submissions and drafts have separate ownership checks. The paired browser test service can delay or deny access and withhold a successful mobile reply without changing the shared web store. See [[Changes/2026-12-17#Android recovery and shared CRM]].

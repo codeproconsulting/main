@@ -15,6 +15,12 @@ An existing emulator stays open. If a ProConsulting emulator is already running 
 3. A **Counsellor** sees one assigned enquiry. The **Team manager** sees the team calendar and applications. Compare these with the owner, who can review three enquiries and consultation credits for Germany and Italy. Only the owner can see Finance.
 4. **More → Pending work** separates device drafts and unconfirmed submissions. Check a queue before sending and refresh the destination after a change. Stop the preview only when finished with these temporary examples.
 
+## Test sign-out and local removal
+
+Choose Owner, open Account and updates, and review the saved workspace. Cancel the first removal to retain the copy. Confirm a second removal, wait for the workspace to stay removed, then explicitly refresh to save a new copy. Pending work and expense drafts stay separate. After signing out choose Editor. Finance, enquiry records and another account’s pending work must be absent. If the device reports incomplete removal, unlock it and retry before switching users.
+
+The developer launcher uses fresh isolated storage keys on each run. To test a cold reopen with the same saved copy, keep the original Terminal running and relaunch the current preview on the same emulator. Stopping the launcher resets the sample. Do not use the Wi-Fi launcher for these operations.
+
 ## Prepare a second Mac
 
 Keep the checkouts in sibling directories named `main` and `Proconsulting-App`. Use Node 24. Install the locked dependencies with `npm ci` in each clean checkout. Run `npm run build` in `main`. The paired Android path uses Android Studio's SDK, the named API 36 emulator and SDK 58 Expo Go. No generated Android directory is needed. Run `npm run preview:check` in `main` to test the current mobile API client against a new temporary server with its own records. It exits automatically.
@@ -27,3 +33,17 @@ If the CRM build is missing or older than the source, rebuild before opening. If
 - These examples exercise real application routes with a limited in-memory substitute for storage. They cannot validate real Appwrite indexes, scanner infrastructure, Ghost migration, provider delivery, real-device lifecycle or signing. Use fictional information only. An unsupported service may return an error.
 - The standalone sample APK and offline HTML files are independent demonstrations. They do not share the temporary workspace. **Start Staff on Wi-Fi.command** opens the connected development client instead. It requires a real staff login and can modify the live CRM. Never use that launcher for synthetic writes.
 - Keep preview scripts, servers and archives off the VPS, out of PM2 and outside any public web root. For actual release steps see [the operator guide](../deploy/HAMY-CRM-HANDOFF.md), [CRM deployment](../deploy/CRM-DEPLOYMENT.md) and [PKR adoption](../deploy/FINANCE-PKR.md).
+
+## Rehearse Android recovery from the browser
+
+The paired chooser offers six roles. Try **Administrator** for team access without Finance and **Owner** for the complete sample. With the launcher still running, open [Test Android recovery](http://127.0.0.1:4173/__preview/connection) in another tab. These controls affect only the paired mobile service. The browser CRM still works, so you can independently check the result. Never use real applicant or financial information here.
+
+| Choose | Try on the Android preview | Verify |
+| --- | --- | --- |
+| Take Android offline | Refresh a previously saved workspace, then queue a follow-up. | The saved view remains available within its existing access window. Choose **Online** and retry pending work. Check the timeline once. |
+| Slow access checks | Put Staff in the background and return. | The previous private screen stays covered while access is rechecked. |
+| Lose one expense reply | Record a reviewed expense once. Refresh web Finance before doing anything else. | If the phone cannot confirm delivery, check the saved expense status and resolve the matched draft. Check for one entry in the ledger. |
+| Lose one follow-up reply | Submit a follow-up. Check the timeline on the web, then retry the same pending item. | One update appears. The pending entry clears on confirmation. |
+| Deny one access check | Background and return to Staff, or refresh the workspace. | The old account closes. Select **Editor** and check that no previous enquiries or Finance data appear. |
+
+The two lost replies are simulated **after** a successful save. Do not create a second item. The denial and lost replies are each consumed once. Select **Refresh status** to see what is still active. **Online** resets the simulation immediately. Other settings expire after ten minutes. The offline setting simulates an unavailable service, without changing the Mac or phone network. Keep all preview controls on this Mac.

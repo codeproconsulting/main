@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 16, 2026, 11:35 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 17, 2026, 10:57 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,9 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `tests/finance-recovery-action.test.mjs`
-- `tests/web-content-discovery-render.test.mjs`
+- `deploy/CRM-DEPLOYMENT.md`
+- `docs/PAIRED-PREVIEW.md`
+- `scripts/check-paired-preview.mjs`
+- `tests/helpers/paired-preview.mjs`
+- `tests/helpers/workspace-records.mjs`
+- `tests/paired-reporting.test.mjs`

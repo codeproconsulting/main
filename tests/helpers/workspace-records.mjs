@@ -5,6 +5,7 @@ export const profiles = new Map([
   ['editor', ['Editor', 'Drafts, changes and requests for review']],
   ['publisher', ['Publisher', 'Editorial review and publishing']],
   ['manager', ['Team manager', 'Team calendar and applications']],
+  ['admin', ['Administrator', 'Team, lead and editorial controls without Finance']],
 ]);
 
 export function exampleRecords(now = Date.now()) {

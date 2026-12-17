@@ -1,6 +1,6 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # File map
 
@@ -1309,3 +1309,17 @@ Mobile `src/Finance.tsx` presents the M005 loaded-period summary and expense led
 | `app/admin/office-date.ts` and monthly, annual, CSV and mobile Finance loaders | Default periods in the Karachi office time zone. |
 | `scripts/open-paired-preview.mjs`, `scripts/check-paired-preview.mjs`, `tests/helpers/paired-preview.mjs`, `preview-appwrite.mjs`, `workspace-records.mjs` and `cms-preview.mjs` | Local launcher, synthetic store, isolated web service and direct native client checks. See [instructions](../docs/PAIRED-PREVIEW.md). |
 | `../Proconsulting-App/scripts/` and sibling `src/ArticleVisualReview.tsx`, `src/ui/Studio.tsx`, `src/PendingWork.tsx`, `src/pending-work.ts` and `src/ui/use-queue-lifecycle.ts` | Native test launchers, editorial flow and account-scoped device review. |
+
+## D7 workspace access · 17 December
+
+| Path | What to inspect |
+| --- | --- |
+| `app/admin/mobile-api.ts` | Workspace viewer fields, second staff check after assembling records and existing identity route. |
+| `tests/mobile-api.test.mjs` | Role change during a read, denied response and viewer fields for counsellor and editor. |
+| `scripts/check-paired-preview.mjs` | Direct client checks for mismatched staff ID or role and a content-only workspace. |
+| [Paired preview](../docs/PAIRED-PREVIEW.md) and [deployment guide](../deploy/CRM-DEPLOYMENT.md) | Saved workspace removal, cold reopen, account switching and pilot prerequisites. |
+
+## Android recovery checks · 17 December
+
+- `tests/helpers/paired-preview.mjs` owns the local role chooser, connection controls and one-use response failures. `tests/helpers/workspace-records.mjs` supplies the Administrator profile. `tests/paired-reporting.test.mjs` and `scripts/check-paired-preview.mjs` cover safe selection and recovery.
+- In `../Proconsulting-App/src/`, `workspace-access.ts` and `workspace-removal.ts` supply the rules used by `NativeWorkspace.tsx` and `offline-cache.ts`. The queue synchronizers check role and identity. `tests/native-container-text.test.mjs` checks native container children. See [the paired guide](../docs/PAIRED-PREVIEW.md).

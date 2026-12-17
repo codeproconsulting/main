@@ -1,6 +1,6 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Decisions
 
@@ -1160,3 +1160,11 @@ Only explicitly personalised message templates substitute approved fields. Exist
 ## 16 December · Review without touching production
 
 Use one isolated local service for connected Android and CRM tests, with the real client and route code. Keep the phone demo independent and the connected Wi-Fi launcher explicitly labelled. No sample staff login belongs in the shipped client or production router. Keep a new review request private, preserve explicit publisher authority and split preview from saving. Use the same Karachi calendar at every default Finance boundary, independent of device and server time zones. Historical currency remains attached to its original record. [[01 Architecture]] · [[06 Deployment]].
+
+## 17 December · Recheck access before returning records
+
+A manager can lose access while a workspace request is still running. The full read now costs one additional staff lookup so the service can reject a result prepared for a different account or role. The additive viewer fields also let the client identify a late response after a switch. Server authorisation remains mandatory. Keep saved views separate from pending submissions and expense drafts when testing removal. [[01 Architecture#Staff identity on workspace reads · 17 December]]
+
+## 17 December · Keep pending work separate
+
+Revoking access must cover and remove saved views without losing an unconfirmed write. Preserve the account-bound queue and reconcile the existing operation before creating another record. Keep controlled response failures in the loopback test helper. These controls have no production route or CRM configuration. See [[Changes/2026-12-17#Android recovery and shared CRM]].

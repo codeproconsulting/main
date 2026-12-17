@@ -1,7 +1,7 @@
 ---
 title: ProConsulting Context Vault
 tags: [proconsulting, context, index]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # ProConsulting context vault
 
@@ -12,6 +12,8 @@ This is the working memory for the public website, the CRM at **crm.proconsultin
 ## Resume implementation
 
 **Start with [[Session Wall]].** Its source is the top level of `session-state.json`. Confirm the active feature in [[Feature Ledger]]. Follow the latest user instruction, then the current wall and linked guide. Historical checkpoints describe previous revisions. They cannot queue work or authorise a release.
+
+**17 December** · [[Changes/2026-12-17#Android recovery and shared CRM|D7 recovery evidence]] covers lost confirmations, staff access and removal. [Run the paired preview](../docs/PAIRED-PREVIEW.md) for six sample roles and Android recovery controls. The wall lists the remaining device and release checks.
 
 **Native dashboard** · [[Design/Mobile Dashboard Execution|Mobile guide]] · [[Sessions/2026-12-15-mobile-implementation]] · [Design reference](Design/Mobile-dashboard-preview.html) · [Illustrated walkthrough](Design/output/pdf/Mobile-dashboard-review.pdf). D1–D6 are implemented in the sibling Expo project. [Try Staff and the web CRM together](../docs/PAIRED-PREVIEW.md) with sample data. See [[Changes/2026-12-16#D6 and the paired preview]] for results and D7 gaps. Mobile commits are local. The CRM also includes an optional document request email flow. See [[06 Deployment]] before considering activation. Web W0/W1 remains paused. Office reporting uses PKR and records retain their original currency.
 

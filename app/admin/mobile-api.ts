@@ -804,8 +804,9 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource !== "workspace") return reply({ error: "Unknown resource." }, 404);
     const staff = await mobileStaff(request);
     const updatedAt = new Date().toISOString();
+    const viewer = {staffId:staff.$id,role:staff.role};
     const timezoneProfile=process.env.CRM_STAFF_TIMEZONE_ENABLED==="true"&&process.env.CRM_MOBILE_STAFF_TIMEZONE_ENABLED==="true"?{staffId:staff.$id,timezone:staff.displayTimezone||"Asia/Karachi"}:undefined;
-    if(!canUseCRM(staff)&&canEditContent(staff))return reply({contentOnly:true,updatedAt,timezoneProfile,totalLeads:0,leads:[],tasks:[],leadsHaveMore:false,tasksHaveMore:false});
+    if(!canUseCRM(staff)&&canEditContent(staff))return reply({viewer,contentOnly:true,updatedAt,timezoneProfile,totalLeads:0,leads:[],tasks:[],leadsHaveMore:false,tasksHaveMore:false});
     const includeAgenda = new URL(request.url).searchParams.get("agenda")==="1";
     const [leads, { records: tasks, hasMore }, agenda, deadlines, applications] = await Promise.all([
       leadsFor(staff), taskPage(staff,1), includeAgenda ? personalAgenda(staff,updatedAt,process.env.CRM_MOBILE_OFFLINE_AGENDA_LOCATION_ENABLED==="true"&&new URL(request.url).searchParams.get("agendaLocation")==="1") : undefined,
@@ -815,7 +816,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     const manualPool=process.env.CRM_OFFLINE_MANUAL_LEAD_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineManualLead")==="1"?Array.from({length:new URL(request.url).searchParams.get("offlineManualLeadPool")==="1"&&process.env.CRM_OFFLINE_MANUAL_LEAD_QUEUE_ENABLED==="true"?5:1},()=>randomUUID()):undefined;
     const offlineTaskForms=process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineFollowUps")==="1"?await Promise.all(tasks.filter(task=>task.owner===staff.$id&&task.status==='Open'&&!task.delegatedFrom&&!task.recurrence&&Number.isSafeInteger(task.version)&&task.version>0).map(async task=>{try{const lead=await leadFor(staff,task.leadId);return lead.owner===staff.$id&&!lead.duplicateOf&&!['Archived','Lost','Not eligible'].includes(lead.stage)?{taskId:task.$id,version:task.version,submissionId:randomUUID()}:null;}catch(error){if(error instanceof Response&&[403,404].includes(error.status))return null;throw error;}})):undefined;
     const offlineAppointments=process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineAppointments")==="1"?await Promise.all(leads.documents.filter(lead=>lead.owner&&!['Archived','Lost','Not eligible'].includes(lead.stage)&&Number.isSafeInteger(lead.version)&&lead.version>0).map(async lead=>{try{const fresh=await leadFor(staff,lead.$id);return fresh.owner&&!fresh.duplicateOf&&fresh.version===lead.version&&!['Archived','Lost','Not eligible'].includes(fresh.stage)?{leadId:fresh.$id,leadVersion:fresh.version,submissionId:randomUUID()}:null;}catch(error){if(error instanceof Response&&[403,404].includes(error.status))return null;throw error;}})):undefined;
+    // The slow parts of a workspace read can span an access change.
+    // Do not return the old role's records or offline forms to a changed account.
+    const current = await mobileStaff(request);
+    allow(current.$id === viewer.staffId && current.role === viewer.role);
     return reply({
+      viewer,
       documentExpiryAvailable:process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED==="true"&&process.env.CRM_MOBILE_DOCUMENT_EXPIRY_REVIEW_ENABLED==="true"&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true",
       reminderSummaryAvailable:process.env.CRM_REMINDER_SUMMARY_ENABLED==="true"&&process.env.CRM_MOBILE_REMINDER_SUMMARY_ENABLED==="true",
       checklistTemplateSettingsAvailable:canManage(staff)&&process.env.CRM_CASE_CHECKLISTS_ENABLED==="true"&&process.env.CRM_MOBILE_CHECKLIST_TEMPLATE_SETTINGS_ENABLED==="true",

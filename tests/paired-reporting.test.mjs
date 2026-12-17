@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import ts from 'typescript';
 import { exampleRecords } from './helpers/workspace-records.mjs';
 import { previewAppwrite } from './helpers/preview-appwrite.mjs';
-import { rolePicker } from './helpers/paired-preview.mjs';
+import { connectionPage, previewConnection, rolePicker } from './helpers/paired-preview.mjs';
 
 async function functions(name) {
   const source = await readFile(new URL('../app/admin/' + name + '.ts', import.meta.url), 'utf8');
@@ -49,13 +49,65 @@ test('a review or archive never displays a draft label or a historic timestamp a
 test('local role selector takes no passwords and creates fresh fictional state for every run', () => {
   const html = rolePicker();
   assert.doesNotMatch(html, /type=.password|https?:\/\//i);
-  assert.equal((html.match(/name="role"/g) || []).length, 5);
+  assert.equal((html.match(/name="role"/g) || []).length, 6);
+  assert.match(html, /value="admin"/);
+  assert.match(html, /href="\/__preview\/connection"/);
   const a = exampleRecords(),
     b = exampleRecords();
   a.stores.expenses.clear();
   assert.equal(b.stores.expenses.size, 2);
   assert.equal(b.stores.posts.get('germany').status, 'draft');
   assert.equal(b.stores.staff.get('sample-manager').managerScope, 'team');
+  assert.equal(b.stores.staff.get('sample-admin').role, 'admin');
+});
+
+test('Android rehearsals are temporary, local to one launcher and leave browser access alone', () => {
+  let now = 0;
+  const control = previewConnection(() => now);
+  const workspace = '/admin/mobile/v1/workspace';
+  const identity = '/admin/mobile/v1/identity';
+  assert.equal(control.mode(), 'online');
+  assert.match(connectionPage(control.mode()), /aria-pressed="true"/);
+  assert.doesNotMatch(connectionPage(control.mode()), /type=.password|https?:\/\//i);
+  for (const unknown of ['constructor', '__proto__', '', null, undefined, 'real'])
+    assert.equal(control.select(unknown), false);
+  assert.equal(control.select('offline'), true);
+  assert.equal(control.plan(workspace, 'GET').error, 503);
+  assert.equal(control.plan('/__preview/mobile', 'POST').error, 503);
+  assert.equal(control.plan('/admin/finance', 'POST'), undefined);
+  assert.equal(control.plan('/__preview/open', 'POST'), undefined);
+  assert.equal(previewConnection().mode(), 'online');
+  now = 600_000;
+  assert.equal(control.mode(), 'online');
+  assert.equal(control.plan(workspace, 'GET'), undefined);
+  control.select('slow');
+  assert.equal(control.plan(identity, 'GET').delay, 4000);
+  assert.equal(control.plan(workspace, 'GET').delay, 4000);
+  assert.equal(control.plan('/admin/mobile/v1/finance', 'POST'), undefined);
+  control.select('denied');
+  assert.equal(control.plan(identity, 'GET').error, 403);
+  assert.equal(control.plan(identity, 'GET'), undefined);
+});
+
+test('only a matching successful submission can consume a simulated reply loss', () => {
+  const control = previewConnection();
+  const finance = '/admin/mobile/v1/finance';
+  const body = JSON.stringify({ submissionId: 'example' });
+  control.select('expense');
+  for (const value of ['{', '{}', 'null', JSON.stringify({ intent: 'budget', submissionId: 'example' })])
+    assert.equal(control.plan(finance, 'POST', value), undefined);
+  assert.equal(control.plan(finance, 'GET'), undefined);
+  assert.equal(control.plan('/admin/mobile/v1/finance-draft-inspect', 'POST', body), undefined);
+  const first = control.plan(finance, 'POST', body);
+  const second = control.plan(finance, 'POST', body);
+  assert.equal(first.loseReply({ ok: false }), false);
+  assert.equal(second.loseReply({ ok: true }), true);
+  assert.equal(first.loseReply({ ok: true }), false);
+  assert.equal(control.mode(), 'online');
+  control.select('task');
+  const canceled = control.plan('/admin/mobile/v1/offline-follow-up', 'POST', body);
+  control.select('online');
+  assert.equal(canceled.loseReply({ ok: true }), false);
 });
 
 test('legacy preview still handles manual roles, scoped projections, pagination and revocation', async (t) => {
