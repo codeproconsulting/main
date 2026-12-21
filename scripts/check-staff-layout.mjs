@@ -107,6 +107,8 @@ try {
         ),
     );
     if (!routes.size) throw new Error('Missing navigation for ' + role);
+    if (routes.has('/admin/csv-review') !== ['owner','admin'].includes(role))
+      throw new Error('Unexpected lead review access for ' + role);
     if (role === 'owner' || role === 'counselor') {
       routes.add('/admin/leads/enquiry-A');
       routes.add('/admin/pipeline');
@@ -116,6 +118,14 @@ try {
       if (!response?.ok() || !(await page.locator('.crm-shell').count()))
         throw new Error(role + ' failed ' + path);
       const lead = path === '/admin/leads/enquiry-A';
+      if (path === '/admin/csv-review') {
+        const status = page.getByRole('region',{name:'Espo lead bridge'});
+        await status.getByText('Review needed',{exact:true}).waitFor();
+        const summary = status.locator('summary');
+        await summary.focus();
+        await summary.press('Enter');
+        await status.getByText('Original export',{exact:false}).waitFor();
+      }
       if (lead) {
         const followUp = page
           .locator('details')

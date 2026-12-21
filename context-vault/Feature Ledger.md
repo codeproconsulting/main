@@ -11,6 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| MIG-ESPO-SYNC-01 | [One-way Espo lead bridge](../docs/ESPO-ONGOING-SYNC.md) | Locally verified reader, create-only delta, interrupted-write evidence and aggregate web/Staff status. [[Changes/2026-12-21#Espo bridge checkpoint]]. Activation and historical recovery remain separate. |
 | UI-MOBILE-DASHBOARD | [[Design/Mobile Dashboard Execution]] | D1–D6 source and signed build 7 have prior evidence. D7 follow-ups, restart, controls, interrupted case edits and upload permission checks passed locally in [[Changes/2026-12-21#Staff workflow checkpoint]]. Physical, scanner, iOS, accessibility and approved rollout still open. |
 | UI-M2-FINANCE-DRAFTS | Owner expense entry and recovery | Incorporated in native `3bdbe7f`. The ref lint finding is resolved. Failure, retry and local cleanup are covered in source checks. Real storage and signed device acceptance remain open. |
 | FIN-PKR-01 | PKR reporting | Web and mobile contracts staged. Confirm runtime, budgets, historical currency, old clients and recovery before adoption. Never relabel GBP. See `deploy/FINANCE-PKR.md`. |

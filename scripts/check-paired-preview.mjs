@@ -126,6 +126,19 @@ async function run() {
     ['owner', 'counselor', 'manager', 'editor', 'publisher', 'admin'].map(profile),
   );
   const status = (expected) => (err) => err?.status === expected;
+  for (const token of [owner,admin]) {
+    const {espoStatus:report} = await api.loadCsvReviewSetup(token);
+    assert.equal(report.label,'Review needed');
+    assert.equal(report.counts.baselineMissing,2);
+    assert.equal(report.counts.newRows,4);
+    assert.equal(report.preview,true);
+  }
+  for (const token of [manager,counselor,editor,publisher])
+    await assert.rejects(api.loadCsvReviewSetup(token),status(403));
+  const leadReview = await web('/csv-review');
+  assert.match(leadReview,/Espo leads/);
+  assert.match(leadReview,/The original import is incomplete/);
+  stages.push('owner and admin Espo comparison, protected roles and web history gaps');
   const androidPath = '/admin/staff-app';
   const releasePath = '/admin/mobile/v1/staff-release';
   const anonymous = await local(androidPath);

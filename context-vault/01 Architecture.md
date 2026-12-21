@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Architecture
 
+## Espo arrival bridge · 21 December
+
+The isolated one-shot reader checks two complete Espo identity scans against the immutable historical mapping and Appwrite provenance. Only new identities enter a bounded create-only plan. Existing CSV locks, fresh contact and owner checks, private journal and read-back apply. Web and Staff receive the allowlisted summary only. See [[Changes/2026-12-21#Espo bridge checkpoint]].
+
 ## Follow-ups and Staff restart · 21 December
 
 **Locally verified source.** The mobile lead detail response now groups numbered Espo fields under `profile.importedFollowUps`. It retains the original enquiry fields. Staff can also derive the sequence from original fields returned by an earlier server. A read-only entry supplies context for a call. The internal outcome goes to `lead-note` as a tagged activity. A scheduled action uses the existing task service, with its own due time, status and submission identity. The lead view reads activity and paged task history independently.

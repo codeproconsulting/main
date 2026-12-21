@@ -176,6 +176,8 @@ export function exampleRecords(now = Date.now()) {
 // Only the process running the rehearsal receives these flags.
 export function previewFeatures() {
   const features = [
+    'CSV_REVIEW',
+    'MOBILE_CSV_REVIEW',
     'APPOINTMENT_WEEK',
     'MOBILE_APPOINTMENT_WEEK',
     'MOBILE_TEAM_CALENDAR',

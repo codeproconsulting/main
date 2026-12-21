@@ -55,3 +55,7 @@ The paired chooser offers six roles. Try **Administrator** for team access witho
 | Deny one access check | Background and return to Staff, or refresh the workspace. | The old account closes. Select **Editor** and check that no previous enquiries or Finance data appear. |
 
 Lost replies are simulated **after** a successful save. Do not create a second item. The denial and lost replies are each consumed once. Select **Refresh status** to see what is still active. **Online** resets the simulation immediately. Other settings expire after ten minutes. The offline setting simulates an unavailable service, without changing the Mac or phone network. Keep all preview controls on this Mac.
+
+## Espo arrivals
+
+The local preview creates its own fictional blocked Espo comparison outside the checkout. As an owner or admin, open Review lead CSV and expand Comparison details. The four new arrivals and two historical gaps are synthetic. Other roles cannot retrieve the report. Preview starts no sync reader and has no access to a real migration journal.

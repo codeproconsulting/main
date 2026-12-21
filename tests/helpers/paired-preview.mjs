@@ -3,7 +3,8 @@ import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { setTimeout as wait } from 'node:timers/promises';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { Readable } from 'node:stream';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -185,15 +186,25 @@ async function runPreview(port) {
     },
   });
   const service = createServer({ requestTimeout: 30000, headersTimeout: 15000 });
+  const reports = await mkdtemp(resolve(tmpdir(),'crm-synthetic-reports-'));
   const dispose = async () => {
     await close(service);
     await close(provider);
+    await rm(reports,{recursive:true,force:true});
   };
   try {
     const endpoint = await listen(provider, 0);
-    // No files or inherited service credentials are loaded. Fail closed on non-local requests.
+    // No operator inputs or inherited service credentials. Only a synthetic status file.
     for (const name of Object.keys(process.env))
       if (!['PATH', 'LANG', 'TZ', 'TMPDIR'].includes(name)) delete process.env[name];
+    const statusFile = resolve(reports,'status.json');
+    await writeFile(statusFile, JSON.stringify({
+      version:1, mode:'preview', state:'blocked', checkedAt:new Date().toISOString(),
+      counts:{sourceRows:14,baselineRows:10,baselineMissing:2,missingSource:0,matched:8,
+        sourceChanged:1,versionUnknown:0,identityConflicts:0,newRows:4,checked:4,deferred:0,
+        ready:4,unmappedOwner:0,unmappedStatus:0,rejected:0,contactOrOwnerConflicts:0,
+        created:0,uncertain:0,locked:false},
+    }),{mode:0o600});
     Object.assign(process.env, {
       NODE_ENV: 'development',
       APP_SURFACE: 'dashboard',
@@ -203,6 +214,7 @@ async function runPreview(port) {
       APPWRITE_API_KEY: privateKey,
       SESSION_SECRET: fresh(),
       CRM_OFFICE_CURRENCY: 'PKR',
+      CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
     });
     const localFetch = globalThis.fetch;

@@ -1026,3 +1026,7 @@ This capability is switched off by default. The document history log and an inte
 8. To pause, stop the email worker and disable both customer email gates on the CRM. Preserve pending rows. Review the shared queue and any in-flight provider requests privately before restarting. A worker without the customer feature suppresses document jobs it processes. Restore the prior tested server and worker together if needed, leaving additive fields intact. No setup, provider call or rollout is implied by this guide.
 
 The paired development preview and its `/__preview/connection` recovery controls are loopback test tools. Keep ports 4173 and 8091 out of the VPS and Nginx configuration. Only the authenticated CRM service belongs behind the live CRM hostname.
+
+## New Espo leads during cutover
+
+Use the [one-way Espo reader and aggregate status handoff](../docs/ESPO-ONGOING-SYNC.md). The bridge is an isolated one-shot command. Its read-only preview can identify missing history and later arrivals. Do not put integration credentials, global write flags, migration inputs or journals in the web release. The optional admin panel only reads an owner-protected aggregate file. No new Nginx location or database schema is required.

@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Data and permissions
 
+## Espo arrival bridge · 21 December
+
+The reader's private inputs, checkpoint, review list, journal and recovery files contain protected material. Only the sanitised aggregate report may reach active owners and admins after a fresh authorisation check. The status panels have no mutation controls. User IDs and contact values do not enter progress reports. Preserve the interrupted import and validate the installed scope before activation.
+
 ## Staff follow-up access · 21 December
 
 The mobile lead view requires staff and lead access. The ordinary mobile route excludes team-restricted managers. The new note type uses the existing activity write, which rechecks the actor and lead. The server compares the saved activity details when a submission is retried. A different note type changes those details.

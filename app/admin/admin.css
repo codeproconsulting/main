@@ -420,3 +420,19 @@
   .crm-shell .crm-navigation[open] nav { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start }
   .crm-shell .crm-navigation nav section + section { margin-top: 0 }
 }
+
+/* Read-only Espo comparison within CSV review. */
+.crm-espo{padding:18px 20px;margin-bottom:18px;display:grid;gap:12px}
+.crm-espo header,.crm-espo h2{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.crm-espo h2{font-size:16px;margin:0;flex-wrap:nowrap}
+.crm-espo h2 svg,.crm-espo summary{color:var(--crm-blue)}
+.crm-espo header span{font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px;background:color-mix(in srgb,var(--crm-blue) 9%,white)}
+.crm-espo header span.attention{background:color-mix(in srgb,var(--crm-accent) 12%,white)}
+.crm-espo time{margin-inline-start:auto;font-size:13px;color:var(--crm-muted)}
+.crm-espo dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:12px;border-block:1px solid var(--crm-line);padding-block:12px;margin:0}
+.crm-espo dt{font-size:13px;color:var(--crm-muted)}
+.crm-espo dd{font-weight:650;font-size:22px;line-height:1.35;margin:0;font-variant-numeric:tabular-nums}
+.crm-espo p,.crm-espo details{font-size:14px;line-height:1.5;margin:0}
+.crm-espo summary{font-weight:600;cursor:pointer;min-height:36px;align-content:center}
+.crm-espo li{padding-block:3px}
+@media(max-width:540px){.crm-espo{padding:14px}.crm-espo time{margin:0;flex-basis:100%}.crm-espo dl{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Deployment
 
+## Espo arrival bridge · 21 December
+
+See [Hermes discovery, one-shot preview and recovery](../docs/ESPO-ONGOING-SYNC.md). The optional `CRM_ESPO_STATUS_FILE` contains counts only. Keep the Espo key, writer permissions, private inputs and state outside the web process. No new public URL, recurring job, migration or production change. Historical recovery and explicit staging acceptance remain open.
+
 ## Local follow-up changes · 21 December
 
 The CRM changes use the existing lead detail, activity, note and task routes. The workflow changes require no new collection or native module. The public routes and signed installer stay unchanged. An older server can supply original fields for Staff to group if it exposes them. Dedicated note logging requires the new server capability. The app links to ordinary activity when that capability is missing. A client update cannot recover fields absent from the response.

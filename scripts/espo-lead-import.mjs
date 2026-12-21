@@ -34,7 +34,7 @@ async function assess(candidate,target,batch){
  return {result:'ready',payload};
 }
 // Bounded live scan accelerates review; writes still perform fresh scoped checks.
-export async function snapshotTarget(target){
+export async function snapshotTarget(target,{onDocument}={}){
  const documents=new Map(),emails=new Map(),phones=new Map(),staff=new Map();let cursor='',bytes=0;
  function add(index,key,document){if(!key)return;const matches=index.get(key)||[];if(!matches.includes(document))matches.push(document);index.set(key,matches);}
  while(true){
@@ -44,6 +44,7 @@ export async function snapshotTarget(target){
    if(documents.size>=10000)throw Error('Target scan limit exceeded');
    bytes+=Buffer.byteLength(JSON.stringify(document));if(bytes>64*1024*1024)throw Error('Target scan limit exceeded');
    documents.set(id,document);cursor=id;
+   onDocument?.(document);
    for(const value of [document.email,document.emailKey])if(typeof value==='string')add(emails,value.trim().toLowerCase(),document);
    if(typeof document.phone==='string')add(phones,phoneKey(document.phone),document);
    if(typeof document.phoneKey==='string')add(phones,document.phoneKey,document);
@@ -68,7 +69,7 @@ async function acquireWhenAvailable(lock){
  return false;
 }
 // Create only. Never retry an uncertain write without operator reconciliation.
-export async function importEspoPlan(plan,target,{apply=false,journal,onProgress,shouldPause}={}){
+export async function importEspoPlan(plan,target,{apply=false,journal,onProgress,shouldPause,onAssessment}={}){
  if(plan.summary.blocked||plan.candidates.length!==plan.summary.rows||plan.candidates.some(candidate=>!candidate.lead))throw new Error('The entire plan must be valid before import');
  if(apply&&(!journal||typeof journal.begin!=='function'||typeof journal.intent!=='function'||typeof journal.confirm!=='function'||typeof journal.finish!=='function'||typeof journal.assertClear!=='function'||typeof journal.owner!=='string'||typeof target.lockFor!=='function'))throw new Error('Durable journal and CRM locks required');
  const batch=new Map(plan.candidates.map(candidate=>[candidate.id,candidate]));
@@ -81,7 +82,7 @@ export async function importEspoPlan(plan,target,{apply=false,journal,onProgress
  }
  report('review',0,true);
  const preflightTarget=typeof target.scanLeadPage==='function'?await snapshotTarget(target):target;
- async function preflight(){while(next<plan.candidates.length){const candidate=plan.candidates[next++],item=await assess(candidate,preflightTarget,batch);if(item.result==='ready')results.ready++;else if(item.result==='existing')results.existing++;else results.conflicts++;reviewed++;report('review',reviewed);}}
+ async function preflight(){while(next<plan.candidates.length){const candidate=plan.candidates[next++],item=await assess(candidate,preflightTarget,batch);if(item.result==='ready')results.ready++;else if(item.result==='existing')results.existing++;else results.conflicts++;onAssessment?.(candidate.row,item.result);reviewed++;report('review',reviewed);}}
  await Promise.all(Array.from({length:Math.min(6,plan.candidates.length)},preflight));
  report('review',reviewed,true);
  if(!apply||results.conflicts)return results;

@@ -68,3 +68,33 @@ test('preflight detects an existing target contact even when the normalized inde
   assert.equal(result.conflicts,2);assert.equal(f.collections.leads.size,1);
  }finally{f.server.close();await rm(input.dir,{recursive:true,force:true});}
 });
+
+test('Espo API to Appwrite HTTP bridge creates a fresh ID once and leaves scoped edits unchanged',async()=>{
+ const {main}=await import('../scripts/espo-sync.mjs'),{espoSource}=await import('../scripts/espo-source.mjs');
+ const {realpath,mkdir,chmod}=await import('node:fs/promises');
+ const input=await files(), f=await fixture();
+ try{
+  const dir=await realpath(input.dir), source=await realpath(input.file),mapping=await realpath(input.mapping);
+  const state=path.join(dir,'state'),api=path.join(dir,'api.json');
+  const env={APPWRITE_ENDPOINT:f.endpoint,APPWRITE_PROJECT_ID:'test',APPWRITE_API_KEY:'test',APPWRITE_DATABASE_ID:'test',CRM_ESPO_IMPORT_ENABLED:'true',CRM_ESPO_SYNC_ENABLED:'true'};
+  const originalArgs=['--file',source,'--mapping',mapping];
+  await importMain([...originalArgs,'--latest',input.latest,'--apply','--journal',path.join(dir,'baseline')],env);
+  await Promise.all([mkdir(state,{mode:0o700}),chmod(source,0o600),chmod(mapping,0o600)]);
+  await writeFile(api,JSON.stringify({fields:['id','name','status','assignedUserId','emailAddress','phoneNumber','createdAt','modifiedAt'],
+    mapping:{sourceSystem:'test',columns:{id:1,name:2,status:3,owner:4,email:5,phone:6,createdAt:7,updatedAt:8},statusMap:{Open:'New'},ownerMap:{owner:'staff'}}}),{mode:0o600});
+  const list=['1','2','3'].map(id=>({id,createdAt:'2024-01-01 12:00:00',modifiedAt:null}));
+  const factories={sourceFactory:()=>espoSource({baseUrl:'https://source.invalid/api/v1',key:'test',fetcher:async (url,init)=>{
+    assert.equal(init.method,'GET');
+    if (url.endsWith('/Lead/3')) return Response.json({...list[2],name:'Synthetic new',status:'Open',assignedUserId:'owner',emailAddress:null,phoneNumber:null});
+    assert.equal(new URL(url).pathname,'/api/v1/Lead');
+    return Response.json({list,total:3});
+  }})};
+  const args=[...originalArgs,'--api-map',api,'--state',state];
+  assert.equal((await main(args,env,factories)).state,'preview');
+  assert.equal(f.collections.leads.size,2);
+  assert.equal((await main([...args,'--apply'],env,factories)).counts.created,1);
+  const current=[...f.collections.leads.values()].at(-1);current.stage='Counselled';
+  assert.equal((await main([...args,'--apply'],env,factories)).state,'current');
+  assert.equal(current.stage,'Counselled');assert.equal(f.collections.leads.size,3);assert.equal(f.collections.locks.size,0);
+ }finally{f.server.close();await rm(input.dir,{recursive:true,force:true});}
+});

@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # File map
 
+## Espo arrival bridge · 21 December
+
+`scripts/espo-source.mjs` handles paged API reads and the field contract. `scripts/espo-delta.mjs` reconciles both snapshots. `scripts/espo-sync.mjs` owns private state and apply. `app/admin/espo-status.server.ts`, `espo-status.tsx`, `csv-review.tsx`, `mobile-api.ts` and Staff `src/ui/EspoStatus.tsx` handle access and display. Synthetic coverage is in `tests/espo-source.test.mjs`, `espo-sync.test.mjs`, `espo-http-integration.test.mjs`, `mobile-api.test.mjs` and the paired preview.
+
 ## Staff follow-ups and restart · 21 December
 
 - `app/admin/enquiry-profile.ts` extracts numbered Espo entries. `app/admin/mobile-api.ts` exposes them with a separate form for follow-up notes. `app/admin/crm.server.ts` records the note type and returns it in activity.

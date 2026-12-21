@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Implementation status
 
+## Espo arrival bridge · 21 December
+
+The read-only command, guarded creation path and status views passed synthetic checks. [[Changes/2026-12-21#Espo bridge checkpoint]] distinguishes those tests from the still unresolved historical import. No live reader or scheduled writer is running from this work.
+
 This note distinguishes **code written**, **checks passed**, **remote resources provisioned**, and **production deployed**. A screenshot or successful build does not prove a live deployment.
 
 ## Current session and continuation

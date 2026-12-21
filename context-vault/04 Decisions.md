@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Decisions
 
+## Espo arrival bridge · 21 December
+
+Use the dedicated read-only API and two bounded identity scans for the temporary transition. This catches missed arrivals after downtime. Webhook delivery alone cannot backfill historical gaps. Keep those gaps separate, count version changes and leave edited target leads alone. Use [the bridge procedure](../docs/ESPO-ONGOING-SYNC.md).
+
 ## 21 December · Distinguish imported history, notes and tasks
 
 Keep button text and its icon together. Use a full row, a short visible label or a compact selector before reducing type. Preserve the accessible label and allow content such as long notes and names to reflow. The original business value stays intact even when both Converted spellings share one filter.
