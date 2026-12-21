@@ -41,6 +41,7 @@ async function assertStageSettled(root,id){
 export async function stageCsvJob(root,{csv,mapping,delimiter,actor,stageId}){
  await privateDirectory(root);
  if(!Buffer.isBuffer(csv)||!csv.length||csv.length>20*1024*1024||typeof actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(actor)||![',',';','\t'].includes(delimiter))throw Error('Invalid job input');
+ if(mapping?.preset==='lead-sheet-v1'&&mapping.checksum!==hash(csv))throw Error('Lead sheet changed since inspection');
  const mappingBytes=Buffer.from(JSON.stringify(mapping));if(mappingBytes.length>65536)throw Error('Mapping too large');
  const plan=planEspoCsv(new TextDecoder('utf-8',{fatal:true}).decode(csv),mapping,{delimiter});if(plan.summary.blocked||!plan.summary.ready)throw Error('CSV must have a complete valid mapping');
  const id=stageId??randomUUID();if(!idPattern.test(id))throw Error('Invalid staging identifier');const dir=join(root,id),sourceHash=hash(csv),mappingHash=hash(mappingBytes);
@@ -61,7 +62,9 @@ export async function loadCsvJob(root,id){
  if(!idPattern.test(id))throw Error('Invalid job identifier');await privateDirectory(root);const dir=join(root,id);await privateDirectory(dir);
  const [metadata,csv,mappingBytes]=await Promise.all([readBounded(join(dir,'manifest.json'),8192),readBounded(join(dir,'source.csv'),20*1024*1024),readBounded(join(dir,'mapping.json'),65536)]);
  const manifest=JSON.parse(metadata.toString('utf8'));if(manifest.version!==1||manifest.id!==id||manifest.sourceHash!==hash(csv)||manifest.mappingHash!==hash(mappingBytes)||!Number.isSafeInteger(manifest.rows)||manifest.rows<1||![',',';','\t'].includes(manifest.delimiter)||typeof manifest.actor!=='string'||!/^[-A-Za-z0-9._]{1,36}$/.test(manifest.actor))throw Error('Staged job integrity check failed');
- const mapping=JSON.parse(mappingBytes.toString('utf8')),plan=planEspoCsv(new TextDecoder('utf-8',{fatal:true}).decode(csv),mapping,{delimiter:manifest.delimiter});if(plan.summary.blocked||plan.summary.rows!==manifest.rows)throw Error('Staged job integrity check failed');
+ const mapping=JSON.parse(mappingBytes.toString('utf8'));
+ if(mapping?.preset==='lead-sheet-v1'&&mapping.checksum!==manifest.sourceHash)throw Error('Staged job integrity check failed');
+ const plan=planEspoCsv(new TextDecoder('utf-8',{fatal:true}).decode(csv),mapping,{delimiter:manifest.delimiter});if(plan.summary.blocked||plan.summary.rows!==manifest.rows)throw Error('Staged job integrity check failed');
  return {manifest,plan};
 }
 

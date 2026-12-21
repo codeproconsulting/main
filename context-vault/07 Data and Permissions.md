@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Data and permissions
 
+## Direct lead sheet · 21 December
+
+Owner and administrator review returns headings, choices, counts and record numbers. The seven-column path rejects manual value extraction from contact columns and accepts only a valid counsellor or explicit unassigned choice at target check. Authorised detail endpoints expose the original fields. Workspace summaries omit address and qualification. Staff hides the CSV while backgrounded and refreshes permission on return. The Android picker copies its selected provider document into private temporary storage without moving the source. No private file belongs in this vault.
+
 ## Espo arrival bridge · 21 December
 
 The reader's private inputs, checkpoint, review list, journal and recovery files contain protected material. Only the sanitised aggregate report may reach active owners and admins after a fresh authorisation check. The status panels have no mutation controls. User IDs and contact values do not enter progress reports. Preserve the interrupted import and validate the installed scope before activation.

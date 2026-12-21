@@ -40,3 +40,17 @@ export function importedFollowUps(fields: ReturnType<typeof espoFields>) {
    ? [{key:field.key,level:Number(match[1]),text:field.value}] : [];
  }).sort((a,b)=>a.level-b.level);
 }
+
+// Expose the two extra fields only for the canonical direct sheet. Older
+// imports can have similarly named columns with different meanings.
+export function leadSheetFields(raw: string) {
+ let source;
+ try { source = JSON.parse(raw)?.espo; } catch { return; }
+ if (source?.kind !== 'espo-lead-v1' || source.system !== 'direct-lead-sheet-v1') return;
+ const expected = ['Name','Phone','Email','Source','Country','Address','Last Qualification'];
+ const { header, row } = source.raw ?? {};
+ if (!Array.isArray(header) || !Array.isArray(row) ||
+     header.length !== expected.length || row.length !== expected.length ||
+     !expected.every((name, i) => header[i] === name && typeof row[i] === 'string')) return;
+ return { address: (row[5] as string).trim(), qualification: (row[6] as string).trim() };
+}

@@ -1,74 +1,75 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-21-espo-bridge",
-  "sessionStatus": "in_progress",
-  "activeFeature": "MIG-ESPO-SYNC-01",
-  "objective": "Bridge new Espo leads into the CRM without daily exports. Preserve the reviewed historical migration and show aggregate health on the web and Staff.",
+  "sessionId": "2026-12-21-lead-sheet",
+  "sessionStatus": "completed",
+  "activeFeature": "CRM-LEAD-SHEET-01",
+  "objective": "Accept the existing seven-column lead sheet unchanged on web and Staff, including original address and qualification, without requiring Espo IDs.",
   "scope": [
-    "Read-only bounded Espo polling, historical and live ID comparison, aggregate reporting to authorised users, gated create-only delta import with a private recovery journal."
+    "Inspect the submitted spreadsheet locally in memory, validate the preset, support explicit batch choices and preserve the original fields through job staging, import, recovery and detail display."
   ],
   "outOfScope": [
-    "No access to real leads, live provisioning, background schedule, lock recovery, automatic overwrites, webhook receiver, production deployment or publishing."
+    "No real upload, live import, Espo or Appwrite reads, deployment, analytics, applicant data in the vault or job recovery."
   ],
   "acceptance": [
     {
-      "id": "SOURCE",
+      "id": "MAP",
       "status": "passed",
-      "description": "Prove full scoped ID discovery, pagination and safe read failures.",
-      "evidence": "Two stable ID scans, count-disabled paging, backdated discoveries, bounded retries, missing fields, follow-up levels and unsafe responses covered."
+      "description": "Detect all seven fields and clean phone labels without country inference.",
+      "evidence": "Direct preset recognises all seven fields in any order, preserves originals and reports local numbers without guessing country codes."
     },
     {
-      "id": "DELTA",
+      "id": "DUP",
       "status": "passed",
-      "description": "Verify missing baseline, retained locks, changed records, review and create-only replay.",
-      "evidence": "5,433 synthetic historical rows plus 202 arrivals, HTTP read-back, edited targets, two switches, pause and uncertain-journal inspection passed."
+      "description": "Prove repeated uploads, change conflicts and owner checks do not overwrite leads.",
+      "evidence": "Tests cover repeated contacts, legacy phone labels, changed files, inactive owners, cross-source conflicts, replay after a status edit and no duplicate writes."
     },
     {
-      "id": "STATUS",
+      "id": "APPS",
       "status": "passed",
-      "description": "Expose allowlisted aggregate status to active owners and admins in web and Staff.",
-      "evidence": "Web and mobile API revalidate access. Paired owner and admin success, four other roles denied. Android panel and expansion checked. Staff main 78d9ab0, 641 tests, typecheck, lint, both exports and compatibility passed."
+      "description": "Use the preset in web and Staff and keep original address and education visible.",
+      "evidence": "Local Chromium and Expo Go accepted fictional sheets with counsellor selection. The emulator returned from the Android picker, validated and checked two contacts. Original sample bytes stayed intact. Address and last qualification are visible on authorised profiles."
     },
     {
-      "id": "OPS",
+      "id": "VERIFY",
       "status": "passed",
-      "description": "Run synthetic checks and document VPS operation.",
-      "evidence": "1,194 tests, typecheck and build passed. Preview and layout passed. See [[Changes/2026-12-21#Espo bridge checkpoint]] and docs/ESPO-ONGOING-SYNC.md."
+      "description": "Check the supplied format in memory and run the suites with synthetic values.",
+      "evidence": "In-memory review and profile comparison passed with no network calls on the supplied file. CRM typecheck, 1,203 tests and build passed. Staff lint, typecheck, 646 tests, both exports and Android 1.0.5 build 7 compatibility passed. Layout measured 7,651 controls in 434 views."
     },
     {
       "id": "LIVE",
-      "status": "blocked",
-      "description": "Operator acceptance of current source scope, historical recovery and pilot.",
-      "evidence": "No live run. Historical migration, keys, target compatibility, complete API scope and pilot remain unverified."
+      "status": "passed",
+      "description": "Confirm staging and operator release on a disposable target.",
+      "evidence": "Dedicated ephemeral rehearsal staged on web, retried in Staff, requested one job, ran the real worker against a local fake HTTP target, reconciled, checked the assigned lead and education proposal and identified replay. No live release implied."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue the requested seven-column lead CSV workflow across the CRM and Staff. Keep it separate from the Espo migration.",
+      "action": "Continue the lead workflow. Keep filtered lead search, paging and focus when returning from a detail. Make bulk changes reviewable and scoped to selected leads across web and Staff.",
       "files": [
-        "app/admin/csv-review.server.ts",
-        "scripts/espo-lead-plan.mjs",
-        "../Proconsulting-App/src/CsvReview.tsx"
+        "app/admin/leads.tsx",
+        "app/admin/lead.tsx",
+        "../Proconsulting-App/src/BulkLeadUpdates.tsx"
       ]
     },
     {
       "order": 2,
-      "action": "For separately authorised target acceptance start with read-only Hermes discovery and baseline reconciliation. Preserve every outstanding journal and lock.",
+      "action": "Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.",
       "files": [
-        "docs/ESPO-ONGOING-SYNC.md",
-        "docs/ESPO-LEAD-MIGRATION.md"
+        "docs/LEAD-SHEET.md",
+        "deploy/CRM-DEPLOYMENT.md"
       ]
     }
   ],
   "knownRisks": [
-    "The last recorded historical comparison had 822 missing rows. Preserve unresolved locks and journals. Signed Staff and VPS acceptance are tracked separately in the suspended workflow."
+    "Direct sheets have no stable external ID. Keep them distinct from the interrupted historical snapshot. Never import the same contact from Espo and a sheet without review.",
+    "Live contact matching, production state and the signed physical device are unverified. Keep the legacy job separate and preserve its locks."
   ],
   "externalState": {
-    "gitBranch": "CRM crm-workspace at 024ffe1d and Staff main at 3aa6a69 were pushed. No deployment.",
+    "gitBranch": "Web checkpoint on crm-workspace. Upstream main fully contained, with unaccepted work kept off main. Staff 17bb8f2 pushed on main.",
     "mobileDashboardDesign": "Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.",
-    "nativeSource": "Staff main 78d9ab0 pushed. Updated JavaScript is separate from the signed build 7 and has not been published.",
+    "nativeSource": "Staff 17bb8f2 passed source checks, Android picker rehearsal and the build 7 compatibility guard. No OTA update sent.",
     "emulatorControl": "Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.",
     "production": "No deployment by this session. The last supplied CRM checkout was detached at 6456c0d. Earlier live anonymous checks showed core routes and some missing newer endpoints. Obtain the actual served revision and use [[06 Deployment]]. Ghost and Espo remain unchanged. Live PKR and schema acceptance are pending.",
     "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
@@ -76,32 +77,33 @@
     "managementReports": "Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed.",
     "pairedPreview": "Local fixtures only. Lost replies, denied access, case conflict, two distinct tasks, follow-ups, finance and reporting passed. Seven widths across six roles passed.",
     "releaseBoundaries": "An internal EAS Android build completed on 17 December. The signed APK, original signer, preview runtime, staged digest and emulator 5 → 6 → 7 sequence passed. First attempt stopped on an absolute project path and was superseded by a clean archive. No OTA, public release, production write, import or iOS binary. See [[Changes/2026-12-17#Signed Staff and light sign-in]].",
-    "espo": "Local comparison and creation only on fictional data. No actual Espo or Appwrite calls. The reader is not scheduled. Operator handoff in docs/ESPO-ONGOING-SYNC.md."
+    "espo": "Local comparison and creation only on fictional data. No actual Espo or Appwrite calls. The reader is not scheduled. Operator handoff in docs/ESPO-ONGOING-SYNC.md.",
+    "leadSheet": "Local inspection and disposable worker rehearsal only. No real upload, Appwrite contact comparison, server change or release. Confirm live permissions, existing jobs, rollback, worker and physical pilot separately."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-21T09:26:10.753Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-P9GRUi/typecheck.log"
+      "checkedAt": "2026-12-21T11:43:10.313Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-u3FXAp/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-21T09:27:17.131Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-P9GRUi/test.log"
+      "checkedAt": "2026-12-21T11:44:16.682Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-u3FXAp/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-21T09:27:25.260Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-P9GRUi/build.log"
+      "checkedAt": "2026-12-21T11:44:24.847Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-u3FXAp/build.log"
     }
   ],
-  "updatedAt": "2026-12-21T09:30:33.633Z",
+  "updatedAt": "2026-12-21T11:45:17.680Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -506,5 +508,92 @@
     ],
     "verifiedSourceFingerprint": "9fd0eb709024e846a33809986890c0d0dceb5aeeb7d51743fbae7826c0574211"
   },
-  "verifiedSourceFingerprint": "047ced75fc35f8ee3d65d635a5ebce279df78bacdbb1f88e933597ff6a253138"
+  "suspendedEspoBridge": {
+    "sessionId": "2026-12-21-espo-bridge",
+    "sessionStatus": "in_progress",
+    "activeFeature": "MIG-ESPO-SYNC-01",
+    "objective": "Bridge new Espo leads into the CRM without daily exports. Preserve the reviewed historical migration and show aggregate health on the web and Staff.",
+    "scope": [
+      "Read-only bounded Espo polling, historical and live ID comparison, aggregate reporting to authorised users, gated create-only delta import with a private recovery journal."
+    ],
+    "acceptance": [
+      {
+        "id": "SOURCE",
+        "status": "passed",
+        "description": "Prove full scoped ID discovery, pagination and safe read failures.",
+        "evidence": "Two stable ID scans, count-disabled paging, backdated discoveries, bounded retries, missing fields, follow-up levels and unsafe responses covered."
+      },
+      {
+        "id": "DELTA",
+        "status": "passed",
+        "description": "Verify missing baseline, retained locks, changed records, review and create-only replay.",
+        "evidence": "5,433 synthetic historical rows plus 202 arrivals, HTTP read-back, edited targets, two switches, pause and uncertain-journal inspection passed."
+      },
+      {
+        "id": "STATUS",
+        "status": "passed",
+        "description": "Expose allowlisted aggregate status to active owners and admins in web and Staff.",
+        "evidence": "Web and mobile API revalidate access. Paired owner and admin success, four other roles denied. Android panel and expansion checked. Staff main 78d9ab0, 641 tests, typecheck, lint, both exports and compatibility passed."
+      },
+      {
+        "id": "OPS",
+        "status": "passed",
+        "description": "Run synthetic checks and document VPS operation.",
+        "evidence": "1,194 tests, typecheck and build passed. Preview and layout passed. See [[Changes/2026-12-21#Espo bridge checkpoint]] and docs/ESPO-ONGOING-SYNC.md."
+      },
+      {
+        "id": "LIVE",
+        "status": "blocked",
+        "description": "Operator acceptance of current source scope, historical recovery and pilot.",
+        "evidence": "No live run. Historical migration, keys, target compatibility, complete API scope and pilot remain unverified."
+      }
+    ],
+    "nextActions": [
+      {
+        "order": 1,
+        "action": "Continue the requested seven-column lead CSV workflow across the CRM and Staff. Keep it separate from the Espo migration.",
+        "files": [
+          "app/admin/csv-review.server.ts",
+          "scripts/espo-lead-plan.mjs",
+          "../Proconsulting-App/src/CsvReview.tsx"
+        ]
+      },
+      {
+        "order": 2,
+        "action": "For separately authorised target acceptance start with read-only Hermes discovery and baseline reconciliation. Preserve every outstanding journal and lock.",
+        "files": [
+          "docs/ESPO-ONGOING-SYNC.md",
+          "docs/ESPO-LEAD-MIGRATION.md"
+        ]
+      }
+    ],
+    "knownRisks": [
+      "The last recorded historical comparison had 822 missing rows. Preserve unresolved locks and journals. Signed Staff and VPS acceptance are tracked separately in the suspended workflow."
+    ],
+    "checks": [
+      {
+        "command": "npm run typecheck",
+        "status": "passed",
+        "exitCode": 0,
+        "checkedAt": "2026-12-21T09:26:10.753Z",
+        "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-P9GRUi/typecheck.log"
+      },
+      {
+        "command": "npm run test",
+        "status": "passed",
+        "exitCode": 0,
+        "checkedAt": "2026-12-21T09:27:17.131Z",
+        "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-P9GRUi/test.log"
+      },
+      {
+        "command": "npm run build",
+        "status": "passed",
+        "exitCode": 0,
+        "checkedAt": "2026-12-21T09:27:25.260Z",
+        "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-P9GRUi/build.log"
+      }
+    ],
+    "verifiedSourceFingerprint": "047ced75fc35f8ee3d65d635a5ebce279df78bacdbb1f88e933597ff6a253138"
+  },
+  "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
 }

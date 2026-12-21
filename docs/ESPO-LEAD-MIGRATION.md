@@ -1,5 +1,7 @@
 # EspoCRM lead migration: staged tooling
 
+For a new seven-column marketing sheet without Espo IDs, use [direct lead intake](LEAD-SHEET.md). Keep an existing Espo snapshot, mapping, journal and reconciliation separate.
+
 For new arrivals while Espo remains in use, see the [one-way bridge and read-only Hermes check](ESPO-ONGOING-SYNC.md). Keep the current snapshot and its journal separate from future API deltas.
 
 This document describes review, import and reconciliation tooling. The user-authorized import of the reviewed Espo snapshot stopped after a pause and resume; cutover and production recovery acceptance remain outstanding. Do not start another importer until the retained locks and delayed requests have been reconciled. It does not migrate attachments. Keep EspoCRM authoritative until the complete migration and final reconciliation have been reviewed.

@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Deployment
 
+## Direct lead sheet · 21 December
+
+Deploy the web and worker revisions together. Confirm review and Staff gates separately from target checks, private directory, recoverable staging, discovery, request and worker execution. [Lead sheet guide](../docs/LEAD-SHEET.md) and [CRM deployment](../deploy/CRM-DEPLOYMENT.md#lead-csv-mapping-review-source-only) include the steps. The ordinary preview permits comparison only. The automated rehearsal uses an isolated disposable provider. No production imports, recovery, runtime changes or device releases occurred.
+
 ## Espo arrival bridge · 21 December
 
 See [Hermes discovery, one-shot preview and recovery](../docs/ESPO-ONGOING-SYNC.md). The optional `CRM_ESPO_STATUS_FILE` contains counts only. Keep the Espo key, writer permissions, private inputs and state outside the web process. No new public URL, recurring job, migration or production change. Historical recovery and explicit staging acceptance remain open.

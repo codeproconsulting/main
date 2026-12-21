@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Implementation status
 
+## Direct lead sheet · 21 December
+
+Web and Staff direct intake passed local source, interactive and disposable worker tests. The [lead sheet guide](../docs/LEAD-SHEET.md) distinguishes inspection from staging, an explicit import request and reconciliation. Staff main `17bb8f2` passed Android picker and runtime checks. Production intake, live duplicate counts, release and physical-device acceptance remain unverified. See [[Sessions/2026-12-21-lead-sheet]].
+
 ## Espo arrival bridge · 21 December
 
 The read-only command, guarded creation path and status views passed synthetic checks. [[Changes/2026-12-21#Espo bridge checkpoint]] distinguishes those tests from the still unresolved historical import. No live reader or scheduled writer is running from this work.

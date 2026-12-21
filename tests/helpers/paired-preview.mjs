@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { setTimeout as wait } from 'node:timers/promises';
 import { createServer } from 'node:http';
-import { readFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { readFile, mkdtemp, rm, writeFile, mkdir, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { Readable } from 'node:stream';
 import { resolve, dirname } from 'node:path';
@@ -168,7 +168,7 @@ async function close(server) {
 }
 
 // Run in its own process so production configuration and service clients cannot be shared.
-async function runPreview(port) {
+async function runPreview(port, rehearseCsv = false) {
   if (!Number.isSafeInteger(port) || port < 0 || port > 65535) throw Error('Invalid port');
   const secret = fresh(),
     privateKey = fresh();
@@ -217,6 +217,27 @@ async function runPreview(port) {
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
     });
+    // Only the automated child can stage files. Nothing in the interactive
+    // browser or Expo preview can start a job, even via HTTP.
+    let processNext;
+    if (port === 0 && rehearseCsv && process.send) {
+      const folder = resolve(await realpath(reports),'synthetic-jobs');
+      await mkdir(folder,{mode:0o700});
+      Object.assign(process.env,{
+        CRM_CSV_STAGE_ENABLED:'true',CRM_CSV_STAGE_IDEMPOTENCY_ENABLED:'true',
+        CRM_CSV_DISCOVERY_ENABLED:'true',CRM_CSV_RECONCILE_ENABLED:'true',
+        CRM_CSV_EXECUTION_ENABLED:'true',CRM_ESPO_IMPORT_ENABLED:'true',
+        CRM_CSV_JOB_DIRECTORY:folder, CRM_EDUCATION_PROFILE_ENABLED:'true', CRM_MOBILE_EDUCATION_PROFILE_ENABLED:'true',
+      });
+      stores.education_profiles=new Map();
+      const {runNextCsvJob}=await import('../../scripts/csv-import-worker.mjs');
+      const {appwriteTarget}=await import('../../scripts/espo-target-review.mjs');
+      processNext=async()=>{
+        const target=appwriteTarget({endpoint:endpoint+'/v1',project:'preview',database:'preview',key:privateKey});
+        const result=await runNextCsvJob(folder,{enabled:true,target});
+        return {status:result.status,created:result.created||0,remainingLocks:stores.locks.size};
+      };
+    }
     const localFetch = globalThis.fetch;
     globalThis.fetch = (input, init) => {
       const dest = new URL(input instanceof Request ? input.url : input);
@@ -394,7 +415,7 @@ async function runPreview(port) {
     });
     origin = await listen(service, port);
     process.env.DASHBOARD_URL = origin;
-    return { origin, dispose };
+    return { origin, dispose, processNext };
   } catch (error) {
     await dispose();
     throw error;
@@ -403,7 +424,12 @@ async function runPreview(port) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    const { origin, dispose } = await runPreview(process.argv.includes('--ephemeral') ? 0 : 4173);
+    const { origin, dispose, processNext } = await runPreview(
+      process.argv.includes('--ephemeral') ? 0 : 4173,process.argv.includes('--csv-rehearsal'));
+    if(processNext)process.on('message',async action=>{
+      if(action!=='process-next')return;
+      try{process.send(await processNext());}catch{process.send({status:'failed'});}
+    });
     if (process.send) process.send({ origin });
     else console.log(`ProConsulting local sample ready at ${origin}`);
     for (const event of ['SIGINT', 'SIGTERM', 'disconnect'])

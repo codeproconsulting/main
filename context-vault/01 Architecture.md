@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Architecture
 
+## Direct lead sheet · 21 December
+
+[[Sessions/2026-12-21-lead-sheet]] covers new enquiries without Espo IDs. A shared parser identifies seven exact labels, canonicalises column order and builds deterministic contact identities in a separate namespace. Review binds choices to the uploaded bytes. The existing private job, import lock, access checks, create-only worker and reconciliation path handle approved batches. Lead details contain the originals. An empty education record suggests values without saving. No additional collection is needed.
+
 ## Espo arrival bridge · 21 December
 
 The isolated one-shot reader checks two complete Espo identity scans against the immutable historical mapping and Appwrite provenance. Only new identities enter a bounded create-only plan. Existing CSV locks, fresh contact and owner checks, private journal and read-back apply. Web and Staff receive the allowlisted summary only. See [[Changes/2026-12-21#Espo bridge checkpoint]].

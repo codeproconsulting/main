@@ -25,3 +25,26 @@ test('uncertain duplicate education write leaves audit and locks for review',asy
  try{await assert.rejects(()=>api.copyDuplicateEducation(manager,'lead-one',{retainedId:'lead-two',sourceLeadVersion:1,retainedLeadVersion:1,sourceProfileVersion:1,retainedProfileVersion:0,selected:['qualification'],reason:'Synthetic'}),reject(503));assert.equal(stores.locks.size,3);assert.ok([...stores.activities.values()].some(row=>row.event==='Duplicate education reconciliation requested'));}
  finally{delete process.env.CRM_DUPLICATE_EDUCATION_REVIEW_ENABLED;process.env.NODE_ENV='test';}
 });
+
+test('sheet suggestions are read-only until confirmed and never replace saved education',async()=>{
+ const {planEspoCsv}=await import('../scripts/espo-lead-plan.mjs');
+ const {leadPayload}=await import('../scripts/espo-lead-import.mjs');
+ const csv='Name,Phone,Email,Source,Country,Address,Last Qualification\nSynthetic,p:+12025550122,test@example.invalid,Sample,Destination,Unit A,Sample award';
+ const plan=planEspoCsv(csv,{sourceSystem:'direct-lead-sheet-v1',preset:'lead-sheet-v1',owner:'counselor',stage:'New',service:'Education'});
+ const lead=stores.leads.get('lead-one');
+ Object.assign(lead,leadPayload(plan.candidates[0]));
+ const before=await api.educationProfileFor(counselor,'lead-one');
+ assert.equal(before.sheetPrefill,true);
+ assert.equal(before.value.qualification,'Sample award');
+ assert.equal(before.value.targetCountries,'Destination');
+ assert.equal(stores.education_profiles.size,0);
+ await api.saveEducationProfile(counselor,'lead-one',{leadVersion:1,version:0,value:{...before.value,qualification:'Reviewed qualification',targetCountries:''},reason:'Synthetic review'});
+ const after=await api.educationProfileFor(counselor,'lead-one');
+ assert.equal(after.sheetPrefill,undefined);
+ assert.equal(after.value.qualification,'Reviewed qualification');
+ assert.equal(after.value.targetCountries,'');
+ const {leadSheetFields}=await vite.ssrLoadModule('/app/admin/enquiry-profile.ts');
+ assert.deepEqual(leadSheetFields(lead.details),{address:'Unit A',qualification:'Sample award'});
+ assert.equal(leadSheetFields(lead.details.replace('direct-lead-sheet-v1','historical')),undefined);
+ assert.equal(leadSheetFields('{'),undefined);
+});

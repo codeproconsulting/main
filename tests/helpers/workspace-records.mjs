@@ -177,6 +177,7 @@ export function exampleRecords(now = Date.now()) {
 export function previewFeatures() {
   const features = [
     'CSV_REVIEW',
+    'CSV_PREFLIGHT',
     'MOBILE_CSV_REVIEW',
     'APPOINTMENT_WEEK',
     'MOBILE_APPOINTMENT_WEEK',

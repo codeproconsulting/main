@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Roadmap
 
+## Direct lead sheet · 21 December
+
+A direct new-enquiry sheet now runs from inspection through private job rehearsal on web and Staff. [[Sessions/2026-12-21-lead-sheet]] records production limits. Preserve the original Espo migration boundary. The next connected lead workflow belongs to [[Session Wall]].
+
 ## Current direction
 
 See [[Delivery Review]] for remaining product scope. [[Changes/2026-12-21#Staff workflow checkpoint]] supersedes the morning unverified status. Prioritise missing workflows, with physical and target acceptance tracked separately.

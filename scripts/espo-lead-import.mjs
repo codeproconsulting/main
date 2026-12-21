@@ -1,8 +1,9 @@
 import {createHash} from 'node:crypto';
+import {sheetSource} from './lead-sheet.mjs';
 
 const hash=value=>createHash('sha256').update(value).digest('hex');
 function phoneKey(value){
- const phone=value.normalize('NFKC').trim();
+ const phone=value.normalize('NFKC').trim().replace(/^p:\s*/i,'');
  if(!/^\+?[0-9\s().-]+$/.test(phone))return '';
  const digits=phone.replace(/[^0-9]/g,''),key=phone.startsWith('00')?digits.slice(2):digits;
  return /^[0-9]{7,15}$/.test(key)?key:'';
@@ -26,7 +27,8 @@ async function assess(candidate,target,batch){
   payload.emailKey?target.findContacts('emailKey',payload.emailKey):[],
   payload.phoneKey?target.findContacts('phoneKey',payload.phoneKey):[],
  ]);
- if(payload.owner&&!eligible(staff))return {result:'invalid-owner',payload};
+ if(payload.owner&&(!eligible(staff)||(candidate.source.system===sheetSource&&
+    (staff.role!=='counselor'||staff.$id!==payload.owner))))return {result:'invalid-owner',payload};
  for(const contacts of [emailMatches,phoneMatches]){
   if(!Array.isArray(contacts))throw new Error('Contact review incomplete');
   if(contacts.some(contact=>!batch.has(contact.$id)||!sameSource(contact,batch.get(contact.$id))))return {result:'contact-conflict',payload};

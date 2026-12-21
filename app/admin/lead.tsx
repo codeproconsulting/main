@@ -1,6 +1,6 @@
 import {deadlineReturn} from './deadline-scope';
 import { officeDateTimeInput, normalizeOfficeTime } from "./office-date";
-import { espoFields, importedFollowUps } from "./enquiry-profile";
+import { espoFields, importedFollowUps, leadSheetFields } from "./enquiry-profile";
 import {useStaffDate,useStaffTimezone} from "./display-timezone";
 import {communicationFor} from "./communication-preferences.server";
 import {customFieldsFor} from "./custom-fields.server";
@@ -72,6 +72,7 @@ export default function LeadDetail() {const backToDeadline=deadlineReturn(useLoc
  const {paymentReferencesAvailable,handoffInspectionAvailable,assignmentTimestampAvailable,activityHistoryAvailable,nextActionAvailable,messageTemplatesAvailable,collaborationAvailable,immigrationProfileAvailable,qualificationAvailable,tagsAvailable,educationProfileAvailable,communicationStatus,communicationAvailable,customFieldsStatus,customFieldsAvailable,contactLogAvailable,contactSubmissionId,reminderOffsetsAvailable,taskDelegationAvailable,taskDetailsAvailable,recurrenceAvailable,taskSubmissionId,followUpNoteId,staff,lead,activities,team,related,match,relatedPage,contact,contactPage,linked,isDuplicate,retainedEnquiry}=useLoaderData<typeof loader>(); const result=useActionData<typeof action>(); let details:Record<string,unknown>={};try{details=JSON.parse(lead.details);}catch{}
  const savedIntent=result&&"savedIntent" in result?result.savedIntent:"";
  const original=espoFields(lead.details);
+ const sheet=leadSheetFields(lead.details);
  const imported=importedFollowUps(original);
  const followUpToken=result&&"followUpNoteId" in result?String(result.followUpNoteId):followUpNoteId;
  const contactToken=result&&"contactSubmissionId" in result?String(result.contactSubmissionId):contactSubmissionId;
@@ -89,7 +90,11 @@ export default function LeadDetail() {const backToDeadline=deadlineReturn(useLoc
       <div><Submit>Restore enquiry</Submit></div>
     </Form>
   </>}
-</section>}{result && "conflict" in result && result.conflict && <p><Link reloadDocument className="crm-button secondary" to={`/admin/leads/${lead.$id}`}>Reload latest lead</Link></p>}{result?.success && <p className="crm-success" role="status">{savedIntent==="task"?"Follow-up saved. You can schedule another below.":savedIntent==="follow-up-note"?"Follow-up note saved.":"Saved to the workspace."}</p>}<div className="crm-detail-grid"><div><section className="crm-panel crm-padded"><h2>Contact & profile</h2><dl className="crm-details"><div><dt>Email</dt><dd><a href={`mailto:${lead.email}`}>{lead.email}</a></dd></div><div><dt>Phone</dt><dd>{lead.phone}</dd></div><div><dt>Destination</dt><dd>{lead.country || "To confirm"}</dd></div>{Object.entries(details).filter(([,v])=>v && typeof v!=="object").map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g," $1")}</dt><dd>{String(v)}</dd></div>)}</dl></section>{!isRestrictedManager(staff)&&<section className="crm-panel crm-padded" id="enquiry-follow-ups">
+</section>}{result && "conflict" in result && result.conflict && <p><Link reloadDocument className="crm-button secondary" to={`/admin/leads/${lead.$id}`}>Reload latest lead</Link></p>}{result?.success && <p className="crm-success" role="status">{savedIntent==="task"?"Follow-up saved. You can schedule another below.":savedIntent==="follow-up-note"?"Follow-up note saved.":"Saved to the workspace."}</p>}<div className="crm-detail-grid"><div><section className="crm-panel crm-padded"><h2>Contact & profile</h2><dl className="crm-details"><div><dt>Email</dt><dd><a href={`mailto:${lead.email}`}>{lead.email}</a></dd></div><div><dt>Phone</dt><dd>{lead.phone}</dd></div><div><dt>Destination</dt><dd>{lead.country || "To confirm"}</dd></div>
+ {sheet&&<>
+  <div><dt>Address</dt><dd style={{whiteSpace:'pre-wrap'}}>{sheet.address||'Not supplied'}</dd></div>
+  <div><dt>Last qualification</dt><dd>{sheet.qualification||'Not supplied'}</dd></div>
+ </>}{Object.entries(details).filter(([,v])=>v && typeof v!=="object").map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g," $1")}</dt><dd>{String(v)}</dd></div>)}</dl></section>{!isRestrictedManager(staff)&&<section className="crm-panel crm-padded" id="enquiry-follow-ups">
   <h2>Follow-ups</h2>
   {lead.nextFollowUp&&<p>Enquiry reminder · {displayDate(lead.nextFollowUp)}</p>}
   <div className="crm-actions">
@@ -112,7 +117,7 @@ export default function LeadDetail() {const backToDeadline=deadlineReturn(useLoc
       <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{entry.text}</p>
     </article>)}</div>
   </>}
-</section>}{original.length>0&&<section className="crm-panel crm-padded"><details><summary>Original EspoCRM fields</summary><dl className="crm-details">{original.map(field=><div key={field.key}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl></details></section>}<section className="crm-panel crm-padded"><h2>Other enquiries with matching contact details</h2>
+</section>}{original.length>0&&<section className="crm-panel crm-padded"><details><summary>{sheet?'Original CSV fields':'Original EspoCRM fields'}</summary><dl className="crm-details">{original.map(field=><div key={field.key}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl></details></section>}<section className="crm-panel crm-padded"><h2>Other enquiries with matching contact details</h2>
 <p className="crm-muted">Matches are suggestions, not confirmed duplicates. Shared or family contact details may belong to different people. Each enquiry keeps its own status and assignment. Only enquiries you can access appear here.</p>
 <Form method="get" className="crm-filters"><label>Match by<select name="match" defaultValue={match}><option value="email">Same email</option><option value="phone">Same phone</option></select></label><button className="crm-button secondary">Find matches</button></Form>
 <p>{related.total} other accessible enquiries · Page {relatedPage}</p>

@@ -25,6 +25,7 @@ export async function main(args,env=process.env,targetFactory=appwriteTarget,onP
  if(pausePath&&[file,mappingPath,journalPath,journalPath+'.lock',latestPath].filter(Boolean).some(value=>resolve(value)===resolve(pausePath)))throw Error('Pause path must be separate from private inputs and journal');
  const decoder=new TextDecoder('utf-8',{fatal:true}),[csv,rawMapping]=await Promise.all([readBounded(file,50*1024*1024),readBounded(mappingPath,256*1024)]);
  const mapping=JSON.parse(decoder.decode(rawMapping)),plan=planEspoCsv(decoder.decode(csv),mapping,{delimiter});
+ if(mapping.preset==='lead-sheet-v1'&&apply)throw Error('Use a reviewed private CSV job to apply a lead sheet');
  if(apply&&latestPath){
   const [first,latest,latestBytes]=await Promise.all([stat(file),stat(latestPath),readBounded(latestPath,50*1024*1024)]);
   if(first.dev===latest.dev&&first.ino===latest.ino)throw Error('Current export must be a separate file');

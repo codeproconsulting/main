@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # Decisions
 
+## Direct lead sheet · 21 December
+
+Detect the exact seven-column format without inventing a historical Espo identity, owner, follow-up or source date. Keep local phone digits and flag uncertain numbering. Require a new check after changing the file or defaults. Block both sides of a repeated contact. Never overwrite a counsellor edit on replay. Keep the original qualification separate from any reviewed education record. The device holds a temporary copy of a selection and rechecks access after the Android picker returns.
+
 ## Espo arrival bridge · 21 December
 
 Use the dedicated read-only API and two bounded identity scans for the temporary transition. This catches missed arrivals after downtime. Webhook delivery alone cannot backfill historical gaps. Keep those gaps separate, count version changes and leave edited target leads alone. Use [the bridge procedure](../docs/ESPO-ONGOING-SYNC.md).

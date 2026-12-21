@@ -4,6 +4,10 @@ updated: 2026-12-21
 ---
 # File map
 
+## Direct lead sheet · 21 December
+
+`scripts/lead-sheet.mjs` owns the preset and checks. `espo-lead-review.mjs`, `espo-lead-plan.mjs`, `espo-lead-import.mjs` and `csv-import-jobs.mjs` preserve the source and handle retries. See `app/admin/csv-review.server.ts`, `csv-review.tsx`, `lead-sheet.tsx`, `enquiry-profile.ts`, `education-profile.server.ts`, `mobile-api.ts` and [operator instructions](../docs/LEAD-SHEET.md). The Staff checkout adds `src/ui/LeadSheet.tsx` and `src/picker-copy.ts`. See [[Sessions/2026-12-21-lead-sheet]].
+
 ## Espo arrival bridge · 21 December
 
 `scripts/espo-source.mjs` handles paged API reads and the field contract. `scripts/espo-delta.mjs` reconciles both snapshots. `scripts/espo-sync.mjs` owns private state and apply. `app/admin/espo-status.server.ts`, `espo-status.tsx`, `csv-review.tsx`, `mobile-api.ts` and Staff `src/ui/EspoStatus.tsx` handle access and display. Synthetic coverage is in `tests/espo-source.test.mjs`, `espo-sync.test.mjs`, `espo-http-integration.test.mjs`, `mobile-api.test.mjs` and the paired preview.

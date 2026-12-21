@@ -12,3 +12,37 @@ test('staging requires enabled preflight and saves only a validated job',async()
 test('deletion recovery requires capability, owner, confirmation and current access',async()=>{const root=await realpath(await mkdtemp(join(await realpath(tmpdir()),'crm-delete-service-'))),flags=['CRM_CSV_STAGE_ENABLED','CRM_CSV_DELETE_ENABLED','CRM_CSV_DELETION_RECOVERY_ENABLED','CRM_CSV_JOB_DIRECTORY'],saved=Object.fromEntries(flags.map(name=>[name,process.env[name]])),{stageCsvJob}=await import('../scripts/csv-import-jobs.mjs'),{writeFile}=await import('node:fs/promises');try{Object.assign(process.env,{CRM_CSV_STAGE_ENABLED:'true',CRM_CSV_DELETE_ENABLED:'true',CRM_CSV_DELETION_RECOVERY_ENABLED:'true',CRM_CSV_JOB_DIRECTORY:root});const job=await stageCsvJob(root,{csv:Buffer.from('ID,Name,Status\n1,Synthetic,New\n'),mapping:{sourceSystem:'synthetic',columns:{id:1,name:2,status:3},statusMap:{New:'New'},ownerMap:{},allowUnassigned:true},delimiter:',',actor:admin.$id}),manifest=(await loadCsvJob(root,job.id)).manifest;await writeFile(join(root,`.stage-deleted-${job.id}.json`),JSON.stringify({version:1,id:job.id,actor:admin.$id,sourceHash:manifest.sourceHash,mappingHash:manifest.mappingHash}));assert.equal((await inspectDelete(admin,job.id,async()=>admin)).location,'original');await assert.rejects(()=>inspectDelete({...admin,$id:'other'},job.id,async()=>({...admin,$id:'other'})),status(409));await assert.rejects(()=>recoverDelete(admin,job.id,false,async()=>admin),status(400));await assert.rejects(()=>recoverDelete(admin,job.id,true,async()=>({...admin,active:false})),status(409));assert.equal((await recoverDelete(admin,job.id,true,async()=>admin)).phase,'deleted');}finally{for(const name of flags)if(saved[name]===undefined)delete process.env[name];else process.env[name]=saved[name];await rm(root,{recursive:true,force:true});}});
 
 test('stage intent recovery enforces gate, creator, current access and explicit confirmation',async()=>{const root=await realpath(await mkdtemp(join(await realpath(tmpdir()),'crm-stage-service-'))),flags=['CRM_CSV_STAGE_ENABLED','CRM_CSV_STAGE_IDEMPOTENCY_ENABLED','CRM_CSV_STAGE_INTENT_RECOVERY_ENABLED','CRM_CSV_JOB_DIRECTORY'],saved=Object.fromEntries(flags.map(name=>[name,process.env[name]])),{stageCsvJob}=await import('../scripts/csv-import-jobs.mjs'),{writeFile}=await import('node:fs/promises');try{Object.assign(process.env,{CRM_CSV_STAGE_ENABLED:'true',CRM_CSV_STAGE_IDEMPOTENCY_ENABLED:'true',CRM_CSV_STAGE_INTENT_RECOVERY_ENABLED:'true',CRM_CSV_JOB_DIRECTORY:root});const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',job=await stageCsvJob(root,{csv:Buffer.from('ID,Name,Status\n1,Synthetic,New\n'),mapping:{sourceSystem:'synthetic',columns:{id:1,name:2,status:3},statusMap:{New:'New'},ownerMap:{},allowUnassigned:true},delimiter:',',actor:admin.$id,stageId:id}),m=(await loadCsvJob(root,job.id)).manifest;await writeFile(join(root,`.stage-intent-${id}.json`),JSON.stringify({version:1,id,actor:admin.$id,sourceHash:m.sourceHash,mappingHash:m.mappingHash,delimiter:m.delimiter}));assert.equal((await inspectStage(admin,id,async()=>admin)).rows,1);await assert.rejects(()=>inspectStage({...admin,$id:'other'},id,async()=>({...admin,$id:'other'})),status(409));await assert.rejects(()=>recoverStage(admin,id,false,async()=>admin),status(400));await assert.rejects(()=>recoverStage(admin,id,true,async()=>({...admin,active:false})),status(409));assert.equal((await recoverStage(admin,id,true,async()=>admin)).phase,'staged');delete process.env.CRM_CSV_STAGE_INTENT_RECOVERY_ENABLED;await assert.rejects(()=>inspectStage(admin,id,async()=>admin),status(404));}finally{for(const name of flags)if(saved[name]===undefined)delete process.env[name];else process.env[name]=saved[name];await rm(root,{recursive:true,force:true});}});
+
+test('direct sheet review returns aggregates, binds validation to bytes and reports target rows without contacts',async()=>{
+ const csv='Name,Phone,Email,Source,Country,Address,Last Qualification\nSample,p:0123456789,hidden@example.invalid,Demo,Test,Sample Road,Demo degree\n';
+ const columns={status:0,owner:0},refresh=async()=>admin;
+ const result=await review(admin,file(csv),',',columns,undefined,refresh);
+ assert.equal(result.sheet.preset,'lead-sheet-v1');
+ assert.equal(result.sheet.cleanedPhones,1);
+ assert.deepEqual(result.sheet.localRows,[2]);
+ assert.deepEqual(result.statuses,[]);
+ assert.deepEqual(result.owners,[]);
+ const mapping={sourceSystem:'direct-lead-sheet-v1',preset:result.sheet.preset,checksum:result.checksum,owner:'',stage:'New',service:'Education'};
+ assert.equal((await review(admin,file(csv),',',columns,mapping,refresh)).summary.ready,1);
+ await assert.rejects(()=>review(admin,file(csv),',',{status:1,owner:2},undefined,refresh),status(400));
+ await assert.rejects(()=>review(admin,file(csv.replace('Sample Road','Other Road')),',',columns,mapping,refresh),status(400));
+ await assert.rejects(()=>review(admin,file(csv),',',columns,{...mapping,checksum:undefined},refresh),status(400));
+ await assert.rejects(()=>review(admin,file(csv),',',columns,{...mapping,allowUnassigned:true},refresh),status(400));
+ await assert.rejects(()=>review(counselor,file(csv),',',columns,mapping,refresh),status(403));
+ await assert.rejects(()=>review(admin,file(csv),',',columns,mapping,async()=>({...admin,revocationPending:true})),status(403));
+ const names=['CRM_CSV_PREFLIGHT_ENABLED','APPWRITE_ENDPOINT','APPWRITE_PROJECT_ID','APPWRITE_API_KEY','APPWRITE_DATABASE_ID'],saved=Object.fromEntries(names.map(name=>[name,process.env[name]])),oldFetch=globalThis.fetch;
+ try{
+  Object.assign(process.env,{CRM_CSV_PREFLIGHT_ENABLED:'true',APPWRITE_ENDPOINT:'https://example.invalid/v1',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic',APPWRITE_DATABASE_ID:'synthetic'});
+  globalThis.fetch=async(_url,options)=>{
+   assert.equal(options.method,'GET');
+   return Response.json({documents:[{$id:'other',phone:'p:0123456789'}],total:1});
+  };
+  const checked=await review(admin,file(csv),',',columns,mapping,refresh,true);
+  assert.equal(checked.target.conflicts,1);
+  assert.deepEqual(checked.targetIssues,[{row:2,reason:'contact-conflict'}]);
+  assert.doesNotMatch(JSON.stringify([result,checked]),/hidden@|0123456789|Sample Road|Demo degree/);
+ }finally{
+  globalThis.fetch=oldFetch;
+  for(const name of names)if(saved[name]===undefined)delete process.env[name];else process.env[name]=saved[name];
+ }
+});

@@ -2,6 +2,8 @@
 
 **Implemented in source, disabled in production by default.** The one-shot reader and guarded importer are available as `npm run espo:sync`. This work did not install a service, configure an inbound webhook or run against live systems. The local CRM has a [separate migration and recovery workflow](ESPO-LEAD-MIGRATION.md). Leave its files, locks and pending requests intact. Do not point Espo at an ordinary lead intake form or the mobile API.
 
+For enquiries collected outside Espo, see [direct lead intake](LEAD-SHEET.md). Avoid sending the same enquiry through both sources.
+
 ## Recommended approach
 
 For a temporary overlap between CRMs, start with one small, read-only API client on the VPS. Every five minutes is a reasonable proposed interval. Import **new IDs only** after the initial comparison and operator release. This needs no inbound public webhook URL. The same reader can catch up after an outage, discover leads missing from the CSV and run a final comparison before cutover.

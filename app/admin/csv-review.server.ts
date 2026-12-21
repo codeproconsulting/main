@@ -3,6 +3,7 @@ import {realpath} from 'node:fs/promises';
 import {isAbsolute,relative} from 'node:path';
 import {stageCsvJob,csvJobProgress,csvJobOwner,discoverCsvJobs,inspectCsvDeletion,recoverCsvDeletion,inspectCsvStageRecovery,recoverCsvStage,loadCsvJob,requestCsvJob,deleteStagedCsvJob} from '../../scripts/csv-import-jobs.mjs';
 import {boundedBody} from '~/lib/request-body.server';
+import {inspectSheet,isSheetHeader} from '../../scripts/lead-sheet.mjs';
 import {parseCsv} from '../../scripts/espo-lead-review.mjs';
 import {planEspoCsv} from '../../scripts/espo-lead-plan.mjs';
 import {retireCompletedCsvJob,inspectRetention,recoverRetention} from '../../scripts/csv-import-retention.mjs';
@@ -19,11 +20,41 @@ export async function reviewLeadCsv(staff:Staff,file:File,delimiter:string,colum
  let text:string,rows:string[][],bytes:ArrayBuffer;try{bytes=await file.arrayBuffer();text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);rows=parseCsv(text,delimiter);}catch{throw new Response('The CSV could not be read. Check UTF-8 encoding, quoting and column counts.',{status:400});}
  if(rows.length>10001||rows[0].some(value=>value.length>200||/[\u0000-\u001f\u007f]/.test(value)))throw new Response('CSV exceeds the supported row or header limits.',{status:400});
  const values=(column:number)=>{if(!column)return [];if(!Number.isInteger(column)||column<1||column>rows[0].length)throw new Response('Choose valid columns.',{status:400});const set=new Set<string>();for(const row of rows.slice(1)){const value=row[column-1].trim();if(value){if(value.length>200||/[\u0000-\u001f\u007f]/.test(value))throw new Response('A selected mapping column contains unsupported values.',{status:400});set.add(value);if(set.size>100)throw new Response('A mapping column has more than 100 distinct values.',{status:400});}}return [...set].sort((a,b)=>a.localeCompare(b));};
- const statuses=values(columns.status),owners=values(columns.owner);let summary:ReturnType<typeof planEspoCsv>['summary']|undefined;if(mapping!==undefined){try{summary=planEspoCsv(text,mapping,{delimiter}).summary;}catch{throw new Response('The mapping or CSV is invalid. Check all required fields and mappings.',{status:400});}}
+ const checksum=createHash('sha256').update(new Uint8Array(bytes)).digest('hex');
+ const direct=isSheetHeader(rows[0]);
+ // A direct sheet has no status or staff column. Never return its cell values as menu options.
+ if(direct && (columns.status || columns.owner))throw new Response('Use the lead sheet defaults for status and counsellor.',{status:400});
+ const statuses=values(columns.status),owners=values(columns.owner);
+ let plan:ReturnType<typeof planEspoCsv>|undefined;
+ if(mapping!==undefined){
+  if(direct && (!mapping || typeof mapping!=='object' || !('preset' in mapping) || mapping.preset!=='lead-sheet-v1' ||
+    !('checksum' in mapping)||mapping.checksum!==checksum)){
+   throw new Response('Inspect this lead sheet again before validating it.',{status:400});
+  }
+  try{plan=planEspoCsv(text,mapping,{delimiter});}
+  catch{throw new Response('The mapping or CSV is invalid. Check all required fields and mappings.',{status:400});}
+ }
+ const summary=plan?.summary,sheet=direct?(plan?.sheet??inspectSheet(rows)):undefined;
  if(stageId!==undefined&&(!stage||process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED!=='true'))throw new Response('Safe staging is unavailable.',{status:404});
  if(stage&&process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'&&!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(stageId||''))throw new Response('Refresh the CSV review before staging.',{status:400});
- if(stage&&(!preflight||process.env.CRM_CSV_STAGE_ENABLED!=='true'))throw new Response('CSV staging is unavailable.',{status:404});let target:Awaited<ReturnType<typeof importEspoPlan>>|undefined;if(preflight){if(process.env.CRM_CSV_PREFLIGHT_ENABLED!=='true')throw new Response('Target preflight is unavailable.',{status:404});if(!mapping||!summary||summary.blocked||!summary.ready)throw new Response('Validate the complete mapping first.',{status:400});try{const plan=planEspoCsv(text,mapping,{delimiter});target=await importEspoPlan(plan,appwriteTarget({endpoint:process.env.APPWRITE_ENDPOINT,project:process.env.APPWRITE_PROJECT_ID,key:process.env.APPWRITE_API_KEY,database:process.env.APPWRITE_DATABASE_ID}));}catch{throw new Response('Target preflight failed. No lead records were changed.',{status:503});}}
- const current=await refresh();enabled(current);allow(current.$id===staff.$id);let job:Awaited<ReturnType<typeof stageCsvJob>>|undefined;if(stage){if(!target||target.conflicts||target.uncertain||target.busy)throw new Response('Resolve target conflicts before staging.',{status:409});const root=process.env.CRM_CSV_JOB_DIRECTORY||'';try{if(!isAbsolute(root))throw Error('Invalid directory');const rootPath=await realpath(root),projectPath=await realpath(process.cwd()),inside=relative(projectPath,rootPath);if(inside===''||(!inside.startsWith('..')&&!isAbsolute(inside)))throw Error('Directory must be outside project');job=await stageCsvJob(root,{csv:Buffer.from(bytes),mapping,delimiter,actor:staff.$id,...(process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'?{stageId}: {})});}catch{throw new Response('Private CSV staging is unavailable.',{status:503});}}return {...(process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'?{stageRecoveryAvailable:true}:{}),...(job&&process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'?{nextStageId:randomUUID()}:{}),stageAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_PREFLIGHT_ENABLED==='true',...(job?{job}:{}),preflightAvailable:process.env.CRM_CSV_PREFLIGHT_ENABLED==='true',...(target?{target}:{}),headers:rows[0],rows:rows.length-1,statuses,owners,checksum:createHash('sha256').update(new Uint8Array(bytes)).digest('hex'),...(summary?{summary}:{})};
+ if(stage&&(!preflight||process.env.CRM_CSV_STAGE_ENABLED!=='true'))throw new Response('CSV staging is unavailable.',{status:404});
+ let target:Awaited<ReturnType<typeof importEspoPlan>>|undefined;
+ const targetIssues:{row:number;reason:string}[]=[];
+ if(preflight){
+  if(process.env.CRM_CSV_PREFLIGHT_ENABLED!=='true')throw new Response('Target preflight is unavailable.',{status:404});
+  if(!mapping||!plan||!summary||summary.blocked||!summary.ready)throw new Response('Validate the complete mapping first.',{status:400});
+  try{
+   target=await importEspoPlan(plan,appwriteTarget({
+    endpoint:process.env.APPWRITE_ENDPOINT,project:process.env.APPWRITE_PROJECT_ID,
+    key:process.env.APPWRITE_API_KEY,database:process.env.APPWRITE_DATABASE_ID
+   }),{onAssessment(row:number,reason:string){
+    if(direct&&['contact-conflict','identity-conflict','invalid-owner'].includes(reason))targetIssues.push({row,reason});
+   }});
+  }catch{throw new Response('Target preflight failed. No lead records were changed.',{status:503});}
+ }
+ const current=await refresh();enabled(current);allow(current.$id===staff.$id);let job:Awaited<ReturnType<typeof stageCsvJob>>|undefined;if(stage){if(direct&&target&&target.existing===target.rows&&!stageId)throw new Response('All leads are already present.',{status:409});if(!target||target.conflicts||target.uncertain||target.busy)throw new Response('Resolve target conflicts before staging.',{status:409});const root=process.env.CRM_CSV_JOB_DIRECTORY||'';try{if(!isAbsolute(root))throw Error('Invalid directory');const rootPath=await realpath(root),projectPath=await realpath(process.cwd()),inside=relative(projectPath,rootPath);if(inside===''||(!inside.startsWith('..')&&!isAbsolute(inside)))throw Error('Directory must be outside project');job=await stageCsvJob(root,{csv:Buffer.from(bytes),mapping,delimiter,actor:staff.$id,...(process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'?{stageId}: {})});}catch{throw new Response('Private CSV staging is unavailable.',{status:503});}}return {...(process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'?{stageRecoveryAvailable:true}:{}),...(job&&process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'?{nextStageId:randomUUID()}:{}),stageAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_PREFLIGHT_ENABLED==='true',...(job?{job}:{}),preflightAvailable:process.env.CRM_CSV_PREFLIGHT_ENABLED==='true',...(target?{target}:{}),headers:rows[0],rows:rows.length-1,statuses,owners,checksum,
+  ...(sheet?{sheet}:{}),...(targetIssues.length?{targetIssues:targetIssues.sort((a,b)=>a.row-b.row).slice(0,20)}:{}),
+  ...(summary?{summary}:{})};
 }
 
 export async function csvReviewRequest(staff:Staff,request:Request,refresh:()=>Promise<Staff>){
@@ -53,7 +84,7 @@ export async function csvProgress(staff:Staff,id:string,refresh:()=>Promise<Staf
 export async function requestCsvExecution(staff:Staff,id:string,accepted:boolean,refresh:()=>Promise<Staff>){
  enabled(staff);if(process.env.CRM_CSV_STAGE_ENABLED!=='true'||process.env.CRM_CSV_PREFLIGHT_ENABLED!=='true'||process.env.CRM_CSV_EXECUTION_ENABLED!=='true'||process.env.CRM_ESPO_IMPORT_ENABLED!=='true')throw new Response('CSV job execution is unavailable.',{status:404});if(accepted!==true)throw new Response('Confirm that this export is ready to import.',{status:400});
  const root=process.env.CRM_CSV_JOB_DIRECTORY||'';let job:Awaited<ReturnType<typeof loadCsvJob>>,progress:Awaited<ReturnType<typeof csvJobProgress>>;try{job=await loadCsvJob(root,id);progress=await csvJobProgress(root,id);}catch{throw new Response('CSV job unavailable.',{status:404});}allow(job.manifest.actor===staff.$id);if(progress.phase!=='staged')throw new Response('This job has already been requested or started.',{status:409});
- let result:Awaited<ReturnType<typeof importEspoPlan>>;try{result=await importEspoPlan(job.plan,appwriteTarget({endpoint:process.env.APPWRITE_ENDPOINT,project:process.env.APPWRITE_PROJECT_ID,key:process.env.APPWRITE_API_KEY,database:process.env.APPWRITE_DATABASE_ID}));}catch{throw new Response('Target preflight failed; no request was queued.',{status:503});}if(result.conflicts||result.uncertain||result.busy)throw new Response('Resolve target conflicts before requesting the import.',{status:409});
+ let result:Awaited<ReturnType<typeof importEspoPlan>>;try{result=await importEspoPlan(job.plan,appwriteTarget({endpoint:process.env.APPWRITE_ENDPOINT,project:process.env.APPWRITE_PROJECT_ID,key:process.env.APPWRITE_API_KEY,database:process.env.APPWRITE_DATABASE_ID}));}catch{throw new Response('Target preflight failed; no request was queued.',{status:503});}if(result.existing===result.rows)throw new Response('All leads are already present. No import is needed.',{status:409});if(result.conflicts||result.uncertain||result.busy)throw new Response('Resolve target conflicts before requesting the import.',{status:409});
  const latest=await refresh();enabled(latest);allow(latest.$id===staff.$id);try{return await requestCsvJob(root,id,staff.$id);}catch{throw new Response('The request could not be confirmed. Check job status before retrying.',{status:503});}
 }
 

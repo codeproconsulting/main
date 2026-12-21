@@ -98,3 +98,47 @@ test('Espo API to Appwrite HTTP bridge creates a fresh ID once and leaves scoped
   assert.equal(current.stage,'Counselled');assert.equal(f.collections.leads.size,3);assert.equal(f.collections.locks.size,0);
  }finally{f.server.close();await rm(input.dir,{recursive:true,force:true});}
 });
+
+test('seven-column intake stages only matching bytes, requires a request, runs through the worker and reconciles',async()=>{
+ const {createHash,randomUUID}=await import('node:crypto');
+ const {realpath}=await import('node:fs/promises');
+ const {stageCsvJob,loadCsvJob,requestCsvJob,csvJobProgress}=await import('../scripts/csv-import-jobs.mjs');
+ const {appwriteTarget}=await import('../scripts/espo-target-review.mjs');
+ const {runCsvJob}=await import('../scripts/csv-import-worker.mjs');
+ const {reconcileEspoPlan}=await import('../scripts/espo-reconcile.mjs');
+ const f=await fixture(),dir=await realpath(await mkdtemp(path.join(tmpdir(),'lead-sheet-')));
+ try{
+  const csv=Buffer.from('Name,Phone,Email,Source,Country,Address,Last Qualification\r\nSynthetic,p:+12025550123,demo@example.invalid,Demo,Destination,"Unit, test",Demo degree\r\n');
+  const mapping={preset:'lead-sheet-v1',sourceSystem:'direct-lead-sheet-v1',checksum:createHash('sha256').update(csv).digest('hex'),service:'Education',stage:'New',owner:'staff'};
+  const target=appwriteTarget({endpoint:f.endpoint,project:'synthetic',key:'synthetic',database:'synthetic'});
+  f.collections.staff.set('operator',{$id:'operator',role:'admin',active:true});
+  const input={csv,mapping,delimiter:',',actor:'operator',stageId:randomUUID()};
+  await assert.rejects(()=>stageCsvJob(dir,{...input,csv:Buffer.from(csv.toString().replace('Demo degree','Other award'))}),/changed/);
+  const staged=await stageCsvJob(dir,input);
+  assert.deepEqual(await stageCsvJob(dir,input),staged);
+  const {plan}=await loadCsvJob(dir,staged.id);
+  assert.equal(plan.summary.ready,1);
+  await assert.rejects(()=>runCsvJob(dir,staged.id,{enabled:true,target}));
+  assert.equal(f.collections.leads.size,0);
+  await requestCsvJob(dir,staged.id,input.actor);
+  const result=await runCsvJob(dir,staged.id,{enabled:true,target});
+  assert.equal(result.status,'complete');
+  assert.equal(result.created,1);
+  assert.equal((await csvJobProgress(dir,staged.id)).phase,'complete');
+  const [lead]=f.collections.leads.values();
+  assert.equal(lead.owner,'staff');
+  assert.equal(lead.phone,'+12025550123');
+  assert.equal(lead.service,'Education');
+  assert.deepEqual(JSON.parse(lead.details).espo.raw.row.slice(-2),['Unit, test','Demo degree']);
+  assert.equal((await reconcileEspoPlan(plan,target)).matched,1);
+  lead.stage='Contacted';
+  const again=await stageCsvJob(dir,{...input,stageId:randomUUID()});
+  await requestCsvJob(dir,again.id,input.actor);
+  const replay=await runCsvJob(dir,again.id,{enabled:true,target});
+  assert.equal(replay.existing,1);
+  assert.equal(replay.created,0);
+  assert.equal(lead.stage,'Contacted');
+  assert.equal(f.collections.leads.size,1);
+  assert.equal(f.collections.locks.size,0);
+ }finally{f.server.close();await rm(dir,{recursive:true,force:true});}
+});

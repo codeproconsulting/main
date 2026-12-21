@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {open} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {inspectSheet,prepareSheet,sheetSource} from './lead-sheet.mjs';
 
 const maxBytes=50*1024*1024,maxRows=100000,maxColumns=256,maxCell=1024*1024;
 const stages=['New','Attempting contact','Contacted','Counselling booked','Counselled','Qualified','Converted','Nurture','Unresponsive','Not eligible','Lost','Archived','In Process','Disqualified','Not Interested','Next Intake','Interested','Fully Funded','PG','Spouse Case','UG','Already Processing With Someone','converted'];
@@ -44,6 +45,7 @@ export function parseCsv(text,delimiter=','){
 
 export function validateMapping(mapping,width){
  if(!mapping||typeof mapping!=='object'||Array.isArray(mapping))invalid('Invalid mapping');
+ if(mapping.sourceSystem===sheetSource)invalid('Use the lead sheet preset for this source');
  if(Object.keys(mapping).some(key=>!['columns','statusMap','ownerMap','sourceSystem','allowUnassigned'].includes(key)))invalid('Invalid mapping');
  const {columns,statusMap={},ownerMap={}}=mapping;
  if(!columns||typeof columns!=='object'||Array.isArray(columns)||Object.keys(columns).some(key=>!fields.includes(key)))invalid('Invalid mapping');
@@ -57,10 +59,17 @@ export function validateMapping(mapping,width){
  return {columns,statusMap,ownerMap,sourceSystem:mapping.sourceSystem,allowUnassigned:mapping.allowUnassigned===true};
 }
 
+export function readSheet(rows,mapping){
+ return prepareSheet(rows,mapping,stages);
+}
 export function reviewCsv(text,{delimiter=',',mapping}={}){
  const rows=parseCsv(text,delimiter),header=rows[0],data=rows.slice(1);
  const report={rows:data.length,columns:header.length,mappingProvided:mapping!==undefined};
- if(mapping===undefined)return report;
+ if(mapping===undefined) {
+   const sheet=inspectSheet(rows);
+   return sheet?{...report,sheet}:report;
+ }
+ if(mapping?.preset==='lead-sheet-v1')return {...report,sheet:readSheet(rows,mapping).summary};
  const {columns,statusMap,ownerMap}=validateMapping(mapping,header.length);
  const seenId=new Set(),seenEmail=new Set(),seenPhone=new Set();
  Object.assign(report,{statusColumnMapped:Boolean(columns.status),ownerColumnMapped:Boolean(columns.owner),createdAtColumnMapped:Boolean(columns.createdAt),updatedAtColumnMapped:Boolean(columns.updatedAt),missingId:0,duplicateIdRows:0,missingName:0,unmappedStatus:0,blankStatus:0,unmappedOwner:0,blankOwner:0,blankCreatedAt:0,blankUpdatedAt:0,unrecognizedCreatedAt:0,unrecognizedUpdatedAt:0,createdAtWithoutOffset:0,updatedAtWithoutOffset:0,duplicateEmailRows:0,duplicatePhoneRows:0});

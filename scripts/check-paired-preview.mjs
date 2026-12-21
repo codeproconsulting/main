@@ -11,7 +11,7 @@ import { checkStaffSession } from './check-staff-session.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const native = resolve(root, '../Proconsulting-App');
-const child = fork(resolve(root, 'tests/helpers/paired-preview.mjs'), ['--ephemeral'], {
+const child = fork(resolve(root, 'tests/helpers/paired-preview.mjs'), ['--ephemeral','--csv-rehearsal'], {
   cwd: root,
   env: { PATH: process.env.PATH },
   stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
@@ -139,6 +139,38 @@ async function run() {
   assert.match(leadReview,/Espo leads/);
   assert.match(leadReview,/The original import is incomplete/);
   stages.push('owner and admin Espo comparison, protected roles and web history gaps');
+  assert.match(leadReview,/Download blank CSV/);
+  const sheet = 'Name,Phone,Email,Source,Country,Address,Last Qualification\nSample,p:+12025550113,fiction@example.invalid,Demo,Destination,Sample road,Sample degree';
+  const upload = async (token, mapping, stageId) => {
+    const form = new FormData();
+    form.set('csv',new File([sheet],'demo.csv',{type:'text/csv'}));
+    form.set('delimiter',',');
+    if(mapping){
+      form.set('mapping',JSON.stringify(mapping));
+      form.set('preflight','true');
+    }
+    if(stageId){
+      form.set('stage','true');
+      form.set('stageId',stageId);
+    }
+    return local(token?'/admin/mobile/v1/csv-review':'/admin/csv-review-api',{
+      method:'POST',headers:token?{Authorization:'Bearer '+token}:{cookie,Origin:base},body:form
+    });
+  };
+  const inspected=await (await upload(owner)).json();
+  assert.equal(inspected.sheet.cleanedPhones,1);
+  const directMapping={preset:inspected.sheet.preset,sourceSystem:'direct-lead-sheet-v1',checksum:inspected.checksum,stage:'New',service:'Education',owner:'sample-counselor'};
+  {
+  const reviewed=await (await upload(null,directMapping)).json();
+  assert.deepEqual(reviewed,await (await upload(admin,directMapping)).json());
+  assert.equal(reviewed.summary.ready,1);
+  assert.equal(reviewed.target.ready,1);
+  assert.equal(reviewed.target.created,0);
+  assert.equal(reviewed.stageAvailable,true);
+  assert.doesNotMatch(JSON.stringify(reviewed),/fiction@|Sample road|Sample degree/);
+  assert.equal((await upload(counselor)).status,403);
+  stages.push('seven-column web and Staff preflight and role checks');
+  }
   const androidPath = '/admin/staff-app';
   const releasePath = '/admin/mobile/v1/staff-release';
   const anonymous = await local(androidPath);
@@ -353,6 +385,46 @@ async function run() {
   stages.push(
     'native article preview → edit → CRM view → private review → publisher, version protection and history',
   );
+  {
+  // Only the ephemeral child can run a synthetic job. No HTTP worker route.
+  const runNext=async()=>{
+    const reply=once(child,'message',{signal:deadline});
+    child.send('process-next');
+    return (await reply)[0];
+  };
+  const {stageId}=await api.loadCsvReviewSetup(owner);
+  const staged=await (await upload(null,directMapping,stageId)).json();
+  assert.equal(staged.job.id,stageId);
+  const retried=await (await upload(owner,directMapping,stageId)).json();
+  assert.equal(retried.job.id,stageId);
+  assert.equal((await api.loadCsvJobStatus(owner,stageId)).phase,'staged');
+  assert.equal((await api.discoverCsvJobReferences(owner)).references.length,1);
+  assert.equal((await api.discoverCsvJobReferences(admin)).references.length,0);
+  assert.equal((await runNext()).status,'idle');
+  assert.equal((await api.requestCsvJobExecution(owner,stageId)).phase,'queued');
+  const job=await runNext();
+  assert.equal(job.status,'complete');
+  assert.equal(job.created,1);
+  assert.equal(job.remainingLocks,0);
+  assert.equal((await api.loadCsvJobStatus(owner,stageId)).phase,'complete');
+  assert.equal((await api.reconcileCsvJob(owner,stageId)).matched,1);
+  assert.equal((await runNext()).status,'idle');
+  const {planEspoCsv}=await import('./espo-lead-plan.mjs');
+  const sheetId=planEspoCsv(sheet,directMapping).candidates[0].id;
+  const contact=(await api.loadLead(counselor,sheetId)).profile;
+  assert.equal(contact.phone,'+12025550113');
+  assert.equal(contact.leadSheet.address,'Sample road');
+  assert.equal(contact.leadSheet.qualification,'Sample degree');
+  assert.equal((await api.loadEducationProfile(counselor,sheetId)).sheetPrefill,true);
+  const sheetPage=await web('/leads/'+sheetId);
+  assert.match(sheetPage,/Original CSV fields/);
+  assert.match(sheetPage,/Sample degree/);
+  assert.match(sheetPage,/Sample road/);
+  const replaySheet=await (await upload(owner,directMapping)).json();
+  assert.equal(replaySheet.target.existing,1);
+  assert.equal(replaySheet.target.ready,0);
+  stages.push('direct sheet web stage → Staff request → disposable worker → assignment, profile, reconciliation and replay');
+  }
   await api.signOut(owner);
   await assert.rejects(api.loadFinance(owner, month), status(401));
   stages.push('session revocation');

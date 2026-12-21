@@ -1082,7 +1082,18 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.deepEqual(contactProfile.enquiry.map(row=>row.value),["0","false","Example enquiry"]);
     assert.equal(contactProfile.details,undefined);
     assert.equal(contactProfile.owner,undefined);
+    const regularDetails=leads[0].details;
+    leads[0].details=JSON.stringify({espo:{kind:"espo-lead-v1",system:"direct-lead-sheet-v1",raw:{
+      header:["Name","Phone","Email","Source","Country","Address","Last Qualification"],
+      row:["Synthetic","p:+12025550112","sample@example.invalid","Sample","Destination","Test street","Sample award"]
+    }}});
+    const sheetContact=(await (await send("lead?id=owned",auth)).json()).profile;
+    assert.deepEqual(sheetContact.leadSheet,{address:"Test street",qualification:"Sample award"});
+    assert.deepEqual(sheetContact.importedFollowUps,[]);
+    assert.equal(sheetContact.receivedAtLabel,'Imported');
     const contactSnapshot = await (await send("workspace",auth)).json();
+    assert.doesNotMatch(JSON.stringify(contactSnapshot),/Test street|Sample award/);
+    leads[0].details=regularDetails;
     assert.equal(contactSnapshot.leads[0].profile,undefined);
     assert.equal(contactSnapshot.leads[0].email,undefined);
     const current = await send("lead?id=owned", auth);
@@ -1366,7 +1377,32 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("task-deadline-entries?owner=staff",auth)).status,403);
     assert.equal((await send("aged-enquiries",auth)).status,403);
     managerScope="";role="owner";delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;
-    process.env.CRM_CSV_REVIEW_ENABLED='true';const csvReview=await vite.ssrLoadModule('/app/admin/csv-review-api.ts');const csvForm=()=>{const form=new FormData();form.set('csv',new File(['ID,Name,Status\n1,Synthetic,New\n'],'synthetic.csv',{type:'text/csv'}));form.set('delimiter',',');form.set('status','3');form.set('owner','0');return form;};const csvRequest=origin=>new Request('https://crm.example.invalid/admin/csv-review',{method:'POST',headers:{Cookie:cookie,Origin:origin},body:csvForm()});const csvResult=await csvReview.action({request:csvRequest('https://crm.example.invalid')});const csvResultData=await csvResult.json();assert.equal(csvResultData.rows,1);assert.deepEqual(csvResultData.statuses,['New']);await assert.rejects(()=>csvReview.action({request:csvRequest('https://outside.invalid')}),error=>error.status===403);role='counselor';await assert.rejects(()=>csvReview.action({request:csvRequest('https://crm.example.invalid')}),error=>error.status===403);role='owner';assert.equal((await send('csv-review',auth)).status,404);process.env.CRM_MOBILE_CSV_REVIEW_ENABLED='true';const mobileCsvSetup=await send('csv-review',auth);assert.equal(mobileCsvSetup.status,200);assert.match(mobileCsvSetup.headers.get('Cache-Control'),/no-store/);assert.ok((await mobileCsvSetup.json()).stages.includes('New'));const mobileCsv=await send('csv-review',{method:'POST',headers:auth.headers,body:csvForm()});assert.equal(mobileCsv.status,200);assert.equal((await mobileCsv.json()).rows,1);const {mkdtemp,realpath,rm}=await import('node:fs/promises'),{join}=await import('node:path'),{tmpdir}=await import('node:os'),{stageCsvJob}=await import('../scripts/csv-import-jobs.mjs'),discoveryRoot=await realpath(await mkdtemp(join(await realpath(tmpdir()),'crm-discovery-api-')));try{
+    process.env.CRM_CSV_REVIEW_ENABLED='true';const csvReview=await vite.ssrLoadModule('/app/admin/csv-review-api.ts');const csvForm=()=>{const form=new FormData();form.set('csv',new File(['ID,Name,Status\n1,Synthetic,New\n'],'synthetic.csv',{type:'text/csv'}));form.set('delimiter',',');form.set('status','3');form.set('owner','0');return form;};const csvRequest=origin=>new Request('https://crm.example.invalid/admin/csv-review',{method:'POST',headers:{Cookie:cookie,Origin:origin},body:csvForm()});const csvResult=await csvReview.action({request:csvRequest('https://crm.example.invalid')});const csvResultData=await csvResult.json();assert.equal(csvResultData.rows,1);assert.deepEqual(csvResultData.statuses,['New']);await assert.rejects(()=>csvReview.action({request:csvRequest('https://outside.invalid')}),error=>error.status===403);role='counselor';await assert.rejects(()=>csvReview.action({request:csvRequest('https://crm.example.invalid')}),error=>error.status===403);role='owner';assert.equal((await send('csv-review',auth)).status,404);process.env.CRM_MOBILE_CSV_REVIEW_ENABLED='true';const mobileCsvSetup=await send('csv-review',auth);assert.equal(mobileCsvSetup.status,200);assert.match(mobileCsvSetup.headers.get('Cache-Control'),/no-store/);assert.ok((await mobileCsvSetup.json()).stages.includes('New'));const mobileCsv=await send('csv-review',{method:'POST',headers:auth.headers,body:csvForm()});assert.equal(mobileCsv.status,200);assert.equal((await mobileCsv.json()).rows,1);
+    {
+      const headers='Name,Phone,Email,Source,Country,Address,Last Qualification';
+      const body=headers+'\r\nSynthetic,p:+12025550115,hidden@example.invalid,Sample,Destination,Test street,Sample award';
+      const form=(content,mapping)=>{
+        const data=new FormData();
+        data.set('csv',new File([content],'synthetic.csv',{type:'text/csv'}));
+        data.set('delimiter',',');
+        if(mapping)data.set('mapping',JSON.stringify(mapping));
+        return data;
+      };
+      const post=(content,mapping)=>send('csv-review',{method:'POST',headers:auth.headers,body:form(content,mapping)});
+      const initial=await (await post(body)).json();
+      assert.equal(initial.sheet.cleanedPhones,1);
+      const mapping={preset:initial.sheet.preset,sourceSystem:'direct-lead-sheet-v1',checksum:initial.checksum,stage:'New',service:'Education',owner:''};
+      const web=await csvReview.action({request:new Request('https://crm.example.invalid/admin/csv-review',{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:form(body,mapping)})});
+      const mobile=await post(body,mapping);
+      assert.equal(web.status,200);
+      assert.equal(mobile.status,200);
+      const checked=await mobile.json();
+      assert.deepEqual(checked,await web.json());
+      assert.equal(checked.summary.ready,1);
+      assert.doesNotMatch(JSON.stringify(checked),/Test street|Sample award|hidden@/);
+      assert.equal((await post(body.replace('Test street','Other place'),mapping)).status,400);
+    }
+    const {mkdtemp,realpath,rm}=await import('node:fs/promises'),{join}=await import('node:path'),{tmpdir}=await import('node:os'),{stageCsvJob}=await import('../scripts/csv-import-jobs.mjs'),discoveryRoot=await realpath(await mkdtemp(join(await realpath(tmpdir()),'crm-discovery-api-')));try{
       const statusPath=join(discoveryRoot,'status.json');
       await (await import('node:fs/promises')).writeFile(statusPath,JSON.stringify({
         version:1,state:'paused',mode:'preview',checkedAt:new Date().toISOString(),private:'DO_NOT_FORWARD'
