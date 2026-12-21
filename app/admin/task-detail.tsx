@@ -1,3 +1,4 @@
+import { normalizeOfficeTime } from './office-date';
 import {workOrigin} from './work-navigation';
 import {useLocation} from 'react-router';
 import {useStaffDate} from "./display-timezone";
@@ -23,6 +24,7 @@ export async function action({request,params}:ActionFunctionArgs){
  const id=taskId(params.id),form=await request.formData();
  try{
   if(form.get('intent')==='delegate'){await delegateTask(staff,id,Number(field(form,'version')),field(form,'recipient',36),field(form,'reason',2000));return redirect(`/admin/tasks/${id}${workOrigin(new URL(request.url).search,false)?.detailSearch||''}`,303);}
+  if(form.get("intent")==="reschedule")normalizeOfficeTime(form,"dueAt");
   await changeTask(staff,id,field(form,'intent'),field(form,'version'),field(form,'outcome',2000),field(form,form.get('intent')==='snooze'?'snoozeFor':'dueAt',40),form.get('intent')==='classify'?{taskType:field(form,'taskType',40),taskPriority:field(form,'taskPriority',20)}:undefined,form.get("intent")==="reminders"?field(form,"reminderOffsets",16):undefined);
   return redirect(workOrigin(new URL(request.url).search,false)?.url||'/admin/tasks',303);
  }catch(error){if(error instanceof Response)return data({error:await error.text()},{status:error.status});return data({error:'The task change could not be confirmed. Reload its latest state before retrying.'},{status:503});}

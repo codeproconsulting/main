@@ -1,5 +1,7 @@
 # EspoCRM lead migration: staged tooling
 
+For new arrivals while Espo remains in use, see the [proposed one-way sync and read-only Hermes check](ESPO-ONGOING-SYNC.md). Keep the current snapshot and its journal separate from future API deltas.
+
 This document describes review, import and reconciliation tooling. The user-authorized import of the reviewed Espo snapshot stopped after a pause and resume; cutover and production recovery acceptance remain outstanding. Do not start another importer until the retained locks and delayed requests have been reconciled. It does not migrate attachments. Keep EspoCRM authoritative until the complete migration and final reconciliation have been reviewed.
 
 Export the complete lead list from EspoCRM as UTF-8 CSV, including the original record ID, all relevant fields, owner, status and dates. Related notes, tasks, communications and documents may need separate extraction. Keep the export and mapping files outside this repository and restrict access. Do not paste customer rows, credentials or raw files into Git, logs or the context vault.

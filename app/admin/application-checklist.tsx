@@ -1,3 +1,4 @@
+import { officeDateTimeValue } from './office-date';
 import { DocumentEmailPanel } from "./document-email-panel";
 import { Form, data, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
@@ -22,7 +23,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
         caseVersion: Number(field(form, "caseVersion", 16)),
         version: Number(field(form, "version", 16)),
         category: field(form, "category", 40),
-        dueAt: field(form, "dueAt", 40),
+        dueAt: officeDateTimeValue(field(form, "dueAt", 40)),
         submissionId: field(form, "submissionId", 36),
       });
     } else {
@@ -137,8 +138,8 @@ export default function ApplicationChecklist() {
               </select>
             </label>
             <label>
-              Due time (ISO with timezone)
-              <input name="dueAt" required maxLength={40} placeholder="2030-02-01T10:00:00+05:00" />
+              Due date and time (PKT)
+              <input name="dueAt" type="datetime-local" step="any" required />
             </label>
             <button className="crm-button" disabled={busy}>
               Create internal follow-up

@@ -50,6 +50,14 @@ const rehearsals = {
     'Lose one follow-up reply',
     'Sync a queued update. Android misses one successful reply. Retry that same update to confirm it.',
   ],
+  application: [
+    'Lose one application reply',
+    'Save a case change. Reload it to confirm the applied version before trying any further edit.',
+  ],
+  checklist: [
+    'Deny one checklist read',
+    'Read a document checklist on Android. The server denies that read once and leaves the application unchanged.',
+  ],
   denied: [
     'Deny one access check',
     'The next account or workspace check refuses access. Return to the app to test local sign-out.',
@@ -111,8 +119,14 @@ export function previewConnection(now = Date.now) {
       select('online');
       return { error: 403, message: 'Sample workspace access changed.' };
     }
-    if (method !== 'POST') return;
+    if (active === 'checklist' && method === 'GET' && route === '/admin/mobile/v1/application-documents') {
+      select('online');
+      return { error: 403, message: 'Sample checklist access changed.' };
+    }
+    const application = active === 'application' && method === 'PATCH' && route === '/admin/mobile/v1/application';
+    if (!application && method !== 'POST') return;
     if (
+      application ||
       (active === 'task' && route === '/admin/mobile/v1/offline-follow-up') ||
       (active === 'expense' && route === '/admin/mobile/v1/finance')
     ) {
@@ -122,7 +136,8 @@ export function previewConnection(now = Date.now) {
       } catch {
         return;
       }
-      if (!form?.submissionId || (active === 'expense' && form.intent)) return;
+      if (application ? !Number.isSafeInteger(form?.version) || typeof form?.stage !== 'string'
+        : !form?.submissionId || (active === 'expense' && form.intent)) return;
       // Consume only a successful matching response. A changed setting or a
       // concurrent request must not cause a second dropped reply.
       const started = selection;
@@ -353,7 +368,7 @@ async function runPreview(port) {
           return res.end(
             html.replace(
               '</head>',
-              `<style>body:before{content:"Local preview · Sample data only";display:block;position:fixed;inset:0 0 auto;z-index:99999;text-align:center;pointer-events:none;background:#0b1b3a;color:#fff;font:600 11px/16px system-ui}</style></head>`,
+              `<style>body{padding-top:16px}.crm-shell .crm-sidebar{top:16px}body:before{content:"Local preview · Sample data only";display:block;position:fixed;inset:0 0 auto;z-index:99999;text-align:center;pointer-events:none;background:#0b1b3a;color:#fff;font:600 11px/16px system-ui}</style></head>`,
             ),
           );
         }

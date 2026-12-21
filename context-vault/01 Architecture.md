@@ -1,8 +1,16 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 # Architecture
+
+## Follow-ups and Staff restart · 21 December
+
+**Locally verified source.** The mobile lead detail response now groups numbered Espo fields under `profile.importedFollowUps`. It retains the original enquiry fields. Staff can also derive the sequence from original fields returned by an earlier server. A read-only entry supplies context for a call. The internal outcome goes to `lead-note` as a tagged activity. A scheduled action uses the existing task service, with its own due time, status and submission identity. The lead view reads activity and paged task history independently.
+
+The sibling Staff checkout separates sign-in recovery in device secure storage from its offline workspace. Clearing stale workspace data before a write can leave sign-in intact. With no usable snapshot, startup needs an authorized server read before displaying private data. The older online-only path cannot use an offline snapshot. Explicit removal attempts to clear both stores. A cold Android preview restart and failure tests passed. Signed physical continuity remains open. See [[07 Data and Permissions#Staff follow-up access · 21 December]] and [[Changes/2026-12-21]].
+
+Native controls and CRM groups preserve icon alignment by moving complete actions onto another row. Selectors present one current value. The server maps the two Converted spellings at presentation and query boundaries. Web appointment, case and follow-up edits parse local form values as Pakistan office time, retaining explicit timestamps.
 
 ## Staff delivery · 17 December 2026
 

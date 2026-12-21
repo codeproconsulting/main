@@ -1,3 +1,4 @@
+import { officeDateTimeInput } from './office-date';
 import { snoozedDue } from './task-snooze';
 import { useStaffDate } from './display-timezone';
 import TaskReminderSelect from './task-reminder-select';
@@ -68,8 +69,8 @@ export default function TaskActionForm({
       )}
       {intent === 'reschedule' && (
         <label>
-          New due date (ISO with timezone)
-          <input name="dueAt" maxLength={40} required placeholder="2026-11-02T10:00:00+05:00" />
+          New due date and time (PKT)
+          <input type="datetime-local" step="any" name="dueAt" defaultValue={officeDateTimeInput(task.dueAt)} required />
         </label>
       )}
       {intent === 'snooze' && (

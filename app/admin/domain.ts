@@ -1,4 +1,16 @@
 export const stages = ["New", "Attempting contact", "Contacted", "Counselling booked", "Counselled", "Qualified", "Converted", "Nurture", "Unresponsive", "Not eligible", "Lost", "Archived", "In Process", "Disqualified", "Not Interested", "Next Intake", "Interested", "Fully Funded", "PG", "Spouse Case", "UG", "Already Processing With Someone", "converted"] as const;
+// Preserve the imported value on writes and in audit trails. The two labels
+// describe one state in selection lists, queue filters and conversion metrics.
+export function stageLabel(value: string) {
+  return value === "converted" ? "Converted" : value;
+}
+export const stageChoices = stages.filter(value => value !== "converted");
+export function stageFilterValues(value: string) {
+  return stageLabel(value) === "Converted" ? ["Converted", "converted"] : [value];
+}
+export function editStageChoices(current: string) {
+  return stageChoices.map(value => value === stageLabel(current) ? current : value);
+}
 export const noFirstContactStage = "@first-contact";
 export const priorities = ["Normal", "High", "Urgent"] as const;
 export const closureStages = ["Lost", "Not eligible", "Archived"] as const;

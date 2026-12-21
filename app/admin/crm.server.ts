@@ -9,7 +9,7 @@ import { appointmentCalendarLock, appointmentsForHandoff } from "./calendar.serv
 import { createHash, randomUUID } from "node:crypto";
 import { AppwriteError, appwrite, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import {parseTaskReminderOffsets} from "./reminder-policy";
-import { canAccessLead, canManage, canUseCRM, isRestrictedManager, taskTypes, priorities, requiresClosureReason, stages, noFirstContactStage, type Activity, type Lead, type Staff, type Task } from "./domain";
+import { canAccessLead, canManage, canUseCRM, isRestrictedManager, taskTypes, priorities, requiresClosureReason, stages, stageFilterValues, noFirstContactStage, type Activity, type Lead, type Staff, type Task } from "./domain";
 
 export function allow(condition: boolean) { if (!condition) throw new Response("Access denied", { status: 403 }); }
 export function field(form: FormData, name: string, max = 1000) {
@@ -56,7 +56,7 @@ export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, 
     queries.push(query("equal", "stage", [...firstContactStages]));
     if(process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true")for(const attribute of ["firstConnectedAt","firstConnectedEvent"])queries.push(query("or",undefined,[{method:"equal",attribute,values:[""]},{method:"isNull",attribute}]));
   }
-  else if (stage && stages.includes(stage as typeof stages[number])) queries.push(query("equal", "stage", [stage]));
+  else if (stage && stages.includes(stage as typeof stages[number])) queries.push(query("equal", "stage", stageFilterValues(stage)));
   if (priorities.some(value => value === priority)) queries.push(query("equal", "priority", [priority]));
   if(teamFilter)queries.push(query("equal","teamId",[teamFilter]));
   if(service)queries.push(query("equal","service",[service]));
@@ -1076,26 +1076,45 @@ export async function updateLead(
     });
   });
 }
-export async function addNote(staff: Staff, id: string, note: string, submissionId?: string) {
+export async function addNote(staff: Staff, id: string, note: string, submissionId?: string, followUp=false) {
   note = note.trim();
   if (!note || note.length > 5000) throw new Response("Enter a note of up to 5,000 characters.", { status: 400 });
   return serialized(`lead:${id}`, () => serialized(staffAccessLock, async () => {
     const actor = await getDocument<Staff>("staff", staff.$id);
     allow(actor.active && !actor.revocationPending && !isRestrictedManager(actor));
-    await leadFor(actor, id);
-    if (!submissionId) return audit(actor, id, "lead", "Note added", { note });
+    const current = await leadFor(actor, id);
+    const marked = Boolean(followUp && current.duplicateOf);
+    const blocked = () => new Response("This enquiry is marked as a duplicate. Reload the enquiry before logging another follow-up.", { status: 409 });
+    if (marked && !submissionId) throw blocked();
+    const details = followUp ? { note, followUp: true } : { note };
+    if (!submissionId) return audit(actor, id, "lead", "Note added", details);
 
     const documentId = createHash("sha256").update(`note:${actor.$id}:${id}:${submissionId}`).digest("hex").slice(0, 36);
-    const entry = { actor: actor.$id, entityId: id, entityType: "lead", event: "Note added", details: JSON.stringify({ note }) };
-    try {
-      return await createDocument("activities", entry, documentId);
-    } catch (error) {
-      const saved = await getDocument<Activity>("activities", documentId).catch(() => { throw error; });
+    const entry = { actor: actor.$id, entityId: id, entityType: "lead", event: "Note added", details: JSON.stringify(details) };
+    async function previousNote() {
+      const saved = await getDocument<Activity>("activities", documentId);
       if (saved.actor !== entry.actor || saved.entityId !== id || saved.entityType !== "lead" ||
           saved.event !== entry.event || saved.details !== entry.details) {
         throw new Response("This submission ID already belongs to another note.", { status: 409 });
       }
       return saved;
+    }
+    // An acknowledged write may have lost its reply before a duplicate decision.
+    // Verify the exact prior event while holding both locks. Never create a new one.
+    if (marked) {
+      try { return await previousNote(); }
+      catch (error) {
+        if (error instanceof AppwriteError && error.status === 404) throw blocked();
+        throw error;
+      }
+    }
+    try {
+      return await createDocument("activities", entry, documentId);
+    } catch (error) {
+      return previousNote().catch(cause => {
+        if (cause instanceof Response) throw cause;
+        throw error;
+      });
     }
   }));
 }
@@ -1303,6 +1322,7 @@ function projectActivities(staff:Staff, documents:Activity[]) {
     const changes=activityChanges(row.event,detail);
     return {
       id: row.$id, at: row.$createdAt, event: row.event, actor: row.actor,
+      ...(row.event === "Note added" && detail?.followUp === true ? {followUp:true} : {}),
       ...(changes.length?{changes}:{}),
       note: row.event === "Offline follow-up changed" && typeof detail?.outcome === "string" ? detail.outcome : typeof detail?.note === "string" ? detail.note : "",
       ...(row.event === "Contact attempt logged" ? {channel:typeof detail?.channel === "string" ? detail.channel : "",outcome:typeof detail?.outcome === "string" ? detail.outcome : ""} : {}),

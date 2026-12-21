@@ -326,3 +326,97 @@
   .crm-login-illustration{animation:staff-skyline .27s ease-out}
   @keyframes staff-skyline{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 }
+
+/* Keep the icon and its control name on a single optical line. Allow groups
+   to reflow as whole controls. Descriptions, names and outcomes stay readable. */
+.crm-shell :is(.crm-actions, .crm-filter-bar, .crm-heading-actions, .crm-filters, .crm-panel-heading, .crm-pagination) {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+.crm-shell :is(.crm-filter-bar, .crm-filters) { align-items: end }
+.crm-shell :is(.crm-button, .crm-actions > a, .crm-actions > button, .crm-pagination a,
+  .crm-pagination button, .crm-editor-toolbar button, .crm-panel-heading > a, .crm-sidebar nav a,
+  .crm-sidebar-bottom > a, .crm-profile button, .crm-navigation summary) {
+  align-items: center;
+  white-space: nowrap;
+  line-height: 1.3;
+  flex-shrink: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.crm-shell :is(.crm-actions > a, .crm-actions > button, .crm-pagination a, .crm-pagination button,
+  .crm-editor-toolbar button, .crm-profile button) {
+  display: inline-flex;
+  justify-content: center;
+  gap: 7px;
+  vertical-align: middle;
+}
+.crm-shell :is(.crm-button, .crm-pagination button, .crm-actions > button, .crm-actions > a) {
+  min-height: 44px;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+.crm-shell :is(.crm-sidebar a, .crm-profile button, .crm-panel-heading a, .crm-button, .crm-actions, .crm-editor-toolbar) svg {
+  display: block;
+  flex: 0 0 auto;
+}
+.crm-navigation nav a { gap: 9px; padding-inline: 9px; font-size: 13px }
+.crm-navigation nav a > svg { width: 18px; height: 18px }
+.crm-topbar > span { display: inline-flex; align-items: center; white-space: nowrap; gap: 7px; line-height: 1.3 }
+.crm-topbar > span > .crm-muted { font: inherit; margin: 0 }
+.crm-shell .crm-search { flex: 2 1 244px; min-width: 0 }
+.crm-shell .crm-search svg { top: 50%; transform: translateY(-50%); pointer-events: none }
+.crm-shell .crm-filters :is(input, select, fieldset, label) { min-width: 0; max-width: 100% }
+.crm-shell .crm-filters > :is(select, label, input:not([type=hidden])) { flex: 1 1 160px }
+.crm-shell .crm-filters > label { display: grid; gap: 6px; font-size: 13px }
+.crm-shell .crm-filters > select { width: auto }
+.crm-shell .crm-panel-heading > div { min-width: 0 }
+.crm-shell .crm-pagination a { margin: 0; min-height: 40px }
+.crm-shell .crm-form { min-width: 0; grid-template-columns: minmax(0, 1fr) }
+.crm-shell .crm-form > *, .crm-shell .crm-form :is(input, select, textarea) { min-width: 0; max-width: 100% }
+.crm-shell .crm-finance .crm-filters input[type="month"] { min-width: min(184px, 100%); padding-inline: 8px; font-size: 14px }
+@media (max-width: 600px) {
+  .crm-shell :is(.crm-filters, .crm-actions, .crm-filter-bar, .crm-heading-actions, .crm-pagination) { gap: 8px }
+  .crm-shell .crm-heading-actions { justify-content: flex-start }
+  .crm-shell :is(.crm-filters, .crm-padded, .crm-panel-heading, .crm-pagination) { padding: 14px }
+  .crm-shell :is(.crm-button, .crm-pagination button, .crm-actions > button, .crm-actions > a) {
+    font-size: 12px;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .crm-shell .crm-heading { gap: 12px }
+  .crm-shell .crm-topbar { padding: 9px 16px; gap: 6px 12px }
+  .crm-shell .crm-filters > .crm-button { flex-grow: 1 }
+}
+
+/* At phone widths the closed menu, brand and sign-out share one bar. The
+   expanded navigation remains ordinary in-flow content for keyboard users. */
+@media (max-width: 900px) {
+  .crm-shell .crm-sidebar { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; padding: 8px 14px; gap: 8px }
+  .crm-shell .crm-sidebar .crm-brand { margin: 0; grid-area: 1 / 1; min-width: 0 }
+  .crm-shell .crm-sidebar .crm-brand-logo { width: 148px; max-width: 100% }
+  .crm-shell .crm-sidebar .crm-brand-caption { display: none }
+  .crm-shell .crm-sidebar .crm-navigation { grid-area: 1 / 2; margin: 0; min-width: 0 }
+  .crm-shell .crm-navigation summary { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 11px; font-size: 13px; min-height: 44px }
+  .crm-shell .crm-navigation summary::-webkit-details-marker { display: none }
+  .crm-shell .crm-sidebar .crm-navigation[open] { grid-area: 2 / 1 / 3 / -1 }
+  .crm-shell .crm-navigation[open] summary { width: 100%; background: #eef3fb }
+  .crm-shell .crm-navigation[open] + .crm-sidebar-bottom { grid-area: 1 / 2 / 2 / -1; width: auto; justify-content: flex-end }
+  .crm-shell .crm-navigation[open] + .crm-sidebar-bottom .crm-profile > div { display: block; max-width: 33vw }
+  .crm-shell .crm-navigation[open] nav { max-height: 65vh; overflow-y: auto; overscroll-behavior: contain; padding: 4px }
+  .crm-shell .crm-sidebar-bottom { grid-area: 1 / 3; display: flex; width: 44px; margin: 0; padding: 0 }
+  .crm-shell .crm-profile { padding: 0; margin: 0; border: 0 }
+  .crm-shell .crm-sidebar-bottom > a, .crm-shell .crm-profile > span, .crm-shell .crm-profile > div { display: none }
+  .crm-shell .crm-topbar { min-height: 40px; height: auto; padding-block: 6px; font-size: 12px }
+  .crm-shell .crm-topbar-role { font-size: 12px }
+  .crm-shell .crm-finance .crm-filters fieldset > label { flex: 1 1 184px }
+  .crm-shell .crm-content { padding-block: 18px }
+  .crm-shell .crm-heading { margin-bottom: 18px }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .crm-shell .crm-navigation[open] nav { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start }
+  .crm-shell .crm-navigation nav section + section { margin-top: 0 }
+}

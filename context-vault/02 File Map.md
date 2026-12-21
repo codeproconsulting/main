@@ -1,15 +1,22 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 # File map
+
+## Staff follow-ups and restart · 21 December
+
+- `app/admin/enquiry-profile.ts` extracts numbered Espo entries. `app/admin/mobile-api.ts` exposes them with a separate form for follow-up notes. `app/admin/crm.server.ts` records the note type and returns it in activity.
+- `tests/espo-profile.test.mjs`, `tests/mobile-api.test.mjs`, `tests/office-follow-ups.test.mjs` and `scripts/check-paired-preview.mjs` cover field projection, stale duplicates, retry, time boundaries and shared activity. `tests/helpers/paired-preview.mjs` can simulate one lost case reply or a denied checklist read.
+- `app/admin/layout.tsx` and `admin.css` own the shell. `domain.ts` normalises stage choices and `office-date.ts` handles wall clocks. `scripts/check-staff-layout.mjs` measures six roles in the isolated Chrome preview. See [paired checks](../docs/PAIRED-PREVIEW.md).
+- In `../Proconsulting-App/src/`, `NativeWorkspace.tsx` connects `LeadFollowUps.tsx`, `lead-follow-ups.ts`, `FollowUpCreate.tsx` and `FollowUpEditor.tsx`. `OfficeDateTime.tsx`, `office-time-input.ts` and `ui/ChoiceSheet.tsx` provide calendar and clock selection. `offline-cache.ts` and `workspace-access.ts` separate restart access from workspace storage. The sibling files are outside [[Source Inventory]]. See [[Changes/2026-12-21]].
 
 ## Staff installation and sign-in · 17 December
 
 - `app/admin/login.tsx`, `admin.css`, `study-abroad.png`, `auth.server.ts` and `layout.tsx` supply the web entry, fixed installer return and staff link. `app/routes.ts` connects the web routes.
 - `app/admin/staff-app.tsx`, `staff-download.ts`, `staff-release.server.ts`, `staff-android-approved.json` and `mobile-api.ts` control the authenticated installer, byte verification and mobile offer.
 - `scripts/stage-staff-installer.mjs`, `check-staff-schema.mjs`, `check-staff-session.mjs`, `check-crm-edge.mjs` and `check-paired-preview.mjs` support the [Staff release procedure](../deploy/STAFF-ANDROID.md). See `tests/staff-release.test.mjs`, `login-redesign.test.mjs`, `workspace-shell-redesign.test.mjs` and `crm-edge.test.mjs`.
-- The sibling mobile project owns `src/ui/StaffSignIn.tsx`, `assets/dashboard/study-abroad.png`, `src/mobile-api.ts`, `scripts/android-runtime.json`, `check-android-update.mjs` and `verify-android.mjs`. [Mobile installation notes](../../Proconsulting-App/docs/MOBILE-1.0.5.md).
+- The sibling `../Proconsulting-App` checkout ([[09 Git and Background Work#Staff source|Staff repository]]) owns `src/ui/StaffSignIn.tsx`, `assets/dashboard/study-abroad.png`, `src/mobile-api.ts`, `scripts/android-runtime.json`, `scripts/check-android-update.mjs` and `scripts/verify-android.mjs`. [Mobile installation notes](../../Proconsulting-App/docs/MOBILE-1.0.5.md). [[Source Inventory]] covers the CRM checkout only.
 
 | Area | Repository files | Responsibility |
 | --- | --- | --- |

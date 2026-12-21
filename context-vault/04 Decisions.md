@@ -1,8 +1,14 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 # Decisions
+
+## 21 December · Distinguish imported history, notes and tasks
+
+Keep button text and its icon together. Use a full row, a short visible label or a compact selector before reducing type. Preserve the accessible label and allow content such as long notes and names to reflow. The original business value stays intact even when both Converted spellings share one filter.
+
+The working implementation preserves source numbering, empty gaps, repeated levels and line breaks. It does not infer a date, task completion or reminder from imported text. New contact notes reuse the existing activity record. Scheduling another task uses a fresh submission identity, while retrying the same unconfirmed action reuses its original identity. [[01 Architecture#Follow-ups and Staff restart · 21 December]] describes the local contract. The server now blocks a new follow-up on a marked duplicate and can acknowledge an exact prior retry. See [[07 Data and Permissions#Staff follow-up access · 21 December]].
 
 ## 17 December · Preserve installed Staff clients
 

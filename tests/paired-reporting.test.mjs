@@ -147,3 +147,21 @@ test('legacy preview still handles manual roles, scoped projections, pagination 
   await request('/account/sessions/current', { method: 'DELETE', headers });
   assert.equal((await identity()).status, 401);
 });
+
+test('application simulations affect only the chosen mobile operation once', () => {
+  const control = previewConnection();
+  const path = '/admin/mobile/v1/application';
+  const body = JSON.stringify({version:1,stage:'Submitted'});
+  assert.equal(control.select('application'),true);
+  assert.equal(control.plan(path,'POST',body),undefined);
+  assert.equal(control.plan(path,'PATCH','{}'),undefined);
+  assert.equal(control.plan('/admin/applications','PATCH',body),undefined);
+  const lost = control.plan(path,'PATCH',body);
+  assert.equal(lost.loseReply({ok:false}),false);
+  assert.equal(lost.loseReply({ok:true}),true);
+  assert.equal(lost.loseReply({ok:true}),false);
+  assert.equal(control.select('checklist'),true);
+  assert.equal(control.plan(path,'GET'),undefined);
+  assert.equal(control.plan(path+'-documents','GET').error,403);
+  assert.equal(control.plan(path+'-documents','GET'),undefined);
+});

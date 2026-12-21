@@ -1,6 +1,6 @@
 ---
 tags: [git, scheduling, operations]
-updated: 2026-10-29
+updated: 2026-12-21
 ---
 # Git and background work
 
@@ -28,4 +28,10 @@ Sources checked 29 October 2026: [Scheduled tasks](https://learn.chatgpt.com/doc
 
 On continuation, the user authorized merging tested features into main. `rollback/main-2026-10-29-407977c` preserves the existing main baseline; each later release must preserve its own prior-main ref. The development branch contains staged modules, so merge only an isolated accepted candidate or complete the remaining acceptance checks first. A branch alone is not a deployment rollback; see `docs/RELEASE-AND-ROLLBACK.md`. CMS-02 readiness is complete with 32 tests/build/typecheck; the public provider and production deployment have not changed.
 
-The current branches were renamed to crm-workspace and espo-compat on GitHub and locally; the mobile branch is mobile-staff and has no remote. The user asks for descriptive names and only necessary release isolation.
+The CRM branches were renamed to `crm-workspace` and `espo-compat` on GitHub and locally. The user asks for descriptive names and only necessary release isolation.
+
+## Staff source
+
+Staff `3aa6a69` was pushed to the existing mobile main on 21 December. A local rollback branch preserves `fca0109`. The separate CRM workspace still contains staged features and is not a safe blanket merge to production. See [[Changes/2026-12-21#Staff workflow checkpoint]].
+
+The sibling checkout `../Proconsulting-App` uses `main` tracking `origin/main` in `codeproconsulting/proconsulting-app`. Earlier notes about local-only `mobile-staff` describe the period before the 17 December push. [[Changes/2026-12-20]] records the checked revisions. See [[06 Deployment]] for the separate installer and CRM rollout.

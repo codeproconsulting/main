@@ -30,3 +30,13 @@ export function espoFields(raw: string): {key:string;label:string;value:string}[
   return [{key:`espo-${index}`,label,value}];
  });
 }
+
+// Match numbered Espo columns only. Their contents are free text, not task
+// dates or evidence of completion. Keep gaps, repeated levels and line breaks.
+export function importedFollowUps(fields: ReturnType<typeof espoFields>) {
+ return fields.flatMap(field => {
+  const match = /^c?follow[ _-]*up[ _-]*([1-9]\d?)$/i.exec(field.label.trim());
+  return match && /^espo-\d+$/.test(field.key) && field.value.trim()
+   ? [{key:field.key,level:Number(match[1]),text:field.value}] : [];
+ }).sort((a,b)=>a.level-b.level);
+}

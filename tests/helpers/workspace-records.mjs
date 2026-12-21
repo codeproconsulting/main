@@ -73,7 +73,10 @@ export function exampleRecords(now = Date.now()) {
       teamId: scoped ? teamId : '',
       priority: scoped ? 'High' : 'Normal',
       nextFollowUp: '',
-      details: '{}',
+      details: scoped ? JSON.stringify({espo:{kind:'espo-lead-v1',raw:{
+        header:['cFollowUp1','cFollowUp2','cFollowup3'],
+        row:['Discussed programme options.','Requested a checklist.','Check the next intake.'],
+      }}}) : '{}',
       version: 1,
     });
     if (!staffId) continue;
@@ -87,6 +90,10 @@ export function exampleRecords(now = Date.now()) {
       status: 'Open',
       outcome: '',
       version: 1,
+    });
+    if (scoped) add('tasks', 'finished-' + key, {
+      leadId, owner: staffId, title: 'Review programme options', dueAt: date(-1440),
+      status: 'Completed', outcome: 'Sent the checklist.', version: 2, completedAt: date(-1450),
     });
     add('consultations', 'meeting-' + key, {
       leadId,

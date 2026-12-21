@@ -3,7 +3,7 @@ import {preferredIntakeLanguage} from './intake-language';
 import {routingSpecialties,parseRoutingSpecialties,matchesRoutingSpecialties,type RoutingSpecialties} from './routing-specialties';
 import { AppwriteError, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import { allow, audit, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation, updateLead } from "./crm.server";
-import { canManage, closureStages, stages, type Lead, type Staff } from "./domain";
+import { canManage, closureStages, stageChoices as stages, type Lead, type Staff } from "./domain";
 
 const activeStages = stages.filter(stage => stage !== "Converted" && !closureStages.some(closed => closed === stage));
 

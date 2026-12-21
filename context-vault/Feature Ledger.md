@@ -7,12 +7,14 @@ tags: [features, delivery, continuation]
 
 ## Current scope
 
+[[Delivery Review|Full product scope and release gaps]] · [[Changes/2026-12-21#Staff workflow checkpoint|D7 source and emulator verification]]. Keep the signed installer and later source evidence separate.
+
 | ID | Work | Status and remaining evidence |
 |---|---|---|
-| UI-MOBILE-DASHBOARD | [[Design/Mobile Dashboard Execution]] | D1–D6 source and D7 signed build 7 passed local checks. [[Changes/2026-12-17#Signed Staff and light sign-in]] records the installer and light entry. Continue [[Session Wall]] for target acceptance, physical upgrade, case and document interruptions, accessibility and update activation. |
+| UI-MOBILE-DASHBOARD | [[Design/Mobile Dashboard Execution]] | D1–D6 source and signed build 7 have prior evidence. D7 follow-ups, restart, controls, interrupted case edits and upload permission checks passed locally in [[Changes/2026-12-21#Staff workflow checkpoint]]. Physical, scanner, iOS, accessibility and approved rollout still open. |
 | UI-M2-FINANCE-DRAFTS | Owner expense entry and recovery | Incorporated in native `3bdbe7f`. The ref lint finding is resolved. Failure, retry and local cleanup are covered in source checks. Real storage and signed device acceptance remain open. |
 | FIN-PKR-01 | PKR reporting | Web and mobile contracts staged. Confirm runtime, budgets, historical currency, old clients and recovery before adoption. Never relabel GBP. See `deploy/FINANCE-PKR.md`. |
-| UI-W0/W1 | [[Web UI Redesign]] | Approved and paused. Local baseline, role and error evidence in [[Sessions/2026-12-13-web-redesign]]. Accessibility, remaining states and target acceptance are open. |
+| UI-W0/W1 | [[Web UI Redesign]] | Shared navigation alignment, compact widths, Escape focus and sample expanded lead forms passed in local Chrome. Remaining zoom, error, signed-in return and target acceptance are open. |
 | CASE-DOC-EMAIL-01 | Application checklist request email | Web, CRM, native and Resend worker source verified with synthetic data. Default off. See [[Sessions/2026-12-15-mobile-implementation#Customer document requests]] and [[06 Deployment]]. Target acceptance pending. |
 | FIN-PAYMENT-REFERENCES-01 | Supervised disposition | Owner review stays separate from disposition. Preserve unresolved markers and locks. See the payment record in `session-state.json`. |
 | Mobile source foundations | [[Sessions/2026-12-15-mobile-baseline]] | Evidence up to `074246a`. For the integrated Finance work, check [[Sessions/2026-12-15-mobile-implementation]]. |

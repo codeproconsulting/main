@@ -1,0 +1,34 @@
+# Product delivery review · 21 December 2026
+
+Use [[Session Wall]] for the single next work item. This is a scope review. Older session entries demonstrate specific checks, and an implemented module can still be unavailable in production.
+
+## What the counts mean
+
+A reasonable planning estimate is **75–80% implemented** for the combined scope. There is no verified production percentage. The CRM site has been reported live by the operator. The exact target revision and enabled capabilities require new evidence.
+
+- [[Feature Ledger#Earlier feature index]] has 31 feature families. 28 have some local implementation evidence. CMS-04, OPS-01 and EXT-01 were classified as planned at that checkpoint. Later work implements portions of these, including operations tooling and financial processes.
+- The last structured archive through 8 December has 113 distinct active feature IDs after taking the latest `updatedAt` per ID across `Sessions/*.json`. Of these, 87 were marked completed and 26 in progress. Within these records 246 acceptance items had passed, 25 were pending and three blocked. The 87/113 ratio is a historical reference. It misses later work and counts features of different size equally.
+- [[03 Implementation Status]], [[History/Feature evidence through 2026-12-15]], [[Changes/2026-12-21]] and the live ledger cover the later checkpoints. Never add historical checks, dashboard routes and delivery phases together. The [original plan](../docs/CRM-CMS-APPWRITE-IMPLEMENTATION-PLAN.md) lists eight phases numbered 0–7.
+- [[Design/Mobile Dashboard Execution]] indexes 35 route files. D1–D6 have source evidence. D7 has a signed baseline, local recovery tests and a new post-build workflow review. That does not establish physical acceptance. [[Web UI Redesign]] has 80 internal cards and 50 separate public-site cards. The latter require their own scope decision.
+
+## Scope and evidence
+
+| Product area | Implemented or checked locally | Remaining before claiming delivery |
+|---|---|---|
+| Foundation and staff | Shared site/CRM project, authentication, role and team scope, internal app delivery, signed Android baseline | Target revision, TLS and route verification, real role access and in-place upgrade |
+| Enquiries | Intake, search, scopes, owners, routing, bulk controls, duplicates, CSV jobs, original fields, status filters | Confirm active intake sources, worker state, migration coverage and lossless access on the actual release |
+| Espo cutover | Reviewed CSV, importer, audit and recovery tools. Last recorded comparison matched 4,611 of 5,433 records | 822 historical gaps at that check. Later arrivals unknown. Preserve retained locks and operator journal. Verify latest source, target state and pending writes before cutover |
+| Follow-ups and communication | Linked history, note retry, creation and outcomes, reminder workers, delegation, recovery and escalation, Resend source | Confirm opt-ins, recipient domain, actual delivery, retry and signed event handling. Optional SMS and WhatsApp need provider decisions |
+| Education cases | Booking, tracking, applications, checklists, appointment changes, team workflows and private files | Scanner, restore, scoped sharing, calendar delivery and interruption tests on the installed version |
+| Management | Operational reports and exports, counsellor and destination attribution, team settings | Validate live attributes, flags, scoped totals, worker permissions and reconciliation |
+| Owner Finance | Expenses, drafts, receipts, monthly and annual views, budgets, currency-aware clients, payment evidence | Confirm historical units, budget schema, recovery, old clients and target PKR flag before any change. Never reinterpret another currency |
+| Blog studio | Authoring, review, media, previews, revisions, scheduling and staged Appwrite content | Existing Ghost delivery remains active. Complete URL, media, draft, publication, fallback and rollback evidence before switching traffic |
+| Mobile experience | Native screens, compact tools and pickers, scoped snapshots, offline queues and post-write return access | Signed physical pilot, interrupted saved-work continuity, accessibility, iOS and authorised OTA activation/rollback |
+| Web experience | W0/W1 foundations and current six-role layout check | Expand the remaining internal workflows under the guide, then run zoom, keyboard, return-path, error and target acceptance |
+| Operations and future extensions | Nginx and PM2 deployment guides, operator checks and rollback tools | Current restore and monitoring evidence, staff training, real cutover and first-week observation. Client portal and additional integrations need separate requirements |
+
+## Release sequence
+
+Complete missing code in coherent batches. For release, pin a compatible revision, preserve local VPS notes, prove backups and inventory the target read-only. Pilot the matching CRM and Staff with authorised test accounts. Reconcile the stopped import and subsequent arrivals separately. Enable only explicitly approved workers and provider deliveries. Keep public Ghost traffic unchanged until its acceptance decision. Record each rollout as an external observation with date and evidence.
+
+Related notes include [[06 Deployment]], [[07 Data and Permissions]], [[08 Roadmap]], [[Changes/2026-12-09]] and [the Staff screen report](../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md).

@@ -1,6 +1,6 @@
 import {getDocument,listDocuments,query,updateDocument} from '~/lib/appwrite.server';
 import {allow,audit,definitiveWriteRejection,serialized,staffAccessLock,UnconfirmedMutation} from './crm.server';
-import {stages,closureStages,type Lead,type Staff} from './domain';
+import {stageChoices as stages,closureStages,type Lead,type Staff} from './domain';
 const activeStages=stages.filter(stage=>stage!=='Converted'&&!closureStages.some(closed=>closed===stage));
 const enabled=()=>process.env.CRM_LEAD_CLAIM_ENABLED==='true';
 async function counselor(staff:Staff){const actor=await getDocument<Staff>('staff',staff.$id);allow(actor.active&&!actor.revocationPending&&actor.role==='counselor');return actor;}

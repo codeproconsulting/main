@@ -1,12 +1,16 @@
 ---
 tags: [status, verification]
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 # Implementation status
 
 This note distinguishes **code written**, **checks passed**, **remote resources provisioned**, and **production deployed**. A screenshot or successful build does not prove a live deployment.
 
 ## Current session and continuation
+
+**21 December · Staff workflow.** The scoped follow-up, access, date, Finance and alignment changes passed the CRM build, type checking and 1,178 tests. Staff `3aa6a69` passed 638 tests, type checking, lint, both platform exports and the current Android runtime check. See [[Changes/2026-12-21#Staff workflow checkpoint]], [[Delivery Review]] and the [mobile review](../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md). No live switch or app publication.
+
+**20 December · Staff source published.** The sibling checkout records a 17 December push of `fca0109` to its own `main`. The signed build 7 source was `6bbfa73`. [[Changes/2026-12-20|Local Git evidence]] leaves D7 acceptance and rollout open.
 
 **17 December · D7 remains open.** Signed Staff build 7 passed the Android emulator upgrade and cold login. Web and mobile sign-in use the original logo. The private installer passed six local staff profiles and an exact download comparison. CRM typecheck, build, 1,173 tests and paired workflows passed. Mobile lint, typecheck, 624 tests, both exports and the runtime guard passed. See [[Changes/2026-12-17#Signed Staff and light sign-in]] for release boundaries and [[Changes/2026-12-17#Android recovery and shared CRM]] for earlier recovery evidence.
 

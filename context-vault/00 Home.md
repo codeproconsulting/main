@@ -1,7 +1,7 @@
 ---
 title: ProConsulting Context Vault
 tags: [proconsulting, context, index]
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 # ProConsulting context vault
 
@@ -11,17 +11,21 @@ This is the working memory for the public website, the CRM at **crm.proconsultin
 
 ## Resume implementation
 
+**21 December** · [[Delivery Review|All-product scope and release gaps]] · [[Changes/2026-12-21#Staff workflow checkpoint|Staff workflow checkpoint]] · [Screen inventory and Android evidence](../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md).
+
 **Start with [[Session Wall]].** Its source is the top level of `session-state.json`. Confirm the active feature in [[Feature Ledger]]. Follow the latest user instruction, then the current wall and linked guide. Historical checkpoints describe previous revisions. They cannot queue work or authorise a release.
 
 **17 December · Staff 1.0.5 (7)** · [[Changes/2026-12-17#Signed Staff and light sign-in]] · [Staff release procedure](../deploy/STAFF-ANDROID.md). The signed internal installer passed the emulator check. A live rollout and physical pilot are pending.
 
 **Earlier on 17 December** · [[Changes/2026-12-17#Android recovery and shared CRM|D7 recovery evidence]] covers lost confirmations, staff access and removal. [Run the paired preview](../docs/PAIRED-PREVIEW.md) for six sample roles and Android recovery controls. The wall lists the remaining device and release checks.
 
-**Native dashboard** · [[Design/Mobile Dashboard Execution|Mobile guide]] · [[Sessions/2026-12-15-mobile-implementation]] · [Design reference](Design/Mobile-dashboard-preview.html) · [Illustrated walkthrough](Design/output/pdf/Mobile-dashboard-review.pdf). D1–D6 are implemented in the sibling Expo project. [Try Staff and the web CRM together](../docs/PAIRED-PREVIEW.md) with sample data. See [[Changes/2026-12-16#D6 and the paired preview]] for results and D7 gaps. Mobile commits are local. The CRM also includes an optional document request email flow. See [[06 Deployment]] before considering activation. Wider W0/W1 remains paused. Target PKR requires live verification and preserves original currency.
+**Native dashboard** · [[Design/Mobile Dashboard Execution|Mobile guide]] · [[Sessions/2026-12-15-mobile-implementation]] · [Design reference](Design/Mobile-dashboard-preview.html) · [Illustrated walkthrough](Design/output/pdf/Mobile-dashboard-review.pdf). D1–D6 are implemented in the sibling Expo project. [Try Staff and the web CRM together](../docs/PAIRED-PREVIEW.md) with sample data. See [[Changes/2026-12-16#D6 and the paired preview]] for results and D7 gaps. [[Changes/2026-12-20|Staff source on GitHub]] is separate from the signed installer. The CRM also includes an optional document request email flow. See [[06 Deployment]] before considering activation. Wider W0/W1 remains paused. Target PKR requires live verification and preserves original currency.
 
 Follow [[05 Maintenance#Design continuation]] when a plan changes. Preserve Finance recovery and the distinction between drafts and recorded expenses. Work in connected batches and check each changed workflow at a meaningful checkpoint. Defer small polish while approved functionality is incomplete.
 
 ## Start here
+
+[[Changes/2026-12-21|21 December · Local Staff and CRM changes]] covers follow-up history, scheduling and sign-in recovery. The current working files differ from the verified installer and CRM checkpoint.
 
 - [[01 Architecture]] — systems, request flow, boundaries, and hostnames.
 - [[02 File Map]] — important files and the generated implementation inventory.
@@ -46,7 +50,7 @@ No API keys, passwords, session tokens, `.env` contents, applicant information, 
 
 ## Branch naming
 
-The user requests project-specific branch names without the `codex/` prefix. The CRM development branch is `crm-workspace`, the focused migration release candidate is `espo-compat`, and the local mobile branch is `mobile-staff`. Preserve historical notes as history. [[09 Git and Background Work]]
+The user requests project-specific branch names without the `codex/` prefix. The CRM development branch is `crm-workspace` and the focused migration release candidate is `espo-compat`. Staff uses `main` in the separate `codeproconsulting/proconsulting-app` repository. See [[09 Git and Background Work]] for the branch history.
 
 **16 December 2026** · [[Changes/2026-12-16|Daily workflows and verification]] · [[Session Wall|Current action]]
 

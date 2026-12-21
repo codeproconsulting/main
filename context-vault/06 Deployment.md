@@ -1,10 +1,18 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 # Deployment
 
+## Local follow-up changes · 21 December
+
+The CRM changes use the existing lead detail, activity, note and task routes. The workflow changes require no new collection or native module. The public routes and signed installer stay unchanged. An older server can supply original fields for Staff to group if it exposes them. Dedicated note logging requires the new server capability. The app links to ordinary activity when that capability is missing. A client update cannot recover fields absent from the response.
+
+The duplicate-record rule, note retries, role scope and interrupted case read-back passed in the local build. The Android development preview restored access after a write. Verify the actual CRM release, real sign-in, signed in-place upgrade, expiry, pending work, scanner and logout on an approved pilot. Staff `3aa6a69` is newer than the signed installer. The compatible runtime check authorises no delivery. [[Changes/2026-12-21#Staff workflow checkpoint]] records the release boundary.
+
 ## Android 1.0.5 build 7 and matching CRM · 17 December
+
+**20 December · Source and installer.** The [[09 Git and Background Work#Staff source|Staff repository]] contains the app source and release checks. Pulling its `main` branch supplies no APK and does not update the CRM or installed phones. [[Changes/2026-12-20]] records the source revisions for each checkout.
 
 [Staff release procedure](../deploy/STAFF-ANDROID.md) · [[Changes/2026-12-17#Signed Staff and light sign-in]]. Keep the public process, Ghost and prior CRM release intact. The operator must verify the deployed revision and readiness in a clean CRM candidate, stage the exact approved APK outside the web roots, check the candidate and switch only the CRM. The directory setting is optional. No data migration is bundled with the installer. Authenticated download and PKR checks passed on local fixtures only. An internal APK is available. VPS deployment and physical pilot remain pending.
 

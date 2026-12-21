@@ -5,7 +5,7 @@ import { AppwriteError, getDocument, listDocuments, query } from "~/lib/appwrite
 import { allow, audit, queuePage } from "./crm.server";
 import {firstConnectedState} from "./reminder-policy";
 import { requireActiveTeam } from "./team-scope.server";
-import { canManage, closureStages, isRestrictedManager, stages as leadStages, type Lead, type Staff, type Task } from "./domain";
+import { canManage, closureStages, isRestrictedManager, stages as leadStages, stageLabel, type Lead, type Staff, type Task } from "./domain";
 import { intakePeriods } from "./intake-period";
 
 export const reportLimit = 10_000;
@@ -69,7 +69,7 @@ function requireSameTeam(staff: Staff, current: Staff) {
   allow(current.active && current.$id === staff.$id && isRestrictedManager(current) &&
     current.managerScope === "team" && current.teamId === staff.teamId);
 }
-const workloadStages=leadStages.filter(stage=>stage!=="Converted"&&!closureStages.some(closed=>closed===stage));
+const workloadStages=leadStages.filter(stage=>stageLabel(stage)!=="Converted"&&!closureStages.some(closed=>closed===stage));
 export function enquiryAge(value:string|null) {
   if(value===null)return 30;
   if(!['30','60','90'].includes(value))throw new Response('Choose a valid update age.',{status:400});
@@ -239,11 +239,11 @@ export async function operationalReport(staff: Staff, refreshStaff?: () => Promi
   }
 
   const { count, truncated } = await scanLeads(["$id", "$createdAt", ...reportFields, ...(connectionAvailable?["firstConnectedAt","firstConnectedEvent"] as const:[])], lead => {
-    add(stages, lead.stage);
+    add(stages, stageLabel(lead.stage));
     add(sources, lead.source);
     add(countries, lead.country);
     if (!lead.owner?.trim()) unassigned++;
-    if (lead.stage === "Converted") converted++;
+    if (stageLabel(lead.stage) === "Converted") converted++;
     const created=Date.parse(lead.$createdAt);
     if(!Number.isFinite(created))invalidCreationDates++;
     else if(created>now.getTime())futureCreationDates++;
@@ -388,7 +388,7 @@ export async function cohortConversionReport(staff:Staff,refresh:()=>Promise<Sta
  const {count,truncated}=await scanLeads(['$id','$createdAt','source','stage','duplicateOf','details'],lead=>{
   if(lead.duplicateOf!=null&&typeof lead.duplicateOf!=='string'){invalidDuplicateMarkers++;return;}if(lead.duplicateOf?.trim()){markedDuplicates++;return;}
   const created=Date.parse(lead.$createdAt);if(!Number.isFinite(created)){invalidDates++;return;}if(created>now.getTime()){futureDates++;return;}const cohort=cohorts.get(new Date(created).toISOString().slice(0,7));if(!cohort)return;
-  const source=typeof lead.source==='string'&&lead.source.trim()?lead.source.trim():'Unknown',converted=lead.stage==='Converted';cohort.total++;if(converted)cohort.converted++;const row=cohort.sources.get(source)||{total:0,converted:0};row.total++;if(converted)row.converted++;cohort.sources.set(source,row);const campaign=campaignLabel(lead.details),campaignRow=cohort.campaigns.get(campaign)||{total:0,converted:0};campaignRow.total++;if(converted)campaignRow.converted++;cohort.campaigns.set(campaign,campaignRow);
+  const source=typeof lead.source==='string'&&lead.source.trim()?lead.source.trim():'Unknown',converted=stageLabel(lead.stage)==='Converted';cohort.total++;if(converted)cohort.converted++;const row=cohort.sources.get(source)||{total:0,converted:0};row.total++;if(converted)row.converted++;cohort.sources.set(source,row);const campaign=campaignLabel(lead.details),campaignRow=cohort.campaigns.get(campaign)||{total:0,converted:0};campaignRow.total++;if(converted)campaignRow.converted++;cohort.campaigns.set(campaign,campaignRow);
  },teamScoped?staff.teamId:undefined);
  const current=await refresh();if(teamScoped){requireSameTeam(staff,current);allow(!current.revocationPending);await requireActiveTeam(current);}else{requireReportAccess(current);allow(!current.revocationPending&&current.$id===staff.$id);}
  return {teamScoped,period,asOf:now.toISOString(),scanned:count,truncated,markedDuplicates,invalidDuplicateMarkers,invalidDates,futureDates,months:months.map(month=>{const value=cohorts.get(month)!,sorted=[...value.sources].sort(([a,x],[b,y])=>y.total-x.total||a.localeCompare(b)),rest=sorted.slice(20).reduce((sum,[,row])=>({total:sum.total+row.total,converted:sum.converted+row.converted}),{total:0,converted:0});const campaigns=[...value.campaigns].sort(([a,x],[b,y])=>y.total-x.total||a.localeCompare(b)),campaignRemainder=campaigns.slice(20).reduce((sum,[,row])=>({total:sum.total+row.total,converted:sum.converted+row.converted}),{total:0,converted:0});return {month,total:value.total,converted:value.converted,sources:sorted.slice(0,20).map(([source,row])=>({source,...row})),remainder:rest,campaigns:campaigns.slice(0,20).map(([campaign,row])=>({campaign,...row})),campaignRemainder};})};

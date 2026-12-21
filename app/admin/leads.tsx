@@ -14,7 +14,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { Search, ArrowUpRight } from "lucide-react";
 import { leadServices } from "~/lib/lead-contact";
 import { requireStaff, sameOrigin } from "./auth.server";
-import { bulkLeadLimit, canManage, canUseCRM, isRestrictedManager, priorities, stages, noFirstContactStage } from "./domain";
+import { bulkLeadLimit, canManage, canUseCRM, isRestrictedManager, priorities, stageChoices as stages, stageLabel, noFirstContactStage } from "./domain";
 import { field, leadsFor, listStaff } from "./crm.server";
 import { bulkUpdateLeads } from "./bulk-leads.server";
 import { saveRoutingSettings } from "./lead-routing.server";
@@ -32,7 +32,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const staff = await requireStaff(request, true);
   const url = new URL(request.url);
   const search = url.searchParams.get("q")?.slice(0, 254) ?? "";
-  const stage = url.searchParams.get("stage") ?? "";
+  const stage = stageLabel(url.searchParams.get("stage") ?? "");
   const priority = url.searchParams.get("priority") ?? "";
   const ownerFilter = url.searchParams.get("assigned")?.slice(0, 36) ?? "";
   if(ownerFilter&&!canManage(staff))throw new Response("Management access required for the saved counselor filter.",{status:403});
@@ -192,7 +192,7 @@ export default function Leads() {const displayDate=useStaffDate();
       <Form method="post" className="crm-filters" key={`${search}:${stage}:${priority}:${ownerFilter}:${serviceFilter}:${destinationFilter}:${sourceFilter}:${receivedFrom}:${receivedThrough}:${teamFilter}:${tagFilter}:${intakeFilter}:${permissionFilter}`}>
         <input type="hidden" name="intent" value="search" />
         <div className="crm-search"><Search size={18} aria-hidden="true" />
-          <input aria-label="Search by name, email, phone or enquiry reference" name="q" defaultValue={search} placeholder="Name, email, phone or ref:reference" minLength={3} maxLength={254} />
+          <input aria-label="Search by name, email, phone or enquiry reference" name="q" defaultValue={search} placeholder="Name, email, phone or ref" minLength={3} maxLength={254} />
         </div>
         <select aria-label="Filter by stage" name="stage" defaultValue={stage}>
           <option value="">All stages</option><option value={noFirstContactStage}>No first contact</option>{stages.map(value => <option key={value}>{value}</option>)}
@@ -243,7 +243,7 @@ export default function Leads() {const displayDate=useStaffDate();
           {initial.manager && <td><input key={`${search}:${stage}:${priority}:${ownerFilter}:${serviceFilter}:${destinationFilter}:${sourceFilter}:${receivedFrom}:${receivedThrough}:${teamFilter}:${tagFilter}:${intakeFilter}:${permissionFilter}:${page}:${result?.kind === "bulk" ? result.batchId : ""}:${lead.version}`} type="checkbox" form="bulk-leads" name="selected" value={`${lead.$id}:${lead.version}`} aria-label={`Select ${lead.name}`}/></td>}
           <td><Link to={`/admin/leads/${lead.$id}`}><strong>{lead.name}</strong><small>{lead.email}</small></Link></td>
           <td>{lead.service}<small>{lead.country || "Destination to confirm"}</small></td>
-          <td><Badge tone={lead.stage === "New" ? "pink" : "neutral"}>{lead.stage}</Badge></td>
+          <td><Badge tone={lead.stage === "New" ? "pink" : "neutral"}>{stageLabel(lead.stage)}</Badge></td>
           <td><Badge tone={lead.priority === "Urgent" ? "pink" : "neutral"}>{lead.priority || "Normal"}</Badge></td>
           <td>{initial.team.find(member => member.$id === lead.owner)?.name || (lead.owner ? "Assigned counselor" : "Unassigned")}</td>
           <td>{displayDate(lead.nextFollowUp)}</td>

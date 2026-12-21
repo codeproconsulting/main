@@ -34,6 +34,12 @@ If the CRM build is missing or older than the source, rebuild before opening. If
 - The standalone sample APK and offline HTML files are independent demonstrations. They do not share the temporary workspace. **Start Staff on Wi-Fi.command** opens the connected development client instead. It requires a real staff login and can modify the live CRM. Never use that launcher for synthetic writes.
 - Keep preview scripts, servers and archives off the VPS, out of PM2 and outside any public web root. For actual release steps see [the operator guide](../deploy/HAMY-CRM-HANDOFF.md), [CRM deployment](../deploy/CRM-DEPLOYMENT.md) and [PKR adoption](../deploy/FINANCE-PKR.md).
 
+## Check icon and text alignment
+
+After a CRM build, run `npm run preview:layout` with local Chrome or Playwright Chromium installed. The check launches its own disposable server and six fresh browser contexts. Only loopback preview requests are allowed. It covers the role menus, a sample lead form, keyboard dismissal and seven viewport widths from 320 to 1366 CSS pixels. It reports split control labels, icon alignment, clipping and page overflow without saving lead details. Individual role permissions and larger user text still need a review on the target devices.
+
+On the Android preview, open Leads, the first sample enquiry and Follow-ups. Schedule a task using the calendar and clock. Confirm the PKT summary and save once. Choose Add another follow-up for a distinct task. Log a follow-up note and check the CRM timeline, then reopen Staff from the same running preview. Edit the stage and search for Converted. One complete tappable choice should stay visible above the keyboard. Cancel the edit. Check the compact menu via More, including the Reports sheet and the Finance search result for Owner.
+
 ## Rehearse Android recovery from the browser
 
 The paired chooser offers six roles. Try **Administrator** for team access without Finance and **Owner** for the complete sample. With the launcher still running, open [Test Android recovery](http://127.0.0.1:4173/__preview/connection) in another tab. These controls affect only the paired mobile service. The browser CRM still works, so you can independently check the result. Never use real applicant or financial information here.
@@ -44,6 +50,8 @@ The paired chooser offers six roles. Try **Administrator** for team access witho
 | Slow access checks | Put Staff in the background and return. | The previous private screen stays covered while access is rechecked. |
 | Lose one expense reply | Record a reviewed expense once. Refresh web Finance before doing anything else. | If the phone cannot confirm delivery, check the saved expense status and resolve the matched draft. Check for one entry in the ledger. |
 | Lose one follow-up reply | Submit a follow-up. Check the timeline on the web, then retry the same pending item. | One update appears. The pending entry clears on confirmation. |
+| Lose one application reply | Open a case, change its stage and save. Check the same case in web CRM. | The new version is visible there. Reload the phone before another edit. A stale replay conflicts. |
+| Deny one checklist read | Open an application’s document checklist. | The read is denied once. The case and checklist remain unchanged. Reopen with the correct role. |
 | Deny one access check | Background and return to Staff, or refresh the workspace. | The old account closes. Select **Editor** and check that no previous enquiries or Finance data appear. |
 
-The two lost replies are simulated **after** a successful save. Do not create a second item. The denial and lost replies are each consumed once. Select **Refresh status** to see what is still active. **Online** resets the simulation immediately. Other settings expire after ten minutes. The offline setting simulates an unavailable service, without changing the Mac or phone network. Keep all preview controls on this Mac.
+Lost replies are simulated **after** a successful save. Do not create a second item. The denial and lost replies are each consumed once. Select **Refresh status** to see what is still active. **Online** resets the simulation immediately. Other settings expire after ten minutes. The offline setting simulates an unavailable service, without changing the Mac or phone network. Keep all preview controls on this Mac.

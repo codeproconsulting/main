@@ -676,7 +676,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     process.env.CRM_INACTIVITY_REVIEW_ENABLED='true';role='manager';const inactivityWeb=await vite.ssrLoadModule('/app/admin/inactivity-settings.tsx'),inactivityUrl='https://crm.example.invalid/admin/settings/inactivity';const inactivityWebData=await inactivityWeb.loader({request:new Request(inactivityUrl,{headers:{Cookie:cookie}})});assert.equal(inactivityWebData.data.policy.version,0);const inactivityForm=new FormData();for(const [key,value] of Object.entries({enabled:'true',days:'45',trackingSince:'2020-01-01',version:'0',reason:'Synthetic'}))inactivityForm.set(key,value);const inactivityWebSave=await inactivityWeb.action({request:new Request(inactivityUrl,{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:inactivityForm})});assert.equal(inactivityWebSave.success,true);assert.equal(inactivityPolicies.get('settings').days,45);inactivityPolicies.clear();for(const [id,row] of activities)if(row.entityType==='inactivity-policy')activities.delete(id);events.splice(0,events.length,...events.filter(row=>row.entityType!=='inactivity-policy'));role='counselor';delete process.env.CRM_INACTIVITY_REVIEW_ENABLED;
     const pipeline=await vite.ssrLoadModule("/app/admin/pipeline.tsx");
     const board=await pipeline.loader({request:new Request("https://crm.example.invalid/admin/pipeline?p0=2",{headers:{Cookie:cookie}})});
-    assert.equal(board.columns.length,23);assert.ok(board.columns.some(column=>column.stage==="In Process"));assert.equal(board.columns[0].page,2);assert.ok(board.columns.every(column=>column.documents.every(lead=>lead.$id!=="foreign")));
+    assert.equal(board.columns.length,22);assert.equal(board.columns.filter(column=>column.stage.toLowerCase()==="converted").length,1);assert.ok(board.columns.some(column=>column.stage==="In Process"));assert.equal(board.columns[0].page,2);assert.ok(board.columns.every(column=>column.documents.every(lead=>lead.$id!=="foreign")));
     leads.push({$id:"board-other",owner:"other",teamId:"other-team",name:"Synthetic other",stage:"New"});leads[0].teamId="synthetic-team";
     role="manager";const globalBoard=await pipeline.loader({request:new Request("https://crm.example.invalid/admin/pipeline",{headers:{Cookie:cookie}})});assert.ok(globalBoard.columns[0].documents.some(lead=>lead.$id==="board-other"));
     managerScope="team";const teamBoard=await pipeline.loader({request:new Request("https://crm.example.invalid/admin/pipeline",{headers:{Cookie:cookie}})});assert.ok(teamBoard.columns[0].documents.some(lead=>lead.$id==="owned"));assert.ok(teamBoard.columns.every(column=>column.documents.every(lead=>lead.$id!=="board-other")));managerScope="";role="counselor";leads.pop();delete leads[0].teamId;
@@ -1008,7 +1008,35 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await note("Example note")).status, 200);
     assert.equal(activities.size, 1);
     assert.equal((await note("Changed note")).status, 409);
+    const firstForm=await (await send("lead?id=owned", auth)).json();
+    const unusedForm=await (await send("lead?id=owned", auth)).json();
+    const writeFollowUp=(key,followUp=true,body="Synthetic follow-up")=>send("lead-note?id=owned", {
+      method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},
+      body:JSON.stringify({note:body,submissionId:key,followUp}),
+    });
+    assert.equal(firstForm.followUpNotesAvailable,true);
+    assert.notEqual(firstForm.followUpNoteSubmissionId,firstForm.noteSubmissionId);
+    assert.equal((await writeFollowUp(noteSubmissionId,true,"Example note")).status,409);
+    assert.equal((await writeFollowUp(firstForm.followUpNoteSubmissionId,"yes")).status,400);
+    const savedFollowUpNote=await (await writeFollowUp(firstForm.followUpNoteSubmissionId)).json();
+    assert.equal(savedFollowUpNote.followUp,true);
+    assert.equal(savedFollowUpNote.leadId,"owned");
+    assert.notEqual(savedFollowUpNote.nextSubmissionId,firstForm.followUpNoteSubmissionId);
+    const projected=await (await send("lead-activity?id=owned",auth)).json();
+    assert.equal(projected.activities.filter(row=>row.followUp).length,1);
+    assert.equal(projected.activities.find(row=>row.followUp).id,savedFollowUpNote.noteId);
+    const beforeDuplicate=activities.size;
+    leads[0].duplicateOf="retained";
+    const duplicateLead=await (await send("lead?id=owned",auth)).json();
+    assert.equal(duplicateLead.followUpNotesAvailable,false);
+    assert.equal(duplicateLead.followUpNoteSubmissionId,undefined);
+    assert.equal((await writeFollowUp(unusedForm.followUpNoteSubmissionId)).status,409);
+    assert.equal((await (await writeFollowUp(firstForm.followUpNoteSubmissionId)).json()).noteId,savedFollowUpNote.noteId);
+    assert.equal((await writeFollowUp(firstForm.followUpNoteSubmissionId,true,"Different")).status,409);
+    assert.equal(activities.size,beforeDuplicate);
+    delete leads[0].duplicateOf;
     leads[0].owner = "other";
+    assert.equal((await writeFollowUp(firstForm.followUpNoteSubmissionId)).status,403);
     assert.equal((await note("Example note")).status, 403);
     leads[0].owner = "staff";
     revoked = true;
@@ -1836,6 +1864,19 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const refSearch=q=>send("leads",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({q,page:1})});
     const refFound=await(await refSearch("ref:owned")).json();assert.equal(refFound.referenceSearchAvailable,true);assert.deepEqual(refFound.leads.map(row=>row.id),["owned"]);assert.deepEqual((await(await refSearch("ref:foreign")).json()).leads,[]);assert.equal((await refSearch("ref:../bad")).status,400);
     const filterLeads=(stage,priority,page=1)=>send("leads",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({q:"",stage,priority,page})});
+    const mixedStart=leads.length;
+    leads.push({$id:"old-won",owner:"staff",stage:"converted",name:"Legacy",priority:"Normal"},
+      {$id:"won",owner:"staff",stage:"Converted",name:"Current",priority:"Normal"},
+      {$id:"other-won",owner:"other",stage:"converted",name:"Other",priority:"Normal"});
+    for(const stage of ["converted","Converted"]){
+      const page=await(await filterLeads(stage,"")).json();
+      assert.deepEqual(page.leads.map(row=>row.id).sort(),["old-won","won"]);
+      assert.deepEqual(page.leadStages.filter(item=>item.toLowerCase()==="converted"),["Converted"]);
+    }
+    const legacyStage=await(await send("lead?id=old-won",auth)).json();
+    assert.deepEqual(legacyStage.stages.filter(item=>item.toLowerCase()==="converted"),["converted"]);
+    assert.equal(legacyStage.stage,"converted");
+    leads.splice(mixedStart);
     for(let i=0;i<26;i++)leads.push({$id:"filtered-"+i,owner:"staff",name:"Synthetic filtered enquiry",stage:"Qualified",priority:"Urgent"});
     leads.push({$id:"foreign-filtered",owner:"other",name:"Synthetic foreign",stage:"Qualified",priority:"Urgent"});
     const filteredFirst=await(await filterLeads("Qualified","Urgent")).json();assert.equal(filteredFirst.totalLeads,26);assert.equal(filteredFirst.leads.length,25);assert.equal(filteredFirst.hasMore,true);assert.equal(filteredFirst.stage,"Qualified");assert.equal(filteredFirst.priority,"Urgent");assert.ok(filteredFirst.leadStages.includes("Lost"));

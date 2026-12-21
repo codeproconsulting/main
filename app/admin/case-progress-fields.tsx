@@ -1,3 +1,4 @@
+import { officeDateTimeInput, officeDateTimeValue } from './office-date';
 import { useState } from 'react';
 import { caseStagesFor } from './domain';
 import { closedCaseStages } from './reminder-policy';
@@ -31,28 +32,29 @@ export function CaseStageField({
 
 export function CaseDeadlineField({ kind, stage, deadline }: { kind: string; stage?: string; deadline?: string }) {
   const fmt = useStaffDate();
-  const [draft, setDraft] = useState(deadline || '');
-  const valid = !draft || (/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(draft) && Number.isFinite(Date.parse(draft)));
+  const [draft, setDraft] = useState(officeDateTimeInput(deadline));
+  let instant = '';
+  try { instant = officeDateTimeValue(draft); } catch { /* Incomplete clock input */ }
+  const valid = !draft || Boolean(instant);
   const closed = closedCaseStages.includes(allowedStage(kind, stage));
   return (
     <div>
       <label>
-        Deadline (ISO with timezone)
+        Deadline (PKT)
         <input
-          name="deadline"
+          name="deadline" type="datetime-local" step="any"
           value={draft}
           maxLength={40}
           onChange={(e) => setDraft(e.target.value)}
           aria-invalid={!valid}
-          placeholder="2030-01-07T17:00:00+05:00"
         />
       </label>
       <p className="crm-muted" role="status">
         {valid
           ? draft
-            ? 'Deadline in your time zone · ' + fmt(draft)
+            ? 'Deadline in your time zone · ' + fmt(instant)
             : 'No deadline'
-          : 'Include a valid date, time and timezone.'}
+          : 'Choose a valid date and time.'}
         {closed
           ? ' · Saving this stage stops deadline reminders.'
           : draft && valid

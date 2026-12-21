@@ -1,8 +1,14 @@
 ---
 tags: [data, permissions, appwrite]
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 # Data and permissions
+
+## Staff follow-up access · 21 December
+
+The mobile lead view requires staff and lead access. The ordinary mobile route excludes team-restricted managers. The new note type uses the existing activity write, which rechecks the actor and lead. The server compares the saved activity details when a submission is retried. A different note type changes those details.
+
+**Resolved in local source.** Under the lead and staff locks, `addNote` reloads the active actor and current scope. A new tagged note on a marked duplicate returns 409. Only a matching previously recorded activity can be acknowledged after that decision. A changed type or payload cannot reuse a submission. The ordinary note path retains its existing permission rules. Synthetic stale-form and replay checks passed. See [[Changes/2026-12-21#Staff workflow checkpoint]].
 
 ## Staff installer access · 17 December
 

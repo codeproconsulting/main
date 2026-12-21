@@ -2,7 +2,7 @@ import {Link,useLoaderData} from 'react-router';
 import type {LoaderFunctionArgs} from 'react-router';
 import {requireStaff} from './auth.server';
 import {leadsFor,queuePage} from './crm.server';
-import {stages} from './domain';
+import {stageChoices as stages} from './domain';
 import {PageHeading} from './ui';
 export async function loader({request}:LoaderFunctionArgs){
  const staff=await requireStaff(request,true),url=new URL(request.url),pages=stages.map((_,i)=>queuePage(url.searchParams.get(`p${i}`)));

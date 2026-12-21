@@ -5,7 +5,7 @@ import {data,useLoaderData} from 'react-router';
 import type {LoaderFunctionArgs} from 'react-router';
 import {requireStaff} from './auth.server';
 import {allow} from './crm.server';
-import {stages} from './domain';
+import {stageChoices as stages} from './domain';
 import {consultationStaff} from './consultations.server';
 import {Back,PageHeading} from './ui';
 function authorize(staff:Awaited<ReturnType<typeof requireStaff>>){if(process.env.CRM_CSV_REVIEW_ENABLED!=='true')throw new Response('CSV review is unavailable.',{status:404});allow(staff.active&&!staff.revocationPending&&['owner','admin'].includes(staff.role));}

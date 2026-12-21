@@ -47,3 +47,24 @@ test('context bar labels the current area without exposing record identifiers',a
 test('compact menu focuses destination content only after the matching route changes',async()=>{const v=await create('owner',true);mainFocused=0;await act(async()=>v.root.findByType('details').props.onToggle({currentTarget:{open:true}}));await act(async()=>v.root.findByType('nav').props.onClick({button:0,defaultPrevented:true,target:{closest:()=>({getAttribute:()=>'/admin/leads'})},currentTarget:{parentElement:{querySelector:()=>({focus(){}})}}}));assert.equal(mainFocused,0);fixture={...fixture,pathname:'/admin/leads'};await act(async()=>v.update(React.createElement(Layout)));assert.equal(mainFocused,1);fixture={...fixture,pathname:'/admin/tasks'};await act(async()=>v.update(React.createElement(Layout)));assert.equal(mainFocused,1);await act(async()=>v.unmount());});
 
 test('an abandoned compact-menu selection cannot focus a later unrelated visit',async()=>{const v=await create('owner',true);mainFocused=0;await act(async()=>v.root.findByType('nav').props.onClick({button:0,target:{closest:()=>({getAttribute:()=>'/admin/leads'})},currentTarget:{parentElement:{querySelector:()=>({focus(){}})}}}));fixture={...fixture,pathname:'/admin/tasks'};await act(async()=>v.update(React.createElement(Layout)));fixture={...fixture,pathname:'/admin/leads'};await act(async()=>v.update(React.createElement(Layout)));assert.equal(mainFocused,0);await act(async()=>v.unmount());});
+
+test('every staff navigation destination keeps one equally sized leading icon',async()=>{
+  narrow=false;
+  for(const role of ['owner','counselor','manager','editor']){
+    fixture={staff:{name:'Preview',role,active:true},csvReviewAvailable:true,personalConsultationsAvailable:true,
+      timezoneAvailable:true,availabilityAvailable:true,teamCaseReviewAvailable:true};
+    let v;
+    await act(async()=>{v=TestRenderer.create(React.createElement(Layout));});
+    try{
+      const links=v.root.findByType('nav').findAllByType('a');
+      assert.ok(links.length>=2);
+      for(const link of links){
+        const icons=link.findAllByType('svg');
+        assert.equal(icons.length,1,link.props.href);
+        assert.equal(Number(icons[0].props.width),18);
+        assert.equal(Number(icons[0].props.height),18);
+      }
+      assert.equal(v.root.findByType('summary').props['aria-label'],'Workspace navigation');
+    }finally{await act(async()=>v.unmount());}
+  }
+});
