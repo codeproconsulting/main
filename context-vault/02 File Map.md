@@ -4,6 +4,13 @@ updated: 2026-12-22
 ---
 # File map
 
+## Selected follow-ups
+
+- Web entry and review live in `app/admin/leads.tsx`, `lead-batch.tsx` and `lead-schedule.tsx`. Task navigation uses `lead.tsx`, `tasks.tsx` and `layout.tsx`.
+- `app/admin/lead-page.server.ts`, `bulk-follow-ups.server.ts` and `crm.server.ts` guard writes. `lead-task-dates.server.ts` and `task-enquiries.server.ts` project dates and names. `mobile-api.ts` advertises the Staff capability.
+- Staff uses `src/BulkLeadUpdates.tsx`, `SelectedFollowUps.tsx`, `lead-batch.ts` and `NativeWorkspace.tsx`. Online labels continue through Today, Tasks, editor and history.
+- [Enquiry guide](../docs/LEAD-WORKSPACE.md) · [[Sessions/2026-12-22-selected-follow-ups]] · `scripts/check-lead-continuity.mjs`, `scripts/check-paired-preview.mjs` and `tests/manual-leads.test.mjs`.
+
 ## Enquiry workflow · 22 December
 
 - `app/admin/lead-continuity.tsx`, `layout.tsx`, `lead.tsx`, `leads.tsx` and `admin.css` own private search return, focus, compact rows and error handling.

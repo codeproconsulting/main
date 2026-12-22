@@ -15,7 +15,9 @@ import {csvReviewRequest,csvProgress,csvDiscovery,inspectStageIntent,recoverStag
 import {routingStaff,saveRoutingSpecialties} from './lead-routing.server';
 import {parseRoutingSpecialties} from './routing-specialties';
 import {bulkUpdateLeads} from './bulk-leads.server';
-import {mobileLeadQuery, readLeadPage} from "./lead-page.server";
+import {mobileLeadQuery, displayLeadPage,readLeadPage} from "./lead-page.server";
+import { taskEnquiries, type TaskEnquiries } from "./task-enquiries.server";
+import {withOpenTasks, type TaskDate} from "./lead-task-dates.server";
 import {counselorAvailability,saveCounselorAvailability,leadCounselorAvailability,counselorLeave,saveCounselorLeave,counselorAvailabilityOverrideAvailable} from './counselor-availability.server';
 import {linkDocumentVersions} from './document-versions.server';
 import {documentRequestHistory,recordDocumentRequest} from './document-requests.server';
@@ -187,7 +189,7 @@ function editableLead(lead: Lead,staff?:Staff) {
 function taskDisplay(task:Task){
  return {...(process.env.CRM_TASK_DETAILS_ENABLED==="true"||task.taskType||task.taskPriority?{taskType:task.taskType||"General",taskPriority:task.taskPriority||"Normal"}:{}),...(task.status==="Completed"&&task.completedAt?{completedAt:task.completedAt}:{})};
 }
-function mobileTask(task:Task){return {id:task.$id,title:task.title,dueAt:task.dueAt,...(task.delegatedFrom?{delegated:true}:{}),...taskDisplay(task)};}
+function mobileTask(task:Task,labels:TaskEnquiries){return {...labels[task.$id],id:task.$id,title:task.title,dueAt:task.dueAt,...(task.delegatedFrom?{delegated:true}:{}),...taskDisplay(task)};}
 function editableFollowUp(task: Task,staff?:Staff) {
   const { $id: id, title, leadId, dueAt, status, outcome, version } = task;
   return {...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:task.reminderOffsets||"0"}:{}),...(process.env.CRM_TASK_DELEGATION_ENABLED==="true"?{delegationAvailable:Boolean(staff&&canManage(staff)&&task.status==="Open"),readOnly:Boolean(staff&&!canManage(staff)&&task.owner!==staff.$id),delegated:Boolean(task.delegatedFrom)}:{}),...taskDisplay(task),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),...(task.recurrence?{recurrenceRecoveryAvailable:Boolean(staff&&canManage(staff)&&task.status==="Completed"&&task.recurrenceNext&&process.env.CRM_TASK_RECURRENCE_ENABLED==="true"),recurrence:task.recurrence,recurrenceAnchor:task.recurrenceAnchor,recurrenceNext:task.recurrenceNext}:{}),snoozeAvailable:true, id, title, leadId, dueAt, status, outcome, version };
@@ -210,11 +212,14 @@ async function mobileStaff(request: Request) {
   return staff;
 }
 
-function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>) {
+function mobileFollowUpBatch(){
+  return process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true"&&process.env.CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED==="true";
+}
+function mobileLeads({ documents, total }: {documents:(Awaited<ReturnType<typeof leadsFor>>["documents"][number] & TaskDate)[];total:number}) {
   return {
     totalLeads: total, leadStages:stageChoices,firstContactFilterAvailable:true,referenceSearchAvailable:true,
-    leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp }) =>
-      ({ id: $id, name, service, country, stage, priority, nextFollowUp })),
+    leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp,openTaskDueAt,checkTasks }) =>
+      ({ id: $id, name, service, country, stage, priority, nextFollowUp,openTaskDueAt,checkTasks })),
   };
 }
 
@@ -625,7 +630,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if (params.resource === "application"){const staff=await mobileStaff(request);return reply(mobileCase(await caseFor(staff,recordId(request,"application")),staff));}
     if (params.resource === "follow-up") {
       const staff=await mobileStaff(request),id=recordId(request,"follow-up"),task=await followUpFor(staff,id);
-      const inactivity=await inactivityTaskContext(staff,id);if(process.env.CRM_TASK_DELEGATION_ENABLED!=="true")return reply({...editableFollowUp(task,staff),...(inactivity?{inactivity}: {})});
+      const inactivity=await inactivityTaskContext(staff,id);
+      if(process.env.CRM_TASK_DELEGATION_ENABLED!=="true"){
+        const labels=await taskEnquiries(staff,[task]),current=await mobileStaff(request);
+        allow(current.$id===staff.$id&&current.role===staff.role);
+        return reply({...editableFollowUp(task,staff),...labels[task.$id],...(inactivity?{inactivity}: {})});
+      }
       const context=await taskContactContext(staff,id);if(context.version!==task.version)throw new Response("Task changed. Reload before opening its contact.",{status:409});
       return reply({...editableFollowUp(task,staff),taskContact:context.contact,...(inactivity?{inactivity}:{})});
     }
@@ -796,17 +806,22 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if(leadId&&(process.env.CRM_TASK_DELEGATION_ENABLED==="true"||nextActionReview)){
        ({records,hasMore}=await leadTaskPage(staff,leadId,status,page));
       }else({records,hasMore}=await scopedQueue<Task>(staff,"tasks",filters,page,25,!canManage(staff)));
-      const currentStaff=leadId?await mobileStaff(request):staff;
+      const labels=await taskEnquiries(staff,records);
+      const currentStaff=await mobileStaff(request);
+      allow(currentStaff.$id===staff.$id&&currentStaff.role===staff.role);
       if(leadId)await leadFor(currentStaff,leadId);
       if(nextActionReview&&process.env.CRM_TASK_DELEGATION_ENABLED!=="true"&&!canManage(currentStaff)){hiddenAssignments=records.some(task=>task.owner!==currentStaff.$id);records=records.filter(task=>task.owner===currentStaff.$id);}
-      return reply({page,hasMore,leadId:leadId||undefined,...(hiddenAssignments?{hiddenAssignments:true}:{}),tasks:records.map(task=>editableFollowUp(task,currentStaff))});
+      return reply({page,hasMore,leadId:leadId||undefined,...(hiddenAssignments?{hiddenAssignments:true}:{}),tasks:records.map(task=>({...editableFollowUp(task,currentStaff),...labels[task.$id]}))});
     }
     if (params.resource === "follow-ups") {
       const staff = await mobileStaff(request);
       const search=new URL(request.url).searchParams,page=queuePage(search.get("page"));
       const due=parseTaskDueFilter(search.get("due"),search.get("asOf"),page),classification=parseTaskClassification(search.get("type"),search.get("priority")),owner=parseTaskOwner(staff,search.get("owner"));
       const { records, hasMore } = await taskPage(staff, page,25,due,classification,owner);
-      return reply({ page, hasMore, due:due.filter, asOf:due.asOf, type:classification.type,priority:classification.priority,owner,tasks: records.map(mobileTask) });
+      const labels=await taskEnquiries(staff,records);
+      const current=await mobileStaff(request);
+      allow(current.$id===staff.$id&&current.role===staff.role);
+      return reply({ page, hasMore, due:due.filter, asOf:due.asOf, type:classification.type,priority:classification.priority,owner,tasks: records.map(task=>mobileTask(task,labels)) });
     }
     if (params.resource !== "workspace") return reply({ error: "Unknown resource." }, 404);
     const staff = await mobileStaff(request);
@@ -816,13 +831,14 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(!canUseCRM(staff)&&canEditContent(staff))return reply({viewer,contentOnly:true,updatedAt,timezoneProfile,totalLeads:0,leads:[],tasks:[],leadsHaveMore:false,tasksHaveMore:false});
     const includeAgenda = new URL(request.url).searchParams.get("agenda")==="1";
     const [leads, { records: tasks, hasMore }, agenda, deadlines, applications] = await Promise.all([
-      leadsFor(staff), taskPage(staff,1), includeAgenda ? personalAgenda(staff,updatedAt,process.env.CRM_MOBILE_OFFLINE_AGENDA_LOCATION_ENABLED==="true"&&new URL(request.url).searchParams.get("agendaLocation")==="1") : undefined,
+      leadsFor(staff).then(page=>withOpenTasks(staff,page)), taskPage(staff,1), includeAgenda ? personalAgenda(staff,updatedAt,process.env.CRM_MOBILE_OFFLINE_AGENDA_LOCATION_ENABLED==="true"&&new URL(request.url).searchParams.get("agendaLocation")==="1") : undefined,
       new URL(request.url).searchParams.get("deadlines")==="1" ? personalDeadlines(staff,updatedAt) : undefined,
       new URL(request.url).searchParams.get("applications")==="1" ? personalApplications(staff) : undefined,
     ]);
     const manualPool=process.env.CRM_OFFLINE_MANUAL_LEAD_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineManualLead")==="1"?Array.from({length:new URL(request.url).searchParams.get("offlineManualLeadPool")==="1"&&process.env.CRM_OFFLINE_MANUAL_LEAD_QUEUE_ENABLED==="true"?5:1},()=>randomUUID()):undefined;
     const offlineTaskForms=process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineFollowUps")==="1"?await Promise.all(tasks.filter(task=>task.owner===staff.$id&&task.status==='Open'&&!task.delegatedFrom&&!task.recurrence&&Number.isSafeInteger(task.version)&&task.version>0).map(async task=>{try{const lead=await leadFor(staff,task.leadId);return lead.owner===staff.$id&&!lead.duplicateOf&&!['Archived','Lost','Not eligible'].includes(lead.stage)?{taskId:task.$id,version:task.version,submissionId:randomUUID()}:null;}catch(error){if(error instanceof Response&&[403,404].includes(error.status))return null;throw error;}})):undefined;
     const offlineAppointments=process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineAppointments")==="1"?await Promise.all(leads.documents.filter(lead=>lead.owner&&!['Archived','Lost','Not eligible'].includes(lead.stage)&&Number.isSafeInteger(lead.version)&&lead.version>0).map(async lead=>{try{const fresh=await leadFor(staff,lead.$id);return fresh.owner&&!fresh.duplicateOf&&fresh.version===lead.version&&!['Archived','Lost','Not eligible'].includes(fresh.stage)?{leadId:fresh.$id,leadVersion:fresh.version,submissionId:randomUUID()}:null;}catch(error){if(error instanceof Response&&[403,404].includes(error.status))return null;throw error;}})):undefined;
+    const taskLabels=await taskEnquiries(staff,tasks);
     // The slow parts of a workspace read can span an access change.
     // Do not return the old role's records or offline forms to a changed account.
     const current = await mobileStaff(request);
@@ -834,7 +850,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       checklistTemplateSettingsAvailable:canManage(staff)&&process.env.CRM_CASE_CHECKLISTS_ENABLED==="true"&&process.env.CRM_MOBILE_CHECKLIST_TEMPLATE_SETTINGS_ENABLED==="true",
       partnerSettingsAvailable:canManage(staff)&&process.env.CRM_PARTNER_DIRECTORY_ENABLED==="true"&&process.env.CRM_MOBILE_PARTNER_SETTINGS_ENABLED==="true",
       messageTemplateSettingsAvailable:canManage(staff)&&process.env.CRM_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_MOBILE_MESSAGE_TEMPLATE_SETTINGS_ENABLED==="true",
-      customFieldSettingsAvailable:canManage(staff)&&process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&process.env.CRM_MOBILE_CUSTOM_FIELD_SETTINGS_ENABLED==="true",csvReviewAvailable:["owner","admin"].includes(staff.role)&&process.env.CRM_CSV_REVIEW_ENABLED==="true"&&process.env.CRM_MOBILE_CSV_REVIEW_ENABLED==="true",personalConsultationsAvailable:staff.role==="counselor"&&process.env.CRM_PERSONAL_CONSULTATIONS_ENABLED==="true",routingSpecialtiesAvailable:canManage(staff)&&process.env.CRM_ROUTING_SPECIALTIES_ENABLED==="true"&&process.env.CRM_MOBILE_ROUTING_SPECIALTIES_ENABLED==="true",bulkLeadsAvailable:canManage(staff)&&process.env.CRM_MOBILE_BULK_LEADS_ENABLED==="true",bulkLeadPageAvailable:canManage(staff)&&process.env.CRM_MOBILE_BULK_LEADS_ENABLED==="true",permissionFilterAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED==="true",communicationReviewAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_REVIEW_ENABLED==="true"&&process.env.CRM_MOBILE_COMMUNICATION_REVIEW_ENABLED==="true",intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_INTAKE_FILTER_ENABLED==="true",...(canManage(staff)&&process.env.CRM_DOCUMENT_READINESS_REPORT_ENABLED==="true"&&process.env.CRM_MOBILE_DOCUMENT_READINESS_REPORT_ENABLED==="true"&&process.env.CRM_CASE_CHECKLISTS_ENABLED==="true"&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true"?{documentReadinessAvailable:true}:{}),...(canManage(staff)&&process.env.CRM_APPLICATION_COHORTS_ENABLED==="true"&&process.env.CRM_MOBILE_APPLICATION_COHORTS_ENABLED==="true"?{applicationCohortsAvailable:true}:{}),...(canManage(staff)&&process.env.CRM_COHORT_CONVERSION_ENABLED==="true"&&process.env.CRM_MOBILE_COHORT_CONVERSION_ENABLED==="true"?{cohortConversionAvailable:true}:{}),...(canManage(staff)&&process.env.CRM_STAGE_AGE_REPORT_ENABLED==="true"&&process.env.CRM_MOBILE_STAGE_AGE_REPORT_ENABLED==="true"?{stageAgeReportAvailable:true}:{}),lostReasonReportAvailable:canManage(staff)&&process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_LOST_REASON_REPORT_ENABLED==="true"&&process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED==="true",nextActionReviewAvailable:canManage(staff)&&process.env.CRM_NEXT_ACTION_ENABLED==="true"&&process.env.CRM_MOBILE_NEXT_ACTION_ENABLED==="true",tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAG_FILTER_ENABLED==="true",teamFilterAvailable:canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED==="true",bulkFollowUpsAvailable:canManage(staff)&&process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true"&&process.env.CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED==="true",sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",tagBulkAvailable:canManage(staff)&&process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true",inactivitySettingsAvailable:canManage(staff)&&process.env.CRM_INACTIVITY_REVIEW_ENABLED==="true"&&process.env.CRM_MOBILE_INACTIVITY_REVIEW_ENABLED==="true",escalationSettingsAvailable:canManage(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true",updatedAt, timezoneProfile, agenda, deadlines, applications,
+      customFieldSettingsAvailable:canManage(staff)&&process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&process.env.CRM_MOBILE_CUSTOM_FIELD_SETTINGS_ENABLED==="true",csvReviewAvailable:["owner","admin"].includes(staff.role)&&process.env.CRM_CSV_REVIEW_ENABLED==="true"&&process.env.CRM_MOBILE_CSV_REVIEW_ENABLED==="true",personalConsultationsAvailable:staff.role==="counselor"&&process.env.CRM_PERSONAL_CONSULTATIONS_ENABLED==="true",routingSpecialtiesAvailable:canManage(staff)&&process.env.CRM_ROUTING_SPECIALTIES_ENABLED==="true"&&process.env.CRM_MOBILE_ROUTING_SPECIALTIES_ENABLED==="true",bulkLeadsAvailable:canManage(staff)&&process.env.CRM_MOBILE_BULK_LEADS_ENABLED==="true",bulkLeadPageAvailable:canManage(staff)&&process.env.CRM_MOBILE_BULK_LEADS_ENABLED==="true",permissionFilterAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED==="true",communicationReviewAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_REVIEW_ENABLED==="true"&&process.env.CRM_MOBILE_COMMUNICATION_REVIEW_ENABLED==="true",intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_INTAKE_FILTER_ENABLED==="true",...(canManage(staff)&&process.env.CRM_DOCUMENT_READINESS_REPORT_ENABLED==="true"&&process.env.CRM_MOBILE_DOCUMENT_READINESS_REPORT_ENABLED==="true"&&process.env.CRM_CASE_CHECKLISTS_ENABLED==="true"&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true"?{documentReadinessAvailable:true}:{}),...(canManage(staff)&&process.env.CRM_APPLICATION_COHORTS_ENABLED==="true"&&process.env.CRM_MOBILE_APPLICATION_COHORTS_ENABLED==="true"?{applicationCohortsAvailable:true}:{}),...(canManage(staff)&&process.env.CRM_COHORT_CONVERSION_ENABLED==="true"&&process.env.CRM_MOBILE_COHORT_CONVERSION_ENABLED==="true"?{cohortConversionAvailable:true}:{}),...(canManage(staff)&&process.env.CRM_STAGE_AGE_REPORT_ENABLED==="true"&&process.env.CRM_MOBILE_STAGE_AGE_REPORT_ENABLED==="true"?{stageAgeReportAvailable:true}:{}),lostReasonReportAvailable:canManage(staff)&&process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_LOST_REASON_REPORT_ENABLED==="true"&&process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED==="true",nextActionReviewAvailable:canManage(staff)&&process.env.CRM_NEXT_ACTION_ENABLED==="true"&&process.env.CRM_MOBILE_NEXT_ACTION_ENABLED==="true",tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAG_FILTER_ENABLED==="true",teamFilterAvailable:canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED==="true",bulkFollowUpsAvailable:canManage(staff)&&mobileFollowUpBatch(),bulkFollowUpPageAvailable:canManage(staff)&&mobileFollowUpBatch(),sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",tagBulkAvailable:canManage(staff)&&process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true",inactivitySettingsAvailable:canManage(staff)&&process.env.CRM_INACTIVITY_REVIEW_ENABLED==="true"&&process.env.CRM_MOBILE_INACTIVITY_REVIEW_ENABLED==="true",escalationSettingsAvailable:canManage(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true",updatedAt, timezoneProfile, agenda, deadlines, applications,
       ...(manualPool?{offlineManualLead:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,submissionId:manualPool[0],...(manualPool.length>1?{submissionIds:manualPool,queueAvailable:true}:{}),services:leadServices,assignment:canManage(staff)?"unassigned":"self"}}:{}),
       ...(process.env.CRM_OFFLINE_LEAD_EDIT_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineLeadEdits")==="1"?{offlineLeadEdits:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,stages,forms:leads.documents.filter(lead=>lead.owner===staff.$id&&Number.isSafeInteger(lead.version)&&lead.version>0).map(lead=>({leadId:lead.$id,leadVersion:lead.version,submissionId:randomUUID()}))}}:{}),
       ...(process.env.CRM_OFFLINE_FOLLOW_UP_CREATE_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineCreateFollowUps")==="1"?{offlineCreateFollowUps:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,forms:leads.documents.filter(lead=>lead.owner&&!['Archived','Lost','Not eligible'].includes(lead.stage)&&Number.isSafeInteger(lead.version)&&lead.version>0).map(lead=>({leadId:lead.$id,leadVersion:lead.version,submissionId:randomUUID()}))}}:{}),
@@ -847,7 +863,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       taskDueFilterAvailable:process.env.CRM_TASK_DUE_FILTER_ENABLED==="true",
       taskClassificationFilterAvailable:process.env.CRM_TASK_DETAILS_ENABLED==="true"&&process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED==="true",
       taskOwnerFilterAvailable:canManage(staff)&&process.env.CRM_TASK_OWNER_FILTER_ENABLED==="true",
-      tasks: tasks.map(mobileTask),
+      tasks: tasks.map(task=>mobileTask(task,taskLabels)),
     });
   });
 }
@@ -879,7 +895,18 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(process.env.CRM_OFFLINE_FOLLOW_UP_ENABLED!=="true")return reply({error:"Offline follow-up updates are unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),id=recordId(request,"follow-up"),raw=await(await boundedBody(request,8192,"Offline follow-up")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="intent,outcome,submissionId,version")return reply({error:"Invalid offline follow-up."},400);return reply(await applyOfflineFollowUp(staff,id,body));
     }
     if(params.resource === "bulk-follow-ups"){
-      if(process.env.CRM_BULK_FOLLOW_UPS_ENABLED!=="true"||process.env.CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED!=="true")return reply({error:"Bulk follow-ups are unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,8192,"Bulk follow-ups")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="batchId,dueAt,entries,title")return reply({error:"Invalid bulk follow-ups."},400);return reply(await bulkCreateFollowUps(staff,body,()=>mobileStaff(request)));
+      if(!mobileFollowUpBatch())return reply({error:"Bulk follow-ups are unavailable."},404);
+      if(request.method!=="POST")return reply({error:"Method not allowed."},405);
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const staff=await mobileStaff(request);
+      if(!canManage(staff))return reply({error:"Management access required."},403);
+      const raw=await(await boundedBody(request,16384,"Bulk follow-ups")).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=="object"||Array.isArray(body)||
+        !["batchId,dueAt,entries,title","batchId,dueAt,entries,title,view","batchId,dueAt,entries,reminderOffsets,title,view"].includes(Object.keys(body).sort().join(',')))
+        return reply({error:"Invalid bulk follow-ups."},400);
+      const view=Object.hasOwn(body,"view")?mobileLeadQuery(staff,body.view,true):undefined;
+      return reply(await bulkCreateFollowUps(staff,body,()=>mobileStaff(request),view));
     }
     if(params.resource === "lead-handoff"){
       if(process.env.CRM_LEAD_COLLABORATION_ENABLED!=="true"||process.env.CRM_MOBILE_LEAD_COLLABORATION_ENABLED!=="true")return reply({error:"Handoff is unavailable."},404);if(request.method!=="POST")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),id=recordId(request,"lead"),raw=await(await boundedBody(request,32768,"Handoff note")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||! ["leadVersion,note,recipient,submissionId","leadVersion,note,recipients,submissionId"].includes(Object.keys(body).sort().join(',')))return reply({error:"Invalid handoff."},400);return reply(await addHandoffNote(staff,id,body));
@@ -894,7 +921,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(process.env.CRM_ROUTING_SPECIALTIES_ENABLED!=="true"||process.env.CRM_MOBILE_ROUTING_SPECIALTIES_ENABLED!=="true")return reply({error:"Routing specialties are unavailable."},404);if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);if(!isJson(request))return reply({error:"Expected JSON."},415);const staff=await mobileStaff(request),raw=await(await boundedBody(request,8192,"Routing specialties")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).sort().join(',')!=="expected,reason,value")return reply({error:"Invalid routing specialties."},400);if(body.value&&typeof body.value==='object'&&Object.hasOwn(body.value,'branches')&&process.env.CRM_MOBILE_ROUTING_BRANCH_ENABLED!=='true')return reply({error:'Branch matching is unavailable.'},404);return reply(await saveRoutingSpecialties(staff,recordId(request,'staff'),body));
     }
     if (params.resource === "leads-bulk-page") {
-      if(process.env.CRM_MOBILE_BULK_LEADS_ENABLED!=="true")return reply({error:"Bulk enquiry updates are unavailable."},404);
+      if(process.env.CRM_MOBILE_BULK_LEADS_ENABLED!=="true"&&!mobileFollowUpBatch())return reply({error:"Bulk enquiry updates are unavailable."},404);
       if(request.method!=="POST" || !isJson(request))return reply({error:"Use a JSON POST."},405);
       const staff=await mobileStaff(request);
       if(!canManage(staff))return reply({error:"Management access required."},403);
@@ -903,6 +930,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       const result=await readLeadPage(staff,view);
       return reply({
         page:view.page, stages:stageChoices, priorities,
+        ...(mobileFollowUpBatch()?{followUpBatchId:randomUUID(),reminderOffsetsAvailable:process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"}:{}),
         leads:result.documents.map(row=>({id:row.$id,name:row.name,stage:row.stage,
           priority:row.priority||"Normal",ownerId:row.owner||"",leadVersion:row.version})),
       });
@@ -1757,7 +1785,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       const body = await Promise.resolve(raw).then(JSON.parse).catch(() => null);
       const view=mobileLeadQuery(staff,body);
       const {permission,intake,tag,team,source,receivedFrom,receivedThrough,service,destination,stage,priority,owner,page}=view;
-      const result=await readLeadPage(staff,view);
+      const result=await displayLeadPage(staff,view);
       return reply({ ...mobileLeads(result),permission,permissionFilterAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED==="true",intake:intake.trim(),intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_INTAKE_FILTER_ENABLED==="true",tag:tag.trim(),tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAG_FILTER_ENABLED==="true",teamFilterAvailable:canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED==="true",team, sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",source:source.trim(),receivedFrom,receivedThrough,serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",service:service.trim(),destination:destination.trim(),stage, priority, owner, page, hasMore: page < 10000 && page * 25 < result.total });
     }
     if (params.resource === "lead") {

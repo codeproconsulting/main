@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Roadmap
 
+## 22 December · Follow-up scope
+
+See [[Sessions/2026-12-22-selected-follow-ups]] for the filtered selection, review, per-enquiry results and matching Tasks workflow. Retain physical-device, worker, production and access checks as separate work. Resume from [[Session Wall]].
+
 ## 22 December · Enquiry work
 
 [[Sessions/2026-12-22-lead-continuity]] connects the filtered queue with review and return on both clients. Next connect the same chosen enquiries to scheduling through W014, keeping the existing server permission and replay checks. Target acceptance and historical import remain separate. Follow [[Session Wall]].

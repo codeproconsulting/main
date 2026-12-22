@@ -6,7 +6,7 @@ This runbook adds the CRM subdomain to the existing VPS. Start with a controlled
 
 For a first install alongside the existing public website, start with the [first-install checklist](CRM-FIRST-INSTALL.md).
 
-For the filtered lead list and reviewed web and Staff changes, use [the enquiry workflow and pilot checks](../docs/LEAD-WORKSPACE.md). Check the server contract before distributing the Staff update.
+For the filtered lead list and reviewed web and Staff changes, use [the enquiry workflow and pilot checks](../docs/LEAD-WORKSPACE.md). Check the server contract before distributing the Staff update. For selected follow-ups confirm the existing web and mobile scheduling flags and optional reminder switch in that guide. Exercise the current lead filter, mixed eligibility, duplicate retry, task visibility and counselor denial on synthetic records. Check worker delivery independently. This change uses the current task schema. Roll back the web binary and refresh capabilities if the pilot fails. Keep existing tasks and investigate uncertain outcomes before retrying.
 
 ## 1. Topology and prerequisites
 

@@ -17,10 +17,12 @@ function workspaceArea(pathname: string) {
 }
 function WorkspaceOutlet() {
  const [place,remember]=useState<LeadPlace>();
- const {pathname}=useLocation();
+ const {pathname, search}=useLocation();
  useEffect(()=>{
-   if(place && pathname!=="/admin/leads" && pathname!=="/admin/leads/"+place.id && !pathname.startsWith("/admin/leads/"+place.id+"/"))remember(undefined);
- },[pathname,place]);
+   if(!place)return;
+   const sameTasks=pathname==="/admin/tasks" && new URLSearchParams(search).get("leadId")===place.id;
+   if(!sameTasks && pathname!=="/admin/leads" && pathname!=="/admin/leads/"+place.id && !pathname.startsWith("/admin/leads/"+place.id+"/"))remember(undefined);
+ },[pathname,search,place]);
  return <Outlet context={{place,remember} satisfies LeadNavigation}/>;
 }
 export default function Layout() {

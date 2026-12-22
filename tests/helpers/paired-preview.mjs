@@ -176,7 +176,9 @@ async function runPreview(port, rehearseCsv = false) {
   if (port===0 && process.argv.includes('--lead-pages')) {
     for(let n=1;n<=44;n++){
       const id='demo-'+String(n).padStart(2,'0');
-      stores.leads.set(id,{...stores.leads.get('enquiry-C'),$id:id,name:'Training '+String(n).padStart(2,'0')});
+      const owner=n===30||n===31||n===32?stores.leads.get('enquiry-B').owner:'';
+      stores.leads.set(id,{...stores.leads.get('enquiry-C'),$id:id,name:'Training '+String(n).padStart(2,'0'),owner,
+        ...(n===32?{stage:'Lost'}:{}),...(n===30?{nextFollowUp:'2030-01-01T10:00:00Z'}:{})});
     }
   }
   const connection = previewConnection();

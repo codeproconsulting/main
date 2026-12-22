@@ -446,6 +446,52 @@ async function run() {
   assert.deepEqual(Array.from(urgentPage.leads,row=>row.id),['enquiry-C']);
   assert.match(await web('/leads?priority=Urgent'),/Enquiry C/);
   stages.push('filtered Staff batch, scope denial, replay protection and web result');
+
+  assert.equal(currentOwner.data.bulkFollowUpPageAvailable,true);
+  const selectedView={page:1,q:'ref:enquiry-B',stage:'Contacted',priority:'Normal'};
+  const earlier=await api.createFollowUp(owner,'enquiry-B',{
+    submissionId:(await api.loadLead(owner,'enquiry-B')).taskSubmissionId,
+    dueAt:'2031-06-03T09:30:00.000Z',title:'Prepare briefing',
+  });
+  const schedulePage=await api.loadBulkLeadPage(owner,selectedView);
+  assert.equal(schedulePage.reminderOffsetsAvailable,true);
+  assert.equal(schedulePage.leads.length,1);
+  const scheduleRow=schedulePage.leads[0];
+  assert.equal(scheduleRow.id,'enquiry-B');
+  const plan={batchId:schedulePage.followUpBatchId,view:selectedView,entries:[
+    {id:scheduleRow.id,leadVersion:scheduleRow.leadVersion},
+    {id:'enquiry-A',leadVersion:1},
+  ],title:'Review course deadlines together',dueAt:'2031-06-04T14:30:00+05:00',reminderOffsets:'0,60'};
+  await assert.rejects(api.createBulkFollowUps(counselor,plan),status(403));
+  await assert.rejects(api.createBulkFollowUps(manager,plan),status(403));
+  for(const extra of [{reminderOffsets:'60'},{view:{...selectedView,page:0}},{dueAt:'2031-02-30T11:00Z'},{view:{...selectedView,unexpected:true}}])
+    await assert.rejects(api.createBulkFollowUps(owner,{...plan,...extra}),status(400));
+  for(let run=0;run<2;run++){
+    const receipt=await api.createBulkFollowUps(owner,plan);
+    assert.deepEqual(Array.from(receipt.results,item=>item.status),['saved','conflict']);
+  }
+  const conflict=await api.createBulkFollowUps(owner,{...plan,title:'Never replace the first task'});
+  assert.equal(conflict.results[0].status,'conflict');
+  const history=await api.loadFollowUpHistory(owner,1,'Open','enquiry-B');
+  const match=history.tasks.filter(task=>task.title===plan.title);
+  assert.equal(match.length,1);
+  assert.equal(match[0].dueAt,'2031-06-04T09:30:00.000Z');
+  assert.equal(match[0].reminderOffsets,'0,60');
+  const detail=await api.loadFollowUp(owner,match[0].id);
+  assert.equal(detail.leadName||detail.taskContact?.name,scheduleRow.name);
+  for(const page of [history,await api.loadFollowUps(owner,1),(await api.loadWorkspace(owner,identity)).data]){
+    const row=page.tasks.find(task=>task.id===match[0].id);
+    assert.equal(row?.leadName,scheduleRow.name);
+    assert.equal(row?.leadReference,scheduleRow.id);
+  }
+  const taskList=await web('/tasks');
+  assert.match(taskList,/class="crm-task-enquiry"[^>]*><strong>Enquiry B<\/strong>\s*<span>enquiry-B<\/span>/);
+  assert.ok(!(await api.loadFollowUpHistory(counselor,1,'Open','enquiry-A')).tasks.some(task=>task.title===plan.title));
+  const refreshed=await api.loadLeads(owner,'ref:enquiry-B',1);
+  assert.equal(refreshed.leads[0].nextFollowUp,'');
+  assert.equal(refreshed.leads[0].openTaskDueAt,earlier.dueAt);
+  assert.match(await web('/tasks?leadId=enquiry-B&status=Open'),/Review course deadlines together/);
+  stages.push('Staff scheduling to web, permitted page, PKT reminder, replay and earlier open task preserved');
   await api.signOut(owner);
   await assert.rejects(api.loadFinance(owner, month), status(401));
   stages.push('session revocation');

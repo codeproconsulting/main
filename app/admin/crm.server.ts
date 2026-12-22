@@ -134,13 +134,13 @@ export async function scopedQueue<T extends { leadId: string }>(
   return { records: documents.filter(row => allowed.has(row.leadId)||(collection==="tasks"&&parents.has(row.leadId)&&delegatedTaskGrant(staff,row as unknown as Task,parents.get(row.leadId)!,process.env.CRM_TASK_DELEGATION_ENABLED==="true"))), hasMore };
 }
 
-export async function leadTaskPage(staff:Staff,id:string,status:string,page:number){
+export async function leadTaskPage(staff:Staff,id:string,status:string,page:number,personal=false){
  allow(staff.active&&canUseCRM(staff)&&!isRestrictedManager(staff));
  if(!Number.isSafeInteger(page)||page<1||page>10000||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(id)||!["Open","Completed","Cancelled"].includes(status))throw new Response("Invalid lead task view.",{status:400});
  const before=await leadFor(staff,id);
- const result=await listDocuments<Task>("tasks",[query("equal","leadId",[id]),query("equal","status",[status]),query("orderDesc","$updatedAt"),query("orderAsc","$id"),query("limit",undefined,[25]),query("offset",undefined,[(page-1)*25])]);
+ const result=await listDocuments<Task>("tasks",[query("equal","leadId",[id]),query("equal","status",[status]),...(personal?[query("equal","owner",[staff.$id])]:[]),query("orderDesc","$updatedAt"),query("orderAsc","$id"),query("limit",undefined,[25]),query("offset",undefined,[(page-1)*25])]);
  const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&canUseCRM(actor)&&!isRestrictedManager(actor)&&!actor.revocationPending);
- const after=await leadFor(actor,id);if(before.owner!==after.owner||before.teamId!==after.teamId)throw new Response("Lead assignment changed. Reload its tasks.",{status:409});
+ const after=await leadFor(actor,id);if(canManage(actor)!==canManage(staff)||before.owner!==after.owner||before.teamId!==after.teamId)throw new Response("Lead assignment changed. Reload its tasks.",{status:409});
  return {records:result.documents,hasMore:page*25<result.total&&page<10000,lead:{id:after.$id,name:after.name},leadVersion:after.version,repairIds:process.env.CRM_NEXT_ACTION_ENABLED==="true"&&canManage(actor)&&status==="Open"?result.documents.filter(task=>!currentTaskAssignment(task,after,process.env.CRM_TASK_DELEGATION_ENABLED==="true")).map(task=>task.$id):[]};
 }
 
@@ -1132,7 +1132,7 @@ function taskClassification(taskType:unknown,taskPriority:unknown){
  if(process.env.CRM_TASK_DETAILS_ENABLED!=="true")throw new Response("Task classification is not enabled.",{status:503});
  return {taskType,taskPriority};
 }
-export async function createTask(staff: Staff, id: string, form: FormData, options?:{expectedLeadVersion:number;managerOnly:boolean},document?:{version:number;category:string}) {
+export async function createTask(staff: Staff, id: string, form: FormData, options?:{expectedLeadVersion:number;managerOnly:boolean;guard?:(lead:Lead)=>Promise<void>},document?:{version:number;category:string}) {
   return serialized(`lead:${id}`, () => serialized(staffAccessLock, async () => {
     const actor = await getDocument<Staff>("staff", staff.$id);
     allow(actor.active && canUseCRM(actor) && !actor.revocationPending);
@@ -1140,6 +1140,7 @@ export async function createTask(staff: Staff, id: string, form: FormData, optio
     if (isRestrictedManager(actor)) await requireActiveTeam(actor);
     const lead = await writableEnquiry(actor, id);
     if(options&&(lead.version!==options.expectedLeadVersion||closedLeadStages.includes(lead.stage)))throw new Response("Enquiry changed or is closed. Reload.",{status:409});
+    if (options?.guard) await options.guard(lead);
     const caseId=field(form,'caseId',36),caseVersion=field(form,'caseVersion',20);
     if(caseId||caseVersion){
       if(process.env.CRM_CASE_FOLLOWUPS_ENABLED!=='true')throw new Response('Application follow-ups are unavailable.',{status:404});

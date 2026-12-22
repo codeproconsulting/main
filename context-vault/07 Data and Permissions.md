@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Data and permissions
 
+## Follow-ups from selected leads
+
+The filtered-page scheduler checks the current manager, scope, assignment, lead version and independent tag, intake or permission criteria before writing. Task list names require both direct lead visibility and valid current assignment. No extra names for restricted team managers, stale owners or delegated-only access. Staff omits these task labels from persistent offline snapshots. Task dates are distinct from the lead reminder. A missing, invalid or truncated summary can require opening Tasks.
+
 ## 22 December · Scoped lead return and selection
 
 A contact search and its position stay in memory for the active workspace. Restoring it rechecks current access. A manager can propose up to ten visible changes. Scope, versions, closure or handoff reasons and selected tag, intake or permission guards still apply. Counsellors and team-restricted staff cannot gain bulk access through the new mobile read. Review unconfirmed writes individually.

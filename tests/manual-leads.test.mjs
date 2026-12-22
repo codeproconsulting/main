@@ -2217,3 +2217,100 @@ test('unconfirmed batch mutation halts later enquiries, no remaining lead writes
  assert.deepEqual(result.map(row=>row.status),['review','not-attempted']);
  assert.equal(leads.get(second.$id).version,1);
 });
+
+test("selected follow-ups respect current filters, ownership, appointment date and write identity",async()=>{
+ process.env.CRM_BULK_FOLLOW_UPS_ENABLED='true';
+ process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED='true';
+ const view={page:1,search:'',priority:'High',stage:'New',owner:'',source:'',service:'',destination:'',receivedFrom:'',receivedThrough:'',team:'',tag:'',intake:'',permission:''};
+ const input={batchId:token,dueAt:'2031-06-04T14:30:00+05:00',title:'Review deadlines',reminderOffsets:'0,60',
+   entries:[{id:'one',leadVersion:1},{id:'other',leadVersion:1}]};
+ try{
+  const first={$id:'one',owner:counselor.$id,stage:'New',priority:'High',version:1,nextFollowUp:'2030-01-01T10:00:00Z'};
+  leads.set('one',first);
+  leads.set('other',{...first,$id:'other',priority:'Normal'});
+  for(const override of [{dueAt:'2031-02-29T09:00Z'},{dueAt:'2031-06-04T24:00Z'},{dueAt:'2031-06-04T11:30'},{reminderOffsets:'60'},{reminderOffsets:'0,60,60'},{entries:[input.entries[0],input.entries[0]]}])
+   await assert.rejects(()=>bulkFollowUps.bulkCreateFollowUps(manager,{...input,...override},undefined,view),errorStatus(400));
+  assert.equal(dependencies.tasks.size,0);
+  const run=(change={})=>bulkFollowUps.bulkCreateFollowUps(manager,{...input,...change},undefined,view);
+  for(let attempt=0;attempt<2;attempt++)assert.deepEqual((await run()).results.map(row=>row.status),['saved','conflict']);
+  assert.equal((await run({reminderOffsets:'0,1440'})).results[0].status,'conflict');
+  assert.equal(dependencies.tasks.size,1);
+  const task=[...dependencies.tasks.values()][0];
+  assert.equal(task.owner,counselor.$id);
+  assert.equal(task.reminderOffsets,'0,60');
+  assert.equal(task.dueAt,'2031-06-04T09:30:00.000Z');
+  assert.equal(leads.get('one').nextFollowUp,'2030-01-01T10:00:00Z');
+  leads.set('one',{...first,version:2});
+  assert.deepEqual((await run()).results.map(row=>row.status),['conflict','conflict']);
+  delete process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED;
+  await assert.rejects(run,errorStatus(400));
+ }finally{delete process.env.CRM_BULK_FOLLOW_UPS_ENABLED;delete process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED;}
+});
+
+test("follow-up scheduling rechecks both intake and assignment after reading the page",async()=>{
+ const flags=['CRM_BULK_FOLLOW_UPS_ENABLED','CRM_EDUCATION_PROFILE_ENABLED','CRM_INTAKE_FILTER_ENABLED'];
+ for(const key of flags)process.env[key]='true';
+ try{
+  dependencies.education_profiles=new Map([['one',{$id:'one',leadId:'one',intake:'Autumn',version:1}]]);
+  const lead={$id:'one',owner:counselor.$id,stage:'New',priority:'Normal',version:1};
+  leads.set('one',lead);
+  const view={page:1,search:'',priority:'',stage:'',owner:'',source:'',service:'',destination:'',receivedFrom:'',receivedThrough:'',team:'',tag:'',intake:'Autumn',permission:''};
+  const input={batchId:token,dueAt:'2031-04-18T09:30:00Z',title:'Check dates',entries:[{id:'one',leadVersion:1}]};
+  let calls=0;
+  const changed=await bulkFollowUps.bulkCreateFollowUps(manager,input,async()=>{
+    calls++; dependencies.education_profiles.get('one').intake='Spring';return manager;
+  },view);
+  assert.equal(calls,1);
+  assert.equal(changed.results[0].status,'conflict');
+  const reassigned=await bulkFollowUps.bulkCreateFollowUps(manager,input,async()=>{
+    leads.set('one',{...lead,owner:manager.$id});return manager;
+  },{...view,intake:''});
+  assert.equal(reassigned.results[0].status,'conflict');
+  assert.equal(dependencies.tasks.size,0);
+ }finally{for(const key of flags)delete process.env[key];}
+});
+
+test("task date projection is bounded, scoped by actual owner, and never replaces the enquiry reminder",async()=>{
+ const {withOpenTasks}=await vite.ssrLoadModule('/app/admin/lead-task-dates.server.ts');
+ const page={total:3,documents:[{$id:'one',owner:counselor.$id,stage:'New',nextFollowUp:'2030-09-04T09:00:00Z'},{$id:'other',owner:manager.$id,stage:'New'},{$id:'last',owner:counselor.$id,stage:'New'}]};
+ const task={leadId:'one',owner:counselor.$id,status:'Open',title:'Hidden from lists',version:1,dueAt:'2031-04-18T09:30:00Z'};
+ for(const [id,fields] of [['a',{}],['b',{dueAt:'2031-04-16T08:30:00Z'}],['c',{leadId:'other',owner:manager.$id}],['d',{dueAt:'2031-01-01T00:00Z',status:'Completed'}],['e',{owner:manager.$id,dueAt:'2029-01-01T00:00Z'}]])
+   dependencies.tasks.set(id,{...task,...fields,$id:id});
+ const own=(await withOpenTasks(counselor,page)).documents;
+ assert.equal(own[0].openTaskDueAt,'2031-04-16T08:30:00Z');
+ assert.equal(own[0].nextFollowUp,'2030-09-04T09:00:00Z');
+ assert.ok(!('title' in own[0])&&!('checkTasks' in own[0])&&!('openTaskDueAt' in own[1]));
+ const all=(await withOpenTasks(manager,page)).documents;
+ assert.equal(all[0].checkTasks,true);
+ assert.equal(all[1].openTaskDueAt,task.dueAt);
+ assert.equal((await withOpenTasks({...manager,managerScope:'team',teamId:'alpha'},page)),page);
+ for(let i=0;i<110;i++)dependencies.tasks.set('x'+i,{...task,$id:'x'+i});
+ assert.equal((await withOpenTasks(manager,page)).documents[2].checkTasks,true);
+ assert.ok(queries.some(row=>row.method==='limit'&&row.values[0]===100));
+});
+
+test("task enquiry labels use only authorised current assignments and one bounded parent lookup",async()=>{
+ const {taskEnquiries}=await vite.ssrLoadModule('/app/admin/task-enquiries.server.ts');
+ const base={owner:counselor.$id,stage:'New',name:'Training enquiry',teamId:'alpha'};
+ leads.set('one',{...base,$id:'one'});
+ leads.set('other',{...base,$id:'other',owner:manager.$id});
+ const task={$id:'first',status:'Open',leadId:'one',owner:counselor.$id};
+ const batch=[task,{...task,$id:'second'}, {...task,$id:'moved',leadId:'other'}, {...task,$id:'unavailable',leadId:'unknown'},
+  {...task,$id:'stale',owner:manager.$id},{...task,$id:'different',leadId:'other',owner:manager.$id}];
+ const permitted={leadName:base.name,leadReference:'one'};
+ assert.deepEqual(await taskEnquiries(counselor,batch),{first:permitted,second:permitted});
+ assert.deepEqual(queries.find(q=>q.method==='equal').values,['one','other','unknown']);
+ assert.equal(queries.find(q=>q.method==='limit').values[0],3);
+ assert.deepEqual(queries.find(q=>q.method==='select').values,['$id','name','owner','stage']);
+ assert.deepEqual(await taskEnquiries(manager,batch),{first:permitted,second:permitted,different:{...permitted,leadReference:'other'}});
+ for(const account of [{...manager,managerScope:'team',teamId:'alpha'},{...manager,active:false},{...counselor,revocationPending:'now'}])
+  assert.deepEqual(await taskEnquiries(account,batch),{});
+ assert.deepEqual(await taskEnquiries(manager,Array.from({length:26},(_,i)=>({...task,leadId:'parent-'+i}))),{});
+ process.env.CRM_TASK_DELEGATION_ENABLED='true';
+ try{
+   const delegated={...task,leadId:'other',delegatedFrom:manager.$id,delegatedTeam:'alpha',delegatedBy:manager.$id,delegatedAt:'2030-06-01T10:00Z'};
+   assert.deepEqual(await taskEnquiries(counselor,[delegated]),{});
+   assert.deepEqual(await taskEnquiries(manager,[delegated]),{first:{...permitted,leadReference:'other'}});
+   assert.deepEqual(await taskEnquiries(manager,[{...delegated,delegatedTeam:'former'}]),{});
+ }finally{delete process.env.CRM_TASK_DELEGATION_ENABLED;}
+});

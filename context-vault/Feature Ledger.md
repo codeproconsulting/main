@@ -11,6 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| CRM-LEAD-FOLLOW-UP-BATCH-01 | [[Sessions/2026-12-22-selected-follow-ups]] | Current-page scheduling, exclusions, reminders, protected submission and labelled tasks checked on Chrome and Android Expo Go. Target, worker and physical pilot pending. |
 | CRM-LEAD-CONTINUITY-01 | [[Sessions/2026-12-22-lead-continuity]] | Web queue return, compact display, selected updates and Staff review checked with fictional data. Signed device and target acceptance remain open. |
 | CRM-LEAD-SHEET-01 | [[Sessions/2026-12-21-lead-sheet]] | Web and Staff inspection, temporary picker copy, assignment, staged worker, reconciled replay and education suggestions verified locally. [Operator instructions](../docs/LEAD-SHEET.md). Live gates and signed phone acceptance remain open. |
 | MIG-ESPO-SYNC-01 | [One-way Espo lead bridge](../docs/ESPO-ONGOING-SYNC.md) | Locally verified reader, create-only delta, interrupted-write evidence and aggregate web/Staff status. [[Changes/2026-12-21#Espo bridge checkpoint]]. Activation and historical recovery remain separate. |

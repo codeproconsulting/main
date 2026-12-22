@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Implementation status
 
+## Selected follow-ups · 22 December
+
+[[Sessions/2026-12-22-selected-follow-ups]] passed local web, API, Android emulator and build checks. Staff main `9a84613` matched upstream. Both clients showed the correct reference on each newly created task. The app keeps the existing native baseline. Worker delivery, release publication, production and physical-device acceptance remain unverified.
+
 ## Enquiry return and manager review · 22 December
 
 [[Sessions/2026-12-22-lead-continuity]] records local browser and Android checks. Staff main `9135886` contains the current-page review and older-server fallback. The combined CRM revision still needs an authorised release and acceptance. No new device installation or production data operation occurred.

@@ -552,3 +552,24 @@
   .crm-shell .lead-options { column-gap:10px }
   .crm-shell .lead-summary > span { display:none }
 }
+
+.crm-shell .lead-batch-dialog .crm-form input[type=datetime-local] { width:100%; min-width:0; max-width:100% }
+.crm-shell .lead-batch-dialog .crm-form > label { min-width:0 }
+.crm-shell .lead-batch-dialog .crm-success { margin:0; overflow-wrap:anywhere }
+.crm-shell .lead-batch-dialog .crm-success p { margin:4px 0 0 }
+.crm-shell .crm-lead-table .lead-due > div { line-height:1.55; font-size:13px }
+.crm-shell .crm-lead-table .lead-due > div > div + div { font-size:12px; color:#475569 }
+@media (min-width:761px){
+  .crm-shell .crm-lead-table .lead-due > div { min-width:126px; max-width:198px; white-space:normal; text-wrap:balance }
+}
+
+.crm-task-enquiry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  margin: 3px 0;
+  color: var(--crm-blue);
+  overflow-wrap: anywhere;
+}
+.crm-task-enquiry span { font-size: .82rem; color: var(--crm-muted); }

@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Deployment
 
+## Selected follow-ups · local source
+
+Follow [the scheduling pilot](../docs/LEAD-WORKSPACE.md) on a controlled target. Roll out the CRM before the Staff update. Check web and mobile scheduling switches separately, earlier app versions, worker delivery, existing roles and denied access. The earlier scheduler remains available on supported legacy servers. No schema change or native module is required. Task acceptance does not verify reminder delivery. Deployment and the phone pilot are outstanding.
+
 ## 22 December · Filtered enquiries and manager review
 
 Read [enquiry workflow and rollback](../docs/LEAD-WORKSPACE.md). Pilot the CRM capability before publishing compatible Staff changes. Preserve flags, legacy server search, public traffic and existing job state. Verify the ordering by creation time and identifier in the target Appwrite deployment. The Staff 1.0.5 (7) preflight passed locally. No rollout is implied.

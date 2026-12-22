@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Architecture
 
+## Scheduling from the current lead page
+
+[[Sessions/2026-12-22-selected-follow-ups]] shares the guarded page and selection check with the manager edit flow. The server validates PKT input, optional offsets, current owner, scope and version, then uses the existing task writer with a stable submission per batch and lead. One bounded read returns the earliest known open task for visible, eligible leads. A second projection on task pages supplies an online enquiry label only when assignment and lead access agree. The manual reminder stays independent.
+
 ## Returning to enquiries · 22 December
 
 The signed-in CRM layout keeps one role and team scoped selection of filters and a row position in memory. Returning reads the page again. Web and Staff use the same scoped page reader. A bulk edit validates visible IDs once, then rechecks the actor, version and applicable filters at each record. No writes run to restore the list. See [[Sessions/2026-12-22-lead-continuity]].

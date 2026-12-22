@@ -1,12 +1,12 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-22-lead-continuity",
+  "sessionId": "2026-12-22-selected-follow-ups",
   "sessionStatus": "completed",
-  "activeFeature": "CRM-LEAD-CONTINUITY-01",
-  "objective": "Return to the right lead in the same filtered page and review each selected change before a manager updates enquiries on web and Staff.",
+  "activeFeature": "CRM-LEAD-FOLLOW-UP-BATCH-01",
+  "objective": "Schedule follow-ups for the current selection on web and Staff",
   "scope": [
-    "Search, paging, return focus, selection and review on web and Staff. Keep version checks, access boundaries and per-record outcomes."
+    "Schedule follow-ups for the current selection on web and Staff"
   ],
   "outOfScope": [
     "Production deployment, CRM data operations, historical import, new native libraries or publishing an update."
@@ -14,37 +14,37 @@
   "acceptance": [
     {
       "id": "WEB",
-      "description": "Reopen a private filtered page on Back and on the explicit return link, restore the row and handle a lead leaving results.",
+      "description": "Use page two and a mixed set, confirm eligible names and due time, return to the same results and see new tasks.",
       "status": "passed",
-      "evidence": "Chromium on the compiled CRM restored the search, page two, row, position and keyboard focus on both return paths. A moved lead left the original filters in place. First contact visible at four viewport widths."
+      "evidence": "Chrome page two, mixed selection, PKT, Keep editing, Back, no replay, both names and references on web."
     },
     {
-      "id": "SCOPE",
-      "description": "Check selected versions, access, change reasons and applicable filters, stop after uncertain writes and report each result.",
+      "id": "API",
+      "description": "Enforce capability, view membership, assignment, auxiliary filters, version, actor, idempotency and per-record outcomes. Retain older clients.",
       "status": "passed",
-      "evidence": "The local paired CRM and Staff client rejected changed and out-of-scope rows and a replay. Manager, restricted team and counsellor checks passed. Server tests covered changed access and uncertain responses."
+      "evidence": "Server tests and the paired client exercised access, version, tag/intake, conflicts, valid dates, unchanged tasks, reminder offsets and retries."
     },
     {
       "id": "STAFF",
-      "description": "Retain native place and search through detail edits and make selection and review available from the actual list.",
+      "description": "Use the native PKT picker and review. Protect against double submit, interruptions and ambiguous replies. Keep legacy scheduling available on older servers.",
       "status": "passed",
-      "evidence": "Staff main 9135886 passed an Android Expo Go rehearsal using fictional data. Android Back restored place. Review sent one priority change for two choices, then returned to refreshed results. Renderer tests passed."
+      "evidence": "Android emulator scheduled two, excluded one and showed both in Tasks. Component tests cover interruption, lost reply, denied access, fallbacks and offline label suppression."
     },
     {
       "id": "CHECK",
-      "description": "Exercise web and Staff against fictional data, check existing app update compatibility and run both repository checks.",
+      "description": "Verify browser and Staff integration, layout, repository tests, exports and Android update compatibility locally.",
       "status": "passed",
-      "evidence": "1,205 CRM and 649 Staff tests, types, web build, native lint, both bundle exports, Android build 7 preflight and three local previews passed. The layout run checked 434 views across six roles. No release or production change."
+      "evidence": "CRM typecheck, 1209 tests and build, lead and paired previews, 434 layout views. Staff typecheck, lint, 655 tests, both exports and Android 1.0.5 (7) native guard passed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Connect scheduling to the same filtered selection on web and Staff. Show excluded records, due time in PKT and per-enquiry outcomes with existing version, replay and access checks.",
+      "action": "Give private saved lead views clear names, supported-filter previews, reliable apply and confirmed removal on web and Staff.",
       "files": [
-        "app/admin/lead-batch.tsx",
-        "app/admin/bulk-follow-ups.server.ts",
-        "../Proconsulting-App/src/BulkLeadUpdates.tsx"
+        "app/admin/lead-views.server.ts",
+        "app/admin/leads.tsx",
+        "../Proconsulting-App/src/SavedLeadViews.tsx"
       ]
     },
     {
@@ -59,12 +59,13 @@
   "knownRisks": [
     "Direct sheets have no stable external ID. Keep them distinct from the interrupted historical snapshot. Never import the same contact from Espo and a sheet without review.",
     "Live contact matching, production state and the signed physical device are unverified. Keep the legacy job separate and preserve its locks.",
-    "Search must remain transient and scoped to current access. Do not restore pending changes, cache private searches on disk or retry uncertain writes."
+    "Search must remain transient and scoped to current access. Do not restore pending changes, cache private searches on disk or retry uncertain writes.",
+    "A new task belongs to the existing active owner. It must not overwrite a manually entered next date or send customer communications."
   ],
   "externalState": {
-    "gitBranch": "CRM crm-workspace contains origin/main plus staged modules. Staff main 9135886 pushed and matched upstream.",
+    "gitBranch": "CRM crm-workspace contains origin/main plus staged modules. Staff main 9a84613 pushed and matched upstream.",
     "mobileDashboardDesign": "Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.",
-    "nativeSource": "Staff main 9135886 passed local Android review, both bundle exports and signed 1.0.5 build 7 compatibility. No OTA published.",
+    "nativeSource": "Staff main 9a84613 matched the Staff 1.0.5 (7) preview native baseline. Bundle exports and local Android checks passed. No OTA published.",
     "emulatorControl": "Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.",
     "production": "No deployment by this session. The last supplied CRM checkout was detached at 6456c0d. Earlier live anonymous checks showed core routes and some missing newer endpoints. Obtain the actual served revision and use [[06 Deployment]]. Ghost and Espo remain unchanged. Live PKR and schema acceptance are pending.",
     "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
@@ -74,32 +75,33 @@
     "releaseBoundaries": "An internal EAS Android build completed on 17 December. The signed APK, original signer, preview runtime, staged digest and emulator 5 → 6 → 7 sequence passed. First attempt stopped on an absolute project path and was superseded by a clean archive. No OTA, public release, production write, import or iOS binary. See [[Changes/2026-12-17#Signed Staff and light sign-in]].",
     "espo": "Local comparison and creation only on fictional data. No actual Espo or Appwrite calls. The reader is not scheduled. Operator handoff in docs/ESPO-ONGOING-SYNC.md.",
     "leadSheet": "Local inspection and disposable worker rehearsal only. No real upload, Appwrite contact comparison, server change or release. Confirm live permissions, existing jobs, rollback, worker and physical pilot separately.",
-    "leadContinuity": "Verified locally with synthetic data on 22 December. Use docs/LEAD-WORKSPACE.md for a release pilot."
+    "leadContinuity": "Verified locally with synthetic data on 22 December. Use docs/LEAD-WORKSPACE.md for a release pilot.",
+    "selectedFollowUps": "Paired Android and browser verified the same fictional tasks. Target switches, worker notifications and device acceptance pending."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-22T09:48:26.775Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6ZGOIL/typecheck.log"
+      "checkedAt": "2026-12-22T15:15:32.154Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S8fK5N/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-22T09:49:33.775Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6ZGOIL/test.log"
+      "checkedAt": "2026-12-22T15:16:39.711Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S8fK5N/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-22T09:49:41.656Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-6ZGOIL/build.log"
+      "checkedAt": "2026-12-22T15:16:47.226Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S8fK5N/build.log"
     }
   ],
-  "updatedAt": "2026-12-22T09:50:52.672Z",
+  "updatedAt": "2026-12-22T15:17:44.663Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -682,5 +684,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "d8cc440469837f634016c5da2c33282c4b4032db9faea554d4162874646ec654"
+  "verifiedSourceFingerprint": "16be77022e06ae7e47a1dc3c4a055b8ed2be6f8368948fe7cac2afb8bb27642b"
 }

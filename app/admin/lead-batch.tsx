@@ -12,6 +12,8 @@ import {
 } from "./domain";
 import { useStaffDate } from "./display-timezone";
 import { Badge } from "./ui";
+import LeadSchedule from "./lead-schedule";
+import type { TaskDate } from "./lead-task-dates.server";
 import type { useLeadList } from "./lead-continuity";
 
 type Row = Pick<
@@ -26,7 +28,8 @@ type Row = Pick<
   | "service"
   | "country"
   | "nextFollowUp"
->;
+> &
+  TaskDate;
 type Change = { stage: string; priority: string; owner: string; reason: string };
 const emptyChange: Change = { stage: "", priority: "", owner: "", reason: "" };
 const routing = "@round-robin";
@@ -46,6 +49,8 @@ export function LeadBatch({
   team,
   assignees,
   manager,
+  followUpBatchId,
+  reminderOffsetsAvailable,
   filters,
   open,
 }: {
@@ -53,6 +58,8 @@ export function LeadBatch({
   team: Staff[];
   assignees: Staff[];
   manager: boolean;
+  followUpBatchId?: string;
+  reminderOffsetsAvailable?: boolean;
   filters: Record<string, string>;
   open: ReturnType<typeof useLeadList>["open"];
 }) {
@@ -60,6 +67,7 @@ export function LeadBatch({
   const busy = useNavigation().state !== "idle";
   const [selected, setSelected] = useState<string[]>([]);
   const [change, setChange] = useState(emptyChange);
+  const [scheduling, setScheduling] = useState(false);
   const [review, setReview] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -151,6 +159,16 @@ export function LeadBatch({
                 <button type="button" className="crm-button secondary" onClick={clear} disabled={busy}>
                   Clear
                 </button>
+                {followUpBatchId && (
+                  <button
+                    type="button"
+                    className="crm-button secondary"
+                    onClick={() => setScheduling(true)}
+                    disabled={busy}
+                  >
+                    Schedule follow-ups
+                  </button>
+                )}
                 <button
                   type="button"
                   className="crm-button"
@@ -341,6 +359,16 @@ export function LeadBatch({
           </dialog>
         </Form>
       )}
+      {manager && scheduling && followUpBatchId && picked.length > 0 && (
+        <LeadSchedule
+          rows={picked}
+          batchId={followUpBatchId}
+          filters={filters}
+          reminders={!!reminderOffsetsAvailable}
+          ownerName={ownerName}
+          onDismiss={() => setScheduling(false)}
+        />
+      )}
       {!!rows.length && (
         <div className="crm-table-wrap">
           <table role="table" aria-labelledby="lead-page-summary" className="crm-table crm-lead-table">
@@ -418,7 +446,12 @@ export function LeadBatch({
                     </td>
                     <td role="cell" className="lead-due">
                       <span aria-hidden="true">Next follow-up</span>
-                      {date(lead.nextFollowUp)}
+                      <div>
+                        {lead.openTaskDueAt && <div>Task · {date(lead.openTaskDueAt)}</div>}
+                        {lead.nextFollowUp && <div>Reminder · {date(lead.nextFollowUp)}</div>}
+                        {lead.checkTasks && <small>Check task list</small>}
+                        {!lead.openTaskDueAt && !lead.nextFollowUp && !lead.checkTasks && "No date recorded"}
+                      </div>
                     </td>
                     <td role="cell" className="lead-open">
                       <Link

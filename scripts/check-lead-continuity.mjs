@@ -43,12 +43,14 @@ try {
   const page = await browserContext.newPage();
   page.setDefaultTimeout(6000);
   const errors = [];
+  let schedules = 0;
   let writes = 0,
     leak = false;
   page.on("pageerror", (e) => errors.push(e.name));
   page.on("request", (request) => {
     if (request.url().toLowerCase().includes("training")) leak = true;
     if (request.method() === "POST" && request.postData()?.includes("bulk-update")) writes++;
+    if (request.method() === "POST" && request.postData()?.includes("schedule-selected")) schedules++;
   });
   const button = (name) => page.getByRole("button", { name, exact: true });
   const contact = page.locator("#enquiry-demo-34 [data-contact]");
@@ -172,6 +174,46 @@ try {
     await page.getByLabel("Search by name, email, phone or enquiry reference").inputValue(),
     "Training",
   );
+  for (const n of [30, 31, 32, 33]) await page.getByLabel("Select Training " + n).check();
+  await button("Schedule follow-ups").click();
+  assert.ok(await button("Review follow-ups").isDisabled());
+  await dialog.getByText("Excluded · Needs a counselor").waitFor();
+  await dialog.getByText("Excluded · Closed enquiry").waitFor();
+  await dialog.getByLabel("Follow-up title").fill("Check course deadlines");
+  await dialog.getByLabel("Due in Pakistan time (PKT)").fill("2031-06-04T14:30");
+  await dialog.getByLabel("Reminder times").selectOption("0,60");
+  await page.keyboard.press("Escape");
+  await button("Keep editing").click();
+  assert.equal(await dialog.getByLabel("Follow-up title").inputValue(), "Check course deadlines");
+  await button("Review follow-ups").click();
+  assert.equal(await dialog.locator('input[name="scheduled"]').count(), 2);
+  assert.equal(schedules, 0);
+  await dialog.getByText(/14:30 PKT/).waitFor();
+  await button("Back to edit").click();
+  assert.equal(await dialog.getByLabel("Follow-up title").inputValue(), "Check course deadlines");
+  await button("Review follow-ups").click();
+  for (const width of [320, 390, 1250]) {
+    await page.setViewportSize({ width, height: 775 });
+    assert.equal(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), true);
+  }
+  await button("Schedule 2 tasks").click();
+  await page.getByRole("heading", { name: "Follow-up results" }).waitFor();
+  await page.getByText("2 of 2 saved.", { exact: true }).waitFor();
+  assert.equal(schedules, 1);
+  assert.equal(await page.getByRole("link", { name: "View follow-ups" }).count(), 2);
+  const reminderCell = page.locator("#enquiry-demo-30 .lead-due");
+  assert.match(await reminderCell.innerText(), /Reminder · .*2030/);
+  assert.match(await reminderCell.innerText(), /Task · .*2031/);
+  assert.equal(await page.locator(".lead-check input:checked").count(), 0);
+  assert.match(await page.locator("#lead-page-summary").innerText(), /41 enquiries · Page 2/);
+  await page.getByRole("link", { name: "View follow-ups" }).first().click();
+  await page.getByRole("heading", { name: "Check course deadlines" }).waitFor();
+  assert.equal(await page.getByRole("heading", { name: "Check course deadlines" }).count(), 1);
+  await page.goBack();
+  await page.locator("#lead-page-summary").waitFor();
+  // Returning from a task history must keep the filtered origin, even after a write.
+  assert.equal(schedules, 1);
+  console.log("PKT scheduling, visible exclusions, reminder, task history and no replay passed.");
   await page.locator("#enquiry-demo-30 [data-contact]").click();
   await page.getByText("Back to results", { exact: false }).first().click();
   await page.locator("#lead-page-summary").filter({ hasText: "41 enquiries · Page 2" }).waitFor();

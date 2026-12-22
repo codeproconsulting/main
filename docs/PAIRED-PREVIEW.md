@@ -8,6 +8,10 @@ Open **Start Both.command** in the sibling `ProConsulting-Preview` folder. Alter
 
 An existing emulator stays open. If a ProConsulting emulator is already running without a visible window, close that preview first. Only `ProConsulting_API_36` is eligible for ADB forwarding. The launcher never targets a physical phone. To run just the browser, use `npm run preview:paired -- --web-only`. If the Android SDK or Expo Go is missing, the web address still works while the terminal stays open.
 
+## Schedule and verify follow-ups
+
+Choose Owner. In Staff use **Leads → Select enquiries**. Select the first sample page and choose **Schedule follow-ups**. Enter a title, choose Tomorrow at 10 am PKT, then select an advance reminder. Confirm the excluded unassigned row. Review and schedule once. Open Tasks. On web refresh Tasks. Match both names and references under the same title and date. Check that the original reminder and any earlier open task are intact. The launch process lets Expo initialise before retrying a stalled Android intent once.
+
 ## Try these handoffs
 
 1. Choose **Owner** twice. Open **Finance** in the browser and **More → Finance** in Staff. The starting month shows PKR 13,000 spent against PKR 15,000. Add PKR 2,500 rent for today's date on Android, then save the draft. Refresh the web page. The total still excludes the draft. Review the saved draft and press **Record expense online**. In this preview the online service runs on this Mac. Refresh the web page to see one rent entry and PKR 15,500 total. Change the web budget to PKR 18,000. Reload the month in Staff and check PKR 2,500 remains.

@@ -1,6 +1,9 @@
 import { parseRoutingSpecialties } from "./routing-specialties";
 import { routingStaff, saveRoutingSpecialties } from "./lead-routing.server";
-import { readLeadPage } from "./lead-page.server";
+import { displayLeadPage } from "./lead-page.server";
+import { bulkCreateFollowUps, selectionEntries } from "./bulk-follow-ups.server";
+import { officeDateTimeValue } from "./office-date";
+import { boundedBody } from "~/lib/request-body.server";
 import { communicationReviewFilters, communicationReviewLabels } from "./communication-review-domain";
 import { savedFilters, type SavedFilters } from "./lead-view-filters";
 import { useLeadList } from "./lead-continuity";
@@ -65,7 +68,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     permissionFilter = url.searchParams.get("permission") ?? "";
   const page = pageNumber(url.searchParams.get("page"));
   const [leads, team, views, filterTeams] = await Promise.all([
-    readLeadPage(staff, {
+    displayLeadPage(staff, {
       search,
       stage,
       priority,
@@ -126,7 +129,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
       process.env.CRM_LEAD_TAGS_ENABLED === "true" && process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED === "true",
     teamFilter,
     filterTeams,
-    bulkFollowUpsAvailable: process.env.CRM_BULK_FOLLOW_UPS_ENABLED === "true",
+    followUpBatchId:
+      canManage(staff) && process.env.CRM_BULK_FOLLOW_UPS_ENABLED === "true" ? randomUUID() : "",
+    reminderOffsetsAvailable: process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED === "true",
     sourceDateAvailable: process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED === "true",
     sourceFilter,
     receivedFrom,
@@ -152,12 +157,25 @@ export async function loader({ request }: LoaderFunctionArgs) {
   };
 }
 
+const scheduleMessages = {
+  saved: "Follow-up scheduled",
+  conflict: "Enquiry changed, left the page or closed. Review the current record.",
+  denied: "Access or assignment changed. Refresh before proceeding.",
+  rejected: "Check the assignment and task details.",
+  unconfirmed: "Check the task history before retrying. Creation is unconfirmed.",
+  "not-attempted": "Not attempted after an earlier problem.",
+};
+
 export async function action({ request }: ActionFunctionArgs) {
   const staff = await requireStaff(request, true);
   sameOrigin(request);
   let writeAttempted = false;
   try {
-    const form = await request.formData();
+    const type = request.headers.get("Content-Type") || "";
+    if (!/^(?:application\/x-www-form-urlencoded|multipart\/form-data)(?:\s*;|$)/i.test(type))
+      throw new Response("Invalid form.", { status: 400 });
+    const body = await boundedBody(request, 96 * 1024, "Enquiry");
+    const form = await new Response(body, { headers: { "Content-Type": type } }).formData();
     const intent = field(form, "intent", 20);
     if (intent === "routing-specialties") {
       const list = (name: string) =>
@@ -205,7 +223,7 @@ export async function action({ request }: ActionFunctionArgs) {
       await changeLeadView(staff, intent === "save-view" ? "save" : "remove", stage, priority, filters);
       return redirect(`/admin/leads?${viewQuery(stage, priority, filters)}`);
     }
-    if (intent === "search" || intent === "bulk-update") {
+    if (intent === "search" || intent === "bulk-update" || intent === "schedule-selected") {
       const search = field(form, "q", 254);
       const stage = field(form, "stage", 50);
       const priority = field(form, "priority", 20);
@@ -256,17 +274,45 @@ export async function action({ request }: ActionFunctionArgs) {
         intakeFilter,
         permissionFilter,
       };
-      if (intent === "bulk-update") {
-        writeAttempted = true;
+      if (intent === "bulk-update" || intent === "schedule-selected") {
+        const schedule = intent === "schedule-selected";
         const refresh = () => requireStaff(request, true);
-        const results = await bulkUpdateLeads(staff, form, { refresh, view });
+        const batchId = schedule ? field(form, "batchId", 36) : randomUUID();
+        const dueAt = schedule ? officeDateTimeValue(field(form, "dueAt", 40)) : "";
+        const title = schedule ? field(form, "title", 300) : "";
+        writeAttempted = true;
+        const results = schedule
+          ? (
+              await bulkCreateFollowUps(
+                staff,
+                {
+                  batchId,
+                  entries: selectionEntries(form),
+                  title,
+                  dueAt,
+                  ...(form.has("reminderOffsets")
+                    ? { reminderOffsets: field(form, "reminderOffsets", 16) }
+                    : {}),
+                },
+                refresh,
+                view,
+              )
+            ).results.map((row) => ({ ...row, message: scheduleMessages[row.status] }))
+          : await bulkUpdateLeads(staff, form, { refresh, view });
         const actor = await refresh();
         if (actor.$id !== staff.$id || !canManage(actor))
           throw new Response("Access changed.", { status: 403 });
-        const leads = await readLeadPage(actor, view).catch(() => null);
-        return { kind: "bulk" as const, batchId: randomUUID(), results, leads, ...fields };
+        const leads = await displayLeadPage(actor, view).catch(() => null);
+        return {
+          kind: "bulk" as const,
+          batchId,
+          results,
+          leads,
+          ...fields,
+          schedule: schedule ? { title, dueAt } : null,
+        };
       }
-      return { kind: "search" as const, leads: await readLeadPage(staff, view), ...fields };
+      return { kind: "search" as const, leads: await displayLeadPage(staff, view), ...fields };
     }
     throw new Response("Unknown lead action.", { status: 400 });
   } catch (error) {
@@ -490,12 +536,23 @@ export default function Leads() {
       <ActionError error={result?.kind === "error" ? result.error : undefined} />
       {result?.kind === "bulk" && (
         <section className="crm-panel crm-padded" aria-live="polite">
-          {result.results.some((row) => row.status === "review") && (
+          {result.results.some((row) => row.status === "review" || row.status === "unconfirmed") && (
             <p role="alert" className="crm-alert">
               One or more saves need confirmation. Check these enquiries before making more changes.
             </p>
           )}
-          <h2>Bulk update results</h2>
+          <h2>{result.schedule ? "Follow-up results" : "Bulk update results"}</h2>
+          {result.schedule && (
+            <p>
+              {result.schedule.title} ·{" "}
+              {new Date(result.schedule.dueAt).toLocaleString("en-GB", {
+                timeZone: "Asia/Karachi",
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}{" "}
+              PKT
+            </p>
+          )}
           <p>
             {result.results.filter((row) => row.status === "saved").length} of {result.results.length} saved.
           </p>
@@ -506,7 +563,10 @@ export default function Leads() {
                 <Link to={`/admin/leads/${row.id}`} onClick={(event) => open(event, row.id)}>
                   {leads.documents.find((item) => item.$id === row.id)?.name || row.id}
                 </Link>{" "}
-                · {row.message}
+                · {row.message}{" "}
+                {result.schedule && (row.status === "saved" || row.status === "unconfirmed") && (
+                  <Link to={"/admin/tasks?status=Open&leadId=" + row.id} onClick={(event)=>open(event,row.id)}>View follow-ups</Link>
+                )}
               </li>
             ))}
           </ul>
@@ -519,8 +579,7 @@ export default function Leads() {
         {(initial.teamDocumentExpiryAvailable ||
           initial.communicationReviewAvailable ||
           initial.nextActionReviewAvailable ||
-          (initial.manager &&
-            (initial.bulkFollowUpsAvailable || initial.tagsAvailable || initial.tagIndexBackfillAvailable)) ||
+          (initial.manager && (initial.tagsAvailable || initial.tagIndexBackfillAvailable)) ||
           initial.claimAvailable) && (
           <details>
             <summary>More tools</summary>
@@ -540,11 +599,7 @@ export default function Leads() {
                   <Link to="/admin/next-action-review">Review missing next actions</Link>
                 </p>
               )}
-              {initial.manager && initial.bulkFollowUpsAvailable && (
-                <p>
-                  <Link to="/admin/lead-bulk-followups">Create bulk follow-ups</Link>
-                </p>
-              )}
+
               {initial.manager && initial.tagsAvailable && (
                 <p>
                   <Link to="/admin/lead-bulk-tags">Bulk tags</Link>
@@ -890,6 +945,8 @@ export default function Leads() {
               rows={leads.documents}
               team={initial.team}
               assignees={assignees}
+              followUpBatchId={initial.followUpBatchId}
+              reminderOffsetsAvailable={initial.reminderOffsetsAvailable}
               filters={allFields}
               manager={initial.manager}
               open={open}

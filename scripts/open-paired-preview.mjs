@@ -229,17 +229,25 @@ async function openAndroid() {
       'host.exp.exponent',
     );
   launch();
-  const ready = () =>
-    android('shell', 'dumpsys', 'activity', 'activities')
+  const launchedAt = Date.now();
+  let visibleSince = 0, retried = false;
+  await waitFor(() => {
+    const activity = android('shell', 'dumpsys', 'activity', 'activities')
       .split('\n')
-      .some(
-        (line) =>
-          line.includes('topResumedActivity') &&
-          line.includes('host.exp.exponent/.experience.ExperienceActivity'),
-      );
-  await delay(1400);
-  if (!ready()) launch();
-  await waitFor(ready, 18000, 'Open the preview URL in Expo Go on the ProConsulting emulator.');
+      .find(line => line.includes('topResumedActivity') && line.includes('host.exp.exponent/')) || '';
+    if (activity.includes('.experience.ExperienceActivity')) {
+      visibleSince ||= Date.now();
+      return Date.now() - visibleSince >= 2000;
+    }
+    visibleSince = 0;
+    // Sending a second intent while Expo is still creating its React context can
+    // break a cold start. Retry only once, after an error or a stalled launch.
+    if (!retried && (activity.includes('.experience.ErrorActivity') || Date.now() - launchedAt > 12000)) {
+      retried = true;
+      launch();
+    }
+    return false;
+  }, 30000, 'Open the preview URL in Expo Go on the ProConsulting emulator.');
   console.log(
     'Android preview opened. Choose an owner on both screens and refresh the CRM after posting an expense.',
   );

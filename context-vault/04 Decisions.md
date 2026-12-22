@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Decisions
 
+## 22 December · One task per selected enquiry
+
+Keep existing tasks, manual dates and historical outcomes intact. Make the intended PKT time, reminder settings, recipients and exclusions visible before confirmation. A batch can succeed for some enquiries. Show each outcome and stop after an uncertain response. Keep schedule capability independent from bulk editing and preserve older client payloads. See [[Sessions/2026-12-22-selected-follow-ups]].
+
 ## 22 December · Keep searches private and approvals specific
 
 Use a short-lived, access-scoped return position, intentional read-only requery and a clear moved-record message. Never put private searches in history or save edits as part of a return. Use the reviewed page only and omit unchanged records. Pause after uncertain outcomes instead of resubmitting a selection. Keep older mobile contracts additive.

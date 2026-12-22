@@ -1,4 +1,8 @@
+import { withOpenTasks } from "./lead-task-dates.server";
 import { canManage, noFirstContactStage, priorities, stages, type Staff } from "./domain";
+import { requirePermissionSelection } from "./permission-filter.server";
+import { requireIntakeSelection, hasIntakeTag, intakeTagKey } from "./intake-tag-match.server";
+import { requireReadyTagIndex } from "./lead-tag-index.server";
 import { leadsFor, queuePage } from "./crm.server";
 import { intakeLeadsFor } from "./intake-leads.server";
 import { permissionFilteredLeads } from "./permission-filter.server";
@@ -20,6 +24,28 @@ export type LeadPageQuery = {
   intake: string;
   permission: string;
 };
+
+// These fields can change independently of the lead version. Check again inside the write lock.
+export function selectionGuard({
+  intake,
+  tag,
+  permission,
+}: Pick<LeadPageQuery, "intake" | "tag" | "permission">) {
+  if (!intake && !tag && !permission) return;
+  return async (lead: { $id: string }) => {
+    if (intake) await requireIntakeSelection(lead.$id, intake, tag);
+    else if (tag) {
+      await requireReadyTagIndex();
+      if (!(await hasIntakeTag(lead.$id, intakeTagKey(tag))))
+        throw new Response("Tag changed. Reload the selection.", { status: 409 });
+    }
+    if (permission) await requirePermissionSelection(lead.$id, permission);
+  };
+}
+
+export async function displayLeadPage(staff: Staff, view: LeadPageQuery) {
+  return withOpenTasks(staff, await readLeadPage(staff, view));
+}
 
 export function readLeadPage(staff: Staff, view: LeadPageQuery) {
   if (view.owner && !canManage(staff)) throw new Response("Management access required.", { status: 403 });
