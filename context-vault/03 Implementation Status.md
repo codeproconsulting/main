@@ -1,8 +1,12 @@
 ---
 tags: [status, verification]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # Implementation status
+
+## Enquiry return and manager review · 22 December
+
+[[Sessions/2026-12-22-lead-continuity]] records local browser and Android checks. Staff main `9135886` contains the current-page review and older-server fallback. The combined CRM revision still needs an authorised release and acceptance. No new device installation or production data operation occurred.
 
 ## Direct lead sheet · 21 December
 

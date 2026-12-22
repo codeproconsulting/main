@@ -1,4 +1,4 @@
-# Product delivery review · 21 December 2026
+# Product delivery review · 22 December 2026
 
 Use [[Session Wall]] for the single next work item. This is a scope review. Older session entries demonstrate specific checks, and an implemented module can still be unavailable in production.
 
@@ -16,7 +16,7 @@ A reasonable planning estimate is **75–80% implemented** for the combined scop
 | Product area | Implemented or checked locally | Remaining before claiming delivery |
 |---|---|---|
 | Foundation and staff | Shared site/CRM project, authentication, role and team scope, internal app delivery, signed Android baseline | Target revision, TLS and route verification, real role access and in-place upgrade |
-| Enquiries | Intake, search, scopes, owners, routing, bulk controls, duplicates, [direct lead sheets](../docs/LEAD-SHEET.md), CSV jobs, original fields, status filters | Confirm active intake sources, worker state, migration coverage and lossless access on the actual release |
+| Enquiries | Intake, search, scopes, owners, routing, [filtered returns and reviewed updates](../docs/LEAD-WORKSPACE.md), duplicates, [direct lead sheets](../docs/LEAD-SHEET.md), CSV jobs, original fields, status filters | Confirm active intake sources, worker state, migration coverage and lossless access on the actual release |
 | Espo cutover | Reviewed CSV, importer, recovery tools and [the staged arrival bridge](../docs/ESPO-ONGOING-SYNC.md). Last recorded comparison matched 4,611 of 5,433 records | 822 historical gaps at that check. Later arrivals unknown. Preserve retained locks and operator journal. Verify latest source, target state and pending writes before cutover |
 | Follow-ups and communication | Linked history, note retry, creation and outcomes, reminder workers, delegation, recovery and escalation, Resend source | Confirm opt-ins, recipient domain, actual delivery, retry and signed event handling. Optional SMS and WhatsApp need provider decisions |
 | Education cases | Booking, tracking, applications, checklists, appointment changes, team workflows and private files | Scanner, restore, scoped sharing, calendar delivery and interruption tests on the installed version |
@@ -24,7 +24,7 @@ A reasonable planning estimate is **75–80% implemented** for the combined scop
 | Owner Finance | Expenses, drafts, receipts, monthly and annual views, budgets, currency-aware clients, payment evidence | Confirm historical units, budget schema, recovery, old clients and target PKR flag before any change. Never reinterpret another currency |
 | Blog studio | Authoring, review, media, previews, revisions, scheduling and staged Appwrite content | Existing Ghost delivery remains active. Complete URL, media, draft, publication, fallback and rollback evidence before switching traffic |
 | Mobile experience | Native screens, compact tools and pickers, scoped snapshots, offline queues and post-write return access | Signed physical pilot, interrupted saved-work continuity, accessibility, iOS and authorised OTA activation/rollback |
-| Web experience | W0/W1 foundations and current six-role layout check | Expand the remaining internal workflows under the guide, then run zoom, keyboard, return-path, error and target acceptance |
+| Web experience | W0/W1 foundations, role layout and W010 filtered page, return and change review | Expand the remaining internal workflows under the guide, then run zoom, keyboard, return-path, error and target acceptance |
 | Operations and future extensions | Nginx and PM2 deployment guides, operator checks and rollback tools | Current restore and monitoring evidence, staff training, real cutover and first-week observation. Client portal and additional integrations need separate requirements |
 
 ## Release sequence

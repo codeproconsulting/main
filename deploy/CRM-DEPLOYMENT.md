@@ -6,6 +6,8 @@ This runbook adds the CRM subdomain to the existing VPS. Start with a controlled
 
 For a first install alongside the existing public website, start with the [first-install checklist](CRM-FIRST-INSTALL.md).
 
+For the filtered lead list and reviewed web and Staff changes, use [the enquiry workflow and pilot checks](../docs/LEAD-WORKSPACE.md). Check the server contract before distributing the Staff update.
+
 ## 1. Topology and prerequisites
 
 | Host | Destination | Purpose |

@@ -1,8 +1,12 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # Decisions
+
+## 22 December · Keep searches private and approvals specific
+
+Use a short-lived, access-scoped return position, intentional read-only requery and a clear moved-record message. Never put private searches in history or save edits as part of a return. Use the reviewed page only and omit unchanged records. Pause after uncertain outcomes instead of resubmitting a selection. Keep older mobile contracts additive.
 
 ## Direct lead sheet · 21 December
 

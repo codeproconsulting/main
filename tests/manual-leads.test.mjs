@@ -1450,7 +1450,7 @@ test('no-first-contact discovery respects counselor and team scope, pagination a
 });
 test('reference search is exact, scoped and fails closed on malformed references',async()=>{
  for(const [id,owner,teamId] of [['abc-123',counselor.$id,'alpha'],['foreign','other','beta']])leads.set(id,{$id:id,name:'Synthetic',owner,teamId,stage:'New',priority:'High'});
- const found=await crm.leadsFor(counselor,'ref:abc-123','New',1,'High');assert.deepEqual(found.documents.map(row=>row.$id),['abc-123']);assert.ok(queries.some(q=>q.attribute==='$id'&&q.values[0]==='abc-123'));assert.ok(queries.some(q=>q.attribute==='owner'&&q.values[0]===counselor.$id));assert.equal((await crm.leadsFor(counselor,'REF:foreign')).documents.length,0);
+ const found=await crm.leadsFor(counselor,'ref:abc-123','New',1,'High');assert.deepEqual(found.documents.map(row=>row.$id),['abc-123']);assert.ok(queries.some(q=>q.method==='equal'&&q.attribute==='$id'&&q.values[0]==='abc-123'));assert.ok(queries.some(q=>q.method==='orderAsc'&&q.attribute==='$id'));assert.ok(queries.some(q=>q.attribute==='owner'&&q.values[0]===counselor.$id));assert.equal((await crm.leadsFor(counselor,'REF:foreign')).documents.length,0);
  const scoped={...manager,managerScope:'team',teamId:'alpha'};assert.equal((await crm.leadsFor(scoped,'ref:foreign')).documents.length,0);assert.ok(queries.some(q=>q.attribute==='teamId'&&q.values[0]==='alpha'));
  for(const term of ['ref:','ref:../invalid','ref:bad id','ref:'+'x'.repeat(37)])await assert.rejects(()=>crm.leadsFor(manager,term),errorStatus(400));
 });
@@ -2181,4 +2181,39 @@ test('manual enquiry fields require explicit opt-in, resolve before preview and 
   delete process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED;
   delete process.env.CRM_MESSAGE_FIELDS_ENABLED;
  }
+});
+
+test('reviewed batches honour page membership and do not rewrite legacy conversion status',async()=>{
+ const first=await manual.createManualLead(manager,form());
+ const second=await manual.createManualLead(manager,form({submissionId:'d21265d0-363f-4a4c-b777-0e67b36930dc'}));
+ leads.set(first.$id,{...first,stage:'converted'});
+ const {mobileLeadQuery}=await vite.ssrLoadModule('/app/admin/lead-page.server.ts');
+ const view=mobileLeadQuery(manager,{page:1,q:'ref:'+first.$id},true);
+ const fields=new FormData();
+ fields.set('bulkPriority','Urgent');
+ fields.set('bulkStage','Converted');
+ for(const item of [second,first])fields.append('selected',item.$id+':1');
+ const result=await bulk.bulkUpdateLeads(manager,fields,{refresh:async()=>manager,view});
+ assert.deepEqual(result.map(row=>row.status),['skipped','saved']);
+ assert.equal(leads.get(first.$id).stage,'converted');
+ assert.equal(leads.get(first.$id).priority,'Urgent');
+ assert.equal(leads.get(second.$id).version,1);
+ assert.equal((await bulk.bulkUpdateLeads(manager,fields,{refresh:async()=>manager,view}))[1].status,'skipped');
+ for(const invalid of [{page:-1},{page:1.2},{page:10001},{page:1,other:true},{page:1,owner:1},{page:1,q:'ab'},{page:1,priority:'Unknown'}]){
+  assert.throws(()=>mobileLeadQuery(manager,{q:'',...invalid},true),errorStatus(400));
+ }
+ assert.throws(()=>mobileLeadQuery(counselor,{q:'',owner:'-',page:1},true),errorStatus(403));
+});
+
+test('unconfirmed batch mutation halts later enquiries, no remaining lead writes',async()=>{
+ const first=await manual.createManualLead(manager,form());
+ const second=await manual.createManualLead(manager,form({submissionId:'d21265d0-363f-4a4c-b777-0e67b36930dc'}));
+ options.failPatch='leads';
+ options.failPatchId=first.$id;
+ const fields=new FormData();
+ fields.set('bulkPriority','Urgent');
+ for(const item of [first,second])fields.append('selected',item.$id+':1');
+ const result=await bulk.bulkUpdateLeads(manager,fields,{refresh:async()=>manager});
+ assert.deepEqual(result.map(row=>row.status),['review','not-attempted']);
+ assert.equal(leads.get(second.$id).version,1);
 });

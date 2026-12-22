@@ -1,8 +1,15 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # File map
+
+## Enquiry workflow · 22 December
+
+- `app/admin/lead-continuity.tsx`, `layout.tsx`, `lead.tsx`, `leads.tsx` and `admin.css` own private search return, focus, compact rows and error handling.
+- `app/admin/lead-page.server.ts`, `lead-batch.tsx`, `bulk-leads.server.ts`, `crm.server.ts` and `mobile-api.ts` share selection and write checks.
+- Staff `src/NativeWorkspace.tsx`, `src/ui/WorkLists.tsx`, `src/lead-batch.ts`, `src/BulkLeadUpdates.tsx` and `src/mobile-api.ts` retain place and review outcomes.
+- `scripts/check-lead-continuity.mjs`, `scripts/check-paired-preview.mjs` and [the pilot guide](../docs/LEAD-WORKSPACE.md) cover synthetic rehearsals.
 
 ## Direct lead sheet · 21 December
 

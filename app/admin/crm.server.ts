@@ -9,7 +9,7 @@ import { appointmentCalendarLock, appointmentsForHandoff } from "./calendar.serv
 import { createHash, randomUUID } from "node:crypto";
 import { AppwriteError, appwrite, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
 import {parseTaskReminderOffsets} from "./reminder-policy";
-import { canAccessLead, canManage, canUseCRM, isRestrictedManager, taskTypes, priorities, requiresClosureReason, stages, stageFilterValues, noFirstContactStage, type Activity, type Lead, type Staff, type Task } from "./domain";
+import { canAccessLead, canManage, canUseCRM, isRestrictedManager, taskTypes, priorities, requiresClosureReason, stages, stageLabel, stageFilterValues, noFirstContactStage, type Activity, type Lead, type Staff, type Task } from "./domain";
 
 export function allow(condition: boolean) { if (!condition) throw new Response("Access denied", { status: 403 }); }
 export function field(form: FormData, name: string, max = 1000) {
@@ -48,7 +48,7 @@ export async function leadsFor(staff: Staff, search = "", stage = "", page = 1, 
   if(receivedFrom&&receivedThrough&&receivedFrom>receivedThrough)throw new Response("Invalid received date range.",{status:400});
   if(typeof teamFilter!=="string"||teamFilter&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(teamFilter))throw new Response("Invalid team filter.",{status:400});
   if(teamFilter){if(process.env.CRM_LEAD_TEAM_FILTER_ENABLED!=="true")throw new Response("Team filtering is unavailable.",{status:400});allow(canManage(staff));}
-  const queries = [query("select", undefined, [...leadListFields]), query("orderDesc", "$createdAt"), ...(scan ? [query("orderAsc", "$id")] : []), query("limit", undefined, [leadIds || scan ? 100 : 25]), ...(scan?.after ? [query("cursorAfter", undefined, [scan.after])] : scan ? [] : [query("offset", undefined, [leadIds ? 0 : (page - 1) * 25])])];
+  const queries = [query("select", undefined, [...leadListFields]), query("orderDesc", "$createdAt"), query("orderAsc", "$id"), query("limit", undefined, [leadIds || scan ? 100 : 25]), ...(scan?.after ? [query("cursorAfter", undefined, [scan.after])] : scan ? [] : [query("offset", undefined, [leadIds ? 0 : (page - 1) * 25])])];
   if(leadIds){if(!leadIds.length||leadIds.length>100||leadIds.some(id=>!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(id)))throw new Response("Invalid enquiry references.",{status:400});queries.push(query("equal","$id",leadIds));}
   if (!canManage(staff)) queries.push(leadScopeFilter(staff));
   else if (ownerFilter) queries.push(query("equal", "owner", [ownerFilter === "-" ? "" : ownerFilter]));
@@ -975,7 +975,10 @@ export async function updateLead(
       if ((mode !== "bulk" || requestedPriority) && !priorities.some(value => value === requestedPriority)) {
         throw new Response("Invalid priority", { status: 400 });
       }
-      const stage = requestedStage || lead.stage;
+      // Converted and converted share one choice. Never re-label a legacy record
+      // when another field in the same reviewed batch is the actual change.
+      const stage = mode==="bulk" && stageLabel(requestedStage)===stageLabel(lead.stage)
+        ? lead.stage : requestedStage || lead.stage;
       const priority = requestedPriority || lead.priority;
       const routing = await route?.(lead);
       const requestedOwner = canManage(staff) && (mode === "full" || (mode === "bulk" && form.has("owner")))

@@ -1,9 +1,11 @@
 ---
 title: ProConsulting Context Vault
 tags: [proconsulting, context, index]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # ProConsulting context vault
+
+**22 December** · [[Sessions/2026-12-22-lead-continuity|Return to enquiries and review manager updates]] · [Workflow and release checks](../docs/LEAD-WORKSPACE.md).
 
 Open this **context-vault** folder as a vault in Obsidian. All project notes use Markdown and local wiki links; no community plugin is required.
 

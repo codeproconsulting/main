@@ -425,6 +425,27 @@ async function run() {
   assert.equal(replaySheet.target.ready,0);
   stages.push('direct sheet web stage → Staff request → disposable worker → assignment, profile, reconciliation and replay');
   }
+  assert.equal(currentOwner.data.bulkLeadPageAvailable,true);
+  const bulkFilter={page:1,q:'Enquiry',stage:'New',priority:'Normal',owner:'-'};
+  const bulkPage=await api.loadBulkLeadPage(owner,bulkFilter);
+  assert.deepEqual(Array.from(bulkPage.leads,row=>row.id),['enquiry-C']);
+  assert.equal(bulkPage.leads[0].ownerId,'');
+  assert.equal('email' in bulkPage.leads[0],false);
+  await assert.rejects(api.loadBulkLeadPage(counselor,bulkFilter),status(403));
+  await assert.rejects(api.loadBulkLeadPage(manager,bulkFilter),status(403));
+  await assert.rejects(api.loadBulkLeadPage(owner,{...bulkFilter,page:0}),status(400));
+  const edit={entries:[{id:'enquiry-C',leadVersion:bulkPage.leads[0].leadVersion},{id:'enquiry-B',leadVersion:1}],
+    view:bulkFilter,stage:'',priority:'Urgent',owner:'',reason:''};
+  const savedBulk=await api.updateBulkLeads(owner,edit);
+  assert.deepEqual(Array.from(savedBulk.results,row=>row.status),['saved','skipped']);
+  assert.equal((await api.loadLead(owner,'enquiry-B')).priority,'Normal');
+  assert.equal((await api.loadBulkLeadPage(owner,bulkFilter)).leads.length,0);
+  const skipped=await api.updateBulkLeads(owner,edit);
+  assert.deepEqual(Array.from(skipped.results,row=>row.status),['skipped','skipped']);
+  const urgentPage=await api.loadLeads(owner,'Enquiry',1,'New','Urgent');
+  assert.deepEqual(Array.from(urgentPage.leads,row=>row.id),['enquiry-C']);
+  assert.match(await web('/leads?priority=Urgent'),/Enquiry C/);
+  stages.push('filtered Staff batch, scope denial, replay protection and web result');
   await api.signOut(owner);
   await assert.rejects(api.loadFinance(owner, month), status(401));
   stages.push('session revocation');

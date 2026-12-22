@@ -15,6 +15,10 @@ An existing emulator stays open. If a ProConsulting emulator is already running 
 3. A **Counsellor** sees one assigned enquiry. The **Team manager** sees the team calendar and applications. Compare these with the owner, who can review three enquiries and consultation credits for Germany and Italy. Only the owner can see Finance.
 4. **More → Pending work** separates device drafts and unconfirmed submissions. Check a queue before sending and refresh the destination after a change. Stop the preview only when finished with these temporary examples.
 
+## Try the enquiry list
+
+Run `npm run preview:leads` after the web build. A separate loopback-only fixture adds 44 fictional records for page two, focus restoration, edits and manager access. It exits automatically. In the normal paired owner preview, follow [the enquiry workflow](LEAD-WORKSPACE.md) to select the first two enquiries and set priority to High. Only one requires a change. Return and refresh the other client.
+
 ## Test sign-out and local removal
 
 Choose Owner, open Account and updates, and review the saved workspace. Cancel the first removal to retain the copy. Confirm a second removal, wait for the workspace to stay removed, then explicitly refresh to save a new copy. Pending work and expense drafts stay separate. After signing out choose Editor. Finance, enquiry records and another account’s pending work must be absent. If the device reports incomplete removal, unlock it and retry before switching users.

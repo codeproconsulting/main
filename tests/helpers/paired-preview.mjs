@@ -173,6 +173,12 @@ async function runPreview(port, rehearseCsv = false) {
   const secret = fresh(),
     privateKey = fresh();
   const { stores, authUsers } = exampleRecords();
+  if (port===0 && process.argv.includes('--lead-pages')) {
+    for(let n=1;n<=44;n++){
+      const id='demo-'+String(n).padStart(2,'0');
+      stores.leads.set(id,{...stores.leads.get('enquiry-C'),$id:id,name:'Training '+String(n).padStart(2,'0')});
+    }
+  }
   const connection = previewConnection();
   const provider = previewAppwrite({
     stores,

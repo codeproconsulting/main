@@ -1,8 +1,12 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # Deployment
+
+## 22 December · Filtered enquiries and manager review
+
+Read [enquiry workflow and rollback](../docs/LEAD-WORKSPACE.md). Pilot the CRM capability before publishing compatible Staff changes. Preserve flags, legacy server search, public traffic and existing job state. Verify the ordering by creation time and identifier in the target Appwrite deployment. The Staff 1.0.5 (7) preflight passed locally. No rollout is implied.
 
 ## Direct lead sheet · 21 December
 

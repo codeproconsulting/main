@@ -1,8 +1,12 @@
 ---
 tags: [data, permissions, appwrite]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # Data and permissions
+
+## 22 December · Scoped lead return and selection
+
+A contact search and its position stay in memory for the active workspace. Restoring it rechecks current access. A manager can propose up to ten visible changes. Scope, versions, closure or handoff reasons and selected tag, intake or permission guards still apply. Counsellors and team-restricted staff cannot gain bulk access through the new mobile read. Review unconfirmed writes individually.
 
 ## Direct lead sheet · 21 December
 

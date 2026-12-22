@@ -14,6 +14,7 @@
     "preview:paired": "node scripts/open-paired-preview.mjs",
     "preview:check": "node scripts/check-paired-preview.mjs",
     "preview:layout": "node scripts/check-staff-layout.mjs",
+    "preview:leads": "node scripts/check-lead-continuity.mjs",
     "session:status": "node scripts/session-wall.mjs",
     "session:verify": "node scripts/session-wall.mjs --verify",
     "espo:review": "node scripts/espo-lead-review.mjs",

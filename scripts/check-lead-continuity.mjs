@@ -1,0 +1,197 @@
+// Private, ephemeral browser and fictional CRM. No live target or caller-supplied credentials.
+import { chromium } from "playwright-core";
+import { fork } from "node:child_process";
+import { once } from "node:events";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const preview = fork(root + "tests/helpers/paired-preview.mjs", ["--ephemeral", "--lead-pages"], {
+  cwd: root,
+  env: { PATH: process.env.PATH },
+  stdio: ["ignore", "ignore", "ignore", "ipc"],
+});
+const stopped = once(preview, "exit");
+let browser;
+try {
+  const [ready] = await Promise.race([
+    once(preview, "message", { signal: AbortSignal.timeout(15000) }),
+    stopped,
+  ]);
+  const origin = ready?.origin;
+  assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
+  browser = await chromium.launch({
+    headless: true,
+    ...(existsSync(chromium.executablePath())
+      ? { executablePath: chromium.executablePath() }
+      : { channel: "chrome" }),
+    args: ["--disable-background-networking"],
+  });
+  const browserContext = await browser.newContext({
+    serviceWorkers: "block",
+    viewport: { width: 1250, height: 820 },
+  });
+  await browserContext.route("**/*", (route) =>
+    route
+      .request()
+      .url()
+      .startsWith(origin + "/")
+      ? route.continue()
+      : route.abort(),
+  );
+  const page = await browserContext.newPage();
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  let writes = 0,
+    leak = false;
+  page.on("pageerror", (e) => errors.push(e.name));
+  page.on("request", (request) => {
+    if (request.url().toLowerCase().includes("training")) leak = true;
+    if (request.method() === "POST" && request.postData()?.includes("bulk-update")) writes++;
+  });
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const contact = page.locator("#enquiry-demo-34 [data-contact]");
+  const returned = async () => {
+    await page.waitForFunction(() => document.activeElement?.closest("tr")?.id === "enquiry-demo-34");
+    assert.equal(
+      await page.getByLabel("Search by name, email, phone or enquiry reference").inputValue(),
+      "Training",
+    );
+    assert.equal(await page.getByLabel("Filter by priority").inputValue(), "Normal");
+    assert.match(await page.locator("#lead-page-summary").innerText(), /Page 2/);
+    const leaked = await page.evaluate(() =>
+      [JSON.stringify(history.state), JSON.stringify(localStorage), JSON.stringify(sessionStorage)].some(
+        (x) => x.includes("Training"),
+      ),
+    );
+    assert.equal(leaked, false);
+  };
+  const go = async (role) => {
+    await page.goto(origin);
+    await page.locator('button[value="' + role + '"]').click();
+    await page.locator(".crm-shell").waitFor();
+    await page.goto(origin + "/admin/leads");
+    await page.locator("#lead-page-summary").waitFor();
+  };
+  await go("owner");
+  for (const [width, height] of [
+    [320, 740],
+    [390, 844],
+    [760, 900],
+    [1250, 820],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const first = page.locator(".crm-lead-table [data-contact]").first();
+    const bounds = await first.boundingBox();
+    assert.ok(
+      bounds && bounds.y + Math.min(44, bounds.height) < height,
+      "First contact below fold at " + width,
+    );
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    if (width <= 760)
+      assert.ok(
+        await page
+          .locator(".crm-table-wrap")
+          .first()
+          .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      );
+  }
+  console.log("Search, selection and the first contact fit the narrow and desktop layouts.");
+  await page.getByLabel("Search by name, email, phone or enquiry reference").fill("Training");
+  await page.getByLabel("Filter by priority").selectOption("Normal");
+  await button("Apply filters").click();
+  await page.locator("#lead-page-summary").filter({ hasText: "44 enquiries" }).waitFor();
+  await page.locator('.crm-pagination button[value="2"]').click();
+  await contact.waitFor();
+  await page.getByLabel("Select Training 26").check();
+  await page.locator('.crm-pagination button[value="1"]').click();
+  await page.locator("#enquiry-demo-01").waitFor();
+  assert.equal(await page.locator(".lead-check input:checked").count(), 0);
+  await page.locator('.crm-pagination button[value="2"]').click();
+  await contact.waitFor();
+  assert.equal(await page.locator(".lead-check input:checked").count(), 0);
+  await contact.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const prior = await contact.boundingBox();
+  await contact.click();
+  await page.getByText("Back to results", { exact: false }).first().waitFor();
+  await page.goBack();
+  await returned();
+  assert.ok(Math.abs(prior.y - (await contact.boundingBox()).y) < 32);
+  console.log("Browser Back restored the private query, priority, page, position and focus.");
+  await contact.click();
+  await page.getByText("Back to results", { exact: false }).first().click();
+  await returned();
+  await contact.click();
+  const update = page.locator('form:has(input[value="update"])');
+  await update.locator('select[name="priority"]').selectOption("High");
+  const version = await update.locator('input[name="version"]').inputValue();
+  await update.locator("button").last().click();
+  await page.waitForFunction(
+    (before) =>
+      document.querySelector('form:has(input[value="update"]) input[name="version"]')?.value !== before,
+    version,
+  );
+  await page.getByText("Back to results", { exact: false }).first().click();
+  await page.getByText("The enquiry you opened is no longer on this page.", { exact: false }).waitFor();
+  assert.equal(await contact.count(), 0);
+  assert.match(await page.locator("#lead-page-summary").innerText(), /43 enquiries · Page 2/);
+  console.log("Explicit return and a saved edit that removes the current match passed.");
+  await button("Select first 10").click();
+  assert.equal(await page.locator('input[type="checkbox"]:checked').count(), 10);
+  assert.ok((await page.locator(".lead-check input:disabled").count()) > 0);
+  await button("Clear").click();
+  for (const n of [26, 29]) await page.getByLabel("Select Training " + n).check();
+  await button("Edit selected").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Set stage").selectOption("Lost");
+  assert.ok(await button("Review changes").isDisabled());
+  await dialog.getByLabel("Set stage").selectOption("");
+  await dialog.getByLabel("Set priority").selectOption("Urgent");
+  await button("Review changes").click();
+  assert.equal(writes, 0);
+  assert.equal(await dialog.locator('input[name="selected"]').count(), 2);
+  assert.equal(await dialog.getByText("Priority · Normal → Urgent").count(), 2);
+  await button("Back to edit").click();
+  await button("Review changes").click();
+  for (const width of [320, 390, 768, 1250]) {
+    await page.setViewportSize({ width, height: 740 });
+    assert.equal(
+      await dialog.evaluate(
+        (el) => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth,
+      ),
+      true,
+    );
+  }
+  await button("Apply to 2").click();
+  await page.getByText("2 of 2 saved.", { exact: true }).waitFor();
+  assert.equal(writes, 1);
+  assert.equal(await page.locator(".lead-check input:checked").count(), 0);
+  assert.match(await page.locator("#lead-page-summary").innerText(), /41 enquiries · Page 2/);
+  assert.equal(
+    await page.getByLabel("Search by name, email, phone or enquiry reference").inputValue(),
+    "Training",
+  );
+  await page.locator("#enquiry-demo-30 [data-contact]").click();
+  await page.getByText("Back to results", { exact: false }).first().click();
+  await page.locator("#lead-page-summary").filter({ hasText: "41 enquiries · Page 2" }).waitFor();
+  assert.equal(writes, 1);
+  await page.getByText("Clear filters", { exact: true }).click();
+  await page.locator("#lead-page-summary").filter({ hasText: "47 enquiries · Page 1" }).waitFor();
+  assert.equal(await page.getByLabel("Search by name, email, phone or enquiry reference").inputValue(), "");
+  assert.equal(leak, false);
+  console.log(
+    "Capped selection, closure reason, review, two writes in one request, reset and no replay passed.",
+  );
+  await go("counselor");
+  assert.equal(await page.locator("#bulk-leads").count(), 0);
+  await page.locator("#enquiry-enquiry-A [data-contact]").click();
+  await page.getByText("Back to results", { exact: false }).first().click();
+  await page.waitForFunction(() => document.activeElement?.closest("tr")?.id === "enquiry-enquiry-A");
+  assert.deepEqual(errors, []);
+  console.log("Counselor return and manager-only controls passed.");
+} finally {
+  await browser?.close();
+  if (preview.connected) preview.disconnect();
+  await stopped;
+}

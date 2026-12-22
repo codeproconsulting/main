@@ -1,8 +1,12 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 # Architecture
+
+## Returning to enquiries · 22 December
+
+The signed-in CRM layout keeps one role and team scoped selection of filters and a row position in memory. Returning reads the page again. Web and Staff use the same scoped page reader. A bulk edit validates visible IDs once, then rechecks the actor, version and applicable filters at each record. No writes run to restore the list. See [[Sessions/2026-12-22-lead-continuity]].
 
 ## Direct lead sheet · 21 December
 

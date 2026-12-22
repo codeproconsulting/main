@@ -179,6 +179,7 @@ export function previewFeatures() {
     'CSV_REVIEW',
     'CSV_PREFLIGHT',
     'MOBILE_CSV_REVIEW',
+    'MOBILE_BULK_LEADS',
     'APPOINTMENT_WEEK',
     'MOBILE_APPOINTMENT_WEEK',
     'MOBILE_TEAM_CALENDAR',

@@ -1,3 +1,4 @@
+import { readLeadPage, type LeadPageQuery } from "./lead-page.server";
 import {requirePermissionSelection} from './permission-filter.server';
 import {requireIntakeSelection,hasIntakeTag,intakeTagKey} from "./intake-tag-match.server";
 import {requireReadyTagIndex} from "./lead-tag-index.server";
@@ -5,7 +6,7 @@ import { routeEnquiry } from "./lead-routing.server";
 import { allow, field, updateLead } from "./crm.server";
 import { canManage, bulkLeadLimit, priorities, stages, type Staff } from "./domain";
 
-export async function bulkUpdateLeads(staff: Staff, form: FormData, options?: {refresh:()=>Promise<Staff>}) {
+export async function bulkUpdateLeads(staff: Staff, form: FormData, options?: {refresh:()=>Promise<Staff>; view?:LeadPageQuery}) {
   allow(staff.active && canManage(staff));
   const intake=field(form,"intake",200).trim(),tag=field(form,"tag",40).trim();
   const permission=field(form,"permission",20);
@@ -36,10 +37,18 @@ export async function bulkUpdateLeads(staff: Staff, form: FormData, options?: {r
     entries.set(match[1], match[2]);
   }
 
+  // Validate the page once, before any changes can move rows to another page.
+  // The write path still checks each lead version and auxiliary filters under lock.
+  const view = options?.view;
+  const visible = view ? new Set((await readLeadPage(staff, view)).documents.map(row=>row.$id)) : undefined;
   const results = [];
   let stopped=false;
   for (const [id, version] of entries) {
     if(stopped){results.push({id,status:"not-attempted" as const,message:"Not attempted"});continue;}
+    if (visible && !visible.has(id)) {
+      results.push({id,status:"skipped" as const,message:"No longer on the reviewed page. Check the current filters."});
+      continue;
+    }
     const change = new FormData();
     for (const [key, value] of Object.entries({ stage, priority, reason, version })) change.set(key, value);
     if (assignee && !roundRobin) change.set("owner", assignee);
@@ -51,7 +60,7 @@ export async function bulkUpdateLeads(staff: Staff, form: FormData, options?: {r
       results.push({ id, status: "saved" as const, message: "Saved" });
     } catch (error) {
       const skipped = error instanceof Response && [400, 403, 404, 409].includes(error.status);
-      if(options&&(!skipped||(error instanceof Response&&[403,404].includes(error.status))))stopped=true;
+      if(!skipped || (options && error instanceof Response && [403,404].includes(error.status))) stopped=true;
       results.push({
         id, status: skipped ? "skipped" as const : "review" as const,
         message: skipped ? await error.text() : "Check the enquiry before retrying. The update could not be confirmed.",
