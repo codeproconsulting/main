@@ -6,6 +6,15 @@ On the web open **Leads & enquiries**. In Staff open **Leads**. Apply the search
 
 Free text stays in temporary screen memory and goes in a read-only POST. The web shortcut in history contains a location reference. A full reload, new tab, sign-out or change of access can start a fresh search. Use saved views for supported structured filters. If refresh fails use the results retry control. Check the current scope before editing. A saved offline page does not provide online bulk actions.
 
+## Reopen a private view on either device
+
+1. Apply the stage, priority, country, service and other supported filters you need. Open **Saved views** in Leads. Only applied criteria appear. Unsubmitted filter edits, free-text search, local sort and the page number are excluded. Communication filters need separate support. Clear an unavailable criterion explicitly.
+2. Check the criteria and use **Save current filters** on web or **Save current view** on Staff. With naming enabled, give it a descriptive private name such as *Italy · Autumn intake*. Use up to 64 characters and omit personal or contact details. Existing views have automatic labels until named. One set of filters needs only one view. Use **Rename** to change its label.
+3. Open Saved views on the other device and refresh the list if needed. Find a view by name or criterion when the search box appears. **Open view** loads page one using the current account permissions. **Active** means the applied filters match and there is no extra text search. Current matching records may change over time.
+4. Removing a view asks for confirmation. The action only removes that private shortcut. Saving, renaming and removing leave the current results intact. An unavailable team, assignment, permission or changed view can prevent opening. Refresh and check with the administrator if access changed. Staff offers the original request for retry after a lost response. Check saved views first if unsure. View management requires an online connection.
+
+[Phone-width web preview](previews/private-views.png)
+
 ## Review several changes
 
 1. A manager with permission can check individual rows or select up to ten from the current web page. In Staff choose **Select enquiries** to review the current results online. If the server still shows the older **Update enquiries in bulk** action, search and select inside that tool. A fresh page is required if the selection changed.
@@ -23,8 +32,9 @@ Free text stays in temporary screen memory and goes in a read-only POST. The web
 
 ## Release and rollback
 
-Use the [CRM release guide](../deploy/CRM-DEPLOYMENT.md) and [signed Staff procedure](../deploy/STAFF-ANDROID.md). Keep the public site, Ghost delivery and import workers unchanged. No new database fields, background job or native modules are required for this flow.
+Use the [CRM release guide](../deploy/CRM-DEPLOYMENT.md) and [signed Staff procedure](../deploy/STAFF-ANDROID.md). Keep the public site, Ghost delivery and import workers unchanged. The filtered list and follow-up scheduler need no new database fields or native modules. Optional private names require the additive field below.
 
+- For private view names, review the [scoped Appwrite change](../deploy/CRM-DEPLOYMENT.md#private-lead-views). Keep naming off until the field is available. Existing filters and old clients remain usable.
 - Deploy and exercise the CRM first. Preserve existing permissions and feature flags. Manager access and the existing `CRM_MOBILE_BULK_LEADS_ENABLED` flag govern Staff bulk edits. Optional filters keep their own gates. The server advertises `bulkLeadPageAvailable`, accepts a read-only POST to `leads-bulk-page` and accepts an optional filtered view on `leads-bulk`. Existing clients can continue using the earlier request shapes.
 - For scheduling use the existing `CRM_BULK_FOLLOW_UPS_ENABLED` switch and, for Staff, `CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED`. The app checks `bulkFollowUpPageAvailable` separately. The existing `CRM_TASK_REMINDER_OFFSETS_ENABLED` switch controls optional offsets. Confirm the reminder worker and delivery separately. An entry in Tasks proves only scheduling. Older Staff clients keep their original request shape. The new Staff app keeps its earlier scheduler on older servers.
 - In a controlled trial use synthetic leads. Confirm the target can sort by creation time and reference, return to a contact on page two, exclude a concurrent edit, change just one row in a mixed selection and deny a counselor bulk access. Check both an older client and a matching new one. After rollback refresh the workspace so capabilities reload.

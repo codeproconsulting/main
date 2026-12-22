@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Implementation status
 
+## Private views · 22 December
+
+[[Sessions/2026-12-22-private-views]] adds save, criteria inspection, optional rename, guarded opening, confirmed removal and retry. Chrome and Android Expo Go shared fictional data. Setup of the optional label, live access checks and OTA publication remain open.
+
 ## Selected follow-ups · 22 December
 
 [[Sessions/2026-12-22-selected-follow-ups]] passed local web, API, Android emulator and build checks. Staff main `9a84613` matched upstream. Both clients showed the correct reference on each newly created task. The app keeps the existing native baseline. Worker delivery, release publication, production and physical-device acceptance remain unverified.

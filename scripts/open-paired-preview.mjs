@@ -20,6 +20,7 @@ const show = !process.argv.includes('--no-open'),
 const adb = resolve(sdk, 'platform-tools/adb');
 const children = new Set(),
   forwards = [];
+let rendered = false;
 let device = '',
   started = false,
   closing = false;
@@ -123,6 +124,7 @@ async function openWeb() {
   const child = start('Web CRM', process.execPath, [resolve(root, 'tests/helpers/paired-preview.mjs')], {
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
   });
+  child.on('message', message => { if (message?.previewRendered === true) rendered = true; });
   await waitFor(
     async () => {
       if (!child.connected) return false;
@@ -220,7 +222,8 @@ async function openAndroid() {
       'shell',
       'am',
       'start',
-      '-W',
+      // A cold AVD may take longer than ADB's timeout. The screen confirms
+      // readiness below, so don't also block on ActivityManager's -W.
       '-a',
       'android.intent.action.VIEW',
       '-d',
@@ -229,25 +232,30 @@ async function openAndroid() {
       'host.exp.exponent',
     );
   launch();
-  const launchedAt = Date.now();
-  let visibleSince = 0, retried = false;
+  let attemptAt = Date.now(), retries = 0;
+  // Android can resume Expo before JavaScript or the local role screen is ready.
+  // Trust the disposable screen's layout signal, never a splash or error activity.
   await waitFor(() => {
-    const activity = android('shell', 'dumpsys', 'activity', 'activities')
-      .split('\n')
-      .find(line => line.includes('topResumedActivity') && line.includes('host.exp.exponent/')) || '';
-    if (activity.includes('.experience.ExperienceActivity')) {
-      visibleSince ||= Date.now();
-      return Date.now() - visibleSince >= 2000;
-    }
-    visibleSince = 0;
-    // Sending a second intent while Expo is still creating its React context can
-    // break a cold start. Retry only once, after an error or a stalled launch.
-    if (!retried && (activity.includes('.experience.ErrorActivity') || Date.now() - launchedAt > 12000)) {
-      retried = true;
+    const activities = android('shell', 'dumpsys', 'activity', 'activities');
+    const activity = activities.split('\n').find(line => line.includes('topResumedActivity')) || '';
+    if (rendered && activity.includes('host.exp.exponent/.experience.ExperienceActivity')) return true;
+    const elapsed = Date.now() - attemptAt;
+    const stalled = elapsed > 22000;
+    // During boot Expo can leave a failed task behind the Android launcher.
+    const behindLauncher = started && activity.includes('.nexuslauncher/') && !rendered;
+    const error = activity.includes('host.exp.exponent/.experience.ErrorActivity') ||
+      (behindLauncher && /host\.exp\.exponent\/(?:host\.exp\.exponent)?\.experience\.ErrorActivity/.test(activities));
+    // A preview we booted can recover its own Expo process. On an existing
+    // emulator leave other sessions alone, including a switch away from Expo.
+    const awaitingPreview = behindLauncher || activity.includes('host.exp.exponent/');
+    if (retries < 2 && elapsed > 2500 && (error || (stalled && started && !rendered && awaitingPreview))) {
+      ++retries;
+      attemptAt = Date.now();
+      if (error && started) android('shell','am','force-stop','host.exp.exponent');
       launch();
     }
     return false;
-  }, 30000, 'Open the preview URL in Expo Go on the ProConsulting emulator.');
+  }, 75000, 'The sample role screen did not confirm startup. Check Expo Go on the ProConsulting emulator.');
   console.log(
     'Android preview opened. Choose an owner on both screens and refresh the CRM after posting an expense.',
   );

@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Deployment
 
+## Optional private view names · 22 December
+
+Follow the [scoped rollout](../deploy/CRM-DEPLOYMENT.md#private-lead-views) for `lead_views`. Check the optional `viewName` field is available before enabling `CRM_LEAD_VIEW_NAMES_ENABLED`. Leave existing client filter switches independent. Verify the target CRM first, then pilot the matching Staff update. Turning names off retains existing rows. No target changes or publication in [[Sessions/2026-12-22-private-views]].
+
 ## Selected follow-ups · local source
 
 Follow [the scheduling pilot](../docs/LEAD-WORKSPACE.md) on a controlled target. Roll out the CRM before the Staff update. Check web and mobile scheduling switches separately, earlier app versions, worker delivery, existing roles and denied access. The earlier scheduler remains available on supported legacy servers. No schema change or native module is required. Task acceptance does not verify reminder delivery. Deployment and the phone pilot are outstanding.

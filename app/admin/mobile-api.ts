@@ -61,7 +61,7 @@ import {caseReminderSettings,saveCaseReminders} from "./case-reminders.server";
 import {delegateTask,taskContactContext,taskDelegationOptions} from "./task-delegation.server";
 import {taskTypes} from "./domain";
 import {saveTaskEscalation,taskEscalationSettings} from "./task-escalation.server";
-import {leadViews,changeLeadView} from "./lead-views.server";
+import {leadViews,changeLeadView,describeViews,viewNamesEnabled,viewQueryFor} from "./lead-views.server";
 import {createManualLead} from "./manual-leads.server";
 import {leadServices} from "~/lib/lead-contact";
 import {enquiryFields, espoFields, importedFollowUps, leadSheetFields} from "./enquiry-profile";
@@ -513,8 +513,15 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource === "lead-views"){
       const expanded=process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED==='true'&&process.env.CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED==='true'&&new URL(request.url).searchParams.get('expanded')==='1';
       const permissionViews=expanded&&new URL(request.url).searchParams.get('permission')==='1'&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED==='true'&&process.env.CRM_LEAD_PERMISSION_SAVED_VIEWS_ENABLED==='true'&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==='true'&&process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==='true';
-      const views=await leadViews(await mobileStaff(request),expanded,permissionViews);
-      return reply({views:views?.map(({stage,priority,filters})=>({stage,priority,...(expanded&&Object.keys(filters).length?{filters}:{})}))??null,...(expanded?{expandedAvailable:true}:{}),...(permissionViews?{permissionViewsAvailable:true}:{})});
+      const staff=await mobileStaff(request),detailed=new URL(request.url).searchParams.get("details")==="1";
+      const views=await leadViews(staff,expanded,permissionViews);
+      const display=views&&detailed?await describeViews(staff,views,true):null;
+      return reply({views:display?display.map(({stage,priority,filters,revision,name,blocked,ownerLabel,teamLabel})=>({
+        stage,priority,revision,...(name?{name}:{}),...(blocked?{blocked}:{}),...(ownerLabel?{ownerLabel}:{}),...(teamLabel?{teamLabel}:{}),
+        ...(Object.keys(filters).length?{filters}:{})
+      })):views?.map(({stage,priority,filters})=>({stage,priority,...(expanded&&Object.keys(filters).length?{filters}:{})}))??null,
+        ...(detailed?{viewReviewAvailable:true,viewNamesAvailable:viewNamesEnabled()}:{}),
+        ...(expanded?{expandedAvailable:true}:{}),...(permissionViews?{permissionViewsAvailable:true}:{})});
     }
     if(params.resource === "offline-manual-lead"){
       if(process.env.CRM_OFFLINE_MANUAL_LEAD_ENABLED!=="true"||process.env.CRM_OFFLINE_MANUAL_LEAD_QUEUE_ENABLED!=="true")return reply({error:"Offline enquiries are unavailable."},404);
@@ -1384,10 +1391,11 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(!isJson(request))return reply({error:"Expected JSON."},415);
       const raw=await (await boundedBody(request,4096,"Saved view")).text();
       const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
-      if(!body||!["save","remove"].includes(body.operation)||typeof body.stage!=="string"||typeof body.priority!=="string"||body.stage.length>50||body.priority.length>20)return reply({error:"Invalid saved view."},400);
+      if(!body||!["save","remove","rename"].includes(body.operation)||typeof body.stage!=="string"||typeof body.priority!=="string"||body.stage.length>50||body.priority.length>20)return reply({error:"Invalid saved view."},400);
       if(body.filters!==undefined&&(process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED!=='true'||process.env.CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED!=='true'))return reply({error:'Expanded saved views are unavailable.'},404);
       if(body.operation==='save'&&body.filters&&((body.filters.team&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED!=='true')||(body.filters.tag&&process.env.CRM_MOBILE_LEAD_TAG_FILTER_ENABLED!=='true')||(body.filters.intake&&process.env.CRM_MOBILE_INTAKE_FILTER_ENABLED!=='true')||(body.filters.permission&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED!=='true')))return reply({error:'A mobile filter is unavailable.'},404);
-      try{await changeLeadView(staff,body.operation,body.stage,body.priority,body.filters);}
+      if(body.filters?.permission&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED!=="true")return reply({error:"Communication views are unavailable."},404);
+      try{await changeLeadView(staff,body.operation,body.stage,body.priority,body.filters,{name:body.name,revision:body.revision});}
       catch(error){if(error instanceof AppwriteError&&error.status===404)return reply({error:"Saved views are unavailable. Ask an administrator to check the CRM setup."},503);throw error;}
       return reply({saved:true});
     }
@@ -1784,9 +1792,15 @@ export function action({ request, params }: ActionFunctionArgs) {
       const raw=await (await boundedBody(request,4096,"Lead filters")).text();
       const body = await Promise.resolve(raw).then(JSON.parse).catch(() => null);
       const view=mobileLeadQuery(staff,body);
+      if(Object.hasOwn(body,"viewRevision")){
+        if(body.page!==1||body.q!=="")return reply({error:"Open a saved view from the first page without a search."},400);
+        const saved=await viewQueryFor(staff,body.viewRevision,true);
+        if(Object.keys(saved).some(k=>view[k as keyof typeof view]!==saved[k as keyof typeof saved]))
+          return reply({error:"The saved view changed. Refresh your views."},409);
+      }
       const {permission,intake,tag,team,source,receivedFrom,receivedThrough,service,destination,stage,priority,owner,page}=view;
       const result=await displayLeadPage(staff,view);
-      return reply({ ...mobileLeads(result),permission,permissionFilterAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED==="true",intake:intake.trim(),intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_INTAKE_FILTER_ENABLED==="true",tag:tag.trim(),tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAG_FILTER_ENABLED==="true",teamFilterAvailable:canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED==="true",team, sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",source:source.trim(),receivedFrom,receivedThrough,serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",service:service.trim(),destination:destination.trim(),stage, priority, owner, page, hasMore: page < 10000 && page * 25 < result.total });
+      return reply({ ...mobileLeads(result),...(body.viewRevision?{viewRevision:body.viewRevision}:{}),permission,permissionFilterAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED==="true",intake:intake.trim(),intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_INTAKE_FILTER_ENABLED==="true",tag:tag.trim(),tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAG_FILTER_ENABLED==="true",teamFilterAvailable:canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED==="true",team, sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",source:source.trim(),receivedFrom,receivedThrough,serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",service:service.trim(),destination:destination.trim(),stage, priority, owner, page, hasMore: page < 10000 && page * 25 < result.total });
     }
     if (params.resource === "lead") {
       if (request.method !== "PATCH") return reply({ error: "Method not allowed." }, 405);

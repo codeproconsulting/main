@@ -84,6 +84,11 @@ try {
     [1250, 820],
   ]) {
     await page.setViewportSize({ width, height });
+    // Allow the responsive shell to finish switching from desktop to the phone header.
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    });
     const first = page.locator(".crm-lead-table [data-contact]").first();
     const bounds = await first.boundingBox();
     assert.ok(
@@ -218,8 +223,70 @@ try {
   await page.getByText("Back to results", { exact: false }).first().click();
   await page.locator("#lead-page-summary").filter({ hasText: "41 enquiries · Page 2" }).waitFor();
   assert.equal(writes, 1);
+  const savedViews = page.locator("details.lead-saved");
+  const openViews = async () => {
+    if (!(await savedViews.evaluate((el) => el.open))) await savedViews.locator("summary").click();
+  };
+  const checkPrivatePage = async () => {
+    assert.equal(
+      await page.getByLabel("Search by name, email, phone or enquiry reference").inputValue(),
+      "Training",
+    );
+    assert.equal(await page.getByLabel("Filter by priority").inputValue(), "Normal");
+    assert.match(await page.locator("#lead-page-summary").innerText(), /41 enquiries · Page 2/);
+  };
+  await openViews();
+  await savedViews.getByText(/Free-text search is not saved/).waitFor();
+  await savedViews.getByLabel("Private view name").fill("Current training");
+  await button("Save current filters").click();
+  await savedViews.getByText("View saved for your account.").waitFor();
+  await checkPrivatePage();
+  // Another open tab must not silently apply changed or deleted filters.
+  const other = await browserContext.newPage();
+  other.setDefaultTimeout(6000);
+  await other.goto(origin + "/admin/leads");
+  await other.waitForLoadState("networkidle");
+  await other.locator("details.lead-saved summary").click();
+  await other.getByRole("button", { name: "Open Current training" }).waitFor();
+  await button("Rename Current training").click();
+  await savedViews.getByLabel("New view name").fill("Review queue");
+  await button("Save name").click();
+  await savedViews.getByText("View renamed.").waitFor();
+  await checkPrivatePage();
+  await other.getByRole("button", { name: "Open Current training" }).click();
+  await other.getByText(/Could not apply this saved view/).waitFor();
+  assert.equal(await other.getByLabel("Filter by priority").inputValue(), "");
+  await other.close();
+  await button("Remove Review queue").click();
+  await savedViews.getByRole("button", { name: "Cancel", exact: true }).click();
+  await button("Open Review queue").waitFor();
+  await checkPrivatePage();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    assert.equal(await savedViews.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), true);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  }
   await page.getByText("Clear filters", { exact: true }).click();
   await page.locator("#lead-page-summary").filter({ hasText: "47 enquiries · Page 1" }).waitFor();
+  await openViews();
+  await button("Open Review queue").click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('select[name="priority"]')?.value === "Normal" ||
+      document.querySelector('.crm-filters select[name="priority"]')?.value === "Normal",
+  );
+  assert.equal(await page.getByLabel("Search by name, email, phone or enquiry reference").inputValue(), "");
+  assert.match(await page.locator("#lead-page-summary").innerText(), /Page 1/);
+  await openViews();
+  await savedViews.getByText("Active", { exact: true }).waitFor();
+  await button("Remove Review queue").click();
+  await button("Confirm removal").click();
+  await savedViews.getByText("View removed. Your enquiries are unchanged.").waitFor();
+  assert.equal(await page.getByLabel("Filter by priority").inputValue(), "Normal");
+  assert.equal(await savedViews.locator(".view-list li").count(), 0);
+  await page.getByText("Clear filters", { exact: true }).click();
+  await page.locator("#lead-page-summary").filter({ hasText: "47 enquiries · Page 1" }).waitFor();
+  console.log("Private save, rename, page preservation, opening and confirmed removal passed.");
   assert.equal(await page.getByLabel("Search by name, email, phone or enquiry reference").inputValue(), "");
   assert.equal(leak, false);
   console.log(

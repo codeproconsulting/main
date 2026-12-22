@@ -5,6 +5,8 @@ updated: 2026-12-22
 ---
 # ProConsulting context vault
 
+**22 December** · [[Sessions/2026-12-22-private-views|Reopen named private lead views on web and Staff]].
+
 **22 December** · [[Sessions/2026-12-22-selected-follow-ups|Schedule selected enquiries, verify Tasks and keep manual dates]].
 
 **22 December** · [[Sessions/2026-12-22-lead-continuity|Return to enquiries and review manager updates]] · [Workflow and release checks](../docs/LEAD-WORKSPACE.md).

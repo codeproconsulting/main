@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Architecture
 
+## Private enquiry views · 22 December
+
+Both clients use `lead-views.server.ts` to resolve the current staff member’s saved criteria. A detailed response adds optional names, visibility checks and an edit revision. Existing clients keep their response shape. Names only change the label. Opening a detailed view checks its current revision before applying the filters to a fresh scoped query. A free-text search stays separate from the saved criteria. See [[Sessions/2026-12-22-private-views]].
+
 ## Scheduling from the current lead page
 
 [[Sessions/2026-12-22-selected-follow-ups]] shares the guarded page and selection check with the manager edit flow. The server validates PKT input, optional offsets, current owner, scope and version, then uses the existing task writer with a stable submission per batch and lead. One bounded read returns the earliest known open task for visible, eligible leads. A second projection on task pages supplies an online enquiry label only when assignment and lead access agree. The manual reminder stays independent.

@@ -8,6 +8,12 @@ Open **Start Both.command** in the sibling `ProConsulting-Preview` folder. Alter
 
 An existing emulator stays open. If a ProConsulting emulator is already running without a visible window, close that preview first. Only `ProConsulting_API_36` is eligible for ADB forwarding. The launcher never targets a physical phone. To run just the browser, use `npm run preview:paired -- --web-only`. If the Android SDK or Expo Go is missing, the web address still works while the terminal stays open.
 
+## Check a private saved view
+
+With Owner on both clients, apply Education and Italy on web and save a private view. On Staff open Leads → Saved views → Refresh. Verify the field names, open the result and check its count. Rename on Staff and refresh web. Confirm the other role cannot see it. Remove only this sample view and check that the active filters remain applied. Test with the private preview and its disposable storage.
+
+For the paired Android build, the launcher waits for the role chooser to render. A resumed Expo window alone can still be loading. Only the temporary development project sends a local readiness signal. The launcher can restart Expo Go in an emulator it just created after an error. It leaves an existing emulator’s process alone.
+
 ## Schedule and verify follow-ups
 
 Choose Owner. In Staff use **Leads → Select enquiries**. Select the first sample page and choose **Schedule follow-ups**. Enter a title, choose Tomorrow at 10 am PKT, then select an advance reminder. Confirm the excluded unassigned row. Review and schedule once. Open Tasks. On web refresh Tasks. Match both names and references under the same title and date. Check that the original reminder and any earlier open task are intact. The launch process lets Expo initialise before retrying a stalled Android intent once.

@@ -300,6 +300,11 @@ async function runPreview(port, rehearseCsv = false) {
         if (url.origin !== origin || (req.headers.origin && req.headers.origin !== origin)) return fail(403);
         const route = url.pathname;
         const read = req.method === 'GET' || req.method === 'HEAD';
+        if (route === '/__preview/rendered' && req.method === 'POST' && port !== 0) {
+          if (process.connected) process.send?.({ previewRendered: true });
+          res.writeHead(204);
+          return res.end();
+        }
         if (read && route === '/Logo_main.png') {
           res.setHeader('Content-Type', 'image/png');
           return res.end(logo);

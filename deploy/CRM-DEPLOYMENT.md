@@ -8,6 +8,16 @@ For a first install alongside the existing public website, start with the [first
 
 For the filtered lead list and reviewed web and Staff changes, use [the enquiry workflow and pilot checks](../docs/LEAD-WORKSPACE.md). Check the server contract before distributing the Staff update. For selected follow-ups confirm the existing web and mobile scheduling flags and optional reminder switch in that guide. Exercise the current lead filter, mixed eligibility, duplicate retry, task visibility and counselor denial on synthetic records. Check worker delivery independently. This change uses the current task schema. Roll back the web binary and refresh capabilities if the pilot fails. Keep existing tasks and investigate uncertain outcomes before retrying.
 
+## Private lead views
+
+The new label lives in the optional `lead_views.viewName` attribute. Existing filter documents keep their IDs, staff scope and filter JSON. The CRM can run with names disabled before this addition. Do not enable naming on a mixed fleet of server processes. Older installed Staff clients keep the earlier filter contract.
+
+1. Identify the CRM checkout, runtime and target Appwrite project privately. Confirm the current recovery procedure and check that the existing collection is private. Keep setup credentials outside the repository and logs. Review the scoped plan on the intended release. The setup utility may print resource identifiers so keep output private.
+2. Run `npm run appwrite:plan -- --only=lead_views`. Confirm the only expected addition for an existing expanded installation is `viewName`. If the collection, database or other attributes are unexpectedly absent, resolve the discrepancy before applying anything.
+3. In the approved change window run `npm run appwrite:setup -- --only=lead_views` with the setup credential. Check the optional string attribute has size 64, is available and defaults to empty. Check the staff index and document permissions remain unchanged. No data backfill or lead write is needed.
+4. Enable `CRM_LEAD_VIEW_NAMES_ENABLED` in the private CRM environment when ready. Review existing `CRM_LEAD_VIEWS_EXTENDED_ENABLED`, `CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED` and per-filter gates separately. Reload only the CRM using the existing PM2 procedure. Verify names and structured criteria in both directions on a test account. A second account must never see that view. Attempt a stale rename, remove only the test view and verify lead counts are unchanged.
+5. Roll back by disabling naming and refreshing the clients. Existing names remain stored and older releases ignore the optional field. Preserve the column and the lead data. No reminder or import worker changes are required.
+
 ## 1. Topology and prerequisites
 
 | Host | Destination | Purpose |

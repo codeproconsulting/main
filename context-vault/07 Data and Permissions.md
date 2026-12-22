@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Data and permissions
 
+## Saved view visibility · 22 December
+
+Only the current account manages its views. Filter previews exclude free-text queries. Names are private to the account, one line up to 64 characters. The validator rejects obvious contact strings. Staff must still omit personal data. Matching results are re-evaluated under current permissions. Keep `lead_views` private and retain the separate permission namespace. [[Sessions/2026-12-22-private-views]]
+
 ## Follow-ups from selected leads
 
 The filtered-page scheduler checks the current manager, scope, assignment, lead version and independent tag, intake or permission criteria before writing. Task list names require both direct lead visibility and valid current assignment. No extra names for restricted team managers, stale owners or delegated-only access. Staff omits these task labels from persistent offline snapshots. Task dates are distinct from the lead reminder. A missing, invalid or truncated summary can require opening Tasks.

@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Decisions
 
+## Private shortcuts preserve applied criteria · 22 December
+
+Keep the existing staff and filter keys. Use an optional label and compute revisions from the stored row. A rename cannot change its filters. Confirm removal, keep the applied results and reject a stale change. When a required filter or assignee is unavailable, explain why instead of broadening the search. [[Sessions/2026-12-22-private-views]]
+
 ## 22 December · One task per selected enquiry
 
 Keep existing tasks, manual dates and historical outcomes intact. Make the intended PKT time, reminder settings, recipients and exclusions visible before confirmation. A batch can succeed for some enquiries. Show each outcome and stop after an uncertain response. Keep schedule capability independent from bulk editing and preserve older client payloads. See [[Sessions/2026-12-22-selected-follow-ups]].

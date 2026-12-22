@@ -2314,3 +2314,97 @@ test("task enquiry labels use only authorised current assignments and one bounde
    assert.deepEqual(await taskEnquiries(manager,[{...delegated,delegatedTeam:'former'}]),{});
  }finally{delete process.env.CRM_TASK_DELEGATION_ENABLED;}
 });
+
+test('named private views retain their original filter keys across retries, conflicts and rollback',async()=>{
+ const flags=['CRM_LEAD_VIEW_NAMES_ENABLED','CRM_LEAD_VIEWS_EXTENDED_ENABLED','CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED'];
+ const filters={service:'Education',destination:'Italy'};
+ const change=(operation,edit,actor=manager)=>views.changeLeadView(actor,operation,'New','',filters,edit);
+ try{
+   process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED='true';
+   process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED='true';
+   await assert.rejects(change('save',{name:'My queue'}),errorStatus(404));
+   await change('save');
+   let [plain]=await views.leadViews(manager,true);
+   assert.equal(plain.name,'');
+   process.env.CRM_LEAD_VIEW_NAMES_ENABLED='true';
+   for(const name of ['',true,'\n','a'.repeat(65),'training@example.invalid','0123 456 789','a\u202eb'])
+     await assert.rejects(change('rename',{revision:plain.revision,name}),errorStatus(400));
+   await assert.rejects(change('rename',{name:'Queue'}),errorStatus(400));
+   await assert.rejects(change('save',{name:'New queue'}),errorStatus(409));
+   const request={revision:plain.revision,name:'   Italy    intake   '};
+   await change('rename',request);
+   await change('rename',request);
+   const [named]=await views.leadViews(manager,true);
+   assert.equal(named.$id,plain.$id);
+   assert.equal(named.name,'Italy intake');
+   assert.notEqual(named.revision,plain.revision);
+   assert.deepEqual(named.filters,filters);
+   assert.ok(!('filterJson'in named)&&!('staffId'in named));
+   await assert.rejects(change('rename',{...request,name:'Divergent'}),errorStatus(409));
+   await assert.rejects(change('remove',{revision:plain.revision}),errorStatus(409));
+   await assert.rejects(views.resolveView(counselor,named.revision),errorStatus(409));
+   await assert.rejects(views.resolveView(manager,plain.revision),errorStatus(409));
+   await assert.rejects(views.changeLeadView(manager,'save','Contacted','',undefined,{name:'ITALY INTAKE'}),errorStatus(400));
+   await change('save',{name:'Italy intake'},counselor);
+   assert.equal((await views.leadViews(counselor,true)).length,1);
+   delete process.env.CRM_LEAD_VIEW_NAMES_ENABLED;
+   assert.equal((await views.leadViews(manager,true))[0].name,'');
+   await change('save');
+   process.env.CRM_LEAD_VIEW_NAMES_ENABLED='true';
+   assert.equal((await views.leadViews(manager,true))[0].name,'Italy intake');
+   const query=await views.viewQueryFor(manager,named.revision);
+   assert.equal(query.search,'');assert.equal(query.page,1);assert.equal(query.destination,'Italy');
+   assert.ok(!('name'in query)&&!('staffId'in query));
+   await change('remove',{revision:named.revision});
+   await change('remove',{revision:named.revision});
+   assert.equal((await views.leadViews(manager,true)).length,0);
+   assert.equal((await views.leadViews(counselor,true)).length,1);
+ } finally{for(const flag of flags)delete process.env[flag];}
+});
+
+test('saved view owner and team labels never substitute a broader scope after reassignment or access loss',async()=>{
+ const flags=['CRM_LEAD_VIEW_NAMES_ENABLED','CRM_LEAD_VIEWS_EXTENDED_ENABLED','CRM_LEAD_TEAM_FILTER_ENABLED','CRM_MOBILE_LEAD_VIEWS_EXTENDED_ENABLED','CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED'];
+ try{
+   for(const flag of flags)process.env[flag]='true';
+   profiles.set(counselor.$id,{...counselor,name:'Preview counselor'});
+   dependencies.crm_teams.set('alpha',{$id:'alpha',name:'Preview team',branch:'Local',status:'active'});
+   const filters={team:'alpha',owner:counselor.$id};
+   await views.changeLeadView(manager,'save','New','High',filters,{name:'Team review'});
+   const [row]=await views.leadViews(manager,true);
+   let shown=await views.resolveView(manager,row.revision,true);
+   assert.equal(shown.teamLabel,'Preview team · Local');
+   assert.equal(shown.ownerLabel,'Preview counselor');
+   assert.equal(shown.blocked,undefined);
+   delete process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED;
+   await assert.rejects(views.resolveView(manager,row.revision,true),errorStatus(409));
+   assert.equal((await views.resolveView(manager,row.revision,false)).ownerLabel,'Preview counselor');
+   profiles.set(counselor.$id,{...counselor,active:false});
+   shown=(await views.describeViews(manager,[row]))[0];
+   assert.match(shown.blocked,/counselor/);
+   assert.equal(shown.ownerLabel,undefined);
+   await assert.rejects(views.resolveView(manager,row.revision),errorStatus(409));
+   profiles.set(counselor.$id,counselor);
+   dependencies.crm_teams.delete('alpha');
+   await assert.rejects(views.resolveView(manager,row.revision),errorStatus(409));
+   profiles.set(manager.$id,{...manager,role:'counselor'});
+   await assert.rejects(views.changeLeadView(manager,'remove','New','High',filters,{revision:row.revision}),errorStatus(403));
+   assert.equal(dependencies.lead_views.size,1);
+   const demoted=profiles.get(manager.$id);
+   const [limited]=await views.describeViews(demoted,await views.leadViews(demoted,true));
+   assert.ok(limited.blocked&&!limited.ownerLabel&&!limited.teamLabel);
+   await views.changeLeadView(demoted,'remove','New','High',filters,{revision:row.revision});
+   assert.equal(dependencies.lead_views.size,0);
+ }finally{for(const flag of flags)delete process.env[flag];}
+});
+
+test('legacy converted views keep their removal key but cannot produce a second status option',async()=>{
+ process.env.CRM_LEAD_VIEW_NAMES_ENABLED='true';
+ try{
+   await views.changeLeadView(manager,'save','converted','');
+   const [old]=await views.leadViews(manager);
+   assert.equal((await views.viewQueryFor(manager,old.revision)).stage,'Converted');
+   await assert.rejects(views.changeLeadView(manager,'save','Converted',''),errorStatus(409));
+   await views.changeLeadView(manager,'remove',old.stage,'',undefined,{revision:old.revision});
+   assert.deepEqual(await views.leadViews(manager),[]);
+ }finally{delete process.env.CRM_LEAD_VIEW_NAMES_ENABLED;}
+});

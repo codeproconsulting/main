@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Roadmap
 
+## Private views · 22 December
+
+[[Sessions/2026-12-22-private-views]] covers private labels, exact previews, management and return. Follow [[Session Wall]] for the active feature. Cross-account target checks and a signed update pilot remain separate.
+
 ## 22 December · Follow-up scope
 
 See [[Sessions/2026-12-22-selected-follow-ups]] for the filtered selection, review, per-enquiry results and matching Tasks workflow. Retain physical-device, worker, production and access checks as separate work. Resume from [[Session Wall]].

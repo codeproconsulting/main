@@ -573,3 +573,35 @@
   overflow-wrap: anywhere;
 }
 .crm-task-enquiry span { font-size: .82rem; color: var(--crm-muted); }
+
+/* Keep saved filters separate from the controls that change the live result. */
+.crm-shell .view-body, .crm-shell .view-list, .crm-shell .view-confirm, .crm-shell .view-current {
+  display:grid; min-width:0; gap:12px; grid-template-columns:minmax(0,1fr);
+}
+.crm-shell .view-current { padding:14px; border-radius:10px; background:var(--bg-tint-blue); }
+.crm-shell .view-body :is(h2,h3,p,ul,dl,dd) { margin:0; overflow-wrap:anywhere }
+.crm-shell .view-body :is(h2,h3) { color:var(--crm-navy); font-size:16px; line-height:1.4; font-weight:650 }
+.crm-shell .view-body h2, .crm-shell .view-body h3 span { display:flex; align-items:center; gap:6px }
+.crm-shell .view-body h3 span { display:inline-flex; color:var(--crm-blue); font-size:13px }
+.crm-shell .view-body :is(p,small) { color:var(--crm-muted); font-size:14px }
+.crm-shell .view-filters, .crm-shell .view-line, .crm-shell .view-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; min-width:0 }
+.crm-shell .view-line { align-items:flex-end; gap:10px }
+.crm-shell .view-line h2 { flex:1; align-self:center; min-width:148px }
+.crm-shell .view-body label { display:grid; gap:4px; font-size:14px; font-weight:600; min-width:0; width:min(100%,340px); color:var(--crm-ink) }
+.crm-shell .view-body input:not([type="hidden"]) { display:block; width:100%; min-width:0; padding:9px 12px; min-height:44px; border:1px solid var(--crm-line); border-radius:8px; background:white; font-weight:400; font-size:16px }
+.crm-shell .view-list { padding:0; list-style:none; gap:0 }
+.crm-shell .view-list li { display:flex; gap:10px 20px; align-items:center; flex-wrap:wrap; border-top:1px solid var(--crm-line); padding:14px 0 }
+.crm-shell .view-description { display:grid; min-width:0; gap:8px; flex:1 1 320px }
+.crm-shell .view-filters div { min-width:0; display:flex; gap:5px; flex-wrap:wrap; align-items:baseline; font-size:14px }
+.crm-shell .view-filters dt { color:var(--crm-muted) }
+.crm-shell .view-filters dd { color:var(--crm-navy); font-weight:600 }
+.crm-shell .view-confirm { flex:1 1 320px }
+.crm-shell .view-actions .view-button { background:transparent; border:0; display:inline-flex; align-items:center; justify-content:center; font-weight:600; min-height:44px; padding:6px 3px; color:var(--crm-blue); cursor:pointer; font-size:14px }
+.crm-shell .view-actions .view-button:hover { text-decoration:underline }
+.crm-shell .view-body button:disabled { cursor:default; opacity:.6 }
+.crm-shell .view-body .crm-alert {color:var(--crm-accent)}
+@media(max-width:480px) {
+  .crm-shell .view-actions { gap:4px 8px }
+  .crm-shell .view-actions .crm-button { font-size:13px; padding-inline:10px; white-space:nowrap }
+  .crm-shell .view-line >.crm-button { width:100% }
+}

@@ -5,7 +5,8 @@ import { bulkCreateFollowUps, selectionEntries } from "./bulk-follow-ups.server"
 import { officeDateTimeValue } from "./office-date";
 import { boundedBody } from "~/lib/request-body.server";
 import { communicationReviewFilters, communicationReviewLabels } from "./communication-review-domain";
-import { savedFilters, type SavedFilters } from "./lead-view-filters";
+import { savedFilters } from "./lead-view-filters";
+import { LeadViews } from "./lead-views";
 import { useLeadList } from "./lead-continuity";
 import { LeadBatch, PageFields } from "./lead-batch";
 import { leadTeamFilterOptions } from "./lead-team-filter.server";
@@ -28,7 +29,13 @@ import {
 import { field, listStaff } from "./crm.server";
 import { bulkUpdateLeads } from "./bulk-leads.server";
 import { saveRoutingSettings } from "./lead-routing.server";
-import { changeLeadView, leadViews } from "./lead-views.server";
+import {
+  changeLeadView,
+  describeViews,
+  leadViews,
+  viewNamesEnabled,
+  viewQueryFor,
+} from "./lead-views.server";
 import { createManualLead } from "./manual-leads.server";
 import { ActionError, Empty, PageHeading, Submit } from "./ui";
 
@@ -37,17 +44,6 @@ function pageNumber(value: string | null) {
   return Number.isSafeInteger(parsed) ? Math.max(1, Math.min(10_000, parsed)) : 1;
 }
 
-function viewQuery(stage: string, priority: string, filters: SavedFilters) {
-  const { owner, receivedFrom, receivedThrough, ...rest } = filters;
-  return new URLSearchParams({
-    stage,
-    priority,
-    ...rest,
-    ...(owner ? { assigned: owner } : {}),
-    ...(receivedFrom ? { from: receivedFrom } : {}),
-    ...(receivedThrough ? { through: receivedThrough } : {}),
-  });
-}
 export async function loader({ request }: LoaderFunctionArgs) {
   const staff = await requireStaff(request, true);
   const url = new URL(request.url);
@@ -67,7 +63,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     intakeFilter = url.searchParams.get("intake") ?? "",
     permissionFilter = url.searchParams.get("permission") ?? "";
   const page = pageNumber(url.searchParams.get("page"));
-  const [leads, team, views, filterTeams] = await Promise.all([
+  const [leads, team, storedViews, filterTeams] = await Promise.all([
     displayLeadPage(staff, {
       search,
       stage,
@@ -89,11 +85,20 @@ export async function loader({ request }: LoaderFunctionArgs) {
         ? routingStaff(staff)
         : listStaff()
       : Promise.resolve([staff]),
-    leadViews(staff, process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED === "true", true),
+    leadViews(staff, process.env.CRM_LEAD_VIEWS_EXTENDED_ENABLED === "true", true).catch((error) => {
+      if (error instanceof Response && error.status !== 503) throw error;
+      return "unavailable" as const;
+    }),
     canManage(staff) && process.env.CRM_LEAD_TEAM_FILTER_ENABLED === "true"
       ? leadTeamFilterOptions(staff)
       : Promise.resolve(null),
   ]);
+  const views = Array.isArray(storedViews)
+    ? await describeViews(staff, storedViews, false, {
+        people: team,
+        teams: filterTeams?.teams || [],
+      })
+    : null;
   const create = !isRestrictedManager(staff) && url.searchParams.get("new") === "1";
   return {
     teamDocumentExpiryAvailable:
@@ -144,6 +149,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
     leads,
     team,
     views,
+    viewNamesAvailable: viewNamesEnabled(),
+    viewReadFailed: storedViews === "unavailable",
     search,
     stage,
     priority,
@@ -170,12 +177,15 @@ export async function action({ request }: ActionFunctionArgs) {
   const staff = await requireStaff(request, true);
   sameOrigin(request);
   let writeAttempted = false;
+  let viewWrite = false;
   try {
     const type = request.headers.get("Content-Type") || "";
     if (!/^(?:application\/x-www-form-urlencoded|multipart\/form-data)(?:\s*;|$)/i.test(type))
       throw new Response("Invalid form.", { status: 400 });
     const body = await boundedBody(request, 96 * 1024, "Enquiry");
-    const form = await new Response(body, { headers: { "Content-Type": type } }).formData();
+    const form = await new Response(body, {
+      headers: { "Content-Type": type },
+    }).formData();
     const intent = field(form, "intent", 20);
     if (intent === "routing-specialties") {
       const list = (name: string) =>
@@ -205,7 +215,7 @@ export async function action({ request }: ActionFunctionArgs) {
       const lead = await createManualLead(staff, form);
       return redirect(`/admin/leads/${lead.$id}`);
     }
-    if (intent === "save-view" || intent === "remove-view") {
+    if (intent === "save-view" || intent === "rename-view" || intent === "remove-view") {
       const stage = field(form, "stage", 50);
       const priority = field(form, "priority", 20);
       const filters = savedFilters({
@@ -220,10 +230,52 @@ export async function action({ request }: ActionFunctionArgs) {
         intake: field(form, "intake", 200),
         permission: field(form, "permission", 20),
       });
-      await changeLeadView(staff, intent === "save-view" ? "save" : "remove", stage, priority, filters);
-      return redirect(`/admin/leads?${viewQuery(stage, priority, filters)}`);
+      const operation = intent === "rename-view" ? "rename" : intent === "save-view" ? "save" : "remove";
+      writeAttempted = true;
+      viewWrite = true;
+      await changeLeadView(staff, operation, stage, priority, filters, {
+        name: form.has("viewName") ? form.get("viewName") : undefined,
+        revision: form.has("viewRevision") ? field(form, "viewRevision", 36) : undefined,
+      });
+      return { kind: "view" as const, operation };
     }
-    if (intent === "search" || intent === "bulk-update" || intent === "schedule-selected") {
+    if (
+      intent === "search" ||
+      intent === "bulk-update" ||
+      intent === "schedule-selected" ||
+      intent === "apply-view"
+    ) {
+      // Keep the original scoped list when a saved view changed on another device.
+      // The request never saves the search term or uses posted criteria to resolve a view.
+      let viewNotice = "";
+      if (intent === "apply-view") {
+        try {
+          const view = await viewQueryFor(staff, field(form, "viewRevision", 36));
+          return {
+            kind: "search" as const,
+            leads: await displayLeadPage(staff, view),
+            search: "",
+            page: 1,
+            stage: view.stage,
+            priority: view.priority,
+            ownerFilter: view.owner,
+            teamFilter: view.team,
+            serviceFilter: view.service,
+            destinationFilter: view.destination,
+            sourceFilter: view.source,
+            receivedFrom: view.receivedFrom,
+            receivedThrough: view.receivedThrough,
+            tagFilter: view.tag,
+            intakeFilter: view.intake,
+            permissionFilter: view.permission,
+            viewNotice,
+          };
+        } catch (error) {
+          if (error instanceof Response && [401, 403].includes(error.status)) throw error;
+          viewNotice =
+            "Could not apply this saved view. Your filters are unchanged. Check the current view and permissions.";
+        }
+      }
       const search = field(form, "q", 254);
       const stage = field(form, "stage", 50);
       const priority = field(form, "priority", 20);
@@ -241,7 +293,9 @@ export async function action({ request }: ActionFunctionArgs) {
         permissionFilter = field(form, "permission", 20);
       const page = pageNumber(field(form, "page", 6));
       if (search && search.length < 3)
-        throw new Response("Enter at least three characters to search.", { status: 400 });
+        throw new Response("Enter at least three characters to search.", {
+          status: 400,
+        });
       const view = {
         search,
         stage,
@@ -297,7 +351,10 @@ export async function action({ request }: ActionFunctionArgs) {
                 refresh,
                 view,
               )
-            ).results.map((row) => ({ ...row, message: scheduleMessages[row.status] }))
+            ).results.map((row) => ({
+              ...row,
+              message: scheduleMessages[row.status],
+            }))
           : await bulkUpdateLeads(staff, form, { refresh, view });
         const actor = await refresh();
         if (actor.$id !== staff.$id || !canManage(actor))
@@ -312,20 +369,27 @@ export async function action({ request }: ActionFunctionArgs) {
           schedule: schedule ? { title, dueAt } : null,
         };
       }
-      return { kind: "search" as const, leads: await displayLeadPage(staff, view), ...fields };
+      return {
+        kind: "search" as const,
+        leads: await displayLeadPage(staff, view),
+        ...fields,
+        viewNotice,
+      };
     }
     throw new Response("Unknown lead action.", { status: 400 });
   } catch (error) {
     if (error instanceof Response) {
-      if (![400, 409, 413, 503].includes(error.status)) throw error;
+      if (![400, 409, 413, 503].includes(error.status) && !(viewWrite && error.status === 404)) throw error;
       return data({ kind: "error" as const, error: await error.text() }, { status: error.status });
     }
     return data(
       {
         kind: "error" as const,
-        error: writeAttempted
-          ? "The outcome could not be confirmed. Check each enquiry before making another change."
-          : "Could not complete the request. Please try again.",
+        error: viewWrite
+          ? "Could not confirm the view change. Refresh saved views before trying again."
+          : writeAttempted
+            ? "The outcome could not be confirmed. Check each enquiry before making another change."
+            : "Could not complete the request. Please try again.",
       },
       { status: 503 },
     );
@@ -466,7 +530,13 @@ export default function Leads() {
     permission: permissionFilter,
   };
   const count = Object.values(extra).filter(Boolean).length;
-  const filters = { q: search, stage, priority, assigned: ownerFilter, ...extra };
+  const filters = {
+    q: search,
+    stage,
+    priority,
+    assigned: ownerFilter,
+    ...extra,
+  };
   const allFields = { ...filters, page: String(page) };
   const { open, waiting, retry, moved, pageKey } = useLeadList(
     allFields,
@@ -476,26 +546,18 @@ export default function Leads() {
     (member) =>
       member.active && !member.revocationPending && !isRestrictedManager(member) && canUseCRM(member),
   );
-  const currentFilters = initial.expandedViewsAvailable
-    ? savedFilters({
-        owner: ownerFilter,
-        team: teamFilter,
-        service: serviceFilter,
-        destination: destinationFilter,
-        source: sourceFilter,
-        receivedFrom,
-        receivedThrough,
-        tag: tagFilter,
-        intake: intakeFilter,
-        ...(initial.permissionViewsAvailable ? { permission: permissionFilter } : {}),
-      })
-    : {};
-  const saved = initial.views?.some(
-    (view) =>
-      view.stage === stage &&
-      view.priority === priority &&
-      JSON.stringify(view.filters || {}) === JSON.stringify(currentFilters),
-  );
+  const currentFilters = savedFilters({
+    owner: ownerFilter,
+    team: teamFilter,
+    service: serviceFilter,
+    destination: destinationFilter,
+    source: sourceFilter,
+    receivedFrom,
+    receivedThrough,
+    tag: tagFilter,
+    intake: intakeFilter,
+    permission: permissionFilter,
+  });
   if (waiting)
     return (
       <p className="crm-panel crm-padded" role="status">
@@ -534,6 +596,11 @@ export default function Leads() {
         </PageHeading>
       </div>
       <ActionError error={result?.kind === "error" ? result.error : undefined} />
+      {result?.kind === "search" && result.viewNotice && (
+        <p role="alert" className="crm-alert">
+          {result.viewNotice}
+        </p>
+      )}
       {result?.kind === "bulk" && (
         <section className="crm-panel crm-padded" aria-live="polite">
           {result.results.some((row) => row.status === "review" || row.status === "unconfirmed") && (
@@ -565,7 +632,12 @@ export default function Leads() {
                 </Link>{" "}
                 · {row.message}{" "}
                 {result.schedule && (row.status === "saved" || row.status === "unconfirmed") && (
-                  <Link to={"/admin/tasks?status=Open&leadId=" + row.id} onClick={(event)=>open(event,row.id)}>View follow-ups</Link>
+                  <Link
+                    to={"/admin/tasks?status=Open&leadId=" + row.id}
+                    onClick={(event) => open(event, row.id)}
+                  >
+                    View follow-ups
+                  </Link>
                 )}
               </li>
             ))}
@@ -676,71 +748,21 @@ export default function Leads() {
             )}
           </details>
         )}
+        {initial.viewReadFailed && (
+          <p role="alert">Saved views could not load. Refresh to retry or ask an administrator for help.</p>
+        )}
         {initial.views && (
-          <details>
-            <summary>Saved views ({initial.views.length})</summary>
-            {initial.views.length === 0 ? (
-              <p>Apply a stage or priority filter to save your first view.</p>
-            ) : (
-              <ul className="flex flex-wrap gap-2">
-                {initial.views.map((view) => (
-                  <li key={view.$id}>
-                    <Link
-                      className="crm-button secondary"
-                      to={`?${viewQuery(view.stage, view.priority, view.filters || {})}`}
-                    >
-                      {[
-                        view.stage === noFirstContactStage ? "No first contact" : view.stage,
-                        view.priority,
-                        ...Object.entries(view.filters || {}).map(([key, value]) => `${key}: ${value}`),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {permissionFilter && !initial.permissionViewsAvailable && (
-              <p>Clear the communication filter before saving a view; it is not saved.</p>
-            )}
-            {(!permissionFilter || initial.permissionViewsAvailable) &&
-              (stage || priority || Object.keys(currentFilters).length > 0) && (
-                <Form method="post" className="crm-form">
-                  <input type="hidden" name="intent" value={saved ? "remove-view" : "save-view"} />
-                  <input type="hidden" name="stage" value={stage} />
-                  <input type="hidden" name="priority" value={priority} />
-                  {initial.expandedViewsAvailable && (
-                    <>
-                      <input type="hidden" name="assigned" value={ownerFilter} />
-                      <input type="hidden" name="team" value={teamFilter} />
-                      <input type="hidden" name="service" value={serviceFilter} />
-                      <input type="hidden" name="destination" value={destinationFilter} />
-                      <input type="hidden" name="source" value={sourceFilter} />
-                      <input type="hidden" name="from" value={receivedFrom} />
-                      <input type="hidden" name="through" value={receivedThrough} />
-                      <input type="hidden" name="tag" value={tagFilter} />
-                      <input type="hidden" name="intake" value={intakeFilter} />
-                      <input type="hidden" name="permission" value={permissionFilter} />
-                    </>
-                  )}
-                  {search && <p>Free-text search is not saved in views.</p>}
-                  {!initial.expandedViewsAvailable &&
-                    (ownerFilter ||
-                      serviceFilter ||
-                      destinationFilter ||
-                      sourceFilter ||
-                      receivedFrom ||
-                      receivedThrough ||
-                      teamFilter ||
-                      tagFilter ||
-                      intakeFilter) && <p>Saved views include stage and priority only.</p>}
-                  <div>
-                    <Submit>{saved ? "Remove current view" : "Save current filters"}</Submit>
-                  </div>
-                </Form>
-              )}
-          </details>
+          <LeadViews
+            key={pageKey}
+            views={initial.views}
+            current={{ stage, priority, filters: currentFilters }}
+            applied={allFields}
+            namesAvailable={initial.viewNamesAvailable}
+            expanded={initial.expandedViewsAvailable}
+            permissionViews={initial.permissionViewsAvailable}
+            people={assignees}
+            teams={initial.filterTeams?.teams ?? []}
+          />
         )}
       </div>
       {initial.create && <NewLeadForm submissionId={initial.submissionId} manager={initial.manager} />}

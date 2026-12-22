@@ -4,6 +4,11 @@ updated: 2026-12-22
 ---
 # File map
 
+## Private views · 22 December
+
+- `app/admin/lead-views.server.ts`, `lead-views.tsx` and `leads.tsx` handle validation, view management and loading. `mobile-api.ts` serves Staff. `scripts/appwrite-schema.mjs` declares the optional label.
+- Staff `src/SavedLeadViews.tsx`, `saved-view-filters.ts`, `NativeWorkspace.tsx` and `ui/WorkLists.tsx` handle criteria, management and applying results. `tests/private-lead-views.test.mjs` covers the interaction. See [[Sessions/2026-12-22-private-views]].
+
 ## Selected follow-ups
 
 - Web entry and review live in `app/admin/leads.tsx`, `lead-batch.tsx` and `lead-schedule.tsx`. Task navigation uses `lead.tsx`, `tasks.tsx` and `layout.tsx`.
