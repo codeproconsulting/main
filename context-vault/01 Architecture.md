@@ -48,28 +48,32 @@ Native controls and CRM groups preserve icon alignment by moving complete action
 
 The light sign-in on Android and the CRM uses the existing full-colour logo. The signed app renders locally and authenticates online. An older server without identity metadata uses a limited online path. The mobile release query uses a staff bearer. The fixed browser installer uses a separate cookie session, a fixed return path and a fresh authorization check for the bytes. A public approval containing the digest and signer is part of the server build. The APK and matching manifest live outside the repository. A missing release disables the offer. See [[07 Data and Permissions]] and [[Changes/2026-12-17#Signed Staff and light sign-in]].
 
-## Target topology
+## Push delivery topology
 
 ```mermaid
 flowchart LR
-  Visitor[Website visitor] --> Edge[Nginx or existing VPS edge]
-  Staff[Staff browser] --> Edge
-  Edge -->|proconsulting.uk| Web[Website process · localhost:3000]
-  Edge -->|crm.proconsulting.uk| CRM[CRM process · localhost:3001]
-  Web -->|server-side intake| AW[Self-hosted Appwrite]
-  CRM -->|staff auth and private records| AW
-  Web -->|existing public blogs until cutover| Ghost[Ghost CMS]
+  Visitor[Website visitor] --> Edge[Nginx on the VPS]
+  Staff[Staff and signed app] --> Edge
+  Edge -->|proconsulting.uk| Web[Website from main]
+  Edge -->|crm.proconsulting.uk| CRM[Staff surface from crm-production]
+  Web -->|local website forms| Data[Shared private website storage]
+  Web -->|existing public blogs| Ghost[Ghost CMS]
+  CRM -->|staff auth and private records| AW[Self-hosted Appwrite]
+  Actions[Verified GitHub job] -->|signed HTTPS| Edge
+  Edge -->|exact delivery location| Controller[Per-service controller]
+  Controller -->|prepare candidate| Builds[Isolated build and standby PM2 slot]
+  Controller -->|switch verified service only| Edge
 ```
 
-Both Node processes use the **same React Router build** and repository. This is a VPS deployment, not a separate Sites-hosted application. `APP_SURFACE` distinguishes the processes. Nginx routes hostnames without rewriting React Router paths. The CRM's root redirects to `/admin`.
+Both Node applications use one repository. The reviewed website and CRM builds differ. Before adoption, verify the actual live upstreams. The installer expects 3000 and 3001 as the original website and CRM ports. After opt-in Nginx selects one of 3110 and 3111 for the website or 3120 and 3121 for the dashboard, independently. Only the verified service switches. The old processes and original checkouts remain available for fallback. The CRM root redirects to `/admin`.
 
 ## Request paths
 
-Public forms → same-origin `/api/leads` or the education assessment action → validation, rate limiting, idempotent persistence → private Appwrite `leads` collection → verified success response.
+Public release on `main` → website form actions → private shared website file and approved integrations. If the live host has a different intake, leave its routing intact and reconcile the implementation first. No automatic migration to or from Appwrite occurs.
 
 Staff browser → `/admin/login` → server creates Appwrite session → signed, host-only HttpOnly cookie → each protected loader/action verifies account and active staff profile → central operation/record policy → private Appwrite documents.
 
-Staff CMS → sanitized HTML and metadata → Appwrite `posts`. Public adapters now call a shared `/api/content` service, which defaults to **Ghost**. `BLOG_PROVIDER=appwrite` enables published-only Appwrite reads after migration gates pass. Appwrite-backed public content, migration, scheduling, and asset cutover remain separate rollout gates.
+CRM development also contains a public Appwrite intake adapter with validation, rate limiting and idempotency. Its optional public content adapter defaults to Ghost. The CRM publication workflow writes sanitized HTML and metadata to private Appwrite storage. Publishing a CRM build does not switch the public form, move existing records, distribute a mobile update or change the blog provider.
 
 ## Security boundaries
 
@@ -77,8 +81,8 @@ Staff CMS → sanitized HTML and metadata → Appwrite `posts`. Public adapters 
 - API keys remain server-only and bypass Appwrite record permissions, so every handler must apply the central policy.
 - Collections are private with no public grants. Client-side hiding is not authorization.
 - Counselors access assigned leads. Content roles do not access CRM records. Managers currently have organization-wide access; team scoping is planned.
-- Staff pages omit the public site's Google/Meta tracking snippets.
-- The existing one-process deployment remains the conservative configuration. Cross-process private record locks are now staged for dashboard/worker coordination; crash recovery and concurrency still require acceptance checks. The background worker is disabled by default in PM2 and has not been started on the VPS.
+- Staff and local website owner pages omit the public marketing tags. Release probes check their private caching policy and reject unexpected Google or Meta tracking scripts.
+- Run one application process per slot. Only one slot normally receives new requests. Allow old requests to drain. Validate cross-process record locks and existing worker compatibility on the target. Delivery does not install or start workers.
 
 See [[04 Decisions]], [[06 Deployment]], and [[07 Data and Permissions]].
 

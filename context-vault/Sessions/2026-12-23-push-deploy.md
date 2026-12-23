@@ -18,3 +18,9 @@ The owner has reported a working VPS with PM2 and Nginx. Verify the actual proce
 - [Review-branch identity and Linux check](https://github.com/codeproconsulting/main/actions/runs/51310910233) verified a real GitHub signature with an unusable production audience. [Website main](https://github.com/codeproconsulting/main/actions/runs/51311387893) passed on `9ecb6ee3`. It installed the controller twice on a disposable Ubuntu host, exercised three service identities, built a private local test revision, served both slots, tested anonymous rejection and rerouted Nginx. Release was skipped. This is evidence of rehearsal only.
 
 The updated CRM build also passed the real web lead return, duplicate review and lost acknowledgement flows. The layout check measured 64 role/page pairs across 448 views and 7,924 controls. The private paired sample checked the existing Staff client, the versioned API and role boundaries including Finance. These tests perform no target acceptance.
+
+## Integration and release checks
+
+[CRM workspace integration](https://github.com/codeproconsulting/main/actions/runs/51312096498) at `c95c4133` passed the hosted application tests, Chromium checks, GitHub signature verification and Ubuntu rehearsal. This leaves the running VPS unchanged.
+
+A follow-up isolated the operator CLI from a restrictive shell mask and added a test of runtime read access while keeping private settings and delivery state restricted. GitHub now also submits and polls a disposable receiver with a signed test identity. The website owner console excludes marketing scripts, including its alias and trailing-slash routes. Login and owner health probes reject unexpected tracking or shared caching. A local Chromium check, with browser traffic confined to a local application and fictional data, passed denied sign-in, valid sign-in, status update, persisted status on the other route and logout. It detected no page exceptions or Google/Meta tracker requests.

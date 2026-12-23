@@ -5,7 +5,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useLocation,
+  useMatches,
   redirect,
 } from "react-router";
 
@@ -45,8 +45,8 @@ export function meta() {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { pathname } = useLocation();
-  const privatePage = pathname.startsWith("/admin") || pathname === "/education/admin";
+  // Route IDs also cover the legacy alias, trailing slashes and mixed case.
+  const privatePage = useMatches().some(({ id }) => id.startsWith("admin/") || id === "education/routes/admin");
   return (
     <html lang="en">
       <head>

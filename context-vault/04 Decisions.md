@@ -8,6 +8,8 @@ updated: 2026-12-23
 
 [[Sessions/2026-12-23-push-deploy]] · Keep public pages and the dashboard independently deployable. An ordinary workspace push cannot deploy. GitHub signs a short request for an exact service and revision. Keep private application configuration, customer storage, application package signing and all import actions outside delivery. A release never updates its own installed controller. Old in-place scripts now refuse to change the host.
 
+The first preparation command uses the same permissions as automatic releases, even in a private operator shell. Keep read access to immutable assets separate from private records, settings and delivery state. A private login or owner view with public marketing tags or cacheable HTML must fail its health check.
+
 A previously tracked public-site data file was present in Git history. Protect the real original separately, remove the file from the new revisions and ignore runtime storage. Preserve a local rollback reference to the old public commit. Do not republish it as an extra remote tag. A separate owner-led review must address earlier history and copies. The original website fallback must reject writes after moving the authoritative file.
 
 ## A contact match requires a decision

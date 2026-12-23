@@ -29,14 +29,14 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CI | Validate clean branch-specific builds and tests. Untrusted review jobs cannot deploy. | pending | Local clean builds and checks passed on both branches. CRM 1,217 tests, lead continuity, 448 browser views, 7,924 control measurements and paired Staff sample passed. Three website HTTP suites passed. Website main 9ecb6ee3 and reviewer identity passed GitHub Actions. CRM hosted checks pending. |
+| CI | Validate clean branch-specific builds and tests. Untrusted review jobs cannot deploy. | pending | Local builds passed on both branches. CRM has 1,217 application tests, lead continuity, 448 browser views, 7,924 control measurements and paired Staff checks. Three website suites and local owner Chromium flow passed. First CRM integration c95c4133 and website review de7a372d passed Ubuntu and GitHub identity. Final production refs still require hosted checks. |
 | VPS | Prepare the exact successful branch tip outside active checkouts, preserve live settings and applicant storage, verify loopback and public health, and restore the prior release on failure. | passed | Source verified. Two isolated local builds and a failed third revision on each service recovered under real PM2 and Nginx. Live installation and HTTPS confirmation are external. |
-| RECOVERY | Rehearse duplicate, stale and failed deliveries, recovery, disabled delivery, role isolation and a clean release on the supported runtimes. | passed | Sixteen delivery tests passed, including duplicate and stale requests, independent pause, lost receipts, rollback preservation and interrupted recovery. GitHub verified a test identity. The public branch also passed the Ubuntu installation and route rehearsal. |
-| HANDOFF | Push scoped verified changes and document one Hermes prompt with discovery, activation, acceptance and rollback. Keep external installation explicit. | pending | Website main 9ecb6ee3 pushed. Shared Hermes instruction and runbook committed on that branch. CRM integration and promotion pending hosted verification. |
+| RECOVERY | Rehearse duplicate, stale and failed deliveries, recovery, disabled delivery, role isolation and a clean release on the supported runtimes. | passed | Sixteen isolated tests passed. Both lines passed local Nginx and PM2 switch, automatic fallback and manual rollback. GitHub verified real signed submission and polling with a test audience. Ubuntu rehearsal validated isolated users, installer, Nginx and PM2 under an operator mask of 077. |
+| HANDOFF | Push scoped verified changes and document one Hermes prompt with discovery, activation, acceptance and rollback. Keep external installation explicit. | pending | Shared Hermes instruction and runbook committed on website main 293c5689. Publish verified CRM revision, then pin both after the final runs. |
 
 ## Exact next actions
 
-1. Integrate the reviewed website delivery machinery without overwriting the CRM routes. Confirm hosted CRM verification, then publish the reviewed CRM branch and give the owner the pinned one-time Hermes handoff.
+1. Review hosted checks for website main 293c5689 and the integrated CRM tip. Publish the tested CRM production ref and supply the owner with both exact SHAs and one pinned handoff. The live host requires independent acceptance.
    Files: `.github/workflows/delivery.yml`, `deploy/HERMES-CICD.md`, `deploy/DELIVERY.md`, `deploy/delivery/test/ubuntu.sh`
 
 2. Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.
@@ -54,15 +54,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-23T10:38:30.112Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lHqDpw/typecheck.log`
-- **passed**: `npm run test` (2026-12-23T10:39:33.042Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lHqDpw/test.log`
-- **passed**: `npm run build` (2026-12-23T10:39:40.373Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lHqDpw/build.log`
+- **passed**: `npm run typecheck` (2026-12-23T10:52:04.146Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ub2LDX/typecheck.log`
+- **passed**: `npm run test` (2026-12-23T10:53:16.367Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ub2LDX/test.log`
+- **passed**: `npm run build` (2026-12-23T10:53:23.996Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ub2LDX/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
-- **gitBranch**: Website main 9ecb6ee3. CRM crm-workspace based on 3e9e02c4 with the delivery checkpoint under integration. Staff main c384d70 matched upstream.
+- **gitBranch**: Website main 293c5689. CRM crm-workspace reviewed through c95c4133 with follow-up permissions, private-page and signed delivery checks under verification. Staff main c384d70 matched upstream.
 - **mobileDashboardDesign**: Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.
 - **nativeSource**: Staff main c384d70 pushed. The build 7 preview compatibility guard passed. No OTA release published.
 - **emulatorControl**: Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.
@@ -78,6 +78,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **selectedFollowUps**: Paired Android and browser verified the same fictional tasks. Target switches, worker notifications and device acceptance pending.
 - **privateViews**: Paired web and Expo Go verified against isolated data. View names require the optional lead_views field and capability. No live change.
 - **enquiryReview**: Local web and Staff acceptance passed using fictional records. Target and signed-device pilot remain open.
-- **delivery**: Website main 9ecb6ee3 passed hosted verification and Ubuntu installation. Delivery intentionally skipped. No evidence of active service switches or VPS installation. Keep the CRM release, shared data, schema gates and physical device distinct.
+- **delivery**: The initial website and CRM workspace passed Ubuntu, GitHub identity and verification jobs. No VPS request or activation. Never infer the live state or historical file recovery from a release branch.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

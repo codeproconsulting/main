@@ -137,7 +137,12 @@ test('branch tip, real archive, isolated build, prepared runtime, prior assets a
       if (what === 'build') await build(config, compile, process.env.PATH);
       if (what === 'check') confirmSite(config);
     };
-    const host = hostAdapter(config, { run, probe: async () => {}, policy: join(root, 'policy'), home: root });
+    const host = hostAdapter(config, {
+      run,
+      probe: async () => {},
+      policy: join(root, 'policy'),
+      home: root,
+    });
     assert.equal(await host.isTip(sha), true);
     assert.equal(await host.isTip('HEAD'), false);
     assert.equal(await host.branchTip(), sha);
@@ -178,7 +183,10 @@ test('branch tip, real archive, isolated build, prepared runtime, prior assets a
     await host.build(second);
     await host.start(second, first);
     await host.switchTo(second);
-    assert.equal(prepareRuntime(config, 'green').vars.PC_PREVIOUS_ASSETS, join(release, 'build/client/assets'));
+    assert.equal(
+      prepareRuntime(config, 'green').vars.PC_PREVIOUS_ASSETS,
+      join(release, 'build/client/assets'),
+    );
     const extra = 'f'.repeat(40);
     const extraDir = targetPath(root, extra);
     put(join(extraDir, '.proconsulting-release'), extra);
@@ -317,15 +325,23 @@ test('health requires the right release, private CRM cache policy, active form a
         fixture((r) => (r.body = '')),
       ),
     );
-    if (service === 'crm') {
+    for (const mutate of [
+      (r) => (r.headers['cache-control'] = 'public'),
+      (r) => (r.body += '<script src="https://www.googletagmanager.com/test"></script>'),
+      (r) => (r.body += '<script src="https://connect.facebook.net/test"></script>'),
+    ]) {
       await assert.rejects(
         checkHealth(
           config,
           undefined,
           sha,
-          fixture((r) => (r.headers['cache-control'] = 'public')),
+          fixture((r, path) => {
+            if (path.startsWith('/admin')) mutate(r);
+          }),
         ),
       );
+    }
+    if (service === 'crm') {
       await assert.rejects(
         checkHealth(
           config,
