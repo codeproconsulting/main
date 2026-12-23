@@ -1,8 +1,14 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # Architecture
+
+## New enquiry checks
+
+[[Sessions/2026-12-22-enquiry-review]] · The web resource and Staff endpoint share input validation and two exact, scoped queries. The read carries no write. Create checks the decision again under the existing creation and staff access locks. The original reference resolves retries before contact matching. Creation can add an initial task, then the lead, optional first education profile and completion activity. These writes are individually recoverable, not atomic.
+
+The browser posts to `/admin/manual-enquiry` and Staff posts to `/admin/mobile/v1/manual-enquiry`. Review and creation share a 32 KiB JSON limit. A separate route keeps a read request away from the older creation endpoint. A changed review will stop a new write. Matching does not prevent simultaneous submissions with different references.
 
 ## Private enquiry views · 22 December
 

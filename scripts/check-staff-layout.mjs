@@ -111,6 +111,7 @@ try {
       throw new Error('Unexpected lead review access for ' + role);
     if (role === 'owner' || role === 'counselor') {
       routes.add('/admin/leads/enquiry-A');
+      routes.add('/admin/leads?new=1');
       routes.add('/admin/pipeline');
     }
     for (const path of routes) {

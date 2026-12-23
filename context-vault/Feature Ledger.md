@@ -11,6 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| CRM-ENQUIRY-REVIEW-01 | [[Sessions/2026-12-22-enquiry-review]] | Scoped contact checks, separate entry, intake, lost reply and pending review checked locally. [[Changes/2026-12-23|Legacy test restored]]. Target and signed device pilot remain open. |
 | CRM-LEAD-VIEWS-02 | [[Sessions/2026-12-22-private-views]] | Scoped save, open, rename, conflict handling and removal checked locally on web and Staff. Optional name field and target pilot remain open. |
 | CRM-LEAD-FOLLOW-UP-BATCH-01 | [[Sessions/2026-12-22-selected-follow-ups]] | Current-page scheduling, exclusions, reminders, protected submission and labelled tasks checked on Chrome and Android Expo Go. Target, worker and physical pilot pending. |
 | CRM-LEAD-CONTINUITY-01 | [[Sessions/2026-12-22-lead-continuity]] | Web queue return, compact display, selected updates and Staff review checked with fictional data. Signed device and target acceptance remain open. |

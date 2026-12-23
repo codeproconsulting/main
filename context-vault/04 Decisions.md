@@ -1,8 +1,14 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # Decisions
+
+## A contact match requires a decision
+
+[[Sessions/2026-12-22-enquiry-review]] · Shared phone numbers and emails are common. An exact match is a reason to check earlier cases. Staff can explicitly start another enquiry. No automatic merging, reassignment, updates to existing profiles or blanket uniqueness constraint. Offline sync holds possible matches for individual review.
+
+Reuse the original submission reference when the result is uncertain. A retry of an existing case must match its original details. Two separate submissions for the same phone can represent different cases. A contact check cannot establish identity or guarantee uniqueness.
 
 ## Private shortcuts preserve applied criteria · 22 December
 

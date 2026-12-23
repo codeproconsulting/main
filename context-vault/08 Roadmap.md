@@ -4,6 +4,8 @@ updated: 2026-12-22
 ---
 # Roadmap
 
+[[Sessions/2026-12-22-enquiry-review]] covers manual entry and offline decisions. Retain an approved pilot with two staff scopes, a phone disconnect and profile inspection before wider rollout.
+
 ## Private views · 22 December
 
 [[Sessions/2026-12-22-private-views]] covers private labels, exact previews, management and return. Follow [[Session Wall]] for the active feature. Cross-account target checks and a signed update pilot remain separate.

@@ -1,8 +1,14 @@
 ---
 tags: [status, verification]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # Implementation status
+
+## Manual contact check · 22 December
+
+[[Sessions/2026-12-22-enquiry-review]] · CRM typecheck, 1,217 tests and build passed. The browser covered entry, confirmed duplicate decisions, an interrupted reply and recovery. Staff passed 670 tests, both bundle exports and the build 7 compatibility check. The Android sample added a distinct enquiry and the browser filtered it by intake. Target and signed-device acceptance remain open.
+
+[[Changes/2026-12-23|23 December evidence review]] · The uncommitted CRM files match the verified inventory. [[Sessions/2026-12-22-enquiry-review]] includes both direct legacy and reviewed-entry tests. The final Staff run passed all 671 tests.
 
 ## Private views · 22 December
 

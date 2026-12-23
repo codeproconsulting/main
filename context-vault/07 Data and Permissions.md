@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Data and permissions
 
+## Matching at intake
+
+[[Sessions/2026-12-22-enquiry-review]] · Restrict both queries by current access. A contact review returns at most six record labels and references with the matching field. The mobile queue saves a reason to recheck. It never persists the match list or approval. Recheck access and revision on submission. Education profile creation is insert only. A conflicting profile needs reconciliation.
+
 ## Saved view visibility · 22 December
 
 Only the current account manages its views. Filter previews exclude free-text queries. Names are private to the account, one line up to 64 characters. The validator rejects obvious contact strings. Staff must still omit personal data. Matching results are re-evaluated under current permissions. Keep `lead_views` private and retain the separate permission namespace. [[Sessions/2026-12-22-private-views]]

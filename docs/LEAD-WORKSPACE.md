@@ -1,5 +1,23 @@
 # Working through enquiries
 
+## Check a new contact before adding an enquiry
+
+1. In **Leads & enquiries** choose **Add enquiry**. In Staff open **Leads** and start a new enquiry. Check the assignment shown at the top. A counsellor receives their own entry. An administrator or unrestricted manager starts with an unassigned entry.
+2. Enter the customer's name, email, phone and service. Add the destination, notes and, for Education or Study Abroad when enabled, the **Study intake**. Use the same wording as the intake filter, for example `January 2028`.
+3. Select **Check contact**. This searches the exact normalized phone and email within your access. The newest six distinct matches show the matching field, destination, service, stage and reference. A family can share a phone. A spelling variation or a different phone may hide a match. No match here does not rule out an enquiry held by someone else.
+4. Inspect an existing enquiry before deciding. On the web it opens in another tab. If it is the same enquiry, use that record and leave the new form. On Staff, discard the saved draft from the edit screen once you know you no longer need it. For a genuinely different case select the separate enquiry option and confirm. This leaves the earlier record and its history unchanged.
+5. If the contact list changes, check it again. If the connection drops after you send, keep the original form and retry. **Do not start another form** to resolve an uncertain result. The web keeps the request in the current tab while the page remains open. After a reload or lost tab search Leads first and ask an administrator to check the creation activity if uncertain. Staff keeps a protected draft on this phone. Reopen it under the same account, check the original and confirm. If an error refers to an existing education profile, have an administrator review the existing entry.
+
+![Fictional web contact check](previews/contact-check.png)
+
+### When Staff is offline
+
+A previously refreshed account with offline entry enabled can keep a local draft. When queuing is available choose **Queue enquiry for later**. After reconnecting go to **More → Account and updates → Pending enquiries** and select **Sync pending enquiries**. Entries with matches pause for individual review. Open a match or explicitly confirm a separate enquiry for that item. A change in account access, a connection failure or a CRM without the required support can keep it pending. Never clear app data to resolve a pending submission.
+
+### Pilot check
+
+Use a test workspace with fictional entries. Add an Italy enquiry on web. On Staff use the same contact for Germany with a different intake. Open the existing match, return, check again and create the distinct case. Search by the two intakes. Verify one case per intake, the correct owner and an unchanged first record. Repeat offline with an existing contact and verify it pauses before creating anything. Check that another counsellor cannot see the first counsellor's records in contact checks.
+
 ## Find a record and return to it
 
 On the web open **Leads & enquiries**. In Staff open **Leads**. Apply the search and any filters, then open an enquiry. Browser Back, **Back to results** and Android Back return to the same applied search and page. Staff retains the scroll position and highlights the record. A saved change can move the enquiry out of the result. A notice explains when the lead is no longer on that page. Check the count before starting the next action.

@@ -3,23 +3,23 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-22-private-views]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-22-enquiry-review]].
 
 ## Resume here
 
-**Session:** 2026-12-22-private-views
+**Session:** 2026-12-22-enquiry-review
 
-**Active feature:** CRM-LEAD-VIEWS-02
+**Active feature:** CRM-ENQUIRY-REVIEW-01
 
 **State:** completed
 
-**Objective:** Name and manage private lead views on web and Staff with exact filter previews and safe returns
+**Objective:** Check matching enquiries before creation and preserve the study intake through web, Staff and offline recovery
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Name and manage private lead views on web and Staff with exact filter previews and safe returns
+- Check matching enquiries before creation and preserve the study intake through web, Staff and offline recovery
 
 ## Out of scope
 
@@ -29,15 +29,15 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVER | Keep views private to the signed-in staff member. Preserve existing keys, validate optional names and reject conflicting edits while allowing the same confirmed retry. | passed | Scoped server tests cover automatic labels, permission isolation, conflicts, retry, disabled naming and stale revisions. |
-| WEB | Preview exactly what will be saved. Keep the current results on save, rename, cancel or removal. Apply only a valid view and require removal confirmation. | passed | Chrome verified saving, keeping page two, opening, blocked stale tab, rename, cancel and confirmed removal from 320 to 1250 px. |
-| STAFF | Use a native list with readable names, full criteria, explicit apply and removal, guarded recovery and older server support. | passed | Android Expo Go shared browser-created views, visible criteria, rename and preservation of the active list. Component tests cover failed reads and recovery. |
-| CHECKS | Verify with paired synthetic CRM and Staff, responsive browser and Android emulator, both test suites, bundles, native compatibility and release notes. | passed | CRM typecheck, 1,212 tests, build, paired checks and 434 views passed. Staff b59a0f7 passed typecheck, lint, 663 tests, both exports and Android 1.0.5 (7) guard. |
+| SERVER | Match normalized contact keys in the current scope only. Distinguish a new enquiry from the original submission, recheck the review before writing and persist a supported intake without overwriting education data. | passed | Five server tests passed for scoped matching, changed or revoked access, education profile recovery and replay. See the linked 22 December enquiry review. |
+| WEB | Review before creation on the new lead form. Offer links to scoped records, require an explicit choice for a separate enquiry, and preserve the original request during retry. | passed | The existing browser and paired checks passed for phone-width entry, explicit separate creation, a dropped reply and retry of the original reference. |
+| STAFF | Complete the same review on Staff. Keep prepared drafts, offline pending sends, stale results and lost acknowledgements safe, with older-server fallback. | passed | Nine focused checks passed, including earlier direct client coverage, match confirmation, restart, retained drafts and older-server handling. |
+| CHECKS | Verify with focused tests, synthetic web and Staff API, a phone-width browser, Android Expo Go, both repositories and Android update compatibility. | passed | CRM typecheck, 1,217 tests, build and matching inventory. 448 browser layouts and paired Android sample passed. Staff typecheck, lint, 671 tests, both exports and build 7 guard passed. |
 
 ## Exact next actions
 
-1. M008 and W010. Check for matching contacts before manual creation, retain intake and protect the same submission on web, Staff and pending sends.
-   Files: `app/admin/manual-leads.server.ts`, `app/admin/leads.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/ManualLeadCreate.tsx`, `../Proconsulting-App/src/PendingManualEnquiries.tsx`
+1. Prepare and rehearse push-triggered delivery for the existing isolated VPS releases and give Hermes the one-time setup and rollback procedure.
+   Files: `deploy/CRM-DEPLOYMENT.md`, `deploy/HAMY-CRM-HANDOFF.md`, `deploy/ecosystem.config.cjs`, `scripts/start.mjs`
 
 2. Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.
    Files: `docs/LEAD-SHEET.md`, `deploy/CRM-DEPLOYMENT.md`
@@ -49,20 +49,21 @@ This feature is complete. On **continue**, start the next bounded session named 
 - Search must remain transient and scoped to current access. Do not restore pending changes, cache private searches on disk or retry uncertain writes.
 - A new task belongs to the existing active owner. It must not overwrite a manually entered next date or send customer communications.
 - View names need an additive optional attribute before enabling that capability on the target. Keep existing unnamed filters readable on rollback.
+- Matching contact keys can mean a shared contact. Never infer identity or merge automatically. No new lead until the reviewed choices are current. Offline work and the target release remain separate.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-22T16:48:47.081Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MThvOa/typecheck.log`
-- **passed**: `npm run test` (2026-12-22T16:49:56.138Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MThvOa/test.log`
-- **passed**: `npm run build` (2026-12-22T16:50:04.049Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MThvOa/build.log`
+- **passed**: `npm run typecheck` (2026-12-22T17:42:00.095Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JOnWJe/typecheck.log`
+- **passed**: `npm run test` (2026-12-22T17:43:07.238Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JOnWJe/test.log`
+- **passed**: `npm run build` (2026-12-22T17:43:14.756Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JOnWJe/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
-- **gitBranch**: CRM crm-workspace includes staged modules beyond main. Staff main b59a0f7 pushed and matched upstream.
+- **gitBranch**: CRM crm-workspace contains staged modules beyond main. Staff main c384d70 matched upstream.
 - **mobileDashboardDesign**: Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.
-- **nativeSource**: Staff b59a0f7 passed the 1.0.5 (7) preview compatibility guard. No update published.
+- **nativeSource**: Staff main c384d70 pushed. The build 7 preview compatibility guard passed. No OTA release published.
 - **emulatorControl**: Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.
 - **production**: No deployment by this session. The last supplied CRM checkout was detached at 6456c0d. Earlier live anonymous checks showed core routes and some missing newer endpoints. Obtain the actual served revision and use [[06 Deployment]]. Ghost and Espo remain unchanged. Live PKR and schema acceptance are pending.
 - **documentEmail**: Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.
@@ -75,5 +76,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **leadContinuity**: Verified locally with synthetic data on 22 December. Use docs/LEAD-WORKSPACE.md for a release pilot.
 - **selectedFollowUps**: Paired Android and browser verified the same fictional tasks. Target switches, worker notifications and device acceptance pending.
 - **privateViews**: Paired web and Expo Go verified against isolated data. View names require the optional lead_views field and capability. No live change.
+- **enquiryReview**: Local web and Staff acceptance passed using fictional records. Target and signed-device pilot remain open.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -1,8 +1,14 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # Deployment
+
+## Manual entry and Staff sync
+
+[[Sessions/2026-12-22-enquiry-review]] · Follow the [API-first release and rollback steps](../deploy/CRM-DEPLOYMENT.md#contact-checks-and-intake-at-manual-entry). Check lookup indexes, profile permissions, intake filters and offline capabilities before the pilot. Keep the working CRM and earlier Staff routes until devices have synced. No target, OTA or new binary change confirmed.
+
+The new contact flow follows CRM `e140b9e0` and uses Staff `c384d70`. The Android compatibility result covers the preview runtime only. Resolve pending reviews before downgrade. Preserve app storage if older code cannot read a newer draft. [[Changes/2026-12-23|Verification limits]]
 
 ## Optional private view names · 22 December
 

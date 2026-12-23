@@ -37,6 +37,7 @@ export default [
     index("admin/overview.tsx"),
     route("staff-app", "admin/staff-app.tsx"),
     route("leads", "admin/leads.tsx"),
+    route("manual-enquiry", "admin/manual-enquiry.ts"),
     route("follow-up-owners", "admin/follow-up-owners.ts"),
     route("csv-review", "admin/csv-review.tsx"),
     route("csv-discovery-api", "admin/csv-discovery-api.ts"),

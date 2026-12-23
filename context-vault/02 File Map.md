@@ -1,8 +1,14 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # File map
+
+## Enquiry intake and contact review
+
+[[Sessions/2026-12-22-enquiry-review]] · `app/admin/manual-entry.tsx` and `manual-enquiry.ts` handle browser entry. `manual-enquiry.server.ts`, `manual-review.server.ts` and `manual-leads.server.ts` serve web and `mobile-api.ts`. Staff uses `ManualLeadCreate.tsx`, `ui/EnquiryMatches.tsx`, `PendingManualEnquiries.tsx` and `sync-queued-manual-enquiries.ts`. See [operator steps](../docs/LEAD-WORKSPACE.md).
+
+Use `tests/manual-leads.test.mjs` for access changes and recovery, `scripts/check-lead-continuity.mjs` for a lost reply, `scripts/check-paired-preview.mjs` for cross-client results and `scripts/check-staff-layout.mjs` for control measurements. [[Changes/2026-12-23|Coverage review]] records the restored legacy client test alongside reviewed creation.
 
 ## Private views · 22 December
 

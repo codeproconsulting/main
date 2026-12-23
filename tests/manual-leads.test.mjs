@@ -12,7 +12,7 @@ const counselor={$id:'synthetic-counselor',role:'counselor',active:true};
 const errorStatus=status=>error=>error instanceof Response&&error.status===status;
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
 let noteRevisions,claimService,bookingService,firstContact,contactAttempt;
-let vite,manual,crm,views,bulk,bulkFollowUps,offlineFollowUp,routing,worker,teamQueues,operations,consultations,documentWorkflow,leads,activities,profiles,queries,options,dependencies;
+let vite,manual,entryReview,crm,views,bulk,bulkFollowUps,offlineFollowUp,routing,worker,teamQueues,operations,consultations,documentWorkflow,leads,activities,profiles,queries,options,dependencies;
 
 function form(changes={}){
  const fields=new FormData();
@@ -27,6 +27,7 @@ before(async()=>{
  Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_DATABASE_ID:'synthetic',APPWRITE_API_KEY:'synthetic'});
  vite=await createServer({configFile:false,root,resolve:{alias:{'~':root+'app'}},server:{middlewareMode:true,hmr:false,ws:false},logLevel:'error'});
  manual=await vite.ssrLoadModule('/app/admin/manual-leads.server.ts');
+ entryReview=await vite.ssrLoadModule('/app/admin/manual-review.server.ts');
  crm=await vite.ssrLoadModule('/app/admin/crm.server.ts');
  noteRevisions=await vite.ssrLoadModule('/app/admin/note-revisions.server.ts');
  claimService=await vite.ssrLoadModule('/app/admin/lead-claim.server.ts');
@@ -74,12 +75,14 @@ before(async()=>{
   if(request.method==='DELETE')return new Response(null,{status:store.delete(id)?204:404});
   const {data,documentId,permissions}=JSON.parse(request.body);
   if(request.method==='POST'){
+   if(collection==='education_profiles'&&options.failEducation)return Response.json({},{status:400});
    if(collection==='activities'&&options.failAudit)return Response.json({}, {status:options.auditStatus||503});
    if(collection==='tasks'&&options.failTaskCreate)return Response.json({}, {status:options.failTaskCreate});
    assert.deepEqual(permissions,[]);
    if(store.has(documentId))return Response.json({}, {status:409});
    const row={...data,$id:documentId,...(collection==='activities'&&['Contact attempt logged','Offline follow-up change requested'].includes(data.event)?{$createdAt:'2030-01-01T10:00:00.000Z'}:{})};
    store.set(documentId,row);
+   if(collection==='education_profiles'&&options.loseIntakeAck)throw Error('Lost profile response');
    if(collection==='tasks'&&options.loseTaskCreateAck)throw new Error('Synthetic lost acknowledgement');
    if(collection==='leads'&&options.loseAck||collection==='activities'&&options.loseNoteAck&&data.event==='Note corrected'||collection==='activities'&&options.loseContactAck&&data.event==='Contact attempt logged')throw new Error('Synthetic lost acknowledgement');
    return Response.json(row);
@@ -2407,4 +2410,108 @@ test('legacy converted views keep their removal key but cannot produce a second 
    await views.changeLeadView(manager,'remove',old.stage,'',undefined,{revision:old.revision});
    assert.deepEqual(await views.leadViews(manager),[]);
  }finally{delete process.env.CRM_LEAD_VIEW_NAMES_ENABLED;}
+});
+
+test('entry review uses current owner, minimal exact keys and unique matches',async()=>{
+  const first=await manual.createManualLead(counselor,form({notes:'Internal note'}));
+  const other=await manual.createManualLead(manager,form());
+  const candidate=form({submissionId:token.slice(0,-1)+'b',phone:'0044 20 1234 5678',email:'lead@example.invalid'});
+  options.strictQueue=true;
+  const checked=await entryReview.reviewManualLead(counselor,candidate);
+  assert.deepEqual(checked.matches.map(m=>[m.id,m.match]),[[first.$id,'both']]);
+  assert.deepEqual(Object.keys(checked.matches[0]).sort(),['country','id','match','name','service','stage']);
+  assert.ok(!JSON.stringify(checked).includes(other.$id));
+  assert.equal(checked.assignment,'self');
+  assert.equal(checked.submitted,false);
+  assert.equal(checked.more,false);
+  assert.equal(activities.size,2);
+  const byPhone=await entryReview.reviewManualLead(manager,form({submissionId:token.slice(0,-1)+'b',email:'fixture@example.invalid'}));
+  assert.equal(byPhone.matches.length,2);
+  assert.ok(byPhone.matches.every(m=>m.match==='phone'));
+  const byEmail=await entryReview.reviewManualLead(manager,form({submissionId:token.slice(0,-1)+'b',phone:'2025550100'}));
+  assert.ok(byEmail.matches.every(m=>m.match==='email'));
+  assert.equal(byEmail.matches.length,2);
+  await assert.rejects(()=>entryReview.reviewManualLead({...manager,managerScope:'team',teamId:'test'},candidate),errorStatus(403));
+  await assert.rejects(()=>entryReview.reviewManualLead({...manager,role:'editor'},candidate),errorStatus(403));
+  await assert.rejects(()=>entryReview.reviewManualLead(manager,form({email:'a@b@example.invalid'})),errorStatus(400));
+  await assert.rejects(()=>entryReview.reviewManualLead(manager,form({phone:'xx'})),errorStatus(400));
+});
+test('changed details, account, visible contacts and versions invalidate a review without creating any lead',async()=>{
+  const input=form({submissionId:token.slice(0,-1)+'b'});
+  const approved=async()=>({revision:(await entryReview.reviewManualLead(counselor,input)).revision,separate:true});
+  const original=await approved();
+  await assert.rejects(()=>manual.createManualLead(counselor,form({submissionId:input.get('submissionId'),notes:'Change'}),original),errorStatus(422));
+  await assert.rejects(()=>manual.createManualLead(manager,input,original),errorStatus(422));
+  const added=await manual.createManualLead(counselor,form());
+  await assert.rejects(()=>manual.createManualLead(counselor,input,original),errorStatus(422));
+  const after=await approved();
+  await assert.rejects(()=>manual.createManualLead(counselor,input,{...after,separate:false}),errorStatus(422));
+  leads.get(added.$id).version++;
+  await assert.rejects(()=>manual.createManualLead(counselor,input,after),errorStatus(422));
+  assert.equal(leads.size,1);assert.equal(activities.size,1);
+  const fresh=await approved();
+  const both=await Promise.all([manual.createManualLead(counselor,input,fresh),manual.createManualLead(counselor,input,fresh)]);
+  assert.equal(both[0].$id,both[1].$id);
+  assert.equal(leads.size,2);
+  assert.ok(!leads.get(added.$id).duplicateOf);
+  const done=await entryReview.reviewManualLead(counselor,input);
+  assert.equal(done.submitted,true);assert.deepEqual(done.matches,[]);
+  assert.equal(JSON.parse(activities.get(both[0].$id).details).separate,true);
+  assert.equal((await manual.createManualLead(counselor,input,{revision:done.revision,separate:false})).$id,both[0].$id);
+  assert.equal(leads.size,2);
+});
+test('review is bounded and denies a revocation during the contact lookup',async()=>{
+  for(let i=0;i<9;i++)await manual.createManualLead(counselor,form({submissionId:token.slice(0,-1)+i}));
+  const pending=await entryReview.reviewManualLead(counselor,form());
+  assert.equal(pending.matches.length,6);assert.equal(pending.more,true);
+  let entered,finish;
+  const gate=new Promise(done=>entered=done);
+  options.pause={collection:'leads',method:'GET',enter:entered,wait:new Promise(done=>finish=done)};
+  const read=entryReview.reviewManualLead(counselor,form());
+  await gate;profiles.get(counselor.$id)&&profiles.set(counselor.$id,{...counselor,revocationPending:true});finish();
+  await assert.rejects(read,errorStatus(403));
+});
+test('manual study intake reaches the education profile once and replay respects later adviser edits',async()=>{
+  const input=form({intake:'Autumn 2030',country:'Italy',notes:'Synthetic note'});
+  await assert.rejects(()=>entryReview.reviewManualLead(counselor,input),errorStatus(409));
+  process.env.CRM_EDUCATION_PROFILE_ENABLED='true';
+  try{
+    dependencies.education_profiles=new Map();
+    await assert.rejects(()=>entryReview.reviewManualLead(counselor,form({service:'Visit Visa',intake:'Autumn'})),errorStatus(400));
+    await assert.rejects(()=>entryReview.reviewManualLead(counselor,form({intake:'a'.repeat(201)})),errorStatus(400));
+    const review=await entryReview.reviewManualLead(counselor,input);
+    const approval={revision:review.revision,separate:false};
+    options.loseAck=true;options.loseIntakeAck=true;
+    const lead=await manual.createManualLead(counselor,input,approval);
+    assert.equal(lead.owner,counselor.$id);
+    assert.deepEqual(JSON.parse(lead.details),{notes:'Synthetic note',targetIntake:'Autumn 2030'});
+    const profile=dependencies.education_profiles.get(lead.$id);
+    assert.equal(profile.intake,'Autumn 2030');assert.equal(profile.targetCountries,'Italy');
+    assert.equal(profile.version,1);
+    profile.intake='Updated term';profile.version=2;
+    await manual.createManualLead(counselor,input,approval);
+    assert.equal(profile.intake,'Updated term');
+    assert.equal(dependencies.education_profiles.size,1);
+    assert.equal(activities.size,1);
+    assert.ok(!JSON.stringify(activities.get(lead.$id)).includes('Autumn 2030'));
+  }finally{delete process.env.CRM_EDUCATION_PROFILE_ENABLED;}
+});
+test('definite profile rejection keeps original lead and retry completes missing profile and activity with one task',async()=>{
+  process.env.CRM_EDUCATION_PROFILE_ENABLED='true';process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED='true';
+  try{
+    dependencies.education_profiles=new Map();
+    const input=form({intake:'Autumn 2030',country:'Italy'});
+    const review=await entryReview.reviewManualLead(counselor,input);
+    const approval={revision:review.revision,separate:false};
+    options.failEducation=true;
+    await assert.rejects(()=>manual.createManualLead(counselor,input,approval),errorStatus(503));
+    assert.equal(leads.size,1);assert.equal(dependencies.tasks.size,1);assert.equal(dependencies.education_profiles.size,0);
+    assert.equal([...activities.values()][0].event,'Manual lead creation requested');
+    options.failEducation=false;
+    const row=await manual.createManualLead(counselor,input,approval);
+    assert.equal(leads.size,1);assert.equal(dependencies.tasks.size,1);
+    assert.equal(dependencies.education_profiles.get(row.$id).intake,'Autumn 2030');
+    assert.equal(activities.get(row.$id).event,'Manual lead created');
+    assert.equal(JSON.parse(activities.get(row.$id).details).initialDue,row.nextFollowUp);
+  }finally{delete process.env.CRM_EDUCATION_PROFILE_ENABLED;delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
 });

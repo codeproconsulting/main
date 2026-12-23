@@ -63,6 +63,8 @@ import {taskTypes} from "./domain";
 import {saveTaskEscalation,taskEscalationSettings} from "./task-escalation.server";
 import {leadViews,changeLeadView,describeViews,viewNamesEnabled,viewQueryFor} from "./lead-views.server";
 import {createManualLead} from "./manual-leads.server";
+import {manualEntryRequest} from "./manual-enquiry.server";
+import {entryOptions} from "./manual-review.server";
 import {leadServices} from "~/lib/lead-contact";
 import {enquiryFields, espoFields, importedFollowUps, leadSheetFields} from "./enquiry-profile";
 import { documentChecklist,documentCategories,documentLimit,documentStatuses,documentState,expiryDay } from "./document-domain";
@@ -415,7 +417,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       return reply({available:contactMasterEnabled(),master:await contactMasterFor(staff,id)});
     }
     if(params.resource === "claim-queue")return reply(await unassignedClaimQueue(await mobileStaff(request),queuePage(new URL(request.url).searchParams.get("page"))));
-    if(params.resource === "identity"){const staff=await mobileStaff(request);return reply({staffId:staff.$id,role:staff.role});}
+    if(params.resource === "identity"){
+      const staff=await mobileStaff(request);
+      const includeEntry=new URL(request.url).searchParams.get("entry")==="1"&&canUseCRM(staff);
+      return reply({staffId:staff.$id,role:staff.role,...(includeEntry?entryOptions(true):{})});
+    }
     if(params.resource === "case-reminders")return reply(await caseReminderSettings(await mobileStaff(request),recordId(request,"application")));
     if(params.resource === "duplicate-preview"){
       if(process.env.CRM_MOBILE_DUPLICATE_REVIEW_ENABLED!=="true")return reply({error:"Duplicate review is not enabled."},404);
@@ -523,14 +529,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         ...(detailed?{viewReviewAvailable:true,viewNamesAvailable:viewNamesEnabled()}:{}),
         ...(expanded?{expandedAvailable:true}:{}),...(permissionViews?{permissionViewsAvailable:true}:{})});
     }
-    if(params.resource === "offline-manual-lead"){
-      if(process.env.CRM_OFFLINE_MANUAL_LEAD_ENABLED!=="true"||process.env.CRM_OFFLINE_MANUAL_LEAD_QUEUE_ENABLED!=="true")return reply({error:"Offline enquiries are unavailable."},404);
-      if(request.method!=="POST")return reply({error:"Method not allowed."},405);const staff=await mobileStaff(request);if(!isJson(request))return reply({error:"Expected JSON."},415);const raw=await (await boundedBody(request,32768,"Offline enquiry")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null),fields=["submissionId","name","email","phone","service","country","notes","expectedAssignment"];if(!body||!fields.every(key=>typeof body[key]==="string")||!["self","unassigned"].includes(body.expectedAssignment))return reply({error:"Invalid offline enquiry."},400);const form=new FormData();for(const key of fields)form.set(key,body[key]);const lead=await createManualLead(staff,form);return reply({id:lead.$id,confirmed:true});
-    }
+    if(params.resource === "manual-enquiry") return reply({error:"Use POST."},405);
+    if(params.resource === "offline-manual-lead")return reply({error:"Use POST."},405);
     if(params.resource === "manual-lead"){
       const staff=await mobileStaff(request);
       if(!staff.active||!canUseCRM(staff))return reply({error:"Your account does not have access."},403);
-      return reply({submissionId:randomUUID(),services:leadServices,assignment:canManage(staff)?"unassigned":"self"});
+      return reply({submissionId:randomUUID(),services:leadServices,assignment:canManage(staff)?"unassigned":"self",...entryOptions(true)});
     }
     if(params.resource==='team-case-review-reminders'){
       if(!teamCaseReviewEnabled())return reply({error:'Team review reminders are unavailable.'},404);
@@ -858,7 +862,8 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       partnerSettingsAvailable:canManage(staff)&&process.env.CRM_PARTNER_DIRECTORY_ENABLED==="true"&&process.env.CRM_MOBILE_PARTNER_SETTINGS_ENABLED==="true",
       messageTemplateSettingsAvailable:canManage(staff)&&process.env.CRM_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_MOBILE_MESSAGE_TEMPLATE_SETTINGS_ENABLED==="true",
       customFieldSettingsAvailable:canManage(staff)&&process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&process.env.CRM_MOBILE_CUSTOM_FIELD_SETTINGS_ENABLED==="true",csvReviewAvailable:["owner","admin"].includes(staff.role)&&process.env.CRM_CSV_REVIEW_ENABLED==="true"&&process.env.CRM_MOBILE_CSV_REVIEW_ENABLED==="true",personalConsultationsAvailable:staff.role==="counselor"&&process.env.CRM_PERSONAL_CONSULTATIONS_ENABLED==="true",routingSpecialtiesAvailable:canManage(staff)&&process.env.CRM_ROUTING_SPECIALTIES_ENABLED==="true"&&process.env.CRM_MOBILE_ROUTING_SPECIALTIES_ENABLED==="true",bulkLeadsAvailable:canManage(staff)&&process.env.CRM_MOBILE_BULK_LEADS_ENABLED==="true",bulkLeadPageAvailable:canManage(staff)&&process.env.CRM_MOBILE_BULK_LEADS_ENABLED==="true",permissionFilterAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED==="true",communicationReviewAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_REVIEW_ENABLED==="true"&&process.env.CRM_MOBILE_COMMUNICATION_REVIEW_ENABLED==="true",intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_INTAKE_FILTER_ENABLED==="true",...(canManage(staff)&&process.env.CRM_DOCUMENT_READINESS_REPORT_ENABLED==="true"&&process.env.CRM_MOBILE_DOCUMENT_READINESS_REPORT_ENABLED==="true"&&process.env.CRM_CASE_CHECKLISTS_ENABLED==="true"&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true"?{documentReadinessAvailable:true}:{}),...(canManage(staff)&&process.env.CRM_APPLICATION_COHORTS_ENABLED==="true"&&process.env.CRM_MOBILE_APPLICATION_COHORTS_ENABLED==="true"?{applicationCohortsAvailable:true}:{}),...(canManage(staff)&&process.env.CRM_COHORT_CONVERSION_ENABLED==="true"&&process.env.CRM_MOBILE_COHORT_CONVERSION_ENABLED==="true"?{cohortConversionAvailable:true}:{}),...(canManage(staff)&&process.env.CRM_STAGE_AGE_REPORT_ENABLED==="true"&&process.env.CRM_MOBILE_STAGE_AGE_REPORT_ENABLED==="true"?{stageAgeReportAvailable:true}:{}),lostReasonReportAvailable:canManage(staff)&&process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_LOST_REASON_REPORT_ENABLED==="true"&&process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED==="true",nextActionReviewAvailable:canManage(staff)&&process.env.CRM_NEXT_ACTION_ENABLED==="true"&&process.env.CRM_MOBILE_NEXT_ACTION_ENABLED==="true",tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAG_FILTER_ENABLED==="true",teamFilterAvailable:canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED==="true",bulkFollowUpsAvailable:canManage(staff)&&mobileFollowUpBatch(),bulkFollowUpPageAvailable:canManage(staff)&&mobileFollowUpBatch(),sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",tagBulkAvailable:canManage(staff)&&process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true",inactivitySettingsAvailable:canManage(staff)&&process.env.CRM_INACTIVITY_REVIEW_ENABLED==="true"&&process.env.CRM_MOBILE_INACTIVITY_REVIEW_ENABLED==="true",escalationSettingsAvailable:canManage(staff),claimAvailable:staff.role==="counselor"&&process.env.CRM_LEAD_CLAIM_ENABLED==="true",updatedAt, timezoneProfile, agenda, deadlines, applications,
-      ...(manualPool?{offlineManualLead:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,submissionId:manualPool[0],...(manualPool.length>1?{submissionIds:manualPool,queueAvailable:true}:{}),services:leadServices,assignment:canManage(staff)?"unassigned":"self"}}:{}),
+      ...entryOptions(true),
+      ...(manualPool?{offlineManualLead:{...entryOptions(true),staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,submissionId:manualPool[0],...(manualPool.length>1?{submissionIds:manualPool,queueAvailable:true}:{}),services:leadServices,assignment:canManage(staff)?"unassigned":"self"}}:{}),
       ...(process.env.CRM_OFFLINE_LEAD_EDIT_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineLeadEdits")==="1"?{offlineLeadEdits:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,stages,forms:leads.documents.filter(lead=>lead.owner===staff.$id&&Number.isSafeInteger(lead.version)&&lead.version>0).map(lead=>({leadId:lead.$id,leadVersion:lead.version,submissionId:randomUUID()}))}}:{}),
       ...(process.env.CRM_OFFLINE_FOLLOW_UP_CREATE_ENABLED==="true"&&new URL(request.url).searchParams.get("offlineCreateFollowUps")==="1"?{offlineCreateFollowUps:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,forms:leads.documents.filter(lead=>lead.owner&&!['Archived','Lost','Not eligible'].includes(lead.stage)&&Number.isSafeInteger(lead.version)&&lead.version>0).map(lead=>({leadId:lead.$id,leadVersion:lead.version,submissionId:randomUUID()}))}}:{}),
       ...(offlineAppointments?{offlineAppointments:{staffId:staff.$id,expiresAt:Date.parse(updatedAt)+86400000,...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'?{serviceTypes:leadServices}:{}),forms:offlineAppointments.filter(form=>form!==null)}}:{}),
@@ -1398,6 +1403,12 @@ export function action({ request, params }: ActionFunctionArgs) {
       try{await changeLeadView(staff,body.operation,body.stage,body.priority,body.filters,{name:body.name,revision:body.revision});}
       catch(error){if(error instanceof AppwriteError&&error.status===404)return reply({error:"Saved views are unavailable. Ask an administrator to check the CRM setup."},503);throw error;}
       return reply({saved:true});
+    }
+    if(params.resource === "manual-enquiry"){
+      if(request.method!=="POST")return reply({error:"Use POST."},405);
+      const staff=await mobileStaff(request);
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      return reply(await manualEntryRequest(staff,request,true));
     }
     if(params.resource === "offline-manual-lead"){
       if(process.env.CRM_OFFLINE_MANUAL_LEAD_ENABLED!=="true"||process.env.CRM_OFFLINE_MANUAL_LEAD_QUEUE_ENABLED!=="true")return reply({error:"Offline enquiries are unavailable."},404);

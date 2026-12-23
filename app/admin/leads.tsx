@@ -11,11 +11,10 @@ import { useLeadList } from "./lead-continuity";
 import { LeadBatch, PageFields } from "./lead-batch";
 import { leadTeamFilterOptions } from "./lead-team-filter.server";
 import { randomUUID } from "node:crypto";
-import { useState } from "react";
+import { ManualEnquiry } from "./manual-entry";
 import { Form, Link, data, redirect, useActionData, useLoaderData } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { leadServices } from "~/lib/lead-contact";
 import { requireStaff, sameOrigin } from "./auth.server";
 import {
   canManage,
@@ -36,7 +35,7 @@ import {
   viewNamesEnabled,
   viewQueryFor,
 } from "./lead-views.server";
-import { createManualLead } from "./manual-leads.server";
+import { entryOptions } from "./manual-review.server";
 import { ActionError, Empty, PageHeading, Submit } from "./ui";
 
 function pageNumber(value: string | null) {
@@ -158,6 +157,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     page,
     create,
     submissionId: create ? randomUUID() : "",
+    entryIntake: create && entryOptions().intakeAvailable,
     manager: canManage(staff),
     teamOnly: isRestrictedManager(staff),
     claimAvailable: staff.role === "counselor" && process.env.CRM_LEAD_CLAIM_ENABLED === "true",
@@ -212,8 +212,7 @@ export async function action({ request }: ActionFunctionArgs) {
     }
     if (intent === "create") {
       if (isRestrictedManager(staff)) throw new Response("Access denied", { status: 403 });
-      const lead = await createManualLead(staff, form);
-      return redirect(`/admin/leads/${lead.$id}`);
+      throw new Response("The form changed. Check for matching enquiries in the current form before submitting.",{status:409});
     }
     if (intent === "save-view" || intent === "rename-view" || intent === "remove-view") {
       const stage = field(form, "stage", 50);
@@ -396,56 +395,6 @@ export async function action({ request }: ActionFunctionArgs) {
   }
 }
 
-function NewLeadForm({ submissionId, manager }: { submissionId: string; manager: boolean }) {
-  const [stableId] = useState(submissionId);
-  return (
-    <section className="crm-panel crm-padded">
-      <h2>Add an enquiry</h2>
-      <p>
-        {manager
-          ? "The lead starts unassigned. Assign it from the lead page."
-          : "The lead will be assigned to you."}
-      </p>
-      <Form method="post" className="crm-form">
-        <input type="hidden" name="intent" value="create" />
-        <input type="hidden" name="submissionId" value={stableId} />
-        <div className="crm-two-col">
-          <label>
-            Full name
-            <input name="name" autoComplete="off" maxLength={200} required />
-          </label>
-          <label>
-            Email
-            <input name="email" type="email" autoComplete="off" maxLength={254} required />
-          </label>
-          <label>
-            Phone
-            <input name="phone" type="tel" autoComplete="off" maxLength={80} required />
-          </label>
-          <label>
-            Service
-            <select name="service">
-              {leadServices.map((service) => (
-                <option key={service}>{service}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Destination (optional)
-            <input name="country" maxLength={150} />
-          </label>
-        </div>
-        <label>
-          Enquiry notes (optional)
-          <textarea name="notes" maxLength={4000} rows={3} />
-        </label>
-        <div>
-          <Submit>Add lead</Submit> <Link to="/admin/leads">Cancel</Link>
-        </div>
-      </Form>
-    </section>
-  );
-}
 
 function RoutingSpecialtiesForm({
   member,
@@ -558,6 +507,7 @@ export default function Leads() {
     intake: intakeFilter,
     permission: permissionFilter,
   });
+  if (initial.create) return <ManualEnquiry submissionId={initial.submissionId} manager={initial.manager} intakeAvailable={initial.entryIntake}/>;
   if (waiting)
     return (
       <p className="crm-panel crm-padded" role="status">
@@ -765,7 +715,6 @@ export default function Leads() {
           />
         )}
       </div>
-      {initial.create && <NewLeadForm submissionId={initial.submissionId} manager={initial.manager} />}
       <section className="crm-panel crm-lead-view">
         <Form
           method="post"

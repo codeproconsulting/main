@@ -299,6 +299,80 @@ try {
   await page.waitForFunction(() => document.activeElement?.closest("tr")?.id === "enquiry-enquiry-A");
   assert.deepEqual(errors, []);
   console.log("Counselor return and manager-only controls passed.");
+
+  await page.getByRole("link",{name:"Add enquiry",exact:true}).click();
+  await button("Check contact").waitFor();
+  const entry=page.locator(".entry-workspace");
+  const fillEntry=async(country)=>{
+    for(const [key,value] of Object.entries({
+      name:"Synthetic browser entry",email:"training-create@example.invalid",phone:"+1 202 555 0136",
+      country,intake:"Autumn 2030",notes:"Private mock entry for testing"
+    }))await entry.locator('[name="'+key+'"]').fill(value);
+  };
+  const checkWidths=async()=>{
+    for(const width of [320,390,768,1024,1250]){
+      await page.setViewportSize({width,height:800});
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+      assert.equal(await entry.locator("button").evaluateAll(buttons=>buttons.every(el=>el.scrollWidth<=el.clientWidth+1)),true);
+    }
+  };
+  await fillEntry("Italy");
+  await entry.locator('[name="phone"]').fill("abc");
+  await button("Check contact").click();
+  await entry.getByText(/Check the name, email and phone/).waitFor();
+  await entry.locator('[name="phone"]').fill("+1 202 555 0136");
+  await entry.getByRole("link",{name:/Leads & enquiries/}).click();
+  await button("Stay here").click();
+  await button("Check contact").click();
+  await button("Create enquiry").waitFor();
+  await checkWidths();
+  const attempts=[];
+  const loseOne=async route=>{
+    const request=route.request(),data=request.postDataJSON();
+    if(data.operation!=="create")return route.continue();
+    attempts.push(data.submissionId);
+    if(attempts.length===1){
+      const response=await route.fetch();
+      assert.equal(response.status(),200);
+      await response.dispose();
+      return route.abort("failed");
+    }
+    return route.continue();
+  };
+  await page.route("**/admin/manual-enquiry",loseOne);
+  await button("Create enquiry").click();
+  await button("Retry same enquiry").waitFor();
+  assert.equal(await entry.locator('[name="email"]').isDisabled(),true);
+  await button("Retry same enquiry").click();
+  await page.waitForURL(/\/leads\/[a-f0-9]{36}$/);
+  assert.equal(attempts.length,2);
+  assert.equal(attempts[0],attempts[1]);
+  await page.unroute("**/admin/manual-enquiry",loseOne);
+  await page.getByText("Autumn 2030",{exact:true}).first().waitFor();
+  const original=page.url();
+  await page.goto(origin+"/admin/leads?new=1");
+  await fillEntry("Germany");
+  await button("Check contact").click();
+  await entry.getByText("1 possible match").waitFor();
+  assert.equal(await button("Create separate enquiry").isDisabled(),true);
+  assert.equal(new URL(await entry.locator("li a").first().getAttribute("href"),origin).href,original);
+  await entry.locator('[name="intake"]').fill("January 2031");
+  assert.equal(await entry.locator("li").count(),0);
+  await button("Check contact").click();
+  await entry.getByText("1 possible match").waitFor();
+  await checkWidths();
+  await entry.getByRole("checkbox").check();
+  await button("Create separate enquiry").click();
+  await page.waitForURL(/\/leads\/[a-f0-9]{36}$/);
+  assert.notEqual(page.url(),original);
+  await page.getByText("January 2031",{exact:true}).first().waitFor();
+  await page.goto(origin+"/admin/leads?intake=January%202031");
+  await page.getByText("Synthetic browser entry",{exact:true}).first().waitFor();
+  assert.equal(await page.locator(".crm-lead-table [data-contact]").count(),1);
+  assert.equal(await page.evaluate(()=>[JSON.stringify(history.state),JSON.stringify(localStorage),JSON.stringify(sessionStorage)].some(x=>x.includes("training-create@example.invalid"))),false);
+  assert.deepEqual(errors,[]);
+  console.log("Manual entry, invalid contact, guarded exit, one lost acknowledgement, duplicate decision and intake passed.");
 } finally {
   await browser?.close();
   if (preview.connected) preview.disconnect();

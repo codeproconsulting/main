@@ -14,7 +14,7 @@ export function enquiryFields(raw: string) {
   const value=values[key];
   if (!["string","number","boolean"].includes(typeof value) || value===null || value===undefined) return [];
   const text=String(value).trim();
-  return text ? [{key,label:key.replace(/([A-Z])/g," $1"),value:text.slice(0,key==="notes"||key==="message"?4000:1000)}] : [];
+  return text ? [{key,label:key==="targetIntake"?"Study intake":key.replace(/([A-Z])/g," $1"),value:text.slice(0,key==="notes"||key==="message"?4000:1000)}] : [];
  });
 }
 

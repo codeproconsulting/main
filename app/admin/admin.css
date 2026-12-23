@@ -605,3 +605,46 @@
   .crm-shell .view-actions .crm-button { font-size:13px; padding-inline:10px; white-space:nowrap }
   .crm-shell .view-line >.crm-button { width:100% }
 }
+
+/* An enquiry and its live, private contact review form a single task. */
+.crm-shell .entry-workspace { max-width:1140px; margin-inline:auto; color:var(--crm-ink) }
+.crm-shell .entry-workspace :is(h1,h2,legend) { color:var(--crm-navy); font-weight:700 }
+.crm-shell .entry-back,.crm-shell .entry-title,.crm-shell .entry-review h2,.crm-shell .entry-fields legend span,.crm-shell .entry-check li a,.crm-shell .entry-clear { display:flex; gap:8px; align-items:center }
+.crm-shell .entry-workspace svg {flex-shrink:0}
+.crm-shell .entry-back {color:var(--crm-blue); min-height:40px; font-size:14px; width:fit-content}
+.crm-shell .entry-title {flex-wrap:wrap; justify-content:space-between; margin:5px 0 20px}
+.crm-shell .entry-title h1 {font-size:26px; letter-spacing:-.6px; line-height:1.2}
+.crm-shell .entry-title span {padding:6px 10px; border-radius:6px; background:color-mix(in srgb,var(--crm-accent) 8%,white); color:var(--crm-navy); font-size:14px; font-weight:600}
+.crm-shell .entry-layout { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr); align-items:start; gap:20px }
+.crm-shell .entry-layout :is(.crm-panel,fieldset,label,.entry-pair) { margin:0; min-width:0 }
+.crm-shell .entry-fields { display:grid; gap:22px; padding:clamp(16px,2vw,24px) }
+.crm-shell .entry-fields fieldset { padding:0; border:0; gap:15px }
+.crm-shell .entry-fields legend { padding:0 0 15px; width:100%; font-size:17px }
+.crm-shell .entry-fields fieldset+fieldset legend { padding-top:20px; border-top:1px solid var(--crm-line) }
+.crm-shell .entry-fields legend svg { color:var(--crm-blue) }
+.crm-shell .entry-fields fieldset+fieldset svg {color:var(--crm-accent)}
+.crm-shell .entry-fields :is(input,textarea,select) { min-width:0; font-size:16px; min-height:44px; font-weight:400; color:var(--crm-ink) }
+.crm-shell .entry-pair {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:14px}
+.crm-shell .entry-review h2 { background:var(--crm-navy); color:white; font-size:17px; padding:17px 20px }
+.crm-shell .entry-review:focus-visible {outline:2px solid var(--crm-blue);outline-offset:3px}
+.crm-shell .entry-review {scroll-margin-top:90px; overflow-wrap:anywhere}
+.crm-shell .entry-check { display:grid; padding:18px; gap:14px; font-size:14px; line-height:1.48 }
+.crm-shell .entry-check :is(p,ul) { margin:0 }
+.crm-shell .entry-check .entry-proposal {min-width:0;background:color-mix(in srgb,var(--crm-blue) 6%,white);color:var(--crm-navy); border-radius:8px;padding:12px}
+.crm-shell .entry-check .crm-button { width:100%; min-height:44px; font-size:14px; padding-inline:8px }
+.crm-shell .entry-check ul {list-style:none; padding:0}
+.crm-shell .entry-check li {display:grid; gap:2px; padding:8px 0 12px; border-block-start:1px solid var(--crm-line)}
+.crm-shell .entry-check li a {color:var(--crm-blue); min-height:38px; font-size:15px; font-weight:650; justify-content:space-between}
+.crm-shell .entry-check li a:hover,.crm-shell .entry-back:hover { text-decoration:underline }
+.crm-shell .entry-hint,.crm-shell .entry-check small {font-size:13px; color:var(--crm-muted)}
+.crm-shell .entry-check .entry-separate { display:flex; gap:10px; align-items:flex-start; padding-block:6px; cursor:pointer; font-weight:550 }
+.crm-shell .entry-separate input[type=checkbox] { width:19px; height:19px; min-height:19px; margin-top:2px; flex-shrink:0; accent-color:var(--crm-blue) }
+.crm-shell .entry-exit {position:sticky;top:6px;z-index:3;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px}
+.crm-shell .entry-exit p {flex:1 1 240px}
+@media(max-width:1030px) {
+  .crm-shell .entry-layout {grid-template-columns:minmax(0,1fr);gap:14px}
+  .crm-shell .entry-title h1 {font-size:22px}
+  .crm-shell .entry-title {margin-bottom:14px}
+  .crm-shell .entry-fields {gap:16px}
+  .crm-shell .entry-check {padding:16px;gap:12px}
+}
