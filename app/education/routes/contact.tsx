@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useFetcher, useLocation } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -216,15 +216,15 @@ export async function action({ request }: ActionFunctionArgs) {
 
     const saved = saveApplicant(applicantData);
     return { success: true, applicant: saved };
-  } catch (error) {
-    console.error("Action error:", error);
-    return { success: false, error: "Failed to submit assessment" };
+  } catch {
+    return { success: false, error: "We couldn’t save your assessment. Your details are still here. Please try again shortly." };
   }
 }
 
 export default function Contact() {
   const fetcher = useFetcher<{ success: boolean; applicant?: Applicant; error?: string }>();
-  const isSubmitting = fetcher.state === "submitting";
+  const isSubmitting = fetcher.state !== "idle";
+  const delivered = useRef<string | null>(null);
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const rawDest = searchParams.get("destination")?.toLowerCase();
@@ -483,8 +483,9 @@ export default function Contact() {
     window.scrollTo({ top: 200, behavior: "smooth" });
   };
 
-  const handleFinalSubmit = async (e: React.FormEvent) => {
+  const handleFinalSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage("");
 
     // Submit to React Router Action
@@ -492,49 +493,35 @@ export default function Contact() {
     Object.entries(form).forEach(([k, v]) => fd.append(k, v));
     fetcher.submit(fd, { method: "post" });
 
-    // Client-side fallback backup in localStorage for dashboard
-    try {
-      const existing = JSON.parse(
-        localStorage.getItem("proconsulting_local_applicants") || "[]"
-      );
-      const localBackup = {
-        ...form,
-        id: `PC-${Math.floor(100000 + Math.random() * 900000)}`,
-        createdAt: new Date().toISOString(),
-        status: "New",
-      };
-      existing.unshift(localBackup);
-      localStorage.setItem(
-        "proconsulting_local_applicants",
-        JSON.stringify(existing)
-      );
-    } catch (e) {
-      // ignore
-    }
+  };
 
-    // Google Sheets Integration
+  // The page may rerender while the request finishes. Only signal a saved
+  // assessment once, and never keep a copy of the customer in local storage.
+  useEffect(() => {
+    if (fetcher.state !== "idle" || !fetcher.data) return;
+    const { success, error, applicant } = fetcher.data;
+    if (!success || !applicant) {
+      setErrorMessage(error || "We couldn’t confirm your assessment. Please contact us before trying again.");
+      return;
+    }
+    if (delivered.current === applicant.id) return;
+    delivered.current = applicant.id;
     if (GOOGLE_SHEET_SCRIPT_URL) {
-      try {
-        await fetch(GOOGLE_SHEET_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=UTF-8" },
-          body: JSON.stringify({
-            ...form,
-            type: "Free Visa & University Assessment",
-            date: new Date().toISOString(),
-          }),
-        });
-      } catch (err) {
-        console.error("Google Sheet submission error:", err);
-      }
+      void fetch(GOOGLE_SHEET_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({
+          ...form,
+          type: "Free Visa & University Assessment",
+          date: new Date().toISOString(),
+        }),
+      }).catch(() => { /* Primary submission is already saved. */ });
     }
-
-    // Meta Pixel Tracking
     if (typeof window !== "undefined" && (window as any).fbq) {
       (window as any).fbq("track", "Lead");
     }
-  };
+  }, [fetcher.state, fetcher.data, form]);
 
   const isConfirmed = fetcher.data?.success;
   const applicantResult = fetcher.data?.applicant;
@@ -1514,7 +1501,7 @@ export default function Contact() {
                           <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                           <span>Assessment Ref: </span>
                           <span className="font-mono text-pink-600 font-bold">
-                            {applicantResult?.id || "PC-849201"}
+                            {applicantResult?.id || "Pending"}
                           </span>
                         </div>
 
@@ -1682,7 +1669,7 @@ export default function Contact() {
                       <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
                         <a
                           href={`https://wa.me/923701902128?text=${encodeURIComponent(
-                            `Hello ProConsulting! I just submitted my study abroad assessment (Ref: ${applicantResult?.id || "PC-849201"}). Please share my university shortlist for ${applicantResult?.targetCountry || form.targetCountry}.`
+                            `Hello ProConsulting! I just submitted my study abroad assessment (Ref: ${applicantResult?.id || "Pending"}). Please share my university shortlist for ${applicantResult?.targetCountry || form.targetCountry}.`
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"

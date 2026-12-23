@@ -1,0 +1,25 @@
+[Unit]
+Description=ProConsulting GitHub delivery for %i
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pc-ship-%i
+Group=pc-ship-%i
+Environment=HOME=/var/lib/pc-ship-%i
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/opt/pc-delivery
+ExecStart=/usr/bin/flock -n -F /srv/proconsulting-delivery/%i/state/controller.lock /usr/bin/env node /opt/pc-delivery/controller.mjs %i serve
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=1350
+KillMode=mixed
+UMask=0022
+PrivateTmp=true
+ProtectHome=true
+InaccessiblePaths=-/srv/proconsulting-delivery/%i/shared/build.env -/srv/proconsulting-delivery/%i/shared/runtime.env -/srv/proconsulting-delivery/%i/shared/data
+SyslogIdentifier=pc-delivery-%i
+
+[Install]
+WantedBy=multi-user.target

@@ -60,7 +60,7 @@ export function meta(args?: Route.MetaArgs) {
   const description = (post.metaDescription || post.excerpt) ?? "";
   const pathname = args?.location?.pathname ?? (args?.params ? `/education/blog/${args.params.slug}` : "");
   const ogImage = getCoverImageUrl(post);
-  const metaTags: Route.MetaArgs["meta"] = [
+  const metaTags = [
     { title },
     { name: "description", content: description },
     ...pageMeta({ title, description, pathname }),
@@ -131,6 +131,7 @@ export default function BlogPost() {
     );
   }
 
+  const { slug: blogSlug, title: blogTitle } = post;
   const publishedDate = formatDate(post.publishedAt);
   const coverUrl = getCoverImageUrl(post);
   const coverAlt = getCoverImageAlt(post);
@@ -146,8 +147,8 @@ export default function BlogPost() {
 
     const payload = {
       source: "blog-sidebar",
-      blogSlug: post.slug,
-      blogTitle: post.title,
+      blogSlug,
+      blogTitle,
       name: (data.get("name") as string) ?? "",
       email: (data.get("email") as string) ?? "",
       phone: (data.get("phone") as string) ?? "",

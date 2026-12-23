@@ -10,3 +10,12 @@ npm-debug.log*
 
 
 .react-router/
+# Private runtime state. Keep it outside checkouts on the VPS.
+/data/
+.env.*
+!.env.example
+!.env.sample
+*.jks
+*.keystore
+*.pem
+*.p12
