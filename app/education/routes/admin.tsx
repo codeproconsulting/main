@@ -26,108 +26,56 @@ import {
   type Applicant,
 } from "~/education/lib/applicants.server";
 
-// Hardcoded default admin passkey (easily customizable)
-const ADMIN_PASSKEY = "proconsulting2026";
+import {mayReadApplicants, ownerAccess, ownerAccessEnabled, privateHeaders, requireOwnerOrigin} from "~/education/lib/applicant-access.server";
+
+export function headers() { return privateHeaders; }
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  try {
-    const applicants = getApplicants();
-    return { applicants };
-  } catch (error) {
-    console.error("Loader error in admin:", error);
-    return { applicants: [] };
-  }
+  if (!(await mayReadApplicants(request))) return { authenticated:false, enabled:ownerAccessEnabled(), applicants:[] as Applicant[] };
+  try { return {authenticated:true,enabled:true,applicants:getApplicants()}; }
+  catch {throw new Response("Applicant storage needs attention.", {status:503,headers:privateHeaders});}
 }
 
 export async function action({ request }: ActionFunctionArgs) {
+  requireOwnerOrigin(request);
+  const size = Number(request.headers.get("Content-Length") || 0);
+  if (!Number.isSafeInteger(size) || size <= 0 || size > 8192) return new Response("Invalid request",{status:400,headers:privateHeaders});
+  const form = await request.formData();
+  const intent = form.get("intent");
+  if (intent === "login" || intent === "logout") return ownerAccess(request,intent,form.get("access"));
+  if (!(await mayReadApplicants(request))) return Response.json({error:"Sign in again."},{status:401,headers:privateHeaders});
+  const id = form.get("id"), status = form.get("status");
+  if (typeof id !== "string" || !id || id.length > 128 ||
+    (intent !== "delete" && (intent !== "updateStatus" || typeof status !== "string" || !["New","Contacted","In Review","Enrolled","Archived"].includes(status)))) {
+    return Response.json({error:"Invalid change."},{status:400,headers:privateHeaders});
+  }
   try {
-    const formData = await request.formData();
-    const intent = formData.get("intent") as string;
-
-    if (intent === "updateStatus") {
-      const id = formData.get("id") as string;
-      const status = formData.get("status") as Applicant["status"];
-      updateApplicantStatus(id, status);
-      return { success: true };
-    }
-
-    if (intent === "delete") {
-      const id = formData.get("id") as string;
-      deleteApplicant(id);
-      return { success: true };
-    }
-
-    return { success: false };
-  } catch (error) {
-    console.error("Action error in admin:", error);
-    return { success: false, error: "Operation failed" };
+    const ok = intent === "delete" ? deleteApplicant(id) : updateApplicantStatus(id,status as Applicant["status"]);
+    return Response.json(ok ? {success:true} : {error:"Refresh before making this change."}, {status:ok?200:409,headers:privateHeaders});
+  } catch {
+    return Response.json({error:"Storage unavailable. Check the record before retrying."},{status:503,headers:privateHeaders});
   }
 }
 
 export default function AdminDashboard() {
   const loaderData = useLoaderData<typeof loader>();
-  const fetcher = useFetcher();
+  const fetcher = useFetcher<{error?:string}>();
+  const applicants = loaderData.applicants;
+  const authError = fetcher.data?.error;
 
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [passkeyInput, setPasskeyInput] = useState<string>("");
-  const [authError, setAuthError] = useState<string>("");
-
-  const [applicants, setApplicants] = useState<Applicant[]>(loaderData?.applicants || []);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [selectedApplicant, setSelectedApplicant] = useState<Applicant | null>(null);
-
-  // Check session storage on mount
+  const [selectedId, setSelectedId] = useState<string>();
+  const selectedApplicant = applicants.find(row => row.id === selectedId);
   useEffect(() => {
-    const sessionAuth = sessionStorage.getItem("pc_admin_auth");
-    if (sessionAuth === "true") {
-      setIsAuthenticated(true);
-    }
-  }, []);
-
-  // Sync loader data or fallback local storage
-  useEffect(() => {
-    if (loaderData?.applicants && loaderData.applicants.length > 0) {
-      setApplicants(loaderData.applicants);
-    } else {
-      // Fallback from localStorage
-      try {
-        const local = JSON.parse(
-          localStorage.getItem("proconsulting_local_applicants") || "[]"
-        );
-        if (local.length > 0) {
-          setApplicants(local);
-        }
-      } catch (e) {
-        // ignore
-      }
-    }
-  }, [loaderData]);
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (passkeyInput === ADMIN_PASSKEY || passkeyInput === "admin") {
-      setIsAuthenticated(true);
-      sessionStorage.setItem("pc_admin_auth", "true");
-      setAuthError("");
-    } else {
-      setAuthError("Incorrect password. Please try again.");
-    }
-  };
-
-  const handleLogout = () => {
-    setIsAuthenticated(false);
-    sessionStorage.removeItem("pc_admin_auth");
-  };
+    if (!loaderData.authenticated) return;
+    const timer = window.setTimeout(() => window.location.reload(), 30 * 60 * 1000);
+    return () => window.clearTimeout(timer);
+  }, [loaderData.authenticated]);
 
   const handleStatusChange = (id: string, newStatus: Applicant["status"]) => {
-    // Update local state immediately
-    setApplicants((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, status: newStatus } : app))
-    );
-
-    // Update server state
+    if (fetcher.state !== "idle") return;
     const fd = new FormData();
     fd.append("intent", "updateStatus");
     fd.append("id", id);
@@ -139,7 +87,7 @@ export default function AdminDashboard() {
     if (!window.confirm("Are you sure you want to delete this applicant record?")) {
       return;
     }
-    setApplicants((prev) => prev.filter((a) => a.id !== id));
+    if (fetcher.state !== "idle") return;
 
     const fd = new FormData();
     fd.append("intent", "delete");
@@ -147,7 +95,7 @@ export default function AdminDashboard() {
     fetcher.submit(fd, { method: "post" });
 
     if (selectedApplicant?.id === id) {
-      setSelectedApplicant(null);
+      setSelectedId(undefined);
     }
   };
 
@@ -218,34 +166,19 @@ export default function AdminDashboard() {
       "Notes",
     ];
 
+    const quoted = (value: unknown) => {
+      const text = String(value ?? "");
+      const safe = /^\s*[=+@-]/.test(text) ? "'" + text : text;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
     const rows = filteredApplicants.map((a) => [
-      `"${a.id}"`,
-      `"${new Date(a.createdAt).toLocaleDateString()}"`,
-      `"${a.fullName}"`,
-      `"${a.phone}"`,
-      `"${a.email}"`,
-      `"${a.city}"`,
-      `"${a.currentEducation}"`,
-      `"${a.majorSubject}"`,
-      `"${a.gradeScore}"`,
-      `"${a.passingYear}"`,
-      `"${a.targetCountry}"`,
-      `"${a.targetDegree}"`,
-      `"${a.targetIntake}"`,
-      `"${a.budgetRange}"`,
-      `"${a.needScholarship}"`,
-      `"${a.englishTest}"`,
-      `"${a.hasRefusal}"`,
-      `"${a.studyGap}"`,
-      `"${a.status}"`,
-      `"${(a.notes || "").replace(/"/g, '""')}"`,
+      a.id, new Date(a.createdAt).toLocaleDateString(), a.fullName, a.phone, a.email, a.city,
+      a.currentEducation, a.majorSubject, a.gradeScore, a.passingYear, a.targetCountry,
+      a.targetDegree, a.targetIntake, a.budgetRange, a.needScholarship, a.englishTest,
+      a.hasRefusal, a.studyGap, a.status, a.notes,
     ]);
-
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-
-    const encodedUri = encodeURI(csvContent);
+    const content = [headers, ...rows].map(row => row.map(quoted).join(",")).join("\r\n");
+    const encodedUri = URL.createObjectURL(new Blob([content], {type:"text/csv;charset=utf-8"}));
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
     link.setAttribute(
@@ -255,65 +188,25 @@ export default function AdminDashboard() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(encodedUri), 1000);
   };
 
-  // If not logged in, show sleek login gate
-  if (!isAuthenticated) {
+  if (!loaderData.authenticated) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl border border-slate-100">
-          <div className="text-center mb-6">
-            <div className="w-14 h-14 rounded-2xl bg-pink-50 text-[#FF4D6D] flex items-center justify-center mx-auto mb-3 border border-pink-100">
-              <Lock className="w-7 h-7" />
-            </div>
-            <h1 className="text-2xl font-black text-slate-900">
-              Counselor Portal Login
-            </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Enter your consultant password to access the applicants dashboard.
-            </p>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Admin Password
-              </label>
-              <input
-                type="password"
-                required
-                autoFocus
-                value={passkeyInput}
-                onChange={(e) => setPasskeyInput(e.target.value)}
-                placeholder="Enter password..."
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-900 focus:outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 text-sm"
-              />
-            </div>
-
-            {authError && (
-              <p className="text-xs font-semibold text-red-600 bg-red-50 p-2.5 rounded-lg border border-red-200">
-                {authError}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="w-full py-3.5 rounded-xl font-bold bg-[#0B1B3A] hover:bg-[#162D4D] text-white transition shadow-lg text-sm"
-            >
-              Sign In to Dashboard
-            </button>
-          </form>
-
-          <div className="text-center mt-6 pt-4 border-t border-slate-100">
-            <Link
-              to="/education"
-              className="text-xs text-slate-500 hover:text-slate-900 font-medium"
-            >
-              &larr; Back to ProConsulting Website
-            </Link>
-          </div>
-        </div>
-      </div>
+      <main className="min-h-screen flex items-center justify-center bg-slate-50 px-5">
+        <section className="rounded-2xl bg-white border border-slate-200 p-7 shadow-sm max-w-md w-full space-y-5">
+          <img src="/Logo_main.png" alt="ProConsulting" className="w-44" />
+          <h1 className="text-xl font-bold text-[#0B1B3A]">Website enquiries</h1>
+          <a className="block font-semibold text-blue-800" href="https://crm.proconsulting.uk/admin">Open the staff CRM →</a>
+          {loaderData.enabled ? <fetcher.Form method="post" className="space-y-3">
+            <input type="hidden" name="intent" value="login"/>
+            <label htmlFor="owner-access" className="flex items-center gap-2 font-semibold"><Lock size={16}/>Owner access for local records</label>
+            <input type="password" name="access" autoComplete="current-password" id="owner-access" required className="border rounded-lg p-3 w-full" />
+            {authError && <p role="alert">{authError}</p>}
+            <button type="submit" className="w-full p-3 rounded-lg text-white bg-[#0B1B3A]" disabled={fetcher.state!=="idle"}>Sign in</button>
+          </fetcher.Form> : <p className="text-sm text-slate-600">Local record access is disabled. Ask the website owner for access.</p>}
+        </section>
+      </main>
     );
   }
 
@@ -346,7 +239,7 @@ export default function AdminDashboard() {
             </Link>
 
             <button
-              onClick={handleLogout}
+              onClick={() => fetcher.submit({intent:"logout"}, {method:"post"})}
               className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition text-slate-600"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -355,6 +248,7 @@ export default function AdminDashboard() {
           </div>
         </div>
       </header>
+      {authError && <p role="alert" className="p-4 bg-red-50 text-red-900">{authError}</p>}
 
       {/* DASHBOARD CONTENT */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
@@ -641,7 +535,7 @@ export default function AdminDashboard() {
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               type="button"
-                              onClick={() => setSelectedApplicant(app)}
+                              onClick={() => setSelectedId(app.id)}
                               className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
                               title="View Full Profile"
                             >
@@ -682,7 +576,7 @@ export default function AdminDashboard() {
                 </h2>
               </div>
               <button
-                onClick={() => setSelectedApplicant(null)}
+                onClick={() => setSelectedId(undefined)}
                 className="p-2 rounded-full hover:bg-slate-100 text-slate-500 transition"
               >
                 <X className="w-5 h-5" />
@@ -793,7 +687,6 @@ export default function AdminDashboard() {
                   onChange={(e) => {
                     const newStatus = e.target.value as Applicant["status"];
                     handleStatusChange(selectedApplicant.id, newStatus);
-                    setSelectedApplicant({ ...selectedApplicant, status: newStatus });
                   }}
                   className="text-xs font-bold px-2 py-1 rounded border border-slate-200 bg-white"
                 >

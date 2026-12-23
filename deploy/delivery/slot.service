@@ -1,0 +1,32 @@
+[Unit]
+Description=ProConsulting @SERVICE@ @SLOT@ slot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pc-app-@SERVICE@
+Group=pc-app-@SERVICE@
+Environment=PC_SERVICE=@SERVICE@
+Environment=PC_SLOT=@SLOT@
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=HOME=/var/lib/pc-app-@SERVICE@
+Environment=PM2_HOME=/var/lib/pc-app-@SERVICE@/pm2-@SLOT@
+WorkingDirectory=/opt/pc-delivery
+ExecStart=/usr/bin/env pm2-runtime start /opt/pc-delivery/ecosystem.config.cjs
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadOnlyPaths=/srv/proconsulting-delivery/@SERVICE@/releases
+InaccessiblePaths=-/srv/proconsulting-delivery/@SERVICE@/work -/srv/proconsulting-delivery/@SERVICE@/source.git
+TimeoutStopSec=35
+KillMode=mixed
+UMask=0077
+Restart=always
+RestartSec=5
+StandardOutput=null
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
