@@ -64,8 +64,10 @@ as_user "$ship" git --git-dir="$root/source.git" remote set-url origin "$source_
 sha=$(as_user "$ship" git -C "$source_tree" rev-parse HEAD)
 export PC_SMOKE_SERVICE="$service"
 node deploy/delivery/test/ubuntu.mjs settings | as_user "$builder" tee "$root/shared/build.env" >/dev/null
-sudo /usr/local/sbin/pc-delivery "$service" prepare
-sudo test -f "$root/releases/$sha/build/server/index.js"
+# A restrictive operator umask must never leave a prepared release unreadable.
+sudo /bin/bash -c 'umask 077; exec /usr/local/sbin/pc-delivery "$1" prepare' bash "$service"
+as_user "$app" test -r "$root/releases/$sha/build/server/index.js"
+as_user "$app" test -r "$root/releases/$sha/.proconsulting-release"
 sudo test ! -e "$root/state/enabled"
 deny as_user "$app" test -w "$root/releases/$sha"
 deny as_user "$builder" test -r "$root/state/state.json"
@@ -105,6 +107,9 @@ for _ in {1..20}; do
 done
 [[ $(status "$control" /_pc/delivery/v1) == 403 ]]
 [[ $(status "$front" /_pc/delivery/v1) == 403 ]]
+[[ $(curl -sS -X POST --max-time 4 -H "Host: $domain" -o /dev/null -w '%{http_code}' "http://127.0.0.1:$front/_pc/delivery/v1") == 403 ]]
+deny as_user "$app" test -r "$root/state/state.json"
+deny as_user "$builder" test -r "$root/source.git/config"
 for slot in blue green; do
   printf '{"sha":"%s","assets":null}\n' "$sha" | as_user "$ship" tee "$root/state/$slot.json" >/dev/null
   switch start "$slot"

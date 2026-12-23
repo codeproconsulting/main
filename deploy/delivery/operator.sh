@@ -1,6 +1,10 @@
 #!/bin/bash
 # Root operator CLI. Writes only service-owned state via the deployment account.
 set -euo pipefail
+# Match pc-delivery@.service even when the operator's private shell uses 077.
+# Other identities need read/traverse access to immutable release files. The
+# controller sets 0600 on its journal and the enable flag explicitly.
+umask 022
 export PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 [[ $EUID == 0 && $# == 2 ]] || exit 64
 service=$1
