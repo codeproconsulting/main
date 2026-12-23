@@ -66,6 +66,27 @@ jobs:
           npm run preview:leads
           npm run preview:layout
 
+  identity-test:
+    if: >-
+      github.repository == 'codeproconsulting/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/release-delivery' || github.ref == 'refs/heads/crm-workspace')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /deploy/delivery/
+      - name: Check a signed GitHub identity without contacting production
+        run: |
+          npm ci --prefix deploy/delivery --ignore-scripts --no-fund --no-audit
+          node deploy/delivery/test/identity-hosted.mjs
+
   rehearsal:
     needs: verify
     if: github.event_name != 'pull_request'

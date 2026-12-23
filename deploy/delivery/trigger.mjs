@@ -1,4 +1,6 @@
 // Standalone. No checkout-provided packages, shell interpolation or long-lived VPS credentials.
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const hosts = { 'refs/heads/main': 'proconsulting.uk', 'refs/heads/crm-production': 'crm.proconsulting.uk' };
@@ -7,8 +9,7 @@ const destination = 'https://' + host + '/_pc/delivery/v1';
 const options = () => ({ redirect: 'error', signal: AbortSignal.timeout(12000) });
 let bearer,
   expires = 0;
-async function identity() {
-  if (bearer && Date.now() < expires) return bearer;
+export async function requestIdentity(audience) {
   const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
   if (
     url.protocol !== 'https:' ||
@@ -16,7 +17,7 @@ async function identity() {
     !process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN
   )
     throw Error();
-  url.searchParams.set('audience', destination);
+  url.searchParams.set('audience', audience);
   const response = await fetch(url, {
     ...options(),
     headers: { Authorization: 'Bearer ' + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN },
@@ -24,8 +25,12 @@ async function identity() {
   if (!response.ok) throw Error();
   const { value } = await response.json();
   if (typeof value !== 'string' || value.split('.').length !== 3) throw Error();
+  return 'Bearer ' + value;
+}
+async function identity() {
+  if (bearer && Date.now() < expires) return bearer;
+  bearer = await requestIdentity(destination);
   expires = Date.now() + 120000;
-  bearer = 'Bearer ' + value;
   return bearer;
 }
 async function request(method) {
@@ -83,9 +88,10 @@ async function run() {
   }
   throw Error();
 }
-run().catch(() => {
-  console.error(
-    'Unable to confirm the deployment. Inspect VPS status before retrying. No automatic rollback is assumed.',
-  );
-  process.exitCode = 1;
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  run().catch(() => {
+    console.error(
+      'Unable to confirm the deployment. Inspect VPS status before retrying. No automatic rollback is assumed.',
+    );
+    process.exitCode = 1;
+  });
