@@ -88,15 +88,14 @@ export async function action({ request }: ActionFunctionArgs) {
     });
 
     return { success: true, applicantId: saved.id };
-  } catch (error) {
-    console.error("Scholarship action error:", error);
-    return { success: false, error: "Failed to submit request" };
+  } catch {
+    return { success: false, error: "We couldn’t save your scholarship request. Your details are still here. Please try again shortly." };
   }
 }
 
 export default function ScholarshipsServicePage() {
   const fetcher = useFetcher<{ success: boolean; applicantId?: string; error?: string }>();
-  const isSubmitting = fetcher.state === "submitting";
+  const isSubmitting = fetcher.state !== "idle";
   const isSuccess = fetcher.data?.success;
 
   // Form State
@@ -1683,6 +1682,9 @@ export default function ScholarshipsServicePage() {
                         />
                       </div>
 
+                      {!isSubmitting && fetcher.data?.error && (
+                        <p role="alert" className="text-sm text-red-800">{fetcher.data.error}</p>
+                      )}
                       {/* Submit Button */}
                       <div>
                         <button

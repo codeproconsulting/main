@@ -4,6 +4,12 @@ updated: 2026-12-23
 ---
 # Deployment
 
+## Push delivery · 23 December
+
+[[Sessions/2026-12-23-push-deploy]] · The [single Hermes prompt](../deploy/HERMES-CICD.md) and [operator guide](../deploy/DELIVERY.md) supersede earlier in-place update procedures for the existing VPS. Pin both releases. Confirm actual PM2 owners, edge, Appwrite readiness, feature gates, external storage and backup recovery. Keep the original processes and the modified vault notes intact. The website requires a brief coordinated write pause and one-time private storage adoption. Never use a Git copy for applicant records.
+
+After separate opt-in, the website branch targets the apex and the CRM release branch targets the dashboard and Staff API. Verify the GitHub release job, private journal and public revision header before claiming deployment. A development push, rehearsal, skipped delivery, API-only push or successful local build does not prove that the CRM, website or native app was updated on a user's device.
+
 ## Manual entry and Staff sync
 
 [[Sessions/2026-12-22-enquiry-review]] · Follow the [API-first release and rollback steps](../deploy/CRM-DEPLOYMENT.md#contact-checks-and-intake-at-manual-entry). Check lookup indexes, profile permissions, intake filters and offline capabilities before the pilot. Keep the working CRM and earlier Staff routes until devices have synced. No target, OTA or new binary change confirmed.

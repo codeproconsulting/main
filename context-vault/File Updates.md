@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 22, 2026, 10:41 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 23, 2026, 3:38 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,23 +8,17 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Added
 
-- `app/admin/manual-enquiry.server.ts`
-- `app/admin/manual-enquiry.ts`
-- `app/admin/manual-entry.tsx`
-- `app/admin/manual-review.server.ts`
+- `deploy/delivery/test/identity-hosted.mjs`
 
 ## Modified
 
-- `app/admin/admin.css`
-- `app/admin/enquiry-profile.ts`
-- `app/admin/leads.tsx`
-- `app/admin/manual-leads.server.ts`
-- `app/admin/mobile-api.ts`
-- `app/routes.ts`
+- `.github/workflows/delivery.yml`
+- `AGENTS.md`
+- `app/education/lib/applicants.server.ts`
+- `app/education/routes/services.scholarships.tsx`
 - `deploy/CRM-DEPLOYMENT.md`
-- `docs/LEAD-WORKSPACE.md`
-- `scripts/check-lead-continuity.mjs`
-- `scripts/check-paired-preview.mjs`
-- `scripts/check-staff-layout.mjs`
-- `tests/helpers/workspace-records.mjs`
-- `tests/manual-leads.test.mjs`
+- `deploy/DELIVERY.md`
+- `deploy/HAMY-CRM-HANDOFF.md`
+- `deploy/delivery/trigger.mjs`
+- `deploy/nginx/proconsulting.uk.conf`
+- `docs/RELEASE-AND-ROLLBACK.md`

@@ -4,6 +4,12 @@ updated: 2026-12-23
 ---
 # Decisions
 
+## Separate production branches and private runtime data
+
+[[Sessions/2026-12-23-push-deploy]] · Keep public pages and the dashboard independently deployable. An ordinary workspace push cannot deploy. GitHub signs a short request for an exact service and revision. Keep private application configuration, customer storage, application package signing and all import actions outside delivery. A release never updates its own installed controller. Old in-place scripts now refuse to change the host.
+
+A previously tracked public-site data file was present in Git history. Protect the real original separately, remove the file from the new revisions and ignore runtime storage. Preserve a local rollback reference to the old public commit. Do not republish it as an extra remote tag. A separate owner-led review must address earlier history and copies. The original website fallback must reject writes after moving the authoritative file.
+
 ## A contact match requires a decision
 
 [[Sessions/2026-12-22-enquiry-review]] · Shared phone numbers and emails are common. An exact match is a reason to check earlier cases. Staff can explicitly start another enquiry. No automatic merging, reassignment, updates to existing profiles or blanket uniqueness constraint. Offline sync holds possible matches for individual review.

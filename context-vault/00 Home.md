@@ -1,9 +1,11 @@
 ---
 title: ProConsulting Context Vault
 tags: [proconsulting, context, index]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 # ProConsulting context vault
+
+**23 December** · [[Sessions/2026-12-23-push-deploy|GitHub delivery and rollback]] · [One-time Hermes prompt](../deploy/HERMES-CICD.md). Existing deployments need a supervised handoff. Never pull into a live checkout.
 
 **22 December** · [[Sessions/2026-12-22-enquiry-review|Check an existing contact, add a separate case and retain study intake]].
 

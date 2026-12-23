@@ -4,6 +4,10 @@ updated: 2026-12-23
 ---
 # Implementation status
 
+## Push delivery · 23 December
+
+[[Sessions/2026-12-23-push-deploy]] · Public website [merge 9ecb6ee3](https://github.com/codeproconsulting/main/commit/9ecb6ee3f0e67fe5c4505b204fde266b05f3aad4) passed [hosted build and Ubuntu rehearsal](https://github.com/codeproconsulting/main/actions/runs/51311387893). Deployment was skipped as intended. The CMS remains on Ghost. Local Nginx and PM2 recovered both services after a forced health failure. The CRM candidate passed a clean install, typecheck, 1,217 tests, build, 16 isolated delivery tests, actionlint, ShellCheck and production dependency audits. [Hermes](../deploy/HERMES-CICD.md) must still verify the actual target, preserve mutable records, review enabled modules and activate the releases independently.
+
 ## Manual contact check · 22 December
 
 [[Sessions/2026-12-22-enquiry-review]] · CRM typecheck, 1,217 tests and build passed. The browser covered entry, confirmed duplicate decisions, an interrupted reply and recovery. Staff passed 670 tests, both bundle exports and the build 7 compatibility check. The Android sample added a distinct enquiry and the browser filtered it by intake. Target and signed-device acceptance remain open.

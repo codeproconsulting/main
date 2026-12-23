@@ -4,6 +4,12 @@ updated: 2026-12-23
 ---
 # Architecture
 
+## Independent website and dashboard releases
+
+[[Sessions/2026-12-23-push-deploy]] · The project shares a repository and has separate public and staff release branches. After opt-in, GitHub verifies each candidate. The selected HTTPS receiver authenticates the signed job, checks the corresponding branch tip and pins the delivery policy. A restricted account builds an allowlisted archive. Systemd supervises an isolated PM2 runtime on the inactive slot. Nginx switches only that service after a local probe. A failed external check restores the old route. The release journal and assets are outside the running checkout.
+
+The public branch protects its local application records using an external directory and an exclusive writer lock. Its optional local owner session is independent of Staff. The dashboard branch keeps the application API and role checks. No native binary, data migration, new worker or Ghost cutover is part of these pushes. See [[06 Deployment]].
+
 ## New enquiry checks
 
 [[Sessions/2026-12-22-enquiry-review]] · The web resource and Staff endpoint share input validation and two exact, scoped queries. The read carries no write. Create checks the decision again under the existing creation and staff access locks. The original reference resolves retries before contact matching. Creation can add an initial task, then the lead, optional first education profile and completion activity. These writes are individually recoverable, not atomic.

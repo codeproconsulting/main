@@ -3,47 +3,48 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-22-enquiry-review]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-23-push-deploy]].
 
 ## Resume here
 
-**Session:** 2026-12-22-enquiry-review
+**Session:** 2026-12-23-push-deploy
 
-**Active feature:** CRM-ENQUIRY-REVIEW-01
+**Active feature:** OPS-PUSH-DELIVERY-01
 
-**State:** completed
+**State:** in_progress
 
-**Objective:** Check matching enquiries before creation and preserve the study intake through web, Staff and offline recovery
+**Objective:** Release tested GitHub pushes to the existing CRM and website independently with rollback and one-time Hermes setup.
 
-This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
+A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Check matching enquiries before creation and preserve the study intake through web, Staff and offline recovery
+- Web and Staff API delivery on the CRM host, current public website on its own branch, compatible older clients, isolated builds and local failure rehearsal.
 
 ## Out of scope
 
-- Production deployment, CRM data operations, historical import, new native libraries or publishing an update.
+- Direct VPS or DNS changes from this checkout, private imports, schema changes, new workers, publishing a mobile update and Ghost cutover.
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| SERVER | Match normalized contact keys in the current scope only. Distinguish a new enquiry from the original submission, recheck the review before writing and persist a supported intake without overwriting education data. | passed | Five server tests passed for scoped matching, changed or revoked access, education profile recovery and replay. See the linked 22 December enquiry review. |
-| WEB | Review before creation on the new lead form. Offer links to scoped records, require an explicit choice for a separate enquiry, and preserve the original request during retry. | passed | The existing browser and paired checks passed for phone-width entry, explicit separate creation, a dropped reply and retry of the original reference. |
-| STAFF | Complete the same review on Staff. Keep prepared drafts, offline pending sends, stale results and lost acknowledgements safe, with older-server fallback. | passed | Nine focused checks passed, including earlier direct client coverage, match confirmation, restart, retained drafts and older-server handling. |
-| CHECKS | Verify with focused tests, synthetic web and Staff API, a phone-width browser, Android Expo Go, both repositories and Android update compatibility. | passed | CRM typecheck, 1,217 tests, build and matching inventory. 448 browser layouts and paired Android sample passed. Staff typecheck, lint, 671 tests, both exports and build 7 guard passed. |
+| CI | Validate clean branch-specific builds and tests. Untrusted review jobs cannot deploy. | pending | Local clean builds and checks passed on both branches. CRM 1,217 tests, lead continuity, 448 browser views, 7,924 control measurements and paired Staff sample passed. Three website HTTP suites passed. Website main 9ecb6ee3 and reviewer identity passed GitHub Actions. CRM hosted checks pending. |
+| VPS | Prepare the exact successful branch tip outside active checkouts, preserve live settings and applicant storage, verify loopback and public health, and restore the prior release on failure. | passed | Source verified. Two isolated local builds and a failed third revision on each service recovered under real PM2 and Nginx. Live installation and HTTPS confirmation are external. |
+| RECOVERY | Rehearse duplicate, stale and failed deliveries, recovery, disabled delivery, role isolation and a clean release on the supported runtimes. | passed | Sixteen delivery tests passed, including duplicate and stale requests, independent pause, lost receipts, rollback preservation and interrupted recovery. GitHub verified a test identity. The public branch also passed the Ubuntu installation and route rehearsal. |
+| HANDOFF | Push scoped verified changes and document one Hermes prompt with discovery, activation, acceptance and rollback. Keep external installation explicit. | pending | Website main 9ecb6ee3 pushed. Shared Hermes instruction and runbook committed on that branch. CRM integration and promotion pending hosted verification. |
 
 ## Exact next actions
 
-1. Prepare and rehearse push-triggered delivery for the existing isolated VPS releases and give Hermes the one-time setup and rollback procedure.
-   Files: `deploy/CRM-DEPLOYMENT.md`, `deploy/HAMY-CRM-HANDOFF.md`, `deploy/ecosystem.config.cjs`, `scripts/start.mjs`
+1. Integrate the reviewed website delivery machinery without overwriting the CRM routes. Confirm hosted CRM verification, then publish the reviewed CRM branch and give the owner the pinned one-time Hermes handoff.
+   Files: `.github/workflows/delivery.yml`, `deploy/HERMES-CICD.md`, `deploy/DELIVERY.md`, `deploy/delivery/test/ubuntu.sh`
 
 2. Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.
    Files: `docs/LEAD-SHEET.md`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
 
+- Never pull into an active checkout. Confirm the true live intake, drain writes and preserve the real private store. Historical Git copies need separate owner remediation. Keep the prior public tag local.
 - Direct sheets have no stable external ID. Keep them distinct from the interrupted historical snapshot. Never import the same contact from Espo and a sheet without review.
 - Live contact matching, production state and the signed physical device are unverified. Keep the legacy job separate and preserve its locks.
 - Search must remain transient and scoped to current access. Do not restore pending changes, cache private searches on disk or retry uncertain writes.
@@ -53,15 +54,15 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-22T17:42:00.095Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JOnWJe/typecheck.log`
-- **passed**: `npm run test` (2026-12-22T17:43:07.238Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JOnWJe/test.log`
-- **passed**: `npm run build` (2026-12-22T17:43:14.756Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-JOnWJe/build.log`
+- **passed**: `npm run typecheck` (2026-12-23T10:38:30.112Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lHqDpw/typecheck.log`
+- **passed**: `npm run test` (2026-12-23T10:39:33.042Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lHqDpw/test.log`
+- **passed**: `npm run build` (2026-12-23T10:39:40.373Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-lHqDpw/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
 ## External state
 
-- **gitBranch**: CRM crm-workspace contains staged modules beyond main. Staff main c384d70 matched upstream.
+- **gitBranch**: Website main 9ecb6ee3. CRM crm-workspace based on 3e9e02c4 with the delivery checkpoint under integration. Staff main c384d70 matched upstream.
 - **mobileDashboardDesign**: Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.
 - **nativeSource**: Staff main c384d70 pushed. The build 7 preview compatibility guard passed. No OTA release published.
 - **emulatorControl**: Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.
@@ -77,5 +78,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **selectedFollowUps**: Paired Android and browser verified the same fictional tasks. Target switches, worker notifications and device acceptance pending.
 - **privateViews**: Paired web and Expo Go verified against isolated data. View names require the optional lead_views field and capability. No live change.
 - **enquiryReview**: Local web and Staff acceptance passed using fictional records. Target and signed-device pilot remain open.
+- **delivery**: Website main 9ecb6ee3 passed hosted verification and Ubuntu installation. Delivery intentionally skipped. No evidence of active service switches or VPS installation. Keep the CRM release, shared data, schema gates and physical device distinct.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

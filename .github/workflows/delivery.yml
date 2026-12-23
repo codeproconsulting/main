@@ -1,0 +1,139 @@
+name: ProConsulting delivery
+on:
+  push:
+    branches: [main, crm-production, crm-workspace, release-delivery]
+  pull_request:
+    branches: [main, crm-production, crm-workspace]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      service: ${{ steps.target.outputs.service }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
+            !/.env*
+            !/migration-reports/
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check checkout and release boundary
+        id: target
+        env:
+          BRANCH: ${{ github.base_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          # Check the commit itself. The sparse checkout hides blocked paths.
+          node deploy/delivery/boundary.mjs
+          test ! -e data
+          test ! -e .env
+          case "$BRANCH" in
+            main|release-delivery) test ! -e app/admin/mobile-api.ts; service=website ;;
+            crm-production|crm-workspace) test -f app/admin/mobile-api.ts; service=crm ;;
+            *) echo "Unsupported delivery branch"; exit 1 ;;
+          esac
+          echo "service=$service" >> "$GITHUB_OUTPUT"
+      - name: Verify deployment checks and recovery
+        run: |
+          npm ci --prefix deploy/delivery --ignore-scripts --no-audit --no-fund
+          npm audit --prefix deploy/delivery --omit=dev --audit-level=high
+          npm test --prefix deploy/delivery
+          for script in deploy/delivery/*.sh; do bash -n "$script"; done
+      - name: Clean install, typecheck and production build
+        run: |
+          npm ci --ignore-scripts --include=dev --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+          npm run typecheck
+          npm run build
+      - name: Run service tests with synthetic data
+        run: npm test
+      - name: Check CRM screens and recovery on Chromium
+        if: steps.target.outputs.service == 'crm'
+        run: |
+          ./node_modules/.bin/playwright-core install --with-deps chromium
+          npm run preview:leads
+          npm run preview:layout
+
+  identity-test:
+    if: >-
+      github.repository == 'codeproconsulting/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/release-delivery' || github.ref == 'refs/heads/crm-workspace')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /deploy/delivery/
+      - name: Check a signed GitHub identity without contacting production
+        run: |
+          npm ci --prefix deploy/delivery --ignore-scripts --no-fund --no-audit
+          node deploy/delivery/test/identity-hosted.mjs
+
+  rehearsal:
+    needs: verify
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/
+            !/.env*
+            !/migration-reports/
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Rehearse the Linux installer and both slots on a disposable runner
+        env:
+          SERVICE: ${{ needs.verify.outputs.service }}
+          PC_REHEARSAL_PLATFORM: ${{ runner.environment }}
+        run: |
+          npm ci --prefix deploy/delivery --ignore-scripts --no-fund --no-audit
+          bash deploy/delivery/test/ubuntu.sh "$SERVICE"
+
+  release:
+    needs: [verify, rehearsal]
+    if: >-
+      github.repository == 'codeproconsulting/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      ((github.ref == 'refs/heads/main' && needs.verify.outputs.service == 'website' && vars.PC_WEBSITE_DELIVERY == 'enabled') ||
+       (github.ref == 'refs/heads/crm-production' && needs.verify.outputs.service == 'crm' && vars.PC_CRM_DELIVERY == 'enabled'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    concurrency:
+      group: production-${{ needs.verify.outputs.service }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /deploy/delivery/trigger.mjs
+      - name: Request the exact verified release and wait for the live health check
+        run: node deploy/delivery/trigger.mjs

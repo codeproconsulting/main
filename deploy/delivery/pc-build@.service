@@ -1,0 +1,27 @@
+[Unit]
+Description=ProConsulting isolated %i build
+
+[Service]
+Type=oneshot
+User=pc-build-%i
+Group=pc-build-%i
+Environment=PC_SERVICE=%i
+Environment=HOME=/srv/proconsulting-delivery/%i/scratch
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=/opt/pc-delivery
+ExecStart=/usr/bin/env node /opt/pc-delivery/build.mjs
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectControlGroups=true
+InaccessiblePaths=/srv/proconsulting-delivery/%i/state /srv/proconsulting-delivery/%i/releases /srv/proconsulting-delivery/%i/source.git /srv/proconsulting-delivery/%i/shared/runtime.env -/srv/proconsulting-delivery/%i/shared/data
+ReadWritePaths=/srv/proconsulting-delivery/%i/scratch
+UMask=0022
+KillMode=control-group
+TimeoutStartSec=720
+TimeoutStopSec=15
+TasksMax=512
+StandardOutput=null
+StandardError=journal

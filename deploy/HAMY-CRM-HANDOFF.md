@@ -1,6 +1,6 @@
 # ProConsulting CRM handoff for Hermes
 
-For an existing VPS serving the CRM, follow the [Staff Android and web sign-in release](STAFF-ANDROID.md) for the current build, canary, private installer, readiness checks and rollback. Earlier release examples identify historical checkpoints only.
+**Use [the one-time Hermes prompt](HERMES-CICD.md) for the current push-delivery task.** The [operating guide](DELIVERY.md) owns production branch selection, Nginx cutover and rollback. Keep [Staff release](STAFF-ANDROID.md) for installer and mobile acceptance. The earlier manual deployment prompts below are historical context. They must not be run on the active checkouts or used to opt into a different branch.
 
 The VPS operator reports that the ProConsulting repository is already pulled into a folder named `main` and that the application is working through Nginx. Start with the existing checkout and active service. The absolute path, deployed commit, PM2 process layout and hostnames currently served still need to be confirmed on the VPS. The folder name `main` does not identify its Git branch.
 

@@ -1,8 +1,14 @@
 ---
 tags: [git, scheduling, operations]
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 # Git and background work
+
+## Release branches · 23 December
+
+[[Sessions/2026-12-23-push-deploy]] · The current public website line is `main`. Reviewed CRM releases use `crm-production`. Use `crm-workspace` for source checkpoints. Both production branches can trigger traffic changes after service-specific activation. See the [push workflow](../.github/workflows/delivery.yml) and [operator guide](../deploy/DELIVERY.md). The public integration uses a dedicated review branch and merge commit. Preserve a local-only rollback ref when a historical commit contains private files. Do not rewrite history, alter a live checkout or run release actions from a maintenance heartbeat.
+
+The Staff application's own main branch and Expo channel stay separate. When the hosted workflow and server are installed, a developer laptop is unnecessary for delivery of an already-pushed change.
 
 ## User-authorized workflow
 

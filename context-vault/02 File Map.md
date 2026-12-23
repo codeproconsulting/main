@@ -4,6 +4,12 @@ updated: 2026-12-23
 ---
 # File map
 
+## Push delivery
+
+[[Sessions/2026-12-23-push-deploy]] · [Workflow](../.github/workflows/delivery.yml) runs service tests, a review-branch identity check and an Ubuntu install rehearsal. [Controller](../deploy/delivery/controller.mjs) exposes the operator commands. `engine.mjs` owns state and recovery. `identity.mjs`, `http.mjs` and `trigger.mjs` handle authenticated receipts. `host.mjs`, `build.mjs`, `runtime.mjs`, `health.mjs` and [server startup](../scripts/start.mjs) control packaging and health checks. `deploy/delivery/test/` contains local and hosted checks.
+
+[Bootstrap](../deploy/delivery/bootstrap.sh), the fixed switch and operator helpers, Nginx snippets and service units are operator-installed. [Website adoption](../deploy/delivery/adopt-website.sh) requires an exclusive drain and a verified backup. The protected public owner route, storage and its HTTP tests live on the public release branch. The dashboard keeps its distinct authenticated routes. Use the [runbook](../deploy/DELIVERY.md) and [Hermes prompt](../deploy/HERMES-CICD.md).
+
 ## Enquiry intake and contact review
 
 [[Sessions/2026-12-22-enquiry-review]] · `app/admin/manual-entry.tsx` and `manual-enquiry.ts` handle browser entry. `manual-enquiry.server.ts`, `manual-review.server.ts` and `manual-leads.server.ts` serve web and `mobile-api.ts`. Staff uses `ManualLeadCreate.tsx`, `ui/EnquiryMatches.tsx`, `PendingManualEnquiries.tsx` and `sync-queued-manual-enquiries.ts`. See [operator steps](../docs/LEAD-WORKSPACE.md).

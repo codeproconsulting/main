@@ -16,3 +16,12 @@ context-vault/.obsidian/cache/
 context-vault/.trash/
 # Private migration manifests and import artifacts.
 migration-reports/
+# Private runtime state. Keep it outside checkouts on the VPS.
+/data/
+.env.*
+!.env.example
+!.env.sample
+*.jks
+*.keystore
+*.pem
+*.p12
