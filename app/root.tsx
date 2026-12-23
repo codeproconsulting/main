@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useMatches,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -37,6 +38,8 @@ export function meta() {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  // Match the actual routes so aliases and trailing slashes stay private.
+  const privatePage = useMatches().some(({ id }) => id === "root-admin" || id === "education/routes/admin");
   return (
     <html lang="en">
       <head>
@@ -44,6 +47,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
+        {!privatePage && <>
         {/* Google tag (gtag.js) */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-FTJSVLBK6V"></script>
         <script
@@ -90,8 +94,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           />
         </noscript>
         {/* End Meta Pixel Code */}
+        </>}
       </head>
       <body>
+        {!privatePage && <>
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe
@@ -103,6 +109,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           />
         </noscript>
         {/* End Google Tag Manager (noscript) */}
+        </>}
         {children}
         <ScrollRestoration />
         <Scripts />

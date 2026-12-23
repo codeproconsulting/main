@@ -216,7 +216,7 @@ export default function AdminDashboard() {
       <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="ProConsulting" className="h-9 w-auto object-contain" />
+            <img src="/Logo_main.png" alt="ProConsulting" className="h-9 w-auto object-contain" />
             <span className="hidden sm:inline-block h-5 w-px bg-slate-200" />
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">

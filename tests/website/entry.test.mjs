@@ -102,18 +102,21 @@ test('website releases keep submitted records private, require same-site owner a
   assert.equal(root.status, 200);
   assert.equal(root.headers.get('x-proconsulting-release'), 'a'.repeat(40));
   assert.match(root.headers.get('content-type'), /text\/html/);
+  const tracker = /googletagmanager\.com|connect\.facebook\.net|www\.facebook\.com\/tr/i;
+  assert.ok(tracker.test(await root.text()));
   const result = await request('/apply', { fullName: 'Sample record', city: 'Sample' });
   assert.equal(result.status, 200);
   const [entry] = await rows();
   assert.ok(entry?.id);
   assert.equal((await stat(file)).mode & 0o777, 0o600);
   const change = { intent: 'updateStatus', id: entry.id, status: 'Contacted' };
-  for (const url of ['/admin', '/education/admin', '/admin.data', '/education/admin.data']) {
+  for (const url of ['/admin', '/education/admin', '/admin/', '/EDUCATION/Admin/', '/admin.data', '/education/admin.data']) {
     const page = await request(url);
     assert.equal(page.status, 200);
     assert.match(page.headers.get('cache-control') || '', /no-store/);
     const text = await page.text();
     assert.ok(!text.includes(entry.id) && !text.includes(admin));
+    assert.ok(!tracker.test(text));
   }
   assert.equal((await request('/admin', change)).status, 401);
   assert.equal((await request('/education/admin', { intent: 'delete', id: entry.id })).status, 401);
@@ -128,7 +131,9 @@ test('website releases keep submitted records private, require same-site owner a
   assert.ok(header && ['HttpOnly', 'Secure', 'SameSite=Strict'].every((k) => header.includes(k)));
   const access = { Cookie: header.split(';', 1)[0] };
   const page = await request('/education/admin', null, access);
-  assert.ok((await page.text()).includes(entry.id));
+  const privateView = await page.text();
+  assert.ok(privateView.includes(entry.id));
+  assert.ok(!tracker.test(privateView));
   assert.ok(
     (await request('/admin', change, { ...access, Origin: 'https://other.example.invalid' })).status >= 400,
   );

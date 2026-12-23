@@ -52,7 +52,7 @@ export async function checkHealth(config, port, sha, request = probeUrl) {
     )
       throw Error('Unexpected release response');
     if (
-      config.service === 'crm' &&
+      (config.service === 'crm' || path === '/admin') &&
       !['no-store', 'private'].every((directive) =>
         response.headers['cache-control']
           ?.toLowerCase()
@@ -61,7 +61,13 @@ export async function checkHealth(config, port, sha, request = probeUrl) {
           .includes(directive),
       )
     )
-      throw Error('Unexpected CRM caching');
+      throw Error('Unexpected private response caching');
+    if (
+      type === 'text/html' &&
+      path.startsWith('/admin') &&
+      /googletagmanager\.com|connect\.facebook\.net|www\.facebook\.com\/tr/i.test(response.body)
+    )
+      throw Error('Unexpected tracking on a private page');
     return response.body;
   };
   if (config.service === 'website') {
