@@ -11,11 +11,11 @@ Generated from `session-state.json` by `npm run session:status`. Edit that struc
 
 **Active feature:** OPS-PUSH-DELIVERY-01
 
-**State:** in_progress
+**State:** completed
 
 **Objective:** Release tested GitHub pushes to the existing CRM and website independently with rollback and one-time Hermes setup.
 
-A user saying **continue** means resume this feature's next unfinished acceptance check. Do not start unrelated modules or repeat completed infrastructure work. Verify current files and drift before trusting the checkpoint.
+This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
@@ -29,15 +29,15 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CI | Validate clean branch-specific builds and tests. Untrusted review jobs cannot deploy. | pending | 26 December review. Website main 293c5689 passed checks and rehearsal. CRM workspace 1a2be240 passed, but production run 51540695318 on the same revision failed the Chromium step. Local follow-up passed typecheck, 1,221 tests, build and browser checks across 448 views and 7,924 control measurements. Corrected hosted runs are pending. See [[Changes/2026-12-26]]. |
+| CI | Validate clean branch-specific builds and tests. Untrusted review jobs cannot deploy. | passed | Local typecheck, 1,221 tests, build and 448 browser views passed. Hosted website 51314366508, workspace 51903325966 and production 51903843750 passed. Production previously failed Chromium at 1a2be240. The correction at 67e9ae43 passed both CRM runs. |
 | VPS | Prepare the exact successful branch tip outside active checkouts, preserve live settings and applicant storage, verify loopback and public health, and restore the prior release on failure. | passed | Source verified. Two isolated local builds and a failed third revision on each service recovered under real PM2 and Nginx. Live installation and HTTPS confirmation are external. |
 | RECOVERY | Rehearse duplicate, stale and failed deliveries, recovery, disabled delivery, role isolation and a clean release on the supported runtimes. | passed | Sixteen isolated tests passed. Both lines passed local Nginx and PM2 switch, automatic fallback and manual rollback. GitHub verified real signed submission and polling with a test audience. Ubuntu rehearsal validated isolated users, installer, Nginx and PM2 under an operator mask of 077. |
-| HANDOFF | Push scoped verified changes and document one Hermes prompt with discovery, activation, acceptance and rollback. Keep external installation explicit. | pending | The operator guides are present on both branches. The earlier draft referred to a failed CRM run and was withdrawn. Await successful checks before issuing the pinned handoff. |
+| HANDOFF | Push scoped verified changes and document one Hermes prompt with discovery, activation, acceptance and rollback. Keep external installation explicit. | passed | Verified both production heads, job results, exact policy match, shallow update and matching copies of [[Hermes Production Activation]]. Release jobs skipped. VPS acceptance is external. |
 
 ## Exact next actions
 
-1. Check the new crm-workspace run on GitHub. If verification, signed identity and rehearsal pass, review the diff against crm-production, advance that branch and confirm its own verification and rehearsal. Replace the hold notice with the verified Hermes handoff before any VPS activation.
-   Files: `app/admin/layout.tsx`, `app/admin/leads.tsx`, `scripts/check-lead-continuity.mjs`, `scripts/check-staff-layout.mjs`, `tests/helpers/browser-check.mjs`, `tests/browser-check.test.mjs`, `tests/lead-filters-web.test.mjs`, `tests/workspace-shell-redesign.test.mjs`, `.github/workflows/delivery.yml`, `context-vault/Hermes Production Activation.md`, `deploy/HERMES-CICD.md`, `deploy/DELIVERY.md`
+1. Operator follow-up. Use [[Hermes Production Activation]] to recheck the exact reviewed heads, preserve live settings and data, then verify the releases independently. Confirm both live headers, release jobs, unchanged replay and rollback state. This requires the VPS operator.
+   Files: `context-vault/Hermes Production Activation.md`, `deploy/HERMES-CICD.md`, `deploy/DELIVERY.md`
 
 2. Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.
    Files: `docs/LEAD-SHEET.md`, `deploy/CRM-DEPLOYMENT.md`
@@ -62,11 +62,11 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 
 ## External state
 
-- **gitBranch**: Release review on 26 December. Website main 293c5689. CRM readiness fixes based on crm-workspace and crm-production 1a2be240. Staff main c384d70 was last recorded separately.
+- **gitBranch**: Website main 293c5689 and CRM production 67e9ae43 confirmed remotely. Staff main c384d70 was checked separately. Use crm-workspace for the next source checkpoint.
 - **mobileDashboardDesign**: Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.
 - **nativeSource**: Staff main c384d70 pushed. The build 7 preview compatibility guard passed. No OTA release published.
 - **emulatorControl**: Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.
-- **production**: No deployment by this session. The last supplied CRM checkout was detached at 6456c0d. Earlier live anonymous checks showed core routes and some missing newer endpoints. Obtain the actual served revision and use [[06 Deployment]]. Ghost and Espo remain unchanged. Live PKR and schema acceptance are pending.
+- **production**: No traffic change by this session. The website and CRM login responded with HTTP 200. Both delivery endpoints returned 404 with no live revision confirmed. The last operator report described a detached CRM. Preserve its local notes and discover current target state on the VPS.
 - **documentEmail**: Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.
 - **dailyOperations**: Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation.
 - **managementReports**: Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed.
@@ -78,6 +78,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **selectedFollowUps**: Paired Android and browser verified the same fictional tasks. Target switches, worker notifications and device acceptance pending.
 - **privateViews**: Paired web and Expo Go verified against isolated data. View names require the optional lead_views field and capability. No live change.
 - **enquiryReview**: Local web and Staff acceptance passed using fictional records. Target and signed-device pilot remain open.
-- **delivery**: Website run 51314366508 passed verification and rehearsal with release skipped. CRM workspace 51314511745 passed. Production 51540695318 failed on Chromium before rehearsal. Updated remote checks and the corrected handoff remain pending. No VPS activation verified.
+- **delivery**: Website main 293c5689 and CRM production 67e9ae43 passed GitHub verification and Ubuntu rehearsal. The CRM workspace also passed signed identity verification. Both production jobs skipped release. The one-time VPS installation and independent live checks remain with the operator.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

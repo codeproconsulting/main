@@ -4,9 +4,9 @@ updated: 2026-12-26
 ---
 # Deployment
 
-## First activation on hold · 26 December
+## Ready for operator activation · 26 December
 
-[[Changes/2026-12-26]] · The [CRM production check](https://github.com/codeproconsulting/main/actions/runs/51540695318) failed before rehearsal. Do not use the [[Hermes Production Activation|draft instructions]] with that revision. After the corrected workspace candidate passes, review the exact production revision and its own verification and rehearsal. Refresh both branch heads and run links before handing off. Keep the existing services and live settings untouched during preparation.
+[[Changes/2026-12-26]] · Website main 293c5689 and CRM production 67e9ae43 passed GitHub verification and Ubuntu rehearsal. The CRM workspace also passed signed identity verification. Both production jobs skipped release. The one-time VPS installation and independent live checks remain with the operator. [[Hermes Production Activation]] contains the exact handoff. If a branch moves, stop and confirm the new reviewed SHA and run. Neither public host returned a revision header. Both delivery URLs returned HTTP 404 at the last read-only check.
 
 The [operator guide](../deploy/DELIVERY.md) assigns website slots 3110 and 3111 and CRM slots 3120 and 3121 after adoption. The earlier 3000 and 3001 examples below describe the original topology. Confirm actual ports on the host. Each live switch requires separate evidence from the release job, server journal and public revision header.
 

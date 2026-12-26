@@ -6,7 +6,7 @@ updated: 2026-12-26
 
 ## Remote heads · 26 December
 
-[[Changes/2026-12-26]] · Read-only Git inspection found `main` at `293c5689` and both `crm-workspace` and `crm-production` at `1a2be240`. The production branch already exists. Keep the uncommitted preview changes separate from that failed release check. Review the next workspace result before considering a fast-forward. A successful workspace run cannot activate either service.
+[[Changes/2026-12-26]] · Website main stayed at `293c5689`. After review and a successful workspace run the CRM branch advanced by fast-forward from `1a2be240` to `67e9ae43`. Both target branches passed verification and rehearsal. [[Hermes Production Activation]] records the pinned revisions. Subsequent crm-workspace checkpoints are for verification only.
 
 ## Release branches · 23 December
 

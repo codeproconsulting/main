@@ -27,4 +27,6 @@ A follow-up isolated the operator CLI from a restrictive shell mask and added a 
 
 ## 26 December · Release check
 
-[[../Changes/2026-12-26]] records the branch checks and local follow-up. The CRM production branch now exists, so the earlier branch creation step is obsolete. The production check failed before the delivery job. Keep [[../Hermes Production Activation]] on hold until the reviewed fix has passed on both CRM branches and the references have been refreshed. See [[../Session Wall]] for the next action.
+[[../Changes/2026-12-26]] records the failed Chromium step at `1a2be240` and the successful correction. Website main 293c5689 and CRM production 67e9ae43 passed GitHub verification and Ubuntu rehearsal. The CRM workspace also passed signed identity verification. Both production jobs skipped release. The one-time VPS installation and independent live checks remain with the operator. See [[../Hermes Production Activation]].
+
+[Website](https://github.com/codeproconsulting/main/actions/runs/51314366508) · [CRM workspace](https://github.com/codeproconsulting/main/actions/runs/51903325966) · [CRM production](https://github.com/codeproconsulting/main/actions/runs/51903843750)
