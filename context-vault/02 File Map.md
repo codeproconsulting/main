@@ -4,6 +4,12 @@ updated: 2026-12-26
 ---
 # File map
 
+## [[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]] · 26 December
+
+- `app/admin/enquiry-reminder.ts` defines windows, stages, dates, return paths and the projected activity change. `enquiry-reminders.server.ts` checks access, counts and saved versions. `enquiry-reminders.tsx` owns the list, review and recovery.
+- `app/routes.ts`, `app/admin/{layout,overview,tasks,lead,activity-history}.tsx` and `admin.css` connect web entry, return and date history. `crm.server.ts` protects the existing lead update. `mobile-api.ts` exposes the matching Staff paths.
+- In the Staff repository, `src/EnquiryReminders.tsx` and `src/enquiry-reminders.ts` connect to `NativeWorkspace`, Today, Follow-ups, history and saved detail. Both repositories include `tests/enquiry-reminders.test.mjs`. The web preview scripts check interactions, layout and paired client behaviour.
+
 ## CRM browser checks · 26 December
 
 - [Shell](../app/admin/layout.tsx) and [lead results](../app/admin/leads.tsx) expose initial client readiness and the router busy state.

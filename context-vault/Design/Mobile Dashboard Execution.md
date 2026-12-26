@@ -10,6 +10,10 @@ status: implementation
 > [!important] Scope
 > The user approved the internal signed Android build, matching web sign-in and operator handoff. Follow [[../Session Wall]] and [[../Sessions/2026-12-15-mobile-implementation]]. The HTML and PDF are design references and must stay outside the running app. The earlier review is in [[../Sessions/2026-12-15-mobile-dashboard-review]]. Wider W0/W1 remains paused. A public rollout, VPS change and OTA publication are separate.
 
+## Today, enquiry follow-ups and Tasks · 26 December
+
+M002, M006 and M012 share [the reminder workflow](../../docs/LEAD-WORKSPACE.md#enquiry-reminders). On a server advertising support, show compact counts on Today and a reminder queue on Tasks. Start an undated enquiry from its Follow-ups. State manual dates and task dates separately, even at the same time. Keep the user's filter, review changes with a reason, guard Back during edits and show stale or unconfirmed outcomes. Never put this action in the offline queue. Follow [[../Sessions/2026-12-26-enquiry-reminders]] for acceptance and rollout.
+
 ## Current sign-in · 17 December
 
 The signed Android client and web CRM use a white sign-in in every workspace appearance. Use the existing original-colour logo directly above the local study-abroad skyline. Keep the artwork decorative, hide or compact it for the keyboard and let the form scroll at large text sizes. Show persistent username or email and password labels, autofill, Next and Submit, an accessible eye control, a primary blue sign-in action and local help. Conceal on background or submission. Keep errors adjacent to the form and allow retry. On desktop the logo and art occupy the left side. The form is on the right. Narrow screens stack them. An installer visit returns to the fixed Staff page after login. Preserve the existing short launch and dashboard appearance. See [[../Changes/2026-12-17#Signed Staff and light sign-in]]. This entry supersedes the older sign-in sample.

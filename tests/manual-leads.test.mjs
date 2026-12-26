@@ -11,7 +11,7 @@ const manager={$id:'synthetic-manager',role:'manager',active:true};
 const counselor={$id:'synthetic-counselor',role:'counselor',active:true};
 const errorStatus=status=>error=>error instanceof Response&&error.status===status;
 const token='d21265d0-363f-4a4c-b777-0e67b36930da';
-let noteRevisions,claimService,bookingService,firstContact,contactAttempt;
+let reminders, noteRevisions,claimService,bookingService,firstContact,contactAttempt;
 let vite,manual,entryReview,crm,views,bulk,bulkFollowUps,offlineFollowUp,routing,worker,teamQueues,operations,consultations,documentWorkflow,leads,activities,profiles,queries,options,dependencies;
 
 function form(changes={}){
@@ -29,6 +29,7 @@ before(async()=>{
  manual=await vite.ssrLoadModule('/app/admin/manual-leads.server.ts');
  entryReview=await vite.ssrLoadModule('/app/admin/manual-review.server.ts');
  crm=await vite.ssrLoadModule('/app/admin/crm.server.ts');
+ reminders=await vite.ssrLoadModule('/app/admin/enquiry-reminders.server.ts');
  noteRevisions=await vite.ssrLoadModule('/app/admin/note-revisions.server.ts');
  claimService=await vite.ssrLoadModule('/app/admin/lead-claim.server.ts');
  bookingService=await vite.ssrLoadModule('/app/admin/appointment-booking.server.ts');
@@ -1265,14 +1266,14 @@ test('duplicate date reconciliation retains locks for ambiguous audit and each w
  }finally{delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;process.env.NODE_ENV='test';}
 });
 
-test('duplicate date reconciliation and ordinary lead edits serialize in either order',async()=>{
+test('duplicate date reconciliation and ordinary lead or reviewed reminder edits serialize in either order',async()=>{
  const lead={contactGroup:'synthetic-group',service:'Education',country:'Italy',version:1,stage:'New',owner:counselor.$id,priority:'Normal'};const sourceDate='2030-01-02T10:00:00Z',targetDate='2030-01-03T10:00:00Z',editedDate='2030-01-04T10:00:00Z';process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED='true';
- try {for(const first of ['reconcile','edit']){
+ try {for(const profile of [false,true])for(const first of ['reconcile','edit']){
   leads=new Map([['source',{...lead,$id:'source',nextFollowUp:sourceDate}],['retained',{...lead,$id:'retained',nextFollowUp:targetDate}]]);activities=new Map();options={};
-  const reconcileFields=form({retainedEnquiry:'retained',dateChoice:'source',reason:'Review',version:'1',targetVersion:'1'}),editFields=form({stage:'New',priority:'Normal',nextFollowUp:editedDate,version:'1'});
+  const reconcileFields=form({retainedEnquiry:'retained',dateChoice:'source',reason:'Review',version:'1',targetVersion:'1'}),editFields={version:1,operation:'set',previous:new Date(sourceDate).toISOString(),dueAt:new Date(editedDate).toISOString(),reason:'Review'};
   let release,entered;const wait=new Promise(r=>release=r),hit=new Promise(r=>entered=r);options.pause={collection:'leads',method:'PATCH',enter:entered,wait};
-  const reconcile=()=>crm.reconcileDuplicateFollowUp(manager,'source',reconcileFields),edit=()=>crm.updateLead(counselor,'source',editFields);const initial=first==='reconcile'?reconcile():edit();await hit;const concurrent=first==='reconcile'?edit():reconcile();await new Promise(r=>setImmediate(r));release();const results=await Promise.allSettled([initial,concurrent]);assert.equal(results[0].status,'fulfilled');assert.equal(results[1].status,'rejected');assert.equal(results[1].reason.status,409);
-  if(first==='reconcile'){assert.equal(leads.get('source').nextFollowUp,'');assert.equal(leads.get('retained').nextFollowUp,sourceDate);}else{assert.equal(leads.get('source').nextFollowUp,'2030-01-04T10:00:00.000Z');assert.equal(leads.get('retained').nextFollowUp,targetDate);}
+  const reconcile=()=>crm.reconcileDuplicateFollowUp(manager,'source',reconcileFields),edit=()=>profile?crm.updateLead(counselor,'source',form({stage:'New',priority:'High',version:'1'})):reminders.changeReminder(counselor,'source',editFields);const initial=first==='reconcile'?reconcile():edit();await hit;const concurrent=first==='reconcile'?edit():reconcile();await new Promise(r=>setImmediate(r));release();const results=await Promise.allSettled([initial,concurrent]);assert.equal(results[0].status,'fulfilled');assert.equal(results[1].status,'rejected');assert.equal(results[1].reason.status,409);
+  if(first==='reconcile'){assert.equal(leads.get('source').nextFollowUp,'');assert.equal(leads.get('retained').nextFollowUp,sourceDate);}else{assert.equal(leads.get('source').priority,profile?'High':'Normal');assert.equal(leads.get('source').nextFollowUp,profile?sourceDate:'2030-01-04T10:00:00.000Z');assert.equal(leads.get('retained').nextFollowUp,targetDate);}
  }
  }finally{delete process.env.CRM_DUPLICATE_FOLLOWUP_DATE_ENABLED;}
 });
@@ -1744,7 +1745,17 @@ test('next-action guard checks appointment cancellation and reopening',async()=>
   const fields=form({id:'booking',leadId:lead.$id,version:'1',title:'Synthetic',status:'Cancelled',startsAt:'2099-01-01T10:00:00Z',endsAt:'2099-01-01T11:00:00Z',reason:'Synthetic'});
   await assert.rejects(()=>operations.saveAppointment(counselor,fields),errorStatus(400));assert.equal(dependencies.appointments.get('booking').status,'Booked');
   lead.stage='Lost';dependencies.appointments.get('booking').status='Cancelled';const reopen=form({version:'1',stage:'New',priority:'Normal',nextFollowUp:'',reason:''});await assert.rejects(()=>crm.updateLead(counselor,lead.$id,reopen),errorStatus(400));
-  reopen.set('nextFollowUp','2099-01-01T10:00:00Z');assert.equal((await crm.updateLead(counselor,lead.$id,reopen)).stage,'New');
+  reopen.set('nextFollowUp','2099-01-01T10:00:00Z');
+  await assert.rejects(()=>crm.updateLead(counselor,lead.$id,reopen),errorStatus(409));
+  reopen.delete('nextFollowUp');
+  reopen.set('reopenReminderAt','2099-01-01T10:00:00.000Z');
+  await assert.rejects(()=>crm.updateLead(counselor,lead.$id,reopen),errorStatus(400));
+  reopen.set('reason','New appointment requested');
+  const saved=await crm.updateLead(counselor,lead.$id,reopen);
+  assert.equal(saved.stage,'New');
+  assert.equal(saved.nextFollowUp,'2099-01-01T10:00:00.000Z');
+  assert.equal(saved.version,2);
+  assert.equal(dependencies.appointments.get('booking').status,'Cancelled');
  }finally{delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
 });
 

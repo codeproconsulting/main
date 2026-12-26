@@ -1,4 +1,5 @@
 import {activityChanges} from "./activity-change";
+import {canonicalReminder, reminderHistory} from "./enquiry-reminder";
 import {prepareRecurringSuccessor,activateRecurringSuccessor} from "./task-recurrence.server";
 import {nextRecurringDue,pendingRecurrenceStatus} from "./task-recurrence";
 import {snoozedDue} from "./task-snooze";
@@ -989,8 +990,29 @@ export async function updateLead(
       if (requiresClosureReason(lead.stage, stage) || owner !== lead.owner) {
         if (!reason) throw new Response("A reason is required for closure or reassignment.", { status: 400 });
       }
+      // An enquiry with no current next action must be able to reopen and
+      // acquire one in a single versioned write. The open-enquiry editor cannot
+      // act on it until then. Never accept a date through bulk or offline edits.
+      const reopening = closedLeadStages.includes(lead.stage) && !closedLeadStages.includes(stage);
+      const reopenAt = field(form, "reopenReminderAt", 40);
+      if (reopenAt) {
+        allow(staff.active && !staff.revocationPending && canUseCRM(staff) &&
+          !isRestrictedManager(staff) && mode !== "bulk" && !offline && !route);
+        if (!reopening || lead.duplicateOf || form.has("nextFollowUp") ||
+            form.getAll("reopenReminderAt").length !== 1)
+          throw new Response("Reload the closed enquiry before adding a reminder.", {status:409});
+        if (!canonicalReminder(reopenAt) || Date.parse(reopenAt) <= Date.now() ||
+            reopenAt >= "9999-01-01" || !reason || reason.length > 500 ||
+            /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(reason))
+          throw new Response("Choose a future reminder and give a reason of up to 500 characters.", {status:400});
+      }
+      // Older forms may echo the same date. Never silently clear or move it.
+      if (mode === "full" && form.has("nextFollowUp") &&
+          dateField(field(form, "nextFollowUp")) !== dateField(lead.nextFollowUp || "")) {
+        throw new Response("Use the enquiry reminder editor for date changes. Refresh before saving this profile.", {status:409});
+      }
       const clearQueue = lead.intakeRouting === "pending" && (Boolean(owner) || stage !== "New");
-      const changes = { ...(clearQueue ? { intakeRouting: "" } : {}), ...(owner !== lead.owner && (process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED === "true" || Boolean(lead.assignedAt)) ? {assignedAt:process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED === "true"&&owner?new Date().toISOString():""} : {}), stage, owner, priority, nextFollowUp: mode === "full" ? dateField(field(form, "nextFollowUp")) : lead.nextFollowUp, version: lead.version + 1, ...(offlineRequest?{offlineChangeId:offlineId}:{}), ...routing };
+      const changes = { ...(clearQueue ? { intakeRouting: "" } : {}), ...(owner !== lead.owner && (process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED === "true" || Boolean(lead.assignedAt)) ? {assignedAt:process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED === "true"&&owner?new Date().toISOString():""} : {}), stage, owner, priority, nextFollowUp: reopenAt || lead.nextFollowUp, version: lead.version + 1, ...(offlineRequest?{offlineChangeId:offlineId}:{}), ...routing };
       const transferring = owner !== lead.owner;
       const closing=stage!==lead.stage&&closedLeadStages.includes(stage);
       const commit = async () => {
@@ -1008,7 +1030,8 @@ export async function updateLead(
         const initialTask=policy?await policy.assignmentNextAction(lead,{...lead,...changes}):null;
         const committedChanges={...changes,...(initialTask&&lead.firstContactState==="pending"?{firstContactState:"skipped"}:{})};
         // Record intent before mutation; an unavailable audit store prevents unaudited writes.
-        const eventDetails={ before: { stage: lead.stage, owner: lead.owner, priority: lead.priority, nextFollowUp: lead.nextFollowUp }, after: committedChanges, ...(initialTask?{initialTask}:{}), reason, state: "pending",...(offlineRequest?{offline:offlineRequest}:{}) };
+        if (reopenAt && Date.parse(reopenAt) <= Date.now()) throw new Response("Choose a future reminder.", {status:400});
+        const eventDetails={ before: { stage: lead.stage, owner: lead.owner, priority: lead.priority, nextFollowUp: lead.nextFollowUp || "" }, after: committedChanges, ...(initialTask?{initialTask}:{}), reason, state: "pending",...(offlineRequest?{offline:offlineRequest}:{}) };
         let event:{$id:string};try{event=offlineRequest?await createDocument("activities",{actor:staff.$id,entityId:id,entityType:"lead",event:"Lead update requested",details:JSON.stringify(eventDetails)},offlineId):await audit(staff,id,"lead","Lead update requested",eventDetails);}catch(error){if(!offlineRequest||definitiveWriteRejection(error))throw error;throw new UnconfirmedMutation("Offline lead audit needs reconciliation.");}
         let leadSaved=false;
         try {
@@ -1036,10 +1059,13 @@ export async function updateLead(
           let updated;
           try {
             updated = await updateDocument<Lead>("leads", id, committedChanges);
+            if (reopenAt && (updated.$id !== id || updated.version !== changes.version ||
+                updated.nextFollowUp !== reopenAt || updated.owner !== owner || updated.stage !== stage))
+              throw new Error("Unconfirmed reopening.");
           } catch (error) {
-            if ((!transferring&&!closing&&!offlineRequest&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true") || definitiveWriteRejection(error)) throw error;
+            if ((!transferring&&!closing&&!offlineRequest&&!reopenAt&&process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true") || definitiveWriteRejection(error)) throw error;
             const current = await getDocument<Lead & Partial<RoutingChoice>>("leads", id).catch(() => null);
-            if (!current || Object.entries(committedChanges).some(([key, value]) => current[key as keyof (Lead & RoutingChoice)] !== value)) {
+            if (!current || current.$id !== id || Object.entries(committedChanges).some(([key, value]) => current[key as keyof (Lead & RoutingChoice)] !== value)) {
               throw new UnconfirmedMutation("The handoff outcome is uncertain. Ask an administrator to reconcile it before retrying.");
             }
             updated = current;
@@ -1048,7 +1074,7 @@ export async function updateLead(
           await updateDocument("activities", event.$id, { event: routing ? "Lead assigned by round robin" : "Lead updated" });
           return updated;
         } catch (error) {
-          if ((transferring||closing||Boolean(offlineRequest)||(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"&&(leadSaved||!definitiveWriteRejection(error)))) && !(error instanceof UnconfirmedMutation)) {
+          if ((transferring||closing||Boolean(offlineRequest)||Boolean(reopenAt&&leadSaved)||(process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED==="true"&&(leadSaved||!definitiveWriteRejection(error)))) && !(error instanceof UnconfirmedMutation)) {
             throw new UnconfirmedMutation("The enquiry change may be incomplete. An administrator must reconcile it before retrying.");
           }
           throw error;
@@ -1057,12 +1083,18 @@ export async function updateLead(
       const save = async () => {if(guard)await guard(lead);return stage!==lead.stage&&process.env.CRM_CUSTOM_FIELDS_ENABLED==='true' ? serialized('custom-fields:definitions',async()=>{const {requireCustomFieldsForStage}=await import('./custom-fields.server');await requireCustomFieldsForStage(id,stage,lead.stage);return commit();}) : commit();};
       if (route) return serialized(appointmentCalendarLock, save);
       if (!transferring && mode !== "bulk") {
-        if(offlineRequest||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true"||isRestrictedManager(staff))return save();
-        return serialized(staffAccessLock,async()=>{const actor=await getDocument<Staff>("staff",staff.$id);allow(actor.active&&!actor.revocationPending&&canAccessLead(actor,lead));return save();});
+        if(!reopenAt&&(offlineRequest||process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED!=="true"||isRestrictedManager(staff)))return save();
+        return serialized(staffAccessLock,async()=>{
+          const actor=await getDocument<Staff>("staff",staff.$id);
+          allow(actor.active&&!actor.revocationPending&&canAccessLead(actor,lead));
+          if(reopenAt)allow(actor.$id===staff.$id&&actor.role===staff.role&&!isRestrictedManager(actor));
+          return save();
+        });
       }
       return serialized(staffAccessLock, async () => {
         const currentActor = await getDocument<Staff>("staff", staff.$id);
         allow(currentActor.active && !currentActor.revocationPending && canManage(currentActor));
+        if(reopenAt)allow(currentActor.$id===staff.$id&&currentActor.role===staff.role);
         return transferring ? serialized(appointmentCalendarLock, save) : save();
       });
     };
@@ -1324,10 +1356,12 @@ function projectActivities(staff:Staff, documents:Activity[]) {
     let detail;
     try { detail = JSON.parse(row.details); } catch { /* Older entries can lack structured details. */ }
     const changes=activityChanges(row.event,detail);
+    const reminder=reminderHistory(row.event,detail);
     return {
       id: row.$id, at: row.$createdAt, event: row.event, actor: row.actor,
       ...(row.event === "Note added" && detail?.followUp === true ? {followUp:true} : {}),
       ...(changes.length?{changes}:{}),
+      ...(reminder?{reminder}:{}),
       note: row.event === "Offline follow-up changed" && typeof detail?.outcome === "string" ? detail.outcome : typeof detail?.note === "string" ? detail.note : "",
       ...(row.event === "Contact attempt logged" ? {channel:typeof detail?.channel === "string" ? detail.channel : "",outcome:typeof detail?.outcome === "string" ? detail.outcome : ""} : {}),
       reason: typeof detail?.reason === "string" ? detail.reason : "",

@@ -1,0 +1,73 @@
+{
+  "sessionId": "2026-12-23-push-deploy",
+  "sessionStatus": "completed",
+  "activeFeature": "OPS-PUSH-DELIVERY-01",
+  "objective": "Release tested GitHub pushes to the existing CRM and website independently with rollback and one-time Hermes setup.",
+  "scope": [
+    "Web and Staff API delivery on the CRM host, current public website on its own branch, compatible older clients, isolated builds and local failure rehearsal."
+  ],
+  "acceptance": [
+    {
+      "id": "CI",
+      "description": "Validate clean branch-specific builds and tests. Untrusted review jobs cannot deploy.",
+      "status": "passed",
+      "evidence": "Local typecheck, 1,221 tests, build and 448 browser views passed. Hosted website 51314366508, workspace 51903325966 and production 51903843750 passed. Production previously failed Chromium at 1a2be240. The correction at 67e9ae43 passed both CRM runs."
+    },
+    {
+      "id": "VPS",
+      "description": "Prepare the exact successful branch tip outside active checkouts, preserve live settings and applicant storage, verify loopback and public health, and restore the prior release on failure.",
+      "status": "passed",
+      "evidence": "Source verified. Two isolated local builds and a failed third revision on each service recovered under real PM2 and Nginx. Live installation and HTTPS confirmation are external."
+    },
+    {
+      "id": "RECOVERY",
+      "description": "Rehearse duplicate, stale and failed deliveries, recovery, disabled delivery, role isolation and a clean release on the supported runtimes.",
+      "status": "passed",
+      "evidence": "Sixteen isolated tests passed. Both lines passed local Nginx and PM2 switch, automatic fallback and manual rollback. GitHub verified real signed submission and polling with a test audience. Ubuntu rehearsal validated isolated users, installer, Nginx and PM2 under an operator mask of 077."
+    },
+    {
+      "id": "HANDOFF",
+      "description": "Push scoped verified changes and document one Hermes prompt with discovery, activation, acceptance and rollback. Keep external installation explicit.",
+      "status": "passed",
+      "evidence": "Verified both production heads, job results, exact policy match, shallow update and matching copies of [[Hermes Production Activation]]. Release jobs skipped. VPS acceptance is external."
+    }
+  ],
+  "nextActions": [
+    {
+      "order": 1,
+      "action": "Operator follow-up. Use [[Hermes Production Activation]] to recheck the exact reviewed heads, preserve live settings and data, then verify the releases independently. Confirm both live headers, release jobs, unchanged replay and rollback state. This requires the VPS operator.",
+      "files": [
+        "context-vault/Hermes Production Activation.md",
+        "deploy/HERMES-CICD.md",
+        "deploy/DELIVERY.md"
+      ]
+    },
+    {
+      "order": 2,
+      "action": "Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.",
+      "files": [
+        "docs/LEAD-SHEET.md",
+        "deploy/CRM-DEPLOYMENT.md"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "checkedAt": "2026-12-24T08:11:18.214Z"
+    },
+    {
+      "command": "npm run test",
+      "status": "passed",
+      "checkedAt": "2026-12-24T08:12:26.445Z"
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "checkedAt": "2026-12-24T08:12:34.352Z"
+    }
+  ],
+  "verifiedSourceFingerprint": "375587c8a181be1c0d79649faa5580d0575f5f36fa12ce4a992fd236aaf59398",
+  "updatedAt": "2026-12-26T05:42:12.704Z"
+}

@@ -15,6 +15,8 @@ import {csvReviewRequest,csvProgress,csvDiscovery,inspectStageIntent,recoverStag
 import {routingStaff,saveRoutingSpecialties} from './lead-routing.server';
 import {parseRoutingSpecialties} from './routing-specialties';
 import {bulkUpdateLeads} from './bulk-leads.server';
+import {changeReminder,enquiryReminderSummary,readReminder,reminderAccess,reminderQueue} from "./enquiry-reminders.server";
+import {canEditReminder} from "./enquiry-reminder";
 import {mobileLeadQuery, displayLeadPage,readLeadPage} from "./lead-page.server";
 import { taskEnquiries, type TaskEnquiries } from "./task-enquiries.server";
 import {withOpenTasks, type TaskDate} from "./lead-task-dates.server";
@@ -157,6 +159,11 @@ async function mobileRequest(request: Request, operation: () => Promise<Response
   }
 }
 
+function reminderId(request: Request){
+  const params=new URL(request.url).searchParams;
+  if(params.size!==1||!params.has("id")) throw new Response("Select one enquiry.",{status:400});
+  return recordId(request);
+}
 function recordId(request: Request, label = "lead") {
   const id = new URL(request.url).searchParams.get("id");
   if (!id || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(id)) throw new Response(`Invalid ${label} ID.`, { status: 400 });
@@ -185,7 +192,7 @@ function editableLead(lead: Lead,staff?:Staff) {
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
     enquiry:[...enquiryFields(lead.details),...original],receivedAtLabel:original.length?"Imported":"Received",
     ...(leadSheet?{leadSheet}:{}),importedFollowUps:importedFollowUps(original),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp,...(process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED==="true"&&lead.owner?{assignedAt:Number.isFinite(Date.parse(lead.assignedAt||""))?lead.assignedAt:""}:{})};
-  return {...(process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&staff?.role==='owner'?{paymentInspectionAvailable:true}:{}),...(process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&staff?.role==='owner'?{paymentReferencesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'?{appointmentServiceTypes:leadServices}:{}),...(process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&!lead.duplicateOf?{offlineAppointmentDraftAvailable:true}:{}),...(process.env.CRM_HANDOFF_INSPECTION_ENABLED==='true'&&process.env.CRM_MOBILE_HANDOFF_INSPECTION_ENABLED==='true'&&staff&&canManage(staff)?{handoffInspectionAvailable:true}:{}),...(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&staff&&counselorAvailabilityOverrideAvailable(staff)?{availabilityOverrideAvailable:true}:{}),...(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED==='true'?{counselorAvailabilityAvailable:true}:{}),...(process.env.CRM_NEXT_ACTION_ENABLED==="true"&&process.env.CRM_MOBILE_NEXT_ACTION_ENABLED==="true"&&!lead.duplicateOf?{nextActionAvailable:true}:{}),...(process.env.CRM_PARTNER_DIRECTORY_ENABLED==="true"&&process.env.CRM_MOBILE_PARTNER_DIRECTORY_ENABLED==="true"&&!lead.duplicateOf?{partnerDirectoryAvailable:true}:{}),...(process.env.CRM_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!lead.duplicateOf?{messageTemplatesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==="true"&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==="true"?{appointmentAttendeesAvailable:true}:{}),...(process.env.CRM_LEAD_COLLABORATION_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_COLLABORATION_ENABLED==="true"&&!lead.duplicateOf?{collaborationAvailable:true}:{}),...(process.env.CRM_IMMIGRATION_PROFILE_ENABLED==="true"&&process.env.CRM_MOBILE_IMMIGRATION_PROFILE_ENABLED==="true"?{immigrationProfileAvailable:true}:{}),...(process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_QUALIFICATION_ENABLED==="true"?{qualificationAvailable:true}:{}),...(process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true"?{tagsAvailable:true}:{}),...(process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_MOBILE_EDUCATION_PROFILE_ENABLED==="true"?{educationProfileAvailable:true}:{}),...(process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_MOBILE_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!lead.duplicateOf?{communicationAvailable:true}:{}),...(process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED==="true"&&!lead.duplicateOf?{customFieldsAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)?{appointmentReminderOffsetsAvailable:true}:{}),...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),contactLogAvailable:process.env.CRM_CONTACT_LOG_ENABLED==="true"&&!lead.duplicateOf,contactSubmissionId:randomUUID(),contactChannels,contactOutcomes,recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages:editStageChoices(stage), priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, followUpNotesAvailable:!lead.duplicateOf, followUpNoteSubmissionId:lead.duplicateOf?undefined:randomUUID(), noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+  return {...(staff&&reminderAccess(staff)&&!lead.duplicateOf&&closureStages.some(s=>s===lead.stage)?{reopenReminderAvailable:true}:{}),...(staff&&reminderAccess(staff)&&canEditReminder(lead)?{enquiryReminderAvailable:true}:{}),...(process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&staff?.role==='owner'?{paymentInspectionAvailable:true}:{}),...(process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&staff?.role==='owner'?{paymentReferencesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'?{appointmentServiceTypes:leadServices}:{}),...(process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&!lead.duplicateOf?{offlineAppointmentDraftAvailable:true}:{}),...(process.env.CRM_HANDOFF_INSPECTION_ENABLED==='true'&&process.env.CRM_MOBILE_HANDOFF_INSPECTION_ENABLED==='true'&&staff&&canManage(staff)?{handoffInspectionAvailable:true}:{}),...(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&staff&&counselorAvailabilityOverrideAvailable(staff)?{availabilityOverrideAvailable:true}:{}),...(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED==='true'?{counselorAvailabilityAvailable:true}:{}),...(process.env.CRM_NEXT_ACTION_ENABLED==="true"&&process.env.CRM_MOBILE_NEXT_ACTION_ENABLED==="true"&&!lead.duplicateOf?{nextActionAvailable:true}:{}),...(process.env.CRM_PARTNER_DIRECTORY_ENABLED==="true"&&process.env.CRM_MOBILE_PARTNER_DIRECTORY_ENABLED==="true"&&!lead.duplicateOf?{partnerDirectoryAvailable:true}:{}),...(process.env.CRM_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!lead.duplicateOf?{messageTemplatesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==="true"&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==="true"?{appointmentAttendeesAvailable:true}:{}),...(process.env.CRM_LEAD_COLLABORATION_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_COLLABORATION_ENABLED==="true"&&!lead.duplicateOf?{collaborationAvailable:true}:{}),...(process.env.CRM_IMMIGRATION_PROFILE_ENABLED==="true"&&process.env.CRM_MOBILE_IMMIGRATION_PROFILE_ENABLED==="true"?{immigrationProfileAvailable:true}:{}),...(process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_QUALIFICATION_ENABLED==="true"?{qualificationAvailable:true}:{}),...(process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true"?{tagsAvailable:true}:{}),...(process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_MOBILE_EDUCATION_PROFILE_ENABLED==="true"?{educationProfileAvailable:true}:{}),...(process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_MOBILE_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!lead.duplicateOf?{communicationAvailable:true}:{}),...(process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED==="true"&&!lead.duplicateOf?{customFieldsAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)?{appointmentReminderOffsetsAvailable:true}:{}),...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),contactLogAvailable:process.env.CRM_CONTACT_LOG_ENABLED==="true"&&!lead.duplicateOf,contactSubmissionId:randomUUID(),contactChannels,contactOutcomes,recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages:editStageChoices(stage), priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, followUpNotesAvailable:!lead.duplicateOf, followUpNoteSubmissionId:lead.duplicateOf?undefined:randomUUID(), noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
 function taskDisplay(task:Task){
@@ -280,6 +287,17 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==="enquiry-reminder-summary"){
+      return reply(await enquiryReminderSummary(await mobileStaff(request)));
+    }
+    if (params.resource === "enquiry-reminders") {
+      const staff = await mobileStaff(request);
+      return reply(await reminderQueue(staff,new URL(request.url).searchParams));
+    }
+    if (params.resource === "enquiry-reminder") {
+      const staff = await mobileStaff(request);
+      return reply(await readReminder(staff,reminderId(request)));
+    }
     if (params.resource === "staff-release") {
       await staffForSession(sessionFrom(request));
       return reply({ schema: 1, release: await staffRelease() });
@@ -872,6 +890,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       ...mobileLeads(leads),
       leadsHaveMore: leads.total > 25,
       tasksHaveMore: hasMore,
+      enquiryRemindersAvailable:reminderAccess(current),
       taskDueFilterAvailable:process.env.CRM_TASK_DUE_FILTER_ENABLED==="true",
       taskClassificationFilterAvailable:process.env.CRM_TASK_DETAILS_ENABLED==="true"&&process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED==="true",
       taskOwnerFilterAvailable:canManage(staff)&&process.env.CRM_TASK_OWNER_FILTER_ENABLED==="true",
@@ -882,6 +901,15 @@ export function loader({ request, params }: LoaderFunctionArgs) {
 
 export function action({ request, params }: ActionFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==="enquiry-reminder"){
+      if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);
+      if(!isJson(request))return reply({error:"Expected JSON."},415);
+      const staff=await mobileStaff(request);
+      const text=await (await boundedBody(request,4096,"Reminder")).text();
+      let input:unknown;
+      try { input=JSON.parse(text); } catch { return reply({error:"Invalid reminder change."},400); }
+      return reply(await changeReminder(staff,reminderId(request),input));
+    }
     if ((params.resource === "finance" || params.resource?.startsWith("finance-") || params.resource?.startsWith("expense-receipt")) && officeCurrency() === "PKR" && request.headers.get("X-CRM-Finance-Client") !== "currency-aware-v1") { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance on this app version is unavailable while currency support is updated. Use the web workspace."},409); }
     if ((params.resource === "finance" && request.method !== "GET" || params.resource === "finance-draft-inspect" || params.resource === "finance-filtered-export" || params.resource === "finance-month-export" || params.resource === "finance-year-export")) {
       const expected = request.headers.get("X-CRM-Finance-Currency"), currency = officeCurrency();
@@ -1813,18 +1841,24 @@ export function action({ request, params }: ActionFunctionArgs) {
       const result=await displayLeadPage(staff,view);
       return reply({ ...mobileLeads(result),...(body.viewRevision?{viewRevision:body.viewRevision}:{}),permission,permissionFilterAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_LEAD_PERMISSION_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED==="true",intake:intake.trim(),intakeFilterAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_INTAKE_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_INTAKE_FILTER_ENABLED==="true",tag:tag.trim(),tagFilterAvailable:process.env.CRM_LEAD_TAG_INDEX_WRITE_ENABLED==="true"&&process.env.CRM_LEAD_TAG_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAG_FILTER_ENABLED==="true",teamFilterAvailable:canManage(staff)&&process.env.CRM_LEAD_TEAM_FILTER_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TEAM_FILTER_ENABLED==="true",team, sourceDateFilterAvailable:process.env.CRM_LEAD_SOURCE_DATE_FILTERS_ENABLED==="true",source:source.trim(),receivedFrom,receivedThrough,serviceDestinationFilterAvailable:process.env.CRM_LEAD_SERVICE_DESTINATION_FILTERS_ENABLED==="true",service:service.trim(),destination:destination.trim(),stage, priority, owner, page, hasMore: page < 10000 && page * 25 < result.total });
     }
-    if (params.resource === "lead") {
+    if (params.resource === "lead" || params.resource === "lead-reopen") {
       if (request.method !== "PATCH") return reply({ error: "Method not allowed." }, 405);
       const staff = await mobileStaff(request);
-      const id = recordId(request);
+      const reopening=params.resource==="lead-reopen";
+      const id = reopening ? reminderId(request) : recordId(request);
       if (!isJson(request)) return reply({ error: "Expected JSON." }, 415);
-      const { version, stage, priority, reason = "" } = await request.json().catch(() => null) ?? {};
+      const body=await boundedBody(request,16384,"Lead update");
+      const { version, stage, priority, reason = "", reopenReminderAt } = await new Response(body).json().catch(() => null) ?? {};
+      if(reopening !== (reopenReminderAt!==undefined) ||
+          (reopening && (typeof reopenReminderAt!=="string" || !reopenReminderAt.trim() || reopenReminderAt.length>40)))
+        return reply({error:"Invalid reminder."},400);
       if (!Number.isSafeInteger(version) || version < 0 || typeof stage !== "string" ||
           typeof priority !== "string" || typeof reason !== "string") {
         return reply({ error: "Invalid lead update." }, 400);
       }
       const form = new FormData();
       for (const [key, value] of Object.entries({ version: String(version), stage, priority, reason })) form.set(key, value);
+      if(reopenReminderAt!==undefined) form.set("reopenReminderAt",reopenReminderAt);
       return reply(editableLead(await updateLead(staff, id, form, "stage-priority"),staff));
     }
     if (params.resource !== "session") return reply({ error: "Unknown resource." }, 404);

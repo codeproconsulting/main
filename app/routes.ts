@@ -76,6 +76,7 @@ export default [
     route("blog-preview", "admin/preview.ts"),
     route("leads/:id", "admin/lead.tsx"),
     route("tasks", "admin/tasks.tsx"),
+    route("enquiry-reminders/:id?", "admin/enquiry-reminders.tsx"),
     route("tasks/:id", "admin/task-detail.tsx"),
     route("blogs", "admin/blogs.tsx"),
     route("blogs/new", "admin/blog-edit.tsx", { id: "admin-blog-new" }),

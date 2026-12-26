@@ -1,45 +1,62 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-23-push-deploy",
+  "sessionId": "2026-12-26-enquiry-reminders",
   "sessionStatus": "completed",
-  "activeFeature": "OPS-PUSH-DELIVERY-01",
-  "objective": "Release tested GitHub pushes to the existing CRM and website independently with rollback and one-time Hermes setup.",
+  "activeFeature": "CRM-ENQUIRY-REMINDERS-01",
+  "objective": "Bring manual enquiry reminders into a scoped due list on web and Staff. Support date changes without altering scheduled tasks or imported follow-up history.",
   "scope": [
-    "Web and Staff API delivery on the CRM host, current public website on its own branch, compatible older clients, isolated builds and local failure rehearsal."
+    "Office-day queues for overdue, remaining today and later. Current account scope, management options, reviewable changes, guarded read-back and older client compatibility."
   ],
   "outOfScope": [
-    "Direct VPS or DNS changes from this checkout, private imports, schema changes, new workers, publishing a mobile update and Ghost cutover."
+    "No background notifications, changes to tasks, alteration of historical import fields, live data writes, schema migration or mobile publication."
   ],
   "acceptance": [
     {
-      "id": "CI",
-      "description": "Validate clean branch-specific builds and tests. Untrusted review jobs cannot deploy.",
+      "id": "SCOPE",
+      "description": "Check deadlines, office midnight, paging, owners, restricted staff and linked task separation.",
       "status": "passed",
-      "evidence": "Local typecheck, 1,221 tests, build and 448 browser views passed. Hosted website 51314366508, workspace 51903325966 and production 51903843750 passed. Production previously failed Chromium at 1a2be240. The correction at 67e9ae43 passed both CRM runs."
+      "evidence": "Synthetic Appwrite checks covered scoped totals, PKT midnight, date bounds, legacy seconds, three pages, unassigned, access loss and independent task dates."
     },
     {
-      "id": "VPS",
-      "description": "Prepare the exact successful branch tip outside active checkouts, preserve live settings and applicant storage, verify loopback and public health, and restore the prior release on failure.",
+      "id": "SAVE",
+      "description": "Add, reschedule and clear manual reminders with versions, reasons, audit, next-action enforcement and uncertain-response recovery.",
       "status": "passed",
-      "evidence": "Source verified. Two isolated local builds and a failed third revision on each service recovered under real PM2 and Nginx. Live installation and HTTPS confirmation are external."
+      "evidence": "Verified reviewed set, move and clear, stale conflicts, lost replies, guarded activity, a next action while reopening and duplicate reconciliation races. The original two broad test failures are resolved."
     },
     {
-      "id": "RECOVERY",
-      "description": "Rehearse duplicate, stale and failed deliveries, recovery, disabled delivery, role isolation and a clean release on the supported runtimes.",
+      "id": "WEB",
+      "description": "Open from Follow-ups, edit with a date picker, see the result and return to the filtered list.",
       "status": "passed",
-      "evidence": "Sixteen isolated tests passed. Both lines passed local Nginx and PM2 switch, automatic fallback and manual rollback. GitHub verified real signed submission and polling with a test audience. Ubuntu rehearsal validated isolated users, installer, Nginx and PM2 under an operator mask of 077."
+      "evidence": "Built browser continuity, review and reopening scenarios passed. Layout passed with 68 role/route pairs, 476 views and 8,400 control measurements."
     },
     {
-      "id": "HANDOFF",
-      "description": "Push scoped verified changes and document one Hermes prompt with discovery, activation, acceptance and rollback. Keep external installation explicit.",
+      "id": "STAFF",
+      "description": "Use a native queue and picker on a compatible server. Keep stale, conflicting and older clients safe.",
       "status": "passed",
-      "evidence": "Verified both production heads, job results, exact policy match, shallow update and matching copies of [[Hermes Production Activation]]. Release jobs skipped. VPS acceptance is external."
+      "evidence": "Paired preview passed, including a distinct reopening request. Android sample covered counsellor and owner. Fixed a lost management scope on refresh. Staff 91f36c4 passed types, lint, 682 tests, Android and iOS exports and the build 7 compatibility check."
+    },
+    {
+      "id": "DELIVERY",
+      "description": "Run scoped checks and both repository gates. Preserve the verified operator handoff independently of feature publication.",
+      "status": "passed",
+      "evidence": "Local CRM typecheck, 1,233 tests, build and paired checks passed. Staff pushed. Deployment and installed-device pilot are separate. No release branch change for this feature."
     }
   ],
   "nextActions": [
     {
       "order": 1,
+      "action": "Show scoped open, overdue and upcoming follow-up totals beyond the first page. Match filter and delegation rules across Overview, Tasks and Staff. Keep any unavailable or partial result clearly labelled.",
+      "files": [
+        "app/admin/crm.server.ts",
+        "app/admin/overview.tsx",
+        "app/admin/tasks.tsx",
+        "app/admin/mobile-api.ts",
+        "../Proconsulting-App/src/NativeWorkspace.tsx"
+      ]
+    },
+    {
+      "order": 2,
       "action": "Operator follow-up. Use [[Hermes Production Activation]] to recheck the exact reviewed heads, preserve live settings and data, then verify the releases independently. Confirm both live headers, release jobs, unchanged replay and rollback state. This requires the VPS operator.",
       "files": [
         "context-vault/Hermes Production Activation.md",
@@ -48,7 +65,7 @@
       ]
     },
     {
-      "order": 2,
+      "order": 3,
       "action": "Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.",
       "files": [
         "docs/LEAD-SHEET.md",
@@ -63,12 +80,13 @@
     "Search must remain transient and scoped to current access. Do not restore pending changes, cache private searches on disk or retry uncertain writes.",
     "A new task belongs to the existing active owner. It must not overwrite a manually entered next date or send customer communications.",
     "View names need an additive optional attribute before enabling that capability on the target. Keep existing unnamed filters readable on rollback.",
-    "Matching contact keys can mean a shared contact. Never infer identity or merge automatically. No new lead until the reviewed choices are current. Offline work and the target release remain separate."
+    "Matching contact keys can mean a shared contact. Never infer identity or merge automatically. No new lead until the reviewed choices are current. Offline work and the target release remain separate.",
+    "Verify the target Appwrite date shape, range queries, indexes and access before promoting reminders. A signed preview with retained access and drafts remains a separate rollout check."
   ],
   "externalState": {
     "gitBranch": "Website main 293c5689 and CRM production 67e9ae43 confirmed remotely. Staff main c384d70 was checked separately. Use crm-workspace for the next source checkpoint.",
     "mobileDashboardDesign": "Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.",
-    "nativeSource": "Staff main c384d70 pushed. The build 7 preview compatibility guard passed. No OTA release published.",
+    "nativeSource": "Staff main 91f36c4 pushed. Android preview 1.0.5 build 7 compatibility guard passed. No OTA publication.",
     "emulatorControl": "Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.",
     "production": "No traffic change by this session. The website and CRM login responded with HTTP 200. Both delivery endpoints returned 404 with no live revision confirmed. The last operator report described a detached CRM. Preserve its local notes and discover current target state on the VPS.",
     "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
@@ -82,32 +100,33 @@
     "selectedFollowUps": "Paired Android and browser verified the same fictional tasks. Target switches, worker notifications and device acceptance pending.",
     "privateViews": "Paired web and Expo Go verified against isolated data. View names require the optional lead_views field and capability. No live change.",
     "enquiryReview": "Local web and Staff acceptance passed using fictional records. Target and signed-device pilot remain open.",
-    "delivery": "Website main 293c5689 and CRM production 67e9ae43 passed GitHub verification and Ubuntu rehearsal. The CRM workspace also passed signed identity verification. Both production jobs skipped release. The one-time VPS installation and independent live checks remain with the operator."
+    "delivery": "Website main 293c5689 and CRM production 67e9ae43 passed GitHub verification and Ubuntu rehearsal. The CRM workspace also passed signed identity verification. Both production jobs skipped release. The one-time VPS installation and independent live checks remain with the operator.",
+    "enquiryReminders": "Local web, paired and native checks passed. The released site and existing Android installer have not been changed by this feature."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-24T08:11:18.214Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZcH10t/typecheck.log"
+      "checkedAt": "2026-12-26T18:09:12.696Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OSVTsw/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-24T08:12:26.445Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZcH10t/test.log"
+      "checkedAt": "2026-12-26T18:10:27.064Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OSVTsw/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-24T08:12:34.352Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZcH10t/build.log"
+      "checkedAt": "2026-12-26T18:10:34.781Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OSVTsw/build.log"
     }
   ],
-  "updatedAt": "2026-12-26T05:42:12.704Z",
+  "updatedAt": "2026-12-26T18:12:02.199Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -690,5 +709,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "375587c8a181be1c0d79649faa5580d0575f5f36fa12ce4a992fd236aaf59398"
+  "verifiedSourceFingerprint": "e96bba5a31df6afccbcd699dbe7dc69d7816af1d0bfc02a6db094bf82c3ed0ed"
 }

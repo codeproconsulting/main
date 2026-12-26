@@ -4,6 +4,12 @@ updated: 2026-12-26
 ---
 # Architecture
 
+## Manual enquiry dates · 26 December
+
+[[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]] shares a service across Overview, Follow-ups, lead detail and Staff. A manual date lives on the enquiry. An assigned task keeps its own identity, owner and deadline. The service splits open enquiries at a single UTC cutoff and Pakistan midnight. It asks for three scoped totals and reads details only for the selected 25-row page. An inaccessible or unavailable summary never substitutes zero.
+
+The edit service serializes an enquiry change and rechecks staff access, lead version, previous instant and next-action coverage. It records the request, changes the lead and confirms history. A lost acknowledgement requires exact readback. An unresolved outcome keeps the affected enquiry protected. Clients do not send notifications or queue a retry.
+
 ## CRM browser readiness
 
 [[Changes/2026-12-26]] · In the local CRM, the server renders the workspace before its navigation handlers are active. After the first client effect initializes the menu, the shell exposes `data-workspace-ready`. The lead results section separately reports `aria-busy` while the router submits or loads. A changed field alone can belong to an outgoing page. The preview now measures the settled results and checks the selected view after navigation. These signals describe the browser only. They do not authorize writes or indicate deployment health.

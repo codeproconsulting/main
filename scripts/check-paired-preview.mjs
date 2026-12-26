@@ -561,6 +561,81 @@ async function run() {
     assert.equal((await local('/admin/manual-enquiry',{method:'POST',headers:{cookie,Origin:base,'Content-Type':'application/json'},body:'x'.repeat(32769)})).status,413);
     stages.push('scoped manual enquiry review, education intake, offline matches, web read-back and replay');
   }
+  // The real Staff date client and queue boundary against the built server.
+  {
+  const modules = new Map([['./mobile-api',api]]);
+  for (const unit of ['booking-time','office-time-input','enquiry-reminders']) {
+    const source = await readFile(resolve(native,'src/'+unit+'.ts'),'utf8');
+    const target = {};
+    runInNewContext(ts.transpileModule(source,{compilerOptions:{
+      module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022
+    }}).outputText,{exports:target,URLSearchParams,require(name){
+      assert.ok(modules.has(name));
+      return modules.get(name);
+    }});
+    modules.set('./'+unit,target);
+  }
+  const reminders=modules.get('./enquiry-reminders');
+  assert.equal(currentOwner.data.enquiryRemindersAvailable,true);
+  const withReminder=await api.loadLead(counselor,leadKey);
+  assert.equal(withReminder.enquiryReminderAvailable,true);
+  const previous=await reminders.readReminder(counselor,leadKey);
+  assert.equal(previous.version,withReminder.version);
+  await assert.rejects(reminders.readReminders(manager,reminders.firstReminders),status(403));
+  await assert.rejects(reminders.readReminders(editor,reminders.firstReminders),status(403));
+  await assert.rejects(reminders.readReminders(counselor,{window:'today',page:1,scope:'all'}),status(403));
+  await assert.rejects(reminders.readReminder(counselor,'enquiry-B'),status(403));
+  const first=reminders.reviewReminder(previous,false,new Date(Date.now()+3*86400000).toISOString(),'Preview reminder');
+  const saved=await reminders.saveReminder(counselor,leadKey,first);
+  assert.equal(saved.version,previous.version+1);
+  assert.equal((await api.loadLead(counselor,leadKey)).profile.nextFollowUp,first.dueAt);
+  await assert.rejects(reminders.saveReminder(counselor,leadKey,first),status(409));
+  const mine=await reminders.readReminders(counselor,{window:'later',page:1});
+  assert.equal(mine.manager,false);
+  const summary=await reminders.readReminderSummary(counselor);
+  assert.equal(summary.scope,'mine');
+  assert.equal(summary.counts.later,mine.counts.later);
+  assert.match(await web(''),/aria-label="Enquiry reminders"/);
+  await assert.rejects(reminders.readReminderSummary(editor),status(403));
+  const resource='/admin/mobile/v1/enquiry-reminder?id='+leadKey;
+  const headers={Authorization:'Bearer '+counselor,'Content-Type':'application/json'};
+  assert.equal((await local(resource+'&id=enquiry-B',{headers})).status,400);
+  assert.equal((await local(resource,{headers,method:'POST',body:'{}'})).status,405);
+  assert.equal((await local(resource,{headers,method:'PATCH',body:'x'.repeat(4097)})).status,413);
+  assert.equal((await local(resource,{headers:{...headers,Origin:base},method:'PATCH',body:'{}'})).status,403);
+  assert.equal(mine.rows.find(row=>row.id===leadKey).dueAt,first.dueAt);
+  assert.match(await web('/enquiry-reminders?window=later'),/Edit reminder for Enquiry A/);
+  const replacement=new Date(Date.now()+5*86400000).toISOString().slice(0,10)+'T14:00';
+  const form={version:String(saved.version),previous:first.dueAt,reason:'Preview reschedule',operation:'set',dueAt:replacement};
+  assert.match(await web('/enquiry-reminders/'+leadKey,form),/Reminder saved/);
+  const rescheduled=await reminders.readReminder(counselor,leadKey);
+  assert.equal(rescheduled.dueAt,new Date(replacement+':00+05:00').toISOString());
+  assert.equal(rescheduled.taskAt,previous.taskAt);
+  const clear=reminders.reviewReminder(rescheduled,true,'','Preview clear');
+  await reminders.saveReminder(owner,leadKey,clear);
+  const cleared=await reminders.readReminder(counselor,leadKey);
+  assert.equal(cleared.dueAt,'');assert.equal(cleared.taskAt,previous.taskAt);
+  const log=(await api.loadLeadActivity(counselor,leadKey)).activities;
+  assert.equal(log.find(row=>row.event==='Enquiry reminder cleared').reminder.from,rescheduled.dueAt);
+  assert.equal(log.find(row=>row.event==='Enquiry reminder rescheduled').reminder.from,first.dueAt);
+  assert.equal((await api.loadLead(counselor,leadKey)).profile.importedFollowUps.length,3);
+  stages.push('Staff and CRM reminder queue, access, shared dates, PKT, stale version, clear, activity and preserved tasks');
+  const prior=await api.loadLead(owner,'enquiry-B');
+  const closed=await api.saveLead(owner,prior.id,{version:prior.version,stage:'Lost',priority:'Normal',reason:'Pilot closure'});
+  assert.equal(closed.reopenReminderAvailable,true);
+  assert.equal(closed.enquiryReminderAvailable,undefined);
+  const reopening={version:closed.version,stage:'New',priority:'High',reason:'Review next intake',
+    reopenReminderAt:reminders.reviewReopenReminder(first.dueAt,'Review next intake')};
+  await assert.rejects(api.saveLead(counselor,prior.id,reopening),status(403));
+  await assert.rejects(api.saveLead(owner,prior.id,{...reopening,reason:''}),status(400));
+  const reopened=await api.saveLead(owner,prior.id,reopening);
+  assert.ok(reminders.confirmedReopening(prior.id,reopening,reopened));
+  assert.equal(reopened.enquiryReminderAvailable,true);
+  assert.equal(reopened.reopenReminderAvailable,undefined);
+  assert.equal((await reminders.readReminder(owner,prior.id)).dueAt,first.dueAt);
+  await assert.rejects(api.saveLead(owner,prior.id,reopening),status(409));
+  stages.push('Staff closes and reopens with one verified date and protects access and stale versions');
+  }
   await api.signOut(owner);
   await assert.rejects(api.loadFinance(owner, month), status(401));
   stages.push('session revocation');

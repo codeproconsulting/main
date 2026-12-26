@@ -4,6 +4,10 @@ updated: 2026-12-22
 ---
 # Roadmap
 
+## 26 December · Follow-up work
+
+[[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]] covers manual dates. The remaining task reporting issue is separate. The overview and Staff dashboards derive task pressure from loaded pages. Preserve assignment and delegated access when moving those totals to the server. See [[Session Wall]] for the active step. Production and mobile pilot gates remain in [[06 Deployment]].
+
 [[Sessions/2026-12-22-enquiry-review]] covers manual entry and offline decisions. Retain an approved pilot with two staff scopes, a phone disconnect and profile inspection before wider rollout.
 
 ## Private views · 22 December

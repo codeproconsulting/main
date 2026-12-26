@@ -4,6 +4,10 @@ updated: 2026-12-26
 ---
 # Decisions
 
+## 26 December · Keep a manual date independent of its tasks
+
+[[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]] preserves existing dates without manufacturing tasks, reconstructing history or merging two items that happen to share a due time. Require a reason and fresh version for a change, including clearing. Never copy an in-memory search into saved device storage or extend a saved deadline. Scope counts on the server so a long queue does not look complete after one page.
+
 ## Require the production branch result · 26 December
 
 [[Changes/2026-12-26]] · The same CRM revision produced different browser results on the workspace and production branches. Keep the release blocked when its own verification fails. Retain the visible active-view and scroll-position assertions. Check the client and router state before inspecting results. The hosted error annotation reports the test file, available source line, failure category and optional step number without embedding form content, URLs or raw exceptions. A failed check still exits unsuccessfully.

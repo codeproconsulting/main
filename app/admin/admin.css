@@ -648,3 +648,63 @@
   .crm-shell .entry-fields {gap:16px}
   .crm-shell .entry-check {padding:16px;gap:12px}
 }
+
+/* Enquiry dates stay distinct from scheduled tasks, even at the same time. */
+.reminder-list {padding:clamp(12px,2.2vw,26px)}
+.reminder-scopes,.reminder-pages,.reminder-subtitle {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.reminder-scopes {margin-bottom:16px;gap:4px}
+.reminder-scopes a,.reminder-windows a {border-radius:10px;color:var(--crm-navy);font-weight:600;text-decoration:none}
+.reminder-scopes a {display:inline-flex;align-items:center;min-height:42px;padding:6px 13px;font-size:13px;white-space:nowrap}
+.reminder-scopes a[aria-current],.reminder-scopes a:hover {background:#eef3fb;color:var(--crm-blue)}
+.reminder-windows {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.reminder-windows a {display:flex;flex-direction:column;gap:6px;padding:14px 18px;border:1px solid var(--crm-line);background:#f8fafe}
+.reminder-windows span {display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
+.reminder-windows a[data-window=overdue] svg {color:var(--crm-accent)}
+.reminder-windows a:hover {border-color:var(--crm-blue)}
+.reminder-windows a[aria-current] {background:var(--crm-navy);border-color:var(--crm-navy);color:white}
+.reminder-windows a[aria-current] svg {color:#ffafd7}
+.reminder-windows strong {font-size:25px;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.reminder-subtitle {margin:24px 0 14px;justify-content:space-between;gap:3px 16px}
+.reminder-subtitle h2,.reminder-editor h2 {margin:0;font-size:18px;font-weight:600}
+.reminder-subtitle p,.reminder-items p,.reminder-editor p {margin:0}
+.reminder-items {list-style:none;padding:0;margin:0}
+.reminder-items>li {display:grid;grid-template-columns:minmax(176px,1fr) minmax(0,2fr) auto;align-items:center;gap:14px;border-top:1px solid var(--crm-line);padding:17px 0}
+.reminder-when {font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.reminder-who {min-width:0;overflow-wrap:anywhere}
+.reminder-who>a {color:var(--crm-blue);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.reminder-who p,.reminder-task {color:#455570;font-size:13px;font-weight:400;line-height:1.55;margin-top:4px}
+.reminder-pages {justify-content:center;padding-top:16px;border-top:1px solid var(--crm-line);font-size:13px;font-variant-numeric:tabular-nums}
+.reminder-editor {display:grid;gap:12px;max-width:720px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.reminder-editor .crm-form {grid-template-columns:minmax(0,1fr);min-width:0}
+.reminder-editor .crm-form label,.reminder-editor .crm-form input {min-width:0;max-width:100%}
+.reminder-review {display:grid;gap:8px;border-inline-start:4px solid var(--crm-accent);background:#fdf0f7;padding:16px;border-radius:6px;white-space:pre-wrap}
+.reminder-review h3 {font-size:15px;font-weight:600;margin:0}
+.reminder-list a:focus-visible,.reminder-editor :is(button,a):focus-visible {outline:3px solid var(--crm-blue);outline-offset:3px}
+@media (max-width:780px) {
+  .reminder-items>li {grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+  .reminder-who {grid-column:1/-1;grid-row:1}
+  .reminder-windows {gap:6px}
+  .reminder-windows a {padding:11px}
+}
+@media (max-width:540px) {
+  .reminder-windows svg {display:none}
+  .reminder-windows strong {font-size:clamp(16px,5vw,22px)}
+  .reminder-windows span,.reminder-scopes a {font-size:12px}
+  .reminder-windows a {padding:10px 4px;align-items:center}
+  .reminder-scopes a {padding:4px 6px}
+  .reminder-items>li {grid-template-columns:minmax(0,1fr)}
+  .reminder-items .crm-button {justify-self:start}
+  .reminder-editor .crm-actions {flex-wrap:wrap}
+}
+.overview-enquiry-reminders {padding:16px 20px 20px;border-top:1px solid var(--crm-line)}
+.overview-enquiry-reminders h3 {font-size:14px;font-weight:600;margin:0}
+.overview-enquiry-reminders p {margin:3px 0 11px}
+.overview-enquiry-reminders nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.overview-enquiry-reminders nav a {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:13px;border-radius:9px;padding:10px 12px;min-height:44px;background:#eef3fb;color:var(--crm-navy)}
+.overview-enquiry-reminders nav a:first-child {background:#fdf0f7}
+.overview-enquiry-reminders strong {font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.overview-enquiry-reminders nav a:hover,.overview-enquiry-reminders nav a:focus-visible {outline:2px solid var(--crm-blue)}
+@media(max-width:1100px){
+  .overview-enquiry-reminders {padding:14px}
+  .overview-enquiry-reminders nav a {flex-direction:column;justify-content:center;padding:9px 3px;font-size:12px}
+}

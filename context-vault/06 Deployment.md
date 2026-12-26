@@ -4,6 +4,10 @@ updated: 2026-12-26
 ---
 # Deployment
 
+## 26 December · [[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]] follows the reviewed delivery candidate
+
+Keep the existing [[Hermes Production Activation]] pins. Before a separate promotion, run the [reminder pilot](../docs/LEAD-WORKSPACE.md#enquiry-reminders) on staging. Confirm UTC string shape, range totals and ordering with and without owner filters, including the index requirements of the installed Appwrite version. Verify access denial, stale writes, equal task dates and old Staff behaviour. Verify the server first, then the signed preview before any update. No migration, worker, device publish or production change is included.
+
 ## Ready for operator activation · 26 December
 
 [[Changes/2026-12-26]] · Website main 293c5689 and CRM production 67e9ae43 passed GitHub verification and Ubuntu rehearsal. The CRM workspace also passed signed identity verification. Both production jobs skipped release. The one-time VPS installation and independent live checks remain with the operator. [[Hermes Production Activation]] contains the exact handoff. If a branch moves, stop and confirm the new reviewed SHA and run. Neither public host returned a revision header. Both delivery URLs returned HTTP 404 at the last read-only check.

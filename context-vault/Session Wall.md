@@ -3,43 +3,47 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-23-push-deploy]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-26-enquiry-reminders]].
 
 ## Resume here
 
-**Session:** 2026-12-23-push-deploy
+**Session:** 2026-12-26-enquiry-reminders
 
-**Active feature:** OPS-PUSH-DELIVERY-01
+**Active feature:** CRM-ENQUIRY-REMINDERS-01
 
 **State:** completed
 
-**Objective:** Release tested GitHub pushes to the existing CRM and website independently with rollback and one-time Hermes setup.
+**Objective:** Bring manual enquiry reminders into a scoped due list on web and Staff. Support date changes without altering scheduled tasks or imported follow-up history.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Web and Staff API delivery on the CRM host, current public website on its own branch, compatible older clients, isolated builds and local failure rehearsal.
+- Office-day queues for overdue, remaining today and later. Current account scope, management options, reviewable changes, guarded read-back and older client compatibility.
 
 ## Out of scope
 
-- Direct VPS or DNS changes from this checkout, private imports, schema changes, new workers, publishing a mobile update and Ghost cutover.
+- No background notifications, changes to tasks, alteration of historical import fields, live data writes, schema migration or mobile publication.
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| CI | Validate clean branch-specific builds and tests. Untrusted review jobs cannot deploy. | passed | Local typecheck, 1,221 tests, build and 448 browser views passed. Hosted website 51314366508, workspace 51903325966 and production 51903843750 passed. Production previously failed Chromium at 1a2be240. The correction at 67e9ae43 passed both CRM runs. |
-| VPS | Prepare the exact successful branch tip outside active checkouts, preserve live settings and applicant storage, verify loopback and public health, and restore the prior release on failure. | passed | Source verified. Two isolated local builds and a failed third revision on each service recovered under real PM2 and Nginx. Live installation and HTTPS confirmation are external. |
-| RECOVERY | Rehearse duplicate, stale and failed deliveries, recovery, disabled delivery, role isolation and a clean release on the supported runtimes. | passed | Sixteen isolated tests passed. Both lines passed local Nginx and PM2 switch, automatic fallback and manual rollback. GitHub verified real signed submission and polling with a test audience. Ubuntu rehearsal validated isolated users, installer, Nginx and PM2 under an operator mask of 077. |
-| HANDOFF | Push scoped verified changes and document one Hermes prompt with discovery, activation, acceptance and rollback. Keep external installation explicit. | passed | Verified both production heads, job results, exact policy match, shallow update and matching copies of [[Hermes Production Activation]]. Release jobs skipped. VPS acceptance is external. |
+| SCOPE | Check deadlines, office midnight, paging, owners, restricted staff and linked task separation. | passed | Synthetic Appwrite checks covered scoped totals, PKT midnight, date bounds, legacy seconds, three pages, unassigned, access loss and independent task dates. |
+| SAVE | Add, reschedule and clear manual reminders with versions, reasons, audit, next-action enforcement and uncertain-response recovery. | passed | Verified reviewed set, move and clear, stale conflicts, lost replies, guarded activity, a next action while reopening and duplicate reconciliation races. The original two broad test failures are resolved. |
+| WEB | Open from Follow-ups, edit with a date picker, see the result and return to the filtered list. | passed | Built browser continuity, review and reopening scenarios passed. Layout passed with 68 role/route pairs, 476 views and 8,400 control measurements. |
+| STAFF | Use a native queue and picker on a compatible server. Keep stale, conflicting and older clients safe. | passed | Paired preview passed, including a distinct reopening request. Android sample covered counsellor and owner. Fixed a lost management scope on refresh. Staff 91f36c4 passed types, lint, 682 tests, Android and iOS exports and the build 7 compatibility check. |
+| DELIVERY | Run scoped checks and both repository gates. Preserve the verified operator handoff independently of feature publication. | passed | Local CRM typecheck, 1,233 tests, build and paired checks passed. Staff pushed. Deployment and installed-device pilot are separate. No release branch change for this feature. |
 
 ## Exact next actions
 
-1. Operator follow-up. Use [[Hermes Production Activation]] to recheck the exact reviewed heads, preserve live settings and data, then verify the releases independently. Confirm both live headers, release jobs, unchanged replay and rollback state. This requires the VPS operator.
+1. Show scoped open, overdue and upcoming follow-up totals beyond the first page. Match filter and delegation rules across Overview, Tasks and Staff. Keep any unavailable or partial result clearly labelled.
+   Files: `app/admin/crm.server.ts`, `app/admin/overview.tsx`, `app/admin/tasks.tsx`, `app/admin/mobile-api.ts`, `../Proconsulting-App/src/NativeWorkspace.tsx`
+
+2. Operator follow-up. Use [[Hermes Production Activation]] to recheck the exact reviewed heads, preserve live settings and data, then verify the releases independently. Confirm both live headers, release jobs, unchanged replay and rollback state. This requires the VPS operator.
    Files: `context-vault/Hermes Production Activation.md`, `deploy/HERMES-CICD.md`, `deploy/DELIVERY.md`
 
-2. Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.
+3. Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.
    Files: `docs/LEAD-SHEET.md`, `deploy/CRM-DEPLOYMENT.md`
 
 ## Known risks and unfinished work
@@ -51,12 +55,13 @@ This feature is complete. On **continue**, start the next bounded session named 
 - A new task belongs to the existing active owner. It must not overwrite a manually entered next date or send customer communications.
 - View names need an additive optional attribute before enabling that capability on the target. Keep existing unnamed filters readable on rollback.
 - Matching contact keys can mean a shared contact. Never infer identity or merge automatically. No new lead until the reviewed choices are current. Offline work and the target release remain separate.
+- Verify the target Appwrite date shape, range queries, indexes and access before promoting reminders. A signed preview with retained access and drafts remains a separate rollout check.
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-24T08:11:18.214Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZcH10t/typecheck.log`
-- **passed**: `npm run test` (2026-12-24T08:12:26.445Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZcH10t/test.log`
-- **passed**: `npm run build` (2026-12-24T08:12:34.352Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ZcH10t/build.log`
+- **passed**: `npm run typecheck` (2026-12-26T18:09:12.696Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OSVTsw/typecheck.log`
+- **passed**: `npm run test` (2026-12-26T18:10:27.064Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OSVTsw/test.log`
+- **passed**: `npm run build` (2026-12-26T18:10:34.781Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OSVTsw/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -64,7 +69,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 
 - **gitBranch**: Website main 293c5689 and CRM production 67e9ae43 confirmed remotely. Staff main c384d70 was checked separately. Use crm-workspace for the next source checkpoint.
 - **mobileDashboardDesign**: Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.
-- **nativeSource**: Staff main c384d70 pushed. The build 7 preview compatibility guard passed. No OTA release published.
+- **nativeSource**: Staff main 91f36c4 pushed. Android preview 1.0.5 build 7 compatibility guard passed. No OTA publication.
 - **emulatorControl**: Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.
 - **production**: No traffic change by this session. The website and CRM login responded with HTTP 200. Both delivery endpoints returned 404 with no live revision confirmed. The last operator report described a detached CRM. Preserve its local notes and discover current target state on the VPS.
 - **documentEmail**: Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.
@@ -79,5 +84,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **privateViews**: Paired web and Expo Go verified against isolated data. View names require the optional lead_views field and capability. No live change.
 - **enquiryReview**: Local web and Staff acceptance passed using fictional records. Target and signed-device pilot remain open.
 - **delivery**: Website main 293c5689 and CRM production 67e9ae43 passed GitHub verification and Ubuntu rehearsal. The CRM workspace also passed signed identity verification. Both production jobs skipped release. The one-time VPS installation and independent live checks remain with the operator.
+- **enquiryReminders**: Local web, paired and native checks passed. The released site and existing Android installer have not been changed by this feature.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

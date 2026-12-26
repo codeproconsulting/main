@@ -4,6 +4,10 @@ updated: 2026-12-26
 ---
 # Data and permissions
 
+## 26 December · [[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]]
+
+Active CRM staff only. A counsellor sees assigned open enquiries. Global managers, admins and owners may narrow to their own or unassigned enquiries. Restricted managers and content roles cannot enter. Check the live staff row and enquiry access on the server. The existing `leads.nextFollowUp` field stores one UTC value or the cleared value. The reason and before/after projection belong to activity. No contact fields, session contents or raw audit records enter summary responses. A reminder change never changes staff assignment or task ownership.
+
 ## Browser diagnostics · 26 December
 
 [[Changes/2026-12-26]] · The local browser checks use synthetic records. Their GitHub failure helper builds an annotation from a fixed test filename, numeric source location when available, a failure category and an optional numeric step. It omits raw exception text and browser input. This affects diagnostics only. No changes to Appwrite collections, access rules or saved-view ownership were found in the eight changed source and test files.

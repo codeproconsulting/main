@@ -48,6 +48,19 @@ Free text stays in temporary screen memory and goes in a read-only POST. The web
 4. Read the outcome for every enquiry. For a conflict, reopen current data first. If confirmation is missing, check **Tasks** and that enquiry’s history before trying again. A new selection starts a new request and can create another task. Leave confirmed tasks alone.
 5. Back in Leads, the next open task and the manually set reminder are separate. Earlier tasks stay visible first. **Check tasks** means the summary is incomplete. Open the enquiry for its task list. In online Tasks, match the name and reference to tell repeated titles apart. A reassigned, restricted or delegated record can omit that label. Confirm access before recording an outcome.
 
+## Enquiry reminders
+
+A manual reminder is the next review date on one open enquiry. An assigned task has its own deadline, owner and completion state. Both can be due at the same moment. Closing, moving or clearing the reminder leaves the task alone. Imported notes remain separate from scheduled work.
+
+1. From the dashboard or **Follow-ups → Enquiry reminders**, choose **Overdue**, **Today** or **Later**. Today starts at the displayed cutoff and ends at Pakistan midnight. Later includes midnight. The counts cover the current access scope across pages. A page holds up to 25 entries in date and ID order. Refresh for a new cutoff after an hour or when the office date changes.
+2. Counsellors see assigned enquiries only. Owners, admins and unrestricted managers can switch between Everyone, Mine and Unassigned. Team-restricted managers and publishing staff do not have this workflow.
+3. Open a row or select the reminder in an open enquiry. Check any separate task date, use the Pakistan office date and time picker or clear an existing reminder, enter a reason of up to 500 characters, review and confirm. Creating a reminder without a prior date starts on the enquiry. A required next action must remain covered.
+4. To reopen a closed enquiry, choose an open stage in Lead management or Edit. If it needs a new next action, select the optional future reminder, enter a reason and confirm the date. The stage and date save together. Leaving the date blank preserves the prior reminder. The server still checks next-action policy.
+5. Check the new date and the reason in activity. If another person has edited the enquiry, reload and compare their change before saving again. If the result is uncertain, reopen first. Do not retry a write until the result is known. Escalate a retained review lock to the operator.
+6. On Staff, use Today, Tasks or the enquiry's Follow-ups. Changes need a connection. The app refreshes the matching saved copy after acknowledgement, retaining its expiry. If a copy cannot be refreshed, reopen the live enquiry before relying on it offline.
+
+**Pilot before promotion.** Verify date queries against the target Appwrite version on a staging copy. Check the existing lead string field `nextFollowUp`, UTC formatting, stage and owner filters, date range counts and date/ID ordering for a counsellor and an unrestricted manager. Compare a seeded midnight boundary, an empty scope, multiple pages and one same-time task. Investigate unsupported date shapes or an index requirement separately. No historical rewrite, schema change, outbound message or background job is part of this feature. Deploy the compatible CRM before releasing the Staff change. Older clients keep the existing enquiry and task paths.
+
 ## Release and rollback
 
 Use the [CRM release guide](../deploy/CRM-DEPLOYMENT.md) and [signed Staff procedure](../deploy/STAFF-ANDROID.md). Keep the public site, Ghost delivery and import workers unchanged. The filtered list and follow-up scheduler need no new database fields or native modules. Optional private names require the additive field below.

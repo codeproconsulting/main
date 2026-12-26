@@ -4,6 +4,10 @@ updated: 2026-12-26
 ---
 # Implementation status
 
+## 26 December · [[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]]
+
+Implemented in the CRM workspace and Staff source. Open enquiries with manual dates have a due queue, date picker, reason, confirmation and history. A separate task can remain at the same time. See the session record for local checks. Production Appwrite queries and signed-device rollout remain unverified. [[Hermes Production Activation]] covers an earlier candidate.
+
 ## Delivery review · 26 December
 
 [[Changes/2026-12-26]] · Website main 293c5689 and CRM production 67e9ae43 passed GitHub verification and Ubuntu rehearsal. The CRM workspace also passed signed identity verification. Both production jobs skipped release. The one-time VPS installation and independent live checks remain with the operator. The CRM correction passed 1,221 local tests and browser checks at 448 sizes and role combinations. [[Hermes Production Activation]] supersedes the earlier hold.
