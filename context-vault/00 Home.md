@@ -1,9 +1,11 @@
 ---
 title: ProConsulting Context Vault
 tags: [proconsulting, context, index]
-updated: 2026-12-23
+updated: 2026-12-26
 ---
 # ProConsulting context vault
+
+**26 December** · [[Changes/2026-12-26|Release checks and local CRM fixes]] · The CRM production branch exists. Its Chromium check failed. Keep the [[Hermes Production Activation|activation draft]] on hold until the corrected revision passes on GitHub. See [[Session Wall]].
 
 **23 December** · [[Sessions/2026-12-23-push-deploy|GitHub delivery and rollback]] · [One-time Hermes prompt](../deploy/HERMES-CICD.md). Existing deployments need a supervised handoff. Never pull into a live checkout.
 

@@ -1,8 +1,12 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-23
+updated: 2026-12-26
 ---
 # Decisions
+
+## Require the production branch result · 26 December
+
+[[Changes/2026-12-26]] · The same CRM revision produced different browser results on the workspace and production branches. Keep the release blocked when its own verification fails. Retain the visible active-view and scroll-position assertions. Check the client and router state before inspecting results. The hosted error annotation reports the test file, available source line, failure category and optional step number without embedding form content, URLs or raw exceptions. A failed check still exits unsuccessfully.
 
 ## Separate production branches and private runtime data
 

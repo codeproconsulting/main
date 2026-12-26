@@ -1,8 +1,12 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-23
+updated: 2026-12-26
 ---
 # Architecture
+
+## CRM browser readiness
+
+[[Changes/2026-12-26]] · In the local CRM, the server renders the workspace before its navigation handlers are active. After the first client effect initializes the menu, the shell exposes `data-workspace-ready`. The lead results section separately reports `aria-busy` while the router submits or loads. A changed field alone can belong to an outgoing page. The preview now measures the settled results and checks the selected view after navigation. These signals describe the browser only. They do not authorize writes or indicate deployment health.
 
 ## Independent website and dashboard releases
 

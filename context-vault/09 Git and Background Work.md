@@ -1,8 +1,12 @@
 ---
 tags: [git, scheduling, operations]
-updated: 2026-12-23
+updated: 2026-12-26
 ---
 # Git and background work
+
+## Remote heads · 26 December
+
+[[Changes/2026-12-26]] · Read-only Git inspection found `main` at `293c5689` and both `crm-workspace` and `crm-production` at `1a2be240`. The production branch already exists. Keep the uncommitted preview changes separate from that failed release check. Review the next workspace result before considering a fast-forward. A successful workspace run cannot activate either service.
 
 ## Release branches · 23 December
 

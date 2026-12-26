@@ -1,6 +1,7 @@
 // Exercise the built CRM with fictional records in a private browser context.
 // No external URL, persistent Chrome profile or live session can be supplied.
 import { chromium } from 'playwright-core';
+import { failBrowserCheck, waitForWorkspace } from '../tests/helpers/browser-check.mjs';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
@@ -66,7 +67,7 @@ function measure() {
   return { count, issues };
 }
 
-let browser;
+let browser, pageNumber = 0;
 try {
   const [ready] = await Promise.race([
     once(preview, 'message', { signal: AbortSignal.timeout(15000) }),
@@ -98,7 +99,7 @@ try {
     page.setDefaultTimeout(6000);
     await page.goto(origin);
     await page.locator('button[value="' + role + '"]').click();
-    await page.locator('.crm-shell').waitFor();
+    await waitForWorkspace(page);
     const routes = new Set(
       await page
         .locator('.crm-sidebar nav a')
@@ -115,9 +116,10 @@ try {
       routes.add('/admin/pipeline');
     }
     for (const path of routes) {
+      pageNumber++;
       const response = await page.goto(origin + path);
-      if (!response?.ok() || !(await page.locator('.crm-shell').count()))
-        throw new Error(role + ' failed ' + path);
+      if (!response?.ok()) throw new Error(role + ' failed ' + path);
+      await waitForWorkspace(page);
       const lead = path === '/admin/leads/enquiry-A';
       if (path === '/admin/csv-review') {
         const status = page.getByRole('region',{name:'Espo lead bridge'});
@@ -185,6 +187,8 @@ try {
     throw new Error(failures.length + ' layout checks failed.');
   }
   console.log('No split labels, offset icons, clipping or page overflow detected.');
+} catch (error) {
+  failBrowserCheck('layout', error, pageNumber);
 } finally {
   preview.kill('SIGTERM');
   await Promise.all([browser?.close(), stopped]);

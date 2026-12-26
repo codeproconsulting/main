@@ -1,8 +1,12 @@
 ---
 tags: [data, permissions, appwrite]
-updated: 2026-12-22
+updated: 2026-12-26
 ---
 # Data and permissions
+
+## Browser diagnostics · 26 December
+
+[[Changes/2026-12-26]] · The local browser checks use synthetic records. Their GitHub failure helper builds an annotation from a fixed test filename, numeric source location when available, a failure category and an optional numeric step. It omits raw exception text and browser input. This affects diagnostics only. No changes to Appwrite collections, access rules or saved-view ownership were found in the eight changed source and test files.
 
 ## Matching at intake
 

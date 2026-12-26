@@ -1,8 +1,14 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-23
+updated: 2026-12-26
 ---
 # Deployment
+
+## First activation on hold · 26 December
+
+[[Changes/2026-12-26]] · The [CRM production check](https://github.com/codeproconsulting/main/actions/runs/51540695318) failed before rehearsal. Do not use the [[Hermes Production Activation|draft instructions]] with that revision. After the corrected workspace candidate passes, review the exact production revision and its own verification and rehearsal. Refresh both branch heads and run links before handing off. Keep the existing services and live settings untouched during preparation.
+
+The [operator guide](../deploy/DELIVERY.md) assigns website slots 3110 and 3111 and CRM slots 3120 and 3121 after adoption. The earlier 3000 and 3001 examples below describe the original topology. Confirm actual ports on the host. Each live switch requires separate evidence from the release job, server journal and public revision header.
 
 ## Push delivery · 23 December
 

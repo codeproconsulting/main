@@ -12,7 +12,7 @@ import { LeadBatch, PageFields } from "./lead-batch";
 import { leadTeamFilterOptions } from "./lead-team-filter.server";
 import { randomUUID } from "node:crypto";
 import { ManualEnquiry } from "./manual-entry";
-import { Form, Link, data, redirect, useActionData, useLoaderData } from "react-router";
+import { Form, Link, data, redirect, useActionData, useLoaderData, useNavigation } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { requireStaff, sameOrigin } from "./auth.server";
@@ -448,6 +448,7 @@ function RoutingSpecialtiesForm({
 
 export default function Leads() {
   const initial = useLoaderData<typeof loader>();
+  const navigation = useNavigation();
   const result = useActionData<typeof action>();
   const applied = result?.kind === "search" || result?.kind === "bulk" ? result : initial;
   const {
@@ -715,7 +716,7 @@ export default function Leads() {
           />
         )}
       </div>
-      <section className="crm-panel crm-lead-view">
+      <section className="crm-panel crm-lead-view" aria-busy={navigation.state !== "idle"}>
         <Form
           method="post"
           className="crm-filters"

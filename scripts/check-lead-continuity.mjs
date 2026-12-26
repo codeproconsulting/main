@@ -5,6 +5,7 @@ import { once } from "node:events";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { failBrowserCheck, waitForWorkspace } from "../tests/helpers/browser-check.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const preview = fork(root + "tests/helpers/paired-preview.mjs", ["--ephemeral", "--lead-pages"], {
@@ -53,7 +54,11 @@ try {
     if (request.method() === "POST" && request.postData()?.includes("schedule-selected")) schedules++;
   });
   const button = (name) => page.getByRole("button", { name, exact: true });
-  const contact = page.locator("#enquiry-demo-34 [data-contact]");
+  // A POST can render its result before the router has committed the new
+  // location, reset scroll and replaced the previous page's controls.
+  const results = page.locator('.crm-lead-view[aria-busy="false"]');
+  const summary = results.locator("#lead-page-summary");
+  const contact = results.locator("#enquiry-demo-34 [data-contact]");
   const returned = async () => {
     await page.waitForFunction(() => document.activeElement?.closest("tr")?.id === "enquiry-demo-34");
     assert.equal(
@@ -61,7 +66,7 @@ try {
       "Training",
     );
     assert.equal(await page.getByLabel("Filter by priority").inputValue(), "Normal");
-    assert.match(await page.locator("#lead-page-summary").innerText(), /Page 2/);
+    assert.match(await summary.innerText(), /Page 2/);
     const leaked = await page.evaluate(() =>
       [JSON.stringify(history.state), JSON.stringify(localStorage), JSON.stringify(sessionStorage)].some(
         (x) => x.includes("Training"),
@@ -72,9 +77,10 @@ try {
   const go = async (role) => {
     await page.goto(origin);
     await page.locator('button[value="' + role + '"]').click();
-    await page.locator(".crm-shell").waitFor();
+    await waitForWorkspace(page);
     await page.goto(origin + "/admin/leads");
-    await page.locator("#lead-page-summary").waitFor();
+    await waitForWorkspace(page);
+    await summary.waitFor();
   };
   await go("owner");
   for (const [width, height] of [
@@ -108,12 +114,12 @@ try {
   await page.getByLabel("Search by name, email, phone or enquiry reference").fill("Training");
   await page.getByLabel("Filter by priority").selectOption("Normal");
   await button("Apply filters").click();
-  await page.locator("#lead-page-summary").filter({ hasText: "44 enquiries" }).waitFor();
+  await summary.filter({ hasText: "44 enquiries" }).waitFor();
   await page.locator('.crm-pagination button[value="2"]').click();
   await contact.waitFor();
   await page.getByLabel("Select Training 26").check();
   await page.locator('.crm-pagination button[value="1"]').click();
-  await page.locator("#enquiry-demo-01").waitFor();
+  await results.locator("#enquiry-demo-01").waitFor();
   assert.equal(await page.locator(".lead-check input:checked").count(), 0);
   await page.locator('.crm-pagination button[value="2"]').click();
   await contact.waitFor();
@@ -135,14 +141,16 @@ try {
   const version = await update.locator('input[name="version"]').inputValue();
   await update.locator("button").last().click();
   await page.waitForFunction(
-    (before) =>
-      document.querySelector('form:has(input[value="update"]) input[name="version"]')?.value !== before,
+    (before) => {
+      const current = document.querySelector('form:has(input[value="update"]) input[name="version"]')?.value;
+      return !!current && current !== before;
+    },
     version,
   );
   await page.getByText("Back to results", { exact: false }).first().click();
   await page.getByText("The enquiry you opened is no longer on this page.", { exact: false }).waitFor();
   assert.equal(await contact.count(), 0);
-  assert.match(await page.locator("#lead-page-summary").innerText(), /43 enquiries · Page 2/);
+  assert.match(await summary.innerText(), /43 enquiries · Page 2/);
   console.log("Explicit return and a saved edit that removes the current match passed.");
   await button("Select first 10").click();
   assert.equal(await page.locator('input[type="checkbox"]:checked').count(), 10);
@@ -174,7 +182,7 @@ try {
   await page.getByText("2 of 2 saved.", { exact: true }).waitFor();
   assert.equal(writes, 1);
   assert.equal(await page.locator(".lead-check input:checked").count(), 0);
-  assert.match(await page.locator("#lead-page-summary").innerText(), /41 enquiries · Page 2/);
+  assert.match(await summary.innerText(), /41 enquiries · Page 2/);
   assert.equal(
     await page.getByLabel("Search by name, email, phone or enquiry reference").inputValue(),
     "Training",
@@ -210,22 +218,24 @@ try {
   assert.match(await reminderCell.innerText(), /Reminder · .*2030/);
   assert.match(await reminderCell.innerText(), /Task · .*2031/);
   assert.equal(await page.locator(".lead-check input:checked").count(), 0);
-  assert.match(await page.locator("#lead-page-summary").innerText(), /41 enquiries · Page 2/);
+  assert.match(await summary.innerText(), /41 enquiries · Page 2/);
   await page.getByRole("link", { name: "View follow-ups" }).first().click();
   await page.getByRole("heading", { name: "Check course deadlines" }).waitFor();
   assert.equal(await page.getByRole("heading", { name: "Check course deadlines" }).count(), 1);
   await page.goBack();
-  await page.locator("#lead-page-summary").waitFor();
+  await summary.waitFor();
   // Returning from a task history must keep the filtered origin, even after a write.
   assert.equal(schedules, 1);
   console.log("PKT scheduling, visible exclusions, reminder, task history and no replay passed.");
   await page.locator("#enquiry-demo-30 [data-contact]").click();
   await page.getByText("Back to results", { exact: false }).first().click();
-  await page.locator("#lead-page-summary").filter({ hasText: "41 enquiries · Page 2" }).waitFor();
+  await summary.filter({ hasText: "41 enquiries · Page 2" }).waitFor();
   assert.equal(writes, 1);
   const savedViews = page.locator("details.lead-saved");
   const openViews = async () => {
+    await summary.waitFor();
     if (!(await savedViews.evaluate((el) => el.open))) await savedViews.locator("summary").click();
+    await savedViews.locator(".view-body").waitFor();
   };
   const checkPrivatePage = async () => {
     assert.equal(
@@ -233,7 +243,7 @@ try {
       "Training",
     );
     assert.equal(await page.getByLabel("Filter by priority").inputValue(), "Normal");
-    assert.match(await page.locator("#lead-page-summary").innerText(), /41 enquiries · Page 2/);
+    assert.match(await summary.innerText(), /41 enquiries · Page 2/);
   };
   await openViews();
   await savedViews.getByText(/Free-text search is not saved/).waitFor();
@@ -245,7 +255,7 @@ try {
   const other = await browserContext.newPage();
   other.setDefaultTimeout(6000);
   await other.goto(origin + "/admin/leads");
-  await other.waitForLoadState("networkidle");
+  await waitForWorkspace(other);
   await other.locator("details.lead-saved summary").click();
   await other.getByRole("button", { name: "Open Current training" }).waitFor();
   await button("Rename Current training").click();
@@ -267,25 +277,25 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   }
   await page.getByText("Clear filters", { exact: true }).click();
-  await page.locator("#lead-page-summary").filter({ hasText: "47 enquiries · Page 1" }).waitFor();
+  await summary.filter({ hasText: "47 enquiries · Page 1" }).waitFor();
   await openViews();
   await button("Open Review queue").click();
-  await page.waitForFunction(
-    () =>
-      document.querySelector('select[name="priority"]')?.value === "Normal" ||
-      document.querySelector('.crm-filters select[name="priority"]')?.value === "Normal",
-  );
+  await savedViews.locator(".view-list li.is-current").filter({ hasText: "Review queue" })
+    .waitFor({ state: "attached" });
+  await summary.filter({ hasText: "Page 1" }).waitFor();
+  assert.equal(await page.getByLabel("Filter by priority").inputValue(), "Normal");
   assert.equal(await page.getByLabel("Search by name, email, phone or enquiry reference").inputValue(), "");
-  assert.match(await page.locator("#lead-page-summary").innerText(), /Page 1/);
+  assert.match(await summary.innerText(), /Page 1/);
   await openViews();
-  await savedViews.getByText("Active", { exact: true }).waitFor();
+  await savedViews.locator("li.is-current").filter({ hasText: "Review queue" })
+    .getByText("Active", { exact: true }).waitFor();
   await button("Remove Review queue").click();
   await button("Confirm removal").click();
   await savedViews.getByText("View removed. Your enquiries are unchanged.").waitFor();
   assert.equal(await page.getByLabel("Filter by priority").inputValue(), "Normal");
   assert.equal(await savedViews.locator(".view-list li").count(), 0);
   await page.getByText("Clear filters", { exact: true }).click();
-  await page.locator("#lead-page-summary").filter({ hasText: "47 enquiries · Page 1" }).waitFor();
+  await summary.filter({ hasText: "47 enquiries · Page 1" }).waitFor();
   console.log("Private save, rename, page preservation, opening and confirmed removal passed.");
   assert.equal(await page.getByLabel("Search by name, email, phone or enquiry reference").inputValue(), "");
   assert.equal(leak, false);
@@ -352,6 +362,7 @@ try {
   await page.getByText("Autumn 2030",{exact:true}).first().waitFor();
   const original=page.url();
   await page.goto(origin+"/admin/leads?new=1");
+  await waitForWorkspace(page);
   await fillEntry("Germany");
   await button("Check contact").click();
   await entry.getByText("1 possible match").waitFor();
@@ -368,11 +379,14 @@ try {
   assert.notEqual(page.url(),original);
   await page.getByText("January 2031",{exact:true}).first().waitFor();
   await page.goto(origin+"/admin/leads?intake=January%202031");
+  await waitForWorkspace(page);
   await page.getByText("Synthetic browser entry",{exact:true}).first().waitFor();
   assert.equal(await page.locator(".crm-lead-table [data-contact]").count(),1);
   assert.equal(await page.evaluate(()=>[JSON.stringify(history.state),JSON.stringify(localStorage),JSON.stringify(sessionStorage)].some(x=>x.includes("training-create@example.invalid"))),false);
   assert.deepEqual(errors,[]);
   console.log("Manual entry, invalid contact, guarded exit, one lost acknowledgement, duplicate decision and intake passed.");
+} catch (error) {
+  failBrowserCheck("leads", error);
 } finally {
   await browser?.close();
   if (preview.connected) preview.disconnect();

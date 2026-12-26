@@ -30,6 +30,7 @@ export default function Layout() {
  const { pathname } = useLocation();
  const currentArea = workspaceArea(pathname);
  const [navigationOpen, setNavigationOpen] = useState(true);
+ const [workspaceReady, setWorkspaceReady] = useState(false);
  const pendingNavigation = useRef<string | null>(null);
  useEffect(() => {
   if (pendingNavigation.current === pathname) {
@@ -39,8 +40,16 @@ export default function Layout() {
   // one cancelled by a dirty-form blocker and followed by a different route.
   pendingNavigation.current = null;
  }, [pathname]);
- useEffect(() => { const media = window.matchMedia("(max-width: 900px)"); const update = () => setNavigationOpen(!media.matches); update(); media.addEventListener("change", update); return () => media.removeEventListener("change", update); }, []);
- return <div className="crm-shell"><a className="crm-skip" href="#crm-main-content">Skip to content</a><aside className="crm-sidebar"><NavLink to={isRestrictedManager(staff) ? "/admin/leads" : "/admin"} className="crm-brand"><WorkspaceBrand/></NavLink><details className="crm-navigation" open={navigationOpen} onToggle={event => setNavigationOpen(event.currentTarget.open)} onKeyDown={event => { if (event.key === "Escape" && event.currentTarget.open && window.matchMedia("(max-width: 900px)").matches) { event.preventDefault(); setNavigationOpen(false); event.currentTarget.querySelector("summary")?.focus(); } }}><summary aria-label="Workspace navigation"><Menu size={18} aria-hidden="true"/>Menu</summary><nav aria-label="Workspace" onClick={event => { if (window.matchMedia("(max-width: 900px)").matches && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { const link = (event.target as Element).closest("a"); if (!link) return; const href = link.getAttribute("href"); if (href && href.startsWith("/admin") && !href.startsWith("//")) { const target = new URL(href, window.location.origin); pendingNavigation.current = target.pathname !== pathname ? target.pathname : null; } setNavigationOpen(false); event.currentTarget.parentElement?.querySelector("summary")?.focus(); } }}><section aria-labelledby="crm-nav-work"><h2 id="crm-nav-work" className="crm-nav-group-title">Work</h2>
+ useEffect(() => {
+  const media = window.matchMedia("(max-width: 900px)");
+  const update = () => setNavigationOpen(!media.matches);
+  update();
+  media.addEventListener("change", update);
+  // Server-rendered controls are visible before their client handlers are attached.
+  setWorkspaceReady(true);
+  return () => media.removeEventListener("change", update);
+ }, []);
+ return <div className="crm-shell" data-workspace-ready={workspaceReady || undefined}><a className="crm-skip" href="#crm-main-content">Skip to content</a><aside className="crm-sidebar"><NavLink to={isRestrictedManager(staff) ? "/admin/leads" : "/admin"} className="crm-brand"><WorkspaceBrand/></NavLink><details className="crm-navigation" open={navigationOpen} onToggle={event => setNavigationOpen(event.currentTarget.open)} onKeyDown={event => { if (event.key === "Escape" && event.currentTarget.open && window.matchMedia("(max-width: 900px)").matches) { event.preventDefault(); setNavigationOpen(false); event.currentTarget.querySelector("summary")?.focus(); } }}><summary aria-label="Workspace navigation"><Menu size={18} aria-hidden="true"/>Menu</summary><nav aria-label="Workspace" onClick={event => { if (window.matchMedia("(max-width: 900px)").matches && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { const link = (event.target as Element).closest("a"); if (!link) return; const href = link.getAttribute("href"); if (href && href.startsWith("/admin") && !href.startsWith("//")) { const target = new URL(href, window.location.origin); pendingNavigation.current = target.pathname !== pathname ? target.pathname : null; } setNavigationOpen(false); event.currentTarget.parentElement?.querySelector("summary")?.focus(); } }}><section aria-labelledby="crm-nav-work"><h2 id="crm-nav-work" className="crm-nav-group-title">Work</h2>
  {!isRestrictedManager(staff)&&<NavLink end to="/admin"><LayoutDashboard size={18}/>Overview</NavLink>}
  {(canUseCRM(staff)||isRestrictedManager(staff))&&<><NavLink to="/admin/leads"><UsersRound size={18}/>Leads & enquiries</NavLink><NavLink to="/admin/tasks"><ListTodo size={18}/>{isRestrictedManager(staff)?"Follow-ups":"My follow-ups"}</NavLink><NavLink to="/admin/applications"><BriefcaseBusiness size={18}/>Applications & cases</NavLink><NavLink to="/admin/appointments"><CalendarDays size={18}/>Appointments</NavLink>{(!isRestrictedManager(staff)||teamCaseReviewAvailable)&&<NavLink to="/admin/notifications"><Bell size={18}/>{isRestrictedManager(staff)?"Review reminders":"Reminders"}</NavLink>}{!isRestrictedManager(staff)&&personalConsultationsAvailable&&staff.role==="counselor"&&<NavLink to="/admin/my-consultations"><Globe size={18}/>My consultations</NavLink>}</>}
  </section>

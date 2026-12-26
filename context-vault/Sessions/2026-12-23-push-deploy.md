@@ -24,3 +24,7 @@ The updated CRM build also passed the real web lead return, duplicate review and
 [CRM workspace integration](https://github.com/codeproconsulting/main/actions/runs/51312096498) at `c95c4133` passed the hosted application tests, Chromium checks, GitHub signature verification and Ubuntu rehearsal. This leaves the running VPS unchanged.
 
 A follow-up isolated the operator CLI from a restrictive shell mask and added a test of runtime read access while keeping private settings and delivery state restricted. GitHub now also submits and polls a disposable receiver with a signed test identity. The website owner console excludes marketing scripts, including its alias and trailing-slash routes. Login and owner health probes reject unexpected tracking or shared caching. A local Chromium check, with browser traffic confined to a local application and fictional data, passed denied sign-in, valid sign-in, status update, persisted status on the other route and logout. It detected no page exceptions or Google/Meta tracker requests.
+
+## 26 December · Release check
+
+[[../Changes/2026-12-26]] records the branch checks and local follow-up. The CRM production branch now exists, so the earlier branch creation step is obsolete. The production check failed before the delivery job. Keep [[../Hermes Production Activation]] on hold until the reviewed fix has passed on both CRM branches and the references have been refreshed. See [[../Session Wall]] for the next action.

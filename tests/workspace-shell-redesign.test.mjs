@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import ts from 'typescript';
 import Module from 'node:module';
 import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import * as domain from '../app/admin/domain.ts';
 import TestRenderer,{act} from 'react-test-renderer';
 
@@ -17,6 +18,16 @@ mod.require=id=>id==='react-router'?{useLoaderData:()=>fixture,useLocation:()=>(
 mod._compile(ts.transpile(fs.readFileSync(new URL('../app/admin/layout.tsx',import.meta.url),'utf8'),{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}),mod.filename);
 const Layout=mod.exports.default;
 async function create(role,isNarrow){narrow=isNarrow;fixture={staff:{name:'Synthetic staff',role,active:true,managerScope:role==='manager'?'team':undefined,teamId:role==='manager'?'synthetic-team':undefined,displayTimezone:'UTC'},csvReviewAvailable:true,personalConsultationsAvailable:true,timezoneAvailable:true,availabilityAvailable:true,teamCaseReviewAvailable:true};let v;await act(async()=>{v=TestRenderer.create(React.createElement(Layout));});return v;}
+test('the workspace reports readiness only after hydration and initializes the narrow menu', async () => {
+  const v = await create('owner', true);
+  try {
+    assert.doesNotMatch(renderToStaticMarkup(React.createElement(Layout)), /data-workspace-ready/);
+    assert.equal(v.root.findByProps({className:'crm-shell'}).props['data-workspace-ready'], true);
+    assert.equal(v.root.findByProps({className:'crm-navigation'}).props.open, false);
+  } finally {
+    await act(async () => v.unmount());
+  }
+});
 test('restricted manager menu excludes owner destinations and offers skip link',async()=>{const v=await create('manager',false),text=JSON.stringify(v.toJSON());assert.match(text,/Skip to content/);assert.match(text,/\/admin\/leads/);assert.doesNotMatch(text,/\/admin\/finance|\/admin\/team|\/admin\/blogs/);await act(async()=>v.unmount());});
 test('narrow navigation closes after a link and Escape restores summary focus',async()=>{const v=await create('owner',true);let details=v.root.findByType('details');assert.equal(details.props.open,false);await act(async()=>details.props.onToggle({currentTarget:{open:true}}));details=v.root.findByType('details');assert.equal(details.props.open,true);let focused=false;const nav=v.root.findByType('nav');await act(async()=>details.props.onKeyDown({key:'Escape',preventDefault(){},currentTarget:{open:true,querySelector(){return{focus(){focused=true;}}}}}));assert.equal(v.root.findByType('details').props.open,false);assert.equal(focused,true);await act(async()=>details.props.onToggle({currentTarget:{open:true}}));await act(async()=>v.root.findByType('nav').props.onClick({button:0,defaultPrevented:true,target:{closest:()=>({getAttribute:()=>'/admin/leads'})},currentTarget:{parentElement:{querySelector:()=>({focus(){}})}}}));assert.equal(v.root.findByType('details').props.open,false);await act(async()=>v.unmount());});
 

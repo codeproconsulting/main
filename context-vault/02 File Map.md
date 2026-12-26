@@ -1,8 +1,14 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-23
+updated: 2026-12-26
 ---
 # File map
+
+## CRM browser checks · 26 December
+
+- [Shell](../app/admin/layout.tsx) and [lead results](../app/admin/leads.tsx) expose initial client readiness and the router busy state.
+- [Lead continuity](../scripts/check-lead-continuity.mjs) checks page return, selection, saved filters and manual entry. [Staff layout](../scripts/check-staff-layout.mjs) measures the hydrated pages for each role.
+- [Shared browser helper](../tests/helpers/browser-check.mjs) waits for the client and formats GitHub failure annotations. [Annotation tests](../tests/browser-check.test.mjs), [shell tests](../tests/workspace-shell-redesign.test.mjs) and [filter tests](../tests/lead-filters-web.test.mjs) cover failure handling and readiness. [[Changes/2026-12-26|Verification and outstanding release checks]].
 
 ## Push delivery
 

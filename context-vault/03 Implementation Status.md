@@ -1,8 +1,12 @@
 ---
 tags: [status, verification]
-updated: 2026-12-23
+updated: 2026-12-26
 ---
 # Implementation status
+
+## Delivery review · 26 December
+
+[[Changes/2026-12-26]] · Website `293c5689` passed GitHub verification and rehearsal. Its release job was skipped. At CRM `1a2be240`, the workspace passed but the production branch failed its Chromium step. No release ran for either service. The local changes passed typecheck, 1,221 tests, build and synthetic browser checks on 24 December. They remain outside the remote revisions. The [[Hermes Production Activation|first activation draft]] cites the failed run and needs replacement pins before use. VPS setup and live acceptance remain unverified.
 
 ## Push delivery · 23 December
 
