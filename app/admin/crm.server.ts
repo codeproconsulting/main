@@ -157,8 +157,10 @@ export async function teamLeadFollowUps(staff:Staff,id:string,after=''){
  }));
 }
 
-export function taskPage(staff: Staff, page: number, size = 25, due?:{filter:'all'|'overdue'|'next-day';asOf:string}, classification?:{type:string;priority:string}, owner='') {
-  const filters=[query("equal", "status", ["Open"]), query("orderAsc", "dueAt")];
+type TaskWindow={filter:'all'|'overdue'|'next-day';asOf:string};
+type TaskClassification={type:string;priority:string};
+export function taskQueueFilters(staff: Staff, due?:TaskWindow, classification?:TaskClassification, owner='') {
+  const filters=[query("equal", "status", ["Open"])];
   if(due?.filter==='overdue')filters.push(query('lessThanEqual','dueAt',[due.asOf]));
   if(due?.filter==='next-day'){filters.push(query('greaterThan','dueAt',[due.asOf]));filters.push(query('lessThanEqual','dueAt',[new Date(Date.parse(due.asOf)+86400000).toISOString()]));}
   for(const [attribute,value,defaultValue] of [["taskType",classification?.type,"General"],["taskPriority",classification?.priority,"Normal"]] as const){
@@ -166,7 +168,17 @@ export function taskPage(staff: Staff, page: number, size = 25, due?:{filter:'al
     if(value===defaultValue)filters.push(query("or",undefined,[{method:"equal",attribute,values:[value,""]},{method:"isNull",attribute}]));
     else filters.push(query("equal",attribute,[value]));
   }
-  if(owner){allow(canManage(staff));if(owner!=='-'&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(owner))throw new Response('Invalid follow-up owner.',{status:400});filters.push(owner==='-'?query('or',undefined,[{method:'equal',attribute:'owner',values:['']},{method:'isNull',attribute:'owner'}]):query('equal','owner',[owner]));return serialized(staffAccessLock,async()=>{const current=await getDocument<Staff>('staff',staff.$id);allow(current.active&&!current.revocationPending&&canManage(current));return scopedQueue<Task>(current,'tasks',filters,page,size);});}
+  if(owner){allow(canManage(staff));if(owner!=='-'&&!/^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$/.test(owner))throw new Response('Invalid follow-up owner.',{status:400});filters.push(owner==='-'?query('or',undefined,[{method:'equal',attribute:'owner',values:['']},{method:'isNull',attribute:'owner'}]):query('equal','owner',[owner]));}
+  return filters;
+}
+export function taskPage(staff: Staff, page: number, size = 25, due?:TaskWindow, classification?:TaskClassification, owner='') {
+  const filters=taskQueueFilters(staff,due,classification,owner);
+  filters.splice(1,0,query("orderAsc","dueAt"));
+  if(owner)return serialized(staffAccessLock,async()=>{
+    const current=await getDocument<Staff>('staff',staff.$id);
+    allow(current.active&&!current.revocationPending&&canManage(current));
+    return scopedQueue<Task>(current,'tasks',filters,page,size);
+  });
   return scopedQueue<Task>(staff, "tasks", filters, page, size);
 }
 

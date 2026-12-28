@@ -10,6 +10,18 @@ For a first install alongside the existing public website, start with the [first
 
 For the filtered lead list and reviewed web and Staff changes, use [the enquiry workflow and pilot checks](../docs/LEAD-WORKSPACE.md). Check the server contract before distributing the Staff update. For selected follow-ups confirm the existing web and mobile scheduling flags and optional reminder switch in that guide. Exercise the current lead filter, mixed eligibility, duplicate retry, task visibility and counselor denial on synthetic records. Check worker delivery independently. This change uses the current task schema. Roll back the web binary and refresh capabilities if the pilot fails. Keep existing tasks and investigate uncertain outcomes before retrying.
 
+## Manual dates and task totals
+
+Keep the existing release pins until the operator reviews a new candidate. The reminder and totals paths use the existing database. No automatic rewrite, new collection, scheduled worker or additional outbound mail is required. The task totals depend on the existing date-filter switch. Preserve its current setting until the checks below pass.
+
+In a private staging checkout with the target environment already configured, run `npm run follow-ups:preflight -- --limit=10000`. The command reads through the normal server client and prints only aggregates. It scans at most the given number of rows in **each** collection, up to 100,000, then probes the open stage, owner, date windows, ordering, task total and parent-lookup query shapes. No student details or IDs should be copied from the server. The command makes no writes.
+
+- Exit 0 means the observed counts and formats passed. This is a live scan. It cannot prove access rules or prevent a concurrent edit.
+- Exit 1 means a check could not finish. Inspect the target's query support and existing indexes privately. Do not enable a switch or auto-create indexes.
+- Exit 2 means the sample was truncated, formats need review, counts changed, or a dated open record needs investigation. Investigate privately. If truncation is the only issue, choose an adequate bound during a quiet period.
+
+Retain the [task date preflight](#follow-up-due-filters-read-only-readiness-check) for optional classification and directory checks. Compare the same cutoff with a seeded manager, counsellor and delegated task. Confirm the partial indicator at the personal scan limit and test a declined request with a content-only role. Reopen a synthetic closed enquiry with a confirmed date. Follow [the web and Staff pilot](../docs/LEAD-WORKSPACE.md#follow-up-task-counts). Only after server acceptance test the corresponding signed app with saved work. A failed pilot should leave the current production candidate and client release intact.
+
 ## Contact checks and intake at manual entry
 
 Deploy the web and mobile API together before releasing the compatible Staff update. Use the existing HTTPS CRM routes. The browser uses a same-origin POST to `/admin/manual-enquiry`. Staff uses `/admin/mobile/v1/manual-enquiry` with its normal authentication. Both require access to manual entry. Keep requests and results private and out of body logs and caches. No new collection, port or scheduled job is required. Check existing exact lookup indexes on leads for email and phone and the normal owner restrictions. A failed lookup must block the reviewed operation. Existing clients still have their original entry endpoints.

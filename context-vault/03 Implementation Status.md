@@ -1,8 +1,14 @@
 ---
 tags: [status, verification]
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 # Implementation status
+
+## Follow-up totals · 26 December
+
+[[Changes/2026-12-27|27 December review]] confirmed that the recorded CRM typecheck, 1,244 passing tests and build match the inventory. The five local criteria were still pending in that review. [[Changes/2026-12-28]] records the subsequent acceptance and Staff refresh fixes. Production and signed-device checks remain open.
+
+[[Sessions/2026-12-26-follow-up-totals]] covers the authenticated web queue and Staff. A limited scan is identified as a minimum. A failed summary leaves normal list navigation available. The local checks include a fictional server and device sample. The target capability, actual indexes, signed device and live counts remain separate. The [manual reminders run](https://github.com/codeproconsulting/main/actions/runs/51987926622) verified source, identity and rehearsal. It skipped release.
 
 ## 26 December · [[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]]
 

@@ -635,6 +635,26 @@ async function run() {
   assert.equal((await reminders.readReminder(owner,prior.id)).dueAt,first.dueAt);
   await assert.rejects(api.saveLead(owner,prior.id,reopening),status(409));
   stages.push('Staff closes and reopens with one verified date and protects access and stale versions');
+  assert.equal(currentOwner.data.taskTotalsAvailable,true);
+  const taskFilter={owner:'',type:'',priority:'',asOf:''};
+  const totals=await api.loadTaskTotals(owner,'owner',taskFilter);
+  assert.equal(totals.scope,'all');
+  assert.equal(totals.partial,false);
+  for(const [window,expected] of [['all',totals.open],['overdue',totals.overdue],['next-day',totals.nextDay]]){
+    const page=await api.loadFollowUps(owner,1,window,window==='all'?'':totals.asOf);
+    assert.equal(page.hasMore,false);
+    assert.equal(page.tasks.length,expected);
+  }
+  const personal=await api.loadTaskTotals(counselor,'counselor',{...taskFilter,asOf:totals.asOf});
+  assert.equal(personal.scope,'mine');
+  assert.ok(personal.open<=totals.open);
+  await assert.rejects(api.loadTaskTotals(editor,'editor',taskFilter),status(403));
+  await assert.rejects(api.loadTaskTotals(manager,'manager',taskFilter),status(403));
+  await assert.rejects(api.loadTaskTotals(counselor,'counselor',{...taskFilter,asOf:'invalid'}),status(400));
+  assert.equal((await local('/admin/mobile/v1/follow-up-totals?owner=&owner=',{headers})).status,400);
+  assert.match(await web(''),/aria-label="Follow-up totals"/);
+  assert.match(await web('/tasks?due=overdue&asOf='+encodeURIComponent(totals.asOf)),/Refresh times/);
+  stages.push('Scoped open, overdue and next 24 hours match the same web and Staff cutoff');
   }
   await api.signOut(owner);
   await assert.rejects(api.loadFinance(owner, month), status(401));

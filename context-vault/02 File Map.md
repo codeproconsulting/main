@@ -1,8 +1,16 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 # File map
+
+## Follow-up counts · 26 December
+
+- `app/admin/task-due-filter.ts` validates the cutoff and selection. `scripts/check-lead-continuity.mjs` covers browser navigation and refresh. `scripts/check-paired-preview.mjs` compares totals with the Staff queues and checks denied requests. `tests/overview-redesign.test.mjs` covers a visible page with no matching rows.
+
+- `app/admin/task-totals.server.ts` and `taskQueueFilters` in `crm.server.ts` share queue predicates. `app/admin/{overview,tasks}.tsx`, `admin.css` and `mobile-api.ts` expose the controls and server capability.
+- `scripts/follow-up-preflight.mjs` runs aggregate checks. `tests/follow-up-preflight.test.mjs` verifies the isolated CLI. `tests/task-totals.test.mjs` covers scope, delegation, cutoff and paging.
+- Staff `src/{DateWindows,FollowUpTotals,TodayAgenda,NativeWorkspace,EnquiryReminders}.tsx` and `src/mobile-api.ts` support navigation and counts. `tests/follow-up-totals.test.mjs` exercises coverage and late results. See [[Sessions/2026-12-26-follow-up-totals]].
 
 ## [[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]] · 26 December
 

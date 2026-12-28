@@ -17,6 +17,7 @@ import {parseRoutingSpecialties} from './routing-specialties';
 import {bulkUpdateLeads} from './bulk-leads.server';
 import {changeReminder,enquiryReminderSummary,readReminder,reminderAccess,reminderQueue} from "./enquiry-reminders.server";
 import {canEditReminder} from "./enquiry-reminder";
+import {taskTotals} from "./task-totals.server";
 import {mobileLeadQuery, displayLeadPage,readLeadPage} from "./lead-page.server";
 import { taskEnquiries, type TaskEnquiries } from "./task-enquiries.server";
 import {withOpenTasks, type TaskDate} from "./lead-task-dates.server";
@@ -287,6 +288,23 @@ function mobileCase(record: CaseRecord,staff?:Staff) {
 
 export function loader({ request, params }: LoaderFunctionArgs) {
   return mobileRequest(request, async () => {
+    if(params.resource==="follow-up-totals"){
+      const staff=await mobileStaff(request);
+      if(!reminderAccess(staff))return reply({error:"Access denied."},403);
+      if(process.env.CRM_TASK_DUE_FILTER_ENABLED!=="true")return reply({error:"Task totals are unavailable."},404);
+      const search=new URL(request.url).searchParams;
+      for(const key of search.keys()){
+        if(!["owner","type","priority","asOf"].includes(key)||search.getAll(key).length!==1)
+          return reply({error:"Invalid task filters."},400);
+      }
+      const classification=parseTaskClassification(search.get("type"),search.get("priority"));
+      const owner=parseTaskOwner(staff,search.get("owner"));
+      const totals=await taskTotals(staff,{...classification,owner,asOf:search.get("asOf")||""});
+      if(!totals)return reply({error:"Refresh follow-up counts."},503);
+      const current=await mobileStaff(request);
+      allow(current.$id===staff.$id&&current.role===staff.role&&reminderAccess(current));
+      return reply(totals);
+    }
     if(params.resource==="enquiry-reminder-summary"){
       return reply(await enquiryReminderSummary(await mobileStaff(request)));
     }
@@ -891,6 +909,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       leadsHaveMore: leads.total > 25,
       tasksHaveMore: hasMore,
       enquiryRemindersAvailable:reminderAccess(current),
+      ...(reminderAccess(current)&&process.env.CRM_TASK_DUE_FILTER_ENABLED==="true"?{taskTotalsAvailable:true}:{}),
       taskDueFilterAvailable:process.env.CRM_TASK_DUE_FILTER_ENABLED==="true",
       taskClassificationFilterAvailable:process.env.CRM_TASK_DETAILS_ENABLED==="true"&&process.env.CRM_TASK_CLASSIFICATION_FILTER_ENABLED==="true",
       taskOwnerFilterAvailable:canManage(staff)&&process.env.CRM_TASK_OWNER_FILTER_ENABLED==="true",

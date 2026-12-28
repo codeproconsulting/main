@@ -1,57 +1,56 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-26-enquiry-reminders",
+  "sessionId": "2026-12-26-follow-up-totals",
   "sessionStatus": "completed",
-  "activeFeature": "CRM-ENQUIRY-REMINDERS-01",
-  "objective": "Bring manual enquiry reminders into a scoped due list on web and Staff. Support date changes without altering scheduled tasks or imported follow-up history.",
+  "activeFeature": "CRM-FOLLOW-UP-TOTALS-01",
+  "objective": "Show accessible task totals beyond the first page and open the matching queue in the web CRM and Staff.",
   "scope": [
-    "Office-day queues for overdue, remaining today and later. Current account scope, management options, reviewable changes, guarded read-back and older client compatibility."
+    "Open tasks, overdue and next 24 hours, scoped counts with transparent limits, preserved filters and a stable time boundary on both platforms."
   ],
   "outOfScope": [
-    "No background notifications, changes to tasks, alteration of historical import fields, live data writes, schema migration or mobile publication."
+    "No task mutation, changes to team-only queues, changes to production flags, phone publication or live data writes."
   ],
   "acceptance": [
     {
-      "id": "SCOPE",
-      "description": "Check deadlines, office midnight, paging, owners, restricted staff and linked task separation.",
-      "status": "passed",
-      "evidence": "Synthetic Appwrite checks covered scoped totals, PKT midnight, date bounds, legacy seconds, three pages, unassigned, access loss and independent task dates."
+      "id": "TOTALS",
+      "description": "Prove multi-page counts, date boundaries and existing classification and owner filters.",
+      "evidence": "Multi-page, exact cutoff and end boundary, owner, unassigned, legacy and classification tests passed. Bounded counts show a minimum.",
+      "status": "passed"
     },
     {
-      "id": "SAVE",
-      "description": "Add, reschedule and clear manual reminders with versions, reasons, audit, next-action enforcement and uncertain-response recovery.",
-      "status": "passed",
-      "evidence": "Verified reviewed set, move and clear, stale conflicts, lost replies, guarded activity, a next action while reopening and duplicate reconciliation races. The original two broad test failures are resolved."
+      "id": "ACCESS",
+      "description": "Exclude stale and missing parents, protect delegation and reject changed or unsupported access.",
+      "evidence": "Current parent ownership, grant revocation, missing parents, access change and unsupported roles checked with synthetic data.",
+      "status": "passed"
     },
     {
       "id": "WEB",
-      "description": "Open from Follow-ups, edit with a date picker, see the result and return to the filtered list.",
-      "status": "passed",
-      "evidence": "Built browser continuity, review and reopening scenarios passed. Layout passed with 68 role/route pairs, 476 views and 8,400 control measurements."
+      "description": "Review dashboard totals, matching queue links, time boundary, partial results and no-results states.",
+      "evidence": "Overview render, matching dashboard links, empty results, Refresh times and 476 browser views checked. See the 28 December journal.",
+      "status": "passed"
     },
     {
       "id": "STAFF",
-      "description": "Use a native queue and picker on a compatible server. Keep stale, conflicting and older clients safe.",
-      "status": "passed",
-      "evidence": "Paired preview passed, including a distinct reopening request. Android sample covered counsellor and owner. Fixed a lost management scope on refresh. Staff 91f36c4 passed types, lint, 682 tests, Android and iOS exports and the build 7 compatibility check."
+      "description": "Provide accessible Today and Tasks counts using the same filters, with safe fallback on old servers and while offline.",
+      "evidence": "Android preview opened all three queues and returned to Overdue. Clock and refresh tests, old service, saved rows and paired API checks passed.",
+      "status": "passed"
     },
     {
-      "id": "DELIVERY",
-      "description": "Run scoped checks and both repository gates. Preserve the verified operator handoff independently of feature publication.",
-      "status": "passed",
-      "evidence": "Local CRM typecheck, 1,233 tests, build and paired checks passed. Staff pushed. Deployment and installed-device pilot are separate. No release branch change for this feature."
+      "id": "VERIFY",
+      "description": "Run feature and repository checks and record release boundaries.",
+      "evidence": "Saved web fingerprint matches the typecheck, 1244 tests and build. Staff passed types, lint, 689 tests, Android compatibility and both exports. Target checks are separate.",
+      "status": "passed"
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Show scoped open, overdue and upcoming follow-up totals beyond the first page. Match filter and delegation rules across Overview, Tasks and Staff. Keep any unavailable or partial result clearly labelled.",
+      "action": "Keep the selected follow-up queue and row when inspecting a task or linked enquiry. Restore focus safely when a result moves. Keep the Staff list current after an edit and preserve its selected date window.",
       "files": [
-        "app/admin/crm.server.ts",
-        "app/admin/overview.tsx",
         "app/admin/tasks.tsx",
-        "app/admin/mobile-api.ts",
+        "app/admin/task-detail.tsx",
+        "app/admin/lead.tsx",
         "../Proconsulting-App/src/NativeWorkspace.tsx"
       ]
     },
@@ -81,12 +80,13 @@
     "A new task belongs to the existing active owner. It must not overwrite a manually entered next date or send customer communications.",
     "View names need an additive optional attribute before enabling that capability on the target. Keep existing unnamed filters readable on rollback.",
     "Matching contact keys can mean a shared contact. Never infer identity or merge automatically. No new lead until the reviewed choices are current. Offline work and the target release remain separate.",
-    "Verify the target Appwrite date shape, range queries, indexes and access before promoting reminders. A signed preview with retained access and drafts remains a separate rollout check."
+    "Verify the target Appwrite date shape, range queries, indexes and access before promoting reminders. A signed preview with retained access and drafts remains a separate rollout check.",
+    "Task totals use the current date-filter capability. Run the read-only follow-up preflight in staging and confirm roles, filters and the signed client before rollout."
   ],
   "externalState": {
-    "gitBranch": "Website main 293c5689 and CRM production 67e9ae43 confirmed remotely. Staff main c384d70 was checked separately. Use crm-workspace for the next source checkpoint.",
+    "gitBranch": "CRM source on crm-workspace. Website main 293c5689 and CRM production 67e9ae43 are separate reviewed revisions. Staff uses its own main.",
     "mobileDashboardDesign": "Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.",
-    "nativeSource": "Staff main 91f36c4 pushed. Android preview 1.0.5 build 7 compatibility guard passed. No OTA publication.",
+    "nativeSource": "Staff main fb8b2046 pushed. Preview 1.0.5 build 7 guard passed. No publication.",
     "emulatorControl": "Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.",
     "production": "No traffic change by this session. The website and CRM login responded with HTTP 200. Both delivery endpoints returned 404 with no live revision confirmed. The last operator report described a detached CRM. Preserve its local notes and discover current target state on the VPS.",
     "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
@@ -101,32 +101,33 @@
     "privateViews": "Paired web and Expo Go verified against isolated data. View names require the optional lead_views field and capability. No live change.",
     "enquiryReview": "Local web and Staff acceptance passed using fictional records. Target and signed-device pilot remain open.",
     "delivery": "Website main 293c5689 and CRM production 67e9ae43 passed GitHub verification and Ubuntu rehearsal. The CRM workspace also passed signed identity verification. Both production jobs skipped release. The one-time VPS installation and independent live checks remain with the operator.",
-    "enquiryReminders": "Local web, paired and native checks passed. The released site and existing Android installer have not been changed by this feature."
+    "enquiryReminders": "CRM workspace ec638a09 and Staff main 91f36c4 pushed. Local checks passed. No feature promotion, publication or live data changes.",
+    "followUpTotals": "Local acceptance and paired checks passed. Target query support, signed pilot and production activation remain unverified."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-26T18:09:12.696Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OSVTsw/typecheck.log"
+      "checkedAt": "2026-12-26T18:29:38.618Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MNstTH/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-26T18:10:27.064Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OSVTsw/test.log"
+      "checkedAt": "2026-12-26T18:30:45.882Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MNstTH/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-26T18:10:34.781Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-OSVTsw/build.log"
+      "checkedAt": "2026-12-26T18:30:53.452Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MNstTH/build.log"
     }
   ],
-  "updatedAt": "2026-12-26T18:12:02.199Z",
+  "updatedAt": "2026-12-28T07:19:26.428Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -709,5 +710,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "e96bba5a31df6afccbcd699dbe7dc69d7816af1d0bfc02a6db094bf82c3ed0ed"
+  "verifiedSourceFingerprint": "50458043442b2a5fa8185901d197c50564aabc1ee4bea9d8865b14d52cf392c1"
 }

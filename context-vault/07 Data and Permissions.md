@@ -4,6 +4,10 @@ updated: 2026-12-26
 ---
 # Data and permissions
 
+## Follow-up totals · 26 December
+
+`GET follow-up-totals` under the Staff API accepts only owner, type, priority and cutoff. The loader validates supported filters and current role. No personal data is saved to the phone by this read. Counsellors can use personal totals only. Management can select permitted assignees. Team-restricted managers, content roles and revoked users cannot request global counts. Queue paging remains available past the personal scan cap. [[Sessions/2026-12-26-follow-up-totals]] records the checks.
+
 ## 26 December · [[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]]
 
 Active CRM staff only. A counsellor sees assigned open enquiries. Global managers, admins and owners may narrow to their own or unassigned enquiries. Restricted managers and content roles cannot enter. Check the live staff row and enquiry access on the server. The existing `leads.nextFollowUp` field stores one UTC value or the cleared value. The reason and before/after projection belong to activity. No contact fields, session contents or raw audit records enter summary responses. A reminder change never changes staff assignment or task ownership.

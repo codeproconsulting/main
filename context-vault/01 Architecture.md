@@ -1,8 +1,14 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 # Architecture
+
+## Follow-up totals · 26 December
+
+Staff discovers the feature through `taskTotalsAvailable` and reads `GET /admin/mobile/v1/follow-up-totals`. The server validates the selection and rechecks access before returning totals. The shared cutoff fixes the time boundary across requests. Assignments and task status can still change between reads.
+
+[[Sessions/2026-12-26-follow-up-totals]] shares the queue's type, priority, owner and date logic. Global managers receive Appwrite counts. Personal counts run bounded, ID-ordered task queries and check current parent assignments or delegated access in batches. Only counts and selection metadata reach clients. Overdue includes the cutoff. The next 24 hours excludes it and includes the end. The dashboard opens a filtered page with the same clock. Counts are independent of the manual enquiry reminder windows.
 
 ## Manual enquiry dates · 26 December
 

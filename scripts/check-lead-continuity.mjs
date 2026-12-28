@@ -488,6 +488,24 @@ try {
   assert.equal(await reopening.count(),0);
   assert.deepEqual(errors,[]);
   console.log("Reopening with a confirmed reminder and reset after a date change passed.");
+  await page.goto(origin+"/admin");
+  await waitForWorkspace(page);
+  const totals=page.getByRole("navigation",{name:"Follow-up totals"});
+  const next24=totals.getByRole("link",{name:/Next 24 hours/});
+  const count=await next24.locator('strong').innerText();
+  const anchor=new URL(await next24.getAttribute('href'),origin).searchParams.get('asOf');
+  assert.ok(anchor);
+  await next24.click();
+  const windows=page.getByRole("navigation",{name:"Follow-up due date"});
+  await windows.locator('a[aria-current="page"]').filter({hasText:"Next 24 hours"}).waitFor();
+  assert.equal(await windows.locator('a[aria-current="page"] strong').innerText(),count);
+  await windows.getByRole('link',{name:/Overdue/}).click();
+  await windows.locator('a[aria-current="page"]').filter({hasText:"Overdue"}).waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("asOf"),anchor);
+  await page.getByRole("link",{name:"Refresh times"}).click();
+  await page.waitForURL(url=>url.searchParams.get("due")==="overdue"&&!url.searchParams.has("asOf"));
+  assert.deepEqual(errors,[]);
+  console.log("Dashboard task totals, matching filters, preserved cutoff and explicit refresh passed.");
 } catch (error) {
   failBrowserCheck("leads", error);
 } finally {

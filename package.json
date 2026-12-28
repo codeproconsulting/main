@@ -24,7 +24,8 @@
     "espo:sync": "node scripts/espo-sync.mjs",
     "espo:inspect-journal": "node scripts/espo-inspect-journal.mjs",
     "espo:compare-exports": "node scripts/espo-compare-exports.mjs",
-    "tasks:due-preflight": "node scripts/task-due-preflight.mjs"
+    "tasks:due-preflight": "node scripts/task-due-preflight.mjs",
+    "follow-ups:preflight": "node scripts/follow-up-preflight.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.4",

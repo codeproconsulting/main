@@ -9,6 +9,13 @@ function queryPage(documents, queries, projection) {
       case 'equal':
         documents = documents.filter((d) => values.includes(d[attribute]));
         break;
+      case 'or': {
+        if (!values.length || values.some(item => !['equal', 'isNull'].includes(item.method)))
+          throw new Error('Unsupported alternatives in local preview');
+        documents = documents.filter(row => values.some(item =>
+          item.method === 'isNull' ? row[item.attribute] == null : item.values.includes(row[item.attribute])));
+        break;
+      }
       case 'notEqual':
         documents = documents.filter((d) => !values.includes(d[attribute]));
         break;

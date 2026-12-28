@@ -1,8 +1,14 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 # Deployment
+
+## Follow-up counts · 26 December
+
+[[Changes/2026-12-27|Local verification]] covers the isolated preflight tests. A successful read-only scan on staging would confirm observed formats and aggregate consistency at that time. Role checks, matching lists and signed-device acceptance still require separate evidence. No release pin or feature setting changed.
+
+Follow [the read-only procedure](../deploy/CRM-DEPLOYMENT.md#manual-dates-and-task-totals) on the reviewed candidate in staging. The command `npm run follow-ups:preflight -- --limit=10000` reads dates and minimal record metadata and reports aggregates. Exit 1 is an incomplete check. Exit 2 indicates review. Compare a manager, counsellor, delegated task, and an out-of-scope enquiry at one cutoff. Keep the existing date-filter setting until approved. No operator action or phone publish occurred during the local check. See [[Sessions/2026-12-26-follow-up-totals]].
 
 ## 26 December · [[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]] follows the reviewed delivery candidate
 
@@ -1115,45 +1121,45 @@ Native metadata recovery reuses the existing gated recovery endpoint. No server 
 
 CRM_MOBILE_ARTICLE_METADATA_RECOVERY_ENABLED defaults off and requires the existing recovery and metadata gates; see `deploy/CRM-DEPLOYMENT.md`. No rollout occurred.
 
-Visual text/formatting recovery is default-off and requires matching CRM and native releases and the existing recovery storage. See [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-visual-recovery]]; no rollout or OTA was performed.
+Visual text/formatting recovery is default-off and requires matching CRM and native releases and the existing recovery storage. See [CRM deployment guide](../deploy/CRM-DEPLOYMENT.md) and [[Sessions/2026-12-08-visual-recovery]]; no rollout or OTA was performed.
 
 Visual recovery now supports reviewed restoration directly into the block editor after server-side version and HTML consistency checks. Existing default-off and target/device/release gates remain unchanged.
 
 Unfinished native visual structure forms are now staged in the existing private recovery payload; no additional schema or release was applied. Validate supported recovery paths and older-client behavior before enabling the default-off capability.
 
-Detailed lead-record export is source-only and default-off. Before enabling, verify target projection, manager scope, audit failure behavior and download/share limits; see [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-detailed-lead-export]]. No deployment or OTA was performed.
+Detailed lead-record export is source-only and default-off. Before enabling, verify target projection, manager scope, audit failure behavior and download/share limits; see [CRM deployment guide](../deploy/CRM-DEPLOYMENT.md) and [[Sessions/2026-12-08-detailed-lead-export]]. No deployment or OTA was performed.
 
 Detailed lead exports now expand valid Espo source fields into CSV columns without removing the original JSON. The byte cap includes the expanded output; target and device checks remain pending.
 
-Offline follow-up creation is source-only, default-off and requires matching CRM/native versions. Verify the existing task and activity schema, version/assignment checks, retained-lock recovery and device queue behavior before activation. See [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-offline-followup-create]].
+Offline follow-up creation is source-only, default-off and requires matching CRM/native versions. Verify the existing task and activity schema, version/assignment checks, retained-lock recovery and device queue behavior before activation. See [CRM deployment guide](../deploy/CRM-DEPLOYMENT.md) and [[Sessions/2026-12-08-offline-followup-create]].
 
-Communication review is default-off and requires the existing private communication collection. Check target ID equality and cursor queries, lock contention and current team scope before enabling. See [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-communication-review]].
+Communication review is default-off and requires the existing private communication collection. Check target ID equality and cursor queries, lock contention and current team scope before enabling. See [CRM deployment guide](../deploy/CRM-DEPLOYMENT.md) and [[Sessions/2026-12-08-communication-review]].
 
-Manual document request history is default-off and uses the existing private activity collection. Verify target ordering/index/cursor, lock recovery and matched mobile support before activation. See [[../deploy/CRM-DEPLOYMENT]] and [[Sessions/2026-12-08-document-request-history]].
+Manual document request history is default-off and uses the existing private activity collection. Verify target ordering/index/cursor, lock recovery and matched mobile support before activation. See [CRM deployment guide](../deploy/CRM-DEPLOYMENT.md) and [[Sessions/2026-12-08-document-request-history]].
 
-DOC-VERSION-01 is staged only. Follow [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]] for private schema, coordinated CRM writers and compatible clients, and synthetic target checks before either feature gate is enabled.
+DOC-VERSION-01 is staged only. Follow [CRM deployment guide](../deploy/CRM-DEPLOYMENT.md) for private schema, coordinated CRM writers and compatible clients, and synthetic target checks before either feature gate is enabled.
 
 New Ghost imports carry valid featured flags in post metadata. Existing posts are intentionally skipped; compare original export with current editorial state before any separate reconciliation. Public Ghost remains active until migration acceptance.
 
-For a read-only historical featured comparison, follow the command and report-handling instructions in [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]]. This does not reconcile records or authorize cutover.
+For a read-only historical featured comparison, follow the command and report-handling instructions in [CRM deployment guide](../deploy/CRM-DEPLOYMENT.md). This does not reconcile records or authorize cutover.
 
-Appwrite featured-first listing ordering requires explicit flags and target compatibility/load checks; the bounded scan and migration limitations are documented in [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]].
+Appwrite featured-first listing ordering requires explicit flags and target compatibility/load checks; the bounded scan and migration limitations are documented in [CRM deployment guide](../deploy/CRM-DEPLOYMENT.md).
 
-Counselor availability is staged only and requires a private staff attribute and coordinated web/mobile gates. Booking does not yet use the settings; see [[../deploy/CRM-DEPLOYMENT|deployment guide]].
+Counselor availability is staged only and requires a private staff attribute and coordinated web/mobile gates. Booking does not yet use the settings; see [deployment guide](../deploy/CRM-DEPLOYMENT.md).
 
-Scoped counselor hours are visible in booking views when both applicable availability gates are enabled; hours are informational until proposed-slot checks and exceptions are built. See [[../deploy/CRM-DEPLOYMENT|CRM deployment guide]].
+Scoped counselor hours are visible in booking views when both applicable availability gates are enabled; hours are informational until proposed-slot checks and exceptions are built. See [CRM deployment guide](../deploy/CRM-DEPLOYMENT.md).
 
-Optional counselor-hours enforcement remains off; it rejects missing schedules and outside-hours bookings, and has no override or leave support. Review [[../deploy/CRM-DEPLOYMENT|deployment instructions]] before considering activation.
+Optional counselor-hours enforcement remains off; it rejects missing schedules and outside-hours bookings, and has no override or leave support. Review [deployment instructions](../deploy/CRM-DEPLOYMENT.md) before considering activation.
 
-Overnight availability requires a separate default-off gate and coordinated clients; older clients cannot save over overnight schedules. Leave/overrides and target checks remain pending; see [[../deploy/CRM-DEPLOYMENT|deployment guide]].
+Overnight availability requires a separate default-off gate and coordinated clients; older clients cannot save over overnight schedules. Leave/overrides and target checks remain pending; see [deployment guide](../deploy/CRM-DEPLOYMENT.md).
 
-Days-off editing requires the separate leave gate and private staff attribute; existing bookings are unchanged. Optional enforcement continues to respect stored days off after editing is disabled. See [[../deploy/CRM-DEPLOYMENT|deployment guide]].
+Days-off editing requires the separate leave gate and private staff attribute; existing bookings are unchanged. Optional enforcement continues to respect stored days off after editing is disabled. See [deployment guide](../deploy/CRM-DEPLOYMENT.md).
 
-Optional reasoned availability overrides are separately gated for server and mobile; target failure/retry, compatible clients and business activation remain unverified. See [[../deploy/CRM-DEPLOYMENT|deployment guide]].
+Optional reasoned availability overrides are separately gated for server and mobile; target failure/retry, compatible clients and business activation remain unverified. See [deployment guide](../deploy/CRM-DEPLOYMENT.md).
 
-Espo detailed reconciliation is read-only and requires private inputs and an external report path; target inventory is bounded and not a snapshot. See [[../docs/ESPO-LEAD-MIGRATION|Espo migration guide]].
+Espo detailed reconciliation is read-only and requires private inputs and an external report path; target inventory is bounded and not a snapshot. See [Espo migration guide](../docs/ESPO-LEAD-MIGRATION.md).
 
-Offline lead edits require a default-off API gate, optional private lead marker attribute and compatible native source. Target schema, actual Router/device, lock recovery and OTA remain pending; see [[../deploy/CRM-DEPLOYMENT|deployment guide]].
+Offline lead edits require a default-off API gate, optional private lead marker attribute and compatible native source. Target schema, actual Router/device, lock recovery and OTA remain pending; see [deployment guide](../deploy/CRM-DEPLOYMENT.md).
 
 The staged communication-permission filter requires both `CRM_COMMUNICATION_PREFERENCES_ENABLED` and `CRM_LEAD_PERMISSION_FILTER_ENABLED`; native also requires `CRM_MOBILE_LEAD_PERMISSION_FILTER_ENABLED`. Keep filter flags off until target cursor/index, representative scan and lock-load, browser and device acceptance pass. [[Sessions/2026-12-08-permission-filter]]
 

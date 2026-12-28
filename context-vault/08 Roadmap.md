@@ -6,7 +6,7 @@ updated: 2026-12-22
 
 ## 26 December · Follow-up work
 
-[[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]] covers manual dates. The remaining task reporting issue is separate. The overview and Staff dashboards derive task pressure from loaded pages. Preserve assignment and delegated access when moving those totals to the server. See [[Session Wall]] for the active step. Production and mobile pilot gates remain in [[06 Deployment]].
+[[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]] covers manual dates. [[Sessions/2026-12-26-follow-up-totals|Scoped task counts]] now cover work beyond the first page. Confirm date format and index support, matching totals and delegation on the target before enabling or releasing this work. See [[Session Wall]] for the active step. Production and mobile pilot gates remain in [[06 Deployment]].
 
 [[Sessions/2026-12-22-enquiry-review]] covers manual entry and offline decisions. Retain an approved pilot with two staff scopes, a phone disconnect and profile inspection before wider rollout.
 

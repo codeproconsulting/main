@@ -1,8 +1,14 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 # Decisions
+
+## Task totals are scoped · 26 December
+
+Keep the same cutoff across date-filtered pages so tasks do not move between windows solely because the user read another page. Refresh starts a new window. Reject an expired or missing cutoff on later pages and start again on the first page. Recheck permissions even when the clock stays fixed.
+
+Do not use the stored assignee field alone to count a counsellor's work. A record can still reference them after a handoff. Recheck the parent or a current delegation. Check up to 1,000 matching tasks and label every partial count as a minimum. Keep the raw count out of the response. Manager queries use the same predicates as their full queue. The feature follows the existing date-filter switch and preserves older service and offline behaviour. See [[Sessions/2026-12-26-follow-up-totals]].
 
 ## 26 December · Keep a manual date independent of its tasks
 

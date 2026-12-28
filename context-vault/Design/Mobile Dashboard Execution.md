@@ -10,6 +10,10 @@ status: implementation
 > [!important] Scope
 > The user approved the internal signed Android build, matching web sign-in and operator handoff. Follow [[../Session Wall]] and [[../Sessions/2026-12-15-mobile-implementation]]. The HTML and PDF are design references and must stay outside the running app. The earlier review is in [[../Sessions/2026-12-15-mobile-dashboard-review]]. Wider W0/W1 remains paused. A public rollout, VPS change and OTA publication are separate.
 
+## Task counts · 26 December
+
+M002 and M012 use the same labelled controls for open tasks, overdue and the next 24 hours. Leave counts out when disconnected. A limited scan shows a plus sign and announces a minimum. Whole controls stack on narrow screens and at large text sizes. The active date filter keeps its cutoff until refresh. The [internal workflow](../../docs/LEAD-WORKSPACE.md#follow-up-task-counts) and [[../Sessions/2026-12-26-follow-up-totals]] cover the verification path.
+
 ## Today, enquiry follow-ups and Tasks · 26 December
 
 M002, M006 and M012 share [the reminder workflow](../../docs/LEAD-WORKSPACE.md#enquiry-reminders). On a server advertising support, show compact counts on Today and a reminder queue on Tasks. Start an undated enquiry from its Follow-ups. State manual dates and task dates separately, even at the same time. Keep the user's filter, review changes with a reason, guard Back during edits and show stale or unconfirmed outcomes. Never put this action in the offline queue. Follow [[../Sessions/2026-12-26-enquiry-reminders]] for acceptance and rollout.

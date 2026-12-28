@@ -4,6 +4,7 @@ import type { LoaderFunctionArgs } from "react-router";
 import { ArrowUpRight, UsersRound, Clock3, CheckCheck, BookOpen } from "lucide-react";
 import { requireStaff } from "./auth.server";
 import { leadsFor, taskPage } from "./crm.server";
+import { taskTotals } from "./task-totals.server";
 import {enquiryReminderSummary} from "./enquiry-reminders.server";
 import {reminderWindows,reminderLabels} from "./enquiry-reminder";
 import {unreadReminderSummary} from "./notifications.server";
@@ -13,20 +14,31 @@ import { Badge, Empty, PageHeading } from "./ui";
 export async function loader({ request }: LoaderFunctionArgs) {
  const staff = await requireStaff(request, true);
  if (isRestrictedManager(staff)) return redirect("/admin/leads");
- const [leads,tasks,posts,enquiryReminders] = await Promise.all([canUseCRM(staff) ? leadsFor(staff) : null, canUseCRM(staff) ? taskPage(staff,1,100) : {records:[],hasMore:false}, canEditContent(staff) ? listDocuments("posts", [query("limit", undefined, [1])]) : null, canUseCRM(staff) ? enquiryReminderSummary(staff).catch(()=>null) : undefined]);
+ const dueEnabled=canUseCRM(staff)&&process.env.CRM_TASK_DUE_FILTER_ENABLED==="true";
+ const [leads,tasks,posts,enquiryReminders,counts] = await Promise.all([canUseCRM(staff) ? leadsFor(staff) : null, canUseCRM(staff) ? taskPage(staff,1,dueEnabled?25:100) : {records:[],hasMore:false}, canEditContent(staff) ? listDocuments("posts", [query("limit", undefined, [1])]) : null, canUseCRM(staff) ? enquiryReminderSummary(staff).catch(()=>null) : undefined, dueEnabled ? taskTotals(staff) : undefined]);
  const reminders=canUseCRM(staff)&&process.env.CRM_REMINDER_SUMMARY_ENABLED==="true"?await unreadReminderSummary(staff).catch(()=>null):undefined;
- return { enquiryReminders, documentExpiryAvailable:canUseCRM(staff)&&process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED==="true"&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true", staff, leads: leads?.documents ?? [], total: leads?.total ?? 0, tasks:tasks.records, tasksHaveMore:tasks.hasMore, postCount: posts?.total ?? 0, reminders };
+ return { enquiryReminders, counts, documentExpiryAvailable:canUseCRM(staff)&&process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED==="true"&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true", staff, leads: leads?.documents ?? [], total: leads?.total ?? 0, tasks:tasks.records, tasksHaveMore:tasks.hasMore, postCount: posts?.total ?? 0, reminders };
 }
 export default function Overview() {const displayDate=useStaffDate();
- const { staff, leads, total, tasks, tasksHaveMore, postCount, reminders, enquiryReminders, documentExpiryAvailable } = useLoaderData<typeof loader>(); const overdue = tasks.filter(t=>Date.parse(t.dueAt)<Date.now());
- const cards = [...(canUseCRM(staff) ? [{label:"Leads in your scope", value:total, icon:UsersRound, detail:"Across all stages"},{label:"Open follow-ups",value:tasks.length,icon:CheckCheck,detail:tasksHaveMore?"First page; more follow-ups available":"Current open follow-ups"},{label:"Overdue follow-ups",value:overdue.length,icon:Clock3,detail:tasksHaveMore?"First page; more follow-ups available":"Needs your attention"}] : []), ...(canEditContent(staff) ? [{label:"Blog posts",value:postCount,icon:BookOpen,detail:"Your content library"}] : [])];
+ const { staff, leads, total, tasks, tasksHaveMore, postCount, reminders, enquiryReminders, counts, documentExpiryAvailable } = useLoaderData<typeof loader>();
+ const cutoff=counts?Date.parse(counts.asOf):Date.now();
+ const overdue=tasks.filter(t=>Date.parse(t.dueAt)<=cutoff);
+ const coverage=tasksHaveMore?"First page only · more follow-ups available":"";
+ const cards = [...(canUseCRM(staff) ? [{label:"Leads in your scope", value:total, icon:UsersRound, detail:"Across all stages"},...(!counts?[{label:"Open follow-ups",value:tasks.length,icon:CheckCheck,detail:coverage||"Current open follow-ups"},{label:"Overdue follow-ups",value:overdue.length,icon:Clock3,detail:coverage||"Needs your attention"}]:[])] : []), ...(canEditContent(staff) ? [{label:"Blog posts",value:postCount,icon:BookOpen,detail:"Your content library"}] : [])];
  return <>
   <PageHeading eyebrow="Workspace" title="Overview" description="Your enquiries, follow-ups and reminders."/>
   {documentExpiryAvailable && <p><Link to="/admin/document-expiry">Review document expiry</Link></p>}
   <div className="crm-overview-content">
   {canUseCRM(staff) ? <div className={`crm-overview-grid${reminders === undefined ? " crm-overview-no-reminders" : ""}`}>
-   <section className="crm-panel crm-overview-work" aria-labelledby="overview-followups"><div className="crm-panel-heading"><div><h2 id="overview-followups">Next follow-ups</h2><p>Open follow-ups from your current list{tasksHaveMore ? "; more are available" : ""}.</p></div><Link to="/admin/tasks">View follow-ups <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
-    {tasks.length ? <div className="crm-list">{tasks.slice(0,5).map(t=><Link className="crm-task-row" to={`/admin/leads/${t.leadId}`} key={t.$id}><span className="crm-overview-time">{displayDate(t.dueAt)}</span><strong>{t.title}</strong>{Date.parse(t.dueAt)<Date.now() && <Badge tone="danger">Overdue</Badge>}</Link>)}</div> : <Empty title="No open follow-ups">Open follow-ups in your scope will appear here.</Empty>}
+   <section className="crm-panel crm-overview-work" aria-labelledby="overview-followups"><div className="crm-panel-heading"><div><h2 id="overview-followups">Next follow-ups</h2><p>{counts?(counts.scope==="mine"?"My tasks":"All assignees")+" · "+displayDate(counts.asOf):"Open follow-ups from your current list"+(tasksHaveMore?" · More available":"")}</p></div><Link to="/admin/tasks">View follow-ups <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
+    {counts&&<><nav className="task-window-links" aria-label="Follow-up totals">
+      {([["all","All open",counts.open],["overdue","Overdue",counts.overdue],["next-day","Next 24 hours",counts.nextDay]] as const).map(([value,label,count])=>
+        <Link key={value} to={value==="all"?"/admin/tasks":"/admin/tasks?"+new URLSearchParams({due:value,asOf:counts.asOf})}>
+          <strong>{count}{counts.partial?"+":""}</strong><span>{label}</span>
+        </Link>)}
+    </nav>{counts.partial&&<p className="crm-muted">Minimum counts from a limited scan. Open the queue for all pages.</p>}</>}
+    {counts===null&&<p className="crm-muted" role="status">Full counts unavailable. Showing the current page.</p>}
+    {tasks.length ? <div className="crm-list">{tasks.slice(0,5).map(t=><Link className="crm-task-row" to={t.delegatedFrom&&t.owner===staff.$id?"/admin/tasks":`/admin/leads/${t.leadId}`} key={t.$id}><span className="crm-overview-time">{displayDate(t.dueAt)}</span><strong>{t.title}</strong>{Date.parse(t.dueAt)<=cutoff && <Badge tone="danger">Overdue</Badge>}</Link>)}</div> : tasksHaveMore ? <p className="crm-muted">No visible follow-ups on this page. <Link to="/admin/tasks?page=2">Check the next page</Link></p> : <Empty title="No open follow-ups">Open follow-ups in your scope will appear here.</Empty>}
     {enquiryReminders!==undefined&&<div className="overview-enquiry-reminders">
       <h3>Enquiry reminders</h3>
       {enquiryReminders?<><p className="crm-muted">{enquiryReminders.scope==="all"?"Everyone":"Mine"} · {displayDate(enquiryReminders.asOf)} · Pakistan office day</p>

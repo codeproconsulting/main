@@ -5,6 +5,8 @@ updated: 2026-12-26
 ---
 # ProConsulting context vault
 
+**26 December** · [[Sessions/2026-12-26-follow-up-totals|Follow-up counts]] and [VPS readiness checks](../deploy/CRM-DEPLOYMENT.md#manual-dates-and-task-totals). Keep these later source changes separate from the initial delivery candidate.
+
 **26 December** · [[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]] adds a due queue and reviewed date changes to web and Staff. This is a development change after the release pins below.
 
 **26 December** · [[Changes/2026-12-26|Successful release checks]] · [[Hermes Production Activation]] contains the verified revisions. Both services await independent activation. See [[Session Wall]].

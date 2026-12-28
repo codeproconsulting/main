@@ -50,3 +50,18 @@ test('one unread reminder uses a singular label when follow-ups are empty',async
  assert.equal(section.findByType('p').children.join(''),'1 current unread reminder.');
  await act(async()=>view.unmount());
 });
+
+test('overview totals use the scoped queue and a frozen cutoff, including an empty visible page',async()=>{
+ const asOf='2030-01-01T00:00:00.000Z';
+ for(const partial of [true,false]){
+   const view=await render({...base,staff:{role:'counselor'},tasksHaveMore:true,
+     counts:{scope:'mine',open:178,overdue:47,nextDay:15,partial,asOf}});
+   const nav=view.root.findByProps({'aria-label':'Follow-up totals'});
+   assert.equal(nav.findAllByType('a').length,3);
+   assert.equal(new URL(nav.findAllByType('a')[1].props.href,'https://unit.invalid').searchParams.get('asOf'),asOf);
+   assert.equal(nav.findAllByType('strong')[0].children.join(''),partial?'178+':'178');
+   assert.match(JSON.stringify(view.toJSON()),/Check the next page/);
+   assert.equal(JSON.stringify(view.toJSON()).includes('Minimum counts'),partial);
+   await act(async()=>view.unmount());
+ }
+});

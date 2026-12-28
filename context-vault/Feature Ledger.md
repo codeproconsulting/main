@@ -11,6 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| CRM-FOLLOW-UP-TOTALS-01 | [[Sessions/2026-12-26-follow-up-totals]] | Open, overdue and next 24 hours across pages. Management totals, scoped personal checks, limited scan indicator and aggregate preflight. Target and signed acceptance separate. |
 | CRM-ENQUIRY-REMINDERS-01 | [[Sessions/2026-12-26-enquiry-reminders]] | Scoped due queues, reviewed manual date changes, activity and saved-copy protection. Separate server and signed-device pilot pending. |
 | OPS-PUSH-DELIVERY-01 | [[Sessions/2026-12-23-push-deploy]] | Source and [[Changes/2026-12-26|hosted checks]] passed. [[Hermes Production Activation]] is ready. VPS setup and live acceptance remain separate. |
 | CRM-ENQUIRY-REVIEW-01 | [[Sessions/2026-12-22-enquiry-review]] | Scoped contact checks, separate entry, intake, lost reply and pending review checked locally. [[Changes/2026-12-23|Legacy test restored]]. Target and signed device pilot remain open. |
