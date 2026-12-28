@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Deployment
 
+## Overdue review · 28 December
+
+[[Sessions/2026-12-28-overdue-preview]] reuses the installed read capabilities. Preserve both digest gates and the delegation setting. See [CRM acceptance](../deploy/CRM-DEPLOYMENT.md#personal-overdue-preview-and-return-to-reminders). The inbox source at `5a140109` passed [hosted verification](https://github.com/codeproconsulting/main/actions/runs/52269058592) with release skipped. Staff `216f5d6d` is source only. No schema, worker, publication, active checkout or email change.
+
 ## Reminder inbox · 28 December
 
 See [the compatibility notes](../deploy/CRM-DEPLOYMENT.md#older-unread-reminders). Ordinary GET and single-item acknowledgement remain available. The optional unread search is additive. No schema or worker changes. Verify both scopes in staging and use the separate release procedure. Staff main `a49986cc` is a source checkpoint. No update has been published by this work.

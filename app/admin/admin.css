@@ -764,3 +764,14 @@
   .crm-inbox .crm-followup { flex-direction:column; align-items:stretch; padding:16px; gap:6px; }
   .crm-inbox .crm-followup a { min-height:44px; }
 }
+
+.crm-digest .crm-digest-status, .crm-digest .crm-actions:not(:empty) { padding:16px 20px; margin:0; }
+.crm-digest-status { font-variant-numeric: tabular-nums; font-size:14px; color:var(--crm-navy); }
+.crm-digest-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid var(--crm-line); padding:14px 20px; }
+.crm-digest-row > div { min-width:0; flex:1 1 220px; }
+.crm-digest-row h2 { margin:0 0 3px; font-size:16px; line-height:1.4; overflow-wrap:anywhere; }
+.crm-digest-row a, .crm-digest-status { scroll-margin-block:6rem; }
+.crm-digest-row a { color:var(--crm-blue); display:inline-block; padding-block:5px; }
+.crm-digest-row time { font-size:14px; color:var(--crm-muted); }
+.crm-digest-row a:focus, .crm-digest-status:focus { outline:2px solid var(--crm-blue); outline-offset:3px; }
+.crm-digest .crm-actions:empty { display:none; }

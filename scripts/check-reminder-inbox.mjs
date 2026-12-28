@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core';
 import { failBrowserCheck, waitForWorkspace } from '../tests/helpers/browser-check.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const preview = fork(root + 'tests/helpers/paired-preview.mjs', ['--ephemeral', '--reminder-pages'], {
+const preview = fork(root + 'tests/helpers/paired-preview.mjs', ['--ephemeral', '--digest-pages'], {
   cwd: root,
   env: { PATH: process.env.PATH },
   stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
@@ -42,6 +42,10 @@ try {
   page.setDefaultTimeout(8000);
   let writes = 0;
   const errors = [];
+  let taskWrites = 0;
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname.startsWith('/admin/tasks')) taskWrites++;
+  });
   page.on('pageerror', (error) => errors.push(error.name));
   page.on('request', (r) => {
     if (r.method() === 'POST' && new URL(r.url()).pathname.startsWith('/admin/notifications')) writes++;
@@ -128,6 +132,38 @@ try {
   console.log(
     'Older unread search, scoped return, normal paging and linked work passed at desktop and narrow widths.',
   );
+  await page.getByRole('link', { name: /Back to reminders/ }).click();
+  await page.getByRole('link', { name: 'Preview overdue follow-up digest' }).click();
+  const heading = page.getByRole('heading', { name: 'Overdue digest preview', exact: true });
+  await heading.waitFor();
+  const previewStatus = page.locator('.crm-digest-status');
+  assert.match(await previewStatus.innerText(), /Page 1 · 25 follow-ups/);
+  assert.equal(await page.locator('main form[method="post"]').count(), 0);
+  await page.getByRole('link', { name: 'Next page', exact: true }).click();
+  const picked = page.locator('#digest-reminder-task-51');
+  await picked.waitFor();
+  assert.match(await previewStatus.innerText(), /Page 2/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  await picked.click();
+  await page.getByRole('link', { name: /Back to overdue preview/ }).click();
+  await focus('digest-reminder-task-51');
+  assert.match(await previewStatus.innerText(), /Page 2/);
+  assert.equal(writes, 3);
+  assert.equal(taskWrites, 0);
+  await picked.click();
+  const form = page.locator('main form:has(select[name="intent"])');
+  await form.locator('input[name="outcome"]').fill('Reviewed sample');
+  await form.getByRole('button', { name: 'Update follow-up' }).click();
+  await previewStatus.filter({ hasText: /no longer on this page/ }).waitFor();
+  assert.equal(await picked.count(), 0);
+  assert.equal(taskWrites, 1);
+  await page.getByRole('link', { name: /Back to reminders/ }).click();
+  await status.waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('after'), 'message-50');
+  assert.equal(new URL(page.url()).searchParams.get('view'), 'unread');
+  assert.equal(writes, 3);
+  assert.deepEqual(errors, []);
+  console.log('Page two of overdue preview restored, completed item removed, original unread page retained.');
 } catch (error) {
   failBrowserCheck('inbox', error);
 } finally {

@@ -104,3 +104,11 @@ Open **Reminders & updates** or open the unread count on Staff Today. All and Un
 - On web, marking a row read in Unread moves keyboard focus to the next remaining reminder, the previous one at the end, or the page status when the list empties. The All view keeps focus on the same record. Newest reminders returns to the first page.
 - On Staff, Previous reminders returns to the page you visited before a search. After **Reminder marked as read**, **Retry inbox** reads the list again. If the confirmation is missing, reload the list to check the record before acting.
 - Follow-up counts include work that has already been acknowledged in the inbox. They will only fall when the task changes or leaves the selected scope.
+
+### Reviewing overdue follow-ups from reminders
+
+Open **Reminders → Preview overdue digest**. This is a live, personal list, even for a manager. Opening or refreshing it does not mark reminders read, send an email or change a subscription. A page checks up to 25 candidates. If some have moved or become inaccessible, use **Next page** even when the current page is empty. A temporary read failure offers a retry for that same page.
+
+Select a follow-up. When task details are enabled this opens the task. Otherwise the CRM opens your enquiry at its follow-ups. A delegated task never gives extra access to the enquiry. Use the return link to restore your page and row. A completed, rescheduled or reassigned item may have left the page, in which case the page status explains the change. Back to reminders restores the original inbox page and unread filter.
+
+Staff has the same preview under personal Reminders on a compatible server. Each row is one tap target. Back from a task rechecks its page and marks a remaining row **Last opened**. Email settings have their own explicit save, independent of viewing overdue work.

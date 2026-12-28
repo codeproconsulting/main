@@ -1,5 +1,9 @@
 # ProConsulting • Web interface specification
 
+## W043 · Personal overdue preview · 28 December
+
+[[Sessions/2026-12-28-overdue-preview]] covers the page heading, local due dates, safe return paths, moved-item feedback, keyboard focus, read retry and independent settings. See [[Session Wall]] before starting another route. An email workflow stays outside this preview.
+
 ## W042 · 28 December
 
 [[Sessions/2026-12-28-reminder-inbox]] covers page-local Unread, older search, visited scope and keyboard focus after a read. Keep one confirmation, a distinct list refresh error, read status separate from the task and a visible way out of an empty page. The [paired exercise](../docs/PAIRED-PREVIEW.md#rehearse-older-unread-reminders) uses sample records.

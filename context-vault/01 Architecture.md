@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Architecture
 
+## Personal overdue preview · 28 December
+
+[[Sessions/2026-12-28-overdue-preview]] uses the current scoped task read for web and Staff. Each 25-candidate page is checked against active staff, current assignment and open enquiry before returning rows. The CRM rebuilds the permitted return parameters, while Staff keeps a transient page and selection in the originating reminder route. A fresh read replaces the old page on return. Email delivery remains independent.
+
 ## Older unread reminders · 28 December
 
 [[Sessions/2026-12-28-reminder-inbox]] uses the existing recipient query and current-source validation for each search. The count and search use the same maximum of four 25-record pages. The search skips read entries and stops at the first page with a current unread reminder. Web rebuilds a local inbox URL. Staff receives an optional page pointer and reopens the list under current permissions. A list response from an older server starts a bounded client scan. Selecting a notice and acknowledging it remain independent.

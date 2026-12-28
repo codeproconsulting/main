@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Implementation status
 
+## 28 December · Personal overdue review
+
+[[Sessions/2026-12-28-overdue-preview]] passed CRM verification (1,256 tests, typecheck, build), browser continuity, 476 layout views and paired API checks. Staff passed 715 tests, typecheck, lint, Android/iOS exports and a local Android API 36 exercise. A suspended local browser connection interrupted the first layout run. The isolated rerun passed. No server rollout or signed-client change.
+
 ## Reminder inbox · 28 December
 
 [[Sessions/2026-12-28-reminder-inbox]] passed local acceptance. CRM typecheck, 1,255 tests, build, keyboard and navigation preview, 476 layout views and paired preview passed. Staff main `a49986cc` passed lint, typecheck, 712 tests, preflight and local exports. API 36 confirmed read-only recovery and unchanged linked work. The reopening scenario that timed out on the previous hosted commit passed locally after waiting for the saved version. Production and installed app acceptance are separate.

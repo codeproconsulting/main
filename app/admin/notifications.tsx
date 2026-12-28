@@ -1,4 +1,4 @@
-import { inboxLink, workOrigin } from './work-navigation';
+import { digestLink, inboxLink, workOrigin } from './work-navigation';
 import { useEffect, useRef } from 'react';
 import { useStaffDate } from './display-timezone';
 import { notificationLink } from './notification-links';
@@ -123,7 +123,7 @@ export default function Notifications() {
         }
       >
         {digestPreviewAvailable && (
-          <Link className="crm-button secondary" to="/admin/notifications/overdue-digest">
+          <Link className="crm-button secondary" to={digestLink(1, after, unread)}>
             Preview overdue follow-up digest
           </Link>
         )}

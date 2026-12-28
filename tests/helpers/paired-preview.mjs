@@ -208,7 +208,8 @@ async function runPreview(port, rehearseCsv = false) {
         dueAt:new Date(Date.now()-(100-n)*60_000).toISOString()});
     }
   }
-  const reminderPages = Boolean(process.send) && process.argv.includes('--reminder-pages');
+  const digestPages = Boolean(process.send) && process.argv.includes('--digest-pages');
+  const reminderPages = digestPages || (Boolean(process.send) && process.argv.includes('--reminder-pages'));
   if (reminderPages) {
     const task = stores.tasks.get('task-B'), now = Date.now();
     for (let i = 1; i <= 52; i++) {
@@ -221,6 +222,14 @@ async function runPreview(port, rehearseCsv = false) {
         $id, $createdAt: new Date(now - i * 60_000).toISOString(), kind:'task', recipient:task.owner,
         entityId:task.leadId, sourceId, sourceVersion:1, dueAt, read:i === 3 || i === 26,
       });
+    }
+  }
+  if (digestPages) {
+    const template = stores.tasks.get('task-B');
+    for (let i = 1; i <= 25; i++) {
+      const id = 'digest-' + i;
+      stores.tasks.set(id, { ...template, $id: id, title: 'Overdue review ' + i,
+        dueAt: new Date(Date.now() - (200 + i) * 60_000).toISOString() });
     }
   }
   const connection = previewConnection();
@@ -266,6 +275,7 @@ async function runPreview(port, rehearseCsv = false) {
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
+      ...(digestPages && { CRM_OVERDUE_DIGEST_ENABLED: 'true', CRM_MOBILE_OVERDUE_DIGEST_ENABLED: 'true' }),
       ...(reminderPages && { CRM_TASK_DETAILS_ENABLED:'true', CRM_TASK_DELEGATION_ENABLED:'true',
         CRM_REMINDER_SUMMARY_ENABLED:'true', CRM_MOBILE_REMINDER_SUMMARY_ENABLED:'true' }),
       ...(taskPages && { CRM_TASK_DETAILS_ENABLED: 'true', CRM_TASK_CLASSIFICATION_FILTER_ENABLED: 'true',

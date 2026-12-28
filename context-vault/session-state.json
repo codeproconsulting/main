@@ -1,51 +1,53 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-28-reminder-inbox",
+  "sessionId": "2026-12-28-overdue-preview",
   "sessionStatus": "completed",
-  "activeFeature": "CRM-REMINDER-INBOX-01",
-  "objective": "Help staff find older unread reminders on web and mobile. Confirm a single read without changing the linked work.",
+  "activeFeature": "CRM-OVERDUE-PREVIEW-01",
+  "objective": "Review a page of overdue follow-ups, open the selected work and return to the same preview and inbox on CRM and Staff.",
   "scope": [
-    "W042 and M015. Personal and team inboxes, older unread discovery, scoped access, read receipts, focus and read-only recovery."
+    "W043 and the overdue preview within M015, scoped access and recovery, mobile and web navigation."
   ],
   "outOfScope": [
-    "No new delivery channels, worker activation, schema changes, external messages, live records, release promotion or mobile publication."
+    "No scheduled sends, new delivery channels, worker changes, schema changes, import, production promotion or mobile publication."
   ],
   "acceptance": [
     {
-      "id": "FIND",
-      "description": "Bound the search through empty and read pages. Preserve access scope and qualify partial results.",
+      "id": "WEB",
+      "description": "Review current overdue work from an older inbox page, then resume the selected page after visiting a task or enquiry.",
       "status": "passed",
-      "evidence": "Four-page search including empty, stale and read rows, page continuation, malformed cursors, denial and team scope passed. Ordinary Staff lists keep their previous contract."
-    },
-    {
-      "id": "READ",
-      "description": "Mark only the selected reminder. Announce the outcome, retain context and preserve focus.",
-      "status": "passed",
-      "evidence": "Web keyboard and 360 px checks verified one write, focus on the next reminder or status, retained All row and return from detail. Revocation during a read or acknowledgement blocks access."
+      "evidence": "Desktop and narrow Chromium exercised overdue page two, return to the row, confirmed completion, changed page status and original older unread list. Task and owning enquiry paths are allowlisted."
     },
     {
       "id": "STAFF",
-      "description": "Support previous and next, read-only recovery and old and current transport contracts on Staff.",
+      "description": "Keep the Staff preview, page and navigation after editing, handle stale sessions, failures and empty results.",
       "status": "passed",
-      "evidence": "Staff main a49986cc. API 36 jumped over a read page and recovered after a failed GET. Aggregate dropped from four to three. The acknowledged task remained open. Previous results, old servers and revoked access have tests."
+      "evidence": "Android API 36 exercised the older inbox, page two, task open, Back, completion and return. Six complete compact rows fit on the tested screen. Component tests cover read retry, moved rows, denial and empty pages."
+    },
+    {
+      "id": "SCOPE",
+      "description": "Preserve personal and delegated access. Keep preview visits read-only and settings separate.",
+      "status": "passed",
+      "evidence": "Personal read verifies current account, team and role, linked enquiry, task and delegation. Explicit preference only. No send or acknowledgement on viewing."
     },
     {
       "id": "VERIFY",
-      "description": "Verify synthetic permissions, navigation and read behaviour, CRM checks, Staff checks, preflight and exports.",
+      "description": "Pass the CRM checks, browser and mobile workflow, compatibility and both local exports.",
       "status": "passed",
-      "evidence": "CRM typecheck, 1,255 tests, build, 476 layout views, lead, task, inbox and paired checks passed. Staff typecheck, lint, 712 tests, preview compatibility and Android and iOS exports passed."
+      "evidence": "CRM typecheck, 1,256 tests, build, lead and paired browser checks passed. Chromium network suspension interrupted the first layout pass. Recovery passed all 476 views and 8,400 controls. Staff typecheck, lint, 715 tests, compatibility and both local exports passed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Complete W043 in the same reminder workflow. Preserve the overdue preview page and original inbox when opening a task or enquiry on web and Staff. Recover missing results without sending messages.",
+      "action": "Continue the same daily workflow into W044–W046 and M016–M017. Preserve appointment list, day and scope on return. Keep saved agenda searches, chronology and expiry clear. Use an isolated role and synthetic bookings. Retain the aggregate preflight, reviewed staging candidate and signed-client checks before rollout.",
       "files": [
-        "app/admin/overdue-digest.tsx",
+        "app/admin/work.tsx",
+        "app/admin/appointment-week.tsx",
         "app/admin/work-navigation.ts",
-        "../Proconsulting-App/src/OverdueDigestPreview.tsx",
-        "../Proconsulting-App/src/Reminders.tsx"
+        "../Proconsulting-App/src/SavedAgenda.tsx",
+        "../Proconsulting-App/src/Appointments.tsx",
+        "../Proconsulting-App/src/AppointmentWeek.tsx"
       ]
     },
     {
@@ -80,7 +82,7 @@
   "externalState": {
     "gitBranch": "CRM source on crm-workspace. Website main 293c5689 and CRM production 67e9ae43 are separate reviewed revisions. Staff uses its own main.",
     "mobileDashboardDesign": "Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.",
-    "nativeSource": "Staff main a49986cc, 1.0.5 (7) preview compatibility passed. No binary or update was published.",
+    "nativeSource": "Staff main 216f5d6d pushed. Android 1.0.5 (7) preview compatibility check passed. No new signed binary or update sent.",
     "emulatorControl": "Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.",
     "production": "No traffic change by this session. The website and CRM login responded with HTTP 200. Both delivery endpoints returned 404 with no live revision confirmed. The last operator report described a detached CRM. Preserve its local notes and discover current target state on the VPS.",
     "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
@@ -98,32 +100,33 @@
     "enquiryReminders": "CRM workspace ec638a09 and Staff main 91f36c4 pushed. Local checks passed. No feature promotion, publication or live data changes.",
     "followUpTotals": "CRM 12ac1e6c and Staff fb8b2046 pushed. Hosted CRM run 52246827544 passed verification, identity and rehearsal. Release skipped.",
     "followUpReturn": "CRM 5d9f7584 and Staff c82f905f pushed. Hosted CRM run 52258719639 timed out while reopening an enquiry. The version-aware fix and the original scenario passed locally in this checkpoint.",
-    "reminderInbox": "Synthetic and scoped tests passed. Staging, deployment and installed-client checks remain separate."
+    "reminderInbox": "CRM 5a140109 and Staff a49986cc pushed. Hosted run 52269058592 passed verify, identity and rehearsal. Release skipped.",
+    "overduePreview": "Local web and Staff checks passed. Live target, signed phone and channel delivery remain separate."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-28T09:42:47.224Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cPftbJ/typecheck.log"
+      "checkedAt": "2026-12-28T09:56:57.176Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LiIkvo/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-28T09:43:56.874Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cPftbJ/test.log"
+      "checkedAt": "2026-12-28T09:58:06.162Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LiIkvo/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-28T09:44:05.488Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-cPftbJ/build.log"
+      "checkedAt": "2026-12-28T09:58:14.119Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-LiIkvo/build.log"
     }
   ],
-  "updatedAt": "2026-12-28T09:45:24.293Z",
+  "updatedAt": "2026-12-28T10:07:45.937Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -706,5 +709,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "899fc86bc6962b1d356325c71b306798e5837a3ebe89dd7ffbc653e39a203259"
+  "verifiedSourceFingerprint": "a9fce94476c636fdc5310eacf12881d3e7d420ff64245c5f9804e47fe5d8d652"
 }

@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Decisions
 
+## Overdue is a live preview · 28 December
+
+[[Sessions/2026-12-28-overdue-preview]] keeps personal overdue work separate from inbox acknowledgement and email delivery. Only the page and selected task travel back from detail. Refresh the permitted rows on return and explain a missing task. A skipped or inaccessible page must still offer further pages. A delayed read must not replace a different page.
+
 ## Reminder search and acknowledgement · 28 December
 
 Unread filtering is page-local. An explicit action searches older pages. This keeps an ordinary inbox load bounded and does not imply that an empty visible page is the end. Staff retains a stack of visited cursors. A search jump counts as one visit. Do not label visits with a page number that skips hidden pages. Save confirmation and the next read are independent. A failed refresh never causes an automatic write. See [[Sessions/2026-12-28-reminder-inbox]].

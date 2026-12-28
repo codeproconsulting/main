@@ -4,6 +4,12 @@ updated: 2026-12-28
 ---
 # File map
 
+## W043 and M015 · 28 December
+
+- [[Sessions/2026-12-28-overdue-preview]] covers `app/admin/overdue-digest.server.ts`, `overdue-digest.tsx`, `case-tracking.tsx`, `notifications.tsx`, `work-navigation.ts` and digest rows in `admin.css`.
+- `tests/manual-leads.test.mjs`, `tests/work-navigation.test.mjs`, `scripts/check-reminder-inbox.mjs`, `scripts/open-paired-preview.mjs` and `tests/helpers/paired-preview.mjs` cover scope, source and return behaviour.
+- The Staff repository keeps `src/OverdueDigestPreview.tsx`, `src/DigestEmailPreference.tsx`, `src/Reminders.tsx`, `src/NativeWorkspace.tsx` and `src/mobile-api.ts` with three focused tests. See its workflow review and [[06 Deployment]].
+
 ## Reminder inbox · 28 December
 
 - `app/admin/notifications.server.ts` owns page validation, scoped scans, access checks and a single read acknowledgement. `app/admin/mobile-api.ts` has separate personal and team review routes.

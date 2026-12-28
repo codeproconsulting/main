@@ -33,12 +33,29 @@ export function inboxLink(after?: string, unread = false) {
   return '/admin/notifications' + (params.size ? '?' + params : '');
 }
 
+export function digestLink(page: number, after = '', unread = false, row = '') {
+  const params = new URLSearchParams(inboxLink(after, unread).split('?')[1]);
+  if (Number.isInteger(page) && page > 1 && page <= 10000) params.set('page', String(page));
+  if (cursorPattern.test(row)) params.set('digestRow', row);
+  return '/admin/notifications/overdue-digest' + (params.size ? '?' + params : '');
+}
+
 export function workOrigin(search: string, allowWeek: boolean) {
   const params = new URLSearchParams(search),
     after = params.get('after') || '';
   const from = params.get('from');
+  if (params.getAll('from').length !== 1) return null;
   let url: string;
-  if (from === 'reminders') {
+  if (from === 'digest') {
+    const page = params.get('page') ?? '1';
+    if (
+      !/^[1-9]\d{0,4}$/.test(page) ||
+      Number(page) > 10000 ||
+      ['page', 'view', 'after', 'digestRow'].some((key) => params.getAll(key).length > 1)
+    )
+      return null;
+    url = digestLink(Number(page), after, params.get('view') === 'unread', params.get('digestRow') || '');
+  } else if (from === 'reminders') {
     url = inboxLink(after, params.get('view') === 'unread');
   } else if (allowWeek && from === 'week') {
     const date = params.get('date') || '',
@@ -57,7 +74,12 @@ export function workOrigin(search: string, allowWeek: boolean) {
   details.set('from', from);
   return {
     url,
-    label: from === 'week' ? 'Back to weekly appointments' : 'Back to reminders',
+    label:
+      from === 'week'
+        ? 'Back to weekly appointments'
+        : from === 'digest'
+          ? 'Back to overdue preview'
+          : 'Back to reminders',
     detailSearch: '?' + details,
   };
 }

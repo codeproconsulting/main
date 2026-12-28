@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Data and permissions
 
+## Personal overdue work · 28 December
+
+[[Sessions/2026-12-28-overdue-preview]] checks role, team, manager scope, activation and revocation against the active account. The task and parent must still qualify for this owner or current delegation. The delegation owner must remain eligible. Expired access must not disclose partial results. Never accept arbitrary return links or infer lead access from a task. Preview reads neither acknowledge reminders nor save email preferences.
+
 ## Reminder scope · 28 December
 
 Search reads only notifications addressed to the authenticated staff member. Team managers require the active-team review grant and current case-review eligibility. Personal and team routes never switch scope after a failure. The final page and acknowledgement revalidate access. A read acknowledgement is limited to one current notice under the existing lead and staff locks. Repeating a confirmed read makes no additional update. Read status does not change the linked work, trigger communications or create an offline operation.

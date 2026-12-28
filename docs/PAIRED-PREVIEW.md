@@ -91,3 +91,7 @@ Run `npm run preview:paired -- --reminder-pages` after the current build. Sign i
 2. In the browser's **Test Android recovery** panel select **Fail one inbox refresh**. In Staff, mark one reminder read. Check the success message and use **Retry inbox**.
 3. Confirm one older unread reminder remains, switch to All and open the linked task. Its status must still be Open. Android Back should return to the older page. Today should show three unread reminders.
 4. Web keyboard checks, same-page focus and older results also run under `npm run preview:leads` on fresh fictional data. This fixture cannot enable the production worker.
+
+### Personal overdue preview
+
+Run `npm run preview:paired -- --digest-pages` for disposable overdue items and older unread reminders. Choose the owner, open the unread list from Today, find older reminders, then preview the overdue digest. Open a task on page two and go back. Verify the same page and row are indicated. Complete the task, go back and check that the changed row has left the page. Return to the older unread list. This is a local fixture. It neither activates a worker nor sends email. The automated browser counterpart runs with `npm run preview:leads`.

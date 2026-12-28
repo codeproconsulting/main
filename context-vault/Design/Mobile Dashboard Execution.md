@@ -5,6 +5,10 @@ status: implementation
 ---
 # ProConsulting mobile dashboard
 
+## M015 · Personal overdue preview · 28 December
+
+[[../Sessions/2026-12-28-overdue-preview]] records compact rows with the whole line tappable, a short description of what opening does, a visible page number and time zone, separate email settings and a “Last opened” marker on return. Back closes preview before leaving the original inbox. Preserve the current header and full-width action target. Verify the signed build separately.
+
 ## M015 · Reminder inbox · 28 December
 
 Use [the Staff inbox exercise](../../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md#reminder-inbox--28-december). Today opens the newest unread reminders. Keep All and Unread together and preserve the visited page when switching. The older unread action scans at most four more pages. After a read, show confirmation separately from a retryable refresh. Keep the linked work open and team review scoped. See [[../Sessions/2026-12-28-reminder-inbox]].

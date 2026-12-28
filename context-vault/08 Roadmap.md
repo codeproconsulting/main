@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Roadmap
 
+## Overdue review · 28 December
+
+[[Sessions/2026-12-28-overdue-preview]] covers W043 and the rest of M015. Carry the same selected-item behaviour, explicit page indicators and permission boundaries into appointment navigation (W044–W046). Keep release review and signed-device evidence separate. Follow [[Session Wall]].
+
 ## Reminder inbox · 28 December
 
 [[Sessions/2026-12-28-reminder-inbox]] covers W042 and M015. Keep W043 overdue digest review connected to the same inbox without sending mail. Use [[Session Wall]] for the selected session. Live data, worker and signed phone verification remain separate.

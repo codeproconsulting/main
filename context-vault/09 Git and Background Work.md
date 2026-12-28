@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Git and background work
 
+## Reminder delivery boundary · 28 December
+
+[[Sessions/2026-12-28-overdue-preview]] follows the successful inbox checks on `crm-workspace` and Staff source on `main`. No activation or background job is part of preview navigation. Track the CRM verification run separately from the VPS candidate and the Staff channel.
+
 ## Follow-up queue and inbox · 28 December
 
 Staff `c82f905f` and `a49986cc` are on the Staff repository's main branch. CRM `5d9f7584` is on `crm-workspace`. Its [verification run](https://github.com/codeproconsulting/main/actions/runs/52258719639) timed out when reopening a saved enquiry. [[Sessions/2026-12-28-reminder-inbox]] includes the saved-version fix and subsequent evidence. Source branches and the VPS release heads remain separate.

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   calendarDays,
   calendarLink,
+  digestLink,
   inboxLink,
   workOrigin,
   overlappingBookings,
@@ -93,6 +94,18 @@ test('only fixed destinations and bounded parameters can be used as return links
   assert.equal(workOrigin('?from=reminders&view=bad&after=bad%2Fpage', true).url, '/admin/notifications');
 });
 
+test('overdue preview returns only a valid page, inbox and selected row', () => {
+  const params='?from=digest&page=17&digestRow=task-7&view=unread&after=before&returnUrl=https://example.invalid';
+  const origin=workOrigin(params,false);
+  assert.equal(origin.label,'Back to overdue preview');
+  assert.equal(origin.url,'/admin/notifications/overdue-digest?after=before&view=unread&page=17&digestRow=task-7');
+  assert.deepEqual(workOrigin(origin.detailSearch,false),origin);
+  assert.equal(digestLink(1, 'bad/cursor', false, 'external?query'),'/admin/notifications/overdue-digest');
+  for (const extra of ['page=0','page=-1','page=10001','page=1e2','after=x&after=y','from=reminders','view=all&view=unread']) {
+    assert.equal(workOrigin('?from=digest&'+extra,false),null);
+  }
+});
+
 test('rendered weekly and reminder routes keep the selected day, inbox scope and empty-page exit', async (t) => {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const vite = await createServer({
@@ -144,6 +157,23 @@ test('rendered weekly and reminder routes keep the selected day, inbox scope and
   assert.doesNotMatch(week, /\/admin\/appointments\/a\?/);
   assert.match(week, /Next page/);
   assert.match(week, /only the current page/);
+  const digest={page:2,hasMore:true,timezone:'Asia/Karachi',taskDetails:false,failed:false,items:[]};
+  const preview=await render('overdue-digest','?after=older&view=unread&page=2&digestRow=moved',digest);
+  assert.match(preview,/selected follow-up is no longer/);
+  assert.match(preview,/No accessible overdue follow-ups/);
+  assert.match(preview,/Previous page/);
+  assert.match(preview,/Next page/);
+  assert.match(preview,/\/admin\/notifications\?after=older&amp;view=unread"/);
+  assert.doesNotMatch(preview,/method="post"|>Send</);
+  const item={id:'task',leadId:'lead',dueAt:'2030-01-01T10:00:00Z',title:'Synthetic work',delegated:false};
+  const detail=await render('overdue-digest','?page=2',{...digest,items:[item]});
+  assert.ok(detail.includes('/admin/leads/lead?page=2&amp;digestRow=task&amp;from=digest#enquiry-follow-ups'));
+  const delegated=await render('overdue-digest','?page=2',{...digest,taskDetails:true,items:[{...item,delegated:true}]});
+  assert.ok(delegated.includes('/admin/tasks/task?page=2&amp;digestRow=task&amp;from=digest'));
+  assert.doesNotMatch(delegated,/\/admin\/leads/);
+  const digestError=await render('overdue-digest','?page=2',{...digest,failed:true,hasMore:false});
+  assert.match(digestError,/Retry preview/);
+  assert.doesNotMatch(digestError,/No accessible overdue/);
   const notices = [
     { $id: 'notice', sourceId: 'b', kind: 'appointment', title: 'Synthetic notice', body: 'Synthetic', read: true },
   ];
