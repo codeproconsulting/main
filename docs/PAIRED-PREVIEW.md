@@ -95,3 +95,14 @@ Run `npm run preview:paired -- --reminder-pages` after the current build. Sign i
 ### Personal overdue preview
 
 Run `npm run preview:paired -- --digest-pages` for disposable overdue items and older unread reminders. Choose the owner, open the unread list from Today, find older reminders, then preview the overdue digest. Open a task on page two and go back. Verify the same page and row are indicated. Complete the task, go back and check that the changed row has left the page. Return to the older unread list. This is a local fixture. It neither activates a worker nor sends email. The automated browser counterpart runs with `npm run preview:leads`.
+
+## Appointment rehearsal
+
+Use a current web build and the sibling Staff checkout. Run `npm run preview:paired -- --agenda-pages` from the CRM checkout. This option adds fictional appointments to the disposable in-memory server. It includes a meeting in progress, an ended meeting, a cancellation, multiple pages, a midnight crossing and a long title. Use a sample owner, never a live staff identity.
+
+- Open the ongoing meeting from Today, return to the list and compare Upcoming, Past and All records. Switch scope and use a second page. Open a record, view its linked enquiry and return twice. Confirm the same page and row or a change notice.
+- In the weekly calendar choose a day and create a booking. Search for the sample enquiries. An unassigned record must not be bookable. Choose an assigned enquiry, verify the date and book an unused slot. Read it back from the other surface. A booking makes no email request. Do not infer reminder delivery from this exercise.
+- Check the restricted manager separately. No organisation-wide scope or create shortcut is offered. Use the existing dedicated team calendar on Staff.
+- On Staff, return to Today after a confirmed booking and inspect the personal agenda. A booking for another counsellor belongs on that counsellor’s agenda. Offline, use the existing saved copy and check the partial coverage and expiry text. No saved result reserves an appointment.
+
+`node scripts/check-appointments.mjs` runs the browser version on an ephemeral port. It is included in `npm run preview:leads`. It uses synthetic roles and asserts the exact search and booking submissions.

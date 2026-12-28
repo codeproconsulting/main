@@ -4,6 +4,8 @@ updated: 2026-12-28
 ---
 # Data and permissions
 
+28 December · [[Sessions/2026-12-28-appointment-agenda]] limits private appointment searches to accessible enquiries. Recheck the assigned person, lead version and access before reserving a slot. Team calendar visibility alone grants no booking right. Search input stays out of links and persistent history. Staff refresh validates the viewer and keeps the earlier saved expiry.
+
 ## Personal overdue work · 28 December
 
 [[Sessions/2026-12-28-overdue-preview]] checks role, team, manager scope, activation and revocation against the active account. The task and parent must still qualify for this owner or current delegation. The delegation owner must remain eligible. Expired access must not disclose partial results. Never accept arbitrary return links or infer lead access from a task. Preview reads neither acknowledge reminders nor save email preferences.

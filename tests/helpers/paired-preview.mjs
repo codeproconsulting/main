@@ -199,6 +199,28 @@ async function runPreview(port, rehearseCsv = false) {
     }
   }
   // Only an explicit isolated preview can add pages. CSV staging stays ephemeral-only.
+  const agendaPages = Boolean(process.send) && process.argv.includes('--agenda-pages');
+  if(agendaPages){
+    const now=Date.now();
+    const seed=stores.appointments.get('appointment-B');
+    const add=(id,title,start,end,status='Booked')=>{
+      stores.appointments.set(id,{...seed,$id:id,title,startsAt:new Date(start).toISOString(), endsAt:new Date(end).toISOString(),status});
+    };
+    add('in-progress','Meeting in progress',now-900000,now+900000);
+    add('closed','Previous meeting',now-86400000,now-82800000,'Completed');
+    add('cancelled','Cancelled session',now+86400000,now+88200000,'Cancelled');
+    for(let index=1;index<=28;index++){
+      const start=now+(index+2)*3600000;
+      add('session-'+index,'Planning session '+index,start,start+1800000);
+    }
+    const midnight=Date.parse('2030-01-07T19:00:00Z');
+    add('midnight','Overnight session',midnight-1800000,midnight+1800000);
+    for (let index=0;index<26;index++){
+      const start=midnight+3600000+index*1800000;
+      add('weekly-'+index,'Weekly review '+index,start,start+900000);
+    }
+    add('long-title','Long booking '+ 'course review '.repeat(18),midnight+90000000,midnight+91800000);
+  }
   const taskPages = Boolean(process.send) && process.argv.includes('--task-pages');
   if (taskPages) {
     const row = stores.tasks.get('task-B');
@@ -275,6 +297,10 @@ async function runPreview(port, rehearseCsv = false) {
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
+      ...(agendaPages && {CRM_APPOINTMENT_WEEK_ENABLED:'true',CRM_MOBILE_APPOINTMENT_WEEK_ENABLED:'true',
+        CRM_APPOINTMENT_ATTENDEES_ENABLED:'true',CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED:'true',
+        CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED:'true',CRM_APPOINTMENT_SERVICE_TYPE_ENABLED:'true',
+        CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED:'true'}),
       ...(digestPages && { CRM_OVERDUE_DIGEST_ENABLED: 'true', CRM_MOBILE_OVERDUE_DIGEST_ENABLED: 'true' }),
       ...(reminderPages && { CRM_TASK_DETAILS_ENABLED:'true', CRM_TASK_DELEGATION_ENABLED:'true',
         CRM_REMINDER_SUMMARY_ENABLED:'true', CRM_MOBILE_REMINDER_SUMMARY_ENABLED:'true' }),

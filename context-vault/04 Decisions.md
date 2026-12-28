@@ -4,6 +4,8 @@ updated: 2026-12-28
 ---
 # Decisions
 
+28 December · [[Sessions/2026-12-28-appointment-agenda]] treats the end of a meeting as the time boundary so an active appointment does not vanish. All records stays available for cancelled bookings and older readers. A saved edit triggers a separate read. Recovery from a failed read must never submit the booking again.
+
 ## Overdue is a live preview · 28 December
 
 [[Sessions/2026-12-28-overdue-preview]] keeps personal overdue work separate from inbox acknowledgement and email delivery. Only the page and selected task travel back from detail. Refresh the permitted rows on return and explain a missing task. A skipped or inaccessible page must still offer further pages. A delayed read must not replace a different page.

@@ -47,13 +47,17 @@ export function useTaskDraft(repairDirty = false, saved?: object, discardRepair?
   function guard(key: string, frozen = false) {
     const repair = key === 'repair';
     const disabled = busy || frozen || !!(active && active !== key) || (!repair && repairDirty);
+    function markChanged(field: HTMLElement) {
+      if (disabled) return;
+      lastField.current = field;
+      if (!repair) setActive(key);
+    }
     return {
       reset,
       disabled,
+      markChanged,
       onChange(event: FormEvent<HTMLFormElement>) {
-        if (disabled) return;
-        lastField.current = event.target as HTMLElement;
-        if (!repair) setActive(key);
+        markChanged(event.target as HTMLElement);
       },
       onSubmit(event: FormEvent<HTMLFormElement>) {
         if (disabled || submitting.current) {

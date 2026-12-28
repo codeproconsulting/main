@@ -62,7 +62,11 @@ export async function bookAppointment(staff:Staff,leadId:string,form:FormData) {
     } else if (record) {
       throw new Response("The booking history needs reconciliation.",{status:409});
     }
+    // A confirmed retry returns the original result above, even if the enquiry
+    // has since changed. A new reservation must still match the reviewed lead.
     if (!record) {
+      if (form.has("selectedLeadVersion") && field(form,"selectedLeadVersion",16) !== String(lead.version))
+        throw new Response("The enquiry changed. Review it again before booking.",{status:409});
       enforceCounselorAvailability(owner,startsAt,endsAt,actor,availabilityOverrideReason);
       await assertCalendarAvailable(lead.owner,[{startsAt,endsAt}],new Set());
       if (!intent) {

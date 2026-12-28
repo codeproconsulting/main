@@ -4,6 +4,8 @@ updated: 2026-12-28
 ---
 # Roadmap
 
+28 December · [[Sessions/2026-12-28-appointment-agenda]] closes local list, booking and saved agenda work for W044–W046 and M016–M017. Next connect active application deadlines, case identity and return to the same daily workflow. Keep [[06 Deployment]] acceptance separate.
+
 ## Overdue review · 28 December
 
 [[Sessions/2026-12-28-overdue-preview]] covers W043 and the rest of M015. Carry the same selected-item behaviour, explicit page indicators and permission boundaries into appointment navigation (W044–W046). Keep release review and signed-device evidence separate. Follow [[Session Wall]].

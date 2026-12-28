@@ -5,6 +5,8 @@ status: implementation
 ---
 # ProConsulting mobile dashboard
 
+28 December · M016–M017 in [[../Sessions/2026-12-28-appointment-agenda]] cover booking, the selected day, a meeting in progress, filtered saved dates and automatic refresh. Signed client acceptance remains separate. Follow [[../Session Wall]] for continuation.
+
 ## M015 · Personal overdue preview · 28 December
 
 [[../Sessions/2026-12-28-overdue-preview]] records compact rows with the whole line tappable, a short description of what opening does, a visible page number and time zone, separate email settings and a “Last opened” marker on return. Back closes preview before leaving the original inbox. Preserve the current header and full-width action target. Verify the signed build separately.

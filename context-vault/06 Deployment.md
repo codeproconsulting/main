@@ -4,6 +4,8 @@ updated: 2026-12-28
 ---
 # Deployment
 
+28 December · [[Sessions/2026-12-28-appointment-agenda]] requires a separate [target check](../deploy/CRM-DEPLOYMENT.md#appointment-agenda-and-saved-meetings) for meeting filters, current grants, client versions and saved expiry. No schema change or worker activation here. Staff `f6590a7b` matched preview 1.0.5 build 7 locally. Installed-device proof and publication remain separate.
+
 ## Overdue review · 28 December
 
 [[Sessions/2026-12-28-overdue-preview]] reuses the installed read capabilities. Preserve both digest gates and the delegation setting. See [CRM acceptance](../deploy/CRM-DEPLOYMENT.md#personal-overdue-preview-and-return-to-reminders). The inbox source at `5a140109` passed [hosted verification](https://github.com/codeproconsulting/main/actions/runs/52269058592) with release skipped. Staff `216f5d6d` is source only. No schema, worker, publication, active checkout or email change.

@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { fileURLToPath } from 'node:url';
 import {
+  appointmentLink,
+  appointmentOrigin,
   calendarDays,
   calendarLink,
   digestLink,
@@ -92,6 +94,24 @@ test('only fixed destinations and bounded parameters can be used as return links
   assert.equal(saved.url, inboxLink('page2', true));
   assert.deepEqual(workOrigin(saved.detailSearch, true), saved);
   assert.equal(workOrigin('?from=reminders&view=bad&after=bad%2Fpage', true).url, '/admin/notifications');
+});
+
+test('appointment return restricts the scope, list time, team cursor and linked enquiry to a fixed route',()=>{
+  const slot={page:2,scope:'mine',asOf:'2030-01-08T00:00:00.000Z',window:'past',after:'injected'};
+  const list=appointmentLink(slot,'valid-1');
+  assert.doesNotMatch(list,/injected/);
+  const detail='?'+list.split('?')[1]+'&from=appointments';
+  assert.equal(workOrigin(detail,true).url,list);
+  assert.equal(workOrigin(detail,false),null);
+  assert.equal(appointmentOrigin(detail+'&booking=valid-1&next=evil').url,'/admin/appointments/valid-1'+detail);
+  assert.equal(appointmentOrigin(detail+'&booking=..%2Fetc'),null);
+  for(const invalid of ['&scope=mine','&after=tampered','&page=3','&window=all','&meeting=other']) assert.equal(workOrigin(detail+invalid,true),null);
+  const team=appointmentLink({...slot,scope:'team',after:'team-page'},'slot');
+  assert.match(team,/after=team-page/);assert.doesNotMatch(team,/page=2/);
+  assert.equal(workOrigin('?'+team.split('?')[1]+'&from=appointments',true).url,team);
+  const week=workOrigin('?from=week&scope=mine&date=2030-01-07&day=2030-01-08&meeting=one',true);
+  assert.match(week.url,/day=2030-01-08&meeting=one/);
+  assert.deepEqual(workOrigin(week.detailSearch,true),week);
 });
 
 test('overdue preview returns only a valid page, inbox and selected row', () => {

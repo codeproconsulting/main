@@ -1,5 +1,7 @@
 # ProConsulting • Web interface specification
 
+28 December · W044–W046 are implemented locally in [[Sessions/2026-12-28-appointment-agenda]]. The rehearsal covers the weekly picker, keyboard return, isolated edits and scoped team calendar. Production checks are tracked in [[06 Deployment]].
+
 ## W043 · Personal overdue preview · 28 December
 
 [[Sessions/2026-12-28-overdue-preview]] covers the page heading, local due dates, safe return paths, moved-item feedback, keyboard focus, read retry and independent settings. See [[Session Wall]] before starting another route. An email workflow stays outside this preview.

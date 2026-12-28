@@ -4,6 +4,8 @@ updated: 2026-12-28
 ---
 # Git and background work
 
+28 December · [[Sessions/2026-12-28-appointment-agenda]] pairs CRM workspace source with Staff `f6590a7b`. The previous CRM workspace `a181a103` passed [run 52272628717](https://github.com/codeproconsulting/main/actions/runs/52272628717) with release skipped. Keep pushes to reviewed release branches separate from source checkpoints.
+
 ## Reminder delivery boundary · 28 December
 
 [[Sessions/2026-12-28-overdue-preview]] follows the successful inbox checks on `crm-workspace` and Staff source on `main`. No activation or background job is part of preview navigation. Track the CRM verification run separately from the VPS candidate and the Staff channel.

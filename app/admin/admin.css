@@ -775,3 +775,34 @@
 .crm-digest-row time { font-size:14px; color:var(--crm-muted); }
 .crm-digest-row a:focus, .crm-digest-status:focus { outline:2px solid var(--crm-blue); outline-offset:3px; }
 .crm-digest .crm-actions:empty { display:none; }
+
+/* Appointment lists, week and protected edits share the same time hierarchy. */
+.crm-meetings .crm-meeting-tools, .crm-meeting, .crm-meeting-summary { padding: 14px 20px; }
+.crm-meeting-tools, .crm-meeting { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.crm-meeting-tools .crm-actions { gap:4px; }
+.crm-meeting-tools .crm-actions a { padding:10px 12px; display:inline-flex; align-items:center; min-height:42px; color:var(--crm-navy)!important; border-radius:8px; white-space:nowrap; font-weight:600; font-size:14px; }
+.crm-meeting-tools a[aria-current] { background:color-mix(in srgb,var(--crm-accent) 11%,white); box-shadow:inset 0 -3px var(--crm-accent); }
+.crm-meeting-tools a:hover { text-decoration:underline; }
+.crm-meeting-summary { margin:0; font-size:14px; background:color-mix(in srgb,var(--crm-blue) 4%,white); }
+.crm-meeting-summary + .crm-meeting-summary { padding-top:0; }
+.crm-meeting { border-top:1px solid var(--crm-line); }
+.crm-meeting > :first-child { flex:1 1 23rem; min-width:0; overflow-wrap:anywhere; }
+.crm-meeting h2 { font-size:16px; line-height:1.4; margin:0 0 5px; }
+.crm-meeting small { display:block; margin-top:4px; }
+.crm-meeting-time { display:flex; flex-wrap:wrap; gap:2px 7px; font-size:14px; font-variant-numeric:tabular-nums; }
+.crm-meeting-summary:focus, .crm-meeting a:focus, .crm-week-slot:focus, .crm-week-status:focus { outline:2px solid var(--crm-blue); outline-offset:-1px; }
+.crm-meeting a, .crm-meeting-summary, .crm-week-slot, .crm-week-status { scroll-margin-block:6rem; }
+.crm-booking-form { padding:0; margin:0; border:none; min-width:0; }
+.crm-booking-header h1 { overflow-wrap:anywhere; }
+.crm-booking-header .crm-actions { margin-top:10px; }
+.crm-booking-form .crm-panel { min-width:0; }
+.crm-booking-form .crm-alert { margin:0; }
+.crm-week-slot { overflow-wrap:anywhere; min-width:0; }
+@media(max-width:540px) {
+  .crm-meetings .crm-meeting-tools, .crm-meeting, .crm-meeting-summary { padding:12px; }
+  .crm-meeting-tools .crm-actions a { padding-inline:8px; font-size:13px; }
+  .crm-meeting-tools .crm-actions { flex-wrap:wrap; }
+  .crm-meeting > .crm-actions { justify-content:space-between; width:100%; }
+  .crm-booking-form .crm-two-col { grid-template-columns:minmax(0,1fr); }
+  .crm-booking-form input, .crm-booking-form select { min-width:0; max-width:100%; }
+}

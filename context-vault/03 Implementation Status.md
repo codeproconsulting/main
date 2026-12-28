@@ -4,6 +4,8 @@ updated: 2026-12-28
 ---
 # Implementation status
 
+28 December · [[Sessions/2026-12-28-appointment-agenda]] passed local CRM typecheck, 1,257 tests, build, paired preview, browser checks and 476 layout views. Staff `f6590a7b` passed typecheck, lint, 724 tests, both exports and Android compatibility. API 36 verified automatic removal of a completed meeting. Target date queries and installed device acceptance remain open.
+
 ## 28 December · Personal overdue review
 
 [[Sessions/2026-12-28-overdue-preview]] passed CRM verification (1,256 tests, typecheck, build), browser continuity, 476 layout views and paired API checks. Staff passed 715 tests, typecheck, lint, Android/iOS exports and a local Android API 36 exercise. A suspended local browser connection interrupted the first layout run. The isolated rerun passed. No server rollout or signed-client change.

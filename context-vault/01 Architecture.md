@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Architecture
 
+## Appointment agenda · 28 December
+
+[[Sessions/2026-12-28-appointment-agenda]] adds a time window and access scope to a bounded list shared by CRM and Staff API. The list retains a cutoff for paging, while every detail and booking revalidates access. Enquiry selection is a private search followed by a current record read. A separate slot change or outcome has its own guarded write. Staff refreshes the agenda after confirmed writes and leaves current filters and drafts intact.
+
 ## Personal overdue preview · 28 December
 
 [[Sessions/2026-12-28-overdue-preview]] uses the current scoped task read for web and Staff. Each 25-candidate page is checked against active staff, current assignment and open enquiry before returning rows. The CRM rebuilds the permitted return parameters, while Staff keeps a transient page and selection in the originating reminder route. A fresh read replaces the old page on return. Email delivery remains independent.

@@ -77,6 +77,7 @@ import { bookAppointment } from "./appointment-booking.server";
 import {loadCaseTracking,saveCaseTracking,teamCasesForTracking} from './case-tracking.server';
 import {caseFollowUps,teamCaseFollowUp} from './case-followups.server';
 import {appointmentWeekToday,personalAppointmentWeek,teamAppointmentWeek,teamAppointmentDetail} from './appointment-week.server';
+import {appointmentList} from './appointment-list.server';
 import {saveAppointmentAttendees} from './appointment-attendees.server';
 import {saveAppointmentNotes} from './appointment-notes.server';
 import {appointmentServiceType,saveAppointmentServiceType} from './appointment-service-type.server';
@@ -193,7 +194,7 @@ function editableLead(lead: Lead,staff?:Staff) {
   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
     enquiry:[...enquiryFields(lead.details),...original],receivedAtLabel:original.length?"Imported":"Received",
     ...(leadSheet?{leadSheet}:{}),importedFollowUps:importedFollowUps(original),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp,...(process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED==="true"&&lead.owner?{assignedAt:Number.isFinite(Date.parse(lead.assignedAt||""))?lead.assignedAt:""}:{})};
-  return {...(staff&&reminderAccess(staff)&&!lead.duplicateOf&&closureStages.some(s=>s===lead.stage)?{reopenReminderAvailable:true}:{}),...(staff&&reminderAccess(staff)&&canEditReminder(lead)?{enquiryReminderAvailable:true}:{}),...(process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&staff?.role==='owner'?{paymentInspectionAvailable:true}:{}),...(process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&staff?.role==='owner'?{paymentReferencesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'?{appointmentServiceTypes:leadServices}:{}),...(process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&!lead.duplicateOf?{offlineAppointmentDraftAvailable:true}:{}),...(process.env.CRM_HANDOFF_INSPECTION_ENABLED==='true'&&process.env.CRM_MOBILE_HANDOFF_INSPECTION_ENABLED==='true'&&staff&&canManage(staff)?{handoffInspectionAvailable:true}:{}),...(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&staff&&counselorAvailabilityOverrideAvailable(staff)?{availabilityOverrideAvailable:true}:{}),...(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED==='true'?{counselorAvailabilityAvailable:true}:{}),...(process.env.CRM_NEXT_ACTION_ENABLED==="true"&&process.env.CRM_MOBILE_NEXT_ACTION_ENABLED==="true"&&!lead.duplicateOf?{nextActionAvailable:true}:{}),...(process.env.CRM_PARTNER_DIRECTORY_ENABLED==="true"&&process.env.CRM_MOBILE_PARTNER_DIRECTORY_ENABLED==="true"&&!lead.duplicateOf?{partnerDirectoryAvailable:true}:{}),...(process.env.CRM_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!lead.duplicateOf?{messageTemplatesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==="true"&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==="true"?{appointmentAttendeesAvailable:true}:{}),...(process.env.CRM_LEAD_COLLABORATION_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_COLLABORATION_ENABLED==="true"&&!lead.duplicateOf?{collaborationAvailable:true}:{}),...(process.env.CRM_IMMIGRATION_PROFILE_ENABLED==="true"&&process.env.CRM_MOBILE_IMMIGRATION_PROFILE_ENABLED==="true"?{immigrationProfileAvailable:true}:{}),...(process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_QUALIFICATION_ENABLED==="true"?{qualificationAvailable:true}:{}),...(process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true"?{tagsAvailable:true}:{}),...(process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_MOBILE_EDUCATION_PROFILE_ENABLED==="true"?{educationProfileAvailable:true}:{}),...(process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_MOBILE_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!lead.duplicateOf?{communicationAvailable:true}:{}),...(process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED==="true"&&!lead.duplicateOf?{customFieldsAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)?{appointmentReminderOffsetsAvailable:true}:{}),...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),contactLogAvailable:process.env.CRM_CONTACT_LOG_ENABLED==="true"&&!lead.duplicateOf,contactSubmissionId:randomUUID(),contactChannels,contactOutcomes,recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages:editStageChoices(stage), priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, followUpNotesAvailable:!lead.duplicateOf, followUpNoteSubmissionId:lead.duplicateOf?undefined:randomUUID(), noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+  return {...(staff&&reminderAccess(staff)&&!lead.duplicateOf&&closureStages.some(s=>s===lead.stage)?{reopenReminderAvailable:true}:{}),...(staff&&reminderAccess(staff)&&canEditReminder(lead)?{enquiryReminderAvailable:true}:{}),...(process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&staff?.role==='owner'?{paymentInspectionAvailable:true}:{}),...(process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&staff?.role==='owner'?{paymentReferencesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'?{appointmentServiceTypes:leadServices}:{}),...(process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&!lead.duplicateOf?{offlineAppointmentDraftAvailable:true}:{}),...(process.env.CRM_HANDOFF_INSPECTION_ENABLED==='true'&&process.env.CRM_MOBILE_HANDOFF_INSPECTION_ENABLED==='true'&&staff&&canManage(staff)?{handoffInspectionAvailable:true}:{}),...(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&staff&&counselorAvailabilityOverrideAvailable(staff)?{availabilityOverrideAvailable:true}:{}),...(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED==='true'?{counselorAvailabilityAvailable:true}:{}),...(process.env.CRM_NEXT_ACTION_ENABLED==="true"&&process.env.CRM_MOBILE_NEXT_ACTION_ENABLED==="true"&&!lead.duplicateOf?{nextActionAvailable:true}:{}),...(process.env.CRM_PARTNER_DIRECTORY_ENABLED==="true"&&process.env.CRM_MOBILE_PARTNER_DIRECTORY_ENABLED==="true"&&!lead.duplicateOf?{partnerDirectoryAvailable:true}:{}),...(process.env.CRM_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!lead.duplicateOf?{messageTemplatesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==="true"&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==="true"?{appointmentAttendeesAvailable:true}:{}),...(process.env.CRM_LEAD_COLLABORATION_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_COLLABORATION_ENABLED==="true"&&!lead.duplicateOf?{collaborationAvailable:true}:{}),...(process.env.CRM_IMMIGRATION_PROFILE_ENABLED==="true"&&process.env.CRM_MOBILE_IMMIGRATION_PROFILE_ENABLED==="true"?{immigrationProfileAvailable:true}:{}),...(process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_QUALIFICATION_ENABLED==="true"?{qualificationAvailable:true}:{}),...(process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true"?{tagsAvailable:true}:{}),...(process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_MOBILE_EDUCATION_PROFILE_ENABLED==="true"?{educationProfileAvailable:true}:{}),...(process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_MOBILE_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!lead.duplicateOf?{communicationAvailable:true}:{}),...(process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED==="true"&&!lead.duplicateOf?{customFieldsAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)?{appointmentReminderOffsetsAvailable:true}:{}),...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),contactLogAvailable:process.env.CRM_CONTACT_LOG_ENABLED==="true"&&!lead.duplicateOf,contactSubmissionId:randomUUID(),contactChannels,contactOutcomes,recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages:editStageChoices(stage), priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, followUpNotesAvailable:!lead.duplicateOf, followUpNoteSubmissionId:lead.duplicateOf?undefined:randomUUID(), noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), bookingVersionCheck:true, applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
 }
 
 function taskDisplay(task:Task){
@@ -239,17 +240,24 @@ function mobileAppointment(record: Appointment,staff?:Staff){
 }
 
 async function personalAgenda(staff:Staff,updatedAt:string,includeLocation:boolean) {
-  const filters = [query("greaterThanEqual","startsAt",[updatedAt]),query("orderAsc","startsAt"),
+  const filters = [query("greaterThan","endsAt",[updatedAt]),query("orderAsc","startsAt"),
     query("select",undefined,["$id","leadId","title","startsAt","endsAt","status",...(includeLocation?["location"]:[])])];
   let page;
   try { page = await scopedQueue<Appointment>(staff,"appointments",filters,1,25,true); }
   catch (error) {
-    // An older installation can still serve the leads and tasks snapshot.
-    if (error instanceof AppwriteError && [400,404].includes(error.status)) return undefined;
-    throw error;
+    // Older installations without the end-time range still return the previous future-only snapshot.
+    if (error instanceof AppwriteError && error.status===404) return undefined;
+    if (!(error instanceof AppwriteError && error.status===400)) throw error;
+    try {
+      const future=await scopedQueue<Appointment>(staff,"appointments",[query("greaterThanEqual","startsAt",[updatedAt]), ...filters.slice(1)],1,25,true);
+      page={records:future.records,hasMore:true};
+    } catch(fallback) {
+      if (fallback instanceof AppwriteError && [400,404].includes(fallback.status)) return undefined;
+      throw fallback;
+    }
   }
   const {records,hasMore} = page;
-  const booked = records.filter(record=>record.status==="Booked");
+  const booked = records.filter(record=>record.status==="Booked" && Date.parse(record.endsAt)>Date.parse(updatedAt) && Date.parse(record.endsAt)>Date.parse(record.startsAt));
   return { meetings:booked.slice(0,12).map(({$id:id,title,startsAt,endsAt,location})=>({id,title,startsAt,endsAt,...(includeLocation&&typeof location==="string"&&location.length<=1000?{location}: {})})), limited:hasMore || booked.length>12 };
 }
 
@@ -625,8 +633,19 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       return reply(await loadCaseTracking(await mobileStaff(request),recordId(request,'application')));
     }
     if(params.resource === "appointments"){
-      const page=queuePage(new URL(request.url).searchParams.get("page"));
-      const staff=await mobileStaff(request),{records,hasMore,leadId}=await schedulePage<Appointment>(staff,request,"appointments",page);
+      const params=new URL(request.url).searchParams, page=queuePage(params.get("page"));
+      const staff=await mobileStaff(request);
+      if (params.has("window")) {
+        if (params.has("leadId") || params.has("after") || isRestrictedManager(staff))
+          return reply({error:"Choose the personal appointment list."},400);
+        const result=await appointmentList(staff,params);
+        const {scope,window,asOf}=result.view;
+        return reply({page,scope,window,asOf,canViewAll:result.canViewAll,expired:result.expired,
+          unavailable:result.unavailable,hasMore:result.hasMore,
+          weekAvailable:process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true',
+          appointments:result.records.map(row=>({...mobileAppointment(row),...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'?{serviceType:appointmentServiceType(row)}:{})}))});
+      }
+      const {records,hasMore,leadId}=await schedulePage<Appointment>(staff,request,"appointments",page);
       return reply({page,hasMore,leadId,weekAvailable:process.env.CRM_APPOINTMENT_WEEK_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_WEEK_ENABLED==='true'&&!isRestrictedManager(staff),appointments:records.map(record=>({...mobileAppointment(record),...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'?{serviceType:appointmentServiceType(record)}:{})}))});
     }
     if(params.resource==='team-appointment-week'||params.resource==='team-appointment-detail'){
@@ -1572,6 +1591,11 @@ export function action({ request, params }: ActionFunctionArgs) {
       for (const key of ["submissionId","title","startsAt","endsAt","location"]) {
         if (typeof body?.[key] !== "string") return reply({error:"Invalid booking details."},400);
         form.set(key,body[key]);
+      }
+      if(body.selectedLeadVersion!==undefined){
+        if (body.expectedLeadVersion!==undefined || !Number.isSafeInteger(body.selectedLeadVersion) || body.selectedLeadVersion < 1)
+          return reply({error:"Invalid enquiry selection."},400);
+        form.set("selectedLeadVersion", String(body.selectedLeadVersion));
       }
       if(body.expectedLeadVersion!==undefined){if(process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED!=="true"||process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED!=="true"||!Number.isSafeInteger(body.expectedLeadVersion)||body.expectedLeadVersion<1)return reply({error:"Offline appointment review is unavailable or invalid."},400);form.set("expectedLeadVersion",String(body.expectedLeadVersion));}
       if(body.availabilityOverrideReason!==undefined){if(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED!=='true'||typeof body.availabilityOverrideReason!=='string')return reply({error:'Availability override is unavailable.'},400);form.set('availabilityOverrideReason',body.availabilityOverrideReason);}

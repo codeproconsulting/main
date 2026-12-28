@@ -1,7 +1,19 @@
 /** Only construct links to known CRM routes. No user-provided URL is ever a redirect target. */
 export type CalendarScope = 'mine' | 'all' | 'team';
-export type CalendarView = { date: string; scope: CalendarScope; page?: number; after?: string; day?: string };
-export type AppointmentSlot = { id: string; startsAt: string; endsAt: string; status: string; owner?: string };
+export type CalendarView = {
+  date: string;
+  scope: CalendarScope;
+  page?: number;
+  after?: string;
+  day?: string;
+};
+export type AppointmentSlot = {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  status: string;
+  owner?: string;
+};
 
 const cursorPattern = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/;
 const calendarDate = (value: string) => {
@@ -9,6 +21,33 @@ const calendarDate = (value: string) => {
   const timestamp = Date.parse(value);
   return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value;
 };
+
+export type AppointmentView = {
+  scope: CalendarScope;
+  window: 'upcoming' | 'past' | 'all';
+  page: number;
+  after: string;
+  asOf: string;
+};
+
+export function appointmentLink(view: AppointmentView, row = '') {
+  const params = new URLSearchParams({ scope: view.scope, window: view.window });
+  if (view.window !== 'all' && view.asOf) params.set('asOf', view.asOf);
+  if (view.scope === 'team') {
+    if (cursorPattern.test(view.after)) params.set('after', view.after);
+  } else if (view.page > 1 && view.page <= 10000 && Number.isSafeInteger(view.page))
+    params.set('page', String(view.page));
+  if (cursorPattern.test(row)) params.set('meeting', row);
+  return '/admin/appointments?' + params;
+}
+
+export function appointmentOrigin(search: string) {
+  const params = new URLSearchParams(search);
+  const id = params.get('booking');
+  if (!id || !cursorPattern.test(id) || params.getAll('booking').length !== 1) return null;
+  const source = workOrigin(search, true);
+  return { url: '/admin/appointments/' + id + (source?.detailSearch || ''), label: 'Back to appointment' };
+}
 
 export function calendarLink(view: CalendarView) {
   const query = new URLSearchParams({ date: view.date, scope: view.scope });
@@ -46,7 +85,25 @@ export function workOrigin(search: string, allowWeek: boolean) {
   const from = params.get('from');
   if (params.getAll('from').length !== 1) return null;
   let url: string;
-  if (from === 'digest') {
+  const meeting = params.get('meeting') || '';
+  if (allowWeek && from === 'appointments') {
+    const window = params.get('window'),
+      scope = params.get('scope'),
+      page = params.get('page') || '1',
+      asOf = params.get('asOf') || '';
+    if (
+      (window !== 'upcoming' && window !== 'past' && window !== 'all') ||
+      (scope !== 'team' && scope !== 'mine' && scope !== 'all') ||
+      ['window', 'page', 'scope', 'asOf', 'after', 'meeting'].some((key) => params.getAll(key).length > 1) ||
+      !/^[1-9]\d{0,4}$/.test(page) ||
+      Number(page) > 10000 ||
+      (scope === 'team' ? page !== '1' : !!after) ||
+      (after && !cursorPattern.test(after)) ||
+      (window !== 'all' && (!Number.isFinite(Date.parse(asOf)) || new Date(asOf).toISOString() !== asOf))
+    )
+      return null;
+    url = appointmentLink({ window, scope, page: Number(page), after, asOf }, meeting);
+  } else if (from === 'digest') {
     const page = params.get('page') ?? '1';
     if (
       !/^[1-9]\d{0,4}$/.test(page) ||
@@ -69,17 +126,21 @@ export function workOrigin(search: string, allowWeek: boolean) {
     )
       return null;
     url = calendarLink({ date, scope, page: Number(params.get('page')), day, after });
+    if (cursorPattern.test(meeting) && params.getAll('meeting').length === 1)
+      url += '&meeting=' + encodeURIComponent(meeting);
   } else return null;
   const details = new URLSearchParams(url.split('?')[1]);
   details.set('from', from);
   return {
     url,
     label:
-      from === 'week'
-        ? 'Back to weekly appointments'
-        : from === 'digest'
-          ? 'Back to overdue preview'
-          : 'Back to reminders',
+      from === 'appointments'
+        ? 'Back to appointments'
+        : from === 'week'
+          ? 'Back to weekly appointments'
+          : from === 'digest'
+            ? 'Back to overdue preview'
+            : 'Back to reminders',
     detailSearch: '?' + details,
   };
 }

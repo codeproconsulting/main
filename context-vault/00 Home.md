@@ -5,6 +5,8 @@ updated: 2026-12-28
 ---
 # ProConsulting context vault
 
+28 December · [[Sessions/2026-12-28-appointment-agenda]] covers current and previous appointments, booking from a selected day and returning to the updated agenda. [Staff instructions](../docs/LEAD-WORKSPACE.md#find-and-book-an-appointment) · [[Session Wall]].
+
 28 December · [[Sessions/2026-12-28-overdue-preview]] connects personal reminders, overdue work and the originating inbox in CRM and Staff. [[Session Wall]] selects the next action and separates target verification from local evidence.
 
 **28 December** · [[Sessions/2026-12-28-reminder-inbox|Find and acknowledge reminders]] · [How to use the inbox](../docs/LEAD-WORKSPACE.md#read-a-reminder-without-completing-work) · [[Session Wall]].

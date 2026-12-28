@@ -11,6 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| CRM-APPOINTMENT-AGENDA-01 | [[Sessions/2026-12-28-appointment-agenda]] | Local checks passed. Booking from a day, return, independent edits, saved meetings and refresh. Target date filters and signed acceptance pending. |
 | CRM-OVERDUE-PREVIEW-01 | [[Sessions/2026-12-28-overdue-preview]] | Passed locally on web and Staff. Personal scope, selection and position, failure recovery and separate email controls. Signed-client and server checks remain external. |
 | CRM-REMINDER-INBOX-01 | [[Sessions/2026-12-28-reminder-inbox]] | Passed locally on CRM and Staff. Bounded search, scoped acknowledgement, return, keyboard focus, retry and older-server compatibility verified. |
 | CRM-FOLLOW-UP-RETURN-01 | [[Sessions/2026-12-28-follow-up-return]] | Passed locally on web and Staff. Filtered return, protected drafts, moved tasks and read-only recovery after a confirmed edit. See the session for target limits. |

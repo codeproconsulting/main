@@ -4,6 +4,12 @@ updated: 2026-12-28
 ---
 # File map
 
+## Appointment agenda · 28 December
+
+- `app/admin/appointment-list.server.ts`, `appointment-list.tsx`, `appointment-week.tsx`, `work.tsx`, `work-navigation.ts` and `lead.tsx` handle date windows and return.
+- `appointment-enquiry.tsx`, `appointment-editor.tsx`, `appointment-attendees-form.tsx`, `task-draft.tsx`, `appointment-booking.server.ts`, `operations.server.ts` and `mobile-api.ts` separate private selection and edits.
+- `scripts/check-appointments.mjs` exercises the local calendar and scopes. Staff `AppointmentBooking.tsx`, `Appointments.tsx`, `AppointmentWeek.tsx`, `SavedAgenda.tsx` and `schedule-refresh.ts` cover the phone. See [[Sessions/2026-12-28-appointment-agenda]].
+
 ## W043 and M015 · 28 December
 
 - [[Sessions/2026-12-28-overdue-preview]] covers `app/admin/overdue-digest.server.ts`, `overdue-digest.tsx`, `case-tracking.tsx`, `notifications.tsx`, `work-navigation.ts` and digest rows in `admin.css`.
