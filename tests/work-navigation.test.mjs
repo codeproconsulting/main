@@ -157,6 +157,20 @@ test('rendered weekly and reminder routes keep the selected day, inbox scope and
   });
   assert.match(page, /\/admin\/appointments\/b\?after=older&amp;view=unread&amp;from=reminders/);
   assert.match(page, /1 unread of 1/);
+  const links = [
+    {kind:'assigned-first-contact',teamMode:false,path:'leads/lead'},
+    {kind:'case-review',teamMode:true,path:'applications/b/tracking'},
+  ];
+  for (const {kind,teamMode,path} of links) {
+    const html = await render('notifications','?after=older&view=unread&next=external', {
+      notices: [{...notices[0],read:false,kind,entityId:'lead'}], teamMode,teamTrackingAvailable:true, next:'',
+    });
+    assert.ok(html.includes('/admin/'+path+'?after=older&amp;view=unread&amp;from=reminders'));
+    assert.ok(!html.includes('next=external'));
+  }
+  const failed=await render('notifications','?after=older&view=unread',{notices:[],next:'',unavailable:true});
+  assert.match(failed,/Retry inbox/);
+  assert.doesNotMatch(failed,/No current reminders|Mark read|Find older unread/);
 });
 
 test('deadline return reconstructs only validated report state and discards outside destinations', async () => {

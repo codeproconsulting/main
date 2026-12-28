@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Decisions
 
+## Reminder search and acknowledgement · 28 December
+
+Unread filtering is page-local. An explicit action searches older pages. This keeps an ordinary inbox load bounded and does not imply that an empty visible page is the end. Staff retains a stack of visited cursors. A search jump counts as one visit. Do not label visits with a page number that skips hidden pages. Save confirmation and the next read are independent. A failed refresh never causes an automatic write. See [[Sessions/2026-12-28-reminder-inbox]].
+
 ## Follow-up return and drafts · 28 December
 
 Keep a validated task scope instead of accepting arbitrary destinations. Do not carry names, contact searches or unsaved text in storage or links. An expired window renews on page one. If a task moves, announce the change instead of selecting a different task. Web outcome and delegation forms prevent competing writes while one has a draft. A separate Staff read after confirmation can be retried safely. See [[Sessions/2026-12-28-follow-up-return]].

@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Git and background work
 
+## Follow-up queue and inbox · 28 December
+
+Staff `c82f905f` and `a49986cc` are on the Staff repository's main branch. CRM `5d9f7584` is on `crm-workspace`. Its [verification run](https://github.com/codeproconsulting/main/actions/runs/52258719639) timed out when reopening a saved enquiry. [[Sessions/2026-12-28-reminder-inbox]] includes the saved-version fix and subsequent evidence. Source branches and the VPS release heads remain separate.
+
 ## Follow-up checkpoints · 28 December
 
 Task totals were pushed to CRM workspace `12ac1e6c` and Staff `fb8b2046`. [Hosted checks](https://github.com/codeproconsulting/main/actions/runs/52246827544) verified the source with release skipped. Staff return support followed on `c82f905f`. [[Sessions/2026-12-28-follow-up-return]] records the associated CRM change. Both reviewed release refs remain separate. No publishing, new scheduled tasks or worker changes.

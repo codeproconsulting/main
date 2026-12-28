@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Roadmap
 
+## Reminder inbox · 28 December
+
+[[Sessions/2026-12-28-reminder-inbox]] covers W042 and M015. Keep W043 overdue digest review connected to the same inbox without sending mail. Use [[Session Wall]] for the selected session. Live data, worker and signed phone verification remain separate.
+
 ## Follow-up return · 28 December
 
 [[Sessions/2026-12-28-follow-up-return]] connects M012, M013, W040 and W041. Retain target permissions and signed-client testing as separate acceptance. Continue from [[Session Wall]], including the next reminder workflow in the existing guide.

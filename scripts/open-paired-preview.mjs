@@ -122,7 +122,8 @@ async function openWeb() {
       'The local CRM needs a current build. Run npm run build in the main checkout, then reopen this launcher.',
     );
   const child = start('Web CRM', process.execPath, [resolve(root, 'tests/helpers/paired-preview.mjs'),
-    ...(process.argv.includes('--task-pages') ? ['--task-pages'] : [])], {
+    ...(process.argv.includes('--task-pages') ? ['--task-pages'] : []),
+    ...(process.argv.includes('--reminder-pages') ? ['--reminder-pages'] : [])], {
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
   });
   child.on('message', message => { if (message?.previewRendered === true) rendered = true; });
@@ -232,7 +233,12 @@ async function openAndroid() {
       '-p',
       'host.exp.exponent',
     );
-  launch();
+  // A newly booted device may report readiness before ActivityManager accepts intents.
+  // Only retry the local Expo launch. Never replace an existing ADB reverse mapping.
+  await waitFor(() => {
+    launch();
+    return true;
+  }, 18000, 'Android did not accept the local Expo launch. Check the test emulator.');
   let attemptAt = Date.now(), retries = 0;
   // Android can resume Expo before JavaScript or the local role screen is ready.
   // Trust the disposable screen's layout signal, never a splash or error activity.

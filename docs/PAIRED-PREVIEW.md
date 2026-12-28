@@ -82,3 +82,12 @@ After building the CRM, run `npm run preview:paired -- --task-pages` from the we
 2. Complete one sample task. In the local preview browser open **Test Android recovery** and choose **Fail one task list read** before closing the editor. Return to the list. The confirmation and **Retry list** should appear together. Retry once. Verify the total fell by one, the task left the page and its recorded outcome appears once in history.
 3. On the web, use a filtered page, visit an enquiry, then use browser Back. Compare the focused link and scroll position. Repeat using a task, its linked enquiry and the labelled Back link. Check a completed record separately.
 4. Stop the launcher with Control-C. This discards sample writes. The exercise never grants access to a live account or starts an importer.
+
+## Rehearse older unread reminders
+
+Run `npm run preview:paired -- --reminder-pages` after the current build. Sign into the isolated Owner role on the web and Android previews. The first page has two unread reminders and the middle page has only a read reminder. The last page has two unread reminders. The other stored references have no current task.
+
+1. Open the unread summary on Today. Use **Find older unread**. Confirm that the older page has two reminders and Previous reminders returns to the last page visited.
+2. In the browser's **Test Android recovery** panel select **Fail one inbox refresh**. In Staff, mark one reminder read. Check the success message and use **Retry inbox**.
+3. Confirm one older unread reminder remains, switch to All and open the linked task. Its status must still be Open. Android Back should return to the older page. Today should show three unread reminders.
+4. Web keyboard checks, same-page focus and older results also run under `npm run preview:leads` on fresh fictional data. This fixture cannot enable the production worker.

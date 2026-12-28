@@ -4,6 +4,13 @@ updated: 2026-12-28
 ---
 # File map
 
+## Reminder inbox · 28 December
+
+- `app/admin/notifications.server.ts` owns page validation, scoped scans, access checks and a single read acknowledgement. `app/admin/mobile-api.ts` has separate personal and team review routes.
+- `app/admin/notifications.tsx` and `admin.css` render current reminders, search, read confirmation and focus. `lead.tsx` and `case-tracking.tsx` preserve the validated inbox return. The lead form is read-only during a pending update.
+- Staff uses `src/Reminders.tsx`, `src/mobile-api.ts`, `src/TeamReviewReminders.tsx` and `src/NativeWorkspace.tsx`. See the [review exercise](../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md#reminder-inbox--28-december).
+- `scripts/check-reminder-inbox.mjs`, `tests/helpers/paired-preview.mjs`, `tests/reminder-workflow.test.mjs`, `tests/work-navigation.test.mjs`, `tests/mobile-api.test.mjs` and the Staff reminder tests cover scoped reads, paging and recovery.
+
 ## Follow-up continuity · 28 December
 
 - `app/admin/task-return.server.ts` validates scopes. `task-place.tsx`, `layout.tsx`, `tasks.tsx`, `task-detail.tsx` and `lead.tsx` reconstruct the path, position and fallback. `task-draft.tsx`, `task-action-form.tsx` and `team-lead-followups.tsx` coordinate unsaved work.

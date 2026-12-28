@@ -435,6 +435,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     assert.equal((await send("reminders")).status,401);
     assert.equal((await inbox("invalid/cursor")).status,400);
     assert.deepEqual(await(await inbox()).json(),{reminders:[],next:"old-24"});
+    const seek = await send("reminders?after=old-24&seek=unread",auth);
+    assert.equal(seek.status,200);
+    assert.match(seek.headers.get('Cache-Control'),/no-store/);
+    assert.deepEqual(await seek.json(),{unreadPage:{after:"old-24",outcome:"found"}});
+    assert.equal((await send("reminders?seek=unread",auth)).status,400);
+    assert.equal((await send("reminders?after=bad%2Fcursor&seek=unread",auth)).status,400);
     const currentPage=async()=>(await(await inbox("old-24")).json()).reminders;
     assert.deepEqual(await currentPage(),[{id:"notice",title:"Follow-up due: Follow up",eventAt:tasks[0].dueAt,read:false,target:"task",targetId:"task"}]);
     assert.equal((await mark("foreign-notice")).status,403);
@@ -694,7 +700,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     cases.push({$id:"move-case",leadId:"duplicate-source",owner:"staff",kind:"Education",stage:"Submitted",deadline:deadlineForMove,version:2,institution:"Synthetic school",course:"Synthetic course"});
     notifications.push({$id:"old-case-notice",$createdAt:"2030-01-01T00:00:00Z",recipient:"staff",entityId:"duplicate-source",kind:"case",sourceId:"move-case",sourceVersion:2,dueAt:dueForMove,read:false});
     const moveInbox=await vite.ssrLoadModule("/app/admin/notifications.server.ts");
-    const inboxStaff={$id:"staff",active:true,role:"counselor",name:"Synthetic"};
+    const inboxStaff={$id:"staff",active:true,role:"counselor",name:"Synthetic",teamId:"synthetic-team",managerScope:""};
     assert.equal((await moveInbox.noticesFor(inboxStaff,"","2030-01-01T13:00:00Z")).notices.length,1);
     const moveForm=new FormData();for(const [key,value] of Object.entries({intent:"move-application",application:"move-case:2",retainedEnquiry:"duplicate-retained",version:"1",targetVersion:"1",reason:"Synthetic duplicate"}))moveForm.set(key,value);
     process.env.CRM_DUPLICATE_APPLICATION_MOVE_ENABLED="true";role="manager";
@@ -927,10 +933,14 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     notifications.push(teamNotice,{...teamNotice,$id:'team-other-kind',kind:'task'}, {...teamNotice,$id:'team-other-recipient',recipient:'other'});
     const teamInbox=await reviewList();assert.equal(teamInbox.status,200);assert.match(teamInbox.headers.get('Cache-Control'),/no-store/);
     assert.deepEqual((await teamInbox.json()).reminders.map(row=>row.id),['team-review-notice']);
+    const scopedSeek=()=>send('team-case-review-reminders?after=previous&seek=unread',auth);
+    assert.deepEqual(await (await scopedSeek()).json(),{unreadPage:{after:'previous',outcome:'found'}});
+    assert.equal((await send('reminders?after=previous&seek=unread',auth)).status,403);
     assert.equal((await reviewRead('team-other-kind')).status,403);assert.equal((await reviewRead('team-other-recipient')).status,403);
     leads[0].teamId='other-team';assert.deepEqual((await(await reviewList()).json()).reminders,[]);assert.equal((await reviewRead('team-review-notice')).status,409);leads[0].teamId='synthetic-team';
     assert.equal((await reviewRead('team-review-notice')).status,204);assert.equal(teamNotice.read,true);
-    managerScope='global';assert.equal((await reviewList()).status,403);managerScope='team';role='counselor';assert.equal((await reviewList()).status,403);role='manager';
+    assert.deepEqual(await (await scopedSeek()).json(),{unreadPage:{after:'previous',outcome:'end'}});
+    managerScope='global';assert.equal((await scopedSeek()).status,403);assert.equal((await reviewList()).status,403);managerScope='team';role='counselor';assert.equal((await reviewList()).status,403);role='manager';
     active=false;assert.equal((await reviewList()).status,403);active=true;
     notifications.splice(0,notifications.length,...savedReviewNotices);Object.assign(cases[0],originalCase);delete cases[0].reminderReviewer;delete cases[0].reminderOffsets;leads[0].owner=originalOwner;
     delete process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED;delete process.env.CRM_TEAM_CASE_REVIEW_ENABLED;delete process.env.CRM_MOBILE_TEAM_CASE_REVIEW_ENABLED;

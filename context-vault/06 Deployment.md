@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Deployment
 
+## Reminder inbox · 28 December
+
+See [the compatibility notes](../deploy/CRM-DEPLOYMENT.md#older-unread-reminders). Ordinary GET and single-item acknowledgement remain available. The optional unread search is additive. No schema or worker changes. Verify both scopes in staging and use the separate release procedure. Staff main `a49986cc` is a source checkpoint. No update has been published by this work.
+
 ## Follow-up return · 28 December
 
 [Staging and rollback](../deploy/CRM-DEPLOYMENT.md#returning-to-follow-ups-across-web-and-staff) · [[Sessions/2026-12-28-follow-up-return]]. The optional enquiry access field is additive. No new flags, database changes or service activation. Keep [[Hermes Production Activation]] pinned to its own reviewed revisions. Verify independent owner and task-only access on staging and a signed pilot before releasing. The production branches and phone channel remain separate.

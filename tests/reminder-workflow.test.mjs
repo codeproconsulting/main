@@ -561,3 +561,74 @@ test('appointment service booking is gated and bound to retry identity on mobile
   await assert.rejects(()=>operations.saveAppointment(staff('counselor'),bookingForm({id:created.$id,version:1,serviceType:'Education'})),rejects(400));
  }finally{delete process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED;}
 });
+
+function unreadRange(size) {
+  reset();
+  const row = stores.notifications.get('notice-one');
+  stores.notifications.clear();
+  for (let index = 0; index <= size; index++) {
+    const id = 'reminder-' + index;
+    stores.notifications.set(id, { ...row, $id: id, read: true });
+  }
+}
+
+test('finding older unread skips read, stale and reassigned records and never changes task or read status', async () => {
+  unreadRange(51);
+  const person = staff('counselor');
+  Object.assign(stores.notifications.get('reminder-3'), { read: false, sourceVersion: 2 });
+  Object.assign(stores.notifications.get('reminder-27'), { read: false, sourceId: 'gone' });
+  stores.notifications.get('reminder-51').read = false;
+  const unchanged = structuredClone(stores);
+  assert.deepEqual(await notices.findOlderUnread(person,'reminder-0',now),{after:'reminder-50',outcome:'found'});
+  assert.deepEqual(stores, unchanged);
+  const selected = await notices.noticesFor(person,'reminder-50',now);
+  assert.deepEqual(selected.notices.map(item=>item.$id),['reminder-51']);
+  await notices.readNotice(person,'reminder-51',now);
+  const read = stores.notifications.get('reminder-51');
+  assert.equal(read.read,true);
+  assert.deepEqual(stores.tasks, unchanged.tasks);
+  assert.equal(stores.notifications.get('reminder-3').read,false);
+  await notices.readNotice(person,'reminder-51',now);
+  assert.equal(stores.notifications.get('reminder-51'),read);
+  assert.deepEqual(await notices.findOlderUnread(person,'reminder-0',now),{after:'reminder-50',outcome:'end'});
+  read.read = false;
+  stores.leads.get('lead-one').owner='counselor-two';
+  assert.equal((await notices.findOlderUnread(person,'reminder-0',now)).outcome,'end');
+});
+
+test('four-page seek gives a resumable boundary without claiming nothing else remains', async () => {
+  unreadRange(101);
+  stores.notifications.get('reminder-101').read = false;
+  const actor = staff('counselor');
+  const limit = await notices.findOlderUnread(actor,'reminder-0',now);
+  assert.deepEqual(limit,{after:'reminder-75',outcome:'more'});
+  const page = await notices.noticesFor(actor,limit.after,now);
+  assert.equal(page.next,'reminder-100');
+  assert.deepEqual(await notices.findOlderUnread(actor,page.next,now),{after:'reminder-100',outcome:'found'});
+  for(const invalid of ['', 'a/b', 'x'.repeat(37)]){
+    await assert.rejects(notices.findOlderUnread(actor,invalid,now),rejects(400));
+    await assert.rejects(notices.readNotice(actor,invalid,now),rejects(400));
+  }
+  await assert.rejects(notices.findOlderUnread(staff('editor'),'reminder-0',now),rejects(403));
+});
+
+test('an access change during unread discovery prevents a cursor being returned', async () => {
+  unreadRange(2);
+  stores.notifications.get('reminder-1').read=false;
+  afterTaskRead=()=>{ stores.staff.get('counselor-one').revocationPending=true; };
+  await assert.rejects(notices.findOlderUnread(staff('counselor'),'reminder-0',now),rejects(403));
+  assert.equal(stores.notifications.get('reminder-1').read,false);
+});
+
+test('ordinary inbox reads and acknowledgement recheck access during a slow source read',async()=>{
+  for (const action of ['list','mark']) {
+    reset();
+    afterTaskRead=()=>{stores.staff.get('counselor-one').revocationPending=true;};
+    const operation=action==='list'
+      ? notices.noticesFor(staff('counselor'),'',now)
+      : notices.readNotice(staff('counselor'),'notice-one',now);
+    await assert.rejects(operation,rejects(403));
+    assert.equal(stores.notifications.get('notice-one').read,false);
+    assert.equal(stores.tasks.get('task-one').status,'Open');
+  }
+});

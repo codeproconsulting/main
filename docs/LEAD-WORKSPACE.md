@@ -94,3 +94,13 @@ Use **Follow-ups** on the web or **Tasks** in Staff. Select a time window and, w
 - **Open enquiry follow-ups** requires independent enquiry access. Staff with task-only access see the permitted contact information only. If access changes, sign in again or refresh when prompted.
 - A moved or completed task can leave the current page. Check the notice and use **Previous** if the page is empty. Returning to a date window older than a day restarts it on page one. New work can change the results within the window.
 - When Staff confirms a save but cannot refresh, choose **Retry list**. This reloads the filtered page and Today. If the save itself is unconfirmed, reload the task to check its outcome before trying again. A full workspace refresh replaces the saved offline copy and resets list filters.
+
+## Read a reminder without completing work
+
+Open **Reminders & updates** or open the unread count on Staff Today. All and Unread apply to the current page. A reminder can disappear when the linked work is reassigned, rescheduled or completed. A team reviewer sees only current reviews for their active team.
+
+- **Find older unread** checks up to four more stored pages. It skips read entries and work that is no longer current or accessible. When a page has no matches, the inbox tells you if older pages remain. You can search again from that point or page normally.
+- Opening the linked item leaves its read status unchanged. Acknowledging an item changes only its own read status. It never closes a task, updates an enquiry or sends a message.
+- On web, marking a row read in Unread moves keyboard focus to the next remaining reminder, the previous one at the end, or the page status when the list empties. The All view keeps focus on the same record. Newest reminders returns to the first page.
+- On Staff, Previous reminders returns to the page you visited before a search. After **Reminder marked as read**, **Retry inbox** reads the list again. If the confirmation is missing, reload the list to check the record before acting.
+- Follow-up counts include work that has already been acknowledged in the inbox. They will only fall when the task changes or leaves the selected scope.

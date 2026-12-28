@@ -1,5 +1,9 @@
 # ProConsulting • Web interface specification
 
+## W042 · 28 December
+
+[[Sessions/2026-12-28-reminder-inbox]] covers page-local Unread, older search, visited scope and keyboard focus after a read. Keep one confirmation, a distinct list refresh error, read status separate from the task and a visible way out of an empty page. The [paired exercise](../docs/PAIRED-PREVIEW.md#rehearse-older-unread-reminders) uses sample records.
+
 ## W040 and W041 · Return to a follow-up · 28 December
 
 Use [[Sessions/2026-12-28-follow-up-return|the source checkpoint]] and the [preview exercise](../docs/PAIRED-PREVIEW.md#check-follow-up-navigation-and-recovery). Keep the selected scope and control when inspecting a task or enquiry. If the row moved, focus the notice. Do not let a different form submit over an unsaved outcome. Test Escape, Keep editing and Discard and leave with the keyboard. Restrict task-only contact access. These changes do not constitute acceptance of all W4 screens.

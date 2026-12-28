@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Architecture
 
+## Older unread reminders · 28 December
+
+[[Sessions/2026-12-28-reminder-inbox]] uses the existing recipient query and current-source validation for each search. The count and search use the same maximum of four 25-record pages. The search skips read entries and stops at the first page with a current unread reminder. Web rebuilds a local inbox URL. Staff receives an optional page pointer and reopens the list under current permissions. A list response from an older server starts a bounded client scan. Selecting a notice and acknowledging it remain independent.
+
 ## Follow-up navigation · 28 December
 
 [[Sessions/2026-12-28-follow-up-return]] uses a parsed queue scope, a local CRM destination and a row identifier. Staff, role and team changes remount the layout. Browser Back uses an in-memory control position. Labelled return links load a fresh queue and focus the control or a change notice. Historical, team and per-enquiry lists retain their own pagination. The ordinary due parser remains strict. Expired returns can renew a window.

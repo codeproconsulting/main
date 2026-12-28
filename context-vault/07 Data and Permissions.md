@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Data and permissions
 
+## Reminder scope · 28 December
+
+Search reads only notifications addressed to the authenticated staff member. Team managers require the active-team review grant and current case-review eligibility. Personal and team routes never switch scope after a failure. The final page and acknowledgement revalidate access. A read acknowledgement is limited to one current notice under the existing lead and staff locks. Repeating a confirmed read makes no additional update. Read status does not change the linked work, trigger communications or create an offline operation.
+
 ## Task access and return · 28 December
 
 Use current lead access under the existing contact check to compute `enquiryAvailable`. A task-only grant can reveal the permitted contact for that task without enabling the enquiry shortcut or history. The enquiry endpoint reauthorizes every visit. Queue context cannot grant access. Recheck identity and generation between reads and drop outdated Staff results. No drafts or extra task contacts are added to durable storage. [[Sessions/2026-12-28-follow-up-return]]

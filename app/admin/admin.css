@@ -742,3 +742,25 @@
 .crm-shell .task-edit-fields > button { justify-self:start }
 .crm-shell .task-edit-fields:disabled { opacity:.65 }
 .crm-shell .task-draft-controls { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:14px; color:var(--crm-blue) }
+
+/* Keep the current enquiry version read-only until its saved replacement arrives. */
+.crm-lead-fields { min-width: 0; border: 0; padding: 0; margin: 0; }
+
+.crm-inbox-tools, .crm-inbox-meta { display:flex; align-items:center; gap: 8px 14px; flex-wrap:wrap; }
+.crm-inbox-tools { justify-content:space-between; margin:20px 0 10px; }
+.crm-inbox-tools .crm-actions { margin:0; }
+.crm-inbox-meta, .crm-inbox-status { color: var(--crm-muted,#475569); font-size:14px; line-height:1.5; font-variant-numeric:tabular-nums; }
+.crm-inbox-status { margin:12px 0; }
+.crm-inbox .crm-followup { padding:18px 22px; align-items:center; gap:12px 24px; }
+.crm-inbox .crm-followup[data-unread="true"] { box-shadow: inset 3px 0 var(--crm-accent); }
+.crm-inbox .crm-followup > div { min-width:0; overflow-wrap:anywhere; }
+.crm-inbox .crm-followup form { min-width:0; flex:none; }
+.crm-inbox .crm-followup h2 { font-size:17px; margin:8px 0 4px; line-height:1.4; }
+.crm-inbox .crm-followup p { font-size:14px; margin:0 0 5px; line-height:1.5; }
+.crm-inbox .crm-followup a { display:inline-flex; align-items:center; min-height:36px; font-size:14px; font-weight:600; }
+.crm-inbox h2, .crm-inbox-status { scroll-margin-block:6rem; }
+.crm-inbox h2:focus, .crm-inbox-status:focus { outline:2px solid var(--crm-blue); outline-offset:4px; }
+@media(max-width:850px) {
+  .crm-inbox .crm-followup { flex-direction:column; align-items:stretch; padding:16px; gap:6px; }
+  .crm-inbox .crm-followup a { min-height:44px; }
+}

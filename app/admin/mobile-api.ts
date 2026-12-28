@@ -72,7 +72,7 @@ import {leadServices} from "~/lib/lead-contact";
 import {enquiryFields, espoFields, importedFollowUps, leadSheetFields} from "./enquiry-profile";
 import { documentChecklist,documentCategories,documentLimit,documentStatuses,documentState,expiryDay } from "./document-domain";
 import { documentsFor,reviewClientDocument,uploadClientDocument,downloadClientDocument } from "./documents.server";
-import { noticesFor, readNotice } from "./notifications.server";
+import { findOlderUnread, noticesFor, readNotice } from "./notifications.server";
 import { bookAppointment } from "./appointment-booking.server";
 import {loadCaseTracking,saveCaseTracking,teamCasesForTracking} from './case-tracking.server';
 import {caseFollowUps,teamCaseFollowUp} from './case-followups.server';
@@ -574,7 +574,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if(params.resource==='team-case-review-reminders'){
       if(!teamCaseReviewEnabled())return reply({error:'Team review reminders are unavailable.'},404);
-      const staff=await staffForSession(sessionFrom(request));allow(isRestrictedManager(staff));const {notices,next}=await noticesFor(staff,new URL(request.url).searchParams.get('after')||'');
+      const staff=await staffForSession(sessionFrom(request));
+      allow(isRestrictedManager(staff));
+      const query = new URL(request.url).searchParams;
+      const after = query.get('after') || '';
+      if (query.get('seek') === 'unread') return reply({ unreadPage: await findOlderUnread(staff, after) });
+      const {notices,next}=await noticesFor(staff,after);
       return reply({next,reminders:notices.map(notice=>({id:notice.$id,title:notice.title,eventAt:notice.eventAt,read:notice.read,target:'case',targetId:notice.sourceId}))});
     }
     if(params.resource === "team-document-expiry-review"){
@@ -590,8 +595,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       return reply(await unreadReminderSummary(await mobileStaff(request)));
     }
     if (params.resource === "reminders") {
-      const after = new URL(request.url).searchParams.get("after") || "";
-      const { notices, next } = await noticesFor(await mobileStaff(request), after);
+      const staff = await mobileStaff(request);
+      const query = new URL(request.url).searchParams;
+      const after = query.get('after') || '';
+      if (query.get('seek') === 'unread') return reply({ unreadPage: await findOlderUnread(staff, after) });
+      const { notices, next } = await noticesFor(staff, after);
       return reply({next,...(process.env.CRM_OVERDUE_DIGEST_ENABLED==="true"&&process.env.CRM_MOBILE_OVERDUE_DIGEST_ENABLED==="true"?{digestPreviewAvailable:true}:{}), reminders:notices.map(notice=>({
         id:notice.$id, title:notice.title, eventAt:notice.eventAt, read:notice.read,
         ...(["task-escalation","first-response","assigned-first-contact"].includes(notice.kind)?{escalation:true}:{}),target:notice.kind==="case-review"?"case":notice.kind==="task-escalation"?"task":["first-response","assigned-first-contact","handoff"].includes(notice.kind)?"lead":notice.kind, targetId:notice.kind==="handoff"?notice.entityId:notice.sourceId,

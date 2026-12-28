@@ -47,6 +47,10 @@ const rehearsals = {
     'Lose one expense reply',
     'The next new expense is saved. Android misses the confirmation. Review the draft and check its recording status.',
   ],
+  reminderList: [
+    'Fail one inbox refresh',
+    'Only the next reminder list read fails. Mark one reminder as read, then retry the inbox.',
+  ],
   taskList: [
     'Fail one task list read',
     'After a task edit, return to the list and use Retry list. Only one read fails. Saved records are unchanged.',
@@ -124,6 +128,11 @@ export function previewConnection(now = Date.now) {
       select('online');
       return { error: 403, message: 'Sample workspace access changed.' };
     }
+    if (active === 'reminderList' && method === 'GET' &&
+        ['/admin/mobile/v1/reminders', '/admin/mobile/v1/team-case-review-reminders'].includes(route)) {
+      select('online');
+      return { error: 503, message: 'Sample reminder list unavailable.' };
+    }
     if (active === 'taskList' && method === 'GET' && route === '/admin/mobile/v1/follow-ups') {
       select('online');
       return { error: 503, message: 'Sample task list unavailable.' };
@@ -199,6 +208,21 @@ async function runPreview(port, rehearseCsv = false) {
         dueAt:new Date(Date.now()-(100-n)*60_000).toISOString()});
     }
   }
+  const reminderPages = Boolean(process.send) && process.argv.includes('--reminder-pages');
+  if (reminderPages) {
+    const task = stores.tasks.get('task-B'), now = Date.now();
+    for (let i = 1; i <= 52; i++) {
+      const sourceId = 'reminder-task-' + i;
+      const $id = 'message-' + String(i).padStart(2, '0');
+      const dueAt = new Date(now - (i + 1) * 60_000).toISOString();
+      const current = [1,2,3,26,51,52].includes(i);
+      if (current) stores.tasks.set(sourceId, { ...task, $id: sourceId, title: 'Review checklist ' + i, dueAt });
+      stores.notifications.set($id, {
+        $id, $createdAt: new Date(now - i * 60_000).toISOString(), kind:'task', recipient:task.owner,
+        entityId:task.leadId, sourceId, sourceVersion:1, dueAt, read:i === 3 || i === 26,
+      });
+    }
+  }
   const connection = previewConnection();
   const provider = previewAppwrite({
     stores,
@@ -242,6 +266,8 @@ async function runPreview(port, rehearseCsv = false) {
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
+      ...(reminderPages && { CRM_TASK_DETAILS_ENABLED:'true', CRM_TASK_DELEGATION_ENABLED:'true',
+        CRM_REMINDER_SUMMARY_ENABLED:'true', CRM_MOBILE_REMINDER_SUMMARY_ENABLED:'true' }),
       ...(taskPages && { CRM_TASK_DETAILS_ENABLED: 'true', CRM_TASK_CLASSIFICATION_FILTER_ENABLED: 'true',
         CRM_TASK_DELEGATION_ENABLED:'true', CRM_TASK_OWNER_FILTER_ENABLED:'true' }),
     });

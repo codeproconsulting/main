@@ -1073,3 +1073,9 @@ The paired development preview and its `/__preview/connection` recovery controls
 ## New Espo leads during cutover
 
 Use the [one-way Espo reader and aggregate status handoff](../docs/ESPO-ONGOING-SYNC.md). The bridge is an isolated one-shot command. Its read-only preview can identify missing history and later arrivals. Do not put integration credentials, global write flags, migration inputs or journals in the web release. The optional admin panel only reads an owner-protected aggregate file. No new Nginx location or database schema is required.
+
+### Older unread reminders
+
+The inbox reuses existing notification records, current staff permissions and linked work. The personal and team Staff reminder GET routes accept an optional `seek=unread` with the next page cursor. The reply contains only the previous-page cursor for the selected results and whether unread work was found, more pages remain or the end was reached. The ordinary list is fetched again under the current account. Existing Staff builds continue using the unchanged list. Newer Staff clients can scan at most four normal pages if an older CRM returns its ordinary list instead of the new reply.
+
+No new schema, account, key, feature flag, delivery provider or background job is required to read existing reminders. New reminders still depend on the separately configured worker. On a non-production copy, exercise both a personal inbox and the restricted team reviewer, including denial after a change to membership. Confirm a single acknowledgement changes only the notification, a failed subsequent GET can be retried, and the linked follow-up remains open. A previous CRM build can still read the same notification records. This is source guidance and does not authorise a rollout or sending any reminders.

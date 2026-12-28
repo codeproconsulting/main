@@ -11,6 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| CRM-REMINDER-INBOX-01 | [[Sessions/2026-12-28-reminder-inbox]] | Passed locally on CRM and Staff. Bounded search, scoped acknowledgement, return, keyboard focus, retry and older-server compatibility verified. |
 | CRM-FOLLOW-UP-RETURN-01 | [[Sessions/2026-12-28-follow-up-return]] | Passed locally on web and Staff. Filtered return, protected drafts, moved tasks and read-only recovery after a confirmed edit. See the session for target limits. |
 | CRM-FOLLOW-UP-TOTALS-01 | [[Sessions/2026-12-26-follow-up-totals]] | Open, overdue and next 24 hours across pages. Management totals, scoped personal checks, limited scan indicator and aggregate preflight. Target and signed acceptance separate. |
 | CRM-ENQUIRY-REMINDERS-01 | [[Sessions/2026-12-26-enquiry-reminders]] | Scoped due queues, reviewed manual date changes, activity and saved-copy protection. Separate server and signed-device pilot pending. |

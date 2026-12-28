@@ -4,6 +4,10 @@ updated: 2026-12-28
 ---
 # Implementation status
 
+## Reminder inbox · 28 December
+
+[[Sessions/2026-12-28-reminder-inbox]] passed local acceptance. CRM typecheck, 1,255 tests, build, keyboard and navigation preview, 476 layout views and paired preview passed. Staff main `a49986cc` passed lint, typecheck, 712 tests, preflight and local exports. API 36 confirmed read-only recovery and unchanged linked work. The reopening scenario that timed out on the previous hosted commit passed locally after waiting for the saved version. Production and installed app acceptance are separate.
+
 ## Return to a follow-up · 28 December
 
 [[Sessions/2026-12-28-follow-up-return]] passed local acceptance on CRM and Staff. The browser returned to a filtered page and focused the right row, protected unsaved changes and explained a moved task. Android kept a completed change after a failed refresh and retried only the list. CRM typecheck, 1,250 tests, build, lead preview, 476 layout views and paired preview passed. Staff main `c82f905f` passed typecheck, lint, 699 tests, preflight and local exports for both platforms. The earlier totals source `12ac1e6c` passed hosted checks. Target data checks, production rollout and Staff publication remain separate.

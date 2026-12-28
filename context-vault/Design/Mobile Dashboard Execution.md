@@ -5,6 +5,10 @@ status: implementation
 ---
 # ProConsulting mobile dashboard
 
+## M015 · Reminder inbox · 28 December
+
+Use [the Staff inbox exercise](../../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md#reminder-inbox--28-december). Today opens the newest unread reminders. Keep All and Unread together and preserve the visited page when switching. The older unread action scans at most four more pages. After a read, show confirmation separately from a retryable refresh. Keep the linked work open and team review scoped. See [[../Sessions/2026-12-28-reminder-inbox]].
+
 ## Follow-up return · 28 December
 
 M002, M006, M012 and M013 use the [same task workflow](../../docs/LEAD-WORKSPACE.md#return-to-a-follow-up-list). Preserve the list, filter disclosure, page and cutoff. Use one pink highlight for the returning task. A missing task gets a short notice. For a confirmed change with an unsuccessful read, keep the receipt adjacent to **Retry list**. Do not re-submit the last action. **Open enquiry follow-ups** appears alongside contact details only after independent access is confirmed. Verify hardware Back through nested history and the scheduling editor. [[../Sessions/2026-12-28-follow-up-return]] records the pilot limits.

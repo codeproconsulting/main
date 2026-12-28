@@ -82,38 +82,110 @@ async function currentTeamReviewer(staff:Staff){
  if(process.env.CRM_TEAM_CASE_REVIEW_ENABLED!=="true"||!isRestrictedManager(staff))throw new Response("Team review reminders are unavailable.",{status:403});
  const current=await getDocument<Staff>('staff',staff.$id);allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&isRestrictedManager(current)&&current.managerScope==='team'&&current.teamId===staff.teamId&&canUseCRM(current));await requireActiveTeam(current);return current;
 }
-export async function noticesFor(staff:Staff,cursor="",now=new Date().toISOString()){
- allow(canUseCRM(staff));if(cursor&&!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(cursor))throw new Response("Invalid reminder page",{status:400});
- const team=isRestrictedManager(staff);if(team)await serialized(staffAccessLock,()=>currentTeamReviewer(staff));
- const result=await listDocuments<Notice>("notifications",[query("equal","recipient",[staff.$id]),query("orderDesc","$createdAt"),query("orderDesc","$id"),query("limit",undefined,[25]),...(cursor?[query("cursorAfter",undefined,[cursor])]:[])]);
- const notices=[];for(const notice of result.documents){if(team&&notice.kind!=="case-review")continue;const current=team?await serialized(`lead:${notice.entityId}`,()=>serialized(staffAccessLock,()=>currentNotice(staff,notice,now))):await currentNotice(staff,notice,now);if(current)notices.push(current);}
- if(team)await serialized(staffAccessLock,()=>currentTeamReviewer(staff));
- return {notices,next:result.documents.length===25?result.documents.at(-1)!.$id:""};
+const pageSize = 25;
+const scanLimit = 4;
+const cursorPattern = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/;
+
+async function checkInboxAccess(staff: Staff) {
+  if (isRestrictedManager(staff)) {
+    await serialized(staffAccessLock, () => currentTeamReviewer(staff));
+    return;
+  }
+  const current = await getDocument<Staff>('staff', staff.$id);
+  allow(current.$id === staff.$id && current.active && !current.revocationPending &&
+    current.role === staff.role && current.managerScope === staff.managerScope &&
+    current.teamId === staff.teamId && canUseCRM(current) && !isRestrictedManager(current));
 }
-export async function unreadReminderSummary(staff:Staff,now=new Date().toISOString()){
- allow(canUseCRM(staff)&&!isRestrictedManager(staff));
- let cursor='',unread=0,pages=0;const visited=new Set<string>();
- do{
-  const result=await noticesFor(staff,cursor,now);unread+=result.notices.filter(notice=>!notice.read).length;pages++;
-  if(result.next&&(result.next===cursor||visited.has(result.next)))throw new Response('Reminder summary could not be paged safely.',{status:503});
-  cursor=result.next;if(cursor)visited.add(cursor);
- }while(cursor&&pages<4);
- const current=await getDocument<Staff>('staff',staff.$id);
- allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&current.role===staff.role&&current.managerScope===staff.managerScope&&current.teamId===staff.teamId&&canUseCRM(current)&&!isRestrictedManager(current));
- return {unread,partial:Boolean(cursor),asOf:now};
+
+async function noticePage(staff: Staff, cursor: string, now: string, mode: 'page' | 'count' | 'seek') {
+  allow(canUseCRM(staff));
+  if (cursor && !cursorPattern.test(cursor)) throw new Response('Invalid reminder page', { status: 400 });
+  const team = isRestrictedManager(staff);
+  if (team) await checkInboxAccess(staff);
+  const result = await listDocuments<Notice>('notifications', [
+    query('equal', 'recipient', [staff.$id]), query('orderDesc', '$createdAt'), query('orderDesc', '$id'),
+    query('limit', undefined, [pageSize]), ...(cursor ? [query('cursorAfter', undefined, [cursor])] : []),
+  ]);
+  const next = result.documents.length === pageSize ? result.documents.at(-1)!.$id : '';
+  if (next && (next === cursor || !cursorPattern.test(next))) {
+    throw new Response('Reminder page could not advance.', { status: 503 });
+  }
+  const notices = [];
+  for (const notice of result.documents) {
+    if ((team && notice.kind !== 'case-review') || (mode !== 'page' && notice.read)) continue;
+    const current = team
+      ? await serialized(`lead:${notice.entityId}`, () =>
+          serialized(staffAccessLock, () => currentNotice(staff, notice, now)))
+      : await currentNotice(staff, notice, now);
+    if (current) {
+      notices.push(current);
+      if (mode === 'seek') break;
+    }
+  }
+  if (team || (mode === 'page' && notices.length)) await checkInboxAccess(staff);
+  return { notices, next };
 }
-export async function readNotice(staff:Staff,id:string,now=new Date().toISOString()){
- allow(canUseCRM(staff));const team=isRestrictedManager(staff);if(team)await serialized(staffAccessLock,()=>currentTeamReviewer(staff));let notice;
- try{notice=await getDocument<Notice>("notifications",id);}catch(error){if(error instanceof AppwriteError&&error.status===404)throw new Response("Reminder not found",{status:404});throw error;}
- allow(notice.recipient===staff.$id&&(!team||notice.kind==='case-review'));
- return serialized(`lead:${notice.entityId}`,async()=>{
-  const mark=async()=>{
-  if(team)await currentTeamReviewer(staff);
-  const current=await currentNotice(staff,notice,now);if(!current)throw new Response("This reminder is no longer current. Refresh the inbox.",{status:409});
-  await updateDocument("notifications",id,{read:true});
-  };
-  return notice.kind==="handoff"||notice.kind==="case-review"||notice.kind==="task-escalation"||(notice.kind==="first-response"||notice.kind==="assigned-first-contact")||(notice.kind==="task"&&process.env.CRM_TASK_DELEGATION_ENABLED==="true")?serialized(staffAccessLock,mark):mark();
- });
+
+export function noticesFor(staff: Staff, cursor = '', now = new Date().toISOString()) {
+  return noticePage(staff, cursor, now, 'page');
+}
+
+// A cursor identifies a stored page, even if none of its sources are still visible.
+// Count and seek use the same access checks and never change a notification.
+async function scanUnread(staff: Staff, cursor: string, now: string, mode: 'count' | 'seek') {
+  const visited = new Set<string>();
+  let unread = 0;
+  for (;;) {
+    visited.add(cursor);
+    const result = await noticePage(staff, cursor, now, mode);
+    if (result.next && visited.has(result.next)) throw new Response('Reminder pages repeated.', { status: 503 });
+    unread += result.notices.length;
+    if (!result.next || visited.size === scanLimit || (mode === 'seek' && unread)) {
+      if (!isRestrictedManager(staff)) await checkInboxAccess(staff);
+      return { after: cursor, unread, partial: Boolean(result.next) };
+    }
+    cursor = result.next;
+  }
+}
+
+export async function findOlderUnread(staff: Staff, after: string, now = new Date().toISOString()) {
+  if (!after) throw new Response('Choose an older reminder page.', { status: 400 });
+  const { after: selected, unread, partial } = await scanUnread(staff, after, now, 'seek');
+  return { after: selected, outcome: unread ? 'found' : partial ? 'more' : 'end' } as const;
+}
+
+export async function unreadReminderSummary(staff: Staff, now = new Date().toISOString()) {
+  allow(canUseCRM(staff) && !isRestrictedManager(staff));
+  const { unread, partial } = await scanUnread(staff, '', now, 'count');
+  return { unread, partial, asOf: now };
+}
+export async function readNotice(staff: Staff, id: string, now = new Date().toISOString()) {
+  allow(canUseCRM(staff));
+  if (!cursorPattern.test(id)) throw new Response('Invalid reminder.', { status: 400 });
+  const team = isRestrictedManager(staff);
+  if (team) await checkInboxAccess(staff);
+  async function getNotice() {
+    try {
+      const notice = await getDocument<Notice>('notifications', id);
+      allow(notice.$id === id && notice.recipient === staff.$id && (!team || notice.kind === 'case-review'));
+      return notice;
+    } catch (error) {
+      if (error instanceof AppwriteError && error.status === 404) throw new Response('Reminder not found', { status: 404 });
+      throw error;
+    }
+  }
+  const initial = await getNotice();
+  return serialized(`lead:${initial.entityId}`, () => serialized(staffAccessLock, async () => {
+    if (team) await currentTeamReviewer(staff);
+    const notice = await getNotice();
+    if (notice.entityId !== initial.entityId || notice.kind !== initial.kind ||
+        notice.sourceId !== initial.sourceId || notice.sourceVersion !== initial.sourceVersion ||
+        !await currentNotice(staff, notice, now)) {
+      throw new Response('This reminder is no longer current. Refresh the inbox.', { status: 409 });
+    }
+    if (!team) await checkInboxAccess(staff);
+    if (!notice.read) await updateDocument('notifications', id, { read: true });
+  }));
 }
 
 export type WorkerHealth={status:string;startedAt:string;finishedAt:string;lastSuccessAt:string;summary:string;errorCount:number};

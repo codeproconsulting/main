@@ -177,3 +177,16 @@ test('one failed follow-up refresh leaves the write, other reads and the next re
   assert.equal(connection.plan(list,'GET'),undefined);
   assert.equal(connection.mode(),'online');
 });
+
+test('losing the next inbox read leaves writes, work and the retry alone in both inboxes', () => {
+  for (const endpoint of ['reminders','team-case-review-reminders']) {
+    const connection = previewConnection();
+    assert.equal(connection.select('reminderList'), true);
+    const path = '/admin/mobile/v1/' + endpoint;
+    assert.equal(connection.plan('/admin/mobile/v1/reminder-read','POST'), undefined);
+    assert.equal(connection.plan('/admin/mobile/v1/follow-ups','GET'), undefined);
+    assert.equal(connection.plan(path,'GET').error,503);
+    assert.equal(connection.plan(path,'GET'),undefined);
+    assert.equal(connection.mode(),'online');
+  }
+});

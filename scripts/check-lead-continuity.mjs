@@ -138,15 +138,15 @@ try {
   await contact.click();
   const update = page.locator('form:has(input[value="update"])');
   await update.locator('select[name="priority"]').selectOption("High");
-  const version = await update.locator('input[name="version"]').inputValue();
-  await update.locator("button").last().click();
-  await page.waitForFunction(
-    (before) => {
-      const current = document.querySelector('form:has(input[value="update"]) input[name="version"]')?.value;
-      return !!current && current !== before;
-    },
-    version,
-  );
+  async function saveEnquiry(form, submit) {
+    const before = await form.locator('input[name="version"]').inputValue();
+    await submit.click();
+    await page.waitForFunction(previous => {
+      const version = document.querySelector('form:has(input[value="update"]) input[name="version"]');
+      return version && version.value !== previous && !version.matches(':disabled');
+    }, before);
+  }
+  await saveEnquiry(update, update.locator("button").last());
   await page.getByText("Back to results", { exact: false }).first().click();
   await page.getByText("The enquiry you opened is no longer on this page.", { exact: false }).waitFor();
   assert.equal(await contact.count(), 0);
@@ -471,7 +471,7 @@ try {
   const saveProfile=manage.getByRole("button",{name:"Save changes",exact:true});
   await manage.locator('select[name="stage"]').selectOption("Lost");
   await manage.locator('textarea[name="reason"]').fill("Closed for review");
-  await saveProfile.click();
+  await saveEnquiry(manage,saveProfile);
   await page.getByText("Saved to the workspace.",{exact:true}).waitFor();
   await manage.locator('select[name="stage"]').selectOption("New");
   const reopening=manage.locator('[name="reopenReminderAt"]');
@@ -482,7 +482,7 @@ try {
   assert.equal(await confirmReopen.isChecked(),false);
   await confirmReopen.check();
   await manage.locator('textarea[name="reason"]').fill("Review new term");
-  await saveProfile.click();
+  await saveEnquiry(manage,saveProfile);
   await page.getByRole("link",{name:"Edit reminder",exact:true}).waitFor();
   assert.equal(await manage.locator('select[name="stage"]').inputValue(),"New");
   assert.equal(await reopening.count(),0);
