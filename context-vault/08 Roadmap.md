@@ -1,8 +1,12 @@
 ---
 tags: [roadmap, implementation]
-updated: 2026-12-22
+updated: 2026-12-28
 ---
 # Roadmap
+
+## Follow-up return · 28 December
+
+[[Sessions/2026-12-28-follow-up-return]] connects M012, M013, W040 and W041. Retain target permissions and signed-client testing as separate acceptance. Continue from [[Session Wall]], including the next reminder workflow in the existing guide.
 
 ## 26 December · Follow-up work
 

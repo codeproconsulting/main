@@ -1,0 +1,98 @@
+{
+  "sessionId": "2026-12-26-follow-up-totals",
+  "sessionStatus": "completed",
+  "activeFeature": "CRM-FOLLOW-UP-TOTALS-01",
+  "objective": "Show accessible task totals beyond the first page and open the matching queue in the web CRM and Staff.",
+  "scope": [
+    "Open tasks, overdue and next 24 hours, scoped counts with transparent limits, preserved filters and a stable time boundary on both platforms."
+  ],
+  "outOfScope": [
+    "No task mutation, changes to team-only queues, changes to production flags, phone publication or live data writes."
+  ],
+  "acceptance": [
+    {
+      "id": "TOTALS",
+      "description": "Prove multi-page counts, date boundaries and existing classification and owner filters.",
+      "evidence": "Multi-page, exact cutoff and end boundary, owner, unassigned, legacy and classification tests passed. Bounded counts show a minimum.",
+      "status": "passed"
+    },
+    {
+      "id": "ACCESS",
+      "description": "Exclude stale and missing parents, protect delegation and reject changed or unsupported access.",
+      "evidence": "Current parent ownership, grant revocation, missing parents, access change and unsupported roles checked with synthetic data.",
+      "status": "passed"
+    },
+    {
+      "id": "WEB",
+      "description": "Review dashboard totals, matching queue links, time boundary, partial results and no-results states.",
+      "evidence": "Overview render, matching dashboard links, empty results, Refresh times and 476 browser views checked. See the 28 December journal.",
+      "status": "passed"
+    },
+    {
+      "id": "STAFF",
+      "description": "Provide accessible Today and Tasks counts using the same filters, with safe fallback on old servers and while offline.",
+      "evidence": "Android preview opened all three queues and returned to Overdue. Clock and refresh tests, old service, saved rows and paired API checks passed.",
+      "status": "passed"
+    },
+    {
+      "id": "VERIFY",
+      "description": "Run feature and repository checks and record release boundaries.",
+      "evidence": "Saved web fingerprint matches the typecheck, 1244 tests and build. Staff passed types, lint, 689 tests, Android compatibility and both exports. Target checks are separate.",
+      "status": "passed"
+    }
+  ],
+  "nextActions": [
+    {
+      "order": 1,
+      "action": "Keep the selected follow-up queue and row when inspecting a task or linked enquiry. Restore focus safely when a result moves. Keep the Staff list current after an edit and preserve its selected date window.",
+      "files": [
+        "app/admin/tasks.tsx",
+        "app/admin/task-detail.tsx",
+        "app/admin/lead.tsx",
+        "../Proconsulting-App/src/NativeWorkspace.tsx"
+      ]
+    },
+    {
+      "order": 2,
+      "action": "Operator follow-up. Use [[Hermes Production Activation]] to recheck the exact reviewed heads, preserve live settings and data, then verify the releases independently. Confirm both live headers, release jobs, unchanged replay and rollback state. This requires the VPS operator.",
+      "files": [
+        "context-vault/Hermes Production Activation.md",
+        "deploy/HERMES-CICD.md",
+        "deploy/DELIVERY.md"
+      ]
+    },
+    {
+      "order": 3,
+      "action": "Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.",
+      "files": [
+        "docs/LEAD-SHEET.md",
+        "deploy/CRM-DEPLOYMENT.md"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-26T18:29:38.618Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MNstTH/typecheck.log"
+    },
+    {
+      "command": "npm run test",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-26T18:30:45.882Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MNstTH/test.log"
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "exitCode": 0,
+      "checkedAt": "2026-12-26T18:30:53.452Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MNstTH/build.log"
+    }
+  ],
+  "updatedAt": "2026-12-28T07:19:26.428Z",
+  "verifiedSourceFingerprint": "50458043442b2a5fa8185901d197c50564aabc1ee4bea9d8865b14d52cf392c1"
+}

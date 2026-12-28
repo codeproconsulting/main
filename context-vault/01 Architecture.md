@@ -1,8 +1,14 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # Architecture
+
+## Follow-up navigation · 28 December
+
+[[Sessions/2026-12-28-follow-up-return]] uses a parsed queue scope, a local CRM destination and a row identifier. Staff, role and team changes remount the layout. Browser Back uses an in-memory control position. Labelled return links load a fresh queue and focus the control or a change notice. Historical, team and per-enquiry lists retain their own pagination. The ordinary due parser remains strict. Expired returns can renew a window.
+
+Staff keeps the selected page and date as part of its workspace. A confirmed change refreshes Tasks and Today together after leaving the outer editor. An unsuccessful read withholds stale rows and offers a read-only retry. A failed or uncertain save still needs a task check.
 
 ## Follow-up totals · 26 December
 

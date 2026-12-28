@@ -1,9 +1,11 @@
 ---
 title: ProConsulting Context Vault
 tags: [proconsulting, context, index]
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 # ProConsulting context vault
+
+**28 December** · [[Sessions/2026-12-28-follow-up-return|Resume a filtered follow-up list]] on web and Staff. [Usage and recovery](../docs/LEAD-WORKSPACE.md#return-to-a-follow-up-list) · [[Session Wall|Next session]]. Development checkpoints are separate from [[Hermes Production Activation|reviewed delivery]].
 
 **26 December** · [[Sessions/2026-12-26-follow-up-totals|Follow-up counts]] and [VPS readiness checks](../deploy/CRM-DEPLOYMENT.md#manual-dates-and-task-totals). Keep these later source changes separate from the initial delivery candidate.
 

@@ -7,7 +7,8 @@ export async function waitForWorkspace(page) {
 // The checks use synthetic pages. Keep the public failure annotation independent
 // of response bodies, URL parameters, form inputs, traces and local paths.
 export function browserFailure(suite, error, stage) {
-  const file = suite === "leads" ? "check-lead-continuity.mjs" : "check-staff-layout.mjs";
+  const file = suite === "leads" ? "check-lead-continuity.mjs" :
+    suite === "tasks" ? "check-task-return.mjs" : "check-staff-layout.mjs";
   const frame = String(error?.stack || "").split("\n").find((line) =>
     /^\s*at /.test(line) && line.includes("/scripts/" + file + ":")
   );

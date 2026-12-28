@@ -248,7 +248,8 @@ test('delegation retains unknown-write/audit failures and rejects changed owners
 test('delegated contact context exposes only minimum fields and never grants the lead',async()=>{
  const task=await crm.createTask(manager,'lead',form());const delegate={...counselor,$id:'delegate'};stores.staff.set('delegate',delegate);Object.assign(stores.leads.get('lead'),{name:'Synthetic contact',email:'contact@example.invalid',phone:'+441234000000',country:'Italy',details:'Synthetic private enquiry',contactGroup:'synthetic-group'});process.env.CRM_TASK_DELEGATION_ENABLED='true';
  await delegationStore.delegateTask(manager,task.$id,1,'delegate','Synthetic delegation');
- const context=await delegationStore.taskContactContext(delegate,task.$id);assert.deepEqual(context,{taskId:task.$id,version:2,contact:{name:'Synthetic contact',email:'contact@example.invalid',phone:'+441234000000',country:'Italy'}});
+ const context=await delegationStore.taskContactContext(delegate,task.$id);assert.deepEqual(context,{taskId:task.$id,version:2,enquiryAvailable:false,contact:{name:'Synthetic contact',email:'contact@example.invalid',phone:'+441234000000',country:'Italy'}});
+ assert.equal((await delegationStore.taskContactContext(manager,task.$id)).enquiryAvailable,true);
  await assert.rejects(()=>crm.leadFor(delegate,'lead'),rejects(403));assert.doesNotMatch(JSON.stringify(context),/details|contactGroup|owner|synthetic-group/);
  stores.tasks.get(task.$id).status='Completed';await assert.rejects(()=>delegationStore.taskContactContext(delegate,task.$id),rejects(403));stores.tasks.get(task.$id).status='Pending recurrence';await assert.rejects(()=>delegationStore.taskContactContext(delegate,task.$id),rejects(404));stores.tasks.get(task.$id).status='Open';
  stores.staff.get('delegate').active=false;await assert.rejects(()=>delegationStore.taskContactContext(delegate,task.$id),rejects(403));

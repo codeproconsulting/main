@@ -121,7 +121,8 @@ async function openWeb() {
     throw Error(
       'The local CRM needs a current build. Run npm run build in the main checkout, then reopen this launcher.',
     );
-  const child = start('Web CRM', process.execPath, [resolve(root, 'tests/helpers/paired-preview.mjs')], {
+  const child = start('Web CRM', process.execPath, [resolve(root, 'tests/helpers/paired-preview.mjs'),
+    ...(process.argv.includes('--task-pages') ? ['--task-pages'] : [])], {
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
   });
   child.on('message', message => { if (message?.previewRendered === true) rendered = true; });

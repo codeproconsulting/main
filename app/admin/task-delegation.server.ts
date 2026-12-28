@@ -56,8 +56,9 @@ export async function taskContactContext(staff:Staff,id:string){
   if(task.leadId!==initial.leadId)throw new Response('The task changed. Reload before opening contact details.',{status:409});
   if(task.status==='Pending recurrence')throw new Response('Follow-up not found.',{status:404});
   const lead=await getDocument<Lead>('leads',task.leadId);
-  allow(canAccessLead(actor,lead)||delegatedTaskGrant(actor,task,lead,process.env.CRM_TASK_DELEGATION_ENABLED==='true'));
-  return {taskId:task.$id,version:task.version,contact:{name:lead.name,email:lead.email,phone:lead.phone,country:lead.country}};
+  const enquiryAvailable=canAccessLead(actor,lead);
+  allow(enquiryAvailable||delegatedTaskGrant(actor,task,lead,process.env.CRM_TASK_DELEGATION_ENABLED==='true'));
+  return {taskId:task.$id,version:task.version,enquiryAvailable,contact:{name:lead.name,email:lead.email,phone:lead.phone,country:lead.country}};
  }));
 }
 

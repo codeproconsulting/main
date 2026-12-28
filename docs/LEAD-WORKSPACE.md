@@ -84,3 +84,13 @@ Use the [CRM release guide](../deploy/CRM-DEPLOYMENT.md) and [signed Staff proce
 ## Local preview
 
 [Desktop queue](previews/lead-queue-desktop.png) · [Phone-width queue](previews/lead-queue-compact.png). [Follow-up review](previews/lead-schedule.png). All use fictional records.
+
+## Return to a follow-up list
+
+Use **Follow-ups** on the web or **Tasks** in Staff. Select a time window and, where available, the owner, task type or priority. Open a task or its enquiry. Use the labelled Back control to resume the same page. The web list also restores keyboard focus on browser Back. On Android the hardware Back button honours the editor and its unsaved changes. A task opened from inside an enquiry goes back to that enquiry first.
+
+- On the web, completed and cancelled lists, one enquiry’s history and a team queue each keep their own navigation. An open-work filter does not carry across to a different status. Staff retains the history page when returning to history.
+- On the web, finish or discard your task draft before working on another outcome or delegation. Trying to leave offers **Keep editing** and **Discard and leave**. Use Escape to keep the text. Reloading or closing the page can lose an unsaved draft. Copy the text before refreshing a conflict.
+- **Open enquiry follow-ups** requires independent enquiry access. Staff with task-only access see the permitted contact information only. If access changes, sign in again or refresh when prompted.
+- A moved or completed task can leave the current page. Check the notice and use **Previous** if the page is empty. Returning to a date window older than a day restarts it on page one. New work can change the results within the window.
+- When Staff confirms a save but cannot refresh, choose **Retry list**. This reloads the filtered page and Today. If the save itself is unconfirmed, reload the task to check its outcome before trying again. A full workspace refresh replaces the saved offline copy and resets list filters.

@@ -1,8 +1,12 @@
 ---
 tags: [git, scheduling, operations]
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 # Git and background work
+
+## Follow-up checkpoints · 28 December
+
+Task totals were pushed to CRM workspace `12ac1e6c` and Staff `fb8b2046`. [Hosted checks](https://github.com/codeproconsulting/main/actions/runs/52246827544) verified the source with release skipped. Staff return support followed on `c82f905f`. [[Sessions/2026-12-28-follow-up-return]] records the associated CRM change. Both reviewed release refs remain separate. No publishing, new scheduled tasks or worker changes.
 
 ## Remote heads · 26 December
 

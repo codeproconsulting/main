@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 26, 2026, 11:29 p.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 28, 2026, 1:36 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,12 +8,16 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Added
 
-- `scripts/follow-up-preflight.mjs`
-- `tests/follow-up-preflight.test.mjs`
+- `app/admin/task-draft.tsx`
 
 ## Modified
 
-- `app/admin/overview.tsx`
-- `deploy/CRM-DEPLOYMENT.md`
+- `app/admin/admin.css`
+- `app/admin/task-action-form.tsx`
+- `app/admin/task-detail.tsx`
+- `app/admin/tasks.tsx`
+- `app/admin/team-lead-followups.tsx`
 - `docs/LEAD-WORKSPACE.md`
-- `package.json`
+- `scripts/check-task-return.mjs`
+- `tests/task-assignment-repair-guard.test.mjs`
+- `tests/task-due-filter-web.test.mjs`

@@ -684,7 +684,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         return reply({...editableFollowUp(task,staff),...labels[task.$id],...(inactivity?{inactivity}: {})});
       }
       const context=await taskContactContext(staff,id);if(context.version!==task.version)throw new Response("Task changed. Reload before opening its contact.",{status:409});
-      return reply({...editableFollowUp(task,staff),taskContact:context.contact,...(inactivity?{inactivity}:{})});
+      return reply({...editableFollowUp(task,staff),enquiryAvailable:context.enquiryAvailable,taskContact:context.contact,...(inactivity?{inactivity}:{})});
     }
     if (params.resource === "articles") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);

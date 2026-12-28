@@ -1,3 +1,4 @@
+import type {TaskPlace, TaskNavigation} from "./task-place";
 import type {LeadPlace, LeadNavigation} from "./lead-continuity";
 import {StaffTimezoneProvider} from "./display-timezone";
 import {useEffect, useRef, useState} from "react";
@@ -17,6 +18,7 @@ function workspaceArea(pathname: string) {
 }
 function WorkspaceOutlet() {
  const [place,remember]=useState<LeadPlace>();
+ const [taskPlace,rememberTask]=useState<TaskPlace>();
  const {pathname, search}=useLocation();
  useEffect(()=>{
    if(!place)return;
@@ -24,7 +26,7 @@ function WorkspaceOutlet() {
    const sameReminder=pathname==="/admin/enquiry-reminders/"+place.id;
    if(!sameTasks && !sameReminder && pathname!=="/admin/leads" && pathname!=="/admin/leads/"+place.id && !pathname.startsWith("/admin/leads/"+place.id+"/"))remember(undefined);
  },[pathname,search,place]);
- return <Outlet context={{place,remember} satisfies LeadNavigation}/>;
+ return <Outlet context={{place,remember,taskPlace,rememberTask} satisfies LeadNavigation & TaskNavigation}/>;
 }
 export default function Layout() {
  const { staff, csvReviewAvailable, personalConsultationsAvailable,timezoneAvailable,availabilityAvailable,teamCaseReviewAvailable } = useLoaderData<typeof loader>();

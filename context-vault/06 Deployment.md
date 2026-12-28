@@ -1,8 +1,12 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # Deployment
+
+## Follow-up return · 28 December
+
+[Staging and rollback](../deploy/CRM-DEPLOYMENT.md#returning-to-follow-ups-across-web-and-staff) · [[Sessions/2026-12-28-follow-up-return]]. The optional enquiry access field is additive. No new flags, database changes or service activation. Keep [[Hermes Production Activation]] pinned to its own reviewed revisions. Verify independent owner and task-only access on staging and a signed pilot before releasing. The production branches and phone channel remain separate.
 
 ## Follow-up counts · 26 December
 

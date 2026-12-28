@@ -1,9 +1,13 @@
 ---
 tags: [design, mobile, dashboard, execution]
-updated: 2026-12-21
+updated: 2026-12-28
 status: implementation
 ---
 # ProConsulting mobile dashboard
+
+## Follow-up return · 28 December
+
+M002, M006, M012 and M013 use the [same task workflow](../../docs/LEAD-WORKSPACE.md#return-to-a-follow-up-list). Preserve the list, filter disclosure, page and cutoff. Use one pink highlight for the returning task. A missing task gets a short notice. For a confirmed change with an unsuccessful read, keep the receipt adjacent to **Retry list**. Do not re-submit the last action. **Open enquiry follow-ups** appears alongside contact details only after independent access is confirmed. Verify hardware Back through nested history and the scheduling editor. [[../Sessions/2026-12-28-follow-up-return]] records the pilot limits.
 
 **Current design decision, 22 December 2026** · [[../Session Wall|Resume point]] · [Interactive review](Mobile-dashboard-preview.html) · [Visual walkthrough](output/pdf/Mobile-dashboard-review.pdf) · [[#Complete route-by-route build map|All routes]] · [[#Implementation order after review|Delivery order]]
 

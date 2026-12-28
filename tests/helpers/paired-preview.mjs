@@ -47,6 +47,10 @@ const rehearsals = {
     'Lose one expense reply',
     'The next new expense is saved. Android misses the confirmation. Review the draft and check its recording status.',
   ],
+  taskList: [
+    'Fail one task list read',
+    'After a task edit, return to the list and use Retry list. Only one read fails. Saved records are unchanged.',
+  ],
   task: [
     'Lose one follow-up reply',
     'Sync a queued update. Android misses one successful reply. Retry that same update to confirm it.',
@@ -120,6 +124,10 @@ export function previewConnection(now = Date.now) {
       select('online');
       return { error: 403, message: 'Sample workspace access changed.' };
     }
+    if (active === 'taskList' && method === 'GET' && route === '/admin/mobile/v1/follow-ups') {
+      select('online');
+      return { error: 503, message: 'Sample task list unavailable.' };
+    }
     if (active === 'checklist' && method === 'GET' && route === '/admin/mobile/v1/application-documents') {
       select('online');
       return { error: 403, message: 'Sample checklist access changed.' };
@@ -181,6 +189,16 @@ async function runPreview(port, rehearseCsv = false) {
         ...(n===32?{stage:'Lost'}:{}),...(n===30?{nextFollowUp:'2030-01-01T10:00:00Z'}:{})});
     }
   }
+  // Only an explicit isolated preview can add pages. CSV staging stays ephemeral-only.
+  const taskPages = Boolean(process.send) && process.argv.includes('--task-pages');
+  if (taskPages) {
+    const row = stores.tasks.get('task-B');
+    for (let n=1; n<=34; n++) {
+      const id='queued-'+String(n).padStart(2,'0');
+      stores.tasks.set(id, {...row, $id:id, title:'Review sample '+n, taskType:'Email',
+        dueAt:new Date(Date.now()-(100-n)*60_000).toISOString()});
+    }
+  }
   const connection = previewConnection();
   const provider = previewAppwrite({
     stores,
@@ -224,6 +242,8 @@ async function runPreview(port, rehearseCsv = false) {
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
+      ...(taskPages && { CRM_TASK_DETAILS_ENABLED: 'true', CRM_TASK_CLASSIFICATION_FILTER_ENABLED: 'true',
+        CRM_TASK_DELEGATION_ENABLED:'true', CRM_TASK_OWNER_FILTER_ENABLED:'true' }),
     });
     // Only the automated child can stage files. Nothing in the interactive
     // browser or Expo preview can start a job, even via HTTP.

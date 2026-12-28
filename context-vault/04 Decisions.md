@@ -1,8 +1,12 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # Decisions
+
+## Follow-up return and drafts · 28 December
+
+Keep a validated task scope instead of accepting arbitrary destinations. Do not carry names, contact searches or unsaved text in storage or links. An expired window renews on page one. If a task moves, announce the change instead of selecting a different task. Web outcome and delegation forms prevent competing writes while one has a draft. A separate Staff read after confirmation can be retried safely. See [[Sessions/2026-12-28-follow-up-return]].
 
 ## Task totals are scoped · 26 December
 

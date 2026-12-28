@@ -73,3 +73,12 @@ Lost replies are simulated **after** a successful save. Do not create a second i
 ## Espo arrivals
 
 The local preview creates its own fictional blocked Espo comparison outside the checkout. As an owner or admin, open Review lead CSV and expand Comparison details. The four new arrivals and two historical gaps are synthetic. Other roles cannot retrieve the report. Preview starts no sync reader and has no access to a real migration journal.
+
+## Check follow-up navigation and recovery
+
+After building the CRM, run `npm run preview:paired -- --task-pages` from the web checkout. The extra pages, enabled task options and example assignments exist only in the local preview process. Close the normal preview first. The automated web check is included in `npm run preview:leads`.
+
+1. Choose the sample owner in Staff. Open **Overdue**, filter by **Email**, go to the second page and open a sample task. Use **Open enquiry follow-ups** and then Back. Confirm the same day, selected filters, row and page. Try hardware Back with unsaved text and keep editing.
+2. Complete one sample task. In the local preview browser open **Test Android recovery** and choose **Fail one task list read** before closing the editor. Return to the list. The confirmation and **Retry list** should appear together. Retry once. Verify the total fell by one, the task left the page and its recorded outcome appears once in history.
+3. On the web, use a filtered page, visit an enquiry, then use browser Back. Compare the focused link and scroll position. Repeat using a task, its linked enquiry and the labelled Back link. Check a completed record separately.
+4. Stop the launcher with Control-C. This discards sample writes. The exercise never grants access to a live account or starts an importer.

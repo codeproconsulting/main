@@ -1,5 +1,9 @@
 # ProConsulting • Web interface specification
 
+## W040 and W041 · Return to a follow-up · 28 December
+
+Use [[Sessions/2026-12-28-follow-up-return|the source checkpoint]] and the [preview exercise](../docs/PAIRED-PREVIEW.md#check-follow-up-navigation-and-recovery). Keep the selected scope and control when inspecting a task or enquiry. If the row moved, focus the notice. Do not let a different form submit over an unsaved outcome. Test Escape, Keep editing and Discard and leave with the keyboard. Restrict task-only contact access. These changes do not constitute acceptance of all W4 screens.
+
 **Jump to** · [[#Design reasoning to apply on every card|Design reasoning to apply on every card]] · [[#How to use each execution card|How to use each execution card]] · [[#W1 Shell and first screen|W1]] · [[#W2 Finance|W2]] · [[#W3 Enquiries and high-risk administration|W3]] · [[#W4 Scheduling, team work and cases|W4]] · [[#W5 Reporting, people and setup|W5]] · [[#W6 Publishing|W6]] · [[#W7 Public website • separate approval|W7]] · [[#W8 Acceptance and continuation|W8]]
 
 15 December 2026 · UI-W · W0 and W1 approved and paused · [[Session Wall]]

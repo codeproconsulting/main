@@ -1,8 +1,12 @@
 ---
 tags: [data, permissions, appwrite]
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 # Data and permissions
+
+## Task access and return · 28 December
+
+Use current lead access under the existing contact check to compute `enquiryAvailable`. A task-only grant can reveal the permitted contact for that task without enabling the enquiry shortcut or history. The enquiry endpoint reauthorizes every visit. Queue context cannot grant access. Recheck identity and generation between reads and drop outdated Staff results. No drafts or extra task contacts are added to durable storage. [[Sessions/2026-12-28-follow-up-return]]
 
 ## Follow-up totals · 26 December
 

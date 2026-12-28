@@ -165,3 +165,15 @@ test('application simulations affect only the chosen mobile operation once', () 
   assert.equal(control.plan(path+'-documents','GET').error,403);
   assert.equal(control.plan(path+'-documents','GET'),undefined);
 });
+
+test('one failed follow-up refresh leaves the write, other reads and the next retry alone', () => {
+  const connection = previewConnection();
+  assert.equal(connection.select('taskList'), true);
+  const list = '/admin/mobile/v1/follow-ups';
+  assert.equal(connection.plan(list,'POST'), undefined);
+  assert.equal(connection.plan('/admin/mobile/v1/workspace','GET'), undefined);
+  assert.equal(connection.plan('/admin/tasks','GET'), undefined);
+  assert.equal(connection.plan(list,'GET').error,503);
+  assert.equal(connection.plan(list,'GET'),undefined);
+  assert.equal(connection.mode(),'online');
+});

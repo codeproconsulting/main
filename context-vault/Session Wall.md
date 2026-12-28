@@ -3,42 +3,41 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-26-follow-up-totals]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-28-follow-up-return]].
 
 ## Resume here
 
-**Session:** 2026-12-26-follow-up-totals
+**Session:** 2026-12-28-follow-up-return
 
-**Active feature:** CRM-FOLLOW-UP-TOTALS-01
+**Active feature:** CRM-FOLLOW-UP-RETURN-01
 
 **State:** completed
 
-**Objective:** Show accessible task totals beyond the first page and open the matching queue in the web CRM and Staff.
+**Objective:** Let staff open a task or its enquiry and safely resume the same filtered list after edits on web and Staff.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- Open tasks, overdue and next 24 hours, scoped counts with transparent limits, preserved filters and a stable time boundary on both platforms.
+- Open, historical and scoped follow-up navigation, restoring page, time and position, changed results and save confirmation.
 
 ## Out of scope
 
-- No task mutation, changes to team-only queues, changes to production flags, phone publication or live data writes.
+- No new task grants, schema or deployment changes, real data operations, publications or external messages.
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TOTALS | Prove multi-page counts, date boundaries and existing classification and owner filters. | passed | Multi-page, exact cutoff and end boundary, owner, unassigned, legacy and classification tests passed. Bounded counts show a minimum. |
-| ACCESS | Exclude stale and missing parents, protect delegation and reject changed or unsupported access. | passed | Current parent ownership, grant revocation, missing parents, access change and unsupported roles checked with synthetic data. |
-| WEB | Review dashboard totals, matching queue links, time boundary, partial results and no-results states. | passed | Overview render, matching dashboard links, empty results, Refresh times and 476 browser views checked. See the 28 December journal. |
-| STAFF | Provide accessible Today and Tasks counts using the same filters, with safe fallback on old servers and while offline. | passed | Android preview opened all three queues and returned to Overdue. Clock and refresh tests, old service, saved rows and paired API checks passed. |
-| VERIFY | Run feature and repository checks and record release boundaries. | passed | Saved web fingerprint matches the typecheck, 1244 tests and build. Staff passed types, lint, 689 tests, Android compatibility and both exports. Target checks are separate. |
+| QUEUE | Return from a task and enquiry with valid list scope, filters and time. Restore position on web and handle a missing row. | passed | Synthetic browser returned to the filtered second page and restored scroll and focus through task and linked enquiry. A moved task showed a notice and history remained accessible. |
+| SAFETY | Reject unsupported origins and stale cutoffs safely. Preserve existing permissions, draft guards and unrelated return routes. | passed | Scope, permission and malformed return tests passed. An expired cutoff restarted without replay. Browser coverage verified Escape, Keep editing, discard without a request and a single completion. |
+| STAFF | Keep Staff filters and section-aware Back labels, reconcile successful writes and distinguish refresh failures from unsaved work. | passed | Staff main c82f905f. Synthetic API 36 restored page two, retried the failed read only and showed the newly scheduled task after a protected draft. |
+| VERIFY | Exercise synthetic browser and Staff workflows, typecheck, tests, build, mobile exports and release compatibility. | passed | CRM typecheck, 1,250 tests, build, lead flow, 476 layout views and paired preview passed. Staff typecheck, lint, 699 tests, preflight and both platform exports passed. |
 
 ## Exact next actions
 
-1. Keep the selected follow-up queue and row when inspecting a task or linked enquiry. Restore focus safely when a result moves. Keep the Staff list current after an edit and preserve its selected date window.
-   Files: `app/admin/tasks.tsx`, `app/admin/task-detail.tsx`, `app/admin/lead.tsx`, `../Proconsulting-App/src/NativeWorkspace.tsx`
+1. Complete W042 and M015 reminder inbox. Find older unread reminders within the current access scope. Confirm a read separately from refreshing or completing work, and restore focus.
+   Files: `app/admin/notifications.tsx`, `app/admin/notifications.server.ts`, `../Proconsulting-App/src/Reminders.tsx`
 
 2. Operator follow-up. Use [[Hermes Production Activation]] to recheck the exact reviewed heads, preserve live settings and data, then verify the releases independently. Confirm both live headers, release jobs, unchanged replay and rollback state. This requires the VPS operator.
    Files: `context-vault/Hermes Production Activation.md`, `deploy/HERMES-CICD.md`, `deploy/DELIVERY.md`
@@ -60,9 +59,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-26T18:29:38.618Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MNstTH/typecheck.log`
-- **passed**: `npm run test` (2026-12-26T18:30:45.882Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MNstTH/test.log`
-- **passed**: `npm run build` (2026-12-26T18:30:53.452Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-MNstTH/build.log`
+- **passed**: `npm run typecheck` (2026-12-28T08:36:29.396Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xUhntw/typecheck.log`
+- **passed**: `npm run test` (2026-12-28T08:37:38.359Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xUhntw/test.log`
+- **passed**: `npm run build` (2026-12-28T08:37:46.202Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-xUhntw/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -70,7 +69,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 
 - **gitBranch**: CRM source on crm-workspace. Website main 293c5689 and CRM production 67e9ae43 are separate reviewed revisions. Staff uses its own main.
 - **mobileDashboardDesign**: Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.
-- **nativeSource**: Staff main fb8b2046 pushed. Preview 1.0.5 build 7 guard passed. No publication.
+- **nativeSource**: Staff main c82f905f. API 36 synthetic preview and local exports passed. No update or binary published.
 - **emulatorControl**: Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.
 - **production**: No traffic change by this session. The website and CRM login responded with HTTP 200. Both delivery endpoints returned 404 with no live revision confirmed. The last operator report described a detached CRM. Preserve its local notes and discover current target state on the VPS.
 - **documentEmail**: Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.
@@ -86,6 +85,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **enquiryReview**: Local web and Staff acceptance passed using fictional records. Target and signed-device pilot remain open.
 - **delivery**: Website main 293c5689 and CRM production 67e9ae43 passed GitHub verification and Ubuntu rehearsal. The CRM workspace also passed signed identity verification. Both production jobs skipped release. The one-time VPS installation and independent live checks remain with the operator.
 - **enquiryReminders**: CRM workspace ec638a09 and Staff main 91f36c4 pushed. Local checks passed. No feature promotion, publication or live data changes.
-- **followUpTotals**: Local acceptance and paired checks passed. Target query support, signed pilot and production activation remain unverified.
+- **followUpTotals**: CRM 12ac1e6c and Staff fb8b2046 pushed. Hosted CRM run 52246827544 passed verification, identity and rehearsal. Release skipped.
+- **followUpReturn**: Source and local acceptance only. Validate the time and read permissions on the eventual target release.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -732,3 +732,13 @@
 @media(max-width:360px) {
   .task-window-links a {font-size:11px}
 }
+
+/* Leave room for the compact header when returning to a task. */
+.crm-followup, .crm-followup a[id], #follow-up-return-status { scroll-margin-block: 5rem; }
+.crm-followup:focus-visible, #follow-up-return-status:focus-visible { outline: 2px solid var(--crm-blue); outline-offset: -3px; }
+
+/* Keep the task outcome separate from delegation and repair drafts. */
+.crm-shell .task-edit-fields { display:grid; min-width:0; gap:16px; border:0; padding:0; margin:0 }
+.crm-shell .task-edit-fields > button { justify-self:start }
+.crm-shell .task-edit-fields:disabled { opacity:.65 }
+.crm-shell .task-draft-controls { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:14px; color:var(--crm-blue) }

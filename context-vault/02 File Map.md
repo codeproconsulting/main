@@ -1,8 +1,14 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # File map
+
+## Follow-up continuity · 28 December
+
+- `app/admin/task-return.server.ts` validates scopes. `task-place.tsx`, `layout.tsx`, `tasks.tsx`, `task-detail.tsx` and `lead.tsx` reconstruct the path, position and fallback. `task-draft.tsx`, `task-action-form.tsx` and `team-lead-followups.tsx` coordinate unsaved work.
+- `app/admin/task-delegation.server.ts` and `mobile-api.ts` distinguish an independent enquiry visit from a limited task grant. Staff uses `src/task-queue.ts`, `NativeWorkspace.tsx`, `FollowUpEditor.tsx`, `ui/WorkLists.tsx` and `mobile-api.ts`.
+- [Paired exercise](../docs/PAIRED-PREVIEW.md#check-follow-up-navigation-and-recovery) · `tests/task-return.test.mjs` · `scripts/check-task-return.mjs` · [[Sessions/2026-12-28-follow-up-return]].
 
 ## Follow-up counts · 26 December
 
