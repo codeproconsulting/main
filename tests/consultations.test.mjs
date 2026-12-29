@@ -156,3 +156,23 @@ test('recorded country totals and filtered session list agree after the enquiry 
    else process.env.CRM_CONSULTATION_SUMMARY_ENABLED=previous;
  }
 });
+
+test('a selected session is tied to its enquiry, eligible credit and current access regardless of history page',async()=>{
+ const row=await service.recordConsultation(manager,'lead-one',form());
+ const page=await service.leadConsultations(counselor,'lead-one',2,row.$id);
+ assert.equal(page.history.documents.length,0);
+ assert.deepEqual(page.pinned,{id:row.$id,destination:'Germany',counselorName:counselor.name,heldOn:'2026-01-01'});
+ records.leads.set('unrelated',{$id:'unrelated',owner:counselor.$id,name:'Sample'});
+ assert.equal((await service.leadConsultations(manager,'unrelated',1,row.$id)).pinned,undefined);
+ await assert.rejects(()=>service.leadConsultations(counselor,'lead-one',1,'../invalid'),status(400));
+ records.leads.get('lead-one').owner=foreign.$id;
+ await assert.rejects(()=>service.leadConsultations(counselor,'lead-one',1,row.$id),status(403));
+ assert.equal((await service.leadConsultations(foreign,'lead-one',1,row.$id)).pinned,undefined);
+ assert.equal((await service.leadConsultations(manager,'lead-one',1,row.$id)).pinned.counselorName,counselor.name);
+});
+
+test('duplicate, overlong and ambiguous consultation filters fail instead of silently broadening the search',async()=>{
+ for(const filter of ['destination='+('a'.repeat(101)),'from=2026-02-29','from=2026-05-01&through=2026-01-01','destination=Germany&destination=Italy','counselor=a&counselor=b','after=abc&after=def','summary=1&summary=0']){
+   await assert.rejects(()=>service.consultationReport(manager,new URLSearchParams(filter)),status(400));
+ }
+});

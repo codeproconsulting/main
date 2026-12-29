@@ -88,6 +88,8 @@ export default [
     route("reports", "admin/reports.tsx"),
     route("reports/lost-reasons.csv", "admin/lost-reason-export.ts"),
     route("reports/lost-reasons", "admin/lost-reason-page.tsx"),
+    route("reports/consultations.csv", "admin/consultation-export.ts"),
+    route("my-consultations.csv", "admin/my-consultation-export.ts"),
     route("reports/consultations", "admin/consultation-report.tsx"),
     route("my-consultations", "admin/my-consultations.tsx"),
     route("reports/workload", "admin/workload-report.tsx"),

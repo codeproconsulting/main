@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # File map
 
+29 December · [[Sessions/2026-12-29-consultation-return]]. `app/admin/consultation-navigation.ts` builds local report and enquiry links. `consultation-results.tsx` renders both reports. `consultation-export.ts` and `my-consultation-export.ts` serve authenticated downloads through `app/routes.ts`. `consultations.server.ts`, `consultations.tsx`, `lead.tsx` and `mobile-api.ts` handle the scoped selection. `scripts/check-consultations.mjs` exercises the real browser routes using the fictional records in `tests/helpers/paired-preview.mjs`. Staff uses `src/ConsultationWorkspace.tsx` and the existing `NativeWorkspace` and `Consultations` screens.
+
 ## Application deadlines and case return · 29 December
 
 | Area | Implementation |

@@ -3,23 +3,23 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-28-application-deadlines]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-29-consultation-return]].
 
 ## Resume here
 
-**Session:** 2026-12-28-application-deadlines
+**Session:** 2026-12-29-consultation-return
 
-**Active feature:** CRM-APPLICATION-DEADLINES-01
+**Active feature:** CRM-CONSULTATION-RETURN-01
 
 **State:** completed
 
-**Objective:** Locate the right application and deadline in CRM and Staff, preserve return across case tools and refresh the schedule after confirmation.
+**Objective:** Compare recorded consultations by period, counsellor and destination. Open a dated session and return to the same report on web and Staff.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- W047–W051 and M018. Scoped application filters, directory and case return, separate drafts and reviewer settings, checklist, tracking, linked tasks and Staff agenda refresh.
+- W052–W054 and M019–M020. Operational reports, consultation credit, personally eligible sessions, safe summary sharing and return navigation.
 
 ## Out of scope
 
@@ -29,16 +29,16 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| QUEUE | Apply stage and deadline filtering ahead of paging for current CRM and Staff clients. Handle unsupported queries, permissions and expiry. | passed | Stage and active time windows run before paging. API tests covered wrong owner, restricted scope, expired view, unavailable index and 403 with no fallback. Browser verified 28 overdue records across two pages. |
-| RETURN | Distinguish two cases for an enquiry and return from linked workflows or a selected partner. | passed | The browser restored the selected row on page two and the chosen partner after one creation. Two courses for one enquiry stayed distinct on Android. ADB Back reopened the correct case and linked task. |
-| TOOLS | Protect case drafts, keep reviewer and checklist changes independent and confirm the intended application. | passed | Browser checks covered template preview and cancellation, complete checklist, unavailable reviewer, protected withdrawal, multiline tracking and linked follow-up. Native tests blocked wrong case or version, unconfirmed tracking and mismatched tasks. |
-| STAFF | Keep filters and context in memory, verify changes, update saved schedule after acknowledgement and handle older servers. | passed | Staff main 41110f03. API 36 paired preview confirmed case task creation, return and retained course after withdrawal in Today and Saved. Older contracts, refresh and private page search tested. No physical or signed-device claim. |
-| VERIFY | Run feature, project, preview and compatibility checks. Keep local, signed and target evidence separate. | passed | Final npm run session:verify passed typecheck, 1,258 tests and build. preview:leads, preview:layout (476 views and 8,456 measurements) and preview:check passed. Staff typecheck, lint, 736 tests, both exports and Android preview 1.0.5 (7) compatibility passed. Earlier test-loader, authorization order, duplicate key, label and import issues resolved. |
+| CREDIT | Verify recorded attribution, date and team boundaries after lead reassignment. | passed | Fictional comparison showed Germany 5 and Italy 3 for one counsellor, Germany 2 for another. Handoff kept management credit but personal Germany became 4. Team scope excluded the transferred enquiry. |
+| WEB | Open individual sessions from grouped results and restore filters, summary, selection and page on return. | passed | Three-role browser checks covered first and second pages, original summary, inclusive dates, deep links through history and enquiry, focus return and 320–1120 pixel widths. |
+| STAFF | Restore the report and selected session on Staff, including personal scope and native date entry. | passed | API 36 opened the original session from beyond page one. Date picker, draft guard, report row return, summary and second personal page passed. Tests covered revoked access and an older server. |
+| EXPORT | Keep current access and coverage checks ahead of full-period download or share. | passed | The initial web CSV response failed on the page route. Dedicated authenticated endpoints passed full-period checks for both scopes. Cancelled sharing on API 36. Simulated stale share confirmations, partial results and account changes were blocked. |
+| CHECKS | Verify both repositories and run a fictional paired preview. Keep deployment evidence separate. | passed | 1,265 CRM and 741 Staff tests passed without skips. Both typechecks, CRM build, lint, native compatibility, Android and iOS exports, browser workflows, 476 layouts and paired preview passed. |
 
 ## Exact next actions
 
-1. Next source workflow after this requested Git checkpoint: W052–W054 and M019–M020. Compare manager and personal consultation credit by period and destination, drill into the dated session and return to the same report. Verify existing attribution and role rules before filling gaps. Use fictional cases. Keep release acceptance separate.
-   Files: `app/admin/consultations.server.ts`, `app/admin/consultation-report.tsx`, `app/admin/my-consultations.tsx`, `../Proconsulting-App/src/ConsultationReport.tsx`, `../Proconsulting-App/src/PersonalConsultations.tsx`, `context-vault/Design/Mobile Dashboard Execution.md`, `context-vault/Web UI Redesign.md`
+1. Next approved reporting work after the Git checkpoint is W055 and M021–M023. Check coverage, unknown and partial results, month and source totals and scoped loss reasons. Reconcile aggregate CSV scope on both clients with fictional data before changing behaviour. Keep release checks separate.
+   Files: `app/admin/reports.server.ts`, `app/admin/reports.tsx`, `app/admin/lost-reason-page.tsx`, `../Proconsulting-App/src/ConnectionReport.tsx`, `../Proconsulting-App/src/IntakeReport.tsx`, `../Proconsulting-App/src/LostReasonReport.tsx`, `context-vault/Design/Mobile Dashboard Execution.md`, `context-vault/Web UI Redesign.md`
 
 2. Operator follow-up. Use [[Hermes Production Activation]] to recheck the exact reviewed heads, preserve live settings and data, then verify the releases independently. Confirm both live headers, release jobs, unchanged replay and rollback state. This requires the VPS operator.
    Files: `context-vault/Hermes Production Activation.md`, `deploy/HERMES-CICD.md`, `deploy/DELIVERY.md`
@@ -48,6 +48,7 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Known risks and unfinished work
 
+- Management and personal totals use different eligibility. Verify Appwrite filters, limits, current ownership and private CSV routes in staging. Keep personal summary and export controls separately gated. No signed handset or rollout evidence.
 - Verify target case-stage, owner, lead, deadline and task ordering queries on staging and verify a signed Staff pilot before promotion. Authenticated pushes and GitHub signing-key recognition are distinct.
 - Never pull into an active checkout. Confirm the true live intake, drain writes and preserve the real private store. Historical Git copies need separate owner remediation. Keep the prior public tag local.
 - Direct sheets have no stable external ID. Keep them distinct from the interrupted historical snapshot. Never import the same contact from Espo and a sheet without review.
@@ -61,9 +62,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-29T00:09:33.293Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mdfX8u/typecheck.log`
-- **passed**: `npm run test` (2026-12-29T00:10:52.334Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mdfX8u/test.log`
-- **passed**: `npm run build` (2026-12-29T00:11:00.953Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-mdfX8u/build.log`
+- **passed**: `npm run typecheck` (2026-12-29T00:45:14.222Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-b5T7LE/typecheck.log`
+- **passed**: `npm run test` (2026-12-29T00:46:24.420Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-b5T7LE/test.log`
+- **passed**: `npm run build` (2026-12-29T00:46:32.438Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-b5T7LE/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -92,6 +93,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **reminderInbox**: CRM 5a140109 and Staff a49986cc pushed. Hosted run 52269058592 passed verify, identity and rehearsal. Release skipped.
 - **overduePreview**: a181a103 passed hosted run 52272628717 verify, identity and rehearsal. Release skipped.
 - **appointmentAgenda**: CRM workspace 991e2b94 passed hosted run 52341861624. Staff f6590a7b pushed. Release skipped.
-- **applicationDeadlines**: Local acceptance complete. No production promotion, target query proof, signed pilot, schema change, worker or import. The GitHub signing badge requires separate signing-key recognition.
+- **applicationDeadlines**: CRM 74a6a3a7 and Staff 41110f03 signed with the requested identity and pushed. GitHub run 52415775860 verification, identity and Ubuntu rehearsal passed. Release skipped.
+- **consultationReturn**: Staff cbcc60f5 signed and confirmed on its remote. CRM workspace source checked locally. No production deployment, Appwrite change or Staff distribution. Live permissions, indexes, proxy and signed pilot unverified.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

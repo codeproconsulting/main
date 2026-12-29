@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Git and background work
 
+29 December · The application checkpoint at `74a6a3a7` and Staff `41110f03` used the requested SSH signing identity. [Hosted workflow 52415775860](https://github.com/codeproconsulting/main/actions/runs/52415775860) passed verification, identity checks and the Ubuntu rehearsal. Release was skipped. The following Staff report checkpoint `cbcc60f5` is also signed and confirmed on its remote. See [[Sessions/2026-12-29-consultation-return]].
+
 ## Project author and signing · 29 December
 
 Use `vzyree619` for new commits in both projects. Local Git configuration in each repository now selects the project author and SSH key. The two author maps preserve published commit IDs. Git mailmap-aware history resolves 745 earlier CRM and 463 earlier Staff commits on the checked branches. GitHub can still associate raw historical objects with the old account. Do not rewrite protected shared history. The CRM identity checkpoint `562580bb` passed [hosted verification](https://github.com/codeproconsulting/main/actions/runs/52409561376) with release skipped. The Staff identity checkpoint was `4b1f0c65`. Local SSH verification passed. GitHub identified the requested account but did not recognise the key as a signing key when checked. Authentication and signature verification are separate.

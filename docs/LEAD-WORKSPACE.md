@@ -140,3 +140,11 @@ Staff keeps search and filter position in memory. **Search this page** matches o
 ### Case tracking and linked tasks
 
 Check the institution, course, intake and reference on the case before editing. Tracking details preserve line breaks. Saving the next action as text does not schedule a reminder. Open case follow-ups to set the task title and due time. The CRM can open the enquiry's other open tasks when that permission is available. A restricted manager uses the team tools. In Staff, opening a linked task retains its case page. If a new task is acknowledged, use **Open created follow-up** to inspect it. If confirmation fails, keep the draft and check history before retrying.
+
+## Find consultation credit
+
+In **Operational reports → Consultation tracking**, set the inclusive dates, destination or recorded counsellor. **Compare credit** groups completed sessions. If a counsellor held five Germany sessions and three Italy sessions, that is eight sessions even if a customer attended twice. A change of enquiry owner does not transfer credit. A team manager sees their team’s current enquiries.
+
+Select **View sessions** and then an enquiry. The selected consultation is shown above history, even when it is older than the first page. **View enquiry** opens the full record. Use **Back to consultation report** to restore the filtered page. **Back to all matching groups** returns to the prior comparison. If ownership or access changed, refresh the report.
+
+Counsellors use **My consultations → Summarize by destination** for their own credit on enquiries still assigned to them. This can be smaller than historical management credit. **Download summary CSV** covers the entire applied period. Personal files contain destination counts. Management files include counsellor names and references. Downloads require complete results and enabled access. Narrow the dates if the coverage warning appears.

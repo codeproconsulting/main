@@ -1362,6 +1362,12 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const nextHistory = await (await send("consultations?id=owned&page=2",auth)).json();
     assert.equal(nextHistory.history.length,1);
     assert.equal(nextHistory.hasMore,false);
+    const pin = consultations[0].$id;
+    const focus = await (await send("consultations?id=owned&page=2&selected="+pin,auth)).json();
+    assert.deepEqual(focus.pinned,{id:pin,destination:"Germany",counselorName:"Synthetic counselor",heldOn:"2026-01-01"});
+    assert.equal((await send('consultations?id=owned&selected=one&selected=two',auth)).status,400);
+    assert.equal((await send('consultations?id=owned&selected=..',auth)).status,400);
+    assert.equal((await (await send('consultations?id=owned&selected=absent',auth)).json()).pinned,undefined);
     leads[0].owner = "other";
     assert.equal((await send("consultations?id=owned",auth)).status,403);
     assert.equal((await receipt(reference)).status,403);

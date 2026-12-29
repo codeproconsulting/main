@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Architecture
 
+29 December · [[Sessions/2026-12-29-consultation-return]] uses one consultation results view per client. The web loaders preserve separate management and personal policies. Local links rebuild the filter, original group and cursor or page. The lead history read may include one verified session from a different page. Dedicated CSV routes reuse the existing audited exports. Staff rechecks the list and any open summary when returning and keeps report state in memory.
+
 ## Application queue and agenda · 29 December
 
 [[Sessions/2026-12-28-application-deadlines]] shares the scope and deadline query between the CRM route and the opted-in Staff endpoint. The server applies assignment, stage and time constraints before page selection, checks current parent access, then exposes a small case summary. Restricted teams use an independent cursor. The time anchor stabilizes the window for an hour. It never freezes permissions or record state.

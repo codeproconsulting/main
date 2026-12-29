@@ -114,3 +114,9 @@ After building the CRM, run `node scripts/open-paired-preview.mjs --case-pages` 
 Use the owner role. Follow an overdue entry on page two, cancel a proposed template, then apply a matching one and check the return focus. Check reminder eligibility before and after withdrawing one of the future cases. Verify the second course is still visible. As a restricted manager, check that scope and new-record actions stay restricted. `node scripts/check-cases.mjs` runs the browser scenarios in isolation and `npm run preview:leads` includes them. No preview authorizes a production change or sends a customer message.
 
 In the same case test, save two lines of conditions, schedule an internal follow-up and open it. The task's return link should keep the case page, application filters and selected application. The next-action note alone must never schedule work.
+
+## Consultation credit and return
+
+After a current CRM build, run `npm run preview:paired -- --consultation-pages`. Add `--web-only` for a browser session without the emulator. The preview seeds 37 fictional sessions. Owner sees all 37. The restricted manager sees 36 on the team web report. Counsellor sees 34 on enquiries still assigned to them. For 1 through 8 February 2026, select Preview Counsellor. Check Germany 5 and Italy 3, with Germany 2 for Preview Adviser when the staff filter is removed. The personal Germany count is 4.
+
+Open a session from an Italy group and return. Check that session date, filters, selected row, summary and original page remain reachable. On a personal report compare the second page of 9 with the total of 34. Cancel any share prompt. The disposable browser rehearsal `node scripts/check-consultations.mjs` uses an ephemeral local server and checks both authenticated CSV responses.

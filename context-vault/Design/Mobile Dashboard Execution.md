@@ -5,6 +5,8 @@ status: implementation
 ---
 # ProConsulting mobile dashboard
 
+29 December · M019–M020 in [[../Sessions/2026-12-29-consultation-return]] use the shared report, compact filter controls, day picker, recorded credit and per-session return. Restore a fresh selection after opening an enquiry. Reset personal state on account changes. Current ownership limits personal and team reporting. Keep direct management access on Staff separate from the restricted team web report.
+
 29 December · M018 was exercised on API 36 with separate applications for the same enquiry. Use one case tool at a time with the institution, enquiry, course, intake and reference above it. Keep the progress change review and reminder pickers independent. Check the return from the created task, the case filter, and the remaining Saved deadline after closure. [[../Sessions/2026-12-28-application-deadlines]] records the source checkpoint and target limits.
 
 28 December · M016–M017 in [[../Sessions/2026-12-28-appointment-agenda]] cover booking, the selected day, a meeting in progress, filtered saved dates and automatic refresh. Signed client acceptance remains separate. Follow [[../Session Wall]] for continuation.

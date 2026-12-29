@@ -199,6 +199,22 @@ async function runPreview(port, rehearseCsv = false) {
     }
   }
   // Only an explicit isolated preview can add pages. CSV staging stays ephemeral-only.
+  const consultationPages = Boolean(process.send) && process.argv.includes('--consultation-pages');
+  if (consultationPages) {
+    const seed = stores.consultations.get('meeting-A');
+    stores.consultations.clear();
+    const second = 'sample-reviewer';
+    stores.staff.set(second,{...stores.staff.get(seed.counselor),$id:second,name:'Preview Adviser'});
+    const add = (i, destination, heldOn, leadId='enquiry-A', counselor=seed.counselor) => {
+      const $id = 'review-'+String(i).padStart(3,'0');
+      stores.consultations.set($id,{...seed,$id,leadId,counselor,counselorName:stores.staff.get(counselor).name,
+        destination,destinationKey:destination.toLowerCase(),heldOn});
+    };
+    // The original counsellor has 5 + 3 credits. Only 4 + 3 are still personally owned.
+    for(let n=1;n<=8;n++)add(n,n<=5?'Germany':'Italy','2026-02-0'+n,n===5?'enquiry-B':'enquiry-A');
+    for(let n=9;n<=10;n++)add(n,'Germany','2026-02-06','enquiry-A',second);
+    for(let n=11;n<=37;n++)add(n,'Portugal','2026-03-'+String(n-10).padStart(2,'0'));
+  }
   const casePages = Boolean(process.send) && process.argv.includes('--case-pages');
   if (casePages) {
     const seed = stores.cases.get('application-B');
@@ -314,6 +330,8 @@ async function runPreview(port, rehearseCsv = false) {
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
+      ...(consultationPages && {CRM_CONSULTATION_SUMMARY_ENABLED:'true',CRM_PERSONAL_CONSULTATIONS_ENABLED:'true',
+        CRM_PERSONAL_CONSULTATION_SUMMARY_ENABLED:'true', CRM_PERSONAL_CONSULTATION_SUMMARY_EXPORT_ENABLED:'true'}),
       ...(casePages && {CRM_CASE_CHECKLISTS_ENABLED:'true',CRM_MOBILE_CASE_CHECKLISTS_ENABLED:'true',
         CRM_DOCUMENT_FOLLOWUPS_ENABLED:'true',CRM_CASE_FOLLOWUPS_ENABLED:'true',CRM_MOBILE_CASE_FOLLOWUPS_ENABLED:'true',
         CRM_CASE_TRACKING_ENABLED:'true',CRM_MOBILE_CASE_TRACKING_ENABLED:'true',

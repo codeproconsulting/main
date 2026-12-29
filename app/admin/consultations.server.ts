@@ -95,7 +95,9 @@ export async function checkConsultation(staff: Staff, leadId: string, submission
   } };
 }
 
-export async function leadConsultations(staff: Staff, leadId: string, page: number) {
+export async function leadConsultations(staff: Staff, leadId: string, page: number, selected = "") {
+  if (selected && !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(selected))
+    throw new Response("Invalid consultation reference.", { status: 400 });
   allow(staff.active && canUseCRM(staff));
   const lead = await leadFor(staff, leadId);
   const teamScoped = isRestrictedManager(staff);
@@ -103,9 +105,25 @@ export async function leadConsultations(staff: Staff, leadId: string, page: numb
     listConsultations([query("equal", "leadId", [leadId])], page),
     teamScoped ? consultationStaff(staff.teamId) : canManage(staff) ? consultationStaff() : Promise.resolve([staff]),
   ]);
+  // A report can point to an older session beyond the first history page.
+  // Constrain the lookup to this enquiry and recheck access after the read.
+  let focus = selected ? history.documents.find(row => row.$id === selected) : undefined;
+  if (selected && !focus) {
+    const { documents } = await listDocuments<Consultation>(collection, [
+      query("equal", "leadId", [leadId]), query("equal", "$id", [selected]),
+      query("select", undefined, ["$id", "leadId", "counselor", "destination", "counselorName", "heldOn"]),
+      query("limit", undefined, [1]),
+    ]);
+    focus = documents[0];
+  }
+  const pinned = focus && focus.$id === selected && focus.leadId === leadId &&
+    (staff.role !== "counselor" || focus.counselor === staff.$id)
+    ? { id: focus.$id, destination: focus.destination, counselorName: focus.counselorName, heldOn: focus.heldOn }
+    : undefined;
   await currentConsultationStaff(staff, leadId);
   return {
     teamScoped,
+    ...(pinned ? { pinned } : {}),
     lead: { id: lead.$id, name: lead.name, country: lead.country },
     history: teamScoped ? { total: history.total, documents: history.documents.map(({ $id, destination, counselorName, heldOn }) => ({ $id, destination, counselorName, heldOn })) } : history,
     people: people.filter(person => person.active && !person.revocationPending && (teamScoped ? person.role === "counselor" : canUseCRM(person))).map(person => ({ id: person.$id, name: person.name })),
@@ -168,7 +186,11 @@ export async function recordConsultation(staff: Staff, leadId: string, form: For
 }
 
 function consultationFilters(params:URLSearchParams){
-  const destination = (params.get("destination") ?? "").trim().slice(0, 100);
+  const destination = (params.get("destination") ?? "").trim();
+  if (["destination","counselor","from","through","page","after","summary","export"].some(key=>params.getAll(key).length>1)
+      || destination.length > 100 || /[\x00-\x1F\x7F]/.test(destination)) {
+    throw new Response("Invalid consultation filter.", { status: 400 });
+  }
   const key = destinationKey(destination);
   const counselor = params.get("counselor") ?? "";
   if (key.length > 100 || (counselor && !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(counselor))) {
@@ -218,7 +240,7 @@ export async function consultationReport(staff: Staff, params: URLSearchParams) 
     })),
     total: history.total, page, destination, counselor, from, through, teamScoped, after,
     next: scoped?.next === visible.at(-1)?.$id ? scoped?.next ?? "" : "",
-    incomplete: Boolean(scoped?.incomplete || (scoped?.next && scoped.next !== visible.at(-1)?.$id)),
+    incomplete: Boolean(scoped?.incomplete || visible.length !== history.documents.length || (scoped?.next && scoped.next !== visible.at(-1)?.$id)),
     people: people.filter(person => !teamScoped || person.role === "counselor")
       .map(person => ({ id: person.$id, name: person.name })),
   };

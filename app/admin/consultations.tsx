@@ -11,13 +11,17 @@ import {
   recordConsultation,
 } from "./consultations.server";
 import { ActionError, Back, Empty, PageHeading } from "./ui";
+import { enquiryUrl, historyOrigin, historyUrl, reportUrl } from "./consultation-navigation";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   const staff = await requireStaff(request, true);
-  const page = consultationPage(new URL(request.url).searchParams);
-  const result = await leadConsultations(staff, params.id!, page);
+  const query = new URL(request.url).searchParams;
+  const page = consultationPage(query);
+  const origin = historyOrigin(query, staff.role, staff.managerScope === "team");
+  const result = await leadConsultations(staff, params.id!, page, origin?.selected);
   return {
     ...result,
+    origin,
     history: {
       total: result.history.total,
       documents: result.history.documents.map(({ $id, destination, counselorName, heldOn }) => ({
@@ -62,7 +66,10 @@ export async function action({ request, params }: ActionFunctionArgs) {
     if (intent !== "record" && intent !== null)
       return reply({ error: "Unknown consultation action.", invalid: true }, 400);
     await recordConsultation(staff, params.id!, form);
-    if (intent === null) return redirect(`/admin/leads/${encodeURIComponent(params.id!)}/consultations`);
+    if (intent === null) {
+      const origin = historyOrigin(new URL(request.url).searchParams, staff.role, staff.managerScope === "team");
+      return redirect(historyUrl(params.id!, origin));
+    }
     const result = await checkConsultation(staff, params.id!, submissionId);
     return result.status === "recorded" ? reply({ record: result.record }) : reply({ unconfirmed: true });
   } catch (error) {
@@ -343,15 +350,22 @@ function LogConsultation({ context }: { context: ReturnType<typeof useLoaderData
 
 export default function Consultations() {
   const context = useLoaderData<typeof loader>();
-  const { lead, history, page, pageSize, attemptKey } = context;
+  const { lead, history, page, pageSize, attemptKey, origin, pinned } = context;
   return (
     <>
-      <Back to={`/admin/leads/${lead.id}`}>Back to {lead.name}</Back>
+      {origin ? <Back to={reportUrl(origin)}>{origin.kind === "personal" ? "Back to my consultations" : "Back to consultation report"}</Back>
+        : <Back to={`/admin/leads/${lead.id}`}>Back to {lead.name}</Back>}
       <PageHeading
         eyebrow="ENQUIRY HISTORY"
         title="Consultations"
         description={`Completed consultations for ${lead.name}.`}
       />
+      {origin && <section className="crm-panel crm-padded crm-case-context" aria-label="Selected consultation">
+        <h2>Selected consultation</h2>
+        {pinned ? <p>{pinned.destination} · {pinned.heldOn} · {pinned.counselorName}</p>
+          : <p role="status">This session is no longer available for this enquiry. Return to the report for current results.</p>}
+        <Link to={enquiryUrl(lead.id, origin)}>View enquiry</Link>
+      </section>}
       <LogConsultation key={attemptKey} context={context} />
       <section className="crm-panel crm-padded">
         <h2>Consultation history</h2>
@@ -359,7 +373,7 @@ export default function Consultations() {
           <Empty title="No consultations on this page">Completed sessions appear here when logged.</Empty>
         )}
         {history.documents.map((row) => (
-          <div className="crm-list-row" key={row.$id}>
+          <div className={row.$id === pinned?.id ? "crm-list-row crm-case-current" : "crm-list-row"} key={row.$id}>
             <strong className="flex-1">{row.destination}</strong>
             <span>
               {row.counselorName} · {row.heldOn}
@@ -371,8 +385,8 @@ export default function Consultations() {
             {history.total} consultations · Page {page}
           </span>
           <div>
-            {page > 1 && <Link to={`?page=${page - 1}`}>Previous</Link>}{" "}
-            {page < 10_000 && page * pageSize < history.total && <Link to={`?page=${page + 1}`}>Next</Link>}
+            {page > 1 && <Link to={historyUrl(lead.id, origin, page - 1)}>Previous</Link>}{" "}
+            {page < 10_000 && page * pageSize < history.total && <Link to={historyUrl(lead.id, origin, page + 1)}>Next</Link>}
           </div>
         </div>
       </section>

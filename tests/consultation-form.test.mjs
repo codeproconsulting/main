@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 import Module from 'node:module';
+import * as navigation from '../app/admin/consultation-navigation.ts';
 
 const id = 'd21265d0-363f-4a4c-b777-000000000001';
 const leadId = 'test';
@@ -44,7 +45,7 @@ function build() {
     },
   };
   m.require = (name) =>
-    name === './auth.server'
+    name === './consultation-navigation' ? navigation : name === './auth.server'
       ? {
           requireStaff: async () => staff,
           sameOrigin: (request) => {
@@ -164,7 +165,7 @@ test('the same browser tab can recover a lost reply without persisting or resend
   m.paths = Module._nodeModulePaths(process.cwd());
   const original = m.require.bind(m);
   m.require = (name) =>
-    name === 'react-router'
+    name === './consultation-navigation' ? navigation : name === 'react-router'
       ? router
       : name === './ui'
         ? { Back: 'div', PageHeading: 'div', Empty: 'span', ActionError: 'span' }

@@ -856,9 +856,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "consultations") {
       const staff = await mobileStaff(request);
-      const page = consultationPage(new URL(request.url).searchParams);
-      const result = await leadConsultations(staff, recordId(request), page);
+      const search = new URL(request.url).searchParams;
+      const page = consultationPage(search);
+      if (search.getAll("selected").length > 1) return reply({error:"Invalid consultation reference."},400);
+      const result = await leadConsultations(staff, recordId(request), page, search.get("selected") ?? "");
       return reply({
+        ...(result.pinned ? { pinned:result.pinned } : {}),
         lead: result.lead, people: result.people, manager: result.manager, receiptAvailable: true,
         history: result.history.documents.map(({ $id, destination, counselorName, heldOn }) => ({ id: $id, destination, counselorName, heldOn })),
         page, hasMore: page < 10_000 && page * consultationPageSize < result.history.total,
