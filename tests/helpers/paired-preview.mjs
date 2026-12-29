@@ -202,7 +202,10 @@ async function runPreview(port, rehearseCsv = false) {
   const reviewPages = Boolean(process.send) && process.argv.includes('--review-pages');
   if (reviewPages){
     const seed=stores.leads.get('enquiry-A');
-    const when=days=>new Date(Date.now()-days*86400000).toISOString();
+    // A single clock makes every creation-time tie intentional. Otherwise a
+    // millisecond boundary during setup changes which record lands on page two.
+    const reviewClock=Date.now();
+    const when=days=>new Date(reviewClock-days*86400000).toISOString();
     for(let n=1;n<=48;n++){
       const key=String(n).padStart(2,'0'),$id='review-'+key;
       const owner=n<=26?seed.owner:n===27?'':('owner-'+key);

@@ -40,7 +40,7 @@
       "id": "CHECKS",
       "description": "Verify the web routes, Staff app, emulator and source checks against fictional records.",
       "status": "passed",
-      "evidence": "CRM typecheck, 1,276 tests, build and all three previews passed. Staff typecheck, lint, 752 tests, both exports and Android preview compatibility passed. See the dated note for resolved test failures."
+      "evidence": "After the upstream preview timed out, selected a single fixture clock and verified both exact row IDs. Clean source typecheck, 1,276 tests, build and UTC owner transfer passed. Prior Staff and layout checks remain applicable."
     }
   ],
   "nextActions": [
@@ -122,32 +122,32 @@
     "applicationDeadlines": "CRM 74a6a3a7 and Staff 41110f03 signed with the requested identity and pushed. GitHub run 52415775860 verification, identity and Ubuntu rehearsal passed. Release skipped.",
     "consultationReturn": "CRM d4a5c5c3 and Staff cbcc60f5 signed and pushed. GitHub run 52419923310 passed verification, identity and Ubuntu rehearsal. Production skipped.",
     "operationalReports": "Staff d8a52150 and CRM 253cd89d signed and pushed. GitHub run 52426655339 passed verification, identity and Ubuntu rehearsal. Production skipped.",
-    "workloadReturn": "Local synthetic browser and Android API 36 acceptance passed. Staff dbb8030f confirmed upstream. Web checkpoint requires independent GitHub verification. No release or schema change."
+    "workloadReturn": "Staff dbb8030f and CRM 8bbda108 were pushed. GitHub run 52463626994 failed the workload paging preview and skipped release. The deterministic time fixture passed local checks, pending a new GitHub run."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-29T06:17:20.220Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-asIoLa/typecheck.log"
+      "checkedAt": "2026-12-29T06:28:27.841Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h7REHC/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-29T06:18:43.787Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-asIoLa/test.log"
+      "checkedAt": "2026-12-29T06:29:39.387Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h7REHC/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-29T06:18:52.140Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-asIoLa/build.log"
+      "checkedAt": "2026-12-29T06:29:47.814Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h7REHC/build.log"
     }
   ],
-  "updatedAt": "2026-12-29T06:20:53.015Z",
+  "updatedAt": "2026-12-29T06:30:05.117Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -730,5 +730,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "451fe942a56681162b5fc7b199f483c855fd0cc21199537f3ca2f863a49b0b78"
+  "verifiedSourceFingerprint": "c54022aa43c558681b5b07c37c5273bd631e190ce5ea4e293de97dd91a3b491b"
 }

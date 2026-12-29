@@ -129,6 +129,14 @@ try {
   await go(paths[0]);
   await selected('sample-counselor').click();
   await link('Next').click();
+  await page.waitForURL(
+    (url) => url.pathname.endsWith('/workload/enquiries') && url.searchParams.get('page') === '2',
+  );
+  const ownerRows = region('Enquiries by owner').locator('a.crm-review-link');
+  assert.deepEqual(await ownerRows.evaluateAll((rows) => rows.map((row) => row.id)), [
+    'review-review-26',
+    'review-enquiry-A',
+  ]);
   await selected('review-26').click();
   await link(/Back to owner enquiries/).click();
   await focused('review-26');

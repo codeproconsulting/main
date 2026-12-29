@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 29, 2026, 11:18 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Dec 29, 2026, 11:28 a.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,5 +8,5 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Modified
 
-- `tests/reports.test.mjs`
-- `tests/stage-age.test.mjs`
+- `scripts/check-workload-return.mjs`
+- `tests/helpers/paired-preview.mjs`

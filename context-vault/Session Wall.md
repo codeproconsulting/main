@@ -33,7 +33,7 @@ This feature is complete. On **continue**, start the next bounded session named 
 | AGE | Separate last record edit from contact and known stage start from unavailable history. | passed | Stable 30, 60 and 90 day edit cutoff, expiry and a recent edit with older contact evidence passed. Known starts, zero elapsed days and missing history were checked. |
 | RETURN | Reopen the correct owner, period, group and page. Show a moved result when the enquiry no longer matches. | passed | Browser keyboard focus and Android API 36 restored page two, the original owner, a 90-day filter and the selected stage row. Empty and moved results retain navigation. |
 | ACCESS | Enforce active actor, team, owner access and safe URL reconstruction on both clients. | passed | Scope changes, active teams, revocations, invalid owners, wrong actors, unexpected selectors and delayed requests covered on server and clients. |
-| CHECKS | Verify the web routes, Staff app, emulator and source checks against fictional records. | passed | CRM typecheck, 1,276 tests, build and all three previews passed. Staff typecheck, lint, 752 tests, both exports and Android preview compatibility passed. See the dated note for resolved test failures. |
+| CHECKS | Verify the web routes, Staff app, emulator and source checks against fictional records. | passed | After the upstream preview timed out, selected a single fixture clock and verified both exact row IDs. Clean source typecheck, 1,276 tests, build and UTC owner transfer passed. Prior Staff and layout checks remain applicable. |
 
 ## Exact next actions
 
@@ -64,9 +64,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-29T06:17:20.220Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-asIoLa/typecheck.log`
-- **passed**: `npm run test` (2026-12-29T06:18:43.787Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-asIoLa/test.log`
-- **passed**: `npm run build` (2026-12-29T06:18:52.140Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-asIoLa/build.log`
+- **passed**: `npm run typecheck` (2026-12-29T06:28:27.841Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h7REHC/typecheck.log`
+- **passed**: `npm run test` (2026-12-29T06:29:39.387Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h7REHC/test.log`
+- **passed**: `npm run build` (2026-12-29T06:29:47.814Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h7REHC/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -98,6 +98,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **applicationDeadlines**: CRM 74a6a3a7 and Staff 41110f03 signed with the requested identity and pushed. GitHub run 52415775860 verification, identity and Ubuntu rehearsal passed. Release skipped.
 - **consultationReturn**: CRM d4a5c5c3 and Staff cbcc60f5 signed and pushed. GitHub run 52419923310 passed verification, identity and Ubuntu rehearsal. Production skipped.
 - **operationalReports**: Staff d8a52150 and CRM 253cd89d signed and pushed. GitHub run 52426655339 passed verification, identity and Ubuntu rehearsal. Production skipped.
-- **workloadReturn**: Local synthetic browser and Android API 36 acceptance passed. Staff dbb8030f confirmed upstream. Web checkpoint requires independent GitHub verification. No release or schema change.
+- **workloadReturn**: Staff dbb8030f and CRM 8bbda108 were pushed. GitHub run 52463626994 failed the workload paging preview and skipped release. The deterministic time fixture passed local checks, pending a new GitHub run.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]
