@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Roadmap
 
+29 December · [[Sessions/2026-12-29-operational-reports]] covers W055 and M021–M023. Continue through workload and age reports using [[Session Wall]]. Target activation and mobile delivery have independent acceptance.
+
 29 December · Local work on W047–W051 and M018 is recorded in [[Sessions/2026-12-28-application-deadlines]]. Leave target query and signed-phone acceptance with the operator. The next related report workflow is consultation attribution and drill-down across W052–W054 and M019–M020. Start from [[Session Wall]] and check existing implementations before adding any controls.
 
 28 December · [[Sessions/2026-12-28-appointment-agenda]] closes local list, booking and saved agenda work for W044–W046 and M016–M017. Next connect active application deadlines, case identity and return to the same daily workflow. Keep [[06 Deployment]] acceptance separate.

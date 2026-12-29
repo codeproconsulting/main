@@ -924,6 +924,14 @@ Document checklist readiness is disabled by default and requires checklist and d
 
 `CRM_LOST_REASON_EXPORT_ENABLED` defaults off and depends on the existing lost-reason and qualification report flags. Web and authorized mobile team/global managers can request an audited aggregate CSV. Export re-runs the live report and refuses truncated, capped or changed scans; it excludes free-text and applicant records. Verify target permissions, representative scan/load and audit behavior, and browser/device access before enabling. The report is not a transactional snapshot or historical conversion analysis.
 
+### Matching operational report periods
+
+Deploy the CRM and Staff API together before distributing the new mobile reports. No collection, index, data rewrite or new switch is required. Keep the existing projection, qualification, export and team switches at their approved settings. The connection report needs the already provisioned first-contact projection. Its absence remains visible in Staff.
+
+Use fictional enquiries in staging. Compare a team manager with a workspace manager for three UTC creation months. Reconcile intake with earlier, invalid and future dates. Confirm that a current loss counts in the enquiry's creation month and an enquiry outside the team never appears. Check the first 10,000 record limit and the 500 eligible loss limit. Connection and intake in Staff retain their existing workspace-only access.
+
+Keep query strings intact on the two private CSV routes and the matching Staff API. A changed aggregate must return HTTP 409 when sent the previously displayed snapshot. Reload before sharing. Older installed clients can still use their original URLs. New clients can read compatible older results and require a matching snapshot to share aggregates. The separate full directory export has its own permissions and confirmation. No production export is needed to verify this change.
+
 ### Recoverable CSV staging
 
 `CRM_CSV_STAGE_IDEMPOTENCY_ENABLED` defaults off. With the matching web and native clients and this gate enabled, a client supplies a job identifier before staging. An identical retry resolves to the existing private job; a different owner or changed source/mapping is rejected. An incomplete directory is left for operator review, not automatically removed. Status lookup is restricted to the creating administrator, including after source retirement. New clients hide staging when recoverable staging is unavailable. Older clients and servers require coordinated rollout: legacy clients cannot safely use the new gate, and old servers must not receive the new clients' requests. Verify the shared private filesystem, interrupted writes, ownership, retry and target preflight using synthetic data before enabling. This does not start the worker, prove request quiescence or authorize recovery of the stopped Espo import.

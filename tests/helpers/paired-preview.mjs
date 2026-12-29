@@ -199,6 +199,26 @@ async function runPreview(port, rehearseCsv = false) {
     }
   }
   // Only an explicit isolated preview can add pages. CSV staging stays ephemeral-only.
+  const reportPages = Boolean(process.send) && process.argv.includes('--report-pages');
+  if (reportPages) {
+    const now = new Date();
+    const start = (back) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth()-back, 1);
+    const stamp = (back) => new Date(start(back)).toISOString();
+    const seed = stores.leads.get('enquiry-A');
+    stores.lead_qualifications = new Map();
+    for (const lead of stores.leads.values()) lead.$createdAt = stamp(0);
+    for (let n=1;n<=31;n++) {
+      const $id='metrics-'+String(n).padStart(2,'0');
+      const $createdAt=n===31?'invalid':n===30?'2999-01-01T00:00:00Z':n===29?stamp(25):n===28?stamp(4):stamp(1);
+      const source=n<=2?'':n<=5?'Campus visit':n===6?'A very long synthetic source / international education information session / open day':n===7?'A'.repeat(80):'Outreach '+String(n).padStart(2,'0');
+      const firstConnectedAt=n===12?'2999-02-01T00:00:00Z':new Date(start(1)+n*600000).toISOString();
+      const lost=n<=10||n>27;
+      stores.leads.set($id,{...seed,$id,$createdAt,source,name:'Training '+n,stage:lost?'Lost':'New',
+        teamId:n<=6?seed.teamId:'',details:'',...(n<=12?{firstConnectedAt,firstConnectedEvent:'log-'+n}:n===13?{firstConnectedAt}:{})});
+      if (lost && n!==9) stores.lead_qualifications.set($id,{ $id,leadId:$id,version:1,
+        lostReason:n<=4?'cost':n<=6?'timing':n===7?'none':n===8?'other-provider':n===10?'legacy':'eligibility' });
+    }
+  }
   const consultationPages = Boolean(process.send) && process.argv.includes('--consultation-pages');
   if (consultationPages) {
     const seed = stores.consultations.get('meeting-A');
@@ -330,6 +350,9 @@ async function runPreview(port, rehearseCsv = false) {
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
+      ...(reportPages && {CRM_FIRST_CONNECTED_PROJECTION_ENABLED:'true', CRM_LEAD_QUALIFICATION_ENABLED:'true',
+        CRM_LOST_REASON_REPORT_ENABLED:'true', CRM_LOST_REASON_EXPORT_ENABLED:'true',
+        CRM_MOBILE_LOST_REASON_REPORT_ENABLED:'true', CRM_MOBILE_TEAM_LOST_REASON_REPORT_ENABLED:'true'}),
       ...(consultationPages && {CRM_CONSULTATION_SUMMARY_ENABLED:'true',CRM_PERSONAL_CONSULTATIONS_ENABLED:'true',
         CRM_PERSONAL_CONSULTATION_SUMMARY_ENABLED:'true', CRM_PERSONAL_CONSULTATION_SUMMARY_EXPORT_ENABLED:'true'}),
       ...(casePages && {CRM_CASE_CHECKLISTS_ENABLED:'true',CRM_MOBILE_CASE_CHECKLISTS_ENABLED:'true',

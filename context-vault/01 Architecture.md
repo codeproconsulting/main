@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Architecture
 
+29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] use one UTC creation window across connection, intake and current loss reports. The server scopes every scan, rechecks access around downloads and compares a digest of the displayed aggregate. Staff checks scope, row totals and the returned digest again before invoking Share.
+
 29 December · [[Sessions/2026-12-29-consultation-return]] uses one consultation results view per client. The web loaders preserve separate management and personal policies. Local links rebuild the filter, original group and cursor or page. The lead history read may include one verified session from a different page. Dedicated CSV routes reuse the existing audited exports. Staff rechecks the list and any open summary when returning and keeps report state in memory.
 
 ## Application queue and agenda · 29 December

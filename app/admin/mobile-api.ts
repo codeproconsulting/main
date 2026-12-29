@@ -11,6 +11,7 @@ import {inspectHandoff,pendingHandoffs} from './handoff-inspection.server';
 import {documentExpiryReview} from "./document-expiry-review.server";
 import {documentReadiness,exportDocumentReadiness} from './document-readiness.server';
 import {applicationCohorts,exportApplicationCohorts} from './application-cohorts.server';
+import {requestedVersion,selectedMonths} from './report-period.server';
 import {cohortConversionReport,exportCohortConversion} from './reports.server';
 import {stageAgeReport} from './stage-age.server';
 import {csvReviewRequest,csvProgress,csvDiscovery,inspectStageIntent,recoverStageIntent,inspectDeletion,recoverDeletion,requestCsvExecution,reconcileCsvJob,deleteCsvJob,inspectCsvRecovery,retireCsvJob,inspectCsvRetention,recoverCsvRetention} from './csv-review.server';
@@ -794,12 +795,14 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "intake-export") {
       const refresh=()=>mobileStaff(request);
-      const csv=await exportIntake(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get("months")));
-      return reply({csv:await csv.text()});
+      const query=new URL(request.url).searchParams;
+      const expected=requestedVersion(query);
+      const csv=await exportIntake(await refresh(),refresh,selectedMonths(query,'months',12)!,expected);
+      return reply({csv:await csv.text(),...(expected?{snapshot:csv.headers.get('X-Report-Snapshot')}:{})});
     }
     if (params.resource === "intake-report") {
       const refresh=()=>mobileStaff(request);
-      const report=await operationalReport(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get("months")));
+      const report=await operationalReport(await refresh(),refresh,selectedMonths(new URL(request.url).searchParams,'months',12)!);
       return reply({asOf:report.asOf,teamScoped:report.teamScoped,intake:report.intake,total:report.total,truncated:report.truncated,...(process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED==="true"&&process.env.CRM_MOBILE_DETAILED_LEAD_EXPORT_ENABLED==="true"?{detailedLeadExportAvailable:true}:{})});
     }
     if (params.resource === "lost-reason-report") {
@@ -807,17 +810,22 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const team=new URL(request.url).searchParams.get("team")==="1";
       if(team&&!teamLostReasonReportEnabled())return reply({error:"Team report unavailable."},404);
       const refresh=async()=>{const actor=team?await staffForSession(sessionFrom(request)):await mobileStaff(request);if(team)allow(isRestrictedManager(actor)&&actor.managerScope==="team");return actor;};
-      return reply({...await lostReasonReport(await refresh(),refresh),...(process.env.CRM_LOST_REASON_EXPORT_ENABLED==="true"?{exportAvailable:true}:{})});
+      return reply({...await lostReasonReport(await refresh(),refresh,selectedMonths(new URL(request.url).searchParams)),...(process.env.CRM_LOST_REASON_EXPORT_ENABLED==="true"?{exportAvailable:true}:{})});
     }
     if(params.resource==="lost-reason-export"){
       if(process.env.CRM_MOBILE_LOST_REASON_REPORT_ENABLED!=="true")return reply({error:"Report unavailable."},404);
       const team=new URL(request.url).searchParams.get("team")==="1";if(team&&!teamLostReasonReportEnabled())return reply({error:"Team report unavailable."},404);
-      const refresh=async()=>{const actor=team?await staffForSession(sessionFrom(request)):await mobileStaff(request);if(team)allow(isRestrictedManager(actor)&&actor.managerScope==="team");return actor;};const response=await exportLostReasons(await refresh(),refresh);return reply({csv:await response.text()});
+      const refresh=async()=>{const actor=team?await staffForSession(sessionFrom(request)):await mobileStaff(request);if(team)allow(isRestrictedManager(actor)&&actor.managerScope==="team");return actor;};
+      const query=new URL(request.url).searchParams;
+      const expected=requestedVersion(query);
+      const response=await exportLostReasons(await refresh(),refresh,selectedMonths(query),expected);
+      return reply({csv:await response.text(),...(expected?{snapshot:response.headers.get("X-Report-Snapshot")}:{})});
     }
     if (params.resource === "connection-report") {
       const refresh=()=>mobileStaff(request);
-      const report=await operationalReport(await refresh(),refresh);
-      return reply({asOf:report.asOf,teamScoped:report.teamScoped,connection:report.connection,total:report.total,truncated:report.truncated});
+      const query=new URL(request.url).searchParams;
+      const report=await operationalReport(await refresh(),refresh,12,selectedMonths(query));
+      return reply({asOf:report.asOf,teamScoped:report.teamScoped,connection:report.connection,total:report.total,truncated:report.truncated,...(query.has('months')?{coverage:report.connectionCoverage}:{})});
     }
     if(params.resource === "csv-review"){
       if(process.env.CRM_MOBILE_CSV_REVIEW_ENABLED!=="true"||process.env.CRM_CSV_REVIEW_ENABLED!=="true")return reply({error:"CSV review is unavailable."},404);const refresh=()=>mobileStaff(request),staff=await refresh();allow(staff.active&&!staff.revocationPending&&["owner","admin"].includes(staff.role));if(request.method==="GET"){const people=(await consultationStaff()).filter(person=>person.active&&!person.revocationPending&&person.role==="counselor").map(person=>({id:person.$id,name:person.name}));const espoStatus=await readEspoStatus(staff);const current=await refresh();allow(current.$id===staff.$id&&current.active&&!current.revocationPending&&["owner","admin"].includes(current.role));return reply({espoStatus,submissionId:randomUUID(),...(process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'?{stageRecoveryAvailable:true,stageId:randomUUID()}:{}),...(process.env.CRM_CSV_DISCOVERY_ENABLED==='true'&&process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'&&process.env.CRM_CSV_STAGE_ENABLED==='true'?{discoveryAvailable:true}:{}),people,stages:stageChoices,stageIntentRecoveryAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED==='true'&&process.env.CRM_CSV_STAGE_INTENT_RECOVERY_ENABLED==='true',deletionRecoveryAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_DELETE_ENABLED==='true'&&process.env.CRM_CSV_DELETION_RECOVERY_ENABLED==='true',jobsAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true',retentionRecoveryAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_RETENTION_RECOVERY_ENABLED==='true',retentionAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_RETENTION_ENABLED==='true',inspectAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_INSPECT_ENABLED==='true',reconcileAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_RECONCILE_ENABLED==='true',deleteAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_DELETE_ENABLED==='true',jobRequestsAvailable:process.env.CRM_CSV_STAGE_ENABLED==='true'&&process.env.CRM_CSV_PREFLIGHT_ENABLED==='true'&&process.env.CRM_CSV_EXECUTION_ENABLED==='true'&&process.env.CRM_ESPO_IMPORT_ENABLED==='true'});}if(request.method!=="POST")return reply({error:"Method not allowed."},405);return reply(await csvReviewRequest(staff,request,refresh));

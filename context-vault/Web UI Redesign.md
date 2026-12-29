@@ -1,5 +1,7 @@
 # ProConsulting • Web interface specification
 
+29 December · [[Sessions/2026-12-29-operational-reports|W052 and W055]] compare connection, intake and loss figures across UTC creation months. Preserve independent period selections on return. Keep the inventory clearly separate from time-filtered aggregates. Exports compare the selected report after refreshing access.
+
 29 December · W052–W054 in [[Sessions/2026-12-29-consultation-return]] use the scoped operational report, period comparison, dated sessions, selected enquiry and preserved return. Use resource routes for downloads. Preserve current access checks when a manager or counsellor follows an older link.
 
 29 December · W047–W051 passed the local queue and detail rehearsal in [[Sessions/2026-12-28-application-deadlines]]. Preserve the role boundary, prior page, reviewer choice, multiline tracking content, template comparison, case reference and linked task return. Check the target separately before release.

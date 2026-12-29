@@ -1,3 +1,4 @@
+import {aggregateVersion,compareAggregate,creationPeriod,monthSeries,reportCsv,reportTimestamp} from './report-period.server';
 import {deadlineFilters,reportClock} from './deadline-scope';
 import {lostReasonCategory,lostReasonReportLimit,type LostReasonCategory} from "./lost-reason-report";
 import {lostReasons} from "./lead-qualification";
@@ -213,114 +214,337 @@ export async function taskDeadlineEntries(staff:Staff,refreshStaff:()=>Promise<S
   return {asOf,page,total,hasMore:page<10000&&page*size<total,records:documents.map(({ $id,title,leadId,dueAt })=>({id:$id,title,leadId,dueAt})),filter,truncated:false};
 }
 
-export async function operationalReport(staff: Staff, refreshStaff?: () => Promise<Staff>, period=12) {
-  if(!intakePeriods.some(option=>option===period))throw new Response("Choose a valid reporting period.",{status:400});
+// These reports can span multiple pages. Verify the original access boundary
+// before reading, after the scan and again around an audited download.
+async function reportActor(staff: Staff, refresh?: () => Promise<Staff>) {
+  const current = refresh ? await refresh() : staff;
+  allow(current.$id === staff.$id && current.active && !current.revocationPending);
+  if (isRestrictedManager(staff)) {
+    requireSameTeam(staff, current);
+    await requireActiveTeam(current);
+  } else requireReportAccess(current);
+  return current;
+}
+
+export async function operationalReport(
+  staff: Staff,
+  refreshStaff?: () => Promise<Staff>,
+  period = 12,
+  connectionMonths: number | null = null,
+) {
+  const now = new Date();
+  const months = monthSeries(now, period);
+  const intakePeriod = creationPeriod(now, period);
+  const contactPeriod = creationPeriod(now, connectionMonths);
   const teamScoped = isRestrictedManager(staff);
-  if (teamScoped) {
-    allow(staff.active && Boolean(refreshStaff));
-    await requireActiveTeam(staff);
-  } else requireReportAccess(staff);
+  if (teamScoped) allow(Boolean(refreshStaff));
+  await reportActor(staff);
   const stages = new Map<string, number>();
   const sources = new Map<string, number>();
   const countries = new Map<string, number>();
   let unassigned = 0;
   let converted = 0;
-  const connectionAvailable=process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED==="true";
-  const connection={recorded:0,unknown:0,invalid:0,timed:0,invalidTiming:0,averageHours:null as number|null};
-  let elapsedMilliseconds=0;
-  const now=new Date();
-  const months=Array.from({length:period},(_,index)=>new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-index,1)).toISOString().slice(0,7));
-  const cohorts=new Map(months.map(month=>[month,{total:0,sources:new Map<string,number>()}]));
-  let invalidCreationDates=0,futureCreationDates=0;
-
+  const connectionAvailable = process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED === 'true';
+  const connection = {
+    recorded: 0,
+    unknown: 0,
+    invalid: 0,
+    timed: 0,
+    invalidTiming: 0,
+    averageHours: null as number | null,
+  };
+  let elapsedMilliseconds = 0;
+  const cohorts = new Map(months.map((month) => [month, { total: 0, sources: new Map<string, number>() }]));
   function add(counts: Map<string, number>, value: string | undefined) {
-    const label = value?.trim() || "Unknown";
+    const label = value?.trim() || 'Unknown';
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
 
-  const { count, truncated } = await scanLeads(["$id", "$createdAt", ...reportFields, ...(connectionAvailable?["firstConnectedAt","firstConnectedEvent"] as const:[])], lead => {
-    add(stages, stageLabel(lead.stage));
-    add(sources, lead.source);
-    add(countries, lead.country);
-    if (!lead.owner?.trim()) unassigned++;
-    if (stageLabel(lead.stage) === "Converted") converted++;
-    const created=Date.parse(lead.$createdAt);
-    if(!Number.isFinite(created))invalidCreationDates++;
-    else if(created>now.getTime())futureCreationDates++;
-    else {const cohort=cohorts.get(new Date(created).toISOString().slice(0,7));if(cohort){cohort.total++;add(cohort.sources,lead.source);}}
-    if(connectionAvailable){
-      const state=firstConnectedState(lead);connection[state==="connected"?"recorded":state]++;
-      if(state==="connected"){
-        const elapsed=Date.parse(lead.firstConnectedAt!)-Date.parse(lead.$createdAt);
-        if(Number.isFinite(elapsed)&&elapsed>=0){elapsedMilliseconds+=elapsed;connection.timed++;}
-        else connection.invalidTiming++;
+  const { count, truncated } = await scanLeads(
+    [
+      '$id',
+      '$createdAt',
+      ...reportFields,
+      ...(connectionAvailable ? (['firstConnectedAt', 'firstConnectedEvent'] as const) : []),
+    ],
+    (lead) => {
+      add(stages, stageLabel(lead.stage));
+      add(sources, lead.source);
+      add(countries, lead.country);
+      if (!lead.owner?.trim()) unassigned++;
+      if (stageLabel(lead.stage) === 'Converted') converted++;
+      const created = reportTimestamp(lead.$createdAt);
+      if (intakePeriod.count(created)) {
+        const cohort = cohorts.get(new Date(created).toISOString().slice(0, 7))!;
+        cohort.total++;
+        add(cohort.sources, lead.source);
       }
+      if (!connectionAvailable || !contactPeriod.count(created)) return;
+      const state = firstConnectedState(lead);
+      const at = reportTimestamp(lead.firstConnectedAt);
+      if (state === 'unknown') connection.unknown++;
+      else if (state === 'invalid' || !Number.isFinite(at) || typeof lead.firstConnectedEvent !== 'string')
+        connection.invalid++;
+      else {
+        connection.recorded++;
+        const elapsed = at - created;
+        if (Number.isFinite(elapsed) && elapsed >= 0 && at <= now.getTime()) {
+          elapsedMilliseconds += elapsed;
+          connection.timed++;
+        } else connection.invalidTiming++;
+      }
+    },
+    teamScoped ? staff.teamId : undefined,
+  );
+  if (connection.timed) connection.averageHours = elapsedMilliseconds / connection.timed / 3_600_000;
+  if (refreshStaff) await reportActor(staff, refreshStaff);
+  const coverage = intakePeriod.coverage;
+  const intake = {
+    months: months.map((month) => ({
+      month,
+      total: cohorts.get(month)!.total,
+      sources: groups(cohorts.get(month)!.sources),
+    })),
+    invalidCreationDates: coverage.invalid,
+    futureCreationDates: coverage.future,
+    coverage,
+  };
+  return {
+    asOf: now.toISOString(),
+    teamScoped,
+    total: count,
+    truncated,
+    unassigned,
+    converted,
+    connection: connectionAvailable ? connection : null,
+    connectionCoverage: connectionAvailable ? contactPeriod.coverage : null,
+    intake: {
+      ...intake,
+      snapshot: aggregateVersion(staff, 'intake', [teamScoped, count, truncated, intake]),
+    },
+    stages: groups(stages),
+    sources: groups(sources),
+    countries: groups(countries),
+  };
+}
+
+export async function lostReasonReport(
+  staff: Staff,
+  refreshStaff: () => Promise<Staff>,
+  months: number | null = null,
+) {
+  if (
+    process.env.CRM_LOST_REASON_REPORT_ENABLED !== 'true' ||
+    process.env.CRM_LEAD_QUALIFICATION_ENABLED !== 'true'
+  )
+    throw new Response('Lost reason report is unavailable.', { status: 404 });
+  const now = new Date();
+  const period = creationPeriod(now, months);
+  const teamScoped = isRestrictedManager(staff);
+  await reportActor(staff);
+  const ids: string[] = [];
+  let lost = 0;
+  const scan = await scanLeads(
+    ['$id', 'stage', '$createdAt'],
+    (lead) => {
+      if (period.count(reportTimestamp(lead.$createdAt)) && lead.stage === 'Lost') {
+        lost++;
+        if (ids.length < lostReasonReportLimit) ids.push(lead.$id);
+      }
+    },
+    teamScoped ? staff.teamId : undefined,
+  );
+  const counts = Object.fromEntries(
+    [...lostReasons, 'missing', 'invalid'].map((reason) => [reason, 0]),
+  ) as Record<LostReasonCategory, number>;
+  let changed = 0;
+  async function stillEligible(id: string) {
+    let lead: Lead;
+    try {
+      lead = await getDocument<Lead>('leads', id);
+    } catch (error) {
+      if (error instanceof AppwriteError && error.status === 404) return false;
+      throw error;
     }
-  }, teamScoped ? staff.teamId : undefined);
-  if(connection.timed)connection.averageHours=elapsedMilliseconds/connection.timed/3_600_000;
-  if (teamScoped) requireSameTeam(staff, await refreshStaff!());
-  return { asOf:now.toISOString(),teamScoped, total: count, truncated, unassigned, converted, connection:connectionAvailable?connection:null, intake:{months:months.map(month=>({month,total:cohorts.get(month)!.total,sources:groups(cohorts.get(month)!.sources)})),invalidCreationDates,futureCreationDates}, stages: groups(stages), sources: groups(sources), countries: groups(countries) };
-}
-
-export async function lostReasonReport(staff:Staff,refreshStaff:()=>Promise<Staff>) {
-  if(process.env.CRM_LOST_REASON_REPORT_ENABLED!=="true"||process.env.CRM_LEAD_QUALIFICATION_ENABLED!=="true")throw new Response("Lost reason report is unavailable.",{status:404});
-  const teamScoped=isRestrictedManager(staff);
-  if(teamScoped){allow(staff.active);await requireActiveTeam(staff);}else requireReportAccess(staff);
-  const ids:string[]=[];let lost=0;
-  const scan=await scanLeads(["$id","stage"],lead=>{if(lead.stage==="Lost"){lost++;if(ids.length<lostReasonReportLimit)ids.push(lead.$id);}},teamScoped?staff.teamId:undefined);
-  const counts=Object.fromEntries([...lostReasons,"missing","invalid"].map(reason=>[reason,0])) as Record<LostReasonCategory,number>;
-  let changed=0;
-  for(let offset=0;offset<ids.length;offset+=20){
-    const rows=await Promise.all(ids.slice(offset,offset+20).map(async id=>{
-      let lead:Lead;
-      try{lead=await getDocument<Lead>("leads",id);}catch(error){if(error instanceof AppwriteError&&error.status===404)return null;throw error;}
-      if(lead.$id!==id||lead.stage!=="Lost"||(teamScoped&&lead.teamId!==staff.teamId))return null;
-      let profile:unknown;
-      try{profile=await getDocument("lead_qualifications",id);}catch(error){if(error instanceof AppwriteError&&error.status===404)profile=null;else throw error;}
-      let latest:Lead;
-      try{latest=await getDocument<Lead>("leads",id);}catch(error){if(error instanceof AppwriteError&&error.status===404)return null;throw error;}
-      if(latest.$id!==id||latest.stage!=="Lost"||(teamScoped&&latest.teamId!==staff.teamId))return null;
-      return lostReasonCategory(profile,id);
-    }));
-    for(const reason of rows){if(reason===null)changed++;else counts[reason]++;}
+    return (
+      lead.$id === id &&
+      lead.stage === 'Lost' &&
+      (!teamScoped || lead.teamId === staff.teamId) &&
+      period.includes(reportTimestamp(lead.$createdAt))
+    );
   }
-  const current=await refreshStaff();if(teamScoped)requireSameTeam(staff,current);else{requireReportAccess(current);allow(current.$id===staff.$id);}
-  return {teamScoped,scanned:scan.count,scanTruncated:scan.truncated,lost,selected:ids.length,changed,limited:lost>ids.length,counts};
+  for (let offset = 0; offset < ids.length; offset += 20) {
+    const rows = await Promise.all(
+      ids.slice(offset, offset + 20).map(async (id) => {
+        if (!(await stillEligible(id))) return null;
+        let profile: unknown;
+        try {
+          profile = await getDocument('lead_qualifications', id);
+        } catch (error) {
+          if (error instanceof AppwriteError && error.status === 404) profile = null;
+          else throw error;
+        }
+        if (!(await stillEligible(id))) return null;
+        return lostReasonCategory(profile, id);
+      }),
+    );
+    for (const reason of rows) {
+      if (reason === null) changed++;
+      else counts[reason]++;
+    }
+  }
+  await reportActor(staff, refreshStaff);
+  const result = {
+    teamScoped,
+    scanned: scan.count,
+    scanTruncated: scan.truncated,
+    lost,
+    selected: ids.length,
+    changed,
+    limited: lost > ids.length,
+    counts,
+    coverage: period.coverage,
+  };
+  return { ...result, asOf: now.toISOString(), snapshot: aggregateVersion(staff, 'loss', result) };
 }
 
-export async function exportLostReasons(staff:Staff,refresh:()=>Promise<Staff>){
- if(process.env.CRM_LOST_REASON_EXPORT_ENABLED!=="true")throw new Response("Lost reason export is unavailable.",{status:404});
- const report=await lostReasonReport(staff,refresh);if(report.limited||report.scanTruncated||report.changed)throw new Response("Report changed or is incomplete. Refresh before exporting.",{status:409});
- const check=async()=>{const current=await refresh();if(report.teamScoped){requireSameTeam(staff,current);allow(!current.revocationPending);await requireActiveTeam(current);}else{requireReportAccess(current);allow(!current.revocationPending&&current.$id===staff.$id&&!isRestrictedManager(current));}return current;};
- const current=await check(),lines=[['Structured reason','Enquiries','Scanned enquiries','Currently lost','Scope'].map(csvCell).join(',')];for(const [reason,count] of Object.entries(report.counts))lines.push([reason,count,report.scanned,report.lost,report.teamScoped?'team':'workspace'].map(csvCell).join(','));
- await audit(current,current.$id,'export','Lost reason aggregate export requested',{scanned:report.scanned,lost:report.lost,...(report.teamScoped?{scope:'team',teamId:staff.teamId}:{})});await check();
- return new Response('\uFEFF'+lines.join('\r\n')+'\r\n',{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="proconsulting-lost-reasons.csv"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+export async function exportLostReasons(
+  staff: Staff,
+  refresh: () => Promise<Staff>,
+  months: number | null = null,
+  expected?: string,
+) {
+  if (process.env.CRM_LOST_REASON_EXPORT_ENABLED !== 'true')
+    throw new Response('Lost reason export is unavailable.', { status: 404 });
+  const report = await lostReasonReport(staff, refresh, months);
+  if (report.limited || report.scanTruncated || report.changed)
+    throw new Response('Report changed or is incomplete. Refresh before exporting.', { status: 409 });
+  compareAggregate(report.snapshot, expected);
+  const current = await reportActor(staff, refresh);
+  const c = report.coverage;
+  const lines = [
+    [
+      'Structured reason',
+      'Enquiries',
+      'Scanned enquiries',
+      'Currently lost',
+      'Scope',
+      'Creation months',
+      'From UTC month',
+      'Through UTC month',
+      'Eligible enquiries',
+      'Earlier dates',
+      'Invalid dates',
+      'Future dates',
+      'As of UTC',
+    ]
+      .map(csvCell)
+      .join(','),
+  ];
+  for (const [reason, count] of Object.entries(report.counts)) {
+    lines.push(
+      [
+        reason,
+        count,
+        report.scanned,
+        report.lost,
+        report.teamScoped ? 'team' : 'workspace',
+        months ?? 'All dates',
+        c.startMonth,
+        c.endMonth,
+        c.included,
+        c.earlier,
+        c.invalid,
+        c.future,
+        report.asOf,
+      ]
+        .map(csvCell)
+        .join(','),
+    );
+  }
+  await audit(current, current.$id, 'export', 'Lost reason aggregate export requested', {
+    scanned: report.scanned,
+    lost: report.lost,
+    period: months ?? 'all',
+    eligible: c.included,
+    ...(report.teamScoped ? { scope: 'team', teamId: staff.teamId } : {}),
+  });
+  await reportActor(staff, refresh);
+  return reportCsv(lines, 'lost-reasons', report.snapshot);
 }
 
 export function csvCell(value: unknown) {
-  let text = String(value ?? "").replaceAll("\0", "");
+  let text = String(value ?? '').replaceAll('\0', '');
   if (/^[\t\r\n]|^[\s\p{Cf}\p{Cc}]*[=+@\-＝＋＠－]/u.test(text)) text = "'" + text;
   return '"' + text.replaceAll('"', '""') + '"';
 }
 
-export async function exportIntake(staff:Staff, refreshStaff:()=>Promise<Staff>, period=12) {
-  const report=await operationalReport(staff,refreshStaff,period);
-  if(report.truncated)throw new Response("Export exceeds 10,000 leads.",{status:413});
-  const current=await refreshStaff();
-  if(report.teamScoped)requireSameTeam(staff,current);
-  else {requireReportAccess(current);allow(current.$id===staff.$id);}
-  const rows=[['UTC creation month','Source or campaign label','Group','Enquiries','Month total','Invalid creation dates excluded','Future creation dates excluded'].map(csvCell).join(',')];
-  for(const month of report.intake.months){
-    const entries:[string,string,number][]=month.sources.rows.map(([name,count])=>[name,'Source',count]);
-    if(month.sources.remainder)entries.push(['','Remaining sources',month.sources.remainder]);
-    if(!entries.length)entries.push(['','No enquiries',0]);
-    for(const [source,group,count] of entries)rows.push([month.month,source,group,count,month.total,report.intake.invalidCreationDates,report.intake.futureCreationDates].map(csvCell).join(','));
+export async function exportIntake(
+  staff: Staff,
+  refreshStaff: () => Promise<Staff>,
+  period = 12,
+  expected?: string,
+) {
+  const report = await operationalReport(staff, refreshStaff, period);
+  if (report.truncated) throw new Response('Export exceeds 10,000 leads.', { status: 413 });
+  compareAggregate(report.intake.snapshot, expected);
+  const current = await reportActor(staff, refreshStaff);
+  const c = report.intake.coverage;
+  const rows = [
+    [
+      'UTC creation month',
+      'Source or campaign label',
+      'Group',
+      'Enquiries',
+      'Month total',
+      'Invalid creation dates excluded',
+      'Future creation dates excluded',
+      'Scope',
+      'Creation months',
+      'Eligible enquiries',
+      'Earlier dates excluded',
+      'Scanned enquiries',
+      'As of UTC',
+    ]
+      .map(csvCell)
+      .join(','),
+  ];
+  for (const month of report.intake.months) {
+    const entries: [string, string, number][] = month.sources.rows.map(([name, count]) => [
+      name,
+      'Source',
+      count,
+    ]);
+    if (month.sources.remainder) entries.push(['', 'Remaining sources', month.sources.remainder]);
+    if (!entries.length) entries.push(['', 'No enquiries', 0]);
+    for (const [source, group, count] of entries)
+      rows.push(
+        [
+          month.month,
+          source,
+          group,
+          count,
+          month.total,
+          c.invalid,
+          c.future,
+          report.teamScoped ? 'team' : 'workspace',
+          period,
+          c.included,
+          c.earlier,
+          report.total,
+          report.asOf,
+        ]
+          .map(csvCell)
+          .join(','),
+      );
   }
-  await audit(current,current.$id,'export','Intake report export requested',{period,count:report.total,...(report.teamScoped?{scope:'team',teamId:staff.teamId}:{})});
-  const afterAudit=await refreshStaff();
-  if(report.teamScoped)requireSameTeam(staff,afterAudit);
-  else {requireReportAccess(afterAudit);allow(afterAudit.$id===staff.$id);}
-  return new Response('\uFEFF'+rows.join('\r\n')+'\r\n',{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="proconsulting-intake.csv"','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  await audit(current, current.$id, 'export', 'Intake report export requested', {
+    period,
+    count: report.total,
+    ...(report.teamScoped ? { scope: 'team', teamId: staff.teamId } : {}),
+  });
+  await reportActor(staff, refreshStaff);
+  return reportCsv(rows, 'intake', report.intake.snapshot);
 }
 
 function sourceFields(details:unknown):{state:string;fields:Map<string,string>} {

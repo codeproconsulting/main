@@ -11,6 +11,7 @@ export function browserFailure(suite, error, stage) {
     suite === "tasks" ? "check-task-return.mjs" :
     suite === "inbox" ? "check-reminder-inbox.mjs" :
     suite === "cases" ? "check-cases.mjs" :
+    suite === "operational-reports" ? "check-operational-reports.mjs" :
     suite === "consultations" ? "check-consultations.mjs" :
     suite === "appointments" ? "check-appointments.mjs" : "check-staff-layout.mjs";
   const frame = String(error?.stack || "").split("\n").find((line) =>

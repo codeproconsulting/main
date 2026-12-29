@@ -200,14 +200,14 @@ test('team CSV independently scopes every page, audits release, and neutralizes 
  await assert.rejects(scoped,error=>error.status===503);
 });
 test('connection counts distinguish recorded, unknown and invalid evidence within team scope',async()=>{
- process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';const actor={...staff,managerScope:'team',teamId:'team-alpha'};leads=[makeLead(0,{teamId:'team-alpha',firstConnectedAt:'2030-01-02T10:00:00.000Z',firstConnectedEvent:'event'}),makeLead(1,{teamId:'team-alpha'}),makeLead(2,{teamId:'team-alpha',firstConnectedAt:'invalid'}),makeLead(3,{teamId:'team-beta',firstConnectedAt:'2030-01-02T10:00:00.000Z',firstConnectedEvent:'foreign'})];
+ process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';const actor={...staff,managerScope:'team',teamId:'team-alpha'};leads=[makeLead(0,{teamId:'team-alpha',$createdAt:'2020-01-01T00:00:00Z',firstConnectedAt:'2020-01-02T10:00:00.000Z',firstConnectedEvent:'event'}),makeLead(1,{teamId:'team-alpha'}),makeLead(2,{teamId:'team-alpha',$createdAt:'2020-01-01T00:00:00Z',firstConnectedAt:'invalid'}),makeLead(3,{teamId:'team-beta',firstConnectedAt:'2020-01-02T10:00:00.000Z',firstConnectedEvent:'foreign'})];
  try{const result=await reports.operationalReport(actor,async()=>actor);assert.deepEqual(result.connection,{recorded:1,unknown:1,invalid:1,timed:1,invalidTiming:0,averageHours:34});assert.equal(result.total,3);assert.ok(requests[0].select.includes('firstConnectedAt'));assert.ok(requests[0].select.includes('firstConnectedEvent'));}finally{delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;}
 });
 
 
 test('connection timing uses only valid nonnegative elapsed durations in scope',async()=>{
  process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';const actor={...staff,managerScope:'team',teamId:'team-alpha'};
- leads=[makeLead(0,{teamId:'team-alpha',firstConnectedAt:'2030-01-01T02:00:00.000Z',firstConnectedEvent:'a'}),makeLead(1,{teamId:'team-alpha',firstConnectedAt:'2030-01-01T06:00:00.000Z',firstConnectedEvent:'b'}),makeLead(2,{teamId:'team-alpha',firstConnectedAt:'2029-12-31T23:00:00.000Z',firstConnectedEvent:'c'}),makeLead(3,{teamId:'team-alpha',$createdAt:'invalid',firstConnectedAt:'2030-01-01T01:00:00.000Z',firstConnectedEvent:'d'}),makeLead(4,{teamId:'team-alpha'}),makeLead(5,{teamId:'team-beta',firstConnectedAt:'2030-01-10T00:00:00.000Z',firstConnectedEvent:'e'})];
+ leads=[makeLead(0,{teamId:'team-alpha',$createdAt:'2020-01-01T00:00:00Z',firstConnectedAt:'2020-01-01T02:00:00.000Z',firstConnectedEvent:'a'}),makeLead(1,{teamId:'team-alpha',$createdAt:'2020-01-01T00:00:00Z',firstConnectedAt:'2020-01-01T06:00:00.000Z',firstConnectedEvent:'b'}),makeLead(2,{teamId:'team-alpha',$createdAt:'2020-01-01T00:00:00Z',firstConnectedAt:'2019-12-31T23:00:00.000Z',firstConnectedEvent:'c'}),makeLead(3,{teamId:'team-alpha',$createdAt:'invalid',firstConnectedAt:'2020-01-01T01:00:00.000Z',firstConnectedEvent:'d'}),makeLead(4,{teamId:'team-alpha'}),makeLead(5,{teamId:'team-beta',firstConnectedAt:'2020-01-10T00:00:00.000Z',firstConnectedEvent:'e'})];
  try{const result=await reports.operationalReport(actor,async()=>actor);assert.deepEqual(result.connection,{recorded:4,unknown:1,invalid:0,timed:2,invalidTiming:2,averageHours:4});assert.ok(requests[0].select.includes('$createdAt'));leads=leads.slice(2,5);assert.equal((await reports.operationalReport(actor,async()=>actor)).connection.averageHours,null);}finally{delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;}
 });
 
@@ -344,4 +344,92 @@ test('deadline detail keeps the summary cutoff through midnight, filters and pag
  for(const bad of ['',stamp.slice(0,-1),'bad',new Date(Date.now()-90000000).toISOString(),new Date(Date.now()+120000).toISOString()]){
   await assert.rejects(()=>reports.taskDeadlineEntries(staff,refresh,'assigned','1','next24',bad),isStatus(400));
  }
+});
+
+test('UTC creation windows reconcile older, invalid, future and unknown connection dates',async()=>{
+  process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED='true';
+  try {
+    const date=new Date();
+    const then=Date.UTC(date.getUTCFullYear(),date.getUTCMonth()-2,1);
+    const start=new Date(then).toISOString();
+    const earlier=new Date(then-1).toISOString();
+    const event={firstConnectedEvent:'ok',firstConnectedAt:new Date(then+20000).toISOString()};
+    leads=[
+      makeLead(1,{$createdAt:start,...event}),
+      makeLead(2,{$createdAt:earlier,...event}),
+      makeLead(3,{$createdAt:'2024-02-30T00:00:00Z',...event}),
+      makeLead(4,{$createdAt:'2999-01-01T00:00:00Z'}),
+      makeLead(5,{$createdAt:start,...event,firstConnectedAt:'2999-01-01T00:00:00Z'}),
+      makeLead(6,{$createdAt:start,...event,firstConnectedAt:'2020-02-31T01:00:00Z'}),
+      makeLead(7,{$createdAt:start}),
+    ];
+    const result=await reports.operationalReport(staff,refresh,3,3);
+    assert.deepEqual(result.intake.coverage,{months:3,startMonth:start.slice(0,7),endMonth:date.toISOString().slice(0,7),included:4,earlier:1,invalid:1,future:1});
+    assert.deepEqual(result.connectionCoverage,result.intake.coverage);
+    assert.equal(result.intake.months[2].total,4);
+    assert.deepEqual(result.connection,{recorded:2,unknown:1,invalid:1,timed:1,invalidTiming:1,averageHours:20/3600});
+    const all=await reports.operationalReport(staff,refresh);
+    assert.equal(all.connectionCoverage.included,7);
+    assert.equal(all.connection.invalidTiming,2);
+    assert.equal(all.connection.timed,2);
+    assert.equal(all.connection.recorded+all.connection.invalid+all.connection.unknown,7);
+    await assert.rejects(()=>reports.operationalReport(staff,refresh,12,4),isStatus(400));
+    await assert.rejects(()=>reports.operationalReport(staff,async()=>({...staff,revocationPending:true})),isStatus(403));
+    await assert.rejects(()=>reports.operationalReport(staff,async()=>({...staff,$id:'other'})),isStatus(403));
+  } finally {delete process.env.CRM_FIRST_CONNECTED_PROJECTION_ENABLED;}
+});
+
+test('intake CSV is bound to current scope, months and distribution, even when totals match',async()=>{
+  const now=new Date(),date=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,1)).toISOString();
+  leads=Array.from({length:24},(_,n)=>makeLead(n,{teamId:'team-alpha',$createdAt:date,source:'Fictional '+n}));
+  const team={...staff,managerScope:'team',teamId:'team-alpha'},same=async()=>team;
+  const report=await reports.operationalReport(team,same,3);
+  const {months,snapshot}=report.intake;
+  assert.equal(months[1].sources.rows.length,20);
+  assert.equal(months[1].sources.remainder,4);
+  assert.equal(months[1].total,24);
+  const response=await reports.exportIntake(team,same,3,snapshot);
+  assert.equal(response.headers.get('X-Report-Snapshot'),snapshot);
+  const csv=await response.text();
+  assert.match(csv,/"Remaining sources","4","24","0","0","team","3","24","0","24"/);
+  assert.equal(csv.split('"No enquiries"').length-1,2);
+  await assert.rejects(()=>reports.exportIntake(staff,refresh,3,snapshot),isStatus(409));
+  await assert.rejects(()=>reports.exportIntake(team,same,6,snapshot),isStatus(409));
+  leads[0].source='Another source';
+  await assert.rejects(()=>reports.exportIntake(team,same,3,snapshot),isStatus(409));
+  assert.equal(audits.length,1);
+  let checks=0;
+  await assert.rejects(()=>reports.exportIntake(staff,async()=>++checks===3?{...staff,revocationPending:true}:staff,3),isStatus(403));
+});
+
+test('loss snapshot uses creation cohort, filtered before selection, and rejects changed reasons and actor scope', async()=>{
+  process.env.CRM_LOST_REASON_REPORT_ENABLED='true';
+  process.env.CRM_LEAD_QUALIFICATION_ENABLED='true';
+  process.env.CRM_LOST_REASON_EXPORT_ENABLED='true';
+  try{
+    const now=new Date(),recent=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,1)).toISOString();
+    const team={...staff,managerScope:'team',teamId:'team-alpha'},same=async()=>team;
+    leads=Array.from({length:501},(_,n)=>makeLead(n,{stage:'Lost',teamId:'team-alpha',$createdAt:'2019-02-01T00:00:00Z'}));
+    leads.push(makeLead(501,{stage:'Lost',teamId:'team-alpha',$createdAt:recent}),makeLead(502,{stage:'Lost',teamId:'team-alpha',$createdAt:recent}),makeLead(503,{stage:'Lost',teamId:'team-beta',$createdAt:recent}),makeLead(504,{teamId:'team-alpha',$createdAt:recent}),makeLead(505,{stage:'Lost',teamId:'team-alpha',$createdAt:'bad'}));
+    profiles['00501']={leadId:'00501',version:1,lostReason:'cost',details:'Fictional note'};
+    const report=await reports.lostReasonReport(team,same,3);
+    assert.equal(report.lost,2);
+    assert.equal(report.selected,2);
+    assert.equal(report.coverage.included,3);
+    assert.equal(report.coverage.earlier,501);
+    assert.equal(report.coverage.invalid,1);
+    assert.equal(report.counts.cost,1);
+    assert.equal(report.counts.missing,1);
+    assert.equal(report.limited,false);
+    const csv=await (await reports.exportLostReasons(team,same,3,report.snapshot)).text();
+    assert.match(csv,/"cost","1","505","2","team","3"/);
+    assert.doesNotMatch(csv,/Fictional note|00501|Synthetic/);
+    await assert.rejects(()=>reports.exportLostReasons(team,same,6,report.snapshot),isStatus(409));
+    profiles['00501'].lostReason='timing';
+    await assert.rejects(()=>reports.exportLostReasons(team,same,3,report.snapshot),isStatus(409));
+    reassignDuringProfile='00501';
+    await assert.rejects(()=>reports.exportLostReasons(team,same,3),isStatus(409));
+    await assert.rejects(()=>reports.lostReasonReport(team,async()=>({...team,revocationPending:true}),3),isStatus(403));
+    assert.equal(audits.length,1);
+  }finally{delete process.env.CRM_LEAD_QUALIFICATION_ENABLED;delete process.env.CRM_LOST_REASON_REPORT_ENABLED;delete process.env.CRM_LOST_REASON_EXPORT_ENABLED;}
 });

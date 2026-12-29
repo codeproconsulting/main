@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Data and permissions
 
+29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] · Team managers stay inside their active team on web and in the gated Staff loss report. Staff intake and connections retain their workspace management restriction. A snapshot identifies a set of totals and does not grant access. Never include free-text loss notes, names or lead IDs in a reason breakdown.
+
 29 December · [[Sessions/2026-12-29-consultation-return]] keeps workspace management, current-team scope and personal access separate. A personal session must be credited to the signed-in counsellor on an enquiry still assigned to them. An off-page selected session must belong to that enquiry. Personal CSV contains counts by destination. Management CSV includes staff names and identifiers. Both recheck permissions, have independent coverage limits and remain private. No customer fields enter the aggregate export.
 
 29 December · [[Sessions/2026-12-28-application-deadlines]] rechecks the actor, parent enquiry and active assignment. Restricted managers stay in team scope. Reminder reviewer selection confers no case access. A disabled or unavailable reviewer needs explicit replacement or clearing. The private picker uses a request body, with validated IDs in navigation. Live case detail can display the authorised enquiry label. Only course and intake were added to saved deadline rows. Search text, editor drafts and reviewer lists stay outside the snapshot.
