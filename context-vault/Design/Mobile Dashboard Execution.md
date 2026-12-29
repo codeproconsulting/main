@@ -5,6 +5,8 @@ status: implementation
 ---
 # ProConsulting mobile dashboard
 
+29 December · M024–M026 in [[../Sessions/2026-12-29-workload-return]] use compact selectable rows, a highlighted return target and fresh server reads. Keep the owner page, age cutoff and selection only within the current report. Unknown stage history stays explicit. A missing row gets a visible explanation and a way back.
+
 29 December · [[../Sessions/2026-12-29-operational-reports|M021–M023]] use UTC enquiry creation months. Keep long data labels readable, the counts aligned and team tools visible. Require a current matching aggregate before sharing. A stale server can supply the all-date view only when the totals reconcile.
 
 29 December · M019–M020 in [[../Sessions/2026-12-29-consultation-return]] use the shared report, compact filter controls, day picker, recorded credit and per-session return. Restore a fresh selection after opening an enquiry. Reset personal state on account changes. Current ownership limits personal and team reporting. Keep direct management access on Staff separate from the restricted team web report.

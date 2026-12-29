@@ -5,6 +5,8 @@ updated: 2026-12-29
 ---
 # ProConsulting context vault
 
+29 December · [[Sessions/2026-12-29-workload-return|Workload and enquiry age]] links assignments and last edits to enquiry details and recorded stage starts. [[Session Wall]] selects the current workflow.
+
 29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] reconciles connection evidence, monthly intake and current losses on web and Staff. [[Session Wall]] selects the next workflow.
 
 29 December · [[Sessions/2026-12-29-consultation-return|Consultation credit and return]] links the recorded counsellor and destination to a specific session. Compare personal and team scope before interpreting the figures. [[Session Wall]] tracks the next workflow.

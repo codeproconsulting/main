@@ -1429,6 +1429,17 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const deadlineResponse=await send("task-deadline-report",auth);assert.equal(deadlineResponse.status,200);assert.match(deadlineResponse.headers.get("Cache-Control"),/private, no-store/);const deadlineReport=await deadlineResponse.json();assert.ok(deadlineReport.count>=1);assert.doesNotMatch(JSON.stringify(deadlineReport),/fixture@example.invalid/);
     const unassignedResponse=await send("workload-enquiries?owner=-&page=1",auth);assert.equal(unassignedResponse.status,200);assert.ok((await unassignedResponse.json()).records.every(row=>row.id!=="owned"));
     const workloadListResponse=await send("workload-enquiries?owner=staff&page=1",auth);assert.equal(workloadListResponse.status,200);assert.match(workloadListResponse.headers.get("Cache-Control"),/private, no-store/);const workloadList=await workloadListResponse.json();assert.ok(workloadList.records.some(row=>row.id==="owned"));assert.equal((await send("workload-enquiries?owner=..",auth)).status,400);
+    const groupedOwners=await send('workload-report?owners=2',auth);
+    assert.equal(groupedOwners.status,200);
+    assert.equal((await groupedOwners.json()).page,2);
+    assert.equal(workloadList.owner,'staff');
+    for(const path of ['workload-report?owners=1&owners=2','workload-report?owners=501','workload-enquiries?owner=-&owner=staff','aged-enquiries?days=30&days=90','aged-enquiries?days=90&page=1&asOf=bad']){
+      assert.equal((await send(path,auth)).status,400);
+    }
+    const agePinned=await send('aged-enquiries?days=60&page=1&asOf='+encodeURIComponent(anchor),auth);
+    assert.equal(agePinned.status,200);assert.equal((await agePinned.json()).asOf,anchor);
+    const ageRenewed=await send('aged-enquiries?days=60&page=2&asOf=2020-01-01T00%3A00%3A00.000Z',auth);
+    const freshAge=await ageRenewed.json();assert.equal(freshAge.page,1);assert.equal(freshAge.renewed,true);
     const workloadResponse=await send("workload-report",auth);assert.equal(workloadResponse.status,200);assert.match(workloadResponse.headers.get("Cache-Control"),/private, no-store/);const workload=await workloadResponse.json();assert.ok(workload.rows.some(row=>row.id==="staff"));assert.doesNotMatch(JSON.stringify(workload),/fixture@example.invalid/);
     assert.equal((await send("detailed-lead-export",auth)).status,404);process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED="true";process.env.CRM_MOBILE_DETAILED_LEAD_EXPORT_ENABLED="true";assert.equal((await send("detailed-lead-export")).status,401);role="counselor";assert.equal((await send("detailed-lead-export",auth)).status,403);role="owner";const detailed=await send("detailed-lead-export",auth);assert.equal(detailed.status,200);assert.match(detailed.headers.get("Cache-Control"),/private, no-store/);assert.match((await detailed.json()).csv,/details/);delete process.env.CRM_DETAILED_LEAD_EXPORT_ENABLED;delete process.env.CRM_MOBILE_DETAILED_LEAD_EXPORT_ENABLED;
     const csvResponse=await send("intake-export?months=3",auth);assert.equal(csvResponse.status,200);assert.match(csvResponse.headers.get("Cache-Control"),/private, no-store/);const csv=await csvResponse.json();assert.match(csv.csv,/UTC creation month/);assert.doesNotMatch(csv.csv,/fixture@example.invalid/);assert.equal((await send("intake-export?months=13",auth)).status,400);

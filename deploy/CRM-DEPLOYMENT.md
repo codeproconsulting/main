@@ -932,6 +932,14 @@ Use fictional enquiries in staging. Compare a team manager with a workspace mana
 
 Keep query strings intact on the two private CSV routes and the matching Staff API. A changed aggregate must return HTTP 409 when sent the previously displayed snapshot. Reload before sharing. Older installed clients can still use their original URLs. New clients can read compatible older results and require a matching snapshot to share aggregates. The separate full directory export has its own permissions and confirmation. No production export is needed to verify this change.
 
+### Workload and enquiry age
+
+Ship the Staff API with the CRM. The new optional owner-page and update-time parameters use existing report routes. Preserve query strings and private response headers. Leave stage age behind the existing web and mobile switches. This checkpoint introduces no new switches, migrations, scheduled jobs or background data writes.
+
+Before enabling the updated Staff screens, exercise a manager with a team and an organisation manager against fictional staging records. Check owner paging past 20, an empty final page after a transfer, ties on creation or update time, and a 90-day cutoff across two pages. Verify the target supports sorting by creation time descending or update time ascending with record ID ascending, combined with current stage, assignee and team filters. The first 10,000 records cap applies to the owner summary and stage review. Never treat those counts as exhaustive when marked partial.
+
+Confirm the old app can use page one without the new selectors. Older servers can recalculate the age cutoff and may omit owner paging. Reject a stale selection or changed scope, show a renewed cutoff after 24 hours and check that a missing stage event remains unknown. Reverting the paired CRM and API release requires no data conversion. Do not distribute a Staff update as part of this check.
+
 ### Recoverable CSV staging
 
 `CRM_CSV_STAGE_IDEMPOTENCY_ENABLED` defaults off. With the matching web and native clients and this gate enabled, a client supplies a job identifier before staging. An identical retry resolves to the existing private job; a different owner or changed source/mapping is rejected. An incomplete directory is left for operator review, not automatically removed. Status lookup is restricted to the creating administrator, including after source retirement. New clients hide staging when recoverable staging is unavailable. Older clients and servers require coordinated rollout: legacy clients cannot safely use the new gate, and old servers must not receive the new clients' requests. Verify the shared private filesystem, interrupted writes, ownership, retry and target preflight using synthetic data before enabling. This does not start the worker, prove request quiescence or authorize recovery of the stopped Espo import.

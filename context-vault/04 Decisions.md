@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Decisions
 
+29 December · [[Sessions/2026-12-29-workload-return]] uses the latest scoped rows on return, with a selection marker only when the record is still present. Last edit, last contact and recorded stage start represent separate facts. Retain a single 24-hour cutoff for edit-age comparisons. Unknown stage history never becomes a zero-day observation.
+
 29 December · Use UTC enquiry creation dates for comparable windows. Count current Lost status separately from a historical loss event. Include uncertain dates only in the explicit all-dates view. Show unknown evidence separately from bad timing and missing reasons. Bind new aggregate shares to a reviewed result while keeping installed clients compatible. See [[Sessions/2026-12-29-operational-reports|Operational reports]].
 
 29 December · Keep recorded credit stable when a lead changes owner. Display personal and team results under current enquiry access. On opening a report row use the session ID and lead ID together. A missing match must never be replaced by another consultation with the same country or date. Query strings hold bounded filters and references only. A summary covers the selected period, while a list may cover one page. See [[Sessions/2026-12-29-consultation-return]].

@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # File map
 
+29 December · [[Sessions/2026-12-29-workload-return]] covers `app/admin/enquiry-report-navigation.ts`, `enquiry-report-results.tsx`, workload summary and detail, `aged-enquiries.tsx`, the stage-age service and screen, `reports.server.ts`, `lead.tsx` and `mobile-api.ts`. Run `scripts/check-workload-return.mjs` after building. Staff uses `src/ui/EnquiryReview.tsx`, `NativeWorkspace.tsx` and three native reports.
+
 29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] · `app/admin/report-period.server.ts` owns date parsing, coverage and version comparison. `reports.server.ts` applies them to scoped scans. `report-display.tsx` renders the web counts. `scripts/check-operational-reports.mjs` exercises the real routes. Staff uses `src/report-coverage.ts` and `src/ui/ReportBreakdown.tsx`.
 
 29 December · [[Sessions/2026-12-29-consultation-return]]. `app/admin/consultation-navigation.ts` builds local report and enquiry links. `consultation-results.tsx` renders both reports. `consultation-export.ts` and `my-consultation-export.ts` serve authenticated downloads through `app/routes.ts`. `consultations.server.ts`, `consultations.tsx`, `lead.tsx` and `mobile-api.ts` handle the scoped selection. `scripts/check-consultations.mjs` exercises the real browser routes using the fictional records in `tests/helpers/paired-preview.mjs`. Staff uses `src/ConsultationWorkspace.tsx` and the existing `NativeWorkspace` and `Consultations` screens.

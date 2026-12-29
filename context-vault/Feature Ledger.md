@@ -11,6 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| CRM-WORKLOAD-RETURN-01 | [[Sessions/2026-12-29-workload-return]] | Passed locally. Workload transfer and return, stable edit age and stage evidence. Server checks and a signed handset pilot remain separate. |
 | CRM-OPERATIONAL-REPORTS-01 | [[Sessions/2026-12-29-operational-reports]] | Passed locally. Scoped UTC creation periods, contact evidence, intake, current loss reasons and compared CSV downloads. Live gates and signed pilot pending. |
 | CRM-CONSULTATION-RETURN-01 | [[Sessions/2026-12-29-consultation-return]] | Local acceptance passed. Original credit, scoped summaries, CSV and dated session return on web and Staff. Verify target filters, enabled controls and the signed pilot separately. |
 | CRM-APPLICATION-DEADLINES-01 | [[Sessions/2026-12-28-application-deadlines]] | Local acceptance passed for W047–W051 and M018. Includes tracking, case tasks and agenda refresh. Target queries, signed-device acceptance and release remain separate. |

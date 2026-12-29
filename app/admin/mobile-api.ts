@@ -11,6 +11,7 @@ import {inspectHandoff,pendingHandoffs} from './handoff-inspection.server';
 import {documentExpiryReview} from "./document-expiry-review.server";
 import {documentReadiness,exportDocumentReadiness} from './document-readiness.server';
 import {applicationCohorts,exportApplicationCohorts} from './application-cohorts.server';
+import {single as reportParam} from './enquiry-report-navigation';
 import {requestedVersion,selectedMonths} from './report-period.server';
 import {cohortConversionReport,exportCohortConversion} from './reports.server';
 import {stageAgeReport} from './stage-age.server';
@@ -766,10 +767,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource==='application-cohorts-export'){if(process.env.CRM_MOBILE_APPLICATION_COHORTS_ENABLED!=='true')return reply({error:'Application cohort reporting is unavailable.'},404);const refresh=()=>mobileStaff(request),csv=await exportApplicationCohorts(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get('months')));return reply({csv:await csv.text()});}
     if(params.resource==='cohort-conversion'){if(process.env.CRM_MOBILE_COHORT_CONVERSION_ENABLED!=='true')return reply({error:'Cohort reporting is unavailable.'},404);const refresh=()=>mobileStaff(request);return reply(await cohortConversionReport(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get('months'))));}
     if(params.resource==='cohort-conversion-export'){if(process.env.CRM_MOBILE_COHORT_CONVERSION_ENABLED!=='true')return reply({error:'Cohort reporting is unavailable.'},404);const refresh=()=>mobileStaff(request),csv=await exportCohortConversion(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get('months')));return reply({csv:await csv.text()});}
-    if(params.resource==='stage-age'){if(process.env.CRM_MOBILE_STAGE_AGE_REPORT_ENABLED!=='true')return reply({error:'Stage age report is unavailable.'},404);const refresh=()=>mobileStaff(request);return reply(await stageAgeReport(await refresh(),refresh,new URL(request.url).searchParams.get('page')));}
+    if(params.resource==='stage-age'){if(process.env.CRM_MOBILE_STAGE_AGE_REPORT_ENABLED!=='true')return reply({error:'Stage age report is unavailable.'},404);const refresh=()=>mobileStaff(request);return reply(await stageAgeReport(await refresh(),refresh,reportParam(new URL(request.url).searchParams,'page')));}
     if (params.resource === "aged-enquiries") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);
-      return reply(await agedEnquiries(await refresh(),refresh,enquiryAge(url.searchParams.get('days')),url.searchParams.get('page')));
+      return reply(await agedEnquiries(await refresh(),refresh,enquiryAge(reportParam(url.searchParams,'days')),reportParam(url.searchParams,'page'),reportParam(url.searchParams,'asOf')));
     }
     if (params.resource === "task-deadline-entries") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);
@@ -781,11 +782,11 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "workload-enquiries") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);
-      return reply(await workloadEnquiries(await refresh(),refresh,url.searchParams.get('owner')||'',url.searchParams.get('page')));
+      return reply(await workloadEnquiries(await refresh(),refresh,reportParam(url.searchParams,'owner')||'',reportParam(url.searchParams,'page')));
     }
     if (params.resource === "workload-report") {
       const refresh=()=>mobileStaff(request);
-      return reply(await workloadReport(await refresh(),refresh));
+      return reply(await workloadReport(await refresh(),refresh,reportParam(new URL(request.url).searchParams,'owners')));
     }
     if(params.resource==='csv-job-discovery'){if(process.env.CRM_MOBILE_CSV_REVIEW_ENABLED!=='true')return reply({error:'CSV jobs are unavailable.'},404);const refresh=()=>mobileStaff(request);return reply(await csvDiscovery(await refresh(),new URL(request.url).searchParams.get('after')||'',refresh));}
     if(params.resource==='csv-job'){if(process.env.CRM_MOBILE_CSV_REVIEW_ENABLED!=='true')return reply({error:'CSV jobs are unavailable.'},404);const refresh=()=>mobileStaff(request);return reply(await csvProgress(await refresh(),new URL(request.url).searchParams.get('job')||'',refresh));}

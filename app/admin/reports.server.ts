@@ -1,4 +1,5 @@
 import {aggregateVersion,compareAggregate,creationPeriod,monthSeries,reportCsv,reportTimestamp} from './report-period.server';
+import {reportId, reportPage,validOwner} from './enquiry-report-navigation';
 import {deadlineFilters,reportClock} from './deadline-scope';
 import {lostReasonCategory,lostReasonReportLimit,type LostReasonCategory} from "./lost-reason-report";
 import {lostReasons} from "./lead-qualification";
@@ -70,69 +71,231 @@ function requireSameTeam(staff: Staff, current: Staff) {
   allow(current.active && current.$id === staff.$id && isRestrictedManager(current) &&
     current.managerScope === "team" && current.teamId === staff.teamId);
 }
-const workloadStages=leadStages.filter(stage=>stageLabel(stage)!=="Converted"&&!closureStages.some(closed=>closed===stage));
-export function enquiryAge(value:string|null) {
-  if(value===null)return 30;
-  if(!['30','60','90'].includes(value))throw new Response('Choose a valid update age.',{status:400});
+const workloadStages = leadStages.filter(
+  (stage) => stageLabel(stage) !== 'Converted' && !closureStages.some((closed) => closed === stage),
+);
+export function enquiryAge(value: string | null) {
+  if (value === null) return 30;
+  if (!['30', '60', '90'].includes(value)) throw new Response('Choose a valid update age.', { status: 400 });
   return Number(value);
 }
 
-export async function agedEnquiries(staff:Staff,refreshStaff:()=>Promise<Staff>,days:number,pageValue:string|null) {
-  const teamScoped=isRestrictedManager(staff);
-  if(teamScoped){allow(staff.active);await requireActiveTeam(staff);}else requireReportAccess(staff);
-  if(![30,60,90].includes(days))throw new Response('Choose a valid update age.',{status:400});
-  const page=queuePage(pageValue),size=25,asOf=new Date(),cutoff=new Date(asOf.getTime()-days*86_400_000).toISOString();
-  const {documents,total}=await listDocuments<Pick<Lead,'$id'|'name'|'stage'|'teamId'|'country'|'service'>&{$updatedAt:string}>('leads',[
-    query('select',undefined,['$id','$updatedAt','name','stage','teamId','country','service']),query('equal','stage',[...workloadStages]),query('lessThanEqual','$updatedAt',[cutoff]),
-    ...(teamScoped?[query('equal','teamId',[staff.teamId])]:[]),query('orderAsc','$updatedAt'),query('orderAsc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size]),
+const reviewSize = 25;
+function verifyRows<T extends { $id: string; name: string; stage: string; teamId?: string }>(
+  documents: T[],
+  total: number,
+  teamId?: string,
+) {
+  if (
+    !Number.isSafeInteger(total) ||
+    total < documents.length ||
+    documents.length > reviewSize ||
+    new Set(documents.map((d) => d.$id)).size !== documents.length ||
+    documents.some(
+      (d) =>
+        !reportId(d.$id) ||
+        typeof d.name !== 'string' ||
+        !workloadStages.some((s) => s === d.stage) ||
+        (teamId && d.teamId !== teamId),
+    )
+  )
+    throw new Response('Enquiry data could not be scoped safely.', { status: 503 });
+}
+export async function agedEnquiries(
+  staff: Staff,
+  refreshStaff: () => Promise<Staff>,
+  days: number,
+  pageValue: string | null,
+  anchor?: string | null,
+) {
+  const teamScoped = isRestrictedManager(staff);
+  await reportActor(staff);
+  if (![30, 60, 90].includes(days)) throw new Response('Choose a valid update age.', { status: 400 });
+  const now = Date.now();
+  const value = anchor == null ? now : reportTimestamp(anchor);
+  if (
+    !Number.isFinite(value) ||
+    (anchor != null && new Date(value).toISOString() !== anchor) ||
+    value > now + 60_000
+  )
+    throw new Response('Invalid report time.', { status: 400 });
+  const renewed = value < now - 86_400_000;
+  const requested = reportPage(pageValue);
+  const page = renewed ? 1 : requested,
+    asOf = new Date(renewed ? now : value);
+  const cutoff = new Date(asOf.getTime() - days * 86_400_000).toISOString();
+  const { documents, total } = await listDocuments<
+    Pick<Lead, '$id' | 'name' | 'stage' | 'teamId' | 'country' | 'service'> & { $updatedAt: string }
+  >('leads', [
+    query('select', undefined, ['$id', '$updatedAt', 'name', 'stage', 'teamId', 'country', 'service']),
+    query('equal', 'stage', [...workloadStages]),
+    query('lessThanEqual', '$updatedAt', [cutoff]),
+    ...(teamScoped ? [query('equal', 'teamId', [staff.teamId])] : []),
+    query('orderAsc', '$updatedAt'),
+    query('orderAsc', '$id'),
+    query('limit', undefined, [reviewSize]),
+    query('offset', undefined, [(page - 1) * reviewSize]),
   ]);
-  if(documents.length>size||documents.some(row=>!row.$id||!Number.isFinite(Date.parse(row.$updatedAt))||Date.parse(row.$updatedAt)>Date.parse(cutoff)||!workloadStages.some(stage=>stage===row.stage)||(teamScoped&&row.teamId!==staff.teamId)))throw new Response('Enquiry data could not be scoped safely.',{status:503});
-  const current=await refreshStaff();if(teamScoped)requireSameTeam(staff,current);else{requireReportAccess(current);allow(current.$id===staff.$id);}
-  return {teamScoped,days,asOf:asOf.toISOString(),cutoff,page,total,hasMore:page<10000&&page*size<total,records:documents.map(({ $id,$updatedAt,name,stage,country,service })=>({id:$id,updatedAt:$updatedAt,name,stage,country,service}))};
+  verifyRows(documents, total, teamScoped ? staff.teamId : undefined);
+  if (
+    documents.some(
+      (row) =>
+        !Number.isFinite(reportTimestamp(row.$updatedAt)) ||
+        reportTimestamp(row.$updatedAt) > Date.parse(cutoff),
+    )
+  )
+    throw new Response('Update ages could not be verified.', { status: 503 });
+  await reportActor(staff, refreshStaff);
+  return {
+    teamScoped,
+    days,
+    asOf: asOf.toISOString(),
+    cutoff,
+    renewed,
+    page,
+    total,
+    hasMore: page < 10000 && page * reviewSize < total,
+    records: documents.map(({ $id, $updatedAt, name, stage, country, service }) => ({
+      id: $id,
+      updatedAt: $updatedAt,
+      name,
+      stage: stageLabel(stage),
+      country,
+      service,
+    })),
+  };
 }
 
-export async function workloadReport(staff:Staff,refreshStaff:()=>Promise<Staff>) {
-  const teamScoped=isRestrictedManager(staff);
-  if(teamScoped){allow(staff.active);await requireActiveTeam(staff);}else requireReportAccess(staff);
-  const counts=new Map<string,number>();
-  let active=0,unassigned=0,invalidStage=0;
-  const {count,truncated}=await scanLeads(['$id','owner','stage'],lead=>{
-    if(!leadStages.some(stage=>stage===lead.stage)){invalidStage++;return;}
-    if(!workloadStages.some(stage=>stage===lead.stage))return;
-    active++;
-    const owner=lead.owner;
-    if(owner==null||owner==='')unassigned++;else counts.set(owner,(counts.get(owner)??0)+1);
-  },teamScoped?staff.teamId:undefined);
-  const sorted=[...counts].sort(([left,a],[right,b])=>b-a||left.localeCompare(right));
-  const rows=await Promise.all(sorted.slice(0,20).map(async([id,total])=>{
-    if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id))return {id,name:'Unavailable staff',active:false,total};
-    const person=await getDocument<Pick<Staff,'name'|'active'>>('staff',id).catch(error=>{
-      if(error instanceof AppwriteError&&error.status===404)return null;
-      throw error;
-    });
-    return {id,name:person?.name?.trim()||'Unavailable staff',active:person?.active===true,total};
-  }));
-  const current=await refreshStaff();
-  if(teamScoped)requireSameTeam(staff,current);else{requireReportAccess(current);allow(current.$id===staff.$id);}
-  return {teamScoped,total:count,truncated,active,unassigned,invalidStage,rows,remainder:sorted.slice(20).reduce((sum,[,n])=>sum+n,0)};
+async function workloadOwner(id: string, teamId?: string) {
+  const unavailable = { id, name: 'Unavailable staff', active: false };
+  if (!reportId(id)) return unavailable;
+  const person = await getDocument<Pick<Staff, '$id' | 'name' | 'active' | 'teamId' | 'revocationPending'>>(
+    'staff',
+    id,
+  ).catch((error) => {
+    if (error instanceof AppwriteError && error.status === 404) return null;
+    throw error;
+  });
+  if (!person || person.$id !== id || (teamId && person.teamId !== teamId)) return unavailable;
+  return {
+    id,
+    name: person.name?.trim() || 'Unavailable staff',
+    active: person.active === true && !person.revocationPending,
+  };
 }
 
-export async function workloadEnquiries(staff:Staff,refreshStaff:()=>Promise<Staff>,owner:string,pageValue:string|null) {
-  const teamScoped=isRestrictedManager(staff);
-  if(teamScoped){allow(staff.active);await requireActiveTeam(staff);}else requireReportAccess(staff);
-  const unassigned=owner==='-';
-  if(!unassigned&&!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(owner))throw new Response('Choose a valid assignee.',{status:400});
-  const page=queuePage(pageValue),size=25;
-  const {documents,total}=await listDocuments<Pick<Lead,'$id'|'name'|'stage'|'owner'|'teamId'|'country'|'service'>>('leads',[
-    query('select',undefined,['$id','name','stage','owner','teamId','country','service']),
-    ...(unassigned?[query('or',undefined,[{method:'equal',attribute:'owner',values:['']},{method:'isNull',attribute:'owner'}])]:[query('equal','owner',[owner])]),query('equal','stage',[...workloadStages]),
-    ...(teamScoped?[query('equal','teamId',[staff.teamId])]:[]),
-    query('orderDesc','$createdAt'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size]),
+export async function workloadReport(
+  staff: Staff,
+  refreshStaff: () => Promise<Staff>,
+  pageValue: string | null = null,
+) {
+  const teamScoped = isRestrictedManager(staff);
+  await reportActor(staff);
+  const page = reportPage(pageValue, 500),
+    offset = (page - 1) * displayGroups;
+  const counts = new Map<string, number>();
+  let active = 0,
+    unassigned = 0,
+    invalidStage = 0;
+  const { count, truncated } = await scanLeads(
+    ['$id', 'owner', 'stage'],
+    (lead) => {
+      if (!leadStages.some((stage) => stage === lead.stage)) {
+        invalidStage++;
+        return;
+      }
+      if (!workloadStages.some((stage) => stage === lead.stage)) return;
+      active++;
+      const owner = lead.owner;
+      if (owner == null || owner === '') unassigned++;
+      else {
+        // Do not pass malformed legacy values through to links or collide with
+        // the unassigned selector. Retain their count as unavailable work.
+        const key = reportId(owner) ? owner : ' ';
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    },
+    teamScoped ? staff.teamId : undefined,
+  );
+  const sorted = [...counts].sort(([left, a], [right, b]) => b - a || left.localeCompare(right));
+  const rows = await Promise.all(
+    sorted.slice(offset, offset + displayGroups).map(async ([id, total]) => {
+      const person = await workloadOwner(id, teamScoped ? staff.teamId : undefined);
+      return { ...person, total };
+    }),
+  );
+  await reportActor(staff, refreshStaff);
+  const remainder = active - unassigned - rows.reduce((sum, row) => sum + row.total, 0);
+  return {
+    teamScoped,
+    total: count,
+    truncated,
+    active,
+    unassigned,
+    invalidStage,
+    rows,
+    remainder,
+    page,
+    owners: counts.size,
+    hasMore: offset + displayGroups < counts.size,
+  };
+}
+
+export async function workloadEnquiries(
+  staff: Staff,
+  refreshStaff: () => Promise<Staff>,
+  owner: string,
+  pageValue: string | null,
+) {
+  const teamScoped = isRestrictedManager(staff);
+  await reportActor(staff);
+  const unassigned = owner === '-';
+  if (!validOwner(owner)) throw new Response('Choose a valid assignee.', { status: 400 });
+  const page = reportPage(pageValue);
+  const { documents, total } = await listDocuments<
+    Pick<Lead, '$id' | 'name' | 'stage' | 'owner' | 'teamId' | 'country' | 'service'>
+  >('leads', [
+    query('select', undefined, ['$id', 'name', 'stage', 'owner', 'teamId', 'country', 'service']),
+    ...(unassigned
+      ? [
+          query('or', undefined, [
+            { method: 'equal', attribute: 'owner', values: [''] },
+            { method: 'isNull', attribute: 'owner' },
+          ]),
+        ]
+      : [query('equal', 'owner', [owner])]),
+    query('equal', 'stage', [...workloadStages]),
+    ...(teamScoped ? [query('equal', 'teamId', [staff.teamId])] : []),
+    query('orderDesc', '$createdAt'),
+    query('orderAsc', '$id'),
+    query('limit', undefined, [reviewSize]),
+    query('offset', undefined, [(page - 1) * reviewSize]),
   ]);
-  if(documents.length>size||documents.some(row=>(unassigned?row.owner!=null&&row.owner!=='':row.owner!==owner)||!workloadStages.some(stage=>stage===row.stage)||(teamScoped&&row.teamId!==staff.teamId)))throw new Response('Workload data could not be scoped safely.',{status:503});
-  const current=await refreshStaff();
-  if(teamScoped)requireSameTeam(staff,current);else{requireReportAccess(current);allow(current.$id===staff.$id);}
-  return {page,total,hasMore:page<10000&&page*size<total,records:documents.map(({ $id,name,stage,country,service })=>({id:$id,name,stage,country,service}))};
+  verifyRows(documents, total, teamScoped ? staff.teamId : undefined);
+  if (documents.some((row) => (unassigned ? row.owner != null && row.owner !== '' : row.owner !== owner)))
+    throw new Response('Workload data could not be scoped safely.', { status: 503 });
+  // Never turn a crafted empty drill-through URL into a staff directory lookup.
+  const ownerName = unassigned
+    ? 'Unassigned'
+    : documents.length
+      ? (await workloadOwner(owner, teamScoped ? staff.teamId : undefined)).name
+      : null;
+  await reportActor(staff, refreshStaff);
+  return {
+    teamScoped,
+    owner,
+    ownerName,
+    page,
+    total,
+    hasMore: page < 10000 && page * reviewSize < total,
+    records: documents.map(({ $id, name, stage, country, service }) => ({
+      id: $id,
+      name,
+      stage: stageLabel(stage),
+      country,
+      service,
+    })),
+  };
 }
 
 export { deadlineFilters } from './deadline-scope';

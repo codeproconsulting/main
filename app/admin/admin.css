@@ -896,3 +896,12 @@
 .crm-aggregate details[open] summary{color:var(--crm-blue)}
 .crm-aggregate details[open]{padding-bottom:10px}
 @media(max-width:500px){.crm-aggregate{padding:16px;gap:14px}.crm-aggregate summary strong{font-size:13px}.crm-periods a{padding-inline:10px;min-height:44px}}
+.crm-review-rows h3{overflow-wrap:anywhere;font-size:15px;color:var(--crm-blue);background:color-mix(in srgb,var(--crm-blue) 5%,white);padding:10px 14px;border-radius:8px}
+.crm-review-link{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) 18px;align-items:center;min-height:54px;padding:12px;gap:4px 18px;color:var(--crm-navy)!important;text-decoration:none;border-bottom:1px solid var(--crm-line);overflow-wrap:anywhere;scroll-margin-block:120px}
+.crm-review-link small{display:block;font-size:13px;color:#475569}
+.crm-review-link>span:nth-child(2){font-size:14px;text-align:right}
+.crm-review-link>span:last-child{font-size:23px;color:var(--crm-blue);line-height:1}
+a.crm-review-link:hover,.crm-review-link[aria-current]{background:color-mix(in srgb,var(--crm-accent) 6%,white)}
+.crm-review-link:focus-visible,.crm-aggregate [role=status]:focus{outline:3px solid var(--crm-blue);outline-offset:-2px}
+.crm-review-paging,.crm-review-paging>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:780px){.crm-review-link{grid-template-columns:minmax(0,1fr) 18px;padding:13px 5px}.crm-review-link>span:nth-child(2){grid-column:1;text-align:left;color:#475569;font-size:13px}.crm-review-link>span:last-child{grid-column:2;grid-row:1/3}}

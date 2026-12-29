@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Roadmap
 
+29 December · See [[Sessions/2026-12-29-workload-return]] for current ownership, last update and stage history. The next comparison covers conversion, applications and current-page document readiness. Production, signed-device acceptance and import recovery remain separate.
+
 29 December · [[Sessions/2026-12-29-operational-reports]] covers W055 and M021–M023. Continue through workload and age reports using [[Session Wall]]. Target activation and mobile delivery have independent acceptance.
 
 29 December · Local work on W047–W051 and M018 is recorded in [[Sessions/2026-12-28-application-deadlines]]. Leave target query and signed-phone acceptance with the operator. The next related report workflow is consultation attribution and drill-down across W052–W054 and M019–M020. Start from [[Session Wall]] and check existing implementations before adding any controls.

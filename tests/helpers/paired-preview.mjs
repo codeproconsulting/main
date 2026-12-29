@@ -199,6 +199,27 @@ async function runPreview(port, rehearseCsv = false) {
     }
   }
   // Only an explicit isolated preview can add pages. CSV staging stays ephemeral-only.
+  const reviewPages = Boolean(process.send) && process.argv.includes('--review-pages');
+  if (reviewPages){
+    const seed=stores.leads.get('enquiry-A');
+    const when=days=>new Date(Date.now()-days*86400000).toISOString();
+    for(let n=1;n<=48;n++){
+      const key=String(n).padStart(2,'0'),$id='review-'+key;
+      const owner=n<=26?seed.owner:n===27?'':('owner-'+key);
+      if(n>=28)stores.staff.set(owner,{...stores.staff.get(seed.owner),$id:owner,name:'Training owner '+key});
+      const stage=n===1?'Already Processing With Someone':n===2?'Contacted':'New';
+      stores.leads.set($id,{...seed,$id,$createdAt:when(140),$updatedAt:when(n<=26?110:45),details:'',name:'Review example '+key,teamId:n<=27?seed.teamId:'',owner,stage,nextFollowUp:''});
+      if(n===2||n===26){
+        const id='change-'+key;
+        stores.activities.set(id,{$id:id,entityId:$id,entityType:'lead',actor:seed.owner,event:'Lead updated',$createdAt:when(115),
+          details:JSON.stringify({before:{stage:'Qualified'},after:{stage}})});
+      }
+    }
+    // The recent edit must exclude this old lead from the update-age list, even with an older conversation.
+    Object.assign(stores.leads.get('enquiry-A'),{$createdAt:when(160),$updatedAt:when(1)});
+    stores.activities.set('old-contact',{$id:'old-contact',entityId:'enquiry-A',entityType:'lead',actor:seed.owner,
+      event:'Contact attempt logged',$createdAt:when(130),details:'{}'});
+  }
   const reportPages = Boolean(process.send) && process.argv.includes('--report-pages');
   if (reportPages) {
     const now = new Date();
@@ -350,6 +371,7 @@ async function runPreview(port, rehearseCsv = false) {
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
+      ...(reviewPages && {CRM_STAGE_AGE_REPORT_ENABLED:'true',CRM_MOBILE_STAGE_AGE_REPORT_ENABLED:'true'}),
       ...(reportPages && {CRM_FIRST_CONNECTED_PROJECTION_ENABLED:'true', CRM_LEAD_QUALIFICATION_ENABLED:'true',
         CRM_LOST_REASON_REPORT_ENABLED:'true', CRM_LOST_REASON_EXPORT_ENABLED:'true',
         CRM_MOBILE_LOST_REASON_REPORT_ENABLED:'true', CRM_MOBILE_TEAM_LOST_REASON_REPORT_ENABLED:'true'}),

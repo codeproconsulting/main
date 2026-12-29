@@ -27,8 +27,8 @@ before(async()=>{
  globalThis.fetch=async(input,options)=>{
   const url=new URL(input);
   if(url.pathname.endsWith('/collections/crm_teams/documents/team-alpha'))return Response.json({status:'active'});
-  if(url.pathname.endsWith('/collections/staff/documents/assigned'))return Response.json({name:'Synthetic counselor',active:true});
-  if(url.pathname.endsWith('/collections/staff/documents/former'))return Response.json({name:'Former counselor',active:false});
+  if(url.pathname.endsWith('/collections/staff/documents/assigned'))return Response.json({$id:'assigned',name:'Synthetic counselor',active:true,teamId:'team-alpha'});
+  if(url.pathname.endsWith('/collections/staff/documents/former'))return Response.json({$id:'former',name:'Former counselor',active:false,teamId:'team-alpha'});
   if(url.pathname.includes('/collections/staff/documents/'))return Response.json({}, {status:404});
   if(url.pathname.includes('/collections/lead_qualifications/documents/')){if(failProfiles)return Response.json({}, {status:503});const id=url.pathname.split('/').at(-1);if(reassignDuringProfile&&id===reassignDuringProfile){const row=leads.find(lead=>lead.$id===id);if(row)row.teamId='team-beta';reassignDuringProfile='';}return profiles[id]?Response.json(profiles[id]):Response.json({}, {status:404});}
   if(url.pathname.includes('/collections/leads/documents/')){const id=url.pathname.split('/').at(-1),row=leads.find(lead=>lead.$id===id);return row?Response.json(row):Response.json({}, {status:404});}
@@ -432,4 +432,64 @@ test('loss snapshot uses creation cohort, filtered before selection, and rejects
     await assert.rejects(()=>reports.lostReasonReport(team,async()=>({...team,revocationPending:true}),3),isStatus(403));
     assert.equal(audits.length,1);
   }finally{delete process.env.CRM_LEAD_QUALIFICATION_ENABLED;delete process.env.CRM_LOST_REASON_REPORT_ENABLED;delete process.env.CRM_LOST_REASON_EXPORT_ENABLED;}
+});
+
+test('workload review pages reconcile assigned, unassigned and unavailable records without aliasing the queue',async()=>{
+ const list=Array.from({length:42},(_,index)=>makeLead(index,{owner:'staff-'+String(index).padStart(2,'0')}));
+ leads=[...list,makeLead(42,{owner:'staff-41'}),makeLead(43,{owner:'-'}),makeLead(44,{owner:'../other'}),makeLead(45)];
+ const pages=await Promise.all(['1','2','3'].map(n=>reports.workloadReport(staff,refresh,n)));
+ assert.deepEqual(pages.map(p=>[p.page,p.owners,p.rows.length,p.hasMore]),[[1,43,20,true],[2,43,20,true],[3,43,3,false]]);
+ const rows=pages.flatMap(p=>p.rows);
+ assert.equal(new Set(rows.map(row=>row.id)).size,43);
+ assert.equal(rows.filter(row=>row.id===' ').length,1);
+ assert.equal(rows.find(row=>row.id===' ').total,2);
+ assert.ok(!rows.some(r=>r.id==='-'||r.id==='../other'));
+ for(const p of pages)assert.equal(p.rows.reduce((n,r)=>n+r.total,0)+p.remainder+p.unassigned,p.active);
+ assert.equal((await reports.workloadEnquiries(staff,refresh,'-','1')).total,1);
+ for(const value of ['0','501','01','-1','1.2'])await assert.rejects(()=>reports.workloadReport(staff,refresh,value),isStatus(400));
+});
+test('owner identity is resolved only for matching work in the current team',async()=>{
+ const actor={...staff,managerScope:'team',teamId:'team-alpha'};
+ leads=[makeLead(0,{teamId:'team-alpha',owner:'assigned'}),makeLead(1,{teamId:'team-beta',owner:'former'})];
+ const page=await reports.workloadEnquiries(actor,async()=>actor,'assigned','1');
+ assert.equal(page.ownerName,'Synthetic counselor');assert.equal(page.teamScoped,true);
+ for(const [owner,n] of [['former','1'],['assigned','2']]){
+  const missing=await reports.workloadEnquiries(actor,async()=>actor,owner,n);
+  assert.equal(missing.ownerName,null);assert.deepEqual(missing.records,[]);
+ }
+ ignoreTeamFilter=true;
+ await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>actor,'former','1'),isStatus(503));
+ ignoreTeamFilter=false;
+ await assert.rejects(()=>reports.workloadEnquiries(actor,async()=>({...actor,revocationPending:true}),'assigned','1'),isStatus(403));
+ await assert.rejects(()=>reports.workloadReport(staff,async()=>actor),isStatus(403));
+});
+test('age cutoff survives filters and page changes and is renewed on the first page only after expiry',async()=>{
+ const now=Date.now(),when=days=>new Date(now-days*86400000).toISOString(),asOf=when(0.25);
+ leads=Array.from({length:27},(_,i)=>makeLead(i,{$updatedAt:when(i===26?60.24:60.25)}));
+ const first=await reports.agedEnquiries(staff,refresh,60,'1',asOf);
+ const second=await reports.agedEnquiries(staff,refresh,60,'2',asOf);
+ assert.equal(first.total,26);assert.equal(second.records.length,1);assert.equal(second.renewed,false);
+ assert.equal(second.cutoff,when(60.25));assert.equal(first.asOf,asOf);
+ const renewed=await reports.agedEnquiries(staff,refresh,60,'2',when(2));
+ assert.equal(renewed.renewed,true);assert.equal(renewed.page,1);assert.equal(renewed.total,27);
+ for(const value of ['invalid',when(-1),'2024-02-31T00:00:00.000Z','2024-01-01'])await assert.rejects(()=>reports.agedEnquiries(staff,refresh,60,'1',value),isStatus(400));
+ await assert.rejects(()=>reports.agedEnquiries(staff,refresh,60,'0',when(2)),isStatus(400));
+ await assert.rejects(()=>reports.agedEnquiries(staff,async()=>({...staff,revocationPending:true}),60,'1',asOf),isStatus(403));
+ leads=[makeLead(3,{$updatedAt:'2020-02-31T00:00:00.000Z'})];
+ await assert.rejects(()=>reports.agedEnquiries(staff,refresh,60,'1'),isStatus(503));
+});
+test('enquiry return accepts canonical selectors only and constructs its own paths',async()=>{
+ const nav=await vite.ssrLoadModule('/app/admin/enquiry-report-navigation.ts');
+ const scopes=[{kind:'workload',owner:'-',owners:2,page:3},{kind:'updates',days:60,page:2,asOf:'2026-01-01T12:00:00.000Z'},{kind:'stages',page:4}];
+ for(const scope of scopes){
+  const source=new URL(nav.reportEnquiry('record-1',scope),'https://example.invalid').searchParams;
+  const resolve=(q,role='manager',enabled=true)=>nav.reportOrigin(q,'record-1',role,enabled);
+  assert.equal(resolve(source).url,nav.reportLink(scope,'record-1'));
+  assert.equal(resolve(source,'counselor'),undefined);
+  if(scope.kind==='stages')assert.equal(resolve(source,'admin',false),undefined);
+  for(const raw of ['//example.invalid','page=0','page=1&next=elsewhere','page=2&page=1',source.get('view')+'&owner=duplicate']){
+   const copy=new URLSearchParams(source);copy.set('view',raw);assert.equal(resolve(copy),undefined);
+  }
+  source.append('report',scope.kind);assert.equal(resolve(source),undefined);
+ }
 });

@@ -1,5 +1,14 @@
 # Working through enquiries
 
+## Workload and enquiry age
+
+Use **Reports → Enquiry workload** for current assignments. The assigned and unassigned counts add up to open enquiries. Open an owner or the unassigned queue and select an enquiry. Where you have permission, change the assignment with a reason. Return to the same owner page to see who still needs attention. A transfer moves work between buckets. The counsellor who recorded an earlier consultation keeps that credit.
+
+- Owner pages show up to 20 owners each. Open enquiries are listed 25 at a time, newest first. A partial summary covers the first 10,000 records. An owner list can extend beyond it. An unavailable owner may have records that need review.
+- **Enquiries not updated recently** groups open records by their last edit. Choose 30, 60 or 90 days. The same cutoff travels with each page and the enquiry link. After 24 hours the list starts again on page one. A call, note or task can be newer than the last edit. Use Activity or Follow-ups to check contact.
+- **Time in current stage**, where enabled, uses a completed stage change. Unknown means the evidence was missing or ambiguous. Zero days means a verified change within the last 24 hours. Groups apply to the displayed page.
+- On return, the selected item is highlighted if still present. A change to the assignment, stage, last edit or permission can move it away. Use **Previous** on an empty page to return to earlier results. The lists refresh online. Earlier servers can recalculate age per page or expose only the leading owners.
+
 ## Check a new contact before adding an enquiry
 
 1. In **Leads & enquiries** choose **Add enquiry**. In Staff open **Leads** and start a new enquiry. Check the assignment shown at the top. A counsellor receives their own entry. An administrator or unrestricted manager starts with an unassigned entry.

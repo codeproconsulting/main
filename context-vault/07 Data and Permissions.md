@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Data and permissions
 
+29 December · [[Sessions/2026-12-29-workload-return]] limits the reports to active management roles in their current scope. Resolve an owner name only for visible work. Never accept an arbitrary return path. Recheck current access after reading and reject out-of-team, inconsistent or duplicate results. Staff retains selections in memory and clears them on leaving the workflow or changing account.
+
 29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] · Team managers stay inside their active team on web and in the gated Staff loss report. Staff intake and connections retain their workspace management restriction. A snapshot identifies a set of totals and does not grant access. Never include free-text loss notes, names or lead IDs in a reason breakdown.
 
 29 December · [[Sessions/2026-12-29-consultation-return]] keeps workspace management, current-team scope and personal access separate. A personal session must be credited to the signed-in counsellor on an enquiry still assigned to them. An off-page selected session must belong to that enquiry. Personal CSV contains counts by destination. Management CSV includes staff names and identifiers. Both recheck permissions, have independent coverage limits and remain private. No customer fields enter the aggregate export.

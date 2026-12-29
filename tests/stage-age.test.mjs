@@ -7,3 +7,21 @@ test('only a consistent recorded transition supplies a stage entry',()=>{const n
 test('team scope, role changes, missing history and moving records fail safely',async()=>{const report=await service(manager,async()=>manager,'1');assert.equal(report.rows.length,1);assert.equal(report.rows[0].enteredAt,'2020-01-01T00:00:00.000Z');events=[];assert.equal((await service(manager,async()=>manager,'1')).rows[0].days,null);await assert.rejects(()=>service({...manager,role:'counselor',managerScope:''},async()=>manager,'1'),isStatus(403));await assert.rejects(()=>service(manager,async()=>({...manager,teamId:'beta'}),'1'),isStatus(403));leads.push({$id:'two',$updatedAt:'2020-02-01T00:00:00.000Z',name:'Other',stage:'New',teamId:'beta'});ignoreTeam=true;await assert.rejects(()=>service(manager,async()=>manager,'1'),isStatus(503));ignoreTeam=false;moveDuringRead=true;await assert.rejects(()=>service(manager,async()=>manager,'1'),isStatus(409));});
 
 test('report is gated and denies revocation before returning',async()=>{delete process.env.CRM_STAGE_AGE_REPORT_ENABLED;await assert.rejects(()=>service(manager,async()=>manager,'1'),isStatus(404));process.env.CRM_STAGE_AGE_REPORT_ENABLED='true';await assert.rejects(()=>service(manager,async()=>({...manager,active:false}),'1'),isStatus(403));});
+
+test('untrusted activity rows and impossible times never establish a stage start',()=>{
+ const event=evt('one','Lead updated','New','Contacted');
+ const asOf='2020-03-01T00:00:00.000Z';
+ for(const changed of [{$createdAt:'2020-02-31T00:00:00Z'},{$createdAt:'2020-01-01'},{$createdAt:'2021-01-01T00:00:00Z'},
+  {entityId:'other'},{entityType:'task'},{details:'{}'},{details:JSON.stringify({before:{stage:''},after:{stage:'Contacted'}})}]){
+   assert.equal(pure('one','Contacted',[{...event,...changed}],asOf),null);
+ }
+ assert.equal(pure('one','Contacted',[event,{...event,$id:'another'}],asOf),null);
+ assert.equal(pure('one','Contacted',[event,{...event,$createdAt:'2019-12-31T00:00:00Z'}],asOf),null);
+ assert.equal(pure('one','Contacted',[event],event.$createdAt).days,0);
+});
+test('returning to a stage page checks revocation, input and lead identity again',async()=>{
+ await assert.rejects(()=>service(manager,async()=>({...manager,revocationPending:true}),'1'),isStatus(403));
+ await assert.rejects(()=>service(manager,async()=>manager,'401'),isStatus(400));
+ leads[0].$id='../invalid';
+ await assert.rejects(()=>service(manager,async()=>manager,'1'),isStatus(503));
+});

@@ -1,9 +1,79 @@
-import {useStaffDate} from "./display-timezone";
-import {Link,useLoaderData} from "react-router";
-import type {LoaderFunctionArgs} from "react-router";
-import {requireStaff} from "./auth.server";
-import {agedEnquiries,enquiryAge} from "./reports.server";
-import {PageHeading} from "./ui";
+import { data, Link, useLoaderData, type LoaderFunctionArgs } from 'react-router';
+import { requireStaff } from './auth.server';
+import { agedEnquiries, enquiryAge } from './reports.server';
+import { reportLink, reportSelection, single } from './enquiry-report-navigation';
+import { ReviewPages, ReviewRows } from './enquiry-report-results';
+import { PageHeading } from './ui';
+import { useStaffDate } from './display-timezone';
 
-export async function loader({request}:LoaderFunctionArgs){const refresh=()=>requireStaff(request,true),url=new URL(request.url);return agedEnquiries(await refresh(),refresh,enquiryAge(url.searchParams.get('days')),url.searchParams.get('page'));}
-export default function AgedEnquiries(){const displayDate=useStaffDate();const report=useLoaderData<typeof loader>(),url=(days:number,page=1)=>`?days=${days}&page=${page}`;return <><PageHeading eyebrow="ENQUIRY REVIEW" title="Enquiry records not updated recently" description={report.teamScoped?'Open enquiries in your team.':'Open enquiries across the workspace.'}><Link className="crm-button secondary" to="/admin/reports">Back to reports</Link></PageHeading><section className="crm-panel crm-padded"><p>Lead records last updated at least {report.days} elapsed days ago, as of {displayDate(report.asOf)}. Calls, notes, follow-ups or other linked records may have changed without updating the lead record; this is not a last-contact or inactivity measure. Converted, lost, not eligible and archived enquiries are excluded.</p><nav className="flex flex-wrap gap-2" aria-label="Record update age">{[30,60,90].map(days=><Link key={days} className="crm-button secondary" aria-current={report.days===days?'page':undefined} to={url(days)}>{days} days</Link>)}</nav><p>{report.total.toLocaleString('en-GB')} matching records · page {report.page}. The list may change between pages.</p>{!report.records.length&&<p>No matching records on this page.</p>}{report.records.map(row=><Link key={row.id} className="crm-list-row" to={`/admin/leads/${encodeURIComponent(row.id)}`}><strong className="flex-1">{row.name}</strong><span>{row.stage} · last record update {displayDate(row.updatedAt)}</span></Link>)}<nav className="flex gap-2" aria-label="Enquiry pages">{report.page>1&&<Link className="crm-button secondary" to={url(report.days,report.page-1)}>Previous</Link>}{report.hasMore&&<Link className="crm-button secondary" to={url(report.days,report.page+1)}>Next</Link>}</nav></section></>;}
+export async function loader({ request }: LoaderFunctionArgs) {
+  const refresh = () => requireStaff(request, true),
+    q = new URL(request.url).searchParams;
+  const selected = reportSelection(q);
+  const result = await agedEnquiries(
+    await refresh(),
+    refresh,
+    enquiryAge(single(q, 'days')),
+    single(q, 'page'),
+    single(q, 'asOf'),
+  );
+  return data(
+    { ...result, selected: result.renewed ? '' : selected },
+    { headers: { 'Cache-Control': 'private, no-store' } },
+  );
+}
+
+export default function AgedEnquiries() {
+  const r = useLoaderData<typeof loader>(),
+    date = useStaffDate();
+  const view = { kind: 'updates' as const, page: r.page, days: r.days, asOf: r.asOf };
+  return (
+    <>
+      <PageHeading
+        eyebrow={r.teamScoped ? 'TEAM ENQUIRIES' : 'WORKSPACE ENQUIRIES'}
+        title="Enquiry records not updated recently"
+        description="Open enquiries by last record update. Calls, notes and follow-ups can change without editing the record."
+      >
+        <Link className="crm-button secondary" to="/admin/reports">
+          Back to reports
+        </Link>
+      </PageHeading>
+      <section className="crm-panel crm-padded crm-aggregate" aria-label="Last record update">
+        <header>
+          <h2>Time since the last edit</h2>
+          <nav className="crm-periods" aria-label="Record update age">
+            {[30, 60, 90].map((days) => (
+              <Link
+                key={days}
+                aria-current={r.days === days ? 'page' : undefined}
+                to={reportLink({ ...view, days, page: 1 })}
+              >
+                {days} days
+              </Link>
+            ))}
+          </nav>
+        </header>
+        {r.renewed && (
+          <p role="status" className="crm-alert">
+            The previous cutoff expired. Showing page one with a fresh cutoff.
+          </p>
+        )}
+        <div className="crm-creation-base">
+          <strong>{r.total.toLocaleString('en-GB')} matching records</strong>
+          <span>Updated on or before {date(r.cutoff)}</span>
+          <small>
+            Checked at {date(r.asOf)} · Oldest first. The cutoff stays fixed while paging for up to 24 hours.
+          </small>
+          <Link to={'?days=' + r.days}>Refresh cutoff</Link>
+        </div>
+        <ReviewRows
+          view={view}
+          rows={r.records}
+          selected={r.selected}
+          detail={(row) => <>Last edit · {date(row.updatedAt)}</>}
+        />
+        <ReviewPages view={view} total={r.total} hasMore={r.hasMore} />
+      </section>
+    </>
+  );
+}

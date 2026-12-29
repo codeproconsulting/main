@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Deployment
 
+29 December · [[Sessions/2026-12-29-workload-return]] adds optional report selectors with no migration. Review [staging requirements](../deploy/CRM-DEPLOYMENT.md#workload-and-enquiry-age), including ordering on ties, Appwrite team filters and older client behavior. The [preceding source run](https://github.com/codeproconsulting/main/actions/runs/52426655339) passed verification and rehearsal with production skipped.
+
 29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] · Test the matching CRM and Staff API before a Staff pilot. Keep projection and team controls unchanged. Confirm private CSV responses, query forwarding and a 409 after the distribution changes. The new report comparison needs no data rewrite. See [target checks](../deploy/CRM-DEPLOYMENT.md#matching-operational-report-periods).
 
 29 December · [[Sessions/2026-12-29-consultation-return]] adds authenticated web CSV resource routes, a selected session field and a paired rehearsal. See [the staging instructions](../deploy/CRM-DEPLOYMENT.md#consultation-review-on-web-and-staff--29-december). Personal list, breakdown and export controls remain separate. Keep current production settings. Existing runtime compatibility and attributed Git commits do not demonstrate target query support, a deployed CRM or a published update.
