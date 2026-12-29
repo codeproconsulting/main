@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Decisions
 
+29 December · [[Sessions/2026-12-29-cohort-readiness]] counts an enquiry once across linked applications. Only confirmed current education enrolment overrides an unknown outcome. Case-stage totals count individual cases. No checklist or more than 100 documents leaves requirements unassessed.
+
 29 December · [[Sessions/2026-12-29-workload-return]] uses the latest scoped rows on return, with a selection marker only when the record is still present. Last edit, last contact and recorded stage start represent separate facts. Retain a single 24-hour cutoff for edit-age comparisons. Unknown stage history never becomes a zero-day observation.
 
 29 December · Use UTC enquiry creation dates for comparable windows. Count current Lost status separately from a historical loss event. Include uncertain dates only in the explicit all-dates view. Show unknown evidence separately from bad timing and missing reasons. Bind new aggregate shares to a reviewed result while keeping installed clients compatible. See [[Sessions/2026-12-29-operational-reports|Operational reports]].

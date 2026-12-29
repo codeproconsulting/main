@@ -11,6 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| CRM-COHORT-READINESS-01 | [[Sessions/2026-12-29-cohort-readiness]] | Local checks passed for W060–W062 and M027–M029. Current conversion, application cohorts, page-level readiness and versioned CSV. Signed pilot and target verification remain separate. |
 | CRM-WORKLOAD-RETURN-01 | [[Sessions/2026-12-29-workload-return]] | Passed locally. Workload transfer and return, stable edit age and stage evidence. Server checks and a signed handset pilot remain separate. |
 | CRM-OPERATIONAL-REPORTS-01 | [[Sessions/2026-12-29-operational-reports]] | Passed locally. Scoped UTC creation periods, contact evidence, intake, current loss reasons and compared CSV downloads. Live gates and signed pilot pending. |
 | CRM-CONSULTATION-RETURN-01 | [[Sessions/2026-12-29-consultation-return]] | Local acceptance passed. Original credit, scoped summaries, CSV and dated session return on web and Staff. Verify target filters, enabled controls and the signed pilot separately. |

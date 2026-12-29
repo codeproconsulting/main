@@ -223,6 +223,36 @@ async function runPreview(port, rehearseCsv = false) {
     stores.activities.set('old-contact',{$id:'old-contact',entityId:'enquiry-A',entityType:'lead',actor:seed.owner,
       event:'Contact attempt logged',$createdAt:when(130),details:'{}'});
   }
+  const cohortPages=Boolean(process.send)&&process.argv.includes('--cohort-pages');
+  if(cohortPages){
+    const seed=stores.leads.get('enquiry-A'),sample=stores.cases.get('application-A');
+    const now=new Date(),stamp=(n)=>new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-n,1)).toISOString();
+    for(const lead of stores.leads.values())lead.$createdAt=stamp(0);
+    for(const key of ['document_version_chains','case_document_checklists','document_checklist_templates'])stores[key]=new Map();
+    // One enquiry can have multiple applications. Date and duplicate exclusions
+    // are separate from the linked case-stage counts.
+    for(let n=1;n<=30;n++){
+      const key=String(n).padStart(2,'0'),$id='group-'+key;
+      stores.leads.set($id,{...seed,$id,name:'Cohort example '+key,stage:n%3===0?'converted':'New',
+        teamId:n<=5?seed.teamId:'',source:'Channel '+key,details:JSON.stringify({campaignConsent:n===1?'no':'yes',campaignName:'Outreach '+key}),
+        $createdAt: n===28?stamp(5):n===29?'2026-02-30T00:00:00Z':n===30?stamp(-1):stamp(0),
+        duplicateOf:n===27?seed.$id:''});
+    }
+    const scannedAt=stamp(2);
+    for(let n=1;n<=25;n++){
+      const key=String(n).padStart(2,'0'),$id='record-'+key;
+      const leadId='group-'+String(n===25?1:n).padStart(2,'0');
+      stores.cases.set($id,{...sample,$id,leadId,institution:'Training institute '+key,
+        stage:n===1||n===25?'Enrolled':n===2?'Unrecorded':'Submitted'});
+      if(n%4!==0)stores.case_document_checklists.set($id,{$id,caseId:$id,templateId:'sample-template',
+        templateVersion:1,name:'Evidence',version:1,categories:JSON.stringify(['Passport','Transcript'])});
+      if(n<=24)for(const category of ['Passport','Transcript']){
+        if(n%4===3&&category==='Transcript')continue;
+        const id='evidence-'+key+'-'+category;
+        stores.documents.set(id,{$id:id,leadId,category,status:n%4===2&&category==='Transcript'?'Pending review':'Accepted',scannedAt,expiresAt:'',reviewVersion:1});
+      }
+    }
+  }
   const reportPages = Boolean(process.send) && process.argv.includes('--report-pages');
   if (reportPages) {
     const now = new Date();
@@ -374,6 +404,10 @@ async function runPreview(port, rehearseCsv = false) {
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
+      ...(cohortPages&&{CRM_COHORT_CONVERSION_ENABLED:'true',CRM_MOBILE_COHORT_CONVERSION_ENABLED:'true',
+        CRM_APPLICATION_COHORTS_ENABLED:'true',CRM_MOBILE_APPLICATION_COHORTS_ENABLED:'true',
+        CRM_DOCUMENT_READINESS_REPORT_ENABLED:'true',CRM_MOBILE_DOCUMENT_READINESS_REPORT_ENABLED:'true',
+        CRM_CASE_CHECKLISTS_ENABLED:'true',CRM_DOCUMENT_VERSIONING_ENABLED:'true'}),
       ...(reviewPages && {CRM_STAGE_AGE_REPORT_ENABLED:'true',CRM_MOBILE_STAGE_AGE_REPORT_ENABLED:'true'}),
       ...(reportPages && {CRM_FIRST_CONNECTED_PROJECTION_ENABLED:'true', CRM_LEAD_QUALIFICATION_ENABLED:'true',
         CRM_LOST_REASON_REPORT_ENABLED:'true', CRM_LOST_REASON_EXPORT_ENABLED:'true',

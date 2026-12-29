@@ -7,10 +7,12 @@ export function SelectionNotice({
   selected,
   found,
   owners = false,
+  application = false,
 }: {
   selected: string;
   found: boolean;
   owners?: boolean;
+  application?: boolean;
 }) {
   const missing = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -23,9 +25,11 @@ export function SelectionNotice({
   if (!selected || found) return null;
   return (
     <p ref={missing} tabIndex={-1} role="status" className="crm-alert">
-      {owners
-        ? 'That owner is no longer on this page. Assignments or the order may have changed.'
-        : 'That enquiry is no longer on this page. Its details, assignment or your access may have changed.'}
+      {application
+        ? 'That application is no longer on this page. The order or your access may have changed.'
+        : owners
+          ? 'That owner is no longer on this page. Assignments or the order may have changed.'
+          : 'That enquiry is no longer on this page. Its details, assignment or your access may have changed.'}
     </p>
   );
 }

@@ -157,3 +157,12 @@ In **Operational reports → Consultation tracking**, set the inclusive dates, d
 Select **View sessions** and then an enquiry. The selected consultation is shown above history, even when it is older than the first page. **View enquiry** opens the full record. Use **Back to consultation report** to restore the filtered page. **Back to all matching groups** returns to the prior comparison. If ownership or access changed, refresh the report.
 
 Counsellors use **My consultations → Summarize by destination** for their own credit on enquiries still assigned to them. This can be smaller than historical management credit. **Download summary CSV** covers the entire applied period. Personal files contain destination counts. Management files include counsellor names and references. Downloads require complete results and enabled access. Narrow the dates if the coverage warning appears.
+## Compare conversion, applications and document readiness
+
+Managers can open **Reports** and select a creation period of 3, 6, 12 or 24 months. Both cohort reports use UTC months up to the check time. The comparison action keeps the selected period when both reports are enabled. Totals can move between scans.
+
+* **Converted-stage cohorts** counts current Converted enquiries. Source and campaign are two breakdowns of those same enquiries. Do not add the groups together. The top 20 labels are shown separately, with any remainder included. An empty campaign means no displayable consented attribution.
+* **Application cohorts** counts enquiries with any linked case. Two enrolled education cases for the same enquiry count once towards enrolment and twice in the stage list. Unknown outcomes leave the enrolment denominator unless another case already confirms enrolment. A dash indicates an empty denominator.
+* **Document readiness** groups required categories on each application by ready, missing, awaiting review and needs attention. A missing checklist or an inventory over 100 documents stays unassessed. Open an application, review the checklist and use Back to return to the same page and highlighted row. If access or order changed, review the refreshed page.
+
+Cohort reports exclude marked duplicates, malformed duplicate markers and earlier, future or invalid dates. A partial scan hides rates and export. Document readiness totals and CSV apply **only to the current page**. This file includes institution names and application references. Share only with an authorised recipient. Refresh if a report changed before export.

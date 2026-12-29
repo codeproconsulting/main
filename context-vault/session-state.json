@@ -1,65 +1,60 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-29-workload-return",
+  "sessionId": "2026-12-29-cohort-readiness",
   "sessionStatus": "completed",
-  "activeFeature": "CRM-WORKLOAD-RETURN-01",
-  "objective": "Find current workload, record update age and recorded stage age. Review or reassign a permitted enquiry and resume the originating report with a refreshed result.",
+  "activeFeature": "CRM-COHORT-READINESS-01",
+  "objective": "Compare enquiry creation cohorts, current applications and document gaps across web and Staff. Share only the selected, complete figures after a fresh permission check.",
   "scope": [
-    "W056–W059 and M024–M026. Owner groups, scoped paging, current stage evidence, update age and safe return after a lead change."
+    "W060–W062 and M027–M029. Coverage, application counts, checklist evidence, navigation and exact CSV selection."
   ],
   "outOfScope": [
     "No schema change, import, delivery activation, production write, publishing or public website change."
   ],
   "acceptance": [
     {
-      "id": "ASSIGNED",
-      "description": "Count assigned and unassigned work independently, expose every eligible owner within the scan and verify a single transfer.",
+      "id": "CONVERSION",
+      "description": "Make UTC enquiry denominators, current stage, sources, campaign remainders, excluded rows and unavailable rates explicit.",
       "status": "passed",
-      "evidence": "Web transferred one of 51 fictional open enquiries. Owner counts went from 27 and 1 to 26 and 2. Staff tested an unassigned transfer and page two of 23 owners."
+      "evidence": "Matched 8 of 29 at three months, 30 included at six, campaign privacy, top groups, overflow and complete-only rates on web and Staff."
     },
     {
-      "id": "AGE",
-      "description": "Separate last record edit from contact and known stage start from unavailable history.",
+      "id": "APPLICATIONS",
+      "description": "Count each enquiry once regardless of number of cases. Reconcile case stages and separate unknown enrolment from confirmed outcomes.",
       "status": "passed",
-      "evidence": "Stable 30, 60 and 90 day edit cutoff, expiry and a recent edit with older contact evidence passed. Known starts, zero elapsed days and missing history were checked."
+      "evidence": "Counted 27 cases on 26 enquiries and one enrolled enquiry despite two enrolled cases. Unknown outcome excluded from 28 known."
     },
     {
-      "id": "RETURN",
-      "description": "Reopen the correct owner, period, group and page. Show a moved result when the enquiry no longer matches.",
+      "id": "DOCUMENTS",
+      "description": "Preserve page scope, checklist state, missing or unknown evidence and Previous. Never infer readiness from absent requirements.",
       "status": "passed",
-      "evidence": "Browser keyboard focus and Android API 36 restored page two, the original owner, a 90-day filter and the selected stage row. Empty and moved results retain navigation."
+      "evidence": "Two readiness pages checked. Android Back and web checklist return restored the selected application. Missing, superseded, invalid and over-limit evidence stayed unassessed or incomplete."
     },
     {
-      "id": "ACCESS",
-      "description": "Enforce active actor, team, owner access and safe URL reconstruction on both clients.",
+      "id": "SHARE",
+      "description": "Reject stale or incomplete shares and out-of-scope rows. Retain compatibility with older clients without granting new permissions.",
       "status": "passed",
-      "evidence": "Scope changes, active teams, revocations, invalid owners, wrong actors, unexpected selectors and delayed requests covered on server and clients."
+      "evidence": "Server change and duplicate selectors returned 409 and 400. Checked team scope, confirmed page-only selection, old-server read-only behaviour, denied, stale and delayed confirmations."
     },
     {
       "id": "CHECKS",
-      "description": "Verify the web routes, Staff app, emulator and source checks against fictional records.",
+      "description": "Verify services, real isolated web navigation, Staff interactions, emulator, builds, checks and the preceding delivery status.",
       "status": "passed",
-      "evidence": "After the upstream preview timed out, selected a single fixture clock and verified both exact row IDs. Clean source typecheck, 1,276 tests, build and UTC owner transfer passed. Prior Staff and layout checks remain applicable."
+      "evidence": "CRM 1,281 tests, typecheck, build and three previews including 476 layout views passed. Staff 757 tests, lint, typecheck, both bundles, preview build 7 compatibility and Android emulator passed. Prior correction CI passed."
     }
   ],
   "nextActions": [
     {
       "order": 1,
-      "action": "Continue W060–W062 and M027–M029 as one cohort and document-readiness workflow. Reconcile enquiry and case units, bounded source and campaign groups, unknown or unconfigured checklists and exactly scoped export. Check the preceding source run separately.",
+      "action": "Implement W072–W074 and M031–M033 as one settings workflow. Protect proposed checklist, message and field changes through validation, review, cancellation and stale versions. Check the preceding source run independently.",
       "files": [
-        "app/admin/cohort-conversion.tsx",
-        "app/admin/reports.server.ts",
-        "app/admin/application-cohorts.server.ts",
-        "app/admin/application-cohorts.tsx",
-        "app/admin/document-readiness.server.ts",
-        "app/admin/document-readiness.tsx",
+        "app/admin/checklist-templates.tsx",
+        "app/admin/message-templates.tsx",
+        "app/admin/custom-field-settings.tsx",
         "app/admin/mobile-api.ts",
-        "../Proconsulting-App/src/CohortConversion.tsx",
-        "../Proconsulting-App/src/ApplicationCohorts.tsx",
-        "../Proconsulting-App/src/DocumentReadiness.tsx",
-        "context-vault/Web UI Redesign.md",
-        "context-vault/Design/Mobile Dashboard Execution.md"
+        "../Proconsulting-App/src/ChecklistTemplateSettings.tsx",
+        "../Proconsulting-App/src/MessageTemplateSettings.tsx",
+        "../Proconsulting-App/src/CustomFieldSettings.tsx"
       ]
     },
     {
@@ -81,6 +76,7 @@
     }
   ],
   "knownRisks": [
+    "Check each cohort and readiness flag, Appwrite indexes, latency, trusted CSV recipients and signed handset separately. Unversioned clients retain existing CSV behaviour.",
     "Verify owner and age query ordering, filtered team access, stage availability and earlier app compatibility in staging. Signed pilot and production delivery are separate.",
     "Confirm enabled projection and loss controls, full query forwarding and live Appwrite filters in staging. Older Staff APIs cannot compare aggregate snapshots. The signed pilot remains separate.",
     "Management and personal totals use different eligibility. Verify Appwrite filters, limits, current ownership and private CSV routes in staging. Keep personal summary and export controls separately gated. No signed handset or rollout evidence.",
@@ -98,7 +94,7 @@
   "externalState": {
     "gitBranch": "CRM source on crm-workspace. Website main 293c5689 and CRM production 67e9ae43 are separate reviewed revisions. Staff uses its own main.",
     "mobileDashboardDesign": "Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.",
-    "nativeSource": "Staff main dbb8030f signed, pushed and read back. No APK, OTA or iOS distribution.",
+    "nativeSource": "Staff 1e99a28 pushed to main. Local Android preview 1.0.5 build 7 compatibility passed. No distribution.",
     "emulatorControl": "Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.",
     "production": "No traffic change by this session. The website and CRM login responded with HTTP 200. Both delivery endpoints returned 404 with no live revision confirmed. The last operator report described a detached CRM. Preserve its local notes and discover current target state on the VPS.",
     "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
@@ -122,32 +118,33 @@
     "applicationDeadlines": "CRM 74a6a3a7 and Staff 41110f03 signed with the requested identity and pushed. GitHub run 52415775860 verification, identity and Ubuntu rehearsal passed. Release skipped.",
     "consultationReturn": "CRM d4a5c5c3 and Staff cbcc60f5 signed and pushed. GitHub run 52419923310 passed verification, identity and Ubuntu rehearsal. Production skipped.",
     "operationalReports": "Staff d8a52150 and CRM 253cd89d signed and pushed. GitHub run 52426655339 passed verification, identity and Ubuntu rehearsal. Production skipped.",
-    "workloadReturn": "Staff dbb8030f and CRM 8bbda108 were pushed. GitHub run 52463626994 failed the workload paging preview and skipped release. The deterministic time fixture passed local checks, pending a new GitHub run."
+    "workloadReturn": "Staff dbb8030 and CRM 8bbda10 pushed. CRM correction a04ab89 passed GitHub run 52464871671 including isolated rehearsal. Release skipped.",
+    "cohortReadiness": "Staff 1e99a28 confirmed. No production change, real record share or OTA. Verify CRM source CI independently."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-29T06:28:27.841Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h7REHC/typecheck.log"
+      "checkedAt": "2026-12-29T06:39:48.836Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-alW5tP/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-29T06:29:39.387Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h7REHC/test.log"
+      "checkedAt": "2026-12-29T06:41:03.821Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-alW5tP/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-29T06:29:47.814Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-h7REHC/build.log"
+      "checkedAt": "2026-12-29T06:41:12.199Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-alW5tP/build.log"
     }
   ],
-  "updatedAt": "2026-12-29T06:30:05.117Z",
+  "updatedAt": "2026-12-29T06:44:39.709Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -730,5 +727,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "c54022aa43c558681b5b07c37c5273bd631e190ce5ea4e293de97dd91a3b491b"
+  "verifiedSourceFingerprint": "2304a8259e8137baf1824d7cae0a70fb6b1b1537ecc97f41c0e4ce23e4185e7e"
 }

@@ -10,3 +10,16 @@ test('duplicate and date exclusions preserve current case denominator',async()=>
 test('truncated lead scan skips case counts and export',async()=>{leads=Array.from({length:10001},(_,i)=>lead(String(i).padStart(5,'0')));cases=[row('a','00000','Enrolled')];const result=await service.applicationCohorts(manager,async()=>manager,3);assert.equal(result.leadsTruncated,true);assert.equal(result.caseCountsAvailable,false);assert.equal(result.casesScanned,0);await assert.rejects(()=>service.exportApplicationCohorts(manager,async()=>manager,3),isStatus(413));assert.equal(audits.length,0);});
 
 test('export refuses audit failures and post-audit access loss',async()=>{failAudit=true;await assert.rejects(()=>service.exportApplicationCohorts(manager,async()=>manager,3));assert.equal(audits.length,0);failAudit=false;let reads=0;await assert.rejects(()=>service.exportApplicationCohorts(manager,async()=>++reads===3?{...manager,active:false}:manager,3),isStatus(403));assert.equal(audits.length,1);});
+test('a changed case distribution invalidates the file even when the enrolled enquiry count is unchanged', async () => {
+  const current = await service.applicationCohorts(manager, async () => manager, 3);
+  assert.equal(current.included, 3);
+  const file = await service.exportApplicationCohorts(manager, async () => manager, 3, current.snapshot);
+  assert.equal(file.headers.get('X-Report-Snapshot'), current.snapshot);
+  const count = audits.length;
+  cases[0] = row('a','one','Enrolled');
+  await assert.rejects(() => service.exportApplicationCohorts(manager, async () => manager, 3, current.snapshot), isStatus(409));
+  assert.equal(audits.length, count);
+  const changed = await service.applicationCohorts(manager, async () => manager, 3);
+  assert.equal(changed.months[0].enrolled, 1);
+  assert.equal(changed.months[0].caseStages.find(item => item.stage === 'Education: Enrolled')?.count, 2);
+});

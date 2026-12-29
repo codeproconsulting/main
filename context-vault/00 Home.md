@@ -5,6 +5,8 @@ updated: 2026-12-29
 ---
 # ProConsulting context vault
 
+29 December · [[Sessions/2026-12-29-cohort-readiness|Cohorts and readiness]] connects the two creation reports and application evidence. Use [[Session Wall]] to resume.
+
 29 December · [[Sessions/2026-12-29-workload-return|Workload and enquiry age]] links assignments and last edits to enquiry details and recorded stage starts. [[Session Wall]] selects the current workflow.
 
 29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] reconciles connection evidence, monthly intake and current losses on web and Staff. [[Session Wall]] selects the next workflow.

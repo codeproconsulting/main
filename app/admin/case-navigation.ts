@@ -38,9 +38,47 @@ export function caseReturn(view: CaseView, selected = '') {
 export function partnerReturn(leadId: string, partner: string) {
   return '?' + new URLSearchParams({ from: 'directory', directoryLead: leadId, directoryEntry: partner });
 }
+// A small window of prior page cursors supports Previous after a case edit.
+// The API reads only the current cursor and rechecks every application.
+export function readinessSelection(q: URLSearchParams, detail = false) {
+  const [field, trail, row] = detail
+    ? ['readyAfter', 'readyTrail', 'readyRow']
+    : ['after', 'trail', 'selected'];
+  if ([field, trail, row].some((k) => q.getAll(k).length > 1)) return null;
+  const after = q.get(field) || '',
+    prior = q.get(trail) || '',
+    selected = q.get(row) || '';
+  if ((after && !idPattern.test(after)) || (selected && !idPattern.test(selected)) || prior.length > 1109)
+    return null;
+  const history = prior ? prior.split(',') : [];
+  if (
+    history.length > 30 ||
+    history.some((id, i) => !idPattern.test(id) || id >= after || (i > 0 && id <= history[i - 1]))
+  )
+    return null;
+  return { after, history, selected };
+}
+export type ReadinessView = NonNullable<ReturnType<typeof readinessSelection>>;
+export function readinessLink({ after, history, selected }: ReadinessView, detail = false) {
+  const params = new URLSearchParams();
+  if (detail) params.set('from', 'readiness');
+  if (after) params.set(detail ? 'readyAfter' : 'after', after);
+  if (history.length) params.set(detail ? 'readyTrail' : 'trail', history.slice(-30).join(','));
+  if (selected) params.set(detail ? 'readyRow' : 'selected', selected);
+  return (detail ? '' : '/admin/reports/document-readiness') + (params.size ? '?' + params : '');
+}
 export function caseOrigin(search: string) {
   const q = new URLSearchParams(search);
   if (q.getAll('from').length !== 1) return null;
+  if (q.get('from') === 'readiness') {
+    const view = readinessSelection(q, true);
+    if (!view?.selected) return null;
+    return {
+      url: readinessLink(view),
+      label: 'Back to document readiness',
+      detailSearch: readinessLink(view, true),
+    };
+  }
   if (q.get('from') === 'directory') {
     const lead = q.get('directoryLead') || '',
       partner = q.get('directoryEntry') || '';

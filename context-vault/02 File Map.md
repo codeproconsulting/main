@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # File map
 
+29 December · [[Sessions/2026-12-29-cohort-readiness]] maps `app/admin/cohort-display.tsx`, `report-period.server.ts`, the report services, `case-navigation.ts`, `scripts/check-cohort-readiness.mjs` and Staff `CohortReport.tsx`, `cohort-coverage.ts`, `DocumentReadiness.tsx` and `ui/useReportShare.ts`.
+
 29 December · [[Sessions/2026-12-29-workload-return]] covers `app/admin/enquiry-report-navigation.ts`, `enquiry-report-results.tsx`, workload summary and detail, `aged-enquiries.tsx`, the stage-age service and screen, `reports.server.ts`, `lead.tsx` and `mobile-api.ts`. Run `scripts/check-workload-return.mjs` after building. Staff uses `src/ui/EnquiryReview.tsx`, `NativeWorkspace.tsx` and three native reports.
 
 29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] · `app/admin/report-period.server.ts` owns date parsing, coverage and version comparison. `reports.server.ts` applies them to scoped scans. `report-display.tsx` renders the web counts. `scripts/check-operational-reports.mjs` exercises the real routes. Staff uses `src/report-coverage.ts` and `src/ui/ReportBreakdown.tsx`.

@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Architecture
 
+29 December · [[Sessions/2026-12-29-cohort-readiness]] uses one UTC creation window for current-stage and application counts. The readiness report loads a bounded application page and rechecks access, checklists, scans and superseded documents. The server compares current aggregates against the selected version before issuing a file.
+
 29 December · [[Sessions/2026-12-29-workload-return]] shares assignment pages, stable update cutoffs and recorded stage evidence across web and Staff. Web reconstructs an allowlisted return URL. Staff retains transient selectors and reloads each page online. The current assignment and historical consultation credit remain independent.
 
 29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] use one UTC creation window across connection, intake and current loss reports. The server scopes every scan, rechecks access around downloads and compares a digest of the displayed aggregate. Staff checks scope, row totals and the returned digest again before invoking Share.

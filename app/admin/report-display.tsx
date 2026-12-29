@@ -19,7 +19,7 @@ export function ReportPeriod({
   allowAll = false,
 }: {
   label: string;
-  coverage: Coverage;
+  coverage: Pick<Coverage, 'months'>;
   link: (period: number | null) => string;
   allowAll?: boolean;
 }) {

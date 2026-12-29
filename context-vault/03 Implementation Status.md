@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Implementation status
 
+29 December · [[Sessions/2026-12-29-cohort-readiness]] passed local service, browser, Staff and emulator checks. Staff source `1e99a28` is on GitHub. Live feature flags, a signed handset pilot and production release remain unverified.
+
 29 December · [[Sessions/2026-12-29-workload-return]] passed local CRM typecheck, 1,276 tests, build, the three browser previews and 476 layout views. Staff passed typecheck, lint, 752 tests, both platform exports and the preview Android compatibility check. Android API 36 confirmed owner and enquiry return, the edit cutoff and grouped stage history. Target and signed handset validation remain outstanding.
 
 29 December · [[Sessions/2026-12-29-operational-reports]] implements W055 and M021–M023. The three-month owner and team comparisons passed with synthetic data. Live settings, deployment and a signed Staff pilot remain separate.

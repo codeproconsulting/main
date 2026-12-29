@@ -1,4 +1,126 @@
-import {data,Link,useLoaderData} from 'react-router';import type {LoaderFunctionArgs} from 'react-router';import {requireStaff} from './auth.server';import {applicationCohorts} from './application-cohorts.server';import {intakePeriod} from './reports.server';import {intakePeriods} from './intake-period';import {useStaffDate} from './display-timezone';import {PageHeading} from './ui';
-export async function loader({request}:LoaderFunctionArgs){const refresh=()=>requireStaff(request,true);return data(await applicationCohorts(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get('months'))),{headers:{'Cache-Control':'private, no-store'}});}
-const rate=(n:number,d:number)=>d?`${(100*n/d).toLocaleString('en-GB',{maximumFractionDigits:1})}%`:'—';
-export default function ApplicationCohortReport(){const report=useLoaderData<typeof loader>(),date=useStaffDate(),incomplete=report.leadsTruncated||report.casesTruncated;return <><PageHeading eyebrow="ENQUIRY COHORTS" title="Current application cohorts" description={report.teamScoped?'Current team enquiries.':'Current workspace enquiries.'}><Link className="crm-button secondary" to="/admin/reports">Back to reports</Link></PageHeading><section className="crm-panel crm-padded"><p>UTC enquiry creation month, including the current partial month. The denominator is all unmarked enquiries in the cohort, including closed enquiries. Counts show enquiries with at least one currently linked case record, and enquiries with at least one education case currently marked Enrolled. Each enquiry counts once per measure. This live view is not a database snapshot, a historical funnel or proof of enrollment. Cases with invalid type or stage make enrolled status unknown unless another valid enrolled case exists; unknowns are excluded from the enrolled rate. Source and team use current values. Case-stage counts show all currently linked cases by type and stage; an enquiry can have multiple cases. They are not historical decisions.</p><p>Live scan started {date(report.asOf)} · {report.leadsScanned} enquiries and {report.casesScanned} cases scanned. Marked duplicates excluded: {report.markedDuplicates}; invalid duplicate markers: {report.invalidDuplicateMarkers}; invalid dates: {report.invalidDates}; future dates: {report.futureDates}; cases with invalid type or stage: {report.invalidCaseFields}. Unmarked duplicates may remain; records can change during the scan.</p>{incomplete&&<p role="status">The enquiry or case scan exceeded 10,000 records. Counts may be incomplete; rates and export are unavailable.</p>}<nav aria-label="Application cohort period" className="flex flex-wrap gap-2">{intakePeriods.map(period=><Link key={period} className="crm-button secondary" aria-current={report.period===period?'page':undefined} to={`?months=${period}`}>{period} months</Link>)}</nav>{!incomplete&&<a className="crm-button secondary" href={`/admin/reports/application-cohorts.csv?months=${report.period}`}>Export aggregate CSV</a>}{report.months.map(month=><details key={month.month}><summary>{month.month} · {month.total} enquiries{report.caseCountsAvailable?` · ${month.withCase} with a case · ${month.enrolled} with enrolled case · ${month.unknownEnrolled} enrolled status unknown`:''}{!incomplete?` · ${rate(month.withCase,month.total)} with a case · ${rate(month.enrolled,month.total-month.unknownEnrolled)} enrolled among known`:''}</summary>{month.sources.map(row=><div key={row.source} className="crm-list-row"><strong className="flex-1">{row.source}</strong><span>{row.total} enquiries{report.caseCountsAvailable?` · ${row.withCase} with a case · ${row.enrolled} enrolled · ${row.unknownEnrolled} unknown`:''}{!incomplete?` · ${rate(row.withCase,row.total)} with a case · ${rate(row.enrolled,row.total-row.unknownEnrolled)} enrolled among known`:''}</span></div>)}{month.remainder.total>0&&<div className="crm-list-row"><strong className="flex-1">Remaining sources</strong><span>{month.remainder.total} enquiries{report.caseCountsAvailable?` · ${month.remainder.withCase} with a case · ${month.remainder.enrolled} enrolled · ${month.remainder.unknownEnrolled} unknown`:''}{!incomplete?` · ${rate(month.remainder.withCase,month.remainder.total)} with a case · ${rate(month.remainder.enrolled,month.remainder.total-month.remainder.unknownEnrolled)} enrolled among known`:''}</span></div>}<h3>Current case stages</h3>{report.caseCountsAvailable&&month.caseStages.map(row=><div key={row.stage} className="crm-list-row"><strong className="flex-1">{row.stage}</strong><span>{row.count} cases</span></div>)}</details>)}</section></>;}
+import { data, useLoaderData, type LoaderFunctionArgs } from 'react-router';
+import { requireStaff } from './auth.server';
+import { applicationCohorts } from './application-cohorts.server';
+import { selectedMonths } from './report-period.server';
+import { CohortSummary, CohortMonth, Stat, GroupCount, percentage } from './cohort-display';
+import { number } from './report-display';
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  const refresh = () => requireStaff(request, true);
+  const current = await refresh();
+  const report = await applicationCohorts(
+    current,
+    refresh,
+    selectedMonths(new URL(request.url).searchParams, 'months', 12)!,
+  );
+  return data(
+    { ...report, compare: process.env.CRM_COHORT_CONVERSION_ENABLED === 'true' },
+    { headers: { 'Cache-Control': 'private, no-store' } },
+  );
+}
+
+type Counts = { total: number; withCase: number; enrolled: number; unknownEnrolled: number };
+export default function ApplicationCohorts() {
+  const report = useLoaderData<typeof loader>();
+  const measurable = report.caseCountsAvailable && !report.leadsTruncated && !report.casesTruncated;
+  const summed = report.months.reduce(
+    (sum, row) => ({
+      total: sum.total + row.total,
+      withCase: sum.withCase + row.withCase,
+      enrolled: sum.enrolled + row.enrolled,
+      unknownEnrolled: sum.unknownEnrolled + row.unknownEnrolled,
+    }),
+    { total: 0, withCase: 0, enrolled: 0, unknownEnrolled: 0 },
+  );
+  function linked(row: Counts) {
+    return measurable
+      ? number(row.withCase) + ' with a case · ' + percentage(row.withCase, row.total)
+      : 'Case counts unavailable';
+  }
+  function outcome(row: Counts) {
+    const known = row.total - row.unknownEnrolled;
+    return (
+      number(row.enrolled) +
+      ' enrolled out of ' +
+      number(known) +
+      ' known outcomes · ' +
+      percentage(row.enrolled, known) +
+      ' · ' +
+      number(row.unknownEnrolled) +
+      ' unknown'
+    );
+  }
+  function breakdown(row: Counts) {
+    return measurable ? (
+      <>
+        {number(row.total)} enquiries · {linked(row)}
+        <small>{outcome(row)}</small>
+      </>
+    ) : (
+      number(row.total) + ' enquiries'
+    );
+  }
+  return (
+    <CohortSummary
+      report={report}
+      scanned={report.leadsScanned}
+      route="application-cohorts"
+      partial={!measurable}
+      compare={report.compare}
+      title="Current application cohorts"
+      definition="An enquiry counts once if any case is linked. Enrolled means at least one current education case is enrolled. The rate excludes unknown outcomes."
+      summary={
+        <>
+          <Stat label="Enquiries" value={summed.total} />
+          {measurable && (
+            <>
+              <Stat label="With a case" value={summed.withCase} />
+              <Stat label="Enrolled" value={summed.enrolled} />
+              <Stat label="Unknown outcome" value={summed.unknownEnrolled} />
+            </>
+          )}
+        </>
+      }
+    >
+      <h2>Applications by enquiry creation month</h2>
+      {measurable ? (
+        <p>
+          {number(report.casesScanned)} cases reviewed · {number(report.invalidCaseFields)} with unknown
+          fields. Case stages count each application separately, including multiple applications from one
+          enquiry.
+        </p>
+      ) : (
+        <p role="status">
+          Case counts are unavailable because the review did not cover every enquiry and linked case.
+        </p>
+      )}
+      {report.months.map((m, i) => (
+        <CohortMonth key={m.month} month={m.month} index={i} total={m.total} result={linked(m)}>
+          <section aria-label="Enquiries by source">
+            <h3>Enquiries by source</h3>
+            {measurable && <p>{outcome(m)}</p>}
+            {m.sources.map((row) => (
+              <GroupCount key={row.source} label={row.source}>
+                {breakdown(row)}
+              </GroupCount>
+            ))}
+            {m.remainder.total > 0 && (
+              <GroupCount label="Remaining sources">{breakdown(m.remainder)}</GroupCount>
+            )}
+          </section>
+          {measurable && (
+            <section aria-label="Current case stages">
+              <h3>Cases by current stage</h3>
+              {!m.caseStages.length && <p>No linked applications.</p>}
+              {m.caseStages.map((row) => (
+                <GroupCount key={row.stage} label={row.stage}>
+                  {number(row.count)} {row.count === 1 ? 'case' : 'cases'}
+                </GroupCount>
+              ))}
+            </section>
+          )}
+        </CohortMonth>
+      ))}
+    </CohortSummary>
+  );
+}

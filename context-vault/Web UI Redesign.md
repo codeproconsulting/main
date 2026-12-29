@@ -1,5 +1,7 @@
 # ProConsulting • Web interface specification
 
+29 December · W060–W062 in [[Sessions/2026-12-29-cohort-readiness]] share a UTC period comparison, complete-scan CSV checks and fixed readiness return routes. Review the current period and selected application at narrow widths.
+
 29 December · W056–W059 in [[Sessions/2026-12-29-workload-return]] use owner pages, a separate unassigned queue, a stable edit cutoff and stage evidence. Keep the selected row reachable by keyboard, show an explicit moved result, and preserve Previous on empty pages. The scope and summary must remain visible before the drill-through.
 
 29 December · [[Sessions/2026-12-29-operational-reports|W052 and W055]] compare connection, intake and loss figures across UTC creation months. Preserve independent period selections on return. Keep the inventory clearly separate from time-filtered aggregates. Exports compare the selected report after refreshing access.

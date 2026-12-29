@@ -92,12 +92,12 @@ export default function Reports() {
             </Link>
           )}
           {report.applicationCohortsAvailable && (
-            <Link className="crm-button secondary" to="/admin/reports/application-cohorts">
+            <Link className="crm-button secondary" to={`/admin/reports/application-cohorts?months=${months}`}>
               Current application cohorts
             </Link>
           )}
           {report.cohortConversionAvailable && (
-            <Link className="crm-button secondary" to="/admin/reports/conversion">
+            <Link className="crm-button secondary" to={`/admin/reports/conversion?months=${months}`}>
               Current converted-stage cohorts
             </Link>
           )}

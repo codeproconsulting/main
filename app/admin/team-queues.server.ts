@@ -60,5 +60,5 @@ export async function teamQueue<T extends { $id: string; leadId: string }>(staff
   const allowed = new Set(documents.map(row => row.$id));
   const records = first.slice(0, pageSize).filter(row => allowed.has(row.leadId));
   const more=first.length>pageSize;
-  return { records, next: more&&records.length ? records[records.length-1].$id : "",...(!records.length&&more?{incomplete:true}: {}) };
+  return { records, next: more&&records.length ? records[records.length-1].$id : "",...((collection==='cases'&&records.length!==Math.min(first.length,pageSize))||(!records.length&&more)?{incomplete:true}: {}) };
 }

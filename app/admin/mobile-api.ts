@@ -59,7 +59,7 @@ import type {VisualStructureOperation} from "./mobile-visual-blocks.server";
 import {mediaForm,setMobileMediaVisibility,uploadMobileMedia} from "./media.server";
 import {requestEditorialReview,previewMobileVisual,appendMobileContent,createMobilePost,duplicatePost,restoreMobilePost,safeArticle,setMobileCover,updateMobileBody,updateMobileMetadata,updateMobilePublication,updateMobileVisualBlocks,updateArticleCanonical,updateArticleFeatured,updateArticleImageDetails,updateArticleSocial,updateArticleTags,type MobileAppendInput,type MobileBodyInput,type MobileCreateInput,type MobileMetadataInput,type MobilePublicationInput} from "./content.server";
 import {recordContactAttempt} from "./contact-attempt.server";
-import {lostReasonReport,exportLostReasons,agedEnquiries,enquiryAge,exportIntake,exportLeads,intakePeriod,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
+import {lostReasonReport,exportLostReasons,agedEnquiries,enquiryAge,exportIntake,exportLeads,operationalReport,taskDeadlineEntries,taskDeadlineReport,workloadEnquiries,workloadReport} from "./reports.server";
 import {noFirstContactStage} from "./domain";
 import {firstResponseSettings,saveFirstResponsePolicy} from "./first-response-settings.server";
 import {boundedUploadForm} from "./storage.server";
@@ -761,12 +761,27 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       const refresh=()=>mobileStaff(request);
       return reply(await mobileArticle(await refresh(),refresh,recordId(request,'article'),new URL(request.url).searchParams.get('body')==='1'));
     }
-    if(params.resource==='document-readiness-export'){if(process.env.CRM_MOBILE_DOCUMENT_READINESS_REPORT_ENABLED!=='true')return reply({error:'Document readiness is unavailable.'},404);const refresh=()=>mobileStaff(request),csv=await exportDocumentReadiness(await refresh(),refresh,new URL(request.url).searchParams.get('after')||'');return reply({csv:await csv.text()});}
-    if(params.resource==='document-readiness'){if(process.env.CRM_MOBILE_DOCUMENT_READINESS_REPORT_ENABLED!=='true')return reply({error:'Document readiness is unavailable.'},404);const refresh=()=>mobileStaff(request);return reply(await documentReadiness(await refresh(),refresh,new URL(request.url).searchParams.get('after')||''));}
-    if(params.resource==='application-cohorts'){if(process.env.CRM_MOBILE_APPLICATION_COHORTS_ENABLED!=='true')return reply({error:'Application cohort reporting is unavailable.'},404);const refresh=()=>mobileStaff(request);return reply(await applicationCohorts(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get('months'))));}
-    if(params.resource==='application-cohorts-export'){if(process.env.CRM_MOBILE_APPLICATION_COHORTS_ENABLED!=='true')return reply({error:'Application cohort reporting is unavailable.'},404);const refresh=()=>mobileStaff(request),csv=await exportApplicationCohorts(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get('months')));return reply({csv:await csv.text()});}
-    if(params.resource==='cohort-conversion'){if(process.env.CRM_MOBILE_COHORT_CONVERSION_ENABLED!=='true')return reply({error:'Cohort reporting is unavailable.'},404);const refresh=()=>mobileStaff(request);return reply(await cohortConversionReport(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get('months'))));}
-    if(params.resource==='cohort-conversion-export'){if(process.env.CRM_MOBILE_COHORT_CONVERSION_ENABLED!=='true')return reply({error:'Cohort reporting is unavailable.'},404);const refresh=()=>mobileStaff(request),csv=await exportCohortConversion(await refresh(),refresh,intakePeriod(new URL(request.url).searchParams.get('months')));return reply({csv:await csv.text()});}
+    if (params.resource === 'document-readiness' || params.resource === 'document-readiness-export') {
+      if (process.env.CRM_MOBILE_DOCUMENT_READINESS_REPORT_ENABLED !== 'true')
+        return reply({error:'Document readiness is unavailable.'},404);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),q=new URL(request.url).searchParams;
+      const after=reportParam(q,'after')||'';
+      if(params.resource==='document-readiness')return reply(await documentReadiness(staff,refresh,after));
+      const expected=requestedVersion(q),csv=await exportDocumentReadiness(staff,refresh,after,expected);
+      return reply({csv:await csv.text(),...(expected?{snapshot:csv.headers.get('X-Report-Snapshot')}:{})});
+    }
+    if (params.resource==='application-cohorts'||params.resource==='application-cohorts-export'||
+        params.resource==='cohort-conversion'||params.resource==='cohort-conversion-export') {
+      const applications=params.resource.startsWith('application-');
+      if ((applications?process.env.CRM_MOBILE_APPLICATION_COHORTS_ENABLED:process.env.CRM_MOBILE_COHORT_CONVERSION_ENABLED)!=='true')
+        return reply({error:applications?'Application cohort reporting is unavailable.':'Cohort reporting is unavailable.'},404);
+      const refresh=()=>mobileStaff(request),staff=await refresh(),q=new URL(request.url).searchParams,period=selectedMonths(q,'months',12)!;
+      if (!params.resource.endsWith('-export'))return reply(applications?
+        await applicationCohorts(staff,refresh,period):await cohortConversionReport(staff,refresh,period));
+      const expected=requestedVersion(q);
+      const csv=applications?await exportApplicationCohorts(staff,refresh,period,expected):await exportCohortConversion(staff,refresh,period,expected);
+      return reply({csv:await csv.text(),...(expected?{snapshot:csv.headers.get('X-Report-Snapshot')}:{})});
+    }
     if(params.resource==='stage-age'){if(process.env.CRM_MOBILE_STAGE_AGE_REPORT_ENABLED!=='true')return reply({error:'Stage age report is unavailable.'},404);const refresh=()=>mobileStaff(request);return reply(await stageAgeReport(await refresh(),refresh,reportParam(new URL(request.url).searchParams,'page')));}
     if (params.resource === "aged-enquiries") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);

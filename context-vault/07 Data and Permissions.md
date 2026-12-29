@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Data and permissions
 
+29 December · [[Sessions/2026-12-29-cohort-readiness]] binds report comparisons to the actor and scope. Incomplete or changed selections cannot release a versioned CSV. The checklist file contains references and institution names, so Staff requires a trusted destination confirmation. Keep all report data out of offline storage.
+
 29 December · [[Sessions/2026-12-29-workload-return]] limits the reports to active management roles in their current scope. Resolve an owner name only for visible work. Never accept an arbitrary return path. Recheck current access after reading and reject out-of-team, inconsistent or duplicate results. Staff retains selections in memory and clears them on leaving the workflow or changing account.
 
 29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] · Team managers stay inside their active team on web and in the gated Staff loss report. Staff intake and connections retain their workspace management restriction. A snapshot identifies a set of totals and does not grant access. Never include free-text loss notes, names or lead IDs in a reason breakdown.

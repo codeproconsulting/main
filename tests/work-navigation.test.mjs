@@ -243,7 +243,18 @@ test('deadline return reconstructs only validated report state and discards outs
 test('application, partner and task returns preserve case identity without adopting arbitrary URLs', async(t)=>{
   const vite=await createServer({configFile:false,server:{middlewareMode:true,hmr:false,watch:null},appType:'custom'});
   t.after(()=>vite.close());
-  const {caseOrigin,caseLeadOrigin,caseReturn,caseTaskReturn,caseTaskOrigin,partnerReturn}=await vite.ssrLoadModule('/app/admin/case-navigation.ts');
+  const {caseOrigin,caseLeadOrigin,caseReturn,caseTaskReturn,caseTaskOrigin,partnerReturn,readinessLink,readinessSelection}=await vite.ssrLoadModule('/app/admin/case-navigation.ts');
+  const readiness = {after:'item-25',history:['item-02','item-12'],selected:'item-26'};
+  const query = readinessLink(readiness,true);
+  assert.deepEqual(readinessSelection(new URLSearchParams(query),true),readiness);
+  assert.equal(caseOrigin(query+'&url=https://example.invalid').url,readinessLink(readiness));
+  assert.equal(caseOrigin(query+'&readyAfter=item-12'),null);
+  assert.equal(caseOrigin(query+'&readyRow=item-34'),null);
+  assert.equal(caseOrigin('?from=readiness&readyRow=..%2Fother'),null);
+  for(const params of ['after=a&after=b','after=a&trail=b','after=z&trail=c,b','after=z&trail=b,b',
+    'after=z&trail='+Array.from({length:31},(_,i)=>'q'+(10+i)).join(','),'trail=a','selected=a&selected=b']){
+    assert.equal(readinessSelection(new URLSearchParams(params)),null);
+  }
   const view={scope:'mine',stage:'Conditional offer',deadline:'today',page:2,after:'',asOf:'2030-05-03T08:14:00.000Z'};
   const search=caseReturn(view,'case-2');
   const origin=caseOrigin(search+'&page=7&url=https://example.invalid&search=ignored');

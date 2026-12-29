@@ -905,3 +905,12 @@ a.crm-review-link:hover,.crm-review-link[aria-current]{background:color-mix(in s
 .crm-review-link:focus-visible,.crm-aggregate [role=status]:focus{outline:3px solid var(--crm-blue);outline-offset:-2px}
 .crm-review-paging,.crm-review-paging>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:780px){.crm-review-link{grid-template-columns:minmax(0,1fr) 18px;padding:13px 5px}.crm-review-link>span:nth-child(2){grid-column:1;text-align:left;color:#475569;font-size:13px}.crm-review-link>span:last-child{grid-column:2;grid-row:1/3}}
+.crm-aggregate .crm-cohort summary{font-weight:600;overflow-wrap:anywhere;border-top:1px solid var(--crm-border,#e2e8f0)}
+.crm-aggregate .crm-cohort summary strong{color:var(--crm-blue);font-variant-numeric:tabular-nums}
+.crm-cohort-content{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));gap:20px;padding:8px 0}
+.crm-cohort-content h3{font-size:15px;color:var(--crm-blue);margin-bottom:8px}
+.crm-cohort-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;font-size:14px;padding:10px 0;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere}
+.crm-cohort-line>span:first-child{font-weight:600}
+.crm-cohort-line>span+span{font-variant-numeric:tabular-nums;text-align:end}
+.crm-cohort-line small{display:block;font-size:13px;color:#475569}
+@media(max-width:650px){.crm-aggregate .crm-cohort summary strong{display:block;float:none;white-space:normal;margin-top:5px}.crm-cohort-line>span+span{text-align:start}.crm-cohort-content{gap:14px}}

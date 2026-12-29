@@ -493,3 +493,21 @@ test('enquiry return accepts canonical selectors only and constructs its own pat
   source.append('report',scope.kind);assert.equal(resolve(source),undefined);
  }
 });
+test('conversion versions bind the aggregate to the viewer, UTC period and current stage before auditing', async () => {
+  process.env.CRM_COHORT_CONVERSION_ENABLED = 'true';
+  try {
+    leads = [makeLead(1, { $createdAt: new Date().toISOString(), stage: 'Converted' }),
+      makeLead(2, { $createdAt: '2001-03-01T00:00:00Z' })];
+    const r = await reports.cohortConversionReport(staff, refresh, 3);
+    assert.deepEqual([r.included, r.earlier], [1, 1]);
+    assert.match(r.snapshot, /^[a-f0-9]{64}$/);
+    const file = await reports.exportCohortConversion(staff, refresh, 3, r.snapshot);
+    assert.equal(file.headers.get('X-Report-Snapshot'), r.snapshot);
+    const other = { ...staff, $id: 'other-manager' }, before = audits.length;
+    await assert.rejects(() => reports.exportCohortConversion(other, async () => other, 3, r.snapshot), isStatus(409));
+    await assert.rejects(() => reports.exportCohortConversion(staff, refresh, 6, r.snapshot), isStatus(409));
+    leads[0].stage = 'New';
+    await assert.rejects(() => reports.exportCohortConversion(staff, refresh, 3, r.snapshot), isStatus(409));
+    assert.equal(audits.length, before);
+  } finally { delete process.env.CRM_COHORT_CONVERSION_ENABLED; }
+});

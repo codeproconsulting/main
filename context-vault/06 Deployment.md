@@ -4,6 +4,8 @@ updated: 2026-12-29
 ---
 # Deployment
 
+29 December · [[Sessions/2026-12-29-cohort-readiness]] needs separate flag, index, load and audit checks for each report. See [deployment notes](../deploy/CRM-DEPLOYMENT.md). Keep old-client reads working and release the server before Staff. No schema, worker, live configuration or app publication changed.
+
 29 December · [[Sessions/2026-12-29-workload-return]] adds optional report selectors with no migration. Review [staging requirements](../deploy/CRM-DEPLOYMENT.md#workload-and-enquiry-age), including ordering on ties, Appwrite team filters and older client behavior. The [preceding source run](https://github.com/codeproconsulting/main/actions/runs/52426655339) passed verification and rehearsal with production skipped.
 
 29 December · [[Sessions/2026-12-29-operational-reports|Operational reports]] · Test the matching CRM and Staff API before a Staff pilot. Keep projection and team controls unchanged. Confirm private CSV responses, query forwarding and a 409 after the distribution changes. The new report comparison needs no data rewrite. See [target checks](../deploy/CRM-DEPLOYMENT.md#matching-operational-report-periods).

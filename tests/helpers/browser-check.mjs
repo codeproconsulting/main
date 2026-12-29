@@ -11,6 +11,7 @@ export function browserFailure(suite, error, stage) {
     suite === "tasks" ? "check-task-return.mjs" :
     suite === "inbox" ? "check-reminder-inbox.mjs" :
     suite === "cases" ? "check-cases.mjs" :
+    suite === "cohort-readiness" ? "check-cohort-readiness.mjs" :
     suite === "workload-return" ? "check-workload-return.mjs" :
     suite === "operational-reports" ? "check-operational-reports.mjs" :
     suite === "consultations" ? "check-consultations.mjs" :

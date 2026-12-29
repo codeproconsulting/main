@@ -67,9 +67,46 @@ export function creationPeriod(now: Date, months: number | null) {
   return { coverage, includes, count };
 }
 
+// Both cohort reports apply the same duplicate and creation-time rules.
+// Each scanned enquiry is included once or has exactly one exclusion reason.
+export function cohortWindow(now: Date, period: number) {
+  const months = monthSeries(now, period);
+  const dates = creationPeriod(now, period);
+  let markedDuplicates = 0,
+    invalidDuplicateMarkers = 0;
+  function include(row: { $createdAt: string; duplicateOf?: unknown }) {
+    if (row.duplicateOf != null && typeof row.duplicateOf !== 'string') {
+      invalidDuplicateMarkers++;
+      return;
+    }
+    if (row.duplicateOf?.trim()) {
+      markedDuplicates++;
+      return;
+    }
+    const stamp = reportTimestamp(row.$createdAt);
+    if (!dates.count(stamp)) return;
+    return new Date(stamp).toISOString().slice(0, 7);
+  }
+  function coverage() {
+    return {
+      markedDuplicates,
+      invalidDuplicateMarkers,
+      earlier: dates.coverage.earlier,
+      invalidDates: dates.coverage.invalid,
+      futureDates: dates.coverage.future,
+      included: dates.coverage.included,
+    };
+  }
+  return { months, include, coverage };
+}
+
 // This identifies an aggregate, not an authorization. Every read and download
 // still verifies the current actor and performs a fresh, scoped scan.
-export function aggregateVersion(actor: Staff, kind: 'intake' | 'loss', data: unknown) {
+export function aggregateVersion(
+  actor: Staff,
+  kind: 'intake' | 'loss' | 'conversion' | 'applications' | 'readiness',
+  data: unknown,
+) {
   return createHash('sha256')
     .update(JSON.stringify([kind, actor.$id, actor.managerScope === 'team' ? actor.teamId : null, data]))
     .digest('hex');
@@ -88,7 +125,16 @@ export function compareAggregate(snapshot: string, expected?: string) {
     throw new Response('The report has changed. Refresh it before exporting.', { status: 409 });
 }
 
-export function reportCsv(lines: string[], name: 'intake' | 'lost-reasons', snapshot: string) {
+export function reportCsv(
+  lines: string[],
+  name:
+    | 'intake'
+    | 'lost-reasons'
+    | 'current-conversion-cohorts'
+    | 'application-cohorts'
+    | 'document-readiness-page',
+  snapshot: string,
+) {
   return new Response('\uFEFF' + lines.join('\r\n') + '\r\n', {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
