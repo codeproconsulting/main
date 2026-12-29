@@ -1,8 +1,12 @@
 ---
 tags: [git, scheduling, operations]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Git and background work
+
+## Project author and signing · 29 December
+
+Use `vzyree619` for new commits in both projects. Local Git configuration in each repository now selects the project author and SSH key. The two author maps preserve published commit IDs. Git mailmap-aware history resolves 745 earlier CRM and 463 earlier Staff commits on the checked branches. GitHub can still associate raw historical objects with the old account. Do not rewrite protected shared history. The CRM identity checkpoint `562580bb` passed [hosted verification](https://github.com/codeproconsulting/main/actions/runs/52409561376) with release skipped. The Staff identity checkpoint was `4b1f0c65`. Local SSH verification passed. GitHub identified the requested account but did not recognise the key as a signing key when checked. Authentication and signature verification are separate.
 
 28 December · [[Sessions/2026-12-28-appointment-agenda]] pairs CRM workspace source with Staff `f6590a7b`. The previous CRM workspace `a181a103` passed [run 52272628717](https://github.com/codeproconsulting/main/actions/runs/52272628717) with release skipped. Keep pushes to reviewed release branches separate from source checkpoints.
 

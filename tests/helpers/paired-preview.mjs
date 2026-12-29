@@ -199,6 +199,23 @@ async function runPreview(port, rehearseCsv = false) {
     }
   }
   // Only an explicit isolated preview can add pages. CSV staging stays ephemeral-only.
+  const casePages = Boolean(process.send) && process.argv.includes('--case-pages');
+  if (casePages) {
+    const seed = stores.cases.get('application-B');
+    const now = Date.now();
+    const addCase = (id,fields) => stores.cases.set(id,{...seed,$id:id,...fields});
+    for (let n=1;n<=28;n++) {
+      const key=String(n).padStart(2,'0');
+      addCase('intake-'+key,{course:'Course '+key, institution:'School '+key,deadline:new Date(now-(32-n)*3600000).toISOString()});
+    }
+    addCase('inactive',{stage:'Withdrawn',institution:'Closed course',deadline:new Date(now-600000).toISOString()});
+    addCase('no-date',{deadline:'',course:'History',institution:seed.institution});
+    addCase('progress-review',{deadline:new Date(now+20*60000).toISOString(),course:'Robotics',reminderReviewer:'former-reviewer'});
+    for (const key of ['case_tracking_details','document_checklist_templates','partner_directory','case_document_checklists'])stores[key]=new Map();
+    stores.partner_directory.set('sample-university',{$id:'sample-university',name:'Sample Institute',country:'Italy',kind:'university',version:1,active:true,requirements:'Check the current offer.'});
+    stores.document_checklist_templates.set('sample-template',{$id:'sample-template',kind:'Education',name:'Study evidence',country:'Italy',categories:JSON.stringify(['Passport','Transcript']),active:true,version:1});
+    for (const category of ['Passport','Transcript'])stores.documents.set('accepted-'+category,{$id:'accepted-'+category,leadId:seed.leadId,category,status:'Accepted',scannedAt:new Date(now-100000).toISOString(),expiresAt:''});
+  }
   const agendaPages = Boolean(process.send) && process.argv.includes('--agenda-pages');
   if(agendaPages){
     const now=Date.now();
@@ -297,6 +314,11 @@ async function runPreview(port, rehearseCsv = false) {
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
+      ...(casePages && {CRM_CASE_CHECKLISTS_ENABLED:'true',CRM_MOBILE_CASE_CHECKLISTS_ENABLED:'true',
+        CRM_DOCUMENT_FOLLOWUPS_ENABLED:'true',CRM_CASE_FOLLOWUPS_ENABLED:'true',CRM_MOBILE_CASE_FOLLOWUPS_ENABLED:'true',
+        CRM_CASE_TRACKING_ENABLED:'true',CRM_MOBILE_CASE_TRACKING_ENABLED:'true',
+        CRM_PARTNER_DIRECTORY_ENABLED:'true',CRM_MOBILE_PARTNER_DIRECTORY_ENABLED:'true',
+        CRM_CASE_REMINDER_OFFSETS_ENABLED:'true',CRM_TASK_DELEGATION_ENABLED:'true',CRM_TASK_DETAILS_ENABLED:'true'}),
       ...(agendaPages && {CRM_APPOINTMENT_WEEK_ENABLED:'true',CRM_MOBILE_APPOINTMENT_WEEK_ENABLED:'true',
         CRM_APPOINTMENT_ATTENDEES_ENABLED:'true',CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED:'true',
         CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED:'true',CRM_APPOINTMENT_SERVICE_TYPE_ENABLED:'true',

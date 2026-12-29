@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { canEditReminder, reminderReturn } from "./enquiry-reminder";
 import {taskReturn} from './task-return.server';
+import {caseLeadOrigin,caseTaskOrigin} from './case-navigation';
 import {appointmentOrigin,workOrigin} from './work-navigation';
 import {useLeadReturn} from "./lead-continuity";
 import {deadlineReturn} from './deadline-scope';
@@ -115,7 +116,7 @@ export default function LeadDetail() {const backToDeadline=deadlineReturn(useLoc
  const reminders=useLocation().state?.reminders;
  const backToReminders=reminderReturn(reminders);
  const workSearch=useLocation().search;
- const inbox=appointmentOrigin(workSearch)??workOrigin(workSearch,false);
+ const inbox=appointmentOrigin(workSearch)??caseTaskOrigin(workSearch)??caseLeadOrigin(workSearch)??workOrigin(workSearch,false);
  const original=espoFields(lead.details);
  const sheet=leadSheetFields(lead.details);
  const imported=importedFollowUps(original);

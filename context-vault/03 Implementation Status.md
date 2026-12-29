@@ -1,8 +1,10 @@
 ---
 tags: [status, verification]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Implementation status
+
+29 December · [[Sessions/2026-12-28-application-deadlines]] passed local typecheck, build, 1,258 CRM tests and the three preview checks. The 476 browser layouts covered 8,456 control measurements. Staff `41110f03` passed 736 tests, typecheck, lint, compatibility and both bundle exports. Android API 36 verified one closed deadline, a second retained course, a linked task round trip and checklist cancellation. Signed-device, staging and production evidence remain separate.
 
 28 December · [[Sessions/2026-12-28-appointment-agenda]] passed local CRM typecheck, 1,257 tests, build, paired preview, browser checks and 476 layout views. Staff `f6590a7b` passed typecheck, lint, 724 tests, both exports and Android compatibility. API 36 verified automatic removal of a completed meeting. Target date queries and installed device acceptance remain open.
 

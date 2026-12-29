@@ -16,12 +16,14 @@ export type CaseDeadlineFilter = typeof caseDeadlineFilters[number];
 const dayMs = 86_400_000;
 const karachiOffset = 5 * 3_600_000;
 
+export function caseDeadlineRange(filter: CaseDeadlineFilter,now: number) {
+ const today = Math.floor((now + karachiOffset) / dayMs) * dayMs - karachiOffset;
+ return filter === "overdue" ? {start: -Infinity,end:now} : {start:now,end:today+(filter === "today" ? 1 : 7)*dayMs};
+}
 export function matchesCaseDeadline(record: Pick<CaseRecord,"stage"|"deadline">, filter: CaseDeadlineFilter, now: number) {
  const deadline = Date.parse(record.deadline);
- if (!Number.isFinite(deadline) || closedCaseStages.includes(record.stage)) return false;
- if (filter === "overdue") return deadline < now;
- const today = Math.floor((now + karachiOffset) / dayMs) * dayMs - karachiOffset;
- return deadline >= now && deadline < today + (filter === "today" ? 1 : 7) * dayMs;
+ const {start,end}=caseDeadlineRange(filter,now);
+ return !closedCaseStages.includes(record.stage)&&deadline>=start&&deadline<end;
 }
 
 export async function leadAppointmentPage(staff:Staff,id:string,after=''){
@@ -57,15 +59,18 @@ export async function reconcileAppointmentAssignment(staff:Staff,id:string,input
 export function scopedRecords<T extends {leadId:string}>(staff: Staff, collection: "cases" | "appointments", page = 1) {
   return scopedQueue<T>(staff, collection, [query("orderDesc", "$createdAt")], page);
 }
-export async function caseFor(staff: Staff, id: string) {
- allow(staff.active && canUseCRM(staff) && !isRestrictedManager(staff));
+export async function caseWithEnquiry(staff: Staff, id: string) {
+ allow(staff.active && !staff.revocationPending && canUseCRM(staff) && !isRestrictedManager(staff));
  const record = await getDocument<CaseRecord>("cases",id).catch(error=>{
   if(error instanceof AppwriteError && error.status===404)throw new Response("Application not found",{status:404});
   throw error;
  });
  const lead=await leadFor(staff,record.leadId);
- allow(canManage(staff)||(record.owner===staff.$id&&lead.owner===staff.$id));
- return record;
+ allow(record.$id===id && lead.$id===record.leadId && (canManage(staff)||(record.owner===staff.$id&&lead.owner===staff.$id)));
+ return {record,lead};
+}
+export async function caseFor(staff: Staff,id: string) {
+ return (await caseWithEnquiry(staff,id)).record;
 }
 export const caseDetailFields = ["institution", "course", "country", "intake"] as const;
 
@@ -101,22 +106,32 @@ export async function updateCaseProgress(staff: Staff,id: string,form: FormData)
  }));
 }
 export async function saveCase(staff: Staff, form: FormData, submissionId?: string) {
+ allow(staff.active&&!staff.revocationPending&&canUseCRM(staff)&&!isRestrictedManager(staff));
  const id = field(form, "id", 36), leadId = field(form, "leadId", 36);
  const save = async (staff: Staff) => {
  const lead=await writableEnquiry(staff,leadId);
  const current=id?await getDocument<CaseRecord>("cases",id):null;if(current){allow(current.leadId===leadId);if(current.version!==Number(field(form,"version")))throw new Response("Application changed. Refresh before saving.",{status:409});}
+ if(current&&current.owner!==lead.owner)throw new Response("Application assignment changed. Review it before editing.",{status:409});
+ const selectedVersion=field(form,"selectedLeadVersion",16);
+ const staleSelection=form.has("selectedLeadVersion")&&(!Number.isSafeInteger(lead.version)||lead.version<1||String(lead.version)!==selectedVersion);
+ if(staleSelection&&!submissionId)throw new Response("The enquiry changed. Check it before saving.",{status:409});
  const kind=field(form,"kind",30),stage=field(form,"stage",80);if(!["Education","Immigration"].includes(kind)||!caseStagesFor(kind).includes(stage))throw new Response("Invalid application type or stage",{status:400});
  if(current&&current.kind!==kind)throw new Response("Application service cannot be changed. Create a separate application for the other service.",{status:400});
  const payload={leadId,owner:lead.owner,kind,...caseDetails(form,kind),stage,deadline:dateField(field(form,"deadline",40)),notes:field(form,"notes",10000),version:(current?.version??0)+1};
  if(!lead.owner)throw new Response("Assign the lead before creating or updating an application.",{status:400});
- const assignee=await getDocument<Staff>("staff",lead.owner);allow(assignee.active&&canUseCRM(assignee));
+ const assignee=await getDocument<Staff>("staff",lead.owner);allow(assignee.active&&!assignee.revocationPending&&canUseCRM(assignee)&&!isRestrictedManager(assignee));
  if (submissionId) {
    const caseId = createHash("sha256").update(`application:${staff.$id}:${leadId}:${submissionId}`).digest("hex").slice(0, 36);
    const { owner, ...submitted } = payload;
    const fingerprint = createHash("sha256").update(JSON.stringify(submitted)).digest("hex");
    const entry = { actor: staff.$id, entityId: leadId, entityType: "lead", event: "Application save requested",
      details: JSON.stringify({ caseId, fingerprint, state: "pending" }) };
-   const intent = await createDocument("activities", entry, caseId).catch(
+   // A retry can read a completed submission after the lead changed. A stale
+   // selection must never create a new intent, or resume an interrupted write.
+   const intent = staleSelection ? await getDocument<Activity>("activities",caseId).catch(error=>{
+     if(error instanceof AppwriteError && error.status===404)throw new Response("The enquiry changed. Choose it again.",{status:409});
+     throw error;
+   }) : await createDocument("activities", entry, caseId).catch(
      error => getDocument<Activity>("activities", caseId).catch(() => { throw error; }),
    );
    const saved = JSON.parse(intent.details);
@@ -124,6 +139,7 @@ export async function saveCase(staff: Staff, form: FormData, submissionId?: stri
        saved.fingerprint !== fingerprint || !["pending", "completed"].includes(saved.state)) {
      throw new Response("This submission already belongs to another application.", { status: 409 });
    }
+   if(staleSelection&&saved.state!=="completed")throw new Response("Check the previous application request before continuing.",{status:409});
    const record = saved.state === "completed" ? await caseFor(staff, caseId) :
      await createDocument("cases", payload, caseId).catch(
        error => caseFor(staff, caseId).catch(() => { throw error; }),
@@ -141,11 +157,11 @@ export async function saveCase(staff: Staff, form: FormData, submissionId?: stri
  const record=current?await updateDocument<CaseRecord>("cases",caseId,payload):await createDocument("cases",payload,caseId);
  await updateDocument("activities",event.$id,{event:current?"Application updated":"Application created",details:JSON.stringify({state:"completed",caseId,stage,version:payload.version})});return record;
  };
- return serialized(`lead:${leadId}`, () => submissionId ? serialized(staffAccessLock, async () => {
+ return serialized(`lead:${leadId}`, () => serialized(staffAccessLock, async () => {
    const actor = await getDocument<Staff>("staff", staff.$id);
-   allow(actor.active && !actor.revocationPending && !isRestrictedManager(actor) && canUseCRM(actor));
+   allow(actor.$id===staff.$id&&actor.active && !actor.revocationPending && !isRestrictedManager(actor) && canUseCRM(actor) && actor.role===staff.role);
    return save(actor);
- }) : save(staff));
+ }));
 }
 export async function updateTeamCase(staff: Staff, id: string, form: FormData) {
   allow(staff.active && isRestrictedManager(staff) && !!id);

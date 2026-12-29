@@ -1,12 +1,18 @@
 import { useRef, useState, useEffect } from 'react';
 import { Link, useFetcher } from 'react-router';
-import type { appointmentEnquiries } from './appointment-list.server';
+import type { workEnquiries } from './work-access.server';
 import { ActionError } from './ui';
 
-type Result = { result?: Awaited<ReturnType<typeof appointmentEnquiries>>; error: string };
+type Result = { result?: Awaited<ReturnType<typeof workEnquiries>>; error: string };
 
 // Search only on submit. Never put the term in a link or restore it from history.
-export function AppointmentEnquiry({ start }: { start: string }) {
+export function WorkEnquiry({
+  start,
+  type = 'appointment',
+}: {
+  start: string;
+  type?: 'case' | 'appointment';
+}) {
   const search = useFetcher<Result>();
   const [term, setTerm] = useState('');
   const [show, setShow] = useState(false);
@@ -28,7 +34,7 @@ export function AppointmentEnquiry({ start }: { start: string }) {
           else setShow(true);
         }}
       >
-        <input type="hidden" name="intent" value="appointment-enquiry" />
+        <input type="hidden" name="intent" value={type + '-enquiry'} />
         <label>
           Find an enquiry
           <input

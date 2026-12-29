@@ -1,8 +1,10 @@
 ---
 tags: [data, permissions, appwrite]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Data and permissions
+
+29 December · [[Sessions/2026-12-28-application-deadlines]] rechecks the actor, parent enquiry and active assignment. Restricted managers stay in team scope. Reminder reviewer selection confers no case access. A disabled or unavailable reviewer needs explicit replacement or clearing. The private picker uses a request body, with validated IDs in navigation. Live case detail can display the authorised enquiry label. Only course and intake were added to saved deadline rows. Search text, editor drafts and reviewer lists stay outside the snapshot.
 
 28 December · [[Sessions/2026-12-28-appointment-agenda]] limits private appointment searches to accessible enquiries. Recheck the assigned person, lead version and access before reserving a slot. Team calendar visibility alone grants no booking right. Search input stays out of links and persistent history. Staff refresh validates the viewer and keeps the earlier saved expiry.
 

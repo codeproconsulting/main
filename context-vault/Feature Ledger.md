@@ -11,6 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| CRM-APPLICATION-DEADLINES-01 | [[Sessions/2026-12-28-application-deadlines]] | Local acceptance passed for W047–W051 and M018. Includes tracking, case tasks and agenda refresh. Target queries, signed-device acceptance and release remain separate. |
 | CRM-APPOINTMENT-AGENDA-01 | [[Sessions/2026-12-28-appointment-agenda]] | Local checks passed. Booking from a day, return, independent edits, saved meetings and refresh. Target date filters and signed acceptance pending. |
 | CRM-OVERDUE-PREVIEW-01 | [[Sessions/2026-12-28-overdue-preview]] | Passed locally on web and Staff. Personal scope, selection and position, failure recovery and separate email controls. Signed-client and server checks remain external. |
 | CRM-REMINDER-INBOX-01 | [[Sessions/2026-12-28-reminder-inbox]] | Passed locally on CRM and Staff. Bounded search, scoped acknowledgement, return, keyboard focus, retry and older-server compatibility verified. |

@@ -1,5 +1,7 @@
 # Product delivery review · 22 December 2026
 
+29 December · [[Changes/2026-12-29]] adds verified local application and linked task flows to the prior coverage. Staff source is `41110f03`. Check [[Session Wall]] for the specific next action. Existing product estimates remain historical. Local tests, a source push and an Android emulator exercise do not confirm the production release.
+
 Use [[Session Wall]] for the single next work item. This is a scope review. Older session entries demonstrate specific checks, and an implemented module can still be unavailable in production.
 
 ## What the counts mean

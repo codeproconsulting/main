@@ -1,8 +1,10 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Deployment
+
+29 December · [Case queue compatibility and target checks](../deploy/CRM-DEPLOYMENT.md#application-deadline-queue-and-staff-compatibility) · [[Sessions/2026-12-28-application-deadlines]]. The source requires no new flags or migration. Target stage and deadline queries, linked task ordering and the currently installed Staff runtime remain unverified. Preserve independent website, CRM, mobile, worker and data approvals. The prior [appointment workflow run](https://github.com/codeproconsulting/main/actions/runs/52341861624) passed verification, identity and rehearsal, with release skipped.
 
 28 December · [[Sessions/2026-12-28-appointment-agenda]] requires a separate [target check](../deploy/CRM-DEPLOYMENT.md#appointment-agenda-and-saved-meetings) for meeting filters, current grants, client versions and saved expiry. No schema change or worker activation here. Staff `f6590a7b` matched preview 1.0.5 build 7 locally. Installed-device proof and publication remain separate.
 

@@ -1,4 +1,6 @@
 import {readEspoStatus} from './espo-status.server';
+import {activeCaseStages,caseList} from './case-list.server';
+import {confirmAccess} from './work-access.server';
 import { staffRelease } from "./staff-release.server";
 import {officeToday} from "./office-date";
 import {documentEmail,documentEmailEnabled} from './document-email.server';
@@ -82,7 +84,7 @@ import {saveAppointmentAttendees} from './appointment-attendees.server';
 import {saveAppointmentNotes} from './appointment-notes.server';
 import {appointmentServiceType,saveAppointmentServiceType} from './appointment-service-type.server';
 import {parseStoredAppointmentAttendees} from './appointment-attendees';
-import { leadAppointmentPage,reconcileAppointmentAssignment,appointmentFor, saveAppointment, type Appointment, caseFor, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
+import { leadAppointmentPage,reconcileAppointmentAssignment,appointmentFor, saveAppointment, type Appointment, caseFor, caseWithEnquiry, caseDeadlineFilters, matchesCaseDeadline, caseDetailFields, saveCase, updateCaseProgress, scopedRecords, type CaseRecord } from "./operations.server";
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID, scryptSync } from "node:crypto";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwrite.server";
@@ -261,19 +263,49 @@ async function personalAgenda(staff:Staff,updatedAt:string,includeLocation:boole
   return { meetings:booked.slice(0,12).map(({$id:id,title,startsAt,endsAt,location})=>({id,title,startsAt,endsAt,...(includeLocation&&typeof location==="string"&&location.length<=1000?{location}: {})})), limited:hasMore || booked.length>12 };
 }
 
+// Opt in to filtering the full queue. Legacy clients still use the original page-local contract.
+async function applicationQueue(staff:Staff,request:Request,filters?:{search:string;stage:string;deadline?:string;scope?:string;asOf?:string;page?:number}) {
+  const q=new URL(request.url).searchParams;
+  if(q.getAll("caseList").length!==1||q.get("caseList")!=="1"||
+    [...q.keys()].some(key=>!["caseList","leadId","page"].includes(key)) ||
+    filters && ((filters.page!==undefined&&(!Number.isSafeInteger(filters.page)||String(filters.page)!==q.get("page"))) ||
+      [filters.scope,filters.asOf].some(item=>item!==undefined&&typeof item!=="string")))return reply({error:"Invalid application view."},400);
+  for(const key of ["stage","deadline","scope","asOf"] as const) {
+    const value=filters?.[key]; if(value)q.set(key,value);
+  }
+  const {view,canViewAll,expired,incomplete,unavailable,hasMore,records}=await caseList(staff,q);
+  if(expired)return reply({error:"The deadline view expired. Refresh the first page."},409);
+  if(unavailable)return reply({error:"The server cannot filter these applications. Clear the filters to see all cases."},503);
+  const text=filters?.search.trim().toLowerCase();
+  const matching=text?records.filter(row=>[row.institution,row.course,row.intake,row.country,row.applicant,row.$id].some(value=>value?.toLowerCase().includes(text))):records;
+  return reply({caseList:1, ...view,canViewAll,hasMore,incomplete, leadId:q.get("leadId")||undefined,
+    filterStages:caseStages,deadlineFilters:caseDeadlineFilters,applications:matching.map(({applicant,...row})=>({...mobileCase(row),applicant}))});
+}
+
 async function personalDeadlines(staff:Staff,now:string) {
- let result;
- try { result=await scopedQueue<CaseRecord>(staff,"cases",[
-  query("greaterThanEqual","deadline",[now]),query("orderAsc","deadline"),
+ const upcoming=(filterStages:boolean)=>scopedQueue<CaseRecord>(staff,"cases",[
+   query("greaterThanEqual","deadline",[now]),
+   ...(filterStages?[query("equal","stage",activeCaseStages)]:[]),
+   query("orderAsc","deadline"),
  ],1,25,true);
+ let result, fallback=false;
+ try {
+   try { result=await upcoming(true); }
+   catch(error){
+     if(!(error instanceof AppwriteError && error.status===400))throw error;
+     // Older installations can still use the existing owner/deadline index.
+     // Closed cases may displace open rows, so never call this page complete.
+     fallback=true;
+     result=await upcoming(false);
+   }
  } catch(error) {
-  if(error instanceof AppwriteError && [400,404].includes(error.status)) return undefined;
-  throw error;
+   if(error instanceof AppwriteError && [400,404].includes(error.status)) return undefined;
+   throw error;
  }
  const {records,hasMore}=result;
- const pending=records.filter(record=>!["Approved","Refused","Enrolled","Withdrawn"].includes(record.stage));
- return {items:pending.slice(0,12).map(record=>({id:record.$id,institution:record.institution,
-  country:record.country,stage:record.stage,deadline:record.deadline})),limited:hasMore||pending.length>12};
+ const pending=records.filter(record=>activeCaseStages.includes(record.stage)&&Date.parse(record.deadline)>=Date.parse(now));
+ return {items:pending.slice(0,12).map(record=>({id:record.$id,institution:record.institution,course:record.course,intake:record.intake,
+  country:record.country,stage:record.stage,deadline:record.deadline})),limited:fallback||hasMore||pending.length>12};
 }
 
 async function personalApplications(staff:Staff) {
@@ -289,7 +321,7 @@ async function personalApplications(staff:Staff) {
  }
 }
 
-function mobileCase(record: CaseRecord,staff?:Staff) {
+function mobileCase(record: Omit<CaseRecord,'owner'|'notes'>,staff?:Staff) {
  const {$id:id,leadId,kind,institution,course,country,intake,stage,deadline,version}=record;
  return {...(process.env.CRM_CASE_CHECKLISTS_ENABLED==='true'&&process.env.CRM_MOBILE_CASE_CHECKLISTS_ENABLED==='true'?{caseChecklistTemplatesAvailable:true}:{}),...(process.env.CRM_CASE_FOLLOWUPS_ENABLED==='true'&&process.env.CRM_MOBILE_CASE_FOLLOWUPS_ENABLED==='true'?{caseFollowUpsAvailable:true}:{}),...(process.env.CRM_CASE_TRACKING_ENABLED==='true'&&process.env.CRM_MOBILE_CASE_TRACKING_ENABLED==='true'?{caseTrackingAvailable:true}:{}),...(process.env.CRM_CASE_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)&&Number.isFinite(Date.parse(record.deadline))&&!closedCaseStages.includes(record.stage)?{caseRemindersAvailable:true}:{}),id,leadId,kind,institution,course,country,intake,stage,deadline,version,detailEditing:true,documentChecklistAvailable:true,stages:caseStagesFor(kind)};
 }
@@ -672,6 +704,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(params.resource === "appointment"){const staff=await mobileStaff(request);return reply(mobileAppointment(await appointmentFor(staff,recordId(request,"appointment")),staff));}
     if(params.resource === 'appointment-calendar'){if(process.env.CRM_MOBILE_APPOINTMENT_CALENDAR_ENABLED!=='true')return reply({error:'Calendar export is unavailable.'},404);const staff=await mobileStaff(request);return reply({calendar:await appointmentCalendarFile(staff,recordId(request,'appointment'))});}
     if (params.resource === "applications") {
+      if(new URL(request.url).searchParams.has("caseList"))return applicationQueue(await mobileStaff(request),request);
       const page=queuePage(new URL(request.url).searchParams.get("page"));
       const {records,hasMore,leadId}=await schedulePage<CaseRecord>(await mobileStaff(request),request,"cases",page);
       return reply({page,hasMore,leadId,filterStages:caseStages,deadlineFilters:caseDeadlineFilters,applications:records.map(record=>mobileCase(record))});
@@ -701,7 +734,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       if ((await caseFor(await mobileStaff(request),id)).leadId !== leadId) return reply({error:"Application changed. Reload and try again."},409);
       return reply({checklist:documentChecklist(documents)});
     }
-    if (params.resource === "application"){const staff=await mobileStaff(request);return reply(mobileCase(await caseFor(staff,recordId(request,"application")),staff));}
+    if (params.resource === "application") {
+      const staff=await mobileStaff(request);
+      const {record,lead}=await caseWithEnquiry(staff,recordId(request,"application"));
+      await confirmAccess(staff);
+      return reply({...mobileCase(record,staff), applicant:lead.name||'Unnamed enquiry'});
+    }
     if (params.resource === "follow-up") {
       const staff=await mobileStaff(request),id=recordId(request,"follow-up"),task=await followUpFor(staff,id);
       const inactivity=await inactivityTaskContext(staff,id);
@@ -1517,6 +1555,7 @@ export function action({ request, params }: ActionFunctionArgs) {
           typeof body.stage !== "string" || (body.stage && !caseStages.includes(body.stage))) {
         return reply({error:"Invalid application filters."},400);
       }
+      if(new URL(request.url).searchParams.has("caseList"))return applicationQueue(staff,request,body);
       const page = queuePage(typeof body.page === "number" ? String(body.page) : null);
       const search = body.search.trim().toLowerCase();
       const {records,hasMore,leadId} = await schedulePage<CaseRecord>(staff,request,"cases",page);
@@ -1616,7 +1655,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(request.method!=='POST')return reply({error:'Method not allowed.'},405);if(!isJson(request))return reply({error:'Expected JSON.'},415);
       const staff=team?await staffForSession(sessionFrom(request)):await mobileStaff(request);if(team)allow(isRestrictedManager(staff));const id=recordId(request,'application'),raw=await(await boundedBody(request,4096,'Application follow-up')).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='caseVersion,dueAt,submissionId,title'||!Number.isSafeInteger(body.caseVersion)||typeof body.title!=='string'||typeof body.dueAt!=='string'||typeof body.submissionId!=='string')return reply({error:'Invalid follow-up details.'},400);
-      const scope=await caseFollowUps(staff,id,1),form=new FormData();for(const [key,value] of Object.entries({caseId:id,caseVersion:String(body.caseVersion),submissionId:body.submissionId,title:body.title,dueAt:body.dueAt}))form.set(key,value);const task=await createTask(staff,scope.leadId,form);return reply({id:task.$id,title:task.title,dueAt:task.dueAt,status:task.status,version:task.version});
+      const scope=await caseFollowUps(staff,id,1),form=new FormData();for(const [key,value] of Object.entries({caseId:id,caseVersion:String(body.caseVersion),submissionId:body.submissionId,title:body.title,dueAt:body.dueAt}))form.set(key,value);const task=await createTask(staff,scope.leadId,form);return reply({id:task.$id,caseId:id,title:task.title,dueAt:task.dueAt,status:task.status,version:task.version});
     }
     if(params.resource==='team-case-tracking'){
       if(!teamCaseTrackingEnabled())return reply({error:'Team application tracking is unavailable.'},404);
@@ -1703,7 +1742,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       for (const key of fields) form.set(key, body[key]);
       form.set("leadId", leadId);
       form.set("stage", "Shortlisted");
-      return reply(mobileCase(await saveCase(staff, form, body.submissionId)));
+      return reply(mobileCase(await saveCase(staff, form, body.submissionId),staff));
     }
     if (params.resource === "application") {
       if(request.method!=="PATCH")return reply({error:"Method not allowed."},405);

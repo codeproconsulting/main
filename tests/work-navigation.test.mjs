@@ -239,3 +239,29 @@ test('deadline return reconstructs only validated report state and discards outs
     assert.equal(deadlineReturn(invalid.toString()), undefined);
   }
 });
+
+test('application, partner and task returns preserve case identity without adopting arbitrary URLs', async(t)=>{
+  const vite=await createServer({configFile:false,server:{middlewareMode:true,hmr:false,watch:null},appType:'custom'});
+  t.after(()=>vite.close());
+  const {caseOrigin,caseLeadOrigin,caseReturn,caseTaskReturn,caseTaskOrigin,partnerReturn}=await vite.ssrLoadModule('/app/admin/case-navigation.ts');
+  const view={scope:'mine',stage:'Conditional offer',deadline:'today',page:2,after:'',asOf:'2030-05-03T08:14:00.000Z'};
+  const search=caseReturn(view,'case-2');
+  const origin=caseOrigin(search+'&page=7&url=https://example.invalid&search=ignored');
+  assert.equal(origin.detailSearch,search);
+  const link=new URL(origin.url,'https://example.invalid');
+  assert.equal(link.pathname,'/admin/applications');
+  assert.equal(link.searchParams.get('page'),'2');
+  assert.equal(link.searchParams.get('selected'),'case-2');
+  assert.equal(link.searchParams.has('search'),false);
+  assert.equal(caseLeadOrigin(search+'&caseRef=case-2').url,'/admin/applications/case-2'+search);
+  assert.equal(caseLeadOrigin(search+'&caseRef=invalid%2Fpage'),null);
+  const follow=caseTaskOrigin(caseTaskReturn('case-2',4,search));
+  assert.equal(follow.url,'/admin/applications/case-2/follow-ups'+search+'&page=4');
+  assert.equal(caseTaskOrigin(follow.detailSearch+'&workPage=2'),null);
+  assert.equal(caseOrigin(partnerReturn('lead','partner')).url,'/admin/partners?leadId=lead&selected=partner');
+  assert.equal(caseOrigin(partnerReturn('lead','partner')+'&directoryLead=other'),null);
+  assert.equal(caseOrigin(search+'&caseStage=Submitted'),null);
+  assert.equal(caseOrigin(search.replace('casePage=2','casePage=-1')),null);
+  assert.equal(caseOrigin(search.replace('mine','team')),null);
+  assert.equal(caseOrigin(search.replace('caseTime=', 'caseTime=bad')),null);
+});

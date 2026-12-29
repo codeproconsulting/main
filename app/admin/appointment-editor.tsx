@@ -9,7 +9,7 @@ import { ActionError, Back, Badge, PageHeading, Submit } from './ui';
 import { useTaskDraft, type TaskFormGuard } from './task-draft';
 import AppointmentAttendeesForm, { AppointmentAttendeeFields } from './appointment-attendees-form';
 import { parseStoredAppointmentAttendees } from './appointment-attendees';
-import { AppointmentEnquiry } from './appointment-enquiry';
+import { WorkEnquiry } from './work-enquiry';
 import AppointmentReminderSelect from './appointment-reminder-select';
 import type { workOrigin } from './work-navigation';
 
@@ -333,7 +333,7 @@ export function AppointmentEditor(settings: Settings) {
           )}
         </PageHeading>
       </div>
-      {!record && !selected && <AppointmentEnquiry start={start} />}
+      {!record && !selected && <WorkEnquiry start={start} />}
       {selected && (
         <section className="crm-panel crm-meeting">
           <div>

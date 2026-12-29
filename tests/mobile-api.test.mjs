@@ -53,7 +53,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
   let changeContactDuringRead=false;
   let lostCaseAck = false;
   let lostAppointmentAck = false;
-  let agendaFailure = 0, deadlineFailure = 0;
+  let agendaFailure = 0, deadlineFailure = 0, deadlineStageFailure = 0;
   let failCaseCreateAudit = false, loseCaseCreateAck = false;
   let failBookingAudit = false, loseBookingCreateAck = false;
   const leads = [
@@ -302,6 +302,7 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       const nextActionReview=process.env.CRM_NEXT_ACTION_ENABLED==="true"&&["tasks","appointments"].includes(match[1])&&filters.some(filter=>filter.attribute==="leadId"&&leads.some(lead=>filter.values.includes(lead.$id)&&lead.owner===accountId));
       assert.ok(leadReview||nextActionReview||filters.some(filter=>filter.attribute==="owner"&&(filter.values[0]===accountId||process.env.CRM_LEAD_CLAIM_ENABLED==="true"&&filter.values[0]==="")));
     }
+    if (deadlineStageFailure && match[1]==="cases" && filters.some(f=>f.attribute==="stage") && filters.some(f=>f.method==="greaterThanEqual")) return Response.json({}, {status:deadlineStageFailure});
     if (deadlineFailure && match[1]==="cases" && filters.some(f=>f.method==="greaterThanEqual")) return Response.json({}, {status:deadlineFailure});
     if (agendaFailure && match[1]==="appointments" && filters.some(f=>f.method==="greaterThanEqual" || f.method==="greaterThan" && f.attribute==="endsAt")) return Response.json({}, {status:agendaFailure});
     const documents = rows.filter(row => filters.every(filter => {
@@ -570,6 +571,16 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     const deadlines=async()=>(await(await send("workspace?deadlines=1",auth)).json()).deadlines;
     assert.deepEqual((await deadlines()).items.map(row=>row.id),["case"]);
     assert.equal((await deadlines()).items[0].notes,undefined);
+    deadlineStageFailure=400;
+    const fallback=await deadlines();
+    assert.equal(fallback.limited,true);
+    assert.deepEqual(fallback.items.map(row=>row.id),["case"]);
+    deadlineStageFailure=403;
+    assert.equal((await send("workspace?deadlines=1",auth)).status,403);
+    deadlineStageFailure=0;
+    const caseDetail=await (await send("application?id=case",auth)).json();
+    assert.equal(caseDetail.applicant,leads[0].name);
+    assert.equal(caseDetail.notes,undefined);assert.equal(caseDetail.email,undefined);
     cases[0].stage="Withdrawn";assert.deepEqual((await deadlines()).items,[]);
     cases[0].stage="Shortlisted";
     leads[0].owner="other";assert.deepEqual((await deadlines()).items,[]);
@@ -1600,6 +1611,33 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     cases.at(-1).deadline="2020-01-01T10:00:00Z";
     assert.equal((await (await searchCases("","",1,"overdue")).json()).hasMore,true);
     assert.deepEqual((await (await searchCases("synthetic","Shortlisted",2,"overdue")).json()).applications.map(row=>row.id),["case"]);
+    // Current Staff clients opt in. A deadline on the second raw page must
+    // become the first result within its filtered scope.
+    const queueCases=(extra={},page=1,scope="")=>send("applications?caseList=1&page="+page+scope,{method:"POST",
+      headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({search:"",stage:"",deadline:"overdue",page,...extra})});
+    const listed=await (await queueCases()).json();
+    assert.equal(listed.caseList,1);assert.equal(listed.scope,"mine");assert.equal(listed.canViewAll,false);
+    assert.deepEqual(listed.applications.map(r=>r.id),["case"]);assert.equal(listed.hasMore,false);
+    assert.equal(listed.applications[0].applicant,leads[0].name);
+    for(const key of ["notes","owner","email","phone"])assert.equal(Object.hasOwn(listed.applications[0],key),false);
+    assert.equal((await queueCases({scope:"all"})).status,403);
+    assert.equal((await queueCases({scope:"team"})).status,403);
+    assert.equal((await queueCases({},1,"&leadId=foreign")).status,403);
+    assert.equal((await queueCases({},1,"&leadId=owned&leadId=foreign")).status,400);
+    assert.equal((await queueCases({page:2})).status,400);
+    assert.equal((await queueCases({asOf:"2000-01-01T00:00:00.000Z"})).status,409);
+    assert.equal((await queueCases({},2)).status,409);
+    assert.equal((await (await queueCases({asOf:listed.asOf},2)).json()).asOf,listed.asOf);
+    assert.equal((await (await queueCases({stage:"Submitted"})).json()).applications.length,0);
+    assert.equal((await (await queueCases({stage:"Withdrawn"})).json()).applications.length,0);
+    cases.at(-1).stage="Enrolled";
+    assert.equal((await (await queueCases()).json()).applications.length,0);
+    cases.at(-1).stage="Shortlisted";
+    deadlineFailure=400;assert.equal((await queueCases()).status,503);
+    assert.equal((await send("applications?caseList=1&page=1",auth)).status,200);
+    deadlineFailure=403;assert.equal((await queueCases()).status,403);deadlineFailure=0;
+    leads[0].owner="other";assert.equal((await (await queueCases()).json()).applications.length,0);
+    leads[0].owner="staff";
     cases.at(-1).deadline="";
     const {matchesCaseDeadline}=await vite.ssrLoadModule("/app/admin/operations.server.ts");
     const deadlineClock=Date.parse("2030-01-01T18:59:00Z");
@@ -1632,11 +1670,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     leads[0].owner="staff";
     cases.splice(0,25);
     assert.equal((await send('case-tracking?id=case',auth)).status,404);process.env.CRM_CASE_TRACKING_ENABLED='true';process.env.CRM_MOBILE_CASE_TRACKING_ENABLED='true';
-    const tracking=await(await send('case-tracking?id=case',auth)).json();assert.equal(tracking.version,0);const trackingPayload={caseVersion:cases[0].version,version:0,value:{reference:'Synthetic ref',conditions:'Synthetic condition',decision:'',nextAction:'Synthetic next'}};
+    const tracking=await(await send('case-tracking?id=case',auth)).json();assert.equal(tracking.version,0);assert.equal(tracking.id,"case");assert.equal(tracking.application.institution,cases[0].institution);assert.equal(tracking.application.notes,undefined);const trackingPayload={caseVersion:cases[0].version,version:0,value:{reference:'Synthetic ref',conditions:'Synthetic condition',decision:'',nextAction:'Synthetic next'}};
     const updateTracking=body=>send('case-tracking?id=case',{method:'PATCH',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(body)});assert.equal((await updateTracking(trackingPayload)).status,200);assert.equal((await updateTracking(trackingPayload)).status,409);assert.equal((await(await send('case-tracking?id=case',auth)).json()).value.reference,'Synthetic ref');
     const trackingPage=await vite.ssrLoadModule('/app/admin/case-tracking.tsx');const trackingWeb=await trackingPage.loader({request:new Request('https://crm.example.invalid/admin/applications/case/tracking',{headers:{Cookie:cookie}}),params:{id:'case'}});assert.equal(trackingWeb.value.reference,'Synthetic ref');const trackingForm=new FormData();for(const [key,value] of Object.entries({caseVersion:String(cases[0].version),version:'1',reference:'Web ref',conditions:'',decision:'',nextAction:''}))trackingForm.set(key,value);const trackingResult=await trackingPage.action({request:new Request('https://crm.example.invalid/admin/applications/case/tracking',{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:trackingForm}),params:{id:'case'}});assert.equal(trackingResult.status,302);assert.equal((await(await send('case-tracking?id=case',auth)).json()).value.reference,'Web ref');
     leads[0].owner='other';assert.equal((await send('case-tracking?id=case',auth)).status,403);leads[0].owner='staff';delete process.env.CRM_CASE_TRACKING_ENABLED;delete process.env.CRM_MOBILE_CASE_TRACKING_ENABLED;events.splice(0,events.length,...events.filter(row=>row.event!=='Application tracking change requested'));
-    process.env.CRM_CASE_FOLLOWUPS_ENABLED='true';process.env.CRM_MOBILE_CASE_FOLLOWUPS_ENABLED='true';const casePage=await(await send('case-followups?id=case',auth)).json();const caseTaskInput={caseVersion:casePage.caseVersion,submissionId:casePage.submissionId,title:'Synthetic application task',dueAt:'2030-01-01T10:00:00Z'};const createCaseTask=()=>send('case-followups?id=case',{method:'POST',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(caseTaskInput)});const caseCreated=await createCaseTask();assert.equal(caseCreated.status,200);const caseTask=await caseCreated.json();assert.equal((await createCaseTask()).status,200);assert.equal((await(await send('case-followups?id=case',auth)).json()).tasks[0].id,caseTask.id);
+    process.env.CRM_CASE_FOLLOWUPS_ENABLED='true';process.env.CRM_MOBILE_CASE_FOLLOWUPS_ENABLED='true';const casePage=await(await send('case-followups?id=case',auth)).json();const caseTaskInput={caseVersion:casePage.caseVersion,submissionId:casePage.submissionId,title:'Synthetic application task',dueAt:'2030-01-01T10:00:00Z'};const createCaseTask=()=>send('case-followups?id=case',{method:'POST',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify(caseTaskInput)});const caseCreated=await createCaseTask();assert.equal(caseCreated.status,200);const caseTask=await caseCreated.json();assert.equal(caseTask.caseId,"case");assert.equal(casePage.application.institution,cases[0].institution);assert.equal(casePage.application.notes,undefined);assert.equal(casePage.incomplete,false);assert.equal((await createCaseTask()).status,200);assert.equal((await(await send('case-followups?id=case',auth)).json()).tasks[0].id,caseTask.id);
     const caseFollowUpWeb=await vite.ssrLoadModule('/app/admin/case-followups.tsx');const caseFollowUpData=await caseFollowUpWeb.loader({request:new Request('https://crm.example.invalid/admin/applications/case/follow-ups',{headers:{Cookie:cookie}}),params:{id:'case'}});assert.equal(caseFollowUpData.tasks[0].id,caseTask.id);const caseFollowUpForm=new FormData();for(const [key,value] of Object.entries({caseVersion:String(caseFollowUpData.caseVersion),submissionId:caseFollowUpData.submissionId,title:'Synthetic web task',dueAt:'2030-01-02T10:00:00Z'}))caseFollowUpForm.set(key,value);const caseFollowUpResult=await caseFollowUpWeb.action({request:new Request('https://crm.example.invalid/admin/applications/case/follow-ups',{method:'POST',headers:{Cookie:cookie,Origin:'https://crm.example.invalid'},body:caseFollowUpForm}),params:{id:'case'}});assert.equal(caseFollowUpResult.status,302);for(let i=tasks.length-1;i>=0;i--)if(tasks[i].caseId==='case'){activities.delete(tasks[i].$id);tasks.splice(i,1);}events.splice(0,events.length,...events.filter(row=>row.event!=='Follow-up creation requested'));delete process.env.CRM_CASE_FOLLOWUPS_ENABLED;delete process.env.CRM_MOBILE_CASE_FOLLOWUPS_ENABLED;
     const detail=await(await send("application?id=case",auth)).json();
     assert.equal((await (await send("lead?id="+detail.leadId,auth)).json()).id,"owned");

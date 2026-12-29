@@ -1,8 +1,14 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Architecture
+
+## Application queue and agenda · 29 December
+
+[[Sessions/2026-12-28-application-deadlines]] shares the scope and deadline query between the CRM route and the opted-in Staff endpoint. The server applies assignment, stage and time constraints before page selection, checks current parent access, then exposes a small case summary. Restricted teams use an independent cursor. The time anchor stabilizes the window for an hour. It never freezes permissions or record state.
+
+The Staff workspace keeps list position in memory. A confirmed create or progress change invalidates the old agenda and requests a read when it is opened. Linked tasks use the existing task refresh path. Tracking has a separate case version and tracking version. The API returns only the case reference and relevant display fields alongside tracking or linked tasks. Older requests retain their existing pagination contract.
 
 ## Appointment agenda · 28 December
 

@@ -106,3 +106,11 @@ Use a current web build and the sibling Staff checkout. Run `npm run preview:pai
 - On Staff, return to Today after a confirmed booking and inspect the personal agenda. A booking for another counsellor belongs on that counsellor’s agenda. Offline, use the existing saved copy and check the partial coverage and expiry text. No saved result reserves an appointment.
 
 `node scripts/check-appointments.mjs` runs the browser version on an ephemeral port. It is included in `npm run preview:leads`. It uses synthetic roles and asserts the exact search and booking submissions.
+
+## Case queue and checklist
+
+After building the CRM, run `node scripts/open-paired-preview.mjs --case-pages` from the CRM repository. Add `--web-only` for browser checks without Android. This uses the synthetic provider and separate Staff preview. The fixture includes more than one page of overdue applications, a future pair for the same enquiry, a former reviewer, partner results and matching checklist requirements. Start a new preview to reset it.
+
+Use the owner role. Follow an overdue entry on page two, cancel a proposed template, then apply a matching one and check the return focus. Check reminder eligibility before and after withdrawing one of the future cases. Verify the second course is still visible. As a restricted manager, check that scope and new-record actions stay restricted. `node scripts/check-cases.mjs` runs the browser scenarios in isolation and `npm run preview:leads` includes them. No preview authorizes a production change or sends a customer message.
+
+In the same case test, save two lines of conditions, schedule an internal follow-up and open it. The task's return link should keep the case page, application filters and selected application. The next-action note alone must never schedule work.

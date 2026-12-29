@@ -1,8 +1,14 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Decisions
+
+## Case identity and backwards compatibility · 29 December
+
+Use the case reference with the enquiry, course and intake to distinguish parallel applications. Keep progress, reminder review, tracking, checklist and task mutations separate. A next-action note never schedules a task. Staff opens one tool at a time. Discard confirmation protects edits, and failed acknowledgements require reconciliation. A saved agenda has no live write controls.
+
+Use `caseList=1` for the new query contract and leave unflagged requests unchanged. Deadline views use Pakistan calendar boundaries. Staff text search stays on the page and out of URLs. An unsupported stage index permits a limited personal agenda read using the older deadline query. A denied scope never triggers that fallback. See [[Sessions/2026-12-28-application-deadlines]].
 
 28 December · [[Sessions/2026-12-28-appointment-agenda]] treats the end of a meeting as the time boundary so an active appointment does not vanish. All records stays available for cancelled bookings and older readers. A saved edit triggers a separate read. Recovery from a failed read must never submit the booking again.
 

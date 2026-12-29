@@ -1,8 +1,20 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # File map
+
+## Application deadlines and case return · 29 December
+
+| Area | Implementation |
+|---|---|
+| Queue and routing | `app/admin/case-list.server.ts`, `case-list.tsx`, `case-navigation.ts`, `work.tsx`, `operations.server.ts` and `admin.css` |
+| Shared private enquiry picker | `work-access.server.ts` and `work-enquiry.tsx` serve application and appointment forms. The earlier appointment-only picker moved here. |
+| Related tools | `application-checklist.tsx`, `case-tracking.server.ts`, `case-tracking.tsx`, `case-followups.server.ts`, `case-followups.tsx`, `task-detail.tsx`, `task-draft.tsx`, `lead.tsx` and `partners.tsx` |
+| Staff API and client | `app/admin/mobile-api.ts` plus Staff `src/Applications.tsx`, `ApplicationCreate.tsx`, `NativeWorkspace.tsx`, `CaseReminders.tsx`, `CaseTracking.tsx`, `CaseFollowUps.tsx`, `ApplicationChecklistTemplates.tsx`, `DocumentChecklistFollowUp.tsx`, `mobile-api.ts`, agenda, refresh and cache modules |
+| Rehearsal | `scripts/check-cases.mjs`, `scripts/open-paired-preview.mjs`, `tests/helpers/paired-preview.mjs`, `tests/mobile-api.test.mjs`, `tests/work-navigation.test.mjs` and the Staff queue, task, tracking and agenda suites |
+
+[[Sessions/2026-12-28-application-deadlines]] · [Preview procedure](../docs/PAIRED-PREVIEW.md#case-queue-and-checklist)
 
 ## Appointment agenda · 28 December
 

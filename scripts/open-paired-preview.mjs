@@ -123,6 +123,7 @@ async function openWeb() {
     );
   const child = start('Web CRM', process.execPath, [resolve(root, 'tests/helpers/paired-preview.mjs'),
     ...(process.argv.includes('--task-pages') ? ['--task-pages'] : []),
+    ...(process.argv.includes('--case-pages') ? ['--case-pages'] : []),
     ...(process.argv.includes('--agenda-pages') ? ['--agenda-pages'] : []),
     ...(process.argv.includes('--reminder-pages') ? ['--reminder-pages'] : []),
     ...(process.argv.includes('--digest-pages') ? ['--digest-pages'] : [])], {

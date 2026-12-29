@@ -1,5 +1,6 @@
 import { normalizeOfficeTime } from './office-date';
 import { workOrigin } from './work-navigation';
+import { caseTaskOrigin } from './case-navigation';
 import { taskReturn } from './task-return.server';
 import { useStaffDate } from './display-timezone';
 import { inactivityTaskContext } from './inactivity-review.server';
@@ -40,7 +41,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   } = task;
   const search = new URL(request.url).search;
   const queue = taskReturn(search, staff, { task: id, leadId: task.leadId });
-  const returnTo = queue || workOrigin(search, false);
+  const returnTo = queue || caseTaskOrigin(search) || workOrigin(search, false);
   const enquiryUrl = context.enquiryAvailable
     ? `/admin/leads/${task.leadId}` +
       (queue ? queue.detailSearch + '&row=' + encodeURIComponent(id) : returnTo?.detailSearch || '') +
@@ -77,7 +78,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
   const id = taskId(params.id),
     form = await request.formData(),
     search = new URL(request.url).search;
-  const returnTo = taskReturn(search, staff, { task: id }) || workOrigin(search, false);
+  const returnTo = taskReturn(search, staff, { task: id }) || caseTaskOrigin(search) || workOrigin(search, false);
   try {
     if (form.get('intent') === 'delegate') {
       await delegateTask(

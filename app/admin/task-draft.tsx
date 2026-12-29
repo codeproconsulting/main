@@ -44,7 +44,7 @@ export function useTaskDraft(repairDirty = false, saved?: object, discardRepair?
     setActive('');
     setReset((previous) => previous + 1);
   }
-  function guard(key: string, frozen = false) {
+  function guard(key: string, frozen = false, onDiscard?: () => void) {
     const repair = key === 'repair';
     const disabled = busy || frozen || !!(active && active !== key) || (!repair && repairDirty);
     function markChanged(field: HTMLElement) {
@@ -73,7 +73,15 @@ export function useTaskDraft(repairDirty = false, saved?: object, discardRepair?
         active === key ? (
           <div className="task-draft-controls">
             <span role="status">Unsaved changes</span>
-            <button className="crm-button secondary" disabled={busy} type="button" onClick={discard}>
+            <button
+              className="crm-button secondary"
+              disabled={busy}
+              type="button"
+              onClick={() => {
+                discard();
+                onDiscard?.();
+              }}
+            >
               Discard draft
             </button>
           </div>

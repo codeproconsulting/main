@@ -10,6 +10,7 @@ export function browserFailure(suite, error, stage) {
   const file = suite === "leads" ? "check-lead-continuity.mjs" :
     suite === "tasks" ? "check-task-return.mjs" :
     suite === "inbox" ? "check-reminder-inbox.mjs" :
+    suite === "cases" ? "check-cases.mjs" :
     suite === "appointments" ? "check-appointments.mjs" : "check-staff-layout.mjs";
   const frame = String(error?.stack || "").split("\n").find((line) =>
     /^\s*at /.test(line) && line.includes("/scripts/" + file + ":")

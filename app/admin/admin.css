@@ -806,3 +806,28 @@
   .crm-booking-form .crm-two-col { grid-template-columns:minmax(0,1fr); }
   .crm-booking-form input, .crm-booking-form select { min-width:0; max-width:100%; }
 }
+
+/* Application queues use the calendar's navigation and two independently wrapping columns. */
+.crm-form.crm-case-filters { display:flex; align-items:flex-end; flex-wrap:wrap; gap:8px; }
+.crm-case-filters label { flex:1 1 9rem; min-width:0; font-size:13px; }
+.crm-case-filters select { width:100%; max-width:100%; text-overflow:ellipsis; }
+.crm-case-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(13rem,auto); align-items:center; gap:12px; padding:16px 20px; border-top:1px solid var(--crm-line); overflow-wrap:anywhere; }
+.crm-case-row h2 { font-size:16px; margin:0 0 4px; line-height:1.4; }
+.crm-case-row a { scroll-margin-block:6rem; }
+.crm-case-row p { font-size:14px; margin:4px 0; font-variant-numeric:tabular-nums; }
+.crm-case-row small { color:var(--crm-muted); }
+.crm-case-row > :last-child { text-align:right; }
+.crm-case-current { background:color-mix(in srgb,var(--crm-blue) 5%,white); box-shadow:inset 3px 0 var(--crm-blue); }
+.crm-case-overdue { color:color-mix(in srgb,var(--crm-accent) 66%,var(--crm-navy)); font-weight:600; }
+.crm-case-context { margin-bottom:12px; border-top:3px solid var(--crm-blue); overflow-wrap:anywhere; }
+.crm-case-context h2 { margin:0; font-size:18px; }
+.crm-case-context p { margin:6px 0; }
+.crm-case-context .crm-actions { margin-top:12px; }
+.crm-case-form { display:grid; margin:0; border:0; padding:0; min-width:0; gap:16px; }
+.crm-case-form:disabled { opacity:0.72; }
+.crm-case-context:focus { outline:2px solid var(--crm-blue); scroll-margin-top:7rem; }
+@media (max-width:680px) {
+  .crm-case-row { grid-template-columns:minmax(0,1fr); gap:6px; padding:14px 12px; }
+  .crm-case-row > :last-child { display:flex; align-items:center; flex-wrap:wrap; text-align:left; gap:4px 12px; }
+  .crm-case-filters { width:100%; }
+}

@@ -1,9 +1,11 @@
 ---
 title: ProConsulting Context Vault
 tags: [proconsulting, context, index]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # ProConsulting context vault
+
+29 December · [[Sessions/2026-12-28-application-deadlines|Application deadlines and case tools]] connects the web queue to Staff, tracking, reminders, checklists and case tasks. [Use the workflow](../docs/LEAD-WORKSPACE.md#application-deadlines-and-returning-to-a-case) · [[Changes/2026-12-29|Test evidence and delivery limits]].
 
 28 December · [[Sessions/2026-12-28-appointment-agenda]] covers current and previous appointments, booking from a selected day and returning to the updated agenda. [Staff instructions](../docs/LEAD-WORKSPACE.md#find-and-book-an-appointment) · [[Session Wall]].
 
