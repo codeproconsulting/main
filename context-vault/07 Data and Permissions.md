@@ -6,6 +6,8 @@ updated: 2026-12-30
 
 ## 30 December · Source history access
 
+The optional API role must see the entire population and all reviewed fields. Use GET requests only. Check list and detail agreement and investigate field masking before acceptance. The snapshot writer refuses to replace prior files and emits progress and counts only. Keep exports, mappings, credentials and audit files in private operator storage.
+
 [[Sessions/2026-12-30-espo-catchup]] exposes current and earlier responses on the authorised enquiry only. Restricted manager route data removes the source envelope. General Staff lists do not receive imported answers. Private snapshots and journals stay outside Git. Reviews share aggregates only. The catch-up requires an active mapped counsellor, fresh target checks, a reviewed proposal and exclusive writer coordination. New catch-up receipts carry private digests. Keep the journal, inspection and separate recovery audit together in private storage. A read-only review has no authority to release locks. Contact restrictions require separate review. No contact consent is inferred.
 
 ## 30 December · Outbox privacy

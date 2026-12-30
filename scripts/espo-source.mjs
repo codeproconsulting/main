@@ -92,40 +92,54 @@ export function espoSource({
     throw Error('Espo service unavailable');
   }
 
+  async function scan(fields, onRow) {
+    const identities = new Map();
+    let total;
+    for (let page = 0; page <= maxLeads / pageSize; page++) {
+      const query = new URLSearchParams({
+        select: fields ? fields.join(',') : 'id,createdAt,modifiedAt',
+        orderBy: 'id',
+        order: 'asc',
+        maxSize: String(pageSize),
+        offset: String(identities.size),
+      });
+      const result = await get('?' + query, fields ? 8 * 1024 * 1024 : 1024 * 1024);
+      if (
+        !Array.isArray(result?.list) ||
+        result.list.length > pageSize ||
+        !Number.isSafeInteger(result.total) ||
+        result.total < -2 ||
+        result.total > maxLeads
+      )
+        invalid();
+      const announced = result.total < 0 ? -1 : result.total;
+      if (total !== undefined && announced !== total) invalid();
+      total = announced;
+      for (const row of result.list) {
+        const identity = checkIdentity(row);
+        if (row.deleted || identities.has(identity.id) || identities.size >= maxLeads) invalid();
+        if (onRow) onRow(row, identity);
+        identities.set(identity.id, identity);
+      }
+      if (result.total === -2 || total === identities.size) return identities;
+      if (!result.list.length || (total >= 0 && identities.size > total)) invalid();
+    }
+    invalid();
+  }
   return {
     // Always rescan all identities. Equal timestamps, backdating and long outages need no cursor.
-    async list() {
-      const identities = new Map();
-      let total;
-      for (let page = 0; page <= maxLeads / pageSize; page++) {
-        const query = new URLSearchParams({
-          select: 'id,createdAt,modifiedAt',
-          orderBy: 'id',
-          order: 'asc',
-          maxSize: String(pageSize),
-          offset: String(identities.size),
-        });
-        const result = await get('?' + query, 1024 * 1024);
-        if (
-          !Array.isArray(result?.list) ||
-          result.list.length > pageSize ||
-          !Number.isSafeInteger(result.total) ||
-          result.total < -2 ||
-          result.total > maxLeads
-        )
-          invalid();
-        const announced = result.total < 0 ? -1 : result.total;
-        if (total !== undefined && announced !== total) invalid();
-        total = announced;
-        for (const row of result.list) {
-          const identity = checkIdentity(row);
-          if (identities.has(identity.id) || identities.size >= maxLeads) invalid();
-          identities.set(identity.id, identity);
-        }
-        if (result.total === -2 || total === identities.size) return identities;
-        if (!result.list.length || (total >= 0 && identities.size > total)) invalid();
-      }
-      invalid();
+    list() {
+      return scan();
+    },
+    // Explicit projection for a protected snapshot. Never silently omit a requested attribute.
+    async scanFields(fields, onRow) {
+      if (
+        !validFields(fields) ||
+        typeof onRow !== 'function' ||
+        !['id', 'createdAt', 'modifiedAt'].every((key) => fields.includes(key))
+      )
+        invalid();
+      return scan(fields, onRow);
     },
     async read(identity) {
       if (!validId(identity?.id)) invalid();
@@ -149,9 +163,8 @@ export function sameWindow(first, second) {
 }
 
 // Columns are specified privately and independently of the CSV's header positions.
-export function apiMapping(config, historical) {
-  const fields = config?.fields;
-  if (
+function validFields(fields) {
+  return !(
     !Array.isArray(fields) ||
     !fields.length ||
     fields.length > 256 ||
@@ -161,9 +174,13 @@ export function apiMapping(config, historical) {
         typeof key !== 'string' ||
         !/^[a-zA-Z][a-zA-Z0-9_]{0,95}$/.test(key) ||
         ['constructor', 'prototype', 'toString'].includes(key),
-    ) ||
-    Object.keys(config).some((key) => !['fields', 'mapping'].includes(key))
-  )
+    )
+  );
+}
+
+export function apiMapping(config, historical) {
+  const fields = config?.fields;
+  if (!validFields(fields) || Object.keys(config).some((key) => !['fields', 'mapping'].includes(key)))
     throw Error('Invalid API fields');
   const mapping = validateMapping(config.mapping, fields.length);
   if (!mapping.sourceSystem || mapping.sourceSystem !== historical.sourceSystem)
@@ -200,7 +217,7 @@ export function apiMapping(config, historical) {
   return { fields, mapping };
 }
 
-function csvRow(values) {
+export function csvRow(values) {
   return values.map((value) => '"' + value.replaceAll('"', '""') + '"').join(',');
 }
 

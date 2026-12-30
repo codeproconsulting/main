@@ -8,6 +8,8 @@ Keep numbered follow-up responses visible in web and Staff, preserve corrected t
 
 ## Confirmed
 
+[Read-only snapshot refresh](../../docs/ESPO-CATCHUP.md#refresh-from-a-read-only-espo-account) is implemented and rehearsed with protected exports and a simulated Espo API. The comparison verified 146 pages and 2,059 detail reads without a mismatch, including an edit with the original timestamp. Browser export remains the available live source until an approved read-only integration is configured. Keep every intervening snapshot.
+
 Chrome exposed the numbered fields on the lead, separate from Stream, tasks and activities. A separate Leads tab cleared its date filter, selected all results and completed a CSV export of all fields. The existing tab kept its original filter. Both protected snapshots remain outside the repository. The newer export preserved every historical source identity. The journal ends at a confirmed record, before cleanup. Its count is historical evidence only.
 
 The [web and Staff workflow](../../docs/LEAD-WORKSPACE.md#numbered-espo-follow-ups) projects a checked series of source changes. UI tests used fictional records. A private in-memory rehearsal reconstructed only journal-confirmed source rows and replayed the latest snapshot. See [[../Changes/2026-12-30]] for the aggregate checks. It made no live lead writes.

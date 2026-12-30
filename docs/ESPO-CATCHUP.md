@@ -30,6 +30,29 @@ The offline mode never opens a transport. Confirm source totals and contact rest
 
 A second or later comparison must repeat `--checkpoint` for each intermediate all-fields file, oldest first. Include the first reviewed all-fields download even if it was only rehearsed and a newer file arrived before the first write. Each successful or cooperatively paused catch-up also supplies a separate `--receipt` with its completed journal. Keep those inputs on subsequent passes so a previously confirmed record cannot be silently recreated after a database rollback. A receipt with a pending event or lock marker requires investigation. Keep completed receipts in their original order. When a protected receipt establishes a later revision, even a rollback to an earlier valid source row blocks another upload.
 
+## Refresh from a read-only Espo account
+
+Use this option when an approved Espo API role can see every lead and every reviewed field. The browser export above remains available without an integration account. This command needs no Appwrite connection and creates no worker or webhook. Use the approved HTTPS Espo API base and the read-only key through `ESPO_API_BASE_URL` and `ESPO_API_KEY` in the local secret environment. Never put a key in command arguments, a URL, a CSV or a report.
+
+Set `ESPO_TOTAL` to the current **unfiltered** total shown in Espo and `NEXT` to a new absolute CSV path in a private directory. Use the same `inputs` array as above, including any intervening checkpoints. Leave out target receipts and writer options. Omit `--out` for a comparison without saving.
+
+```bash
+node scripts/espo-snapshot.mjs "${inputs[@]}" --expected-total "$ESPO_TOTAL" --out "$NEXT"
+```
+
+The reader requests the previous CSV's exact columns through the [Espo list API](https://docs.espocrm.com/development/api/crud/). It scans in stable ID order, checks every new or changed row against its individual lead detail, then compares all fields and identities on a second scan. A same-time edit still counts. Newly introduced fields outside the reviewed header require a fresh all-fields export and mapping review. These scans can detect movement during the read. They cannot capture edits made after a row's last read or reconstruct every intermediate version.
+
+- Exit 0 means the comparison passed. Check `saved` and `checkedPopulation` before treating the file as a candidate. The destination must be new. Existing snapshots are never replaced.
+- Exit 2 means review is required. Contact restrictions or previously populated cells becoming blank can reflect real changes or role masking. Review `clearedFields`, `rowsWithClears` and the numbered-response `cleared` count against the authorised source. A saved file in this state is evidence only. Confirm unexpected changes with the native export before using the candidate.
+- Exit 1 means stop. Keep the earlier source. Check total, permissions, omitted fields, column types, owner changes and source movement. If Espo remains busy, use its own all-results export and take a final comparison at handover. Never fill in hidden data from a previous export.
+
+After reviewing a new file, move the previous `--latest` into the ordered checkpoint list. Keep the earlier checkpoints. This example assumes the original baseline and one prior all-fields export, with no later receipts yet.
+
+```bash
+inputs=(--baseline "$BASE" --mapping "$MAP" --journal "$OLD_LOG" --checkpoint "$CURRENT" --latest "$NEXT")
+node scripts/espo-catchup.mjs "${inputs[@]}" --offline
+```
+
 ## Read-only production assessment
 
 Ask the VPS operator to follow [the current handoff](ESPO-VPS-HANDOFF.md). A working HTML login page alone cannot establish database health. Confirm the intended project and database through the server configuration without copying values into logs. Check collection privacy, document access, the name, contact, stage, version, details, staff and lock fields, contact indexes, available capacity, backup and restore evidence. Run the read-only schema checker if the approved operator key has metadata access. No setup or repair is implicit.

@@ -16,7 +16,7 @@
       "id": "SOURCE",
       "description": "Reconcile all source rows, owner identities and statuses against the earlier export and journal.",
       "status": "passed",
-      "evidence": "Browser export of 7,279 distinct source identities retained every baseline ID. Checked all 62 columns, nine owners and twelve statuses against 5,433 earlier rows and the interrupted journal."
+      "evidence": "Browser export of 7,279 distinct source identities retained every baseline ID. Checked all 62 columns, nine owners and twelve statuses against 5,433 earlier rows and the interrupted journal. The read-only snapshot simulation verified both passes and 2,059 details with zero mismatches, including a same-time edit."
     },
     {
       "id": "CLIENTS",
@@ -28,7 +28,7 @@
       "id": "SAFETY",
       "description": "Test repeat imports, conflicting edits, unavailable targets, incomplete source files and uncertain writes.",
       "status": "passed",
-      "evidence": "CRM 1,328 tests including 96 Espo tests, 16 delivery checks, Staff 786 tests, builds and 27 paired stages passed. Corrected a stale bare 404 fixture. Simulated recovery verified lost replies, preserved changes and zero writes on repeat. The scoped patch passed 1,221 tests and 448 views."
+      "evidence": "CRM 1,335 tests including 103 Espo tests, 16 delivery checks, Staff 786 tests, builds and 27 paired stages passed. Corrected a stale bare 404 fixture. Simulated recovery verified lost replies, preserved changes and zero writes on repeat. The scoped patch passed 1,221 tests and 448 views. Population, masked-field and changed-page checks passed."
     },
     {
       "id": "TARGET",
@@ -54,8 +54,9 @@
       "order": 1
     },
     {
-      "action": "Reconnect the authorised browser and retain all snapshots. Inspect the live target, historical journal and owners. Resolve conflicts before supervised historical recovery with drained writers. Review, reconcile and compare a final export. Only use the new recovery tool for a later catch-up interruption.",
+      "action": "Refresh all fields from the authorised Espo browser or the source-only snapshot reader with an approved read-only role. Retain previous snapshots in order and review blanked fields. Inspect the target, historical journal and owners. Resolve conflicts and drain writers before supervised historical recovery. Reconcile, compare a final export and keep receipts. Use the later recovery tool only after a catch-up interruption.",
       "files": [
+        "scripts/espo-snapshot.mjs",
         "scripts/espo-catchup.mjs",
         "scripts/espo-refresh.mjs",
         "scripts/espo-recover-confirmed.mjs",
@@ -110,7 +111,7 @@
     "managementReports": "Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed.",
     "pairedPreview": "27 isolated stages, lead journey, 476 layouts and API 36 responses verified. The focused release candidate passed 18 paired stages. No external writes.",
     "releaseBoundaries": "An internal EAS Android build completed on 17 December. The signed APK, original signer, preview runtime, staged digest and emulator 5 → 6 → 7 sequence passed. First attempt stopped on an absolute project path and was superseded by a clean archive. No OTA, public release, production write, import or iOS binary. See [[Changes/2026-12-17#Signed Staff and light sign-in]].",
-    "espo": "All-results export reviewed privately. Later browser connection unavailable. HTTP 502 from Appwrite blocks the verified inventory and live import. No recovery, monitoring job or new lead write. See docs/ESPO-CATCHUP.md.",
+    "espo": "All-results export reviewed privately. Later browser connection unavailable. Read-only API role not configured locally. Source reader verified against saved exports only. HTTP 502 on Appwrite health and protected inventory. Login HTML returned 200. No live recovery or new lead writes. See docs/ESPO-CATCHUP.md.",
     "leadSheet": "Local inspection and disposable worker rehearsal only. No real upload, Appwrite contact comparison, server change or release. Confirm live permissions, existing jobs, rollback, worker and physical pilot separately.",
     "leadContinuity": "Verified locally with synthetic data on 22 December. Use docs/LEAD-WORKSPACE.md for a release pilot.",
     "selectedFollowUps": "Paired Android and browser verified the same fictional tasks. Target switches, worker notifications and device acceptance pending.",
@@ -132,32 +133,32 @@
     "ceoDashboard": "Signed source confirmed on CRM crm-workspace at 1612956f and Staff main at fa41065. See Sessions/2026-12-30-ceo-dashboard.md. The target is separate.",
     "emailReport": "Email delivery is read-only. Check the current private metadata and release candidate separately. The local test used no provider or live addresses.",
     "studio": "Internal editorial queues and revision review verified locally only. Ghost stays active.",
-    "espoFollowUps": "Web and Staff tested with current and prior responses. Signed CRM workspace b1205ffa passed GitHub checks and rehearsal. Release skipped. Its narrow patch is unchanged. Later import-host recovery tested locally only."
+    "espoFollowUps": "Web and Staff tested with current and earlier responses. Signed CRM b1205ffa and 0db1499b passed hosted verification and rehearsal with release skipped. Pinned CRM patch unchanged. Read-only snapshot reader verified locally."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T10:28:41.927Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Cx1Yya/typecheck.log"
+      "checkedAt": "2026-12-30T12:00:22.934Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-akgxkx/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T10:29:51.163Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Cx1Yya/test.log"
+      "checkedAt": "2026-12-30T12:01:41.341Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-akgxkx/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T10:29:58.894Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-Cx1Yya/build.log"
+      "checkedAt": "2026-12-30T12:01:50.504Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-akgxkx/build.log"
     }
   ],
-  "updatedAt": "2026-12-30T10:34:23.768Z",
+  "updatedAt": "2026-12-30T12:02:23.638Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -740,5 +741,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "108f8adec2e4f5a2d9d75487dbbde7f65825249ff69b6844957ef75ff47bba35"
+  "verifiedSourceFingerprint": "e78e5774ed19793217a87dc86ab900f31cea0d62dc84cbeed00a9755d8203149"
 }

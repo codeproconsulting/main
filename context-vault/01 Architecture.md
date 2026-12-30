@@ -6,6 +6,8 @@ updated: 2026-12-30
 
 ## 30 December · Numbered Espo responses
 
+The [read-only snapshot](../docs/ESPO-CATCHUP.md#refresh-from-a-read-only-espo-account) reuses the prior header, scans all fields twice and verifies every new or changed lead against its detail. Input review precedes network access. A matching population can yield a new protected CSV. The CRM comparison and writes remain separate.
+
 [[Sessions/2026-12-30-espo-catchup]] keeps the original lead snapshot in `details.espo`. A versioned series of ordered source changes in `details.espoUpdates` reconstructs the latest full row. Web and the Staff detail API use the same projection for numbered fields and their earlier wording. A scoped comparison and locked writer run separately from both clients and from the new-arrival reader. The source-to-target comparison uses stable source IDs and content, including corrections with an unchanged modification timestamp. The catch-up journal binds input and destination to expected business fields before and after a write. Completed receipts set the earliest valid revision and prevent replay after a rollback.
 
 [[Sessions/2026-12-30-studio-review]] · Content-only staff use bounded, role-checked status queues on the CRM overview and the Staff `article-desk` resource. Library, history and visibility use shared permissions. Revision detail compares an allowlist against the current version. Only the staff web preview receives sanitised source. Restoration re-reads current access, state and the snapshot under locks. Public Ghost delivery remains separate.

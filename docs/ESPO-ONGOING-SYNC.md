@@ -1,6 +1,6 @@
 # Stop repeating EspoCRM exports during cutover
 
-**For the historical lead copy and edited responses, follow [Espo catch-up](ESPO-CATCHUP.md).** The arrival reader checks the latest accepted source revision when available. Its original immutable fingerprint continues to identify previously imported leads. Same-time edits still need a full snapshot comparison.
+**For the historical lead copy and edited responses, follow [Espo catch-up](ESPO-CATCHUP.md).** The arrival reader checks the latest accepted source revision when available. Its original immutable fingerprint continues to identify previously imported leads. Same-time edits still need a full snapshot comparison. Use [a read-only source snapshot](ESPO-CATCHUP.md#refresh-from-a-read-only-espo-account) or Espo’s all-results CSV export to include edited follow-ups. The snapshot reader never submits an import.
 
 **Implemented in source, disabled in production by default.** The one-shot reader and guarded importer are available as `npm run espo:sync`. This work did not install a service, configure an inbound webhook or run against live systems. The local CRM has a [separate migration and recovery workflow](ESPO-LEAD-MIGRATION.md). Leave its files, locks and pending requests intact. Do not point Espo at an ordinary lead intake form or the mobile API.
 

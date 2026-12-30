@@ -6,6 +6,7 @@ updated: 2026-12-30
 
 ## 30 December · [[Sessions/2026-12-30-espo-catchup]]
 
+- `scripts/espo-source.mjs` shares bounded GET pagination. `scripts/espo-snapshot.mjs` implements `npm run espo:snapshot`. `tests/espo-snapshot.test.mjs` covers changing pages, masked fields and the handoff to offline comparison.
 - `scripts/espo-catchup.mjs` handles private inputs, audit checks, command modes and aggregate results. `scripts/espo-refresh.mjs` plans, reviews, applies and verifies. `scripts/espo-catchup-recovery.mjs` inspects interrupted catch-ups, verifies state under supervision and reads completed decisions. It never mutates a lead. Journal validation, locks, lead checks, API comparison and target requests remain in the existing Espo scripts.
 - `app/admin/enquiry-profile.ts`, `lead.tsx`, `admin.css` and `mobile-api.ts` share the current and earlier response workflow. Staff uses `src/LeadFollowUps.tsx`, `src/lead-follow-ups.ts`, `src/ContactProfile.tsx` and `src/mobile-api.ts`.
 - See `tests/espo-catchup.test.mjs`, `tests/espo-http-integration.test.mjs`, paired synthetic records, lead continuity and Staff workflow tests. Use the [Espo runbook](../docs/ESPO-CATCHUP.md) and [release handoff](../docs/ESPO-VPS-HANDOFF.md). The six-file patch under `deploy/patches` is tracked separately from the allowlisted inventory.
