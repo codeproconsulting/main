@@ -20,3 +20,7 @@ The [web and Staff workflow](../../docs/LEAD-WORKSPACE.md#numbered-espo-follow-u
 4. Verify the compatible CRM with an approved staff account. Staff source `3d88b0b` is on its own main branch. A tested source change does not publish a mobile update. Confirm the correct channel and signing identity separately.
 
 Keep prior deployment, safety and release evidence in place. No new CRM lead count has been established from a login page or an offline report.
+
+## Interruption handling
+
+The [pinned handoff](../../docs/HERMES-ESPO-RELEASE-PROMPT.md) uses the unchanged patch on workspace `b1205ffa`. A separate import-host improvement covers a later interruption. Read [the supervised procedure](../../docs/ESPO-CATCHUP.md#if-a-later-catch-up-is-interrupted) only if a later catch-up stops. Use the older recovery procedure for the actual original journal. Keep source snapshots and receipts in order and protect earlier confirmed revisions. Reconnect the approved browser for a fresh all-fields export before cutover. See [[../Changes/2026-12-30]] for verification.

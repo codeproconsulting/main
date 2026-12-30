@@ -4,17 +4,12 @@ import { open, lstat } from 'node:fs/promises';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readBounded } from './espo-lead-review.mjs';
-import { journalState, inspectJournal } from './espo-inspect-journal.mjs';
+import { includeReceipt, examineInterrupted, resolveInterrupted } from './espo-catchup-recovery.mjs';
+import { inspectJournal } from './espo-inspect-journal.mjs';
 import { createImportJournal } from './espo-import-journal.mjs';
 import { privatePath } from './espo-sync.mjs';
 import { appwriteTarget } from './espo-target-review.mjs';
-import {
-  applyCatchup,
-  hasEarlierSnapshot,
-  matchesSnapshot,
-  prepareCatchup,
-  reviewCatchup,
-} from './espo-refresh.mjs';
+import { applyCatchup, recoveryContext, prepareCatchup, reviewCatchup } from './espo-refresh.mjs';
 
 const oneMB = 1024 * 1024;
 const hash = (value) => createHash('sha256').update(value).digest('hex');
@@ -22,7 +17,7 @@ function requireInput(valid) {
   if (!valid) throw Error('Invalid or incomplete catch-up request');
 }
 function parse(args, env) {
-  const flags = ['offline', 'apply', 'exclusive-maintenance'];
+  const flags = ['offline', 'apply', 'exclusive-maintenance', 'confirm-stopped-and-requests-drained'];
   const paths = [
     'baseline',
     'latest',
@@ -32,13 +27,14 @@ function parse(args, env) {
     'write-journal',
     'pause-file',
     'inspect',
+    'resolve-audit',
   ];
-  const opts = { checkpoint: [], receipt: [] };
+  const opts = { checkpoint: [], receipt: [], resolution: [] };
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
     requireInput(flag.startsWith('--'));
     const key = flag.slice(2);
-    const multiple = ['checkpoint', 'receipt'].includes(key);
+    const multiple = ['checkpoint', 'receipt', 'resolution'].includes(key);
     requireInput(
       multiple ||
         (!Object.hasOwn(opts, key) && (flags.includes(key) || paths.includes(key) || key === 'review')),
@@ -61,11 +57,25 @@ function parse(args, env) {
       opts.mapping &&
       opts.journal &&
       opts.checkpoint.length <= 64 &&
-      opts.receipt.length <= 128,
+      opts.receipt.length <= 128 &&
+      opts.resolution.length <= opts.receipt.length,
   );
-  if (opts.apply) {
+  if (opts['resolve-audit']) {
+    requireInput(
+      opts.inspect &&
+        !opts.apply &&
+        !opts.offline &&
+        !opts['write-journal'] &&
+        !opts['pause-file'] &&
+        opts.review &&
+        opts['exclusive-maintenance'] &&
+        opts['confirm-stopped-and-requests-drained'] &&
+        env.CRM_ESPO_RECOVERY_ENABLED === 'true',
+    );
+  } else if (opts.apply) {
     requireInput(
       !opts.offline &&
+        !opts['confirm-stopped-and-requests-drained'] &&
         !opts.inspect &&
         opts.review &&
         opts['write-journal'] &&
@@ -75,6 +85,7 @@ function parse(args, env) {
   } else
     requireInput(
       !opts.review &&
+        !opts['confirm-stopped-and-requests-drained'] &&
         !opts['write-journal'] &&
         !opts['exclusive-maintenance'] &&
         !opts['pause-file'] &&
@@ -135,11 +146,13 @@ export async function main(args, env = process.env, targetFactory = appwriteTarg
     opts.mapping,
     opts.journal,
     ...opts.receipt,
+    ...opts.resolution,
     opts['recovery-audit'],
     opts.inspect,
   ].filter(Boolean);
   const paths = [
     ...files,
+    opts['resolve-audit'],
     opts['write-journal'],
     opts['write-journal'] && opts['write-journal'] + '.lock',
     opts['pause-file'],
@@ -164,15 +177,7 @@ export async function main(args, env = process.env, targetFactory = appwriteTarg
   const context = prepareCatchup({ baseline, latest, mapping: JSON.parse(rawMap), journal, checkpoints });
   const audit = opts['recovery-audit'] && (await loadFile(opts['recovery-audit'], 64 * 1024));
   const recovered = !context.original.pending || Boolean(audit && auditMatches(audit, journal, context));
-  if (audit) requireInput(context.original.pending && recovered);
-  for (const path of opts.receipt) {
-    const receipt = await loadFile(path, 16 * oneMB);
-    const state = journalState(receipt, context.plan, { tracks: context.tracks });
-    requireInput(!state.pending && !(await exists(path + '.lock')));
-    for (const id of state.confirmedIds) context.confirmedIds.add(id);
-    context.binding = hash(context.binding + hash(receipt));
-  }
-  if (opts.offline) return { mode: 'offline', ...context.summary, requiresRecovery: !recovered };
+  if (opts['recovery-audit']) requireInput(audit && context.original.pending && recovered);
   const config = {
     endpoint: env.APPWRITE_ENDPOINT,
     project: env.APPWRITE_PROJECT_ID,
@@ -180,16 +185,54 @@ export async function main(args, env = process.env, targetFactory = appwriteTarg
     database: env.APPWRITE_DATABASE_ID,
   };
   const targetIdentity = hash(JSON.stringify([config.endpoint, config.project, config.database]));
+  const resolutions = new Map();
+  for (const path of opts.resolution) {
+    const data = await loadFile(path, 64 * 1024),
+      key = JSON.parse(data.split('\n')[0]).journal;
+    requireInput(typeof key === 'string' && !resolutions.has(key));
+    resolutions.set(key, data);
+  }
+  const accepted = new Set();
+  for (const path of opts.receipt) {
+    const receipt = await loadFile(path, 16 * oneMB);
+    const checksum = includeReceipt(
+      context,
+      receipt,
+      await exists(path + '.lock'),
+      resolutions,
+      targetIdentity,
+    );
+    requireInput(!accepted.has(checksum));
+    accepted.add(checksum);
+    context.binding = hash(context.binding + checksum);
+  }
+  requireInput(!resolutions.size);
+  if (opts.offline) return { mode: 'offline', ...context.summary, requiresRecovery: !recovered };
   const target = targetFactory(config);
   if (opts.inspect) {
-    const data = await loadFile(opts.inspect, 16 * oneMB);
-    let earlierSnapshot = false;
-    const inspection = await inspectJournal(data, context.plan, target, (doc, item) => {
-      const track = context.tracks.get(item.id);
-      earlierSnapshot = hasEarlierSnapshot(doc, track);
-      return matchesSnapshot(doc, track);
-    });
-    return { mode: 'inspect', ...inspection, earlierSnapshot };
+    const text = await loadFile(opts.inspect, 16 * oneMB);
+    requireInput(!accepted.has(hash(text)));
+    if (opts['resolve-audit']) {
+      requireInput(recovered);
+      await privatePath(dirname(opts['resolve-audit']), true);
+      return resolveInterrupted({
+        text,
+        context,
+        target,
+        targetIdentity,
+        output: opts['resolve-audit'],
+        review: opts.review,
+        stoppedAndDrained: opts['confirm-stopped-and-requests-drained'],
+        exclusive: opts['exclusive-maintenance'],
+      });
+    }
+    const { report, review } = await examineInterrupted(text, context, target, targetIdentity);
+    return {
+      mode: 'inspect',
+      ...report,
+      eligible: recovered && report.eligible,
+      ...(recovered && review ? { review } : {}),
+    };
   }
   const inspection = await inspectJournal(journal, context.history, target);
   const review = await reviewCatchup(context, target, { targetIdentity, onProgress });
@@ -212,7 +255,11 @@ export async function main(args, env = process.env, targetFactory = appwriteTarg
   const dir = await privatePath(dirname(opts['write-journal']), true);
   const pause = opts['pause-file'];
   if (pause) requireInput(dirname(pause) === dir && !(await exists(pause)));
-  const output = await createImportJournal(opts['write-journal'], context.system);
+  const output = await createImportJournal(
+    opts['write-journal'],
+    context.system,
+    recoveryContext(context, targetIdentity),
+  );
   try {
     const handle = await open(dir, constants.O_RDONLY);
     try {
@@ -241,16 +288,26 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   )
     .then((report) => {
       console.log(JSON.stringify(report));
-      if (report.blocked || report.uncertain || report.paused || report.conflict || report.busy)
+      if (
+        (report.mode === 'inspect' && !report.eligible) ||
+        report.blocked ||
+        report.uncertain ||
+        report.paused ||
+        report.conflict ||
+        report.busy
+      )
         process.exitCode = 2;
     })
     .catch((error) => {
       const status = Number.isInteger(error.status) ? ' HTTP ' + error.status + '.' : '';
       console.error(
-        process.argv.includes('--apply')
-          ? 'Catch-up stopped. Check the private journal, readback and retained locks before resuming.' +
+        process.argv.includes('--resolve-audit')
+          ? 'Recovery stopped. Check the private audit, journal and lock owners before any further action.' +
               status
-          : 'Read-only Espo review stopped. Check protected inputs, target availability and prior recovery evidence.' +
+          : process.argv.includes('--apply')
+            ? 'Catch-up stopped. Check the private journal, readback and retained locks before resuming.' +
+              status
+            : 'Read-only Espo review stopped. Check protected inputs, target availability and prior recovery evidence.' +
               status,
       );
       process.exitCode = 1;

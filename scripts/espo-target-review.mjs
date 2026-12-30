@@ -36,11 +36,22 @@ export function appwriteTarget({endpoint,project,key,database,fetcher=fetch}){
  const base=`${endpoint.replace(/\/$/,'')}/databases/${encodeURIComponent(database)}/collections`;
  async function request(path,method='GET',body){
   const response=await fetcher(base+path,{method,body:body===undefined?undefined:JSON.stringify(body),headers:{'X-Appwrite-Project':project,'X-Appwrite-Key':key,'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
-  if(response.status===404&&method==='GET')return null;
+  if(response.status===404&&method==='GET'&&/^\/(leads|staff|locks)\/documents\/[^/?]+$/.test(path)){
+   // A missing database, collection or proxy route is not an absent lead or lock.
+   let problem;try{problem=await response.json();}catch{}
+   if(problem?.type==='document_not_found'||problem?.type==='row_not_found')return null;
+  }
   if(!response.ok){const error=new Error('Target request failed');error.status=response.status;throw error;}
-  return response.status===204?null:response.json();
+  if(method!=='GET')return response.status===204?null:response.json();
+  const data=await response.json();
+  if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Invalid target response');
+  return data;
  }
- const document=(collection,id)=>request(`/${collection}/documents/${encodeURIComponent(id)}`);
+ const document=async(collection,id)=>{
+  const row=await request(`/${collection}/documents/${encodeURIComponent(id)}`);
+  if(row!==null&&row.$id!==id)throw Error('Unexpected document identity');
+  return row;
+ };
  return {
   getLead:id=>document('leads',id),getStaff:id=>document('staff',id),
   getLock(lockKey){
@@ -71,7 +82,7 @@ export function appwriteTarget({endpoint,project,key,database,fetcher=fetch}){
    for(const item of [...(includeWork?[]:[{method:'select',values:['$id','email','phone','emailKey','phoneKey','details']}]),{method:'orderAsc',attribute:'$id'},{method:'limit',values:[100]},...(cursor?[{method:'cursorAfter',values:[cursor]}]:[])])q.append('queries[]',JSON.stringify(item));
    const result=await request(`/leads/documents?${q}`);
    if(!result||!Array.isArray(result.documents)||result.documents.length>100)throw new Error('Target scan incomplete');
-   return result.documents;
+   return includeWork?{documents:result.documents,total:result.total}:result.documents;
   },
   createLead:(id,data)=>request('/leads/documents','POST',{documentId:id,data,permissions:[]}),
   async refreshLead(id,data){

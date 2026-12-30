@@ -28,7 +28,7 @@ node scripts/espo-catchup.mjs "${inputs[@]}" --offline
 
 The offline mode never opens a transport. Confirm source totals and contact restrictions. A failed source check requires a corrected export or a reviewed mapping. The command rejects missing older IDs, repeated IDs, missing required columns, changed headers, backward versions, unknown owners, ambiguous identities and oversized records. It compares all field values even when modification times are equal. The immutable first row and each subsequent changed column remain in the existing private details attribute. The original fingerprints remain valid.
 
-A second or later comparison must repeat `--checkpoint` for each intermediate all-fields file, oldest first. Include the first reviewed all-fields download even if it was only rehearsed and a newer file arrived before the first write. Each successful or cooperatively paused catch-up also supplies a separate `--receipt` with its completed journal. Keep those inputs on subsequent passes so a previously confirmed record cannot be silently recreated after a database rollback. A receipt with a pending event or lock marker requires investigation.
+A second or later comparison must repeat `--checkpoint` for each intermediate all-fields file, oldest first. Include the first reviewed all-fields download even if it was only rehearsed and a newer file arrived before the first write. Each successful or cooperatively paused catch-up also supplies a separate `--receipt` with its completed journal. Keep those inputs on subsequent passes so a previously confirmed record cannot be silently recreated after a database rollback. A receipt with a pending event or lock marker requires investigation. Keep completed receipts in their original order. When a protected receipt establishes a later revision, even a rollback to an earlier valid source row blocks another upload.
 
 ## Read-only production assessment
 
@@ -38,7 +38,7 @@ Ask the VPS operator to follow [the current handoff](ESPO-VPS-HANDOFF.md). A wor
 node scripts/espo-catchup.mjs "${inputs[@]}" > "$RUN/assessment.json"
 ```
 
-Only GET requests run without `--apply`. A blocked preview can exit 2 with an aggregate report. A transport failure exits 1 and an empty or incomplete report is unusable. The preview checks every lead, including unrelated records that share a contact. It never treats a failed scan as zero leads. Scan limits cover 10,000 source and 10,000 target documents and 64 MiB of target data. One source file is limited to 50 MiB, all protected inputs to 256 MiB and one details value to 65,536 bytes.
+Default comparison and `--inspect` use GET requests only. The separate `--resolve-audit` flag authorises supervised release of matching locks and cannot be combined with lead writes. A blocked preview can exit 2 with an aggregate report. A transport failure exits 1 and an empty or incomplete report is unusable. The preview checks every lead, including unrelated records that share a contact. It never treats a failed scan as zero leads. A missing document must carry the Appwrite document or row error type. Proxy errors, unknown document IDs, inconsistent page totals, gaps and missing collections halt the review. Scan limits cover 10,000 source and 10,000 target documents and 64 MiB of target data. One source file is limited to 50 MiB, all protected inputs to 256 MiB and one details value to 65,536 bytes.
 
 | Observation | Required response |
 | --- | --- |
@@ -85,10 +85,10 @@ node scripts/espo-catchup.mjs "${inputs[@]}" --apply --exclusive-maintenance \
   --pause-file "$RUN/pause.request" > "$RUN/result.json"
 ```
 
-The review binds the snapshots, target identity and proposed changes. A new assessment runs under the import lock. Each write reacquires the CRM lead and staff locks, rechecks ownership and current values, records intent, writes once, reads the document back, then confirms and releases. A version increase invalidates older edit forms. Local reminders, tasks, priority, non-source notes and unrelated edits remain in place. The command does not message any customer.
+The review binds the snapshots, target identity and proposed changes. A new assessment runs under the import lock. Each write reacquires the CRM lead and staff locks, rechecks ownership and current values, records intent, writes once, reads the document back, then confirms and releases. A version increase invalidates older edit forms. Local reminders, tasks, priority, non-source notes and unrelated edits remain in place. The command does not message any customer. The private journal stores a digest of business fields before and after each planned write, the target and the input set. Sensitive values stay out of the journal.
 
 - To pause, create the designated pause file. Allow the current record and lock cleanup to finish. A clean pause returns a partial result. Supply the finished journal with `--receipt` on a fresh review and use new output filenames.
-- On an uncertain response, lost connection, interrupted process or unknown lock, stop. Keep all evidence. Run `node scripts/espo-catchup.mjs "${inputs[@]}" --inspect "$RUN/catchup.journal"` with exactly the same snapshots. A current match, an earlier valid prefix, absence and a foreign claim have different meanings. None authorises a retry or lock removal. Generic create-only recovery is unsuitable for a partially updated revision.
+- On an uncertain response, lost connection, interrupted process or unknown lock, stop. Keep all evidence. Run `node scripts/espo-catchup.mjs "${inputs[@]}" --inspect "$RUN/catchup.journal"` with exactly the same snapshots. A current match, an earlier valid prefix, absence and a foreign claim have different meanings. None authorises a retry or lock removal. Generic create-only recovery is unsuitable for a partially updated revision. Follow [the separate interruption procedure](#if-a-later-catch-up-is-interrupted).
 - Require matching source totals and response counts, an expected preserved-edit summary, no unresolved conflicts, no retained locks and a second review with zero proposals. Compare with a fresh Espo export while counsellors continue working. Use a brief agreed source write freeze for the last export and comparison. If writes continue, record the time and keep Espo authoritative until the last difference is accounted for.
 
 ```bash
@@ -98,3 +98,40 @@ node scripts/espo-catchup.mjs "${inputs[@]}" --receipt "$RUN/catchup.journal" > 
 Check assigned and denied access in both clients. Check all three levels, multiline text, edited and cleared wording, one newly arrived enquiry, current stage, owner, manual notes, reminders and existing tasks. Keep source snapshots and a restore path until final operator acceptance. A rollback to older code can show the first snapshot again. Avoid edits to imported leads from an older build. Reconcile application rollback and data rollback separately.
 
 The [read-only API bridge](ESPO-ONGOING-SYNC.md) can detect new arrivals and compares record modification times against the latest accepted source revision. It does not replay edited fields automatically. Use full snapshots for same-timestamp changes. No listener or worker is activated by this release.
+
+## If a later catch-up is interrupted
+
+This procedure is for **a later catch-up made with the bound journal format**. The historical create-only journal uses [the original recovery procedure](#supervised-recovery-of-the-original-run). Never change the old journal or delete its marker.
+
+1. Keep the interrupted journal, its marker and all earlier inputs. Reuse the exact ordered snapshot files, mapping, original audit, previous receipts and target. Use a new private directory for recovery evidence. An inspection can run while investigating the incident. Never paste the review code in chat.
+2. Read the private report. Check the outcome, import, lead and staff lock ownership, bound input and target, and confirmation failures. A changed local priority, next reminder, assignment, access grant or other workflow field can invalidate the decision even if all source text matches.
+3. Treat any unknown disposition, other lock owner, malformed evidence, missing confirmation, different target, error response or unavailable service as unresolved. Investigate any partial recovery audit before doing anything else. No automatic receipt, lock removal, acknowledgement, lead retry or lead deletion is permitted.
+
+```bash
+node scripts/espo-catchup.mjs "${inputs[@]}" --inspect "$INTERRUPTED" > "$RUN/inspection.json"
+```
+
+| Reported outcome | Meaning on the verified target |
+| --- | --- |
+| `applied` | The saved business fields and current source version match the planned result. The receipt will protect this revision from replay. |
+| `unchanged` | The exact earlier record is still present, or a proposed new lead remains absent. A new comparison must determine what is still needed. |
+| `between-records` | The log has no pending row. Verify all confirmations and the source lock. |
+| `unknown` or an ineligible report | Stop and preserve the files for investigation. No supervised action is available. |
+
+Only after independently confirming restore evidence, exclusive maintenance and drained requests on every host may the authorised operator proceed. Set the process-only recovery flag `CRM_ESPO_RECOVERY_ENABLED` to true. Use a fresh output path. This is a deliberate lock operation, never part of a CI release. The command repeats the review, verifies every confirmed revision and checks the pending state and all relevant lock owners again. It writes the decision and lock outcomes to a new owner-only file. It never writes a lead.
+
+```bash
+decision=$(node -e 'const r=require(process.argv[1]); if(!r.bound||!r.eligible||!r.review||r.verificationFailures!==0) process.exit(1); process.stdout.write(r.review)' "$RUN/inspection.json") || exit 1
+node scripts/espo-catchup.mjs "${inputs[@]}" --inspect "$INTERRUPTED" \
+  --exclusive-maintenance --confirm-stopped-and-requests-drained \
+  --review "$decision" --resolve-audit "$RUN/resolution.jsonl"
+```
+
+After a completed audit, remove the recovery flag from the process environment. Add both files to all later checks. Keep the original marker as evidence. Never reuse the previous lead-write approval. A fresh proposal and review is required.
+
+```bash
+inputs+=(--receipt "$INTERRUPTED" --resolution "$RUN/resolution.jsonl")
+node scripts/espo-catchup.mjs "${inputs[@]}" > "$RUN/review-after-recovery.json"
+```
+
+Return to [supervised import and verification](#supervised-import-and-verification). Verify the next source snapshot with the previous one as a checkpoint. Require zero unresolved rows and zero outstanding proposals before handover.

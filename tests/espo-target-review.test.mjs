@@ -28,9 +28,46 @@ test('target import adapter is create-only and refuses incomplete match pages',a
 test('import lock uses a shared deterministic target identity and verifies ownership before release',async()=>{
  let record;const target=appwriteTarget({endpoint:'https://test.invalid/v1',project:'p',key:'k',database:'d',fetcher:async(url,options)=>{
   if(options.method==='POST'){record=JSON.parse(options.body);return {status:201,ok:true,json:async()=>record};}
-  if(options.method==='GET')return {status:200,ok:true,json:async()=>record.data};
+  if(options.method==='GET')return {status:200,ok:true,json:async()=>({$id:record.documentId,...record.data})};
   return {status:204,ok:true};
  }});
  const lock=target.importLock('source');await lock.acquire();await lock.release();
  const other=target.importLock('source');await other.acquire();record.data.owner='different';await assert.rejects(()=>other.release());
+});
+
+test('a proxy 404, collection error, invalid JSON or wrong document identity cannot stand in for an absent lead or lock',async()=>{
+ const make=fetcher=>appwriteTarget({endpoint:'https://test.invalid/v1',project:'p',key:'k',database:'d',fetcher});
+ for(const fetcher of [
+  async()=>new Response('<h1>Gateway route unavailable</h1>',{status:404}),
+  async()=>Response.json({type:'collection_not_found'},{status:404}),
+  async()=>Response.json({type:'database_not_found'},{status:404}),
+  async()=>Response.json({$id:'elsewhere'}),
+  async()=>Response.json(null),
+  async()=>new Response(null,{status:204}),
+ ]){
+  const target=make(fetcher);
+  await assert.rejects(target.getLead('missing'));
+  await assert.rejects(target.getLock('staff:access'));
+ }
+ for(const type of ['document_not_found','row_not_found']){
+  const target=make(async()=>Response.json({type},{status:404}));
+  assert.equal(await target.getLead('missing'),null);
+  assert.equal(await target.getLock('staff:access'),null);
+ }
+});
+
+test('full Appwrite inventory requires complete pages with a stable count',async()=>{
+ const {snapshotTarget}=await import('../scripts/espo-lead-import.mjs');
+ const rows=Array.from({length:101},(_,i)=>({$id:'id'+String(i).padStart(3,'0')}));
+ const read=(pages)=>snapshotTarget({scanLeadPage:async()=>pages.shift()});
+ for(const invalid of [
+  [{documents:rows.slice(0,2),total:9}],
+  [{documents:[],total:undefined}],
+  [{documents:[],total:-1}],
+  [{documents:rows.slice(0,100),total:101},{documents:[],total:100}],
+  [{documents:rows.slice(0,100),total:101},{documents:[],total:101}],
+  [{documents:rows.slice(0,100),total:101},[]],
+ ])await assert.rejects(read(invalid));
+ const ok=await read([{documents:rows.slice(0,100),total:101},{documents:rows.slice(100),total:101}]);
+ assert.equal((await ok.getLead('id100')).$id,'id100');
 });

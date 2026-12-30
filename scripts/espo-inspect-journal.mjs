@@ -11,11 +11,20 @@ export function journalState(text,plan,{tracks}={}){
  if(batch.size!==plan.candidates.length)throw Error('Duplicate source identity');
  const lines=text.split('\n').filter(Boolean);let run;
  try{run=JSON.parse(lines.shift());}catch{throw Error('Invalid journal');}
- if(!run||Object.keys(run).sort().join(',')!=='event,owner,sourceSystem'||run.event!=='run'||typeof run.owner!=='string'||!/^[a-f0-9-]{36}$/i.test(run.owner)||typeof run.sourceSystem!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(run.sourceSystem)||plan.candidates.some(candidate=>candidate.source.system!==run.sourceSystem))throw Error('Invalid run identity');
- let pending=null;const confirmedIds=new Set(),seen=new Set();
+ const bound=tracks&&run&&Object.hasOwn(run,'context');
+ if(bound&&(typeof run.context!=='string'||!/^[a-f0-9]{64}$/.test(run.context)))throw Error('Invalid catch-up binding');
+ if(!run||Object.keys(run).sort().join(',')!==(bound?'context,event,owner,sourceSystem':'event,owner,sourceSystem')||run.event!=='run'||typeof run.owner!=='string'||!/^[a-f0-9-]{36}$/i.test(run.owner)||typeof run.sourceSystem!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(run.sourceSystem)||plan.candidates.some(candidate=>candidate.source.system!==run.sourceSystem))throw Error('Invalid run identity');
+ let pending=null;const confirmedIds=new Set(),seen=new Set(),confirmations=new Map();
  for(const line of lines){
   let entry;try{entry=JSON.parse(line);}catch{throw Error('Invalid journal');}
-  if(!entry||Object.keys(entry).sort().join(',')!=='event,fingerprint,id'||!batch.has(entry.id)||typeof entry.fingerprint!=='string')throw Error('Invalid journal');
+  const withProof=tracks&&entry?.event==='begin'&&Object.hasOwn(entry,'proof');
+  if(!entry||Object.keys(entry).sort().join(',')!==(withProof?'event,fingerprint,id,proof':'event,fingerprint,id')||!batch.has(entry.id)||typeof entry.fingerprint!=='string')throw Error('Invalid journal');
+  if(entry.event==='begin'&&Boolean(bound)!==Boolean(withProof))throw Error('Missing catch-up evidence');
+  if(withProof){
+   const p=entry.proof;
+   if(!p||p.context!==run.context||Object.keys(p).sort().join(',')!=='action,after,before,context'||!['create','update'].includes(p.action)||
+    ![p.before,p.after,p.context].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x))||p.before===p.after)throw Error('Invalid write proof');
+  }
   const expected=JSON.parse(leadPayload(batch.get(entry.id)).details).espo.fingerprint;
   const track=tracks?.get(entry.id);
   const prior=track&&[JSON.parse(leadPayload(track.base).details).espo.fingerprint,...track.updates.map(x=>x.fingerprint)];
@@ -23,16 +32,16 @@ export function journalState(text,plan,{tracks}={}){
   if(entry.event==='begin'&&!pending&&!seen.has(entry.id)){pending={...entry,stage:'begin'};seen.add(entry.id);}
   else if(pending&&pending.id===entry.id&&pending.fingerprint===entry.fingerprint){
    if(entry.event==='intent'&&pending.stage==='begin')pending.stage='intent';
-   else if(entry.event==='confirmed'&&pending.stage==='intent'){pending.stage='confirmed';confirmedIds.add(entry.id);}
+   else if(entry.event==='confirmed'&&pending.stage==='intent'){pending.stage='confirmed';confirmedIds.add(entry.id);confirmations.set(entry.id,entry.fingerprint);}
    else if(entry.event==='finished'&&(pending.stage==='begin'||pending.stage==='confirmed'))pending=null;
    else throw Error('Invalid journal sequence');
   }else throw Error('Invalid journal sequence');
  }
- return {run,batch,pending,confirmedIds};
+ return {run,batch,pending,confirmedIds,confirmations};
 }
 
-export async function inspectJournal(text,plan,target,matches=sameSource){
- const {run,batch,pending,confirmedIds}=journalState(text,plan);
+export async function inspectJournal(text,plan,target,matches=sameSource,options){
+ const {run,batch,pending,confirmedIds}=journalState(text,plan,options);
  const result={sourceRows:plan.summary.rows,confirmed:confirmedIds.size,pending:pending?1:0,pendingPhase:pending?.stage??'none',pendingMatchesTarget:0,pendingAbsent:0,pendingConflict:0,importLock:'absent',leadLock:'absent',staffLock:'absent'};
  async function lockState(key){const current=await target.getLock(key);if(!current)return 'absent';return current.key===key&&current.owner===run.owner?'this-run':'other';}
  result.importLock=await lockState(`espo-import:${run.sourceSystem}`);

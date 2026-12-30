@@ -193,7 +193,7 @@ export function previewAppwrite({
       const [, collection, id] = match,
         store = stores[collection];
       if (request.method === 'GET') {
-        if (id) return store.has(id) ? send(response, 200, store.get(id)) : send(response, 404, {});
+        if (id) return store.has(id) ? send(response, 200, store.get(id)) : send(response, 404, {type: 'document_not_found'});
         const queries = url.searchParams.getAll('queries[]').map(JSON.parse);
         return send(response, 200, queryPage([...store.values()], queries, projection));
       }

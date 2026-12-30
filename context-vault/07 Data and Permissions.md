@@ -6,7 +6,7 @@ updated: 2026-12-30
 
 ## 30 December · Source history access
 
-[[Sessions/2026-12-30-espo-catchup]] exposes current and earlier responses on the authorised enquiry only. Restricted manager route data removes the source envelope. General Staff lists do not receive imported answers. Private snapshots and journals stay outside Git. Reviews share aggregates only. The catch-up requires an active mapped counsellor, fresh target checks, a reviewed proposal and exclusive writer coordination. Contact restrictions require separate review. No contact consent is inferred.
+[[Sessions/2026-12-30-espo-catchup]] exposes current and earlier responses on the authorised enquiry only. Restricted manager route data removes the source envelope. General Staff lists do not receive imported answers. Private snapshots and journals stay outside Git. Reviews share aggregates only. The catch-up requires an active mapped counsellor, fresh target checks, a reviewed proposal and exclusive writer coordination. New catch-up receipts carry private digests. Keep the journal, inspection and separate recovery audit together in private storage. A read-only review has no authority to release locks. Contact restrictions require separate review. No contact consent is inferred.
 
 ## 30 December · Outbox privacy
 

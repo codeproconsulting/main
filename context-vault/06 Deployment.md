@@ -6,7 +6,7 @@ updated: 2026-12-30
 
 ## 30 December · Focused Espo release
 
-Use [Hermes handoff](../docs/ESPO-VPS-HANDOFF.md) and the [Espo runbook](../docs/ESPO-CATCHUP.md). A six-file candidate was tested separately against the GitHub CRM release base `67e9ae43`. The live server did not advertise a revision. Verify its actual checkout and deployment route before promotion. Preserve prior notes. Appwrite returned 502 to health and protected reads. No recovery, import, active worker, channel or release change followed. [[Sessions/2026-12-30-espo-catchup]] separates the CRM, database writer and Android pilot.
+Use [Hermes handoff](../docs/ESPO-VPS-HANDOFF.md) and the [Espo runbook](../docs/ESPO-CATCHUP.md). A six-file candidate was tested separately against the GitHub CRM release base `67e9ae43`. The live server did not advertise a revision. Verify its actual checkout and deployment route before promotion. Preserve prior notes. The [signed workspace checks](https://github.com/codeproconsulting/main/actions/runs/52722209316) passed and skipped release. Later supervised catch-up recovery tooling runs separately on the import host. It changes none of the six runtime patch files. Appwrite returned 502 to health and protected reads. No recovery, import, active worker, channel or release change followed. [[Sessions/2026-12-30-espo-catchup]] separates the CRM, database writer and Android pilot.
 
 [[Sessions/2026-12-30-studio-review]] · Use [the Studio pilot](../deploy/STUDIO-REVIEW.md) and the optional `--studio` read checks on an approved candidate. Confirm target indexes, scopes, old client fallback, publication switches and recovery separately. Local checks used a disposable service. No production promotion, Ghost cutover or Staff publication occurred.
 

@@ -6,7 +6,7 @@ updated: 2026-12-30
 
 ## 30 December · Preserve corrections and distinct enquiries
 
-[[Sessions/2026-12-30-espo-catchup]] separates imported answers from dated tasks. Preserve line breaks, gaps, original field numbers, edited and cleared wording. Use Espo IDs for identity even where contact details repeat. Reject backward snapshots, owners that conflict with known IDs, unresolved opt-outs, missing historical confirmations and contradictory CRM changes. Keep the initial fingerprint valid for prior journal checks. Never infer consent or completion from a response.
+[[Sessions/2026-12-30-espo-catchup]] separates imported answers from dated tasks. Preserve line breaks, gaps, original field numbers, edited and cleared wording. Use Espo IDs for identity even where contact details repeat. Reject backward snapshots, owners that conflict with known IDs, unresolved opt-outs, missing historical confirmations and contradictory CRM changes. Keep the initial fingerprint valid for prior journal checks. A lost response needs an independent read, full comparison, verified maintenance and an explicit decision. Preserve the journal and any marker. Only an exact Appwrite missing-document or missing-row result counts as absence. Never infer consent or completion from a response.
 
 [[Sessions/2026-12-30-studio-review]] · Preserve each role’s starting screen. Show an incomplete count as unavailable. Restore as a new version without moving the URL, schedule or publication state. Require a successful preview before inserting a public image from the picker. Preserve withdrawal for already public images. Stop on uncertain writes.
 

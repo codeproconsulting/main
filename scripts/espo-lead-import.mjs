@@ -37,10 +37,17 @@ async function assess(candidate,target,batch){
 }
 // Bounded live scan accelerates review; writes still perform fresh scoped checks.
 export async function snapshotTarget(target,{onDocument}={}){
- const documents=new Map(),emails=new Map(),phones=new Map(),staff=new Map();let cursor='',bytes=0;
+ const documents=new Map(),emails=new Map(),phones=new Map(),staff=new Map();let cursor='',bytes=0,total;
  function add(index,key,document){if(!key)return;const matches=index.get(key)||[];if(!matches.includes(document))matches.push(document);index.set(key,matches);}
  while(true){
-  const page=await target.scanLeadPage(cursor);if(!Array.isArray(page)||page.length>100)throw Error('Target scan incomplete');
+  const response=await target.scanLeadPage(cursor);
+  const page=Array.isArray(response)?response:response?.documents;
+  if(!Array.isArray(page)||page.length>100)throw Error('Target scan incomplete');
+  if(!Array.isArray(response)){
+   if(total===undefined)total=response.total;
+   if(!Number.isSafeInteger(total)||total<0||total>10000||response.total!==total||page.length!==Math.min(100,total-documents.size))
+    throw Error('Target count changed or incomplete page');
+  }else if(total!==undefined)throw Error('Missing target count');
   for(const document of page){
    const id=document?.$id;if(typeof id!=='string'||!id||documents.has(id)||(cursor&&id<=cursor))throw Error('Target scan invalid');
    if(documents.size>=10000)throw Error('Target scan limit exceeded');

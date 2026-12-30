@@ -197,6 +197,7 @@ export function prepareCatchup({ baseline, checkpoints = [], latest, mapping, jo
     tracks,
     original,
     confirmedIds: new Set(original.confirmedIds),
+    minimumRevisions: new Map(),
     system: mapping.sourceSystem,
     binding: digest([sources.map((csv) => digest(csv)), mapping, digest(journal)]),
   };
@@ -245,6 +246,21 @@ export function matchesSnapshot(document, track) {
   } catch {
     return false;
   }
+}
+
+// The original CSV, completed receipts and any recovered write set a lower
+// bound. A rollback to an older snapshot must be investigated before replay.
+export function rememberConfirmation(context, id, fingerprint) {
+  const track = context.tracks.get(id);
+  const versions = [claimOf(track.base).fingerprint, ...track.updates.map((entry) => entry.fingerprint)];
+  const index = versions.indexOf(fingerprint);
+  requireSource(index >= 0);
+  context.confirmedIds.add(id);
+  context.minimumRevisions.set(id, Math.max(index, context.minimumRevisions.get(id) ?? 0));
+}
+export function confirmedRevisionPresent(context, id, doc) {
+  const track = context.tracks.get(id);
+  return Boolean(track && doc && knownRevision(doc, track) >= (context.minimumRevisions.get(id) ?? 0));
 }
 
 function makePatch(document, track, index) {
@@ -301,6 +317,7 @@ async function assess(track, context, target) {
   } else {
     const current = knownRevision(doc, track);
     if (current < 0) return { action: 'identityConflict' };
+    if (current < (context.minimumRevisions.get(id) ?? 0)) return { action: 'missingConfirmed' };
     if (current === track.updates.length) return { action: 'matched' };
     patch = makePatch(doc, track, current);
     if (!patch) return { action: 'localConflict' };
@@ -328,7 +345,22 @@ async function assess(track, context, target) {
     doc?.phoneKey,
     patch,
   ]);
-  return { action, patch, binding };
+  return { action, patch, binding, before: leadState(doc), after: leadState({ ...doc, ...patch, $id: id }) };
+}
+
+// Appwrite assigns metadata and optional empty string defaults on create.
+// Hash all business fields including local workflow data, ignoring only
+// absent optional strings and server metadata. Keep access grants in scope.
+export function leadState(doc) {
+  if (!doc) return digest(null);
+  const fields = Object.keys(doc)
+    .filter((k) => !k.startsWith('$') && doc[k] !== null && doc[k] !== undefined && doc[k] !== '')
+    .sort()
+    .map((k) => [k, doc[k]]);
+  return digest([doc.$id, doc.$permissions ?? [], fields]);
+}
+export function recoveryContext(context, targetIdentity) {
+  return digest(['espo-write-v1', context.binding, targetIdentity]);
 }
 
 // Reconcile the whole target, including source claims under unexpected IDs.
@@ -386,7 +418,7 @@ export async function reviewCatchup(context, target, { targetIdentity = '', held
     preserved = [];
   let checked = 0;
   for (const [id, track] of tracks) {
-    const { action, binding, patch } = await assess(track, context, cache);
+    const { action, binding, patch, before, after } = await assess(track, context, cache);
     report[action]++;
     if (action === 'matched' || action === 'update') {
       const doc = await cache.getLead(id);
@@ -405,7 +437,7 @@ export async function reviewCatchup(context, target, { targetIdentity = '', held
         report.matchedEarlier += view.previous.length;
       }
     }
-    if (binding) work.push({ id, action, binding });
+    if (binding) work.push({ id, action, binding, before, after });
     if (++checked % 500 === 0 || checked === tracks.size)
       onProgress?.({ phase: 'review', checked, total: tracks.size });
   }
@@ -488,7 +520,12 @@ export async function applyCatchup(
       const lead = target.lockFor('lead:' + job.id, journal.owner),
         staff = target.lockFor('staff:access', journal.owner);
       safe = false;
-      await journal.begin(job.id, hash);
+      await journal.begin(job.id, hash, {
+        action: job.action,
+        before: job.before,
+        after: job.after,
+        context: recoveryContext(context, targetIdentity),
+      });
       if (!(await acquireWhenAvailable(lead))) {
         await journal.finish(job.id, hash);
         result.busy = true;
@@ -504,7 +541,13 @@ export async function applyCatchup(
       try {
         const owner = track.latest.lead.owner;
         const [item, account] = await Promise.all([assess(track, context, target), target.getStaff(owner)]);
-        if (item.binding !== job.binding || item.action !== job.action || !ownerAllowed(account, owner)) {
+        if (
+          item.binding !== job.binding ||
+          item.action !== job.action ||
+          item.before !== job.before ||
+          item.after !== job.after ||
+          !ownerAllowed(account, owner)
+        ) {
           result.conflict = true;
           release = true;
           break;
@@ -514,7 +557,8 @@ export async function applyCatchup(
           if (job.action === 'create') await target.createLead(job.id, item.patch);
           else await target.refreshLead(job.id, item.patch);
           const observed = await target.getLead(job.id);
-          if (!verifiedWrite(observed, item.patch, track)) throw Error('Readback mismatch');
+          if (!verifiedWrite(observed, item.patch, track) || leadState(observed) !== job.after)
+            throw Error('Readback mismatch');
           await journal.confirm(job.id, hash);
           if (job.action === 'create') result.created++;
           else result.updated++;

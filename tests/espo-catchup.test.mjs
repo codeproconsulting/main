@@ -449,8 +449,12 @@ test('CLI forbids loose private files, duplicate flags, automatic writes and una
   assert.doesNotMatch(receipt, /Synthetic|worker|test@example|Earlier note|Requested/);
   assert.equal(
     (
-      await inspectJournal(receipt, stages().plan, h.db, (saved, item) =>
-        matchesSnapshot(saved, stages().tracks.get(item.id)),
+      await inspectJournal(
+        receipt,
+        stages().plan,
+        h.db,
+        (saved, item) => matchesSnapshot(saved, stages().tracks.get(item.id)),
+        { tracks: stages().tracks },
       )
     ).confirmed,
     2,
@@ -560,4 +564,245 @@ test('a disconnected write with no server change is classified separately from a
   assert.equal(after.earlierSnapshot, false);
   assert.equal(after.pendingConflict, 1);
   assert.equal(h.locks.size, 3);
+});
+
+async function interrupt(t, action, saved) {
+  const { args, dir, env } = await files(t);
+  const h = memory(),
+    out = join(dir, 'interrupted'),
+    audit = join(dir, 'decision');
+  const run = (flags = [], values = env) => main([...args, ...flags], values, () => h.db);
+  const inspect = () => run(['--inspect', out]);
+  const recovery = (review) => [
+    '--inspect',
+    out,
+    '--resolve-audit',
+    audit,
+    '--review',
+    review,
+    '--exclusive-maintenance',
+    '--confirm-stopped-and-requests-drained',
+  ];
+  const release = (review, opts = {}) =>
+    run(recovery(review), { ...env, CRM_ESPO_RECOVERY_ENABLED: 'true', ...opts });
+  const follow = ['--receipt', out, '--resolution', audit];
+  const send = h.db[action];
+  h.db[action] = async (...args) => {
+    if (saved) await send(...args);
+    throw Error('Transport interrupted');
+  };
+  const { review } = await run();
+  const result = await run([
+    '--apply',
+    '--review',
+    review,
+    '--write-journal',
+    out,
+    '--exclusive-maintenance',
+  ]);
+  assert.equal(result.uncertain, 1);
+  h.db[action] = send;
+  return { ...h, dir, env, args, run, out, audit, inspect, recovery, release, follow };
+}
+for (const action of ['refreshLead', 'createLead'])
+  for (const saved of [false, true]) {
+    test(
+      'supervised catch-up recovery ' +
+        action +
+        ' with an ' +
+        (saved ? 'applied' : 'unapplied') +
+        ' write verifies the exact state and never sends a second write',
+      async (t) => {
+        const h = await interrupt(t, action, saved);
+        const initial = await readFile(h.out, 'utf8');
+        const info = await h.inspect();
+        assert.equal(info.eligible, true);
+        assert.equal(info.outcome, saved ? 'applied' : 'unchanged');
+        assert.match(info.review, /^[a-f0-9]{64}$/);
+        const before = h.writes.length;
+        assert.equal(h.locks.size, 3);
+        await assert.rejects(h.run(h.recovery(info.review)));
+        await assert.rejects(
+          h.run(h.recovery(info.review).slice(0, -1), { ...h.env, CRM_ESPO_RECOVERY_ENABLED: 'true' }),
+        );
+        await assert.rejects(h.release('a'.repeat(64)));
+        await assert.rejects(h.run(['--receipt', h.out]));
+        assert.equal(h.locks.size, 3);
+        const released = await h.release(info.review);
+        assert.equal(released.leadWrites, 0);
+        assert.equal(h.writes.length, before);
+        assert.equal(h.locks.size, 0);
+        assert.equal(await readFile(h.out, 'utf8'), initial);
+        assert.ok((await stat(h.out + '.lock')).isFile());
+        assert.equal((await stat(h.audit)).mode & 0o777, 0o600);
+        const evidence = await readFile(h.audit, 'utf8');
+        assert.doesNotMatch(
+          evidence + initial,
+          /example\.invalid|Earlier note|Synthetic|Local message|New response|2025550118/,
+        );
+        await assert.rejects(h.release(info.review));
+        const proposal = await h.run(h.follow);
+        assert.equal(proposal.blocked, false);
+        assert.equal(proposal.staged, 2 - before);
+        const next = join(h.dir, 'next'),
+          receipts = [...h.follow];
+        if (proposal.staged) {
+          const result = await h.run([
+            ...h.follow,
+            '--apply',
+            '--review',
+            proposal.review,
+            '--write-journal',
+            next,
+            '--exclusive-maintenance',
+          ]);
+          assert.equal(result.verified, 2);
+          receipts.push('--receipt', next);
+        }
+        assert.deepEqual(h.writes, ['patch', 'create']);
+        assert.equal((await h.run(receipts)).staged, 0);
+        assert.equal(h.leads.get(first.id).nextFollowUp, record().nextFollowUp);
+        assert.equal(h.leads.get(first.id).priority, 'Urgent');
+        assert.equal(espoReview(h.leads.get(first.id).details).previous.length, 2);
+        h.leads.set(first.id, record());
+        const rollback = await h.run(receipts);
+        assert.equal(rollback.missingConfirmed, 1);
+        assert.equal(rollback.blocked, true);
+        assert.ok(!rollback.review);
+        const broken = join(h.dir, 'truncated');
+        await writeFile(broken, evidence.split('\n').slice(0, -2).join('\n') + '\n', { mode: 0o600 });
+        await assert.rejects(h.run(['--receipt', h.out, '--resolution', broken]));
+        await assert.rejects(h.run(['--resolution', h.audit]));
+      },
+    );
+  }
+
+test('blocked recovery leaves locks and lead data alone on different inputs, changed outcomes, another writer or a changed database', async (t) => {
+  const h = await interrupt(t, 'refreshLead', true),
+    a = await h.inspect();
+  const changed = h.leads.get(first.id);
+  const wrong = await h.run(['--inspect', h.out], { ...h.env, APPWRITE_DATABASE_ID: 'elsewhere' });
+  assert.equal(wrong.bound, false);
+  assert.equal(wrong.eligible, false);
+  assert.equal(wrong.review, undefined);
+  const old = await readFile(h.args[3], 'utf8');
+  await writeFile(h.args[3], old.replace('New response', 'Later wording'));
+  await assert.rejects(h.inspect(), /Journal source mismatch/);
+  await assert.rejects(h.release(a.review), /Journal source mismatch/);
+  await writeFile(h.args[3], old);
+  for (const extra of [
+    { version: 93 },
+    { priority: 'Normal' },
+    { stage: 'Unknown' },
+    { details: record().details },
+    { $permissions: ['read("any")'] },
+  ]) {
+    h.leads.set(first.id, { ...changed, ...extra });
+    const state = await h.inspect();
+    assert.equal(state.eligible, false);
+    assert.equal(state.review, undefined);
+    await assert.rejects(h.release(a.review));
+  }
+  h.leads.set(first.id, record());
+  assert.equal((await h.inspect()).outcome, 'unchanged');
+  await assert.rejects(h.release(a.review));
+  h.leads.set(first.id, changed);
+  h.locks.get('staff:access').owner = randomUUID();
+  assert.equal((await h.inspect()).eligible, false);
+  await assert.rejects(h.release(a.review));
+  await assert.rejects(stat(h.audit));
+  assert.equal(h.locks.size, 3);
+  assert.deepEqual(h.writes, ['patch']);
+});
+
+test('interrupted create cannot unlock when a verified earlier change is missing after rollback', async (t) => {
+  const h = await interrupt(t, 'createLead', false);
+  const before = await h.inspect();
+  assert.equal(before.outcome, 'unchanged');
+  h.leads.set(first.id, record());
+  const state = await h.inspect();
+  assert.equal(state.eligible, false);
+  assert.equal(state.verificationFailures, 1);
+  await assert.rejects(h.release(before.review));
+  assert.equal(h.locks.size, 3);
+  assert.equal(h.writes.length, 1);
+});
+
+test('confirmed journal before lock cleanup and between-record failures retain readback evidence', async (t) => {
+  for (const mode of ['confirmed', 'between']) {
+    const { args, dir, env } = await files(t);
+    const h = memory(),
+      out = join(dir, 'interrupted'),
+      audit = join(dir, 'recovery');
+    const run = (flags) => main([...args, ...flags], env, () => h.db);
+    const { review } = await run([]);
+    const lockFor = h.db.lockFor;
+    h.db.lockFor = (k, by) => {
+      const lock = lockFor(k, by);
+      if (mode === 'confirmed' ? k.startsWith('lead:') : k.startsWith('espo-import:'))
+        lock.release = async () => {
+          throw Error('failure');
+        };
+      return lock;
+    };
+    await assert.rejects(
+      run(['--apply', '--review', review, '--write-journal', out, '--exclusive-maintenance']),
+    );
+    h.db.lockFor = lockFor;
+    const checked = await run(['--inspect', out]);
+    assert.equal(checked.outcome, mode === 'confirmed' ? 'applied' : 'between-records');
+    env.CRM_ESPO_RECOVERY_ENABLED = 'true';
+    const result = await run([
+      '--inspect',
+      out,
+      '--resolve-audit',
+      audit,
+      '--review',
+      checked.review,
+      '--exclusive-maintenance',
+      '--confirm-stopped-and-requests-drained',
+    ]);
+    assert.equal(result.leadWrites, 0);
+    assert.equal(h.locks.size, 0);
+    assert.equal((await run(['--receipt', out, '--resolution', audit])).staged, mode === 'confirmed' ? 1 : 0);
+  }
+});
+
+test('a change while scanning the target cancels recovery before the first lock release', async (t) => {
+  for (const kind of ['record', 'lock']) {
+    const h = await interrupt(t, 'refreshLead', true);
+    const info = await h.inspect();
+    const getPage = h.db.scanLeadPage;
+    h.db.scanLeadPage = async (cursor) => {
+      const page = await getPage(cursor);
+      if (kind === 'record') h.leads.set(first.id, { ...h.leads.get(first.id), stage: 'Elsewhere' });
+      else h.locks.get('espo-import:synced').owner = randomUUID();
+      return page;
+    };
+    await assert.rejects(h.release(info.review));
+    await assert.rejects(stat(h.audit));
+    assert.equal(h.locks.size, 3);
+    assert.equal(h.writes.length, 1);
+  }
+});
+test('partial recovery audit cannot be used as a receipt or overwrite existing evidence', async (t) => {
+  const h = await interrupt(t, 'createLead', true);
+  const info = await h.inspect();
+  await writeFile(h.audit, 'existing\n', { mode: 0o600 });
+  await assert.rejects(h.release(info.review));
+  assert.equal(h.locks.size, 3);
+  assert.equal(await readFile(h.audit, 'utf8'), 'existing\n');
+  const release = h.db.releaseOwnedLock;
+  h.db.releaseOwnedLock = async (key, owner) => {
+    if (key.startsWith('lead:')) throw Error('Stopped');
+    return release(key, owner);
+  };
+  const audit = join(h.dir, 'second');
+  const args = h.recovery(info.review);
+  args[args.indexOf(h.audit)] = audit;
+  await assert.rejects(h.run(args, { ...h.env, CRM_ESPO_RECOVERY_ENABLED: 'true' }));
+  assert.equal(h.locks.size, 2);
+  assert.doesNotMatch(await readFile(audit, 'utf8'), /recovery-complete/);
+  await assert.rejects(h.run(['--receipt', h.out, '--resolution', audit]));
+  assert.equal(h.writes.length, 2);
 });

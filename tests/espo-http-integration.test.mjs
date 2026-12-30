@@ -21,7 +21,7 @@ async function fixture(){
   const url=new URL(req.url,'http://localhost'),parts=url.pathname.split('/'),i=parts.indexOf('collections'),name=parts[i+1],id=parts[i+3],collection=collections[name];
   const send=(status,body)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(body));};
   if(!collection)return send(404,{});
-  if(req.method==='GET'&&id){const doc=collection.get(id);return send(doc?200:404,doc||{});}
+  if(req.method==='GET'&&id){const doc=collection.get(id);return send(doc?200:404,doc||{type:'document_not_found'});}
   if(req.method==='GET'){
    let docs=[...collection.values()],limit=100,cursor='';for(const value of url.searchParams.getAll('queries[]')){const q=JSON.parse(value);if(q.method==='equal')docs=docs.filter(doc=>q.values.includes(doc[q.attribute]));else if(q.method==='limit')limit=q.values[0];else if(q.method==='cursorAfter')cursor=q.values[0];}
    docs.sort((a,b)=>a.$id.localeCompare(b.$id));const total=docs.length;if(cursor)docs=docs.filter(doc=>doc.$id>cursor);return send(200,{documents:docs.slice(0,limit),total});
@@ -188,6 +188,31 @@ for(const lost of [false,true]) test('HTTP catch-up '+(lost?'retains interrupted
    const pending=await catchup([...args,'--inspect',output],env);
    assert.equal(pending.pendingPhase,'intent');assert.equal(pending.pendingMatchesTarget,1);assert.equal(pending.staffLock,'this-run');
    assert.equal((await catchup(args,env)).blocked,true);
+   assert.equal(pending.outcome,'applied');
+   const audit=path.join(root,'decision');
+   const release=await catchup([...args,'--inspect',output,'--resolve-audit',audit,'--review',pending.review,
+      '--exclusive-maintenance','--confirm-stopped-and-requests-drained'],{...env,CRM_ESPO_RECOVERY_ENABLED:'true'});
+   assert.equal(release.leadWrites,0);assert.equal(f.collections.locks.size,0);
+   assert.equal(f.collections.leads.size,101);
+   const receipt=[...args,'--receipt',output,'--resolution',audit];
+   const after=await catchup(receipt,env);
+   assert.equal(after.staged,1);assert.equal(after.create,1);assert.equal(after.update,0);
+   const remaining=path.join(root,'remaining');
+   const next=await catchup([...receipt,'--apply','--exclusive-maintenance','--review',after.review,'--write-journal',remaining],env);
+   assert.equal(next.verified,2);assert.equal(next.updated,0);assert.equal(next.created,1);
+   assert.equal(f.collections.leads.get(original.id).version,2);
+   const current=path.join(root,'newer-source');
+   await writeFile(current,header+row(1,'Current')+row(2,'Addition'),{mode:0o600});
+   const fresh=[...receipt,'--receipt',remaining,'--checkpoint',args[3]];
+   fresh[3]=current;
+   const delta=await catchup(fresh,env);
+   assert.equal(delta.staged,1);assert.equal(delta.update,1);assert.equal(delta.create,0);
+   const third=path.join(root,'third');
+   const applied=await catchup([...fresh,'--apply','--exclusive-maintenance','--review',delta.review,'--write-journal',third],env);
+   assert.equal(applied.verifiedEarlier,2);
+   assert.deepEqual(espoReview(f.collections.leads.get(original.id).details).previous.map(p=>p.text),['Revised','Original']);
+   const final=await catchup([...fresh,'--receipt',third],env);
+   assert.equal(final.blocked,false);assert.equal(final.staged,0);assert.equal(final.matched,2);
  }else{
    assert.equal(result.verified,2);assert.equal(result.created,1);assert.equal(result.updated,1);
    assert.equal(f.collections.locks.size,0);assert.equal(f.collections.leads.size,102);
