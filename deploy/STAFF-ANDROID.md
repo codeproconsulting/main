@@ -69,3 +69,7 @@ The W075 candidate adds an optional pilot check for the management report. It ne
 After a separately approved server rollout, use `node scripts/check-crm-edge.mjs --email-delivery` to check private, unauthenticated denial. To test role access, add `--email-delivery` to `node scripts/check-staff-session.mjs owner` and repeat for `admin` and `counselor` using their own previously approved sessions through secure standard input. These probes target the production CRM. Do not use sample writes there. The expected evidence is successful owner and administrator reads, no content or recipient fields, and counsellor denial. Keep operational references out of logs.
 
 In Staff, verify **More → Management and setup → Email delivery** only with an online owner or administrator on a compatible server. Check a queued item, attempts, signed outcomes and a filter change. Verify that an update from a previous account cannot reappear on resume. No native module, schema or worker change is part of this feature.
+
+## Publishing desk and Studio review
+
+The optional `--studio` flag on the CRM edge and Staff session checks validates `article-desk` and the article library. Use the [Studio review procedure](STUDIO-REVIEW.md) for separate editor, publisher, counselor, administrator and owner evidence. The active CRM checks content permissions again. No public source switch, mobile publication or change to the approved signed installer is included. If the server does not support the desk, the Staff client keeps the library available.

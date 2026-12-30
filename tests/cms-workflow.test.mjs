@@ -108,7 +108,7 @@ test('native revision restore keeps current URL and publication while restoring 
 test('native restore rejects foreign, stale, unauthorized, malformed and uncertain revisions',async()=>{
  const editor=user('editor'),publisher=user('publisher'),old=basePost();reset({...basePost(),status:'published'});revisions.set('old',{$id:'old',postId:'article-one',payload:JSON.stringify(old),version:1});await assert.rejects(()=>content.restoreMobilePost(editor,'article-one','old',1,async()=>editor),reject(403));await assert.rejects(()=>content.restoreMobilePost(publisher,'article-one','old',2,async()=>publisher),reject(409));
  reset();revisions.set('foreign',{$id:'foreign',postId:'other',payload:JSON.stringify(old)});await assert.rejects(()=>content.restoreMobilePost(editor,'article-one','foreign',1,async()=>editor),reject(403));revisions.set('broken',{$id:'broken',postId:'article-one',payload:'not json'});await assert.rejects(()=>content.restoreMobilePost(editor,'article-one','broken',1,async()=>editor),reject(409));
- process.env.NODE_ENV='production';try{reset();revisions.set('old',{$id:'old',postId:'article-one',payload:JSON.stringify({...old,title:'Earlier'})});failWrite='after';await assert.rejects(()=>content.restoreMobilePost(editor,'article-one','old',1,async()=>editor),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,2);await assert.rejects(()=>content.restoreMobilePost(editor,'article-one','old',1,async()=>editor),reject(409));}finally{process.env.NODE_ENV='test';}
+ process.env.NODE_ENV='production';try{reset({...old,version:2});revisions.set('old',{$id:'old',version:1,postId:'article-one',payload:JSON.stringify({...old,title:'Earlier'})});failWrite='after';await assert.rejects(()=>content.restoreMobilePost(editor,'article-one','old',2,async()=>editor),reject(503));assert.equal(locks.size,2);assert.equal(posts.get('article-one').version,3);await assert.rejects(()=>content.restoreMobilePost(editor,'article-one','old',2,async()=>editor),reject(409));}finally{process.env.NODE_ENV='test';}
 });
 
 test('mobile cover selection uses published image and preserves other article fields',async()=>{
@@ -442,4 +442,100 @@ test('web review and the mobile publisher workflow reject empty sanitised submis
  reset({...basePost(),body:'<p> &nbsp; </p>'});
  await assert.rejects(()=>content.updateMobilePublication(publisher,'article-one',{version:1,status:'review',publishedAt:''},async()=>publisher),reject(400));
  assert.equal(posts.get('article-one').version,1);assert.equal(revisions.size,0);
+});
+
+test('saving and restoring recheck staff access inside the lock before creating any snapshot', async () => {
+ const actor = user('publisher');
+ reset({...basePost(),version:2});
+ revisions.set('old',{$id:'old',postId:'article-one',version:1,payload:JSON.stringify(basePost())});
+ for(const staff of [{...actor,active:false},{...actor,$id:'other'},user('counselor')]) {
+  const refresh=async()=>staff;
+  await assert.rejects(()=>content.savePost(actor,'article-one',form({version:2}),refresh),reject(403));
+  await assert.rejects(()=>content.restorePost(actor,'article-one','old','2',false,false,false,refresh),reject(403));
+  assert.equal(writes,0);
+  assert.equal(revisions.size,1);
+  assert.equal(activities.size,0);
+  assert.equal(locks.size,0);
+ }
+});
+
+test('both clients reject inconsistent snapshots and unsafe restored fields before the write',async()=>{
+ const actor=user('publisher');
+ reset({...basePost(),version:2});
+ const original={...process.env};
+ try {
+  process.env.CRM_ARTICLE_REVISION_SOCIAL_ENABLED='true';
+  process.env.CRM_ARTICLE_REVISION_CANONICAL_ENABLED='true';
+  for (const fields of [{$id:'different'},{version:2},{author:42},{title:'x'.repeat(301)},{image:'http://example.invalid/image'},
+   {metadata:'malformed'},{metadata:JSON.stringify({og_image:'data:image/png;base64,AQ=='})},
+   {metadata:JSON.stringify({canonical_url:'https://example.invalid/post#section'})}]) {
+   const snapshot={$id:'old',postId:'article-one',version:1,payload:JSON.stringify({...basePost(),...fields})};
+   revisions.set('old',snapshot);
+   assert.throws(()=>content.articleRestorePlan(posts.get('article-one'),snapshot),reject(409));
+   await assert.rejects(()=>content.restorePost(actor,'article-one','old','2',false,true,true),reject(409));
+   assert.equal(writes,0);
+   assert.equal(revisions.size,1);
+   assert.equal(activities.size,0);
+   assert.equal(locks.size,0);
+  }
+ } finally {
+  for(const key of ['CRM_ARTICLE_REVISION_SOCIAL_ENABLED','CRM_ARTICLE_REVISION_CANONICAL_ENABLED']){
+   if(key in original)process.env[key]=original[key];else delete process.env[key];
+  }
+ }
+});
+
+test('publishing counts exclude bodies, report unreadable queues and recheck the original role',async()=>{
+ const { editorialDesk }=await vite.ssrLoadModule('/app/admin/editorial-desk.server.ts');
+ const actor=user('publisher');
+ reset();
+ const ready=await editorialDesk(actor,async()=>actor,'web');
+ assert.equal(ready.total,1);
+ assert.equal(ready.groups.length,5);
+ assert.equal(ready.partial,false);
+ assert.equal(ready.groups.find(g=>g.status==='draft').items[0].title,basePost().title);
+ assert.doesNotMatch(JSON.stringify(ready),/metadata|excerpt|Original body|legacyId/);
+ const draft=posts.get('article-one');
+ draft.title='';
+ const incomplete=await editorialDesk(actor,async()=>actor,'mobile');
+ assert.equal(incomplete.partial,true);
+ assert.equal(incomplete.groups.find(g=>g.status==='draft').count,null);
+ assert.equal(incomplete.groups.find(g=>g.status==='scheduled').count,0);
+ assert.equal(incomplete.groups.find(g=>g.status==='draft').items.length,0);
+ await assert.rejects(()=>editorialDesk(actor,async()=>({...actor,role:'editor'}),'web'),reject(403));
+ await assert.rejects(()=>editorialDesk(actor,async()=>({...actor,active:false}),'mobile'),reject(403));
+ await assert.rejects(()=>editorialDesk(user('counselor'),async()=>actor,'web'),reject(403));
+});
+
+test('an unconfirmed browser save keeps recovery locks and never resubmits the same article',async()=>{
+ const actor=user('publisher');
+ const original=process.env.NODE_ENV;
+ process.env.NODE_ENV='production';
+ try {
+  for(const mode of ['create','update','audit']) {
+   reset();
+   const id=mode==='create'?'new':'article-one';
+   const input=form({title:'Sample change',slug:mode==='create'?'safe-slug':'original-title'});
+   if(mode==='create')failCreate=true;
+   else if(mode==='update')failWrite='after';
+   else failAudit=true;
+   await assert.rejects(()=>content.savePost(actor,id,input),reject(503));
+   assert.equal(locks.size,2);
+   const n=posts.size;
+   await assert.rejects(()=>content.savePost(actor,id,input),reject(409));
+   assert.equal(posts.size,n);
+   assert.equal(n,mode==='create'?2:1);
+   assert.equal(posts.get('article-one').version,mode==='update'?2:1);
+   assert.equal(activities.size,mode==='audit'?0:1);
+  }
+ } finally { process.env.NODE_ENV=original;reset(); }
+});
+
+test('the browser editor rejects invalid cover addresses before saving a revision',async()=>{
+ reset();
+ for(const image of ['https://','https://bad host.invalid/photo','http://example.invalid/image','https://example.invalid/one\ntwo']){
+  await assert.rejects(()=>content.savePost(user('editor'),'article-one',form({image})),reject(400));
+ }
+ assert.equal(revisions.size,0);
+ assert.equal(activities.size,0);
 });

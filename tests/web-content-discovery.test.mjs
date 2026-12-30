@@ -13,3 +13,14 @@ test('web article discovery validates filters, scopes access and pages metadata'
   for(const actor of [{...editor,active:false},{...editor,role:'counselor'}])await assert.rejects(()=>postsFor(actor),e=>e.status===403);
  }finally{globalThis.fetch=original;await vite.close();for(const key of Object.keys(process.env))if(!(key in old))delete process.env[key];Object.assign(process.env,old);}
 });
+
+test('the library return path only round-trips known article filters', async () => {
+ const {libraryContext,libraryQuery}=await import('../app/admin/publication.ts');
+ const valid=libraryQuery({search:'Study & travel',author:'Editorial',status:'review',section:'education',page:2});
+ const back=libraryContext(new URLSearchParams({library:valid+'&other=ignored'}));
+ assert.equal(back.back,'/admin/blogs?'+valid);
+ assert.equal(new URLSearchParams(back.query).get('library'),valid);
+ for(const library of ['//example.invalid','page=-5&status=spoof&section=spoof','author=%0d%0a&search=hi','page=1.2']) {
+  assert.deepEqual(libraryContext(new URLSearchParams({library})),{back:'/admin/blogs',query:''});
+ }
+});

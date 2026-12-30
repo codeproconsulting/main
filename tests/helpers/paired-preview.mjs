@@ -369,6 +369,13 @@ async function runPreview(port, rehearseCsv = false) {
         'lead_communication','first_contact_projection']) stores[name]??=new Map();
     const seed=(collection,$id,value)=>stores[collection].set($id,{$id,version:1,active:true,...value});
     const day=new Date(Date.now()+5*3600000).toISOString().slice(0,10);
+    const earlier=stores.posts.get('germany');
+    const old={...earlier,title:'Study plans for Germany',excerpt:'Prepare a course shortlist before applying.',
+      body:'<h2>Choose your course</h2><p>Compare entry requirements and course dates.</p>',
+      metadata:JSON.stringify({featured:true,tags:['Applications'],og_title:'Study plans',canonical_url:'https://example.invalid/earlier'})};
+    seed('revisions','sample-version',{postId:'germany',actor:'sample-editor',$createdAt:new Date(Date.now()-86400000).toISOString(),payload:JSON.stringify(old)});
+    stores.posts.set('germany',{...earlier,version:2,metadata:JSON.stringify({featured:false,tags:['Germany'],og_title:'Studying in Germany'})});
+    seed('media','sample-missing',{fileId:'sample-missing',name:'Office visit.png',alt:'Campus reception',mime:'image/png',caption:'Example of a missing upload',published:false});
     seed('office_funding','e'.repeat(32),{receivedOn:day,amountMinor:'3500000',currency:'PKR',note:'Office transfer',recordedBy:'sample-owner'});
     for(const [id,event] of ['Follow-up completed','Follow-up created','Lead updated','Note added','Follow-up change requested'].entries())
       seed('activities','team-sample-'+id,{$createdAt:new Date().toISOString(),actor:'sample-counselor',entityId:'enquiry-A',entityType:'lead',event,details:'{}'});
@@ -427,7 +434,8 @@ async function runPreview(port, rehearseCsv = false) {
       ...(process.send && process.argv.includes('--funding-rehearsal') && {
         CRM_OFFICE_FUNDING_ENABLED: 'true', CRM_MARKETING_SPEND_ENABLED: 'true',
       }),
-      ...(screenReview && Object.fromEntries(['OFFICE_FUNDING','MARKETING_SPEND','CASE_CHECKLISTS','MOBILE_CASE_CHECKLISTS','MOBILE_CHECKLIST_TEMPLATE_SETTINGS',
+      ...(screenReview && Object.fromEntries(['WEB_ARTICLE_DISCOVERY','ARTICLE_BULK_ARCHIVE','MOBILE_ARTICLE_BULK_ARCHIVE','ARTICLE_REVISION_METADATA',
+        'ARTICLE_REVISION_SOCIAL','ARTICLE_REVISION_CANONICAL','OFFICE_FUNDING','MARKETING_SPEND','CASE_CHECKLISTS','MOBILE_CASE_CHECKLISTS','MOBILE_CHECKLIST_TEMPLATE_SETTINGS',
         'MOBILE_PARTNER_SETTINGS','PARTNER_DIRECTORY','MOBILE_PARTNER_DIRECTORY','CUSTOM_FIELDS','MOBILE_CUSTOM_FIELD_SETTINGS',
         'MOBILE_CUSTOM_FIELDS','MESSAGE_TEMPLATES','MOBILE_MESSAGE_TEMPLATE_SETTINGS','MESSAGE_FIELDS','MOBILE_MESSAGE_TEMPLATES',
         'DOCUMENT_VERSIONING','DOCUMENT_READINESS_REPORT','MOBILE_DOCUMENT_READINESS_REPORT','APPLICATION_COHORTS',
@@ -663,7 +671,18 @@ async function runPreview(port, rehearseCsv = false) {
     });
     origin = await listen(service, port);
     process.env.DASHBOARD_URL = origin;
-    return { origin, dispose, processNext };
+    // Isolated browser check only. Reuse the uploaded test image to exercise older pages.
+    const addMediaPage = screenReview && port === 0 && process.argv.includes('--studio-pages') ? () => {
+      const sample=[...stores.media.values()].find(row=>row.published && row.name==='synthetic-media.png');
+      if(!sample) return false;
+      for(let n=1;n<=26;n++){
+        const id='earlier-image-'+String(n).padStart(2,'0');
+        stores.media.set(id,{...sample,$id:id,$createdAt:'2025-01-01T12:00:00.000Z',
+          fileId:n===1?'missing-preview':sample.fileId,name:'Earlier '+n+'.png',caption:'Archive image '+n});
+      }
+      return true;
+    } : undefined;
+    return { origin, dispose, processNext, addMediaPage };
   } catch (error) {
     await dispose();
     throw error;
@@ -672,8 +691,11 @@ async function runPreview(port, rehearseCsv = false) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    const { origin, dispose, processNext } = await runPreview(
+    const { origin, dispose, processNext, addMediaPage } = await runPreview(
       process.argv.includes('--ephemeral') ? 0 : 4173,process.argv.includes('--csv-rehearsal'));
+    if(addMediaPage)process.once('message',action=>{
+      if(action==='older-images')process.send({populated:addMediaPage()});
+    });
     if(processNext)process.on('message',async action=>{
       if(action!=='process-next')return;
       try{process.send(await processNext());}catch{process.send({status:'failed'});}

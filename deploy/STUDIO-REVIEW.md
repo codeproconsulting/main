@@ -1,0 +1,27 @@
+# Review Blog studio on the CRM and Staff
+
+This is an internal workflow. The public website continues to read from Ghost. Keep the existing website, source selector, redirects, schedules, worker switches and storage permissions intact. Publishing in the Appwrite workspace does not cut over the public blog. No schema change or mobile release is bundled with this checkpoint.
+
+## Before a pilot
+
+1. Use the [CRM release process](DELIVERY.md) for an approved revision. Confirm backup and restore evidence before writes. Record the source, known working release and current switch names privately. Preserve local VPS changes. Rehearse in a separate, disposable environment.
+2. Verify active staff roles, existing posts, revisions, activities, locks, media records and private storage. The existing content service needs permission to read the staff names referenced by revisions. A history page reads up to 25 metadata records and only the selected version's content. The library and image picker must return only permitted records.
+3. Check the queries against the target Appwrite version. Prove counts for all five article statuses and the total, review and draft ordered by last change then identifier, and scheduled articles ordered by publication time then identifier. Test media by visibility then creation date and identifier, revision paging for a single post, and title search if enabled. An incomplete query must be reported, never interpreted as zero work. Resolve any missing indexes in a separately approved step.
+4. Review the existing switches in the candidate. The read-only desk uses the same content permission as the library. `CRM_WEB_ARTICLE_DISCOVERY_ENABLED` and `CRM_MOBILE_ARTICLE_FILTER_ENABLED` control the respective queue shortcuts. `CRM_MOBILE_ARTICLE_SEARCH_ENABLED` gates native title search. Confirm the existing mobile article creation, draft recovery, visual editor, publication, cover, media and bulk archive controls on their own terms. A disabled tool stays disabled.
+5. `CRM_MOBILE_ARTICLE_REVISIONS_ENABLED` gates the Staff history API. `CRM_ARTICLE_REVISION_METADATA_ENABLED`, `CRM_ARTICLE_REVISION_SOCIAL_ENABLED` and `CRM_ARTICLE_REVISION_CANONICAL_ENABLED` control which extra fields a restore replaces on both clients. A changed switch or article version invalidates a confirmation. Before approving image selection check the configured HTTPS public origin and its media route in the intended pilot.
+
+## Evidence without production writes
+
+- With the matching Staff checkout alongside the CRM, run `npm run build`, `npm run preview:check`, `npm run preview:leads` and `npm run preview:layout` in the isolated build environment. `node scripts/check-studio-review.mjs` runs the Studio browser slice alone. The synthetic server rejects external browser traffic.
+- After an approved deployment run `node scripts/check-crm-edge.mjs --studio` from an authorised network. Both anonymous API reads must return private, uncached JSON denials. Do not run this during the isolated local rehearsal.
+- Supply an already approved short-lived pilot session by protected standard input to `node scripts/check-staff-session.mjs editor --studio`. Repeat for publisher, owner, admin and counselor using separate approved sessions. Never put credentials in arguments, chat or records. Editor and publisher runs only permit Studio and the optional installer check. They must see an empty enquiry workspace. The other roles retain their usual scope. The probe checks identity twice, count reconciliation, library paging and counsellor denial. It prints only the result and stage. A concurrent edit can change counts between reads. Check the quiet-period result before concluding a query is broken.
+
+## Disposable sample and rollback
+
+- As an editor, use Today to open a review article and return to the same queue. Search, open a second page, edit an unpublished sample and confirm the draft can be recovered. No publish or archive action is permitted for the editor.
+- As a publisher, compare current and previous content. Check the changed text, cover, search fields and enabled metadata. Restore an earlier draft and verify a new revision, unchanged article address, section, state and time. On published records restoration can immediately change what an Appwrite reader sees. Exclude real records from this exercise.
+- Select two samples, change one from a second session, then confirm archive. Verify a separate stale outcome and a successful outcome. A mixed result must never imply both succeeded.
+- Upload a sample image privately, verify keyboard focus, test a missing file and an oversized image, then approve public visibility on a disposable sample only. In the editor, page through public images, cancel a pending selection, then save a valid cover. A failed preview must not enable use or publication. Existing public files must still be removable from public view.
+- If a write is uncertain, stop retries. Reconcile the current article, prior snapshot, pending activity and exact locks with the operator. Do not delete locks or assume the record reverted. Preserve all evidence. Revert the CRM revision and approved switches through the existing delivery procedure if necessary. Reverting code does not undo data changes. Keep the Staff update separate. An older server can still open the library from the new Staff app without a desk response.
+
+See [Staff checks](STAFF-ANDROID.md), [Finance acceptance](FINANCE-PKR.md) and [the operator guide](HERMES-CICD.md). No result here confirms production.

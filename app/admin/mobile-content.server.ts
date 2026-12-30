@@ -1,3 +1,4 @@
+import {articleHistoryPage,articleRevisionReview} from './article-review.server';
 import {hasArticleContent} from '~/lib/article-html';
 import {editorialHints} from './publication';
 import {AppwriteError,getDocument,listDocuments,query} from '~/lib/appwrite.server';
@@ -52,16 +53,17 @@ export async function mobilePublicMedia(staff:Staff,refresh:()=>Promise<Staff>,p
 }
 export async function mobileRevisions(staff:Staff,refresh:()=>Promise<Staff>,id:string,pageValue:string|null){
  requireContent(staff);if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id))throw new Response('Invalid article ID.',{status:400});
- const post=await postFor(staff,id),page=queuePage(pageValue),size=25;
- const rows=await listDocuments<{$id:string;$createdAt:string;version:number}>('revisions',[query('select',undefined,['$id','$createdAt','version']),query('equal','postId',[id]),query('orderDesc','$createdAt'),query('orderDesc','$id'),query('limit',undefined,[size]),query('offset',undefined,[(page-1)*size])]);
- if(rows.documents.length>size)throw new Response('Revisions could not be paged safely.',{status:503});await recheck(staff,refresh);
- return {version:post.version,page,total:rows.total,hasMore:page<10000&&page*size<rows.total,revisions:rows.documents.map(row=>({id:row.$id,createdAt:row.$createdAt,version:row.version}))};
+ const result=await articleHistoryPage(await postFor(staff,id),pageValue);
+ await recheck(staff,refresh);
+ return result;
 }
 export async function mobileRevision(staff:Staff,refresh:()=>Promise<Staff>,id:string,revisionId:string){
  requireContent(staff);if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(revisionId))throw new Response('Invalid revision ID.',{status:400});
- const post=await postFor(staff,id),revision=await getDocument<{postId:string;payload:string;version:number}>('revisions',revisionId);allow(revision.postId===id);
- let old:Post;try{old=JSON.parse(revision.payload);}catch{throw new Response('Revision needs review.',{status:409});}if(!old||typeof old.body!=='string'||typeof old.title!=='string')throw new Response('Revision needs review.',{status:409});
- await recheck(staff,refresh);let editorial:{tags:ReturnType<typeof articleTags>;featured:boolean|null}|undefined,editorialError=false;if(process.env.CRM_ARTICLE_REVISION_METADATA_ENABLED==='true')try{editorial={tags:articleTags(old),featured:articleFeatured(old)};}catch{editorialError=true;}return {currentVersion:post.version,version:revision.version,title:old.title,bodyVersion:1,body:mobileArticleBlocks(safeArticle(old.body)),...(editorial?{editorial}:{}),...(editorialError?{editorialError:true}:{}),...(()=>{if(process.env.CRM_ARTICLE_REVISION_CANONICAL_ENABLED!=='true')return {};try{return {canonical:articleCanonical(old)};}catch{return {canonicalError:true};}})(),...(()=>{if(process.env.CRM_ARTICLE_REVISION_SOCIAL_ENABLED!=='true')return {};try{return {social:articleSocial(old)};}catch{return {socialError:true};}})()};
+ const post=await postFor(staff,id);
+ const {source:_webOnly,...result}=await articleRevisionReview(post,revisionId,staff);
+ const current=await recheck(staff,refresh);
+ if(result.review && protectedPublication(post))result.review.canRestore=canPublish(current);
+ return result;
 }
 export async function mobileArticles(staff:Staff,refresh:()=>Promise<Staff>,pageValue:string|null,status:string|null=null,section:string|null=null,search:string|null=null,author:string|null=null){
  requireContent(staff);const page=queuePage(pageValue),size=25,filterAvailable=process.env.CRM_MOBILE_ARTICLE_FILTER_ENABLED==='true',searchAvailable=process.env.CRM_MOBILE_ARTICLE_SEARCH_ENABLED==='true',term=search?.trim()||'',authorTerm=author?.trim()||'';

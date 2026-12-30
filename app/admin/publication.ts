@@ -77,3 +77,35 @@ export function publicationLabel(status: string, value: string, display: (value:
   if (!value || !Number.isFinite(Date.parse(value))) return 'Check publication date';
   return (status === 'scheduled' ? 'Scheduled for ' : 'Published ') + display(value);
 }
+
+// Carry filters through the editor, history and save redirects without accepting a return URL.
+export function libraryQuery(filters: {
+  search?: string;
+  author?: string;
+  section?: string;
+  status?: string;
+  page?: number;
+}) {
+  const query = new URLSearchParams();
+  const { search, author, status, section, page } = filters;
+  if (search && search.trim().length >= 3 && search.length <= 100 && !/[\u0000-\u001f\u007f]/.test(search))
+    query.set('search', search.trim());
+  if (author && author.length <= 200 && !/[\u0000-\u001f\u007f]/.test(author)) query.set('author', author.trim());
+  if (status && ['draft', 'review', 'published', 'scheduled', 'archived'].includes(status)) query.set('status', status);
+  if (section && ['education', 'immigration', 'general'].includes(section)) query.set('section', section);
+  if (page && Number.isSafeInteger(page) && page > 1 && page <= 10000) query.set('page', String(page));
+  return query.toString();
+}
+
+export function libraryContext(search: URLSearchParams) {
+  const params = new URLSearchParams(search.get('library') || '');
+  const value = libraryQuery({ ...Object.fromEntries(params), page: Number(params.get('page')) });
+  return {
+    back: '/admin/blogs' + (value ? '?' + value : ''),
+    query: value ? new URLSearchParams({ library: value }).toString() : '',
+  };
+}
+
+export function articleAddress(section: string, slug: string) {
+  return section === 'general' ? 'General · ' + (slug || 'Choose a slug') : '/' + section + '/blog/' + (slug || '…');
+}

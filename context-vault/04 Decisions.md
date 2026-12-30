@@ -4,6 +4,8 @@ updated: 2026-12-30
 ---
 # Decisions
 
+[[Sessions/2026-12-30-studio-review]] · Preserve each role’s starting screen. Show an incomplete count as unavailable. Restore as a new version without moving the URL, schedule or publication state. Require a successful preview before inserting a public image from the picker. Preserve withdrawal for already public images. Stop on uncertain writes.
+
 ## 30 December · Evidence of email delivery
 
 Keep Resend acceptance separate from delivery to a receiving mail server. Neither proves the message was read. A later complaint or bounce must remain visible even after delivery. A suppressed attempt is an outbox decision. Filter uncertain and failed attempts together for investigation without offering a retry action. Withhold unverified history or totals, including duplicate provider references across different pages. See [[Sessions/2026-12-30-delivery-report]].

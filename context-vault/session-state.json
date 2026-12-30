@@ -1,59 +1,56 @@
 {
   "formatVersion": 1,
   "project": "ProConsulting",
-  "sessionId": "2026-12-30-delivery-report",
+  "sessionId": "2026-12-30-studio-review",
   "sessionStatus": "completed",
-  "activeFeature": "CRM-RESEND-REVIEW-01",
-  "objective": "Trace outbox progress and signed Resend events in the CRM and Staff without sending email or revealing recipients.",
+  "activeFeature": "CRM-STUDIO-REVIEW-01",
+  "objective": "Help publishers find a post, edit and return to their queue, compare revisions and choose media safely in the CRM and Staff app.",
   "scope": [
-    "W075 team setup, protected Staff route and API, state filters and paging, matched provider events, followable references and failure states."
+    "Web W076–W080 and Staff M035 library, editor, safe revision review and media choices."
   ],
   "outOfScope": [
-    "No email sends, retries, worker changes, imports, schema changes, production promotion or mobile publication."
+    "No public Ghost switch, real publishing, import, production data, deployments or live flag changes."
   ],
   "acceptance": [
     {
-      "id": "TRACE",
-      "description": "Show outbox counts and attempts separately from signed delivery, complaint and bounce events. Match only a confirmed provider reference.",
+      "id": "LIBRARY",
+      "description": "Keep searches and page context, scope archive choices to visible posts and explain outcomes.",
       "status": "passed",
-      "evidence": "The indexed history lookup requires a single matching outbox entry, even across pages. Delayed events, suppression, accepted without event, malformed records and truncation passed."
+      "evidence": "CRM filters, approval queue, archive outcomes and Android return passed."
     },
     {
-      "id": "WEB",
-      "description": "Filter and page from the web. Keep long references usable at phone widths and make empty, partial and stale states clear.",
+      "id": "EDITOR",
+      "description": "Preserve draft and editor protections while distinguishing title, URL, state and actions.",
       "status": "passed",
-      "evidence": "The isolated browser passed filters, status counts, event history, role checks, URL recovery, page two and all seven widths. Confirmed six desktop columns and two phone columns."
+      "evidence": "Draft creation, protected editor, reader and URL safeguards passed."
     },
     {
-      "id": "APP",
-      "description": "Online owner and administrator Staff users can review the same counts, timeline and pages, without retaining report data in an offline snapshot.",
+      "id": "HISTORY",
+      "description": "Compare current and previous content with clear restore impact. Block damaged, stale and unauthorized restores.",
       "status": "passed",
-      "evidence": "API 36 Staff opened the report as administrator, displayed the complaint after delivery, filtered failed and uncertain entries, selected a bounce and returned to More. The app hides the tool on stale or unsupported workspaces."
+      "evidence": "Version 1 restored as 3. Mismatch, stale, invalid, unauthorized and lost acknowledgement cases passed."
     },
     {
-      "id": "ACCESS",
-      "description": "Enforce active identity before and after reading. Never return message content or recipient fields. Do not provide a send action.",
+      "id": "MEDIA",
+      "description": "Review image details and visibility, preserve selection and handle broken previews.",
       "status": "passed",
-      "evidence": "Projected response tests, late role change, denied readers, duplicate references, unknown counts, private cache and rejected writes passed. No email, personal details, real sessions or worker operations were used."
+      "evidence": "Private upload, size limit, keyboard focus, visibility, broken preview and later-page picker passed."
     },
     {
-      "id": "VERIFY",
-      "description": "Exercise both repositories, paired sample workflows, narrow browsers and the release checks.",
+      "id": "CHECKS",
+      "description": "Check both clients with synthetic data and run the applicable suites and release builds.",
       "status": "passed",
-      "evidence": "CRM typecheck, 1,297 tests and build passed. Staff typecheck, lint, 776 tests, Android and iOS exports, Android compatibility and the 24-stage paired probe passed. The gallery contains 129 sample screens and 178 images."
+      "evidence": "1,303 CRM tests, 784 Staff tests, 16 delivery checks, 27 paired stages, 476 browser layouts, API 36, both platform exports and Android compatibility passed."
     }
   ],
   "nextActions": [
     {
-      "action": "Review the native M035 publishing flow and its W076–W080 counterparts. Check existing library search, return selection, drafts, history and media first. Complete missing connected actions on local samples. Keep the public Ghost source untouched.",
+      "action": "Reconcile the reviewed Espo follow-up fields against the target, prepare safe updates for existing enquiries and verify both clients. Never restart the interrupted writer without recovery evidence.",
       "files": [
-        "context-vault/Design/Mobile Dashboard Execution.md",
-        "context-vault/Web UI Redesign.md",
-        "app/admin/blogs.tsx",
-        "app/admin/blog-edit.tsx",
-        "app/admin/history.tsx",
-        "app/admin/media.tsx",
-        "../Proconsulting-App/src/ArticleLibrary.tsx"
+        "docs/ESPO-ONGOING-SYNC.md",
+        "scripts/espo-sync.mjs",
+        "app/admin/enquiry-profile.ts",
+        "../Proconsulting-App/src/LeadFollowUps.tsx"
       ],
       "order": 1
     },
@@ -84,13 +81,13 @@
   "externalState": {
     "gitBranch": "CRM source on crm-workspace. Website main 293c5689 and CRM production 67e9ae43 are separate reviewed revisions. Staff uses its own main.",
     "mobileDashboardDesign": "Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.",
-    "nativeSource": "Staff main b57b09d was confirmed on GitHub. The previous Finance checkpoint is fa41065. Both match Android preview 1.0.5 (7) locally. No OTA, installer or release changes.",
+    "nativeSource": "Staff main fd5ce26, verified upstream. Source only.",
     "emulatorControl": "Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.",
     "production": "Prior operator history describes separate releases with local notes. Discover the current target rather than assuming a revision. No live service, currency, schema, data or channel changed here.",
     "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
     "dailyOperations": "Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation.",
     "managementReports": "Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed.",
-    "pairedPreview": "24 local paired stages passed. Delivery history, identity checks, secure role probes, historical funding, marketing, replay and master-detail return were checked against sample data.",
+    "pairedPreview": "27 isolated stages, 476 layouts, API 36 and 155 local review views. No external writes.",
     "releaseBoundaries": "An internal EAS Android build completed on 17 December. The signed APK, original signer, preview runtime, staged digest and emulator 5 → 6 → 7 sequence passed. First attempt stopped on an absolute project path and was superseded by a clean archive. No OTA, public release, production write, import or iOS binary. See [[Changes/2026-12-17#Signed Staff and light sign-in]].",
     "espo": "Local comparison and creation only on fictional data. No actual Espo or Appwrite calls. The reader is not scheduled. Operator handoff in docs/ESPO-ONGOING-SYNC.md.",
     "leadSheet": "Local inspection and disposable worker rehearsal only. No real upload, Appwrite contact comparison, server change or release. Confirm live permissions, existing jobs, rollback, worker and physical pilot separately.",
@@ -112,32 +109,33 @@
     "cohortReadiness": "Staff 1e99a28 and CRM e83ba70 pushed as signed source. GitHub run 52466883701 pending at start. No production or app release.",
     "officeFunding": "Owner finance and administrator team reporting passed locally. Appwrite funding and marketing readiness, true currency history and pilot acceptance remain unverified on the target.",
     "ceoDashboard": "Signed source confirmed on CRM crm-workspace at 1612956f and Staff main at fa41065. See Sessions/2026-12-30-ceo-dashboard.md. The target is separate.",
-    "emailReport": "Email delivery is read-only. Check the current private metadata and release candidate separately. The local test used no provider or live addresses."
+    "emailReport": "Email delivery is read-only. Check the current private metadata and release candidate separately. The local test used no provider or live addresses.",
+    "studio": "Internal editorial queues and revision review verified locally only. Ghost stays active."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T05:51:25.638Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S490z0/typecheck.log"
+      "checkedAt": "2026-12-30T06:30:24.966Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nWbbhA/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T05:52:39.415Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S490z0/test.log"
+      "checkedAt": "2026-12-30T06:31:38.920Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nWbbhA/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T05:52:48.392Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S490z0/build.log"
+      "checkedAt": "2026-12-30T06:31:47.497Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nWbbhA/build.log"
     }
   ],
-  "updatedAt": "2026-12-30T05:53:08.182Z",
+  "updatedAt": "2026-12-30T08:30:23.697Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -720,5 +718,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "2d0bb2dc69d84ddce85a024e3d5e04350bc9ab141c3adbc949c7697a981f4787"
+  "verifiedSourceFingerprint": "af3621b2602908677b6183f7f8932c7903b7383cc6e43022c9be8cdec8b85932"
 }

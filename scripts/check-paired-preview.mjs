@@ -189,7 +189,8 @@ async function run() {
     assert.equal(info.release, null);
   }
   const probe = (role, token, installer = false) => checkStaffSession({
-    role, token, installer, finance: true, dashboard: true, emailDelivery:true,
+    role, token, installer, studio:true,
+    ...(!['editor','publisher'].includes(role) ? {finance:true,dashboard:true,emailDelivery:true} : {}),
     request: (url, options) => {
       const path = new URL(url);
       assert.equal(path.origin, 'https://crm.proconsulting.uk');
@@ -204,6 +205,12 @@ async function run() {
     if (!result.ok) stages.push('probe stopped at ' + result.stage);
     assert.deepEqual(result, { ok: true, installer: false, finance: true });
   }
+  for (const [role, token] of [['editor',editor],['publisher',publisher]]) {
+    const result = await probe(role,token);
+    if (!result.ok) stages.push('studio probe stopped at '+result.stage);
+    assert.deepEqual(result,{ok:true,installer:false,finance:false});
+  }
+  stages.push('Read-only publishing acceptance across five Staff roles');
   assert.deepEqual(await probe('owner', counselor), {ok:false,stage:'identity'});
   assert.deepEqual(await probe('owner', owner, true), {ok:false,stage:'staff-release'});
   stages.push('read-only Staff acceptance, PKR owner reporting and counselor denial');
@@ -452,6 +459,16 @@ async function run() {
     assert.ok((await probe('owner',owner)).ok);
     stages.push('Staff split expense and CPL → web, stale funding refusal, web void → Staff');
   }
+  const desk=await api.loadArticleDesk(editor);
+  assert.equal(desk.total,3);
+  assert.equal(desk.partial,false);
+  assert.equal(desk.publisher,false);
+  assert.equal(desk.groups.find(group=>group.status==='review').items[0].id,'italy');
+  assert.equal(desk.groups.find(group=>group.status==='scheduled').count,0);
+  assert.equal(desk.groups.find(group=>group.status==='draft').items[0].body,undefined);
+  assert.equal((await api.loadArticleDesk(publisher)).publisher,true);
+  await assert.rejects(api.loadArticleDesk(counselor),status(403));
+  stages.push('Staff publishing dashboard, complete status counts, private content scope and cross-role denial');
   const draft = await api.loadArticle(editor, 'germany');
   assert.equal(draft.reviewAvailable, true);
   assert.equal(draft.publicationAvailable, false);
@@ -476,6 +493,27 @@ async function run() {
   stages.push(
     'native article preview → edit → CRM view → private review → publisher, version protection and history',
   );
+  {
+    const history=await api.loadArticleRevisions(publisher,draft.id,1);
+    const previous=history.revisions.find(row=>row.version===draft.version);
+    assert.ok(previous?.savedBy);
+    const revision=await api.loadArticleRevision(publisher,draft.id,previous.id);
+    assert.equal(revision.review.canRestore,true);
+    assert.equal(revision.review.bodyChanged,true);
+    assert.equal(revision.source,undefined);
+    assert.equal(revision.payload,undefined);
+    assert.equal((await api.loadArticleRevision(editor,draft.id,previous.id)).review.canRestore,false);
+    assert.ok((await web('/blogs/germany/history?revision='+previous.id)).replaceAll('<!-- -->','').includes('Compare v'+revision.currentVersion+' with v'+previous.version));
+    await assert.rejects(api.restoreArticleRevision(editor,draft.id,previous.id,revision.currentVersion),status(403));
+    await assert.rejects(api.restoreArticleRevision(publisher,draft.id,previous.id,draft.version),status(409));
+    const restored=await api.restoreArticleRevision(publisher,draft.id,previous.id,revision.currentVersion);
+    assert.equal(restored.version,revision.currentVersion+1);
+    const post=await api.loadArticle(publisher,draft.id);
+    assert.equal(post.slug,draft.slug);
+    assert.equal(post.status,'published');
+    assert.ok(!(await web('/blogs/germany/edit')).includes(changes[0].text));
+    stages.push('Staff revision → web comparison → publisher restore preserves publication, URL and role limits');
+  }
   {
   // Only the ephemeral child can run a synthetic job. No HTTP worker route.
   const runNext=async()=>{

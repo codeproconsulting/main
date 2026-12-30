@@ -1,4 +1,4 @@
-# Product delivery review · 22 December 2026
+# Product delivery review · 30 December 2026
 
 29 December · [[Sessions/2026-12-29-consultation-return]] adds local comparison and return evidence for W052–W054 and M019–M020. The signed device and deployment checks remain open.
 
@@ -8,7 +8,9 @@ Use [[Session Wall]] for the single next work item. This is a scope review. Olde
 
 ## What the counts mean
 
-A reasonable planning estimate is **75–80% implemented** for the combined scope. There is no verified production percentage. The CRM site has been reported live by the operator. The exact target revision and enabled capabilities require new evidence.
+**30 December, after Studio** · 17 distinct feature checkpoints were completed since the 22 December review, with 82 local acceptance checks passed. The new work includes first-tab reporting, PKR funds and advertising costs, staff and settings, article editing, email delivery review and related lead, case, calendar and reporting workflows. See [[Changes/2026-12-30]] for the latest cross-client evidence.
+
+Count only the newest top-level record per feature ID across the structured session archive and active record. This gives 104 completed records and 26 records still marked in progress. Their checks show 328 passed, 25 pending and 3 blocked. Several earlier records were superseded outside the structured archive. A record count cannot establish total product completion. Keep operator release, adoption and production evidence separate. The exact deployed revision remains unknown.
 
 - [[Feature Ledger#Earlier feature index]] has 31 feature families. 28 have some local implementation evidence. CMS-04, OPS-01 and EXT-01 were classified as planned at that checkpoint. Later work implements portions of these, including operations tooling and financial processes.
 - The last structured archive through 8 December has 113 distinct active feature IDs after taking the latest `updatedAt` per ID across `Sessions/*.json`. Of these, 87 were marked completed and 26 in progress. Within these records 246 acceptance items had passed, 25 were pending and three blocked. The 87/113 ratio is a historical reference. It misses later work and counts features of different size equally.
@@ -25,10 +27,10 @@ A reasonable planning estimate is **75–80% implemented** for the combined scop
 | Follow-ups and communication | [[Sessions/2026-12-28-overdue-preview|Personal overdue preview]], [[Sessions/2026-12-28-reminder-inbox|Unread reminders]], [[Sessions/2026-12-28-follow-up-return|Filtered task return]], [[Sessions/2026-12-26-follow-up-totals|Task counts]], [[Sessions/2026-12-26-enquiry-reminders|Enquiry reminders]], [[Sessions/2026-12-22-selected-follow-ups|Selection and task identification]], linked history, note retry, creation and outcomes, reminder workers, delegation, recovery and escalation, Resend source | Confirm opt-ins, recipient domain, actual delivery, retry and signed event handling. Optional SMS and WhatsApp need provider decisions |
 | Education cases | [[Sessions/2026-12-28-appointment-agenda|Appointment booking, return and refresh]], tracking, applications, checklists, appointment changes, team workflows and private files | Scanner, restore, scoped sharing, calendar delivery and interruption tests on the installed version |
 | Management | Operational reports and exports, counsellor and destination attribution, team settings | Validate live attributes, flags, scoped totals, worker permissions and reconciliation |
-| Owner Finance | Expenses, drafts, receipts, monthly and annual views, budgets, currency-aware clients, payment evidence | Confirm historical units, budget schema, recovery, old clients and target PKR flag before any change. Never reinterpret another currency |
-| Blog studio | Authoring, review, media, previews, revisions, scheduling and staged Appwrite content | Existing Ghost delivery remains active. Complete URL, media, draft, publication, fallback and rollback evidence before switching traffic |
+| Owner Finance | [[Sessions/2026-12-30-ceo-dashboard|Dated CEO funds and first tab]], [[Sessions/2026-12-29-marketing-cpl|advertising splits and CPL]], optional receipts, PKR and currency-aware monthly and annual views | Confirm historical units, budget schema, recovery, old clients and target PKR flag before any change. Never reinterpret another currency |
+| Blog studio | [[Sessions/2026-12-30-studio-review|Editorial queues, media, previews and version review]], scheduling and staged Appwrite content | Existing Ghost delivery remains active. Complete URL, media, draft, publication, fallback and rollback evidence before switching traffic |
 | Mobile experience | Native screens, compact tools and pickers, scoped snapshots, offline queues and post-write return access | Signed physical pilot, interrupted saved-work continuity, accessibility, iOS and authorised OTA activation/rollback |
-| Web experience | W0/W1 foundations, role layout and W010 filtered page, return and change review | Expand the remaining internal workflows under the guide, then run zoom, keyboard, return-path, error and target acceptance |
+| Web experience | W0/W1 foundations, role layout, enquiry continuity and scoped team, finance, reporting and editorial flows. [[Feature Ledger]] lists local checks | Expand the remaining internal workflows under the guide, then run zoom, keyboard, return-path, error and target acceptance |
 | Operations and future extensions | Nginx and PM2 deployment guides, operator checks and rollback tools | Current restore and monitoring evidence, staff training, real cutover and first-week observation. Client portal and additional integrations need separate requirements |
 
 ## Release sequence

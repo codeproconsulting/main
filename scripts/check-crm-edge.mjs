@@ -35,6 +35,7 @@ export async function checkCrmEdge({
   staff = false,
   dashboard = false,
   emailDelivery = false,
+  studio = false,
 } = {}) {
   const mobile = (headers) =>
     headers.get('content-type')?.startsWith('application/json')
@@ -80,6 +81,7 @@ export async function checkCrmEdge({
       ...(finance ? ['finance', 'finance-year'] : []),
       ...(dashboard ? ['executive', 'finance-funding', 'finance-marketing'] : []),
       ...(emailDelivery ? ['email-delivery'] : []),
+      ...(studio ? ['article-desk', 'articles'] : []),
     ].map((resource) =>
       check(request, 'Anonymous ' + resource + ' API', origin + '/admin/mobile/v1/' + resource, 401, mobile),
     ),
@@ -92,6 +94,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     staff: process.argv.includes('--staff'),
     dashboard: process.argv.includes('--dashboard'),
     emailDelivery: process.argv.includes('--email-delivery'),
+    studio: process.argv.includes('--studio'),
   });
   for (const { label, issue } of results)
     console[issue ? 'error' : 'log'](label + ': ' + (issue || 'passed'));

@@ -4,6 +4,8 @@ updated: 2026-12-30
 ---
 # Implementation status
 
+[[Sessions/2026-12-30-studio-review]] · Local acceptance passed for editorial Today, library, editor, revision comparison and image review in Staff and CRM. See [[Changes/2026-12-30]] for suite counts and [[Delivery Review]] for open delivery gates. Existing Ghost traffic is unchanged.
+
 ## 30 December · Read-only delivery
 
 [[Sessions/2026-12-30-delivery-report]] passed local owner and administrator reads, restricted-role denials, attention filters, signed-event matching, paging and Android navigation. Staff main at `b57b09d` follows the Finance candidate at `fa41065`. The earlier CRM candidate `1612956f` passed [GitHub verification and Ubuntu rehearsal](https://github.com/codeproconsulting/main/actions/runs/52668301023) with release skipped. Each later commit needs its own check. No live delivery or Expo rollout ran.

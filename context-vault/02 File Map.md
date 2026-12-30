@@ -4,6 +4,8 @@ updated: 2026-12-30
 ---
 # File map
 
+[[Sessions/2026-12-30-studio-review]] · `app/admin/editorial-desk.server.ts` and `publishing-desk.tsx` own the editorial overview. `blogs.tsx`, `blog-edit.tsx`, `publication.ts` and `rich-editor.tsx` carry queue context and draft decisions. `article-review.server.ts`, `history.tsx`, `content.server.ts` and `mobile-content.server.ts` handle review and restore. `media.tsx`, `media-download.ts` and `article-media-picker.tsx` handle previews. Check with `scripts/check-studio-review.mjs` and [the Studio pilot](../deploy/STUDIO-REVIEW.md).
+
 ## 30 December · W075 and Staff
 
 [[Sessions/2026-12-30-delivery-report]] connects `app/admin/email-delivery.tsx`, `email-delivery.server.ts`, `email-report.ts`, `mobile-api.ts` and the scoped rules in `admin.css`. Staff uses the matching contract, `src/app/email-delivery.tsx`, `src/EmailDelivery.tsx`, `ui/MoreTools.tsx`, `NativeWorkspace.tsx` and `mobile-api.ts`. Browser review lives in `scripts/check-settings-review.mjs`. The paired and role checks live in `scripts/check-paired-preview.mjs`, `check-staff-session.mjs` and `check-crm-edge.mjs`.

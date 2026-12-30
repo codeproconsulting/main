@@ -4,6 +4,8 @@ updated: 2026-12-30
 ---
 # Architecture
 
+[[Sessions/2026-12-30-studio-review]] · Content-only staff use bounded, role-checked status queues on the CRM overview and the Staff `article-desk` resource. Library, history and visibility use shared permissions. Revision detail compares an allowlist against the current version. Only the staff web preview receives sanitised source. Restoration re-reads current access, state and the snapshot under locks. Public Ghost delivery remains separate.
+
 ## 30 December · Delivery report
 
 [[Sessions/2026-12-30-delivery-report]] uses one read-only service for web and native. The report reads separate counts, one filtered page and, where needed, bounded provider reference lookups across the queue and event collections. A unique outbox match is required before joining a signed event. The occurrence time orders each history. The independent event index lists the latest received records. Delivery, suppression and complaint are distinct. An incomplete lookup leaves the history unknown. No worker is started.

@@ -5,6 +5,10 @@ status: implementation
 ---
 # ProConsulting mobile dashboard
 
+## M035 · Publishing desk · 30 December
+
+[[../Sessions/2026-12-30-studio-review]] governs Today for editors and publishers. Keep owners and administrators on their existing dashboard. Route count → filtered library and title → article → original queue. Compare versioned writing and metadata before restoring. Handle missing images, stale selections and offline access explicitly. A previous server keeps library access. See the [device checklist](../../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md#publishing-desk-and-article-history).
+
 ## Management and setup · Email delivery · 30 December
 
 [[../Sessions/2026-12-30-delivery-report]] adds `/email-delivery` to the management tools for verified online owners and administrators. Use Outbox and Events, one status selector with counts, a page range and Refresh. Expand one trace, keep references selectable, separate attempts from signed outcomes and clear the report on background. Android Back returns to More. This is a read-only companion to W075. Existing M001–M035 identifiers remain stable.

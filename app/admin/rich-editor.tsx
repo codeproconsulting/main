@@ -18,6 +18,7 @@ export function RichEditor({initial,readOnly=false,title,author,excerpt,image,im
   const [rows,setRows] = useState(2), [columns,setColumns] = useState(2);
   const editor = useRef<HTMLDivElement>(null);
   const selection = useRef<Range|null>(null);
+  const [formatting,setFormatting]=useState<string[]>([]);
   const markup = useMemo(() => ({__html:safeHtml}),[safeHtml]);
 
   async function switchMode(next:Mode) {
@@ -42,16 +43,20 @@ export function RichEditor({initial,readOnly=false,title,author,excerpt,image,im
     const current = window.getSelection();
     if (current?.rangeCount && editor.current?.contains(current.getRangeAt(0).commonAncestorContainer)) {
       selection.current = current.getRangeAt(0).cloneRange();
+      const enabled=['bold','italic','insertOrderedList','insertUnorderedList'].filter(command=>document.queryCommandState(command));
+      enabled.push(document.queryCommandValue('formatBlock').toLowerCase());
+      setFormatting(previous=>previous.join()===enabled.join()?previous:enabled);
     }
   }
 
   function change(html:string) {setValue(html); onEdit();}
   function command(name:string,arg?:string) {
     if (readOnly || busy || !editor.current) return;
+    const savedRange=selection.current;
     editor.current.focus();
     const current = window.getSelection();
-    if (selection.current && editor.current.contains(selection.current.commonAncestorContainer)) {
-      current?.removeAllRanges(); current?.addRange(selection.current);
+    if (savedRange && editor.current.contains(savedRange.commonAncestorContainer)) {
+      current?.removeAllRanges(); current?.addRange(savedRange);
     }
     document.execCommand(name,false,arg);
     change(editor.current.innerHTML); rememberSelection();
@@ -111,8 +116,10 @@ export function RichEditor({initial,readOnly=false,title,author,excerpt,image,im
     {mode === "visual" && <>
       {!readOnly && <div className="crm-editor-toolbar" role="group" aria-label="Text formatting">
         {[["bold","Bold"],["italic","Italic"],["formatBlock","Heading","h2"],["formatBlock","Subheading","h3"],["formatBlock","Paragraph","p"],["formatBlock","Quote","blockquote"],["insertUnorderedList","Bullet list"],["insertOrderedList","Numbered list"],["unlink","Remove link"],["undo","Undo"],["redo","Redo"]].map(([cmd,name,arg]) =>
-          <button key={name} type="button" disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>command(cmd,arg)}>{name}</button>)}
-        {(["Link","Image","Video","Table"] as const).map(kind=><button key={kind} type="button" disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>openInsert(kind)}>Insert {kind.toLowerCase()}</button>)}
+          <button key={name} type="button" disabled={busy} aria-pressed={['undo','redo','unlink'].includes(cmd)?undefined:formatting.includes(arg||cmd)} onMouseDown={e=>e.preventDefault()} onClick={()=>command(cmd,arg)}>{name}</button>)}
+        </div>}
+      {!readOnly&&<div role="group" className="crm-editor-toolbar studio-inserts" aria-label="Insert content">
+        {(["Link","Image","Video","Table"] as const).map(kind=><button key={kind} type="button" aria-pressed={insert===kind} disabled={busy} onMouseDown={e=>e.preventDefault()} onClick={()=>openInsert(kind)}>Insert {kind.toLowerCase()}</button>)}
       </div>}
       {insert && <fieldset disabled={readOnly} className="crm-form crm-insert-panel" onKeyDown={event=>{
         if(event.key==="Enter" && event.target instanceof HTMLInputElement){event.preventDefault();insertBlock();}
@@ -130,7 +137,7 @@ export function RichEditor({initial,readOnly=false,title,author,excerpt,image,im
         <div className="crm-editor-toolbar"><button type="button" onClick={insertBlock}>Add to article</button><button type="button" onClick={()=>{setInsert(undefined);setError("");}}>Cancel insert</button></div>
       </fieldset>}
       <div ref={editor} className="crm-article-preview crm-editable" contentEditable={!readOnly&&!busy} role="textbox" aria-readonly={readOnly||busy} aria-label="Article content" aria-multiline suppressContentEditableWarning dangerouslySetInnerHTML={markup}
-        onKeyUp={rememberSelection} onMouseUp={rememberSelection} onInput={e=>{change(e.currentTarget.innerHTML);rememberSelection();}}
+        onKeyUp={rememberSelection} onPointerUp={rememberSelection} onBlur={rememberSelection} onInput={e=>{change(e.currentTarget.innerHTML);rememberSelection();}}
         onDrop={e=>{e.preventDefault();command("insertText",e.dataTransfer.getData("text/plain"));}} onPaste={e=>{e.preventDefault();command("insertText",e.clipboardData.getData("text/plain"));}}/>
     </>}
     {mode==="html" && <label>Article HTML<textarea className="crm-code-editor" readOnly={readOnly||busy} rows={24} maxLength={500000} value={value} onChange={e=>change(e.target.value)}/></label>}

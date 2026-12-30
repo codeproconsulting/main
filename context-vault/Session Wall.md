@@ -3,42 +3,42 @@ tags: [session, continuation, active]
 ---
 # Session wall
 
-Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-30-delivery-report]].
+Generated from `session-state.json` by `npm run session:status`. Edit that structured record, then regenerate this note. Human decisions and detailed history belong in [[Sessions/2026-12-30-studio-review]].
 
 ## Resume here
 
-**Session:** 2026-12-30-delivery-report
+**Session:** 2026-12-30-studio-review
 
-**Active feature:** CRM-RESEND-REVIEW-01
+**Active feature:** CRM-STUDIO-REVIEW-01
 
 **State:** completed
 
-**Objective:** Trace outbox progress and signed Resend events in the CRM and Staff without sending email or revealing recipients.
+**Objective:** Help publishers find a post, edit and return to their queue, compare revisions and choose media safely in the CRM and Staff app.
 
 This feature is complete. On **continue**, start the next bounded session named in Exact next actions; preserve this feature's evidence and do not redo completed checks without a reason. Verify current files and drift before trusting the checkpoint.
 
 ## In scope
 
-- W075 team setup, protected Staff route and API, state filters and paging, matched provider events, followable references and failure states.
+- Web W076–W080 and Staff M035 library, editor, safe revision review and media choices.
 
 ## Out of scope
 
-- No email sends, retries, worker changes, imports, schema changes, production promotion or mobile publication.
+- No public Ghost switch, real publishing, import, production data, deployments or live flag changes.
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
-| TRACE | Show outbox counts and attempts separately from signed delivery, complaint and bounce events. Match only a confirmed provider reference. | passed | The indexed history lookup requires a single matching outbox entry, even across pages. Delayed events, suppression, accepted without event, malformed records and truncation passed. |
-| WEB | Filter and page from the web. Keep long references usable at phone widths and make empty, partial and stale states clear. | passed | The isolated browser passed filters, status counts, event history, role checks, URL recovery, page two and all seven widths. Confirmed six desktop columns and two phone columns. |
-| APP | Online owner and administrator Staff users can review the same counts, timeline and pages, without retaining report data in an offline snapshot. | passed | API 36 Staff opened the report as administrator, displayed the complaint after delivery, filtered failed and uncertain entries, selected a bounce and returned to More. The app hides the tool on stale or unsupported workspaces. |
-| ACCESS | Enforce active identity before and after reading. Never return message content or recipient fields. Do not provide a send action. | passed | Projected response tests, late role change, denied readers, duplicate references, unknown counts, private cache and rejected writes passed. No email, personal details, real sessions or worker operations were used. |
-| VERIFY | Exercise both repositories, paired sample workflows, narrow browsers and the release checks. | passed | CRM typecheck, 1,297 tests and build passed. Staff typecheck, lint, 776 tests, Android and iOS exports, Android compatibility and the 24-stage paired probe passed. The gallery contains 129 sample screens and 178 images. |
+| LIBRARY | Keep searches and page context, scope archive choices to visible posts and explain outcomes. | passed | CRM filters, approval queue, archive outcomes and Android return passed. |
+| EDITOR | Preserve draft and editor protections while distinguishing title, URL, state and actions. | passed | Draft creation, protected editor, reader and URL safeguards passed. |
+| HISTORY | Compare current and previous content with clear restore impact. Block damaged, stale and unauthorized restores. | passed | Version 1 restored as 3. Mismatch, stale, invalid, unauthorized and lost acknowledgement cases passed. |
+| MEDIA | Review image details and visibility, preserve selection and handle broken previews. | passed | Private upload, size limit, keyboard focus, visibility, broken preview and later-page picker passed. |
+| CHECKS | Check both clients with synthetic data and run the applicable suites and release builds. | passed | 1,303 CRM tests, 784 Staff tests, 16 delivery checks, 27 paired stages, 476 browser layouts, API 36, both platform exports and Android compatibility passed. |
 
 ## Exact next actions
 
-1. Review the native M035 publishing flow and its W076–W080 counterparts. Check existing library search, return selection, drafts, history and media first. Complete missing connected actions on local samples. Keep the public Ghost source untouched.
-   Files: `context-vault/Design/Mobile Dashboard Execution.md`, `context-vault/Web UI Redesign.md`, `app/admin/blogs.tsx`, `app/admin/blog-edit.tsx`, `app/admin/history.tsx`, `app/admin/media.tsx`, `../Proconsulting-App/src/ArticleLibrary.tsx`
+1. Reconcile the reviewed Espo follow-up fields against the target, prepare safe updates for existing enquiries and verify both clients. Never restart the interrupted writer without recovery evidence.
+   Files: `docs/ESPO-ONGOING-SYNC.md`, `scripts/espo-sync.mjs`, `app/admin/enquiry-profile.ts`, `../Proconsulting-App/src/LeadFollowUps.tsx`
 
 2. Separate operator acceptance. Discover the live release, confirm PKR history and backups, then rehearse the two scoped Finance additions and pilot the compatible Staff client after server approval. No automatic promotion or OTA.
    Files: `deploy/FINANCE-PKR.md`, `deploy/DELIVERY.md`, `deploy/STAFF-ANDROID.md`
@@ -55,9 +55,9 @@ This feature is complete. On **continue**, start the next bounded session named 
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-30T05:51:25.638Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S490z0/typecheck.log`
-- **passed**: `npm run test` (2026-12-30T05:52:39.415Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S490z0/test.log`
-- **passed**: `npm run build` (2026-12-30T05:52:48.392Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-S490z0/build.log`
+- **passed**: `npm run typecheck` (2026-12-30T06:30:24.966Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nWbbhA/typecheck.log`
+- **passed**: `npm run test` (2026-12-30T06:31:38.920Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nWbbhA/test.log`
+- **passed**: `npm run build` (2026-12-30T06:31:47.497Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-nWbbhA/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -65,13 +65,13 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 
 - **gitBranch**: CRM source on crm-workspace. Website main 293c5689 and CRM production 67e9ae43 are separate reviewed revisions. Staff uses its own main.
 - **mobileDashboardDesign**: Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.
-- **nativeSource**: Staff main b57b09d was confirmed on GitHub. The previous Finance checkpoint is fa41065. Both match Android preview 1.0.5 (7) locally. No OTA, installer or release changes.
+- **nativeSource**: Staff main fd5ce26, verified upstream. Source only.
 - **emulatorControl**: Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.
 - **production**: Prior operator history describes separate releases with local notes. Discover the current target rather than assuming a revision. No live service, currency, schema, data or channel changed here.
 - **documentEmail**: Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.
 - **dailyOperations**: Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation.
 - **managementReports**: Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed.
-- **pairedPreview**: 24 local paired stages passed. Delivery history, identity checks, secure role probes, historical funding, marketing, replay and master-detail return were checked against sample data.
+- **pairedPreview**: 27 isolated stages, 476 layouts, API 36 and 155 local review views. No external writes.
 - **releaseBoundaries**: An internal EAS Android build completed on 17 December. The signed APK, original signer, preview runtime, staged digest and emulator 5 → 6 → 7 sequence passed. First attempt stopped on an absolute project path and was superseded by a clean archive. No OTA, public release, production write, import or iOS binary. See [[Changes/2026-12-17#Signed Staff and light sign-in]].
 - **espo**: Local comparison and creation only on fictional data. No actual Espo or Appwrite calls. The reader is not scheduled. Operator handoff in docs/ESPO-ONGOING-SYNC.md.
 - **leadSheet**: Local inspection and disposable worker rehearsal only. No real upload, Appwrite contact comparison, server change or release. Confirm live permissions, existing jobs, rollback, worker and physical pilot separately.
@@ -94,5 +94,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **officeFunding**: Owner finance and administrator team reporting passed locally. Appwrite funding and marketing readiness, true currency history and pilot acceptance remain unverified on the target.
 - **ceoDashboard**: Signed source confirmed on CRM crm-workspace at 1612956f and Staff main at fa41065. See Sessions/2026-12-30-ceo-dashboard.md. The target is separate.
 - **emailReport**: Email delivery is read-only. Check the current private metadata and release candidate separately. The local test used no provider or live addresses.
+- **studio**: Internal editorial queues and revision review verified locally only. Ghost stays active.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

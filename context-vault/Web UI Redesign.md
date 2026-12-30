@@ -1,5 +1,7 @@
 # ProConsulting • Web interface specification
 
+30 December · [[Sessions/2026-12-30-studio-review]] covers W076–W080 in the staff CRM. Use Publishing desk for the editorial first view, library query return, field comparison before restore, and explicit media visibility review. The public website track and remaining target checks stay separate.
+
 ## W075 · Delivery review · 30 December
 
 [[Sessions/2026-12-30-delivery-report]] separates the outbox and signed event views. Keep the filter and page in the URL. Status counts filter the full list and display six columns at wide desktop size, two on a phone. Keep long references readable. Expand an entry for the provider reference and ordered history. Show future suppression alongside any earlier delivery. Never infer delivery from queue acceptance. No retry or message content belongs in the report.

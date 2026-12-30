@@ -1,3 +1,5 @@
+import {editorialDesk} from './editorial-desk.server';
+import {PublishingDesk} from './publishing-desk';
 import {executiveReport} from './executive.server';
 import {Executive} from './executive';
 import {useStaffDate} from "./display-timezone";
@@ -17,15 +19,17 @@ export const headers=()=>({'Cache-Control':'private, no-store'});
 export async function loader({ request }: LoaderFunctionArgs) {
  const staff = await requireStaff(request, true);
  if (isRestrictedManager(staff)) return redirect("/admin/leads");
+ const editorial=!canUseCRM(staff)&&canEditContent(staff)?await editorialDesk(staff,()=>requireStaff(request),'web'):undefined;
  const dueEnabled=canUseCRM(staff)&&process.env.CRM_TASK_DUE_FILTER_ENABLED==="true";
- const [leads,tasks,posts,enquiryReminders,counts] = await Promise.all([canUseCRM(staff) ? leadsFor(staff) : null, canUseCRM(staff) ? taskPage(staff,1,dueEnabled?25:100) : {records:[],hasMore:false}, canEditContent(staff) ? listDocuments("posts", [query("limit", undefined, [1])]) : null, canUseCRM(staff) ? enquiryReminderSummary(staff).catch(()=>null) : undefined, dueEnabled ? taskTotals(staff) : undefined]);
+ const [leads,tasks,posts,enquiryReminders,counts] = await Promise.all([canUseCRM(staff) ? leadsFor(staff) : null, canUseCRM(staff) ? taskPage(staff,1,dueEnabled?25:100) : {records:[],hasMore:false}, canEditContent(staff)&&!editorial ? listDocuments("posts", [query("select",undefined,["$id"]),query("limit", undefined, [1])]) : null, canUseCRM(staff) ? enquiryReminderSummary(staff).catch(()=>null) : undefined, dueEnabled ? taskTotals(staff) : undefined]);
  const reminders=canUseCRM(staff)&&process.env.CRM_REMINDER_SUMMARY_ENABLED==="true"?await unreadReminderSummary(staff).catch(()=>null):undefined;
  const executive=staff.role==='owner'||staff.role==='admin'?
    await executiveReport(staff,()=>requireStaff(request),new URL(request.url).searchParams.get('period')==='month'?'month':'today'):undefined;
- return { executive, enquiryReminders, counts, documentExpiryAvailable:canUseCRM(staff)&&process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED==="true"&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true", staff, leads: leads?.documents ?? [], total: leads?.total ?? 0, tasks:tasks.records, tasksHaveMore:tasks.hasMore, postCount: posts?.total ?? 0, reminders };
+ return { editorial, executive, enquiryReminders, counts, documentExpiryAvailable:canUseCRM(staff)&&process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED==="true"&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true", staff, leads: leads?.documents ?? [], total: leads?.total ?? 0, tasks:tasks.records, tasksHaveMore:tasks.hasMore, postCount: posts?.total ?? 0, reminders };
 }
 export default function Overview() {const displayDate=useStaffDate();
- const { executive, staff, leads, total, tasks, tasksHaveMore, postCount, reminders, enquiryReminders, counts, documentExpiryAvailable } = useLoaderData<typeof loader>();
+ const { editorial, executive, staff, leads, total, tasks, tasksHaveMore, postCount, reminders, enquiryReminders, counts, documentExpiryAvailable } = useLoaderData<typeof loader>();
+ if(editorial)return <PublishingDesk report={editorial}/>;
  const cutoff=counts?Date.parse(counts.asOf):Date.now();
  const overdue=tasks.filter(t=>Date.parse(t.dueAt)<=cutoff);
  const coverage=tasksHaveMore?"First page only · more follow-ups available":"";

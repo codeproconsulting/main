@@ -9,7 +9,7 @@ const approval = JSON.parse(
   readFileSync(new URL('../app/admin/staff-android-approved.json', import.meta.url)),
 );
 const endpoint = 'https://crm.proconsulting.uk/admin/mobile/v1/';
-const supportedRoles = ['owner', 'admin', 'counselor'];
+const supportedRoles = ['owner', 'admin', 'counselor', 'editor', 'publisher'];
 
 export async function checkStaffSession({
   role,
@@ -18,9 +18,12 @@ export async function checkStaffSession({
   installer = false,
   dashboard = false,
   emailDelivery = false,
+  studio = false,
   request = fetch,
 }) {
+  const contentOnly = role === 'editor' || role === 'publisher';
   if (
+    (contentOnly && (!studio || finance || dashboard || emailDelivery)) ||
     !supportedRoles.includes(role) ||
     typeof token !== 'string' ||
     !/^[A-Za-z0-9_-]{40,2048}$/.test(token)
@@ -69,15 +72,63 @@ export async function checkStaffSession({
       !Array.isArray(workspace.leads)
     )
       throw Error();
-    for (const [route, field] of [
-      ['leads', 'leads'],
-      ['follow-ups?page=1', 'tasks'],
-      ['appointments?page=1', 'appointments'],
-      ['applications?page=1', 'applications'],
-    ]) {
-      const result = await read(route);
-      if (!Array.isArray(result?.[field])) throw Error();
+    if (
+      contentOnly &&
+      (workspace.contentOnly !== true ||
+        workspace.totalLeads !== 0 ||
+        workspace.leads.length !== 0 ||
+        !Array.isArray(workspace.tasks) ||
+        workspace.tasks.length !== 0)
+    )
+      throw Error();
+    if (studio) {
+      const denied = role === 'counselor';
+      const desk = await read('article-desk', denied ? 403 : 200);
+      if (!denied) {
+        const states = ['archived', 'draft', 'published', 'review', 'scheduled'];
+        if (
+          desk?.partial !== false ||
+          desk.publisher !== (role !== 'editor') ||
+          !Array.isArray(desk.groups) ||
+          !Number.isSafeInteger(desk.total) ||
+          desk.total < 0 ||
+          !Number.isFinite(Date.parse(desk.asOf)) ||
+          typeof desk.filters !== 'boolean' ||
+          !isDeepStrictEqual(desk.groups.map((g) => g.status).sort(), states) ||
+          desk.groups.some(
+            (g) =>
+              !Number.isSafeInteger(g.count) ||
+              g.count < 0 ||
+              !Array.isArray(g.items) ||
+              g.items.length !== (['archived', 'published'].includes(g.status) ? 0 : Math.min(g.count, 3)) ||
+              g.items.some((row) => !row.id || row.status !== g.status || 'body' in row || 'metadata' in row),
+          ) ||
+          desk.groups.reduce((n, g) => n + g.count, 0) !== desk.total
+        )
+          throw Error();
+      }
+      const library = await read('articles?page=1', denied ? 403 : 200);
+      if (
+        !denied &&
+        (library?.page !== 1 ||
+          !Array.isArray(library.articles) ||
+          library.total !== desk.total ||
+          library.filterAvailable !== desk.filters ||
+          library.articles.some((row) => 'body' in row || 'metadata' in row) ||
+          (role === 'editor' && library.bulkArchiveAvailable))
+      )
+        throw Error();
     }
+    if (!contentOnly)
+      for (const [route, field] of [
+        ['leads', 'leads'],
+        ['follow-ups?page=1', 'tasks'],
+        ['appointments?page=1', 'appointments'],
+        ['applications?page=1', 'applications'],
+      ]) {
+        const result = await read(route);
+        if (!Array.isArray(result?.[field])) throw Error();
+      }
     const info = await read('staff-release');
     if (
       info?.schema !== 1 ||
@@ -238,7 +289,9 @@ async function main() {
   if (
     process.stdin.isTTY ||
     !supportedRoles.includes(role) ||
-    flags.some((f) => !['--finance', '--installer', '--dashboard', '--email-delivery'].includes(f))
+    flags.some(
+      (f) => !['--finance', '--installer', '--dashboard', '--email-delivery', '--studio'].includes(f),
+    )
   )
     throw Error();
   let value = '';
@@ -253,6 +306,7 @@ async function main() {
     finance: flags.includes('--finance'),
     dashboard: flags.includes('--dashboard'),
     emailDelivery: flags.includes('--email-delivery'),
+    studio: flags.includes('--studio'),
   });
   if (result.ok) {
     console.log(
@@ -266,6 +320,8 @@ async function main() {
         (flags.includes('--dashboard') ? 'verified' : 'skipped') +
         '. Email report ' +
         (flags.includes('--email-delivery') ? 'verified' : 'skipped') +
+        '. Studio ' +
+        (flags.includes('--studio') ? 'verified' : 'skipped') +
         '.',
     );
   } else {
@@ -276,7 +332,7 @@ async function main() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]))
   main().catch(() => {
     console.error(
-      'Use owner, admin or counselor with optional --installer, --finance, --dashboard and --email-delivery. Supply an approved test session via a secure pipe.',
+      'Use owner, admin or counselor with optional --installer, --finance, --dashboard, --email-delivery and --studio. Editors and publishers require --studio and optionally --installer only. Supply an approved test session via a secure pipe.',
     );
     process.exitCode = 1;
   });

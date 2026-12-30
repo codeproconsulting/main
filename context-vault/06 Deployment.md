@@ -4,6 +4,8 @@ updated: 2026-12-30
 ---
 # Deployment
 
+[[Sessions/2026-12-30-studio-review]] · Use [the Studio pilot](../deploy/STUDIO-REVIEW.md) and the optional `--studio` read checks on an approved candidate. Confirm target indexes, scopes, old client fallback, publication switches and recovery separately. Local checks used a disposable service. No production promotion, Ghost cutover or Staff publication occurred.
+
 ## 30 December · Resend report
 
 [Staff release checks](../deploy/STAFF-ANDROID.md#read-only-email-delivery-review) document the optional anonymous and approved role probes. Verify the existing private collections and provider indexes before enabling a pilot. The report requires no new schema, worker, sender, webhook or recipient change. The new app hides the tool if the server lacks the capability. CRM `1612956f` is the earlier, independently tested Finance checkpoint. Its [Actions run](https://github.com/codeproconsulting/main/actions/runs/52668301023) passed with release skipped. It does not contain this new Staff API.

@@ -50,6 +50,7 @@ import {leadTagsFor,changeLeadTag,bulkChangeLeadTags,previewDuplicateTags,copyDu
 import {educationProfileFor,saveEducationProfile,previewDuplicateEducation,copyDuplicateEducation} from "./education-profile.server";
 import {communicationFor,saveCommunication} from "./communication-preferences.server";
 import {customFieldsFor,setCustomFieldValue,listCustomDefinitions,createCustomDefinition,editCustomDefinition,setCustomFieldActive} from "./custom-fields.server";
+import {editorialDesk} from "./editorial-desk.server";
 import {bulkArchiveArticles} from "./article-bulk-archive.server";
 import {readArticleRecovery,discardArticleRecovery,saveArticleRecoveryBody,saveArticleRecoveryMetadata,saveVisualArticleRecovery,readVisualArticleRecovery} from "./article-recovery.server";
 import {contactChannels,contactOutcomes} from "./contact-attempt";
@@ -756,6 +757,10 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       }
       const context=await taskContactContext(staff,id);if(context.version!==task.version)throw new Response("Task changed. Reload before opening its contact.",{status:409});
       return reply({...editableFollowUp(task,staff),enquiryAvailable:context.enquiryAvailable,taskContact:context.contact,...(inactivity?{inactivity}:{})});
+    }
+    if (params.resource === "article-desk") {
+      const refresh=()=>mobileStaff(request);
+      return reply(await editorialDesk(await refresh(),refresh,'mobile'));
     }
     if (params.resource === "articles") {
       const refresh=()=>mobileStaff(request),url=new URL(request.url);

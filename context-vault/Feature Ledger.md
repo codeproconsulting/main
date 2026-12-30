@@ -11,6 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| CRM-STUDIO-REVIEW-01 | [[Sessions/2026-12-30-studio-review]] | Local checks passed for M035 and W076–W080. Editorial queues, reviewed archive, comparison, restore and image review. Live indexes, signed pilot and public cutover are separate. |
 | CRM-RESEND-REVIEW-01 | [[Sessions/2026-12-30-delivery-report]] | W075 and Staff delivery review passed locally. Read-only reference matching, filters, role limits and paging. No provider sends. Verify private indexes and signed pilot separately. |
 | CRM-CEO-FUNDING-01 | [[Sessions/2026-12-30-ceo-dashboard]] | Verified locally. Team activity on both first tabs, PKR transfers, running balance and optional receipts. Target currency, private schema and signed rollout remain separate. |
 | CRM-MARKETING-CPL-01 | [[Sessions/2026-12-29-marketing-cpl]] | Verified locally. Backdated bills, split spend, channel and destination reporting, weighted CPL and CSV. Target attribute and activation remain pending. |

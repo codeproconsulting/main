@@ -9,6 +9,7 @@ export async function waitForWorkspace(page) {
 export function browserFailure(suite, error, stage) {
   const file = suite === "ceo-dashboard" ? "check-ceo-dashboard.mjs" :
     suite === "marketing-spend" ? "check-marketing-spend.mjs" :
+    suite === "studio-review" ? "check-studio-review.mjs" :
     suite === "settings-review" ? "check-settings-review.mjs" :
     suite === "leads" ? "check-lead-continuity.mjs" :
     suite === "tasks" ? "check-task-return.mjs" :
