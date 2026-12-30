@@ -11,7 +11,7 @@ import { checkStaffSession } from './check-staff-session.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const native = resolve(root, '../Proconsulting-App');
-const child = fork(resolve(root, 'tests/helpers/paired-preview.mjs'), ['--ephemeral','--csv-rehearsal'], {
+const child = fork(resolve(root, 'tests/helpers/paired-preview.mjs'), ['--ephemeral','--csv-rehearsal','--funding-rehearsal'], {
   cwd: root,
   env: { PATH: process.env.PATH },
   stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
@@ -30,6 +30,10 @@ async function run() {
   }
   // Bundling this client is deliberately separate from the real Staff release.
   const exports = {};
+  for (const shared of ['marketing.ts', 'ceo.ts']) {
+    const staffCode = await readFile(resolve(native, 'src', shared), 'utf8');
+    assert.ok(staffCode === await readFile(resolve(root, 'app/admin', shared), 'utf8'), shared + ' differs between clients');
+  }
   const code = await readFile(resolve(native, 'src/mobile-api.ts'), 'utf8');
   const compiled = ts.transpileModule(code, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -185,7 +189,7 @@ async function run() {
     assert.equal(info.release, null);
   }
   const probe = (role, token, installer = false) => checkStaffSession({
-    role, token, installer, finance: true,
+    role, token, installer, finance: true, dashboard: true,
     request: (url, options) => {
       const path = new URL(url);
       assert.equal(path.origin, 'https://crm.proconsulting.uk');
@@ -194,7 +198,7 @@ async function run() {
       return local(path.pathname + path.search, options);
     },
   });
-  for (const [role, token] of [['owner', owner], ['counselor', counselor]])
+  for (const [role, token] of [['owner', owner], ['counselor', counselor], ['admin', admin]])
   {
     const result = await probe(role, token);
     if (!result.ok) stages.push('probe stopped at ' + result.stage);
@@ -361,6 +365,59 @@ async function run() {
   assert.equal(after.totalMinor, 1550000);
   assert.equal(after.expenses.length, 3);
   stages.push('Android expense → CRM, same submission retry, annual report, CRM budget → Android');
+  // Use the Staff checkout's compiled client against the same web register.
+  {
+    const adminIdentity = await api.confirmStaffIdentity(admin);
+    const team = await api.loadExecutive(admin, adminIdentity.staffId, 'admin', 'today');
+    assert.ok(Array.isArray(team.team) && team.total > 0 && !('finance' in team));
+    const balance = async () => (await api.loadExecutive(owner,identity.staffId,'owner','month')).finance.cash;
+    const prior = await api.loadOfficeFunds(owner,month);
+    assert.equal(prior.remainingMinor,-1550000);
+    assert.equal((await balance()).remainingMinor,prior.remainingMinor);
+    const transfer = { intent:'receive', receivedOn:date, amount:'25000.50', note:'Preview transfer',
+      currency:'PKR', month, version:prior.version, submissionId:prior.submissionId };
+    for(const unauthorized of [admin,counselor]){
+      await assert.rejects(api.loadOfficeFunds(unauthorized,month),status(403));
+      await assert.rejects(api.saveOfficeFunds(unauthorized,transfer),status(403));
+      await assert.rejects(api.loadMarketingReport(unauthorized,month),status(403));
+    }
+    const ack = await api.saveOfficeFunds(owner, transfer);
+    assert.equal((await api.saveOfficeFunds(owner, transfer)).id,ack.id);
+    const savedFunds = await api.loadOfficeFunds(owner,month);
+    assert.equal(savedFunds.transferCount,1);
+    assert.equal(savedFunds.remainingMinor,950050);
+    assert.ok((await web('/finance/funds?month='+month)).includes('Preview transfer'));
+    assert.ok((await web('')).includes('9,500.50'));
+    stages.push('Staff CEO register → dashboard, team privacy and single transfer replay');
+    const ads = await api.loadMarketingReport(owner,month);
+    const proposal = { id:'', version:0, description:'Preview ad spend', paymentMethod:'Card',
+      reference:'', currency:'PKR', spentOn:date, month, snapshot:ads.snapshot, submissionId:ads.submissionId,
+      rows:[{platform:'Meta Ads',destination:'UK',amount:'4000',leads:'16',reported:''},
+        {platform:'Meta Ads',destination:'Italy',amount:'1000',leads:'8',reported:'119'}] };
+    const confirmation = await api.saveMarketingSpend(owner,proposal);
+    assert.equal((await api.saveMarketingSpend(owner,proposal)).id,confirmation.id);
+    const performance = await api.loadMarketingReport(owner,month);
+    assert.equal(performance.totalMinor,500000);
+    assert.equal(performance.bills.length,1);
+    const share = await api.exportMarketingSpend(owner,performance,'Meta Ads','Italy');
+    assert.ok(share.includes('Italy') && share.includes('125.00'));
+    assert.ok((await web('/finance/marketing?month='+month)).includes('Preview ad spend'));
+    const afterAds = await balance();
+    assert.equal(afterAds.spentMinor,2050000);
+    assert.equal(afterAds.remainingMinor,450050);
+    const cancel = { intent:'void', id:ack.id, reason:'Test correction', month,currency:'PKR',
+      version:savedFunds.version, submissionId:savedFunds.submissionId };
+    await assert.rejects(api.saveOfficeFunds(owner,cancel), status(409));
+    const currentFunds = await api.loadOfficeFunds(owner,month);
+    await web('/finance/funds?month='+month, {...cancel, version:currentFunds.version,
+      submissionId:currentFunds.submissionId});
+    assert.equal((await balance()).remainingMinor,-2050000);
+    const corrected = await api.loadOfficeFunds(owner,month);
+    assert.equal(corrected.transferCount,0);
+    assert.equal(corrected.entries[0].voidReason,cancel.reason);
+    assert.ok((await probe('owner',owner)).ok);
+    stages.push('Staff split expense and CPL → web, stale funding refusal, web void → Staff');
+  }
   const draft = await api.loadArticle(editor, 'germany');
   assert.equal(draft.reviewAvailable, true);
   assert.equal(draft.publicationAvailable, false);

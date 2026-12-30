@@ -1,8 +1,20 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # File map
+
+## 30 December · Dashboard, campaign spend and settings
+
+| Area | CRM paths | Staff paths under the sibling app’s `src/` |
+| --- | --- | --- |
+| First tab | `app/admin/overview.tsx`, `executive.tsx`, `executive.server.ts`, `ceo.ts` | `NativeWorkspace.tsx`, `ExecutiveHome.tsx`, `ceo.ts` |
+| Transfers and expenses | `app/admin/office-ledger.server.ts`, `office-funds.tsx`, `finance.server.ts`, `finance.tsx`, `finance-year.tsx`, `expense-receipt.tsx` | `OfficeFunds.tsx`, `Finance.tsx`, `SavedFinanceDraft.tsx`, `ExpenseReceipt.tsx` |
+| Campaigns | `app/admin/marketing.ts`, `marketing.server.ts`, `marketing-spend.tsx`, `marketing-export.ts` | `MarketingSpend.tsx`, `marketing.ts` |
+| Wire contract | `app/routes.ts`, `app/admin/mobile-api.ts`, `scripts/check-paired-preview.mjs` | `mobile-api.ts`, `../scripts/paired-preview.mjs` |
+| Definitions | `app/admin/settings-review.tsx`, template and custom-field settings pages | `ui/Settings.tsx`, checklist, message, field and partner settings |
+
+See [[Sessions/2026-12-30-ceo-dashboard]] for the feature checks. `scripts/funding-schema.mjs` and `scripts/marketing-schema.mjs` are scoped operator tools. [PKR rollout](../deploy/FINANCE-PKR.md) records their limits.
 
 29 December · [[Sessions/2026-12-29-cohort-readiness]] maps `app/admin/cohort-display.tsx`, `report-period.server.ts`, the report services, `case-navigation.ts`, `scripts/check-cohort-readiness.mjs` and Staff `CohortReport.tsx`, `cohort-coverage.ts`, `DocumentReadiness.tsx` and `ui/useReportShare.ts`.
 

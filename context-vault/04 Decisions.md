@@ -1,8 +1,16 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Decisions
+
+## 30 December · What counts as money and work
+
+- Reserve finance for the existing owner role. An administrator can compare team activity without being granted access to cash or expense records. Current workload and work logged within a period answer different questions.
+- Use PKR by default for new office finance. Do not reclassify GBP or missing-unit history. Resolve incompatible months separately before the switch.
+- Cash is cumulative. A transfer has a date, amount and optional note. Several transfers in a month are valid. Correct by reasoned void and replacement. A monthly target is optional. A receipt can be attached after recording an expense.
+- Use one expense per advertising bill. Campaign rows allocate its total and never count as additional costs. Count a combined Europe campaign separately from country-specific campaigns. Compute group CPL from totals and keep a platform-reported cost distinct. Missing counts never become zero.
+- [[Sessions/2026-12-30-ceo-dashboard]] and [[Design/Mobile Dashboard Execution]] govern the first tab. Previous mock-ups remain historical evidence.
 
 29 December · [[Sessions/2026-12-29-cohort-readiness]] counts an enquiry once across linked applications. Only confirmed current education enrolment overrides an unknown outcome. Case-stage totals count individual cases. No checklist or more than 100 documents leaves requirements unassessed.
 

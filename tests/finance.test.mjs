@@ -11,7 +11,10 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
  let role='owner',lost=false,calls=0,failAudit=false,revokeDuringRead=false;
  const audits=[];
  try{
- Object.assign(process.env,{NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_DATABASE_ID:'synthetic',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic'});
+ delete process.env.CRM_OFFICE_CURRENCY;
+ const {officeCurrency}=await vite.ssrLoadModule('/app/admin/finance.server.ts');
+ assert.equal(officeCurrency(),'PKR');
+ Object.assign(process.env,{CRM_OFFICE_CURRENCY:'GBP',NODE_ENV:'test',APPWRITE_ENDPOINT:'http://127.0.0.1/v1',APPWRITE_DATABASE_ID:'synthetic',APPWRITE_PROJECT_ID:'synthetic',APPWRITE_API_KEY:'synthetic'});
  globalThis.fetch=async(input,options)=>{
   calls++;
   const url=new URL(input);
@@ -45,7 +48,8 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
    assert.ok(queries.find(q=>q.method==='select').values.every(v=>!['recordedBy'].includes(v)));
    const start=queries.find(q=>q.method==='greaterThanEqual').values[0];
    const end=queries.find(q=>q.method==='lessThan').values[0];
-   return Response.json({documents:[...store.values()].filter(r=>r.spentOn>=start&&r.spentOn<end),total:store.size});
+   const documents=[...store.values()].filter(r=>r.spentOn>=start&&r.spentOn<end);
+   return Response.json({documents,total:documents.length});
   }
   return store.has(id)?Response.json(store.get(id)):Response.json({}, {status:404});
  };
@@ -178,7 +182,7 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
  assert.match(annualText,/"2030-12","GBP","0.00","10.00","10.00","0","1"/);
 
 
- // Currency rollout is opt-in. Existing GBP entries and unlabeled budgets must never be interpreted as PKR.
+ // An explicit legacy installation can switch to the new PKR default. Existing GBP entries and unlabeled budgets must never be interpreted as PKR.
  process.env.CRM_OFFICE_CURRENCY='PKR';
  await assert.rejects(expenseMonth(owner,'2030-12'),e=>e.status===409);
  await assert.rejects(recordExpense(owner,form({submissionId:'12345678-1234-1234-1234-123456789015',spentOn:'2035-01-01'})),e=>e.status===409);
@@ -200,6 +204,94 @@ test('office expenses enforce owner access, exact pence and idempotent writes',a
  await assert.rejects(voidExpense(owner,pkrId,'Wrong currency','PKR'),e=>e.status===409);
  process.env.CRM_OFFICE_CURRENCY='invalid';await assert.rejects(expenseMonth(owner,'2038-01'),e=>e.status===503);
 
+ {
+ // Real ledger integration with an isolated past period and two kinds of CPL.
+ const {saveMarketing,readMarketing,exportMarketing}=await vite.ssrLoadModule('/app/admin/marketing.server.ts');
+ const {marketingDraft,submissionFor,marketingPerformance,pricePerLead,monthStep,endOfMonth}=await vite.ssrLoadModule('/app/admin/marketing.ts');
+ const refresh=async()=>owner,month='2024-02';
+ const spend=()=>readMarketing(owner,month,refresh);
+ const save=input=>saveMarketing(owner,input,refresh);
+ const status=code=>error=>error.status===code;
+ process.env.CRM_MARKETING_SPEND_ENABLED='true';process.env.CRM_OFFICE_CURRENCY='GBP';
+ await assert.rejects(spend(),status(404));
+ process.env.CRM_OFFICE_CURRENCY='PKR';delete process.env.CRM_MARKETING_SPEND_ENABLED;
+ await assert.rejects(spend(),status(404));
+ process.env.CRM_MARKETING_SPEND_ENABLED='true';
+ for(const substitute of [{...owner,role:'admin'},{...owner,role:'counselor'},{...owner,active:false},{...owner,revocationPending:true}]){
+   await assert.rejects(readMarketing(substitute,month,refresh),status(403));
+   await assert.rejects(saveMarketing(substitute,null,refresh),status(403));
+   await assert.rejects(exportMarketing(substitute,new URLSearchParams(),refresh),status(403));
+   await assert.rejects(readMarketing(owner,month,async()=>substitute),status(403));
+ }
+ assert.equal(pricePerLead(1,2),1);assert.equal(pricePerLead(1,0),null);
+ assert.equal(monthStep('2025-01',-1),'2024-12');assert.equal(endOfMonth(month),'2024-02-29');
+ await saveOfficeBudget(owner,month,'20000','0','PKR');
+ const start=await spend();
+ const proposal=submissionFor(start,{...marketingDraft(month,'2024-02-29'),description:'=Sample campaign',reference:'Ref A',paymentMethod:'Card',
+    rows:[{platform:'Facebook ads',destination:'united kingdom',amount:'10000',leads:'50',reported:'199.99'},
+          {platform:'Meta',destination:'europe',amount:'2800.50',leads:'0',reported:''}]});
+ const attempt=(extra,code=400)=>assert.rejects(save({...proposal,...extra}),status(code));
+ for(const extra of [{spentOn:'2024-02-30'},{spentOn:'2024-03-01'},{version:5},{id:'../x'},{paymentMethod:'unknown'},{month:'2024-00'},{description:1},{rows:[null]},{rows:Array(16).fill(proposal.rows[0])},{rows:[]},{badField:true}]){
+   await attempt(extra);
+ }
+ for(const invalid of [{leads:'1.1'},{leads:'-2'},{leads:'0',reported:'7'},{reported:'1e2'},{leads:'99999999'},{leads:33},{amount:'0'},{amount:'1.233'},{destination:'  '},{unexpected:true}])
+   await attempt({rows:[{...proposal.rows[0],...invalid}]});
+ await attempt({currency:'GBP'},409);
+ await assert.rejects(saveMarketing(owner,proposal,async()=>({...owner,$id:'other'})),status(403));
+ failAudit=true;await assert.rejects(save(proposal));failAudit=false;
+ assert.equal((await spend()).bills.length,0);
+ lost=true;
+ await assert.rejects(save(proposal),status(503));
+ const receipt=await save(proposal);
+ assert.deepEqual(await save(proposal),receipt);
+ assert.equal(receipt.version,1);
+ const latest=await spend();
+ const bill=latest.bills[0];
+ assert.equal(latest.bills.length,1);
+ assert.equal(latest.totalMinor,1280050);
+ assert.equal(bill.rows[0].destination,'UK');
+ assert.equal(bill.rows[1].destination,'Europe');
+ assert.deepEqual(marketingPerformance(latest,'Meta Ads','','platform').totals,{total:1280050,leads:50,unknown:0,unassigned:0,cpl:25601});
+ assert.equal(marketingPerformance(latest,'','Europe','destination').totals.cpl,null);
+ assert.equal((await expenseMonth(owner,month)).budget.remainingMinor,719950);
+ assert.equal((await expenseYear(owner,'2024')).months[1].marketingMinor,1280050);
+ assert.ok(!('marketing' in (await expenseMonth(owner,month)).expenses[0]));
+ assert.ok(!JSON.stringify(latest).includes('operation'));
+ await attempt({submissionId:latest.submissionId},409);
+ await attempt({submissionId:latest.submissionId,snapshot:latest.snapshot});
+ const csvQuery=r=>new URLSearchParams({currency:'PKR',month,snapshot:r.snapshot});
+ const csv=await exportMarketing(owner,csvQuery(latest),refresh);
+ assert.match(await csv.text(),/"'=Sample campaign","Meta Ads","UK","PKR","10000.00","50","200.00","199.99"/);
+ assert.ok(audits.filter(a=>a.entityId===bill.id).every(a=>!a.details.includes('Sample campaign')));
+ const change=submissionFor(latest,marketingDraft(month,'',bill));
+ change.rows[1].leads='';change.rows[1].reported='333.3';
+ await attempt({...change,description:'Rewritten'},409);
+ await attempt({...change,rows:[change.rows[0]]});
+ await attempt({...change,version:0},409);
+ const samePeriod=await spend();
+ const two=await Promise.allSettled([save(change),save({...change,submissionId:samePeriod.submissionId})]);
+ assert.equal(two[0].status,'fulfilled');assert.equal(two[1].reason.status,409);
+ assert.deepEqual(await save(change),two[0].value);
+ const revised=await spend();
+ assert.equal(revised.bills[0].version,2);
+ assert.equal(marketingPerformance(revised,'','','destination').totals.cpl,null);
+ assert.equal(marketingPerformance(revised,'Meta Ads','UK','pair').totals.cpl,20000);
+ assert.equal((await expenseMonth(owner,month)).totalMinor,1280050);
+ await assert.rejects(exportMarketing(owner,csvQuery(latest),refresh),status(409));
+ await assert.rejects(exportMarketing(owner,csvQuery(revised),async()=>({...owner,role:'manager'})),status(403));
+ const original=rows.get(bill.id).marketing;
+ for(const bad of ['{','null',JSON.stringify({...JSON.parse(original),v:7}),JSON.stringify({...JSON.parse(original),rows:[]})]){
+   rows.get(bill.id).marketing=bad;
+   await assert.rejects(spend(),status(409));
+ }
+ rows.get(bill.id).marketing=original;
+ await voidExpense(owner,bill.id,'Test void','PKR');
+ assert.equal((await spend()).voided,1);
+ assert.equal((await spend()).totalMinor,0);
+ assert.equal((await expenseMonth(owner,month)).budget.remainingMinor,2000000);
+ await assert.rejects(save(change),status(409));
+ await assert.rejects(save(proposal),status(409));
+ }
  }finally{
  globalThis.fetch=oldFetch;
  for(const k of Object.keys(process.env))if(!(k in oldEnv))delete process.env[k];

@@ -17,6 +17,7 @@ export async function checkFinance({ request, database, bucket, scan }) {
         Array.isArray(collection.$permissions) && collection.$permissions.length === 0;
       const fieldsReady = Object.entries(definition.fields).every(([key, expected]) => {
         const found = attributes.find(attribute => attribute.key === key);
+        if (name === 'expenses' && (key.startsWith('receipt') || key === 'reference' || key === 'marketing') && found?.required === true) return false;
         return found?.status === 'available' && found.type === (typeof expected === 'number' ? 'string' : expected) &&
           (typeof expected !== 'number' || found.size >= expected);
       });

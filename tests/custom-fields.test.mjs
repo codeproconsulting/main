@@ -25,3 +25,28 @@ test('duplicate stage decision respects required fields on the retained enquiry'
   await crm.reconcileDuplicateStage(manager,'source',fields);assert.equal(stores.leads.get('retained').stage,'Contacted');assert.equal(stores.leads.get('source').stage,'Contacted');
  }finally{delete process.env.CRM_DUPLICATE_FIELD_REVIEW_ENABLED;delete process.env.CRM_DUPLICATE_STAGE_REVIEW_ENABLED;}
 });
+
+test('create checks requirements and unifies imported stage aliases without changing the enquiry',async()=>{
+  const input={label:'Course type',kind:'text',choices:[],visibility:'all',requiredStages:['Converted']};
+  for(const variant of [{visibility:'managers'},{requiredStages:['Invalid']},{requiredStages:['New','New']},{requiredStages:null}]){
+    await assert.rejects(()=>api.createCustomDefinition(manager,{...input,...variant}),reject(400));
+  }
+  const {id}=await api.createCustomDefinition(manager,input);
+  const lead=stores.leads.get('lead-one');
+  lead.stage='converted';
+  assert.equal((await api.customFieldsFor(counselor,'lead-one')).missingCurrent,true);
+  await assert.rejects(()=>api.requireCustomFieldsForStage('lead-one','converted'),reject(400));
+  const def=stores.custom_field_definitions.get(id);
+  for(const saved of [['converted'],['converted','Converted']]){
+    def.requiredStages=JSON.stringify(saved);
+    assert.deepEqual((await api.listCustomDefinitions(manager))[0].requiredStages,['Converted']);
+    for(const spelling of ['Converted','converted']){
+      await assert.rejects(()=>api.requireCustomFieldsForStage('lead-one',spelling),reject(400));
+      await assert.rejects(()=>api.requireCustomFieldsForStage('lead-one','Contacted',spelling),reject(400));
+    }
+  }
+  assert.equal(lead.stage,'converted');
+  await api.setCustomFieldValue(counselor,'lead-one',{fieldId:id,definitionVersion:1,version:0,leadVersion:1,value:'Example'});
+  await api.requireCustomFieldsForStage('lead-one','Converted');
+  assert.equal((await api.customFieldsFor(counselor,'lead-one')).missingCurrent,false);
+});

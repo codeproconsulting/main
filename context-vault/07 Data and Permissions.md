@@ -1,8 +1,16 @@
 ---
 tags: [data, permissions, appwrite]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Data and permissions
+
+## 30 December · CEO records and performance totals
+
+The owner can access office money, campaign data and the funding register. Both owner and administrator may request team totals. Only the owner payload includes finance. Counsellor and editorial roles retain their existing access. Recheck the signed-in staff identity, role and active status before returning protected data. Staff hides the executive view in the background and requests a fresh report. It does not store the dashboard for offline browsing.
+
+`office_funding` is private. Require a valid positive PKR amount, a non-future receipt date, the reviewed version and an idempotency key. A correction retains the original entry and records its reason. Inconsistent currencies, invalid amounts or an incomplete ledger must withhold the result. Legacy GBP expenses before the selected month stay outside the PKR opening amount and are flagged. They are never converted automatically.
+
+The optional `expenses.marketing` attribute holds a versioned breakdown. Restrict edits and exports, validate the exact total against the paid bill, keep descriptions and notes out of diagnostic evidence and preserve ordinary receipt access. See [[Sessions/2026-12-29-marketing-cpl]] and [[Sessions/2026-12-30-ceo-dashboard]].
 
 29 December · [[Sessions/2026-12-29-cohort-readiness]] binds report comparisons to the actor and scope. Incomplete or changed selections cannot release a versioned CSV. The checklist file contains references and institution names, so Staff requires a trusted destination confirmation. Keep all report data out of offline storage.
 

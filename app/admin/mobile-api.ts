@@ -92,7 +92,10 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { appwrite, AppwriteError, configurationIssues, query } from "~/lib/appwrite.server";
 import { openStaffSession, staffForSession } from "./auth.server";
 import { boundedBody } from "~/lib/request-body.server";
-import { officeCurrency, canUseFinance, expenseYear, exportExpenseYear, exportExpenses, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, inspectExpenseSubmission, voidExpense, saveOfficeBudget } from "./finance.server";
+import {executiveReport} from './executive.server';
+import {changeFunding,officeLedger,fundingEnabled} from './office-ledger.server';
+import { readMarketing, saveMarketing, exportMarketing } from './marketing.server';
+import { marketingEnabled, officeCurrency, canUseFinance, expenseYear, exportExpenseYear, exportExpenses, expensePaymentMethods, expenseCategories, expenseMonth, recordExpense, inspectExpenseSubmission, voidExpense, saveOfficeBudget } from "./finance.server";
 import {allow,previewDuplicate, resolveDuplicate, moveDuplicateTask, reconcileDuplicateStage, reconcileDuplicatePriority, reconcileDuplicateFollowUp, moveDuplicateConsultation, moveDuplicateApplication, moveDuplicateAppointment, moveDuplicateDocument, repointDuplicateReference, recoverRecurringTask, linkedContactProfile, addNote, activityFor, activityHistoryPage, listStaff, createTask, changeTask, followUpFor, leadTaskPage,leadFor, leadsFor, queuePage, scopedQueue, taskPage, updateLead } from "./crm.server";
 import {unassignedClaimQueue,claimEnquiry} from "./lead-claim.server";
 import {noteHistory,correctNote} from "./note-revisions.server";
@@ -363,7 +366,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
       return reply({ schema: 1, release: await staffRelease() });
     }
     if ((params.resource === "finance" || params.resource?.startsWith("finance-") || params.resource?.startsWith("expense-receipt")) && officeCurrency() === "PKR" && request.headers.get("X-CRM-Finance-Client") !== "currency-aware-v1") { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance on this app version is unavailable while currency support is updated. Use the web workspace."},409); }
-    if ((params.resource === "finance" && request.method !== "GET" || params.resource === "finance-draft-inspect" || params.resource === "finance-filtered-export" || params.resource === "finance-month-export" || params.resource === "finance-year-export")) {
+    if ((params.resource === "finance" && request.method !== "GET" || params.resource === "finance-draft-inspect" || params.resource === "finance-funding" || params.resource === "finance-marketing" || params.resource === "finance-marketing-export" || params.resource === "finance-filtered-export" || params.resource === "finance-month-export" || params.resource === "finance-year-export")) {
       const expected = request.headers.get("X-CRM-Finance-Currency"), currency = officeCurrency();
       if ((expected && expected !== currency) || (currency === "PKR" && expected !== currency)) { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance currency changed. Reload before continuing."},409); }
     }
@@ -485,7 +488,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if(params.resource === "custom-field-settings"){
       if(process.env.CRM_CUSTOM_FIELDS_ENABLED!=="true"||process.env.CRM_MOBILE_CUSTOM_FIELD_SETTINGS_ENABLED!=="true")return reply({error:"Custom field settings are unavailable."},404);
-      const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);const fields=await listCustomDefinitions(staff);const current=await mobileStaff(request);if(current.$id!==staff.$id||!canManage(current))return reply({error:"Management access changed."},403);return reply({fields,stages});
+      const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);const fields=await listCustomDefinitions(staff);const current=await mobileStaff(request);if(current.$id!==staff.$id||!canManage(current))return reply({error:"Management access changed."},403);return reply({fields,stages:stageChoices,createWithStages:true});
     }
     if(params.resource === "lead-custom-fields"){
       if(process.env.CRM_CUSTOM_FIELDS_ENABLED!=="true"||process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED!=="true")return reply({error:"Custom fields are unavailable."},404);const staff=await mobileStaff(request);return reply(await customFieldsFor(staff,recordId(request,"lead")));
@@ -893,6 +896,21 @@ export function loader({ request, params }: LoaderFunctionArgs) {
         today: new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10),
       });
     }
+    if (params.resource === "executive") {
+      const refresh=()=>mobileStaff(request),actor=await refresh();
+      const period=new URL(request.url).searchParams.get("period")??"today";
+      if(period!=="today"&&period!=="month")return reply({error:"Invalid team period."},400);
+      return reply(await executiveReport(actor,refresh,period));
+    }
+    if (params.resource === "finance-funding") {
+      const refresh=()=>mobileStaff(request);
+      return reply(await officeLedger(await refresh(),new URL(request.url).searchParams.get("month")||"",refresh));
+    }
+    if (params.resource === "finance-marketing") {
+      const refresh=()=>mobileStaff(request);
+      const report=await readMarketing(await refresh(),new URL(request.url).searchParams.get('month')||'',refresh);
+      return reply({...report,nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==='true'});
+    }
     if (params.resource === "finance-month-export") {
       if(process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED!=="true")return reply({error:"Finance export is unavailable."},404);const refresh=()=>mobileStaff(request),staff=await refresh(),month=new URL(request.url).searchParams.get("month")||"";const result=await exportExpenses(staff,month,refresh);return reply({csv:await result.text()});
     }
@@ -901,12 +919,12 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     }
     if (params.resource === "finance-year") {
       const year = new URL(request.url).searchParams.get("year") || officeToday().slice(0,4);
-      const staff=await mobileStaff(request),report=await expenseYear(staff,year),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({...report,nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true"});
+      const staff=await mobileStaff(request),report=await expenseYear(staff,year),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({...report,marketingAvailable:marketingEnabled(),nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true"});
     }
     if (params.resource === "finance") {
       const staff = await mobileStaff(request);
       const month = new URL(request.url).searchParams.get("month") || officeToday().slice(0,7);
-      const report=await expenseMonth(staff,month),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({ ...report,paymentRecoveryAvailable:process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_PAYMENT_RECOVERY_QUEUE_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_RECOVERY_QUEUE_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true',nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true",draftAvailable:process.env.CRM_MOBILE_FINANCE_DRAFT_ENABLED==="true",filteredExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true"&&process.env.CRM_MOBILE_FINANCE_FILTERED_EXPORT_ENABLED==="true",receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
+      const report=await expenseMonth(staff,month),current=await mobileStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));return reply({ ...report,fundingAvailable:fundingEnabled()&&month<=officeToday().slice(0,7),marketingAvailable:marketingEnabled(),paymentRecoveryAvailable:process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_PAYMENT_RECOVERY_QUEUE_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_RECOVERY_QUEUE_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true',nativeExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true",draftAvailable:process.env.CRM_MOBILE_FINANCE_DRAFT_ENABLED==="true",filteredExportAvailable:process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED==="true"&&process.env.CRM_MOBILE_FINANCE_FILTERED_EXPORT_ENABLED==="true",receiptNativeAvailable:true, categories: expenseCategories, paymentMethods: expensePaymentMethods, submissionId: randomUUID() });
     }
     if(params.resource==="lead-activity-history"){
       const staff=await mobileStaff(request),result=await activityHistoryPage(staff,recordId(request),new URL(request.url).searchParams.get("after")||""),team=canManage(staff)?await listStaff():[],fresh=await mobileStaff(request);allow(fresh.$id===staff.$id&&(!canManage(staff)||canManage(fresh)));await leadFor(fresh,recordId(request));const names=new Map(team.map(person=>[person.$id,person.name]));
@@ -1022,7 +1040,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       return reply(await changeReminder(staff,reminderId(request),input));
     }
     if ((params.resource === "finance" || params.resource?.startsWith("finance-") || params.resource?.startsWith("expense-receipt")) && officeCurrency() === "PKR" && request.headers.get("X-CRM-Finance-Client") !== "currency-aware-v1") { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance on this app version is unavailable while currency support is updated. Use the web workspace."},409); }
-    if ((params.resource === "finance" && request.method !== "GET" || params.resource === "finance-draft-inspect" || params.resource === "finance-filtered-export" || params.resource === "finance-month-export" || params.resource === "finance-year-export")) {
+    if ((params.resource === "finance" && request.method !== "GET" || params.resource === "finance-draft-inspect" || params.resource === "finance-funding" || params.resource === "finance-marketing" || params.resource === "finance-marketing-export" || params.resource === "finance-filtered-export" || params.resource === "finance-month-export" || params.resource === "finance-year-export")) {
       const expected = request.headers.get("X-CRM-Finance-Currency"), currency = officeCurrency();
       if ((expected && expected !== currency) || (currency === "PKR" && expected !== currency)) { allow(canUseFinance(await mobileStaff(request))); return reply({error:"Finance currency changed. Reload before continuing."},409); }
     }
@@ -1431,7 +1449,7 @@ export function action({ request, params }: ActionFunctionArgs) {
       if(process.env.CRM_CUSTOM_FIELDS_ENABLED!=="true"||process.env.CRM_MOBILE_CUSTOM_FIELD_SETTINGS_ENABLED!=="true")return reply({error:"Custom field settings are unavailable."},404);
       if(request.method!=="POST")return reply({error:"Method not allowed."},405);const staff=await mobileStaff(request);if(!canManage(staff))return reply({error:"Management access required."},403);if(!isJson(request))return reply({error:"Expected JSON."},415);const raw=await(await boundedBody(request,16384,"Custom field settings")).text(),body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
       if(!body||typeof body!=="object"||Array.isArray(body))return reply({error:"Invalid field settings."},400);
-      if(body.action==='create'&&typeof body.label==='string'&&typeof body.kind==='string'&&typeof body.visibility==='string'&&Array.isArray(body.choices)){await createCustomDefinition(staff,{label:body.label,kind:body.kind,visibility:body.visibility,choices:body.choices});return reply({success:true});}
+      if(body.action==='create'&&typeof body.label==='string'&&typeof body.kind==='string'&&typeof body.visibility==='string'&&Array.isArray(body.choices)){await createCustomDefinition(staff,{label:body.label,kind:body.kind,visibility:body.visibility,choices:body.choices,requiredStages:body.requiredStages});return reply({success:true});}
       if(body.action==='edit'&&typeof body.id==='string'&&Number.isSafeInteger(body.version)&&typeof body.label==='string'&&typeof body.visibility==='string'&&Array.isArray(body.choices)&&Array.isArray(body.requiredStages)){await editCustomDefinition(staff,body.id,body.version,{label:body.label,visibility:body.visibility,choices:body.choices,requiredStages:body.requiredStages});return reply({success:true});}
       if(body.action==='toggle'&&typeof body.id==='string'&&Number.isSafeInteger(body.version)&&typeof body.active==='boolean'){await setCustomFieldActive(staff,body.id,body.version,body.active);return reply({success:true});}return reply({error:"Invalid field settings."},400);
     }
@@ -1899,6 +1917,34 @@ export function action({ request, params }: ActionFunctionArgs) {
       form.set("counselor", body.counselor ?? "");
       const saved = await recordConsultation(staff, id, form);
       return reply({ id: saved.$id });
+    }
+    if (params.resource === "finance-funding") {
+      if(request.method!=='POST')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),actor=await refresh();allow(canUseFinance(actor));
+      const raw=await (await boundedBody(request,4096,'Office funds')).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      return reply(await changeFunding(actor,body,refresh));
+    }
+    if(params.resource === 'finance-marketing-export'){
+      if(process.env.CRM_MOBILE_FINANCE_EXPORT_ENABLED!=='true')return reply({error:'Marketing export unavailable.'},404);
+      if(request.method!=='POST')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request),actor=await refresh();allow(canUseFinance(actor));
+      const raw=await (await boundedBody(request,2048,'Marketing export')).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      if(!body||typeof body!=='object'||Object.keys(body).sort().join(',')!=='currency,destination,month,platform,snapshot'||Object.values(body).some(v=>typeof v!=='string'))return reply({error:'Invalid export filters.'},400);
+      const result=await exportMarketing(actor,new URLSearchParams(body),refresh);
+      return reply({csv:await result.text()});
+    }
+    if (params.resource === "finance-marketing") {
+      if(request.method!=='POST')return reply({error:'Method not allowed.'},405);
+      if(!isJson(request))return reply({error:'Expected JSON.'},415);
+      const refresh=()=>mobileStaff(request), actor=await refresh();
+      allow(canUseFinance(actor));
+      const raw=await (await boundedBody(request,32768,'Marketing spend')).text();
+      const body=await Promise.resolve(raw).then(JSON.parse).catch(()=>null);
+      return reply(await saveMarketing(actor,body,refresh));
     }
     if (params.resource === "finance-draft-inspect") {
       if (process.env.CRM_MOBILE_FINANCE_DRAFT_ENABLED !== "true" || process.env.CRM_MOBILE_FINANCE_DRAFT_INSPECT_ENABLED !== "true") return reply({error:"Expense status checking is unavailable."}, 404);

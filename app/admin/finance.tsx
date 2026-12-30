@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { Form, Link, data, useActionData, useBlocker, useLoaderData, useNavigation } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { requireStaff, sameOrigin } from "./auth.server";
-import { officeCurrency, canUseFinance, expenseCategories, expensePaymentMethods, expenseMonth, recordExpense, inspectExpenseSubmission, voidExpense, saveOfficeBudget } from "./finance.server";
+import { officeCurrency, showFunding, marketingEnabled, canUseFinance, expenseCategories, expensePaymentMethods, expenseMonth, recordExpense, inspectExpenseSubmission, voidExpense, saveOfficeBudget } from "./finance.server";
 import { allow,field } from "./crm.server";
 import { ActionError, PageHeading, Submit } from "./ui";
 
@@ -14,7 +14,7 @@ const formatExpense = (amount: number, currency: "GBP" | "PKR") => new Intl.Numb
 export async function loader({ request }: LoaderFunctionArgs) {
   const month = new URL(request.url).searchParams.get("month") || officeToday().slice(0,7);
   const staff=await requireStaff(request),report=await expenseMonth(staff,month),current=await requireStaff(request);allow(current.$id===staff.$id&&canUseFinance(current));
-  return data({ ...report, paymentRecoveryAvailable:process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_PAYMENT_RECOVERY_QUEUE_ENABLED==='true', submissionId: randomUUID(), categories: expenseCategories, paymentMethods: expensePaymentMethods }, {
+  return data({ ...report, fundingAvailable:showFunding()&&month<=officeToday().slice(0,7), marketingAvailable:marketingEnabled(), paymentRecoveryAvailable:process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_PAYMENT_RECOVERY_QUEUE_ENABLED==='true', submissionId: randomUUID(), categories: expenseCategories, paymentMethods: expensePaymentMethods }, {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
@@ -35,7 +35,8 @@ export async function action({ request }: ActionFunctionArgs) {
     }
     else if (!intent) await recordExpense(staff, form);
     else throw new Response("Unknown finance action.", { status: 400 });
-    return data({ error: "", success: true, submissionId: "", uncertain:false, notice:"Finance saved." }, {headers:{"Cache-Control":"private, no-store"}});
+    const recordedMonth = intent ? "" : field(form, "spentOn", 10).slice(0,7);
+    return data({ error: "", success: true, submissionId: "", uncertain:false, recordedMonth, notice:intent ? "Finance saved." : `Expense recorded in ${recordedMonth}.` }, {headers:{"Cache-Control":"private, no-store"}});
   } catch (error) {
     if (error instanceof Response && [400, 409].includes(error.status)) {
       return data({ error: await error.text(), success: false, submissionId, uncertain:intent === "inspect" || (!intent && error.status === 409), notice:"" }, { status: error.status, headers:{"Cache-Control":"private, no-store"} });
@@ -64,7 +65,7 @@ function ExpenseEntry({formId,categories,paymentMethods,initial,uncertain,onDirt
         <label>Category<select name="category" value={fields.category} onChange={e=>update("category",e.target.value)}>{categories.map(category=><option key={category}>{category}</option>)}</select></label>
         <label>Paid to (optional)<input name="payee" maxLength={200} value={fields.payee} onChange={e=>update("payee",e.target.value)}/></label>
         <label>Payment method<select name="paymentMethod" value={fields.paymentMethod} onChange={e=>update("paymentMethod",e.target.value)}><option value="">Not recorded</option>{paymentMethods.map(method=><option key={method}>{method}</option>)}</select></label>
-        <label>Receipt or payment reference (optional)<input name="reference" maxLength={100} value={fields.reference} onChange={e=>update("reference",e.target.value)}/></label>
+        <label>Payment reference (optional)<input name="reference" maxLength={100} value={fields.reference} onChange={e=>update("reference",e.target.value)}/></label>
         <label>Date<input name="spentOn" type="date" required value={fields.spentOn} onChange={e=>update("spentOn",e.target.value)}/></label>
         <label>Amount in {currency}<input name="amount" inputMode="decimal" required maxLength={20} placeholder="0.00" value={fields.amount} onChange={e=>update("amount",e.target.value)}/></label>
       </fieldset>
@@ -73,12 +74,12 @@ function ExpenseEntry({formId,categories,paymentMethods,initial,uncertain,onDirt
   </>;
 }
 export default function Finance() {
-  const { month, currency, budget, expenses, totals, totalMinor, submissionId, categories, paymentMethods, paymentRecoveryAvailable } = useLoaderData<typeof loader>();
+  const { month, currency, budget, expenses, totals, totalMinor, submissionId, categories, paymentMethods, fundingAvailable, marketingAvailable, paymentRecoveryAvailable } = useLoaderData<typeof loader>();
   const result = useActionData<typeof action>();
   const [filters, setFilters] = useState<ExpenseFilters>({ search: "", category: "", paymentMethod: "", status: "all" });
   const [draft, setDraft] = useState<{ sourceId: string; fields: ReturnType<typeof copyExpenseDraft> }>();
   const [entryDirty,setEntryDirty] = useState(false);
-  useEffect(()=>{if(result?.success){setDraft(undefined);setEntryDirty(false);}},[result?.success]);
+  useEffect(()=>{if(result?.success){setDraft(undefined);setEntryDirty(false);}},[result]);
   const filtered = filterExpenses(expenses, filters);
   const formId = result && !result.success && result.submissionId ? result.submissionId : submissionId;
   return <div className="crm-finance">
@@ -87,11 +88,24 @@ export default function Finance() {
       <Link reloadDocument className="crm-button secondary" to={`/admin/finance.csv?month=${month}&currency=${currency}`}>Export month CSV</Link>
     </PageHeading>
     <ActionError error={result?.error}/>
-    {result?.success && <p className="crm-success" role="status">{result.notice}</p>}
-    <Form method="get" className="crm-filters"><fieldset disabled={Boolean(result?.uncertain)}><label>Month<input type="month" name="month" defaultValue={month} required/></label><button className="crm-button secondary">View month</button></fieldset></Form>
+    {result?.success && <p className="crm-success" role="status"><span>{result.notice}</span>
+      {"recordedMonth" in result && typeof result.recordedMonth === "string" && result.recordedMonth !== "" && result.recordedMonth !== month && <>{" "}
+        <Link to={"/admin/finance?month=" + result.recordedMonth}>View expenses for {result.recordedMonth}</Link>
+      </>}
+    </p>}
+    <Form method="get" className="crm-filters"><fieldset disabled={Boolean(result?.uncertain)}><label>Month<input key={month} type="month" name="month" defaultValue={month} required/></label><button className="crm-button secondary">View month</button></fieldset></Form>
+    {fundingAvailable && <Link className="marketing-link crm-panel" to={'/admin/finance/funds?month='+month}>
+       <span><strong>CEO funds</strong><small>Record money received or check the running PKR balance.</small></span>
+       <strong>View funds →</strong>
+    </Link>}
+    {marketingAvailable && <Link className="marketing-link crm-panel" to={'/admin/finance/marketing?month='+month}>
+      <span><strong>Marketing spend</strong><small>Add a bill or split an existing expense by platform and destination.</small></span>
+      <span><strong>{formatExpense(totals.find(t=>t.category==='Marketing')?.amountMinor??0,currency)}</strong><small>View cost per lead →</small></span>
+    </Link>}
     <div className="crm-two-col">
       <section id="expense-entry" className="crm-panel crm-padded"><h2>Record an expense</h2>
-        {draft && <p>New draft copied. Choose the payment date and review the amount. Reference and receipt must be supplied for the new payment.</p>}
+        {draft && <p>Choose a new date and review the amount. The original receipt and reference stay with the original expense.</p>}
+        <p>Receipts are optional. You can attach one to a saved expense later.</p>
         {draft && <button className="crm-button secondary" type="button" disabled={Boolean(result?.uncertain)} onClick={()=>{if(!entryDirty||window.confirm("Discard the current expense draft?")){setDraft(undefined);setEntryDirty(false);}}}>Clear copied draft</button>}
         <ExpenseEntry key={`${formId}:${draft?.sourceId ?? ""}`} formId={formId} categories={categories} paymentMethods={paymentMethods} initial={draft?.fields} uncertain={Boolean(result?.uncertain && result.submissionId === formId)} onDirtyChange={setEntryDirty} currency={currency}/>
 
@@ -101,9 +115,9 @@ export default function Finance() {
       </section>
     </div>
     <section className="crm-panel crm-padded">
-      <h2>Monthly office budget</h2>
+      <h2>Monthly office budget (optional)</h2><p>A spending target only. Money received from the CEO is recorded separately.</p>
       {entryDirty&&<p>Save or clear the expense draft before changing the budget or voiding an expense.</p>}
-      {budget ? <p>{formatExpense(Number(budget.amountMinor),currency)} budget · {formatExpense(Math.abs(budget.remainingMinor),currency)} {budget.remainingMinor < 0 ? "over budget" : "remaining"}</p> : <p>No budget set for {month}.</p>}
+      {budget ? <p>{formatExpense(Number(budget.amountMinor),currency)} budget · {formatExpense(Math.abs(budget.remainingMinor),currency)} {budget.remainingMinor < 0 ? "over target" : "to target"}</p> : <p>No budget set for {month}.</p>}
       <Form method="post" className="crm-form" key={`${month}:${budget?.version ?? 0}`}><input type="hidden" name="currency" value={currency}/><fieldset disabled={Boolean(result?.uncertain)||entryDirty}>
         <input type="hidden" name="intent" value="budget"/>
         <input type="hidden" name="month" value={month}/>
@@ -134,7 +148,7 @@ export default function Finance() {
       </details>
       {filtered.rows.length ? <div className="crm-table-wrap"><table className="crm-table">
         <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Payment</th><th>Amount</th><th>Status</th></tr></thead>
-        <tbody>{filtered.rows.map(expense => <tr key={expense.id}><td>{expense.spentOn}</td><td>{expense.description}</td><td>{expense.category}</td><td>{expense.payee || "Not recorded"}<small>{expense.paymentMethod}</small><small>{expense.reference}</small></td><td>{formatExpense(Number(expense.amountMinor),currency)}</td><td><a href="#expense-entry" onClick={event => {if(result?.uncertain || (entryDirty&&!window.confirm("Discard the current expense draft?"))){event.preventDefault();return;}setDraft({sourceId:expense.id,fields:copyExpenseDraft(expense)});setEntryDirty(true);}}>Copy as new expense</a><br/><Link to={`/admin/finance/${expense.id}/receipt`}>Receipt</Link>{expense.voidedAt ? <>
+        <tbody>{filtered.rows.map(expense => <tr key={expense.id}><td>{expense.spentOn}</td><td>{expense.description}</td><td>{expense.category}</td><td>{expense.payee || "Not recorded"}<small>{expense.paymentMethod}</small><small>{expense.reference}</small></td><td>{formatExpense(Number(expense.amountMinor),currency)}</td><td><a href="#expense-entry" onClick={event => {if(result?.uncertain || (entryDirty&&!window.confirm("Discard the current expense draft?"))){event.preventDefault();return;}setDraft({sourceId:expense.id,fields:copyExpenseDraft(expense)});setEntryDirty(true);}}>Copy as new expense</a><br/><Link to={`/admin/finance/${expense.id}/receipt?month=${month}`}>Receipt (optional)</Link>{expense.voidedAt ? <>
             <strong>Voided</strong><p>{expense.voidReason}</p>
           </> : <details><summary>Void expense</summary><Form method="post" className="crm-form"><input type="hidden" name="currency" value={currency}/><fieldset disabled={Boolean(result?.uncertain)||entryDirty}>
             <input type="hidden" name="intent" value="void"/>

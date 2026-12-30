@@ -145,7 +145,9 @@ try {
   const form = page.locator('form').filter({ has: page.locator('select[name=owner]') });
   await form.locator('select[name=owner]').selectOption('sample-owner');
   await form.locator('textarea[name=reason]').fill('Fictional reassignment for the workload check');
-  await form.getByRole('button', { name: 'Save changes' }).click();
+  const save = form.getByRole('button', { name: 'Save changes' });
+  await save.focus();
+  await save.press('Enter');
   await page.locator('.crm-success[role=status]').first().waitFor();
   await link(/Back to owner enquiries/).click();
   const moved = page.getByText(/That enquiry is no longer on this page/);

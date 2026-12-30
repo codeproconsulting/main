@@ -1,8 +1,16 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Deployment
+
+## 30 December · PKR and release order
+
+Read [Finance cutover](../deploy/FINANCE-PKR.md), [delivery](../deploy/DELIVERY.md) and [Staff release](../deploy/STAFF-ANDROID.md). The candidate changes the unset currency default. Verify the target's actual units, unconfirmed writes, drafts, backup recovery and rollback before changing any service. Keep existing GBP explicit until its owner approves the PKR transition. Never relabel historical data.
+
+The read-only commands `npm run finance:funding-schema` and `npm run finance:marketing-schema` describe separate additive prerequisites. Exit 2 identifies a missing addition and 1 stops for investigation. Check existing Finance and the funding group independently. A source push does not authorise an apply, feature activation, service restart, release promotion, import or OTA. Require separate approval for each target operation.
+
+Rehearse disposable PKR data, role boundaries, transfers, receipt-free expenses, campaign attribution and rollback. Release the reviewed CRM and Staff API before distributing the matching Staff update. Verify the read-only edge and authenticated dashboard checks at the target with private input. See [[Changes/2026-12-30]] for local evidence.
 
 29 December · [[Sessions/2026-12-29-cohort-readiness]] needs separate flag, index, load and audit checks for each report. See [deployment notes](../deploy/CRM-DEPLOYMENT.md). Keep old-client reads working and release the server before Staff. No schema, worker, live configuration or app publication changed.
 

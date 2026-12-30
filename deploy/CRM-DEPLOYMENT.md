@@ -379,7 +379,9 @@ Run `node --test tests/reminder-email-pilot.test.mjs` from the release checkout.
 
 ### Office expense register
 
-Owner access only. Apply and verify the private collection before deploying the server.
+Owner access only. Follow [PKR, CEO funds and marketing](FINANCE-PKR.md) before updating an existing service. This revision defaults to PKR. Verify the old currency, stored history, drafts and approved private schema before deployment. Finance stays with the owner role on both platforms. The ordinary administrator receives team activity only. An optional expense receipt can be attached after recording.
+
+For an existing Finance installation use the scoped `npm run finance:funding-schema` and `npm run finance:marketing-schema` checks in that guide. The broader expenses setup below is for initial provisioning and can add several attributes.
 
 ```sh
 node scripts/setup-appwrite.mjs --only=expenses
@@ -387,13 +389,13 @@ node scripts/setup-appwrite.mjs --only=expenses --apply
 node scripts/verify-appwrite.mjs --only=expenses
 ```
 
-Runtime access must allow expense document read/write. Test an owner recording a synthetic GBP expense, retry the same submission, verify monthly totals and deny an ordinary admin/counselor. Verify both website and mobile access after the server rollout. The native owner must sign in again for the updated role claim used to display Finance. Server authorization always reads current staff access. Finance data is online-only on mobile. To correct an entry, void it with a reason and record a replacement. Provision optional voidedAt, voidedBy and voidReason fields using scoped expenses setup first. Voided entries stay visible and are excluded from totals. If the void outcome is uncertain, reconcile the expense fields before releasing the retained expense/staff-access locks. Preserve the same form after an uncertain save to avoid duplicate entry.
+Runtime access must allow expense document read/write. In a disposable target test an owner recording a synthetic PKR expense, retry the same submission, verify monthly totals and deny an ordinary admin/counselor. Verify both website and mobile access after the server rollout. The native owner must sign in again for the updated role claim used to display Finance. Server authorization always reads current staff access. Staff keeps the CEO report and funds register online only. Optional device summaries and unsubmitted expense drafts remain separate from online totals. To correct an entry, void it with a reason and record a replacement. Provision optional voidedAt, voidedBy and voidReason fields using scoped expenses setup first. Voided entries stay visible and are excluded from totals. If the void outcome is uncertain, reconcile the expense fields before releasing the retained expense/staff-access locks. Preserve the same form after an uncertain save to avoid duplicate entry.
 
 The owner can download the selected month using **Export month CSV** in Finance. The export includes voided rows with status and reason. Test CSV escaping, refreshed owner access, and activities write access before release.
 
 ### Monthly office budgets
 
-Run scoped `expense_budgets` setup and verification before enabling owner budget entry. Confirm private collection permissions. Runtime needs document read/write on that collection and activities write for budget change intents. Each month has one GBP budget. The displayed balance subtracts active expense totals and shows over-budget spending as a positive overage. Budget changes never prevent recording expenses. Verify stale-version rejection and a repeated save before release. An uncertain write retains budget/staff locks for operator reconciliation.
+Run scoped `expense_budgets` setup and verification before enabling owner budget entry. Confirm private collection permissions. Runtime needs document read/write on that collection and activities write for budget change intents. A month can have one optional PKR spending target. The budget comparison subtracts active expenses. Only dated CEO funding and expenses determine actual funds left. Budget changes never prevent recording expenses. Verify stale-version rejection and a repeated save before release. An uncertain write retains budget/staff locks for operator reconciliation.
 
 Optional expense payment details require payee (200), paymentMethod (30) and reference (100) string attributes. Run scoped expenses setup before release. Verify an older record and an entry with a supplier/payment reference in the web list and CSV.
 

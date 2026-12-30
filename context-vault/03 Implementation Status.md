@@ -1,8 +1,14 @@
 ---
 tags: [status, verification]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Implementation status
+
+## 30 December · Verified locally
+
+[[Sessions/2026-12-30-ceo-dashboard|CEO and team dashboards]], [[Sessions/2026-12-29-marketing-cpl|marketing costs]] and [[Sessions/2026-12-29-settings-review|settings review]] passed the combined checkpoint. A receipt and payment reference are optional. PKR is the default for new Finance records. Both clients distinguish a monthly spending target from received cash.
+
+The local run passed 1,292 CRM tests, 772 Staff tests, 16 delivery service tests, 23 paired stages and 476 browser views. Android and iOS exports passed. Android API 36 ran the sample transfer and receipt-free expense, with both balances checked on the web. [[Changes/2026-12-30]] describes the earlier failures and fixes. Staff source is on its main branch at `fa41065`. This evidence does not establish a production migration, a signed pilot or an installed update.
 
 29 December · [[Sessions/2026-12-29-cohort-readiness]] passed local service, browser, Staff and emulator checks. Staff source `1e99a28` is on GitHub. Live feature flags, a signed handset pilot and production release remain unverified.
 

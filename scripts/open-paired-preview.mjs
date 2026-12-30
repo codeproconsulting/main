@@ -124,6 +124,7 @@ async function openWeb() {
   const child = start('Web CRM', process.execPath, [resolve(root, 'tests/helpers/paired-preview.mjs'),
     ...(process.argv.includes('--task-pages') ? ['--task-pages'] : []),
     ...(process.argv.includes('--case-pages') ? ['--case-pages'] : []),
+    ...(process.argv.includes('--screen-review') ? ['--screen-review'] : []),
     ...(process.argv.includes('--cohort-pages') ? ['--cohort-pages'] : []),
     ...(process.argv.includes('--review-pages') ? ['--review-pages'] : []),
     ...(process.argv.includes('--report-pages') ? ['--report-pages'] : []),
@@ -180,7 +181,8 @@ async function openAndroid() {
     ]);
     started = true;
   }
-  const expo = start('Expo', process.execPath, [resolve(mobile, 'scripts/paired-preview.mjs')], {
+  const expo = start('Expo', process.execPath, [resolve(mobile, 'scripts/paired-preview.mjs'),
+    ...(process.argv.includes('--screen-review') ? ['--screen-review'] : [])], {
     cwd: mobile,
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
   });

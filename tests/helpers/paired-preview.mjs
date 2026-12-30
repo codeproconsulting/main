@@ -362,6 +362,26 @@ async function runPreview(port, rehearseCsv = false) {
     }
   }
   const connection = previewConnection();
+  const screenReview=Boolean(process.send) && process.argv.includes('--screen-review');
+  if(screenReview){
+    for(const name of ['custom_field_definitions','lead_custom_values','message_templates','document_checklist_templates',
+        'partner_directory','case_document_checklists','document_version_chains','case_tracking_details','lead_qualification',
+        'lead_communication','first_contact_projection']) stores[name]??=new Map();
+    const seed=(collection,$id,value)=>stores[collection].set($id,{$id,version:1,active:true,...value});
+    const day=new Date(Date.now()+5*3600000).toISOString().slice(0,10);
+    seed('office_funding','e'.repeat(32),{receivedOn:day,amountMinor:'3500000',currency:'PKR',note:'Office transfer',recordedBy:'sample-owner'});
+    for(const [id,event] of ['Follow-up completed','Follow-up created','Lead updated','Note added','Follow-up change requested'].entries())
+      seed('activities','team-sample-'+id,{$createdAt:new Date().toISOString(),actor:'sample-counselor',entityId:'enquiry-A',entityType:'lead',event,details:'{}'});
+    seed('partner_directory','example-college',{name:'North College',country:'Italy',kind:'university',requirements:'Confirm the course language.'});
+    seed('partner_directory','archive-college',{name:'North College of International Studies',country:'Germany',kind:'university',requirements:'Confirm the academic transcript.',active:false});
+    seed('document_checklist_templates','training-a',{name:'Study evidence',kind:'Education',country:'Italy',categories:JSON.stringify(['Passport','Transcript'])});
+    seed('document_checklist_templates','training-b',{name:'Travel documents',kind:'Immigration',country:'United Arab Emirates',categories:JSON.stringify(['Passport']),active:false});
+    seed('message_templates','training-a',{title:'Course guidance',channel:'email',templateFormat:'fields-v1',body:'Hello {{name}},\nWhich course in {{country}} would you like to discuss?'});
+    seed('message_templates','training-b',{title:'Appointment reminder',channel:'sms',body:'Please confirm your preferred time.',active:false});
+    seed('custom_field_definitions','training-a',{label:'Course language',kind:'select',visibility:'all',options:JSON.stringify(['English','German','Italian']),requiredStages:JSON.stringify(['Converted','converted'])});
+    seed('custom_field_definitions','training-b',{label:'Internal notes',kind:'text',visibility:'managers',options:'[]',requiredStages:'[]',active:false});
+    for(const key of ['enquiry-A','enquiry-B'])stores.leads.get(key).contactGroup='sample-group';
+  }
   const provider = previewAppwrite({
     stores,
     authUsers,
@@ -404,6 +424,17 @@ async function runPreview(port, rehearseCsv = false) {
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
       ...previewFeatures(),
+      ...(process.send && process.argv.includes('--funding-rehearsal') && {
+        CRM_OFFICE_FUNDING_ENABLED: 'true', CRM_MARKETING_SPEND_ENABLED: 'true',
+      }),
+      ...(screenReview && Object.fromEntries(['OFFICE_FUNDING','MARKETING_SPEND','CASE_CHECKLISTS','MOBILE_CASE_CHECKLISTS','MOBILE_CHECKLIST_TEMPLATE_SETTINGS',
+        'MOBILE_PARTNER_SETTINGS','PARTNER_DIRECTORY','MOBILE_PARTNER_DIRECTORY','CUSTOM_FIELDS','MOBILE_CUSTOM_FIELD_SETTINGS',
+        'MOBILE_CUSTOM_FIELDS','MESSAGE_TEMPLATES','MOBILE_MESSAGE_TEMPLATE_SETTINGS','MESSAGE_FIELDS','MOBILE_MESSAGE_TEMPLATES',
+        'DOCUMENT_VERSIONING','DOCUMENT_READINESS_REPORT','MOBILE_DOCUMENT_READINESS_REPORT','APPLICATION_COHORTS',
+        'MOBILE_APPLICATION_COHORTS','COHORT_CONVERSION','MOBILE_COHORT_CONVERSION','STAGE_AGE_REPORT','MOBILE_STAGE_AGE_REPORT',
+        'LEAD_QUALIFICATION','FIRST_CONNECTED_PROJECTION','LOST_REASON_REPORT','MOBILE_LOST_REASON_REPORT','MOBILE_TEAM_LOST_REASON_REPORT','PERSONAL_CONSULTATIONS',
+        'PERSONAL_CONSULTATION_SUMMARY','TASK_DETAILS','APPOINTMENT_ATTENDEES','MOBILE_APPOINTMENT_ATTENDEES',
+        'APPOINTMENT_SERVICE_TYPE','MOBILE_APPOINTMENT_SERVICE_TYPE'].map(name=>['CRM_'+name+'_ENABLED','true']))),
       ...(cohortPages&&{CRM_COHORT_CONVERSION_ENABLED:'true',CRM_MOBILE_COHORT_CONVERSION_ENABLED:'true',
         CRM_APPLICATION_COHORTS_ENABLED:'true',CRM_MOBILE_APPLICATION_COHORTS_ENABLED:'true',
         CRM_DOCUMENT_READINESS_REPORT_ENABLED:'true',CRM_MOBILE_DOCUMENT_READINESS_REPORT_ENABLED:'true',

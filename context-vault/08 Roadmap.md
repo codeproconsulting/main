@@ -1,8 +1,12 @@
 ---
 tags: [roadmap, implementation]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Roadmap
+
+## 30 December · After the CEO dashboard
+
+Local work on the dashboard, funding register, PKR entry, campaign spend and settings review passed. Preserve the external checks in [[06 Deployment]]. The next bounded UI review is W075, the Resend delivery report in [[Web UI Redesign]]. Inspect existing behaviour and tests first. Keep any rehearsal local and avoid new delivery attempts, live workers or changes to provider configuration. Reopen target data work only with the evidence in [[Session Wall]].
 
 29 December · [[Sessions/2026-12-29-cohort-readiness]] covers W060–W062 and M027–M029. The next configuration review covers checklist, communication and field definitions. Follow [[Session Wall]] for exact scope.
 

@@ -1,9 +1,11 @@
 ---
 title: ProConsulting Context Vault
 tags: [proconsulting, context, index]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # ProConsulting context vault
+
+30 December · [[Sessions/2026-12-30-ceo-dashboard|CEO dashboard and office funds]] connects lead counts and counsellor activity to the first tab. Only the owner sees PKR cash. [[Sessions/2026-12-29-marketing-cpl|Monthly advertising]] and [[Sessions/2026-12-29-settings-review|Staff interface and settings]] share this checkpoint. Start with [[Session Wall]] for the next step. See [operator instructions](../deploy/FINANCE-PKR.md) before any server change.
 
 29 December · [[Sessions/2026-12-29-cohort-readiness|Cohorts and readiness]] connects the two creation reports and application evidence. Use [[Session Wall]] to resume.
 

@@ -29,7 +29,12 @@ const privateNoStore = (headers) => {
     : 'expected private, no-store caching';
 };
 
-export async function checkCrmEdge({ request = fetch, finance = false, staff = false } = {}) {
+export async function checkCrmEdge({
+  request = fetch,
+  finance = false,
+  staff = false,
+  dashboard = false,
+} = {}) {
   const mobile = (headers) =>
     headers.get('content-type')?.startsWith('application/json')
       ? privateNoStore(headers)
@@ -70,17 +75,12 @@ export async function checkCrmEdge({ request = fetch, finance = false, staff = f
           ),
         ]
       : []),
-    ...(finance
-      ? ['finance', 'finance-year'].map((resource) =>
-          check(
-            request,
-            'Anonymous ' + resource + ' API',
-            origin + '/admin/mobile/v1/' + resource,
-            401,
-            mobile,
-          ),
-        )
-      : []),
+    ...[
+      ...(finance ? ['finance', 'finance-year'] : []),
+      ...(dashboard ? ['executive', 'finance-funding', 'finance-marketing'] : []),
+    ].map((resource) =>
+      check(request, 'Anonymous ' + resource + ' API', origin + '/admin/mobile/v1/' + resource, 401, mobile),
+    ),
   ]);
 }
 
@@ -88,6 +88,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const results = await checkCrmEdge({
     finance: process.argv.includes('--finance'),
     staff: process.argv.includes('--staff'),
+    dashboard: process.argv.includes('--dashboard'),
   });
   for (const { label, issue } of results)
     console[issue ? 'error' : 'log'](label + ': ' + (issue || 'passed'));

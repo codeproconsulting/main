@@ -11,6 +11,9 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
+| CRM-CEO-FUNDING-01 | [[Sessions/2026-12-30-ceo-dashboard]] | Verified locally. Team activity on both first tabs, PKR transfers, running balance and optional receipts. Target currency, private schema and signed rollout remain separate. |
+| CRM-MARKETING-CPL-01 | [[Sessions/2026-12-29-marketing-cpl]] | Verified locally. Backdated bills, split spend, channel and destination reporting, weighted CPL and CSV. Target attribute and activation remain pending. |
+| CRM-SETTINGS-REVIEW-01 | [[Sessions/2026-12-29-settings-review]] | Verified locally. W072–W074 and M031–M034, protected definitions and directory return. Interactive review covers all mobile screen families. W075 is a separate review. |
 | CRM-COHORT-READINESS-01 | [[Sessions/2026-12-29-cohort-readiness]] | Local checks passed for W060–W062 and M027–M029. Current conversion, application cohorts, page-level readiness and versioned CSV. Signed pilot and target verification remain separate. |
 | CRM-WORKLOAD-RETURN-01 | [[Sessions/2026-12-29-workload-return]] | Passed locally. Workload transfer and return, stable edit age and stage evidence. Server checks and a signed handset pilot remain separate. |
 | CRM-OPERATIONAL-REPORTS-01 | [[Sessions/2026-12-29-operational-reports]] | Passed locally. Scoped UTC creation periods, contact evidence, intake, current loss reasons and compared CSV downloads. Live gates and signed pilot pending. |

@@ -1,5 +1,13 @@
 # ProConsulting • Web interface specification
 
+## Overview, Finance and settings · 30 December
+
+W004 starts with [[Sessions/2026-12-30-ceo-dashboard|role-specific management summaries]]. Show total leads, new leads and unassigned counts. The period switch changes activity and intake only. Keep the owner cash calculation beside the lead totals, then show the counsellor table before routine tasks. At narrow widths stack measures with labels. Keep the team dashboard free of owner financial data. Retain the personal landing for counsellors.
+
+W005–W007 include the dated register at `/admin/finance/funds` and the [monthly marketing report](../deploy/FINANCE-PKR.md) at `/admin/finance/marketing`. Review cash before recording it. Expense evidence is optional and the monthly spending target never determines cash. Preserve source expense totals when a charge is split. Keep the selected period and the route back to the ledger visible.
+
+W072–W074 use [[Sessions/2026-12-29-settings-review|the settings review workflow]]. Show the directory first, protect unsaved input, review one change, and distinguish a confirmed save, a conflict and an uncertain reply.
+
 29 December · W060–W062 in [[Sessions/2026-12-29-cohort-readiness]] share a UTC period comparison, complete-scan CSV checks and fixed readiness return routes. Review the current period and selected application at narrow widths.
 
 29 December · W056–W059 in [[Sessions/2026-12-29-workload-return]] use owner pages, a separate unassigned queue, a stable edit cutoff and stage evidence. Keep the selected row reachable by keyboard, show an explicit moved result, and preserve Previous on empty pages. The scope and summary must remain visible before the drill-through.
@@ -235,7 +243,7 @@ Statuses are planned, baseline captured, implemented, visually checked, interact
 | **W001** · `/admin/login` | Frame · Recognise | Logo → username or email → password → sign in → recovery guidance | When setup is unavailable replace submit with the existing explanation. Check pasted credentials, invalid response and return to the correct field. |
 | **W002** · `/admin/logout` | Frame · Prevent | Account identity → sign out → signed-out destination | POST only. Trigger by keyboard. Do not let a prefetched link end a session or let stale content remain on screen. |
 | **W003** · `/admin` | Frame · Navigate | Brand → permitted groups → current location → account | At short height scroll to the final item. Close collapsed menu with Escape. Verify a restricted account has no privileged destination flash. |
-| **W004** · `/admin/` | Queue · Choice | Work due → scheduled items → reminders → existing summaries | Make overdue text visible before the first row action. Hide no unread reminder when the schedule is empty. Test a long staff name. |
+| **W004** · `/admin/` | Queue · Choice | Owner or admin summary where allowed → work due → scheduled items → reminders | Make overdue text visible before the first row action. Hide no unread reminder when the schedule is empty. Test a long staff name. |
 
 Root error boundary in app/root.tsx needs a short heading, safe explanation and permitted return path. Preserve status codes. Do not expose stack traces or record data. Check anonymous and expired staff routes separately.
 
@@ -278,8 +286,8 @@ Synthetic geometry only. Actual controls follow current capabilities. Give ledge
 
 | ID and destination | Layout and principle | Reading and action order | Exception to demonstrate |
 |---|---|---|---|
-| **W005** · `/admin/finance` | Ledger · Compare | Month and full spend → budget → applied subset → entries → breakdown | Open #expense-entry directly. Pair spentOn with amount, description with category, payee with method, then reference. Preserve inspection after uncertain save. Never offer edit as a replacement for void. |
-| **W006** · `/admin/finance-year` | Ledger · Compare | Year → active spend → month, spend, budget, balance and entries → export | Read across a month at 200% zoom. Check missing budget, zero balance, overrun and December crossing. Match yearly CSV to selected year. |
+| **W005** · `/admin/finance` | Ledger · Compare | Month and full spend → CEO funds and marketing when active → optional target → filtered entries → breakdown | Open #expense-entry directly. Pair spentOn with amount, description with category, payee with method, then reference. Preserve inspection after uncertain save. Never offer edit as a replacement for void. |
+| **W006** · `/admin/finance-year` | Ledger · Compare | Year → active spend → month, spend, optional target, marketing and entries → export | Read across a month at 200% zoom. Check missing budget, zero balance, overrun and December crossing. Match yearly CSV to selected year. |
 | **W007** · `/admin/finance/:id/receipt` | File · Prevent | Expense identity → existing private attachment or file chooser → download or attach | Do not add remove or replace. Cancel local selection and verify the stored file remains distinct. Access denial hides the download. |
 | **W008** · `/admin/leads/:id/payments` | Review · Feedback | Lead → reference and status → status history → proposed status and reason → evidence | Show the affected reference above its own submit. Paginate history independently. Test attempts with missing confirmation and read-only evidence. |
 | **W009** · `/admin/payment-recovery` | Queue · Recognise | Pending evidence scope → entries → open enquiry payments → queue page | Preserve separate empty-page state. Follow a row into payments and back. Never add release, approval or reconciliation buttons. |

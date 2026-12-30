@@ -1,8 +1,16 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Architecture
+
+## 30 December · First-tab reporting and the office ledger
+
+[[Sessions/2026-12-30-ceo-dashboard]] uses the same server calculation for CRM Overview and Staff Today. The executive report accepts today or month in Pakistan office time. It counts all, newly created and currently unassigned leads. Assignment is a current count across stages. Recorded follow-ups, notes and edits use the lead activity actor. Consultations use the credited counsellor and meeting date. A partial source cannot silently report zero. The current owner also gets a separate monthly cash summary. No cash is requested or returned for ordinary administrators.
+
+Opening cash equals earlier active PKR receipts from the CEO less earlier active PKR expenses. Add valid transfers in the selected month and subtract its active expenses through today or the historical month end. A negative result is a shortfall. A spending target never contributes to cash. Both clients read the same register and preserve the original entry when voiding with a reason.
+
+[[Sessions/2026-12-29-marketing-cpl|Campaign costs]] live on existing expense records. A platform allocation changes attribution only. Updating the breakdown does not create a second expense. [[Sessions/2026-12-29-settings-review|Settings review]] keeps one draft and compares it with the current definition before committing.
 
 29 December · [[Sessions/2026-12-29-cohort-readiness]] uses one UTC creation window for current-stage and application counts. The readiness report loads a bounded application page and rechecks access, checklists, scans and superseded documents. The server compares current aggregates against the selected version before issuing a file.
 

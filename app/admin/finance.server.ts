@@ -11,12 +11,14 @@ export type Expense = { $id: string; description: string; category: string; spen
 export const canUseFinance = (staff: Staff) => staff.active && staff.role === "owner" && !staff.revocationPending;
 
 type OfficeBudget = { month: string; amountMinor: string; version: number; updatedBy: string; currency?: string };
-// PKR remains opt-in until both clients and the optional budget attribute are deployed.
+// Unconfigured offices use PKR. GBP is only an explicit legacy deployment setting.
 export function officeCurrency(): "GBP" | "PKR" {
- const currency = process.env.CRM_OFFICE_CURRENCY || "GBP";
+ const currency = process.env.CRM_OFFICE_CURRENCY ?? "PKR";
  if (currency !== "GBP" && currency !== "PKR") throw new Response("Office currency configuration needs review.", {status:503});
  return currency;
 }
+export const showFunding = () => process.env.CRM_OFFICE_FUNDING_ENABLED === "true" && officeCurrency() === "PKR";
+export const marketingEnabled = () => process.env.CRM_MARKETING_SPEND_ENABLED === "true" && officeCurrency() === "PKR";
 export function assertOfficeCurrency(expected: string | null | undefined) {
  const currency = officeCurrency();
  if ((expected && expected !== currency) || (currency === "PKR" && expected !== currency)) throw new Response("Finance currency changed. Reload before continuing.", {status:409});
@@ -66,7 +68,7 @@ export async function saveOfficeBudget(staff: Staff, month: string, amount: stri
   }));
 }
 
-function expenseSubmission(staff: Staff, form: FormData) {
+export function expenseSubmission(staff: Staff, form: FormData) {
   const currency = assertOfficeCurrency(field(form, "currency", 3));
   const submissionId = field(form, "submissionId", 36);
   const description = field(form, "description", 500);
@@ -144,18 +146,19 @@ export async function voidExpense(staff: Staff, id: string, reason: string, expe
   }));
 }
 
-export async function expenseMonth(staff: Staff, month: string) {
+export async function readExpenseMonth(staff: Staff, month: string, withMarketing = false) {
   allow(canUseFinance(staff));
   allow(canUseFinance(await getDocument<Staff>("staff", staff.$id)));
   if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)) throw new Response("Choose a valid month.", { status: 400 });
   const start = month + "-01";
   const next = month.slice(5) === "12" ? String(Number(month.slice(0, 4)) + 1) + "-01-01"
     : month.slice(0, 5) + String(Number(month.slice(5)) + 1).padStart(2, "0") + "-01";
-  const { documents } = await listDocuments<Expense>("expenses", [
+  const { documents,total } = await listDocuments<Expense & {marketing?:string}>("expenses", [
     query("greaterThanEqual", "spentOn", [start]), query("lessThan", "spentOn", [next]),
     query("orderDesc", "spentOn"), query("orderDesc", "$id"), query("limit", undefined, [1001]),
-    query("select", undefined, ["$id", "description", "category", "spentOn", "amountMinor", "currency", "voidedAt", "voidReason", "payee", "paymentMethod", "reference"]),
+    query("select", undefined, ["$id", "description", "category", "spentOn", "amountMinor", "currency", "voidedAt", "voidReason", "payee", "paymentMethod", "reference", ...(withMarketing?["marketing"]:[])]),
   ]);
+  if (total!==documents.length) throw new Response('The expense list is incomplete. Review the month before continuing.',{status:409});
   if (documents.length > 1000) throw new Response("This month exceeds the 1,000 expense view limit.", { status: 400 });
   const currency = officeCurrency();
   if (documents.some(row => row.currency !== currency || !/^[1-9]\d{0,8}$/.test(row.amountMinor) || !expenseCategories.includes(row.category))) {
@@ -167,6 +170,11 @@ export async function expenseMonth(staff: Staff, month: string) {
   validateBudgetCurrency(budget, currency);
   const totalMinor = totals.reduce((sum, row) => sum + row.amountMinor, 0);
   allow(canUseFinance(await getDocument<Staff>("staff", staff.$id)));
+  return {documents,currency,totals,budget,totalMinor};
+}
+
+export async function expenseMonth(staff:Staff,month:string){
+  const {documents,currency,totals,budget,totalMinor}=await readExpenseMonth(staff,month);
   return { month, currency, budget: budget ? {
     amountMinor: budget.amountMinor, version: budget.version, remainingMinor: Number(budget.amountMinor) - totalMinor,
   } : null, expenses: documents.map(({ $id, description, category, spentOn, amountMinor, currency, voidedAt, voidReason, payee, paymentMethod, reference }) =>
@@ -204,7 +212,7 @@ export async function expenseYear(staff: Staff, year: string) {
   allow(canUseFinance(staff));
   if (!/^[1-9]\d{3}$/.test(year) || year === "9999") throw new Response("Enter a year from 1000 to 9998.", { status:400 });
   const currency = officeCurrency();
-  const months: { month: string; spentMinor: number; budgetMinor: number | null; remainingMinor: number | null; activeCount: number; voidedCount: number }[] = [];
+  const months: { month: string; marketingMinor: number; spentMinor: number; budgetMinor: number | null; remainingMinor: number | null; activeCount: number; voidedCount: number }[] = [];
   const categoryTotals = expenseCategories.map(category => ({ category, amountMinor:0 }));
   for (let start = 1; start <= 12; start += 3) {
     const batch = await Promise.all([start, start + 1, start + 2].map(month =>
@@ -213,6 +221,7 @@ export async function expenseYear(staff: Staff, year: string) {
       if (report.currency !== currency) throw new Response("Finance currency changed. Reload before continuing.", {status:409});
       months.push({
         month:report.month, spentMinor:report.totalMinor,
+        marketingMinor:report.totals.find(total=>total.category==='Marketing')?.amountMinor??0,
         budgetMinor:report.budget ? Number(report.budget.amountMinor) : null,
         remainingMinor:report.budget?.remainingMinor ?? null,
         activeCount:report.expenses.filter(expense => !expense.voidedAt).length,

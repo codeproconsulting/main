@@ -5,11 +5,20 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
-const approval = JSON.parse(readFileSync(new URL('../app/admin/staff-android-approved.json', import.meta.url)));
+const approval = JSON.parse(
+  readFileSync(new URL('../app/admin/staff-android-approved.json', import.meta.url)),
+);
 const endpoint = 'https://crm.proconsulting.uk/admin/mobile/v1/';
-const supportedRoles = ['owner', 'counselor'];
+const supportedRoles = ['owner', 'admin', 'counselor'];
 
-export async function checkStaffSession({ role, token, finance = false, installer = false, request = fetch }) {
+export async function checkStaffSession({
+  role,
+  token,
+  finance = false,
+  installer = false,
+  dashboard = false,
+  request = fetch,
+}) {
   if (!supportedRoles.includes(role) || typeof token !== 'string' || !/^[A-Za-z0-9_-]{40,2048}$/.test(token))
     return { ok: false, stage: 'input' };
   let stage = 'identity';
@@ -23,11 +32,19 @@ export async function checkStaffSession({ role, token, finance = false, installe
       options.method = 'POST';
       options.body = JSON.stringify({ q: '', page: 1, stage: '', priority: '' });
     }
-    if (path.startsWith('finance')) headers['X-CRM-Finance-Client'] = 'currency-aware-v1';
+    if (path.startsWith('finance')) {
+      headers['X-CRM-Finance-Client'] = 'currency-aware-v1';
+      headers['X-CRM-Finance-Currency'] = 'PKR';
+    }
     const response = await request(endpoint + path, options);
     const json = /^application\/json\b/i.test(response.headers.get('content-type') || '');
     const cache = response.headers.get('cache-control') || '';
-    if (response.status !== expected || !json || !/\bprivate\b/i.test(cache) || !/\bno-store\b/i.test(cache)) {
+    if (
+      response.status !== expected ||
+      !json ||
+      !/\bprivate\b/i.test(cache) ||
+      !/\bno-store\b/i.test(cache)
+    ) {
       await response.body?.cancel();
       throw Error();
     }
@@ -41,7 +58,11 @@ export async function checkStaffSession({ role, token, finance = false, installe
     const id = await read('identity');
     if (id?.role !== role || typeof id.staffId !== 'string' || !id.staffId) throw Error();
     const workspace = await read('workspace');
-    if (workspace?.viewer?.role !== role || workspace.viewer.staffId !== id.staffId || !Array.isArray(workspace.leads))
+    if (
+      workspace?.viewer?.role !== role ||
+      workspace.viewer.staffId !== id.staffId ||
+      !Array.isArray(workspace.leads)
+    )
       throw Error();
     for (const [route, field] of [
       ['leads', 'leads'],
@@ -53,7 +74,10 @@ export async function checkStaffSession({ role, token, finance = false, installe
       if (!Array.isArray(result?.[field])) throw Error();
     }
     const info = await read('staff-release');
-    if (info?.schema !== 1 || !(isDeepStrictEqual(info.release, approval) || (!installer && info.release === null)))
+    if (
+      info?.schema !== 1 ||
+      !(isDeepStrictEqual(info.release, approval) || (!installer && info.release === null))
+    )
       throw Error();
     if (finance) {
       if (role === 'owner') {
@@ -61,10 +85,102 @@ export async function checkStaffSession({ role, token, finance = false, installe
         if (monthly?.currency !== 'PKR' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(monthly.month)) throw Error();
         const year = monthly.month.slice(0, 4);
         const annual = await read('finance-year?year=' + year);
-        if (annual?.currency !== 'PKR' || annual.year !== year || !Array.isArray(annual.months)) throw Error();
+        if (annual?.currency !== 'PKR' || annual.year !== year || !Array.isArray(annual.months))
+          throw Error();
       } else {
         await read('finance', 403);
         await read('finance-year', 403);
+      }
+    }
+    if (dashboard) {
+      const authorized = role === 'admin' || role === 'owner';
+      const positive = (n) => Number.isSafeInteger(n) && n >= 0;
+      let today;
+      for (const period of ['today', 'month']) {
+        const r = await read('executive?period=' + period, authorized ? 200 : 403);
+        if (!authorized) continue;
+        if (
+          r?.staffId !== id.staffId ||
+          r.role !== role ||
+          r.period !== period ||
+          !/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(r.today) ||
+          ![r.total, r.added, r.unassigned].every(positive) ||
+          !Array.isArray(r.team) ||
+          !r.activityAvailable ||
+          !r.assignmentsAvailable ||
+          !r.consultationsAvailable ||
+          (role === 'admin' && 'finance' in r)
+        )
+          throw Error();
+        if (role === 'owner') {
+          const cash = r.finance?.cash;
+          if (
+            r.finance?.state !== 'ready' ||
+            cash?.currency !== 'PKR' ||
+            cash.through !== r.today ||
+            cash.month !== r.today.slice(0, 7) ||
+            'entries' in cash ||
+            'submissionId' in cash ||
+            ![cash.spentMinor, cash.receivedMinor, cash.transferCount].every(positive) ||
+            !Number.isSafeInteger(cash.openingMinor) ||
+            !Number.isSafeInteger(cash.remainingMinor) ||
+            cash.openingMinor + cash.receivedMinor - cash.spentMinor !== cash.remainingMinor
+          )
+            throw Error();
+          today = cash;
+        }
+      }
+      if (role === 'owner') {
+        const query = '?month=' + today.month;
+        const ledger = await read('finance-funding' + query);
+        if (
+          ![
+            'currency',
+            'month',
+            'through',
+            'openingMinor',
+            'receivedMinor',
+            'spentMinor',
+            'remainingMinor',
+            'transferCount',
+            'budgetMinor',
+            'previousCurrency',
+          ].every((key) => ledger?.[key] === today[key]) ||
+          !Array.isArray(ledger.entries)
+        )
+          throw Error();
+        const active = ledger.entries.filter((item) => !item.voidedAt);
+        if (
+          active.length !== today.transferCount ||
+          active.reduce((sum, item) => sum + item.amountMinor, 0) !== today.receivedMinor
+        )
+          throw Error();
+        const expenses = await read('finance' + query);
+        if (
+          !expenses?.fundingAvailable ||
+          !expenses.marketingAvailable ||
+          expenses.currency !== 'PKR' ||
+          expenses.month !== today.month ||
+          !Array.isArray(expenses.expenses) ||
+          !Array.isArray(expenses.totals) ||
+          expenses.expenses.reduce(
+            (sum, item) =>
+              item.voidedAt || item.spentOn > today.through ? sum : sum + Number(item.amountMinor),
+            0,
+          ) !== today.spentMinor
+        )
+          throw Error();
+        const marketing = await read('finance-marketing' + query);
+        if (
+          marketing?.currency !== 'PKR' ||
+          marketing.month !== today.month ||
+          !positive(marketing.totalMinor) ||
+          expenses.totals.find((x) => x.category === 'Marketing')?.amountMinor !== marketing.totalMinor
+        )
+          throw Error();
+      } else {
+        await read('finance-funding', 403);
+        await read('finance-marketing', 403);
       }
     }
     const last = await read('identity');
@@ -77,7 +193,11 @@ export async function checkStaffSession({ role, token, finance = false, installe
 
 async function main() {
   const [role, ...flags] = process.argv.slice(2);
-  if (process.stdin.isTTY || !supportedRoles.includes(role) || flags.some((f) => !['--finance', '--installer'].includes(f)))
+  if (
+    process.stdin.isTTY ||
+    !supportedRoles.includes(role) ||
+    flags.some((f) => !['--finance', '--installer', '--dashboard'].includes(f))
+  )
     throw Error();
   let value = '';
   for await (const part of process.stdin) {
@@ -89,10 +209,20 @@ async function main() {
     token: value.trim(),
     installer: flags.includes('--installer'),
     finance: flags.includes('--finance'),
+    dashboard: flags.includes('--dashboard'),
   });
   if (result.ok) {
-    console.log('Staff reads passed for ' + role + '. Installer ' + (result.installer ? 'approved' : 'off') +
-      '. Finance ' + (result.finance ? 'verified' : 'skipped') + '.');
+    console.log(
+      'Staff reads passed for ' +
+        role +
+        '. Installer ' +
+        (result.installer ? 'approved' : 'off') +
+        '. Finance ' +
+        (result.finance ? 'verified' : 'skipped') +
+        '. Dashboard ' +
+        (flags.includes('--dashboard') ? 'verified' : 'skipped') +
+        '.',
+    );
   } else {
     console.error('Staff read check stopped at ' + result.stage + '. No response data retained.');
     process.exitCode = 1;
@@ -100,6 +230,8 @@ async function main() {
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]))
   main().catch(() => {
-    console.error('Use owner or counselor with optional --installer and --finance. Supply an approved test session via a secure pipe.');
+    console.error(
+      'Use owner, admin or counselor with optional --installer, --finance and --dashboard. Supply an approved test session via a secure pipe.',
+    );
     process.exitCode = 1;
   });

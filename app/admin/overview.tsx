@@ -1,3 +1,5 @@
+import {executiveReport} from './executive.server';
+import {Executive} from './executive';
 import {useStaffDate} from "./display-timezone";
 import { redirect, Link, useLoaderData } from "react-router";
 import type { LoaderFunctionArgs } from "react-router";
@@ -11,22 +13,25 @@ import {unreadReminderSummary} from "./notifications.server";
 import { canEditContent, canUseCRM, isRestrictedManager } from "./domain";
 import { listDocuments, query } from "~/lib/appwrite.server";
 import { Badge, Empty, PageHeading } from "./ui";
+export const headers=()=>({'Cache-Control':'private, no-store'});
 export async function loader({ request }: LoaderFunctionArgs) {
  const staff = await requireStaff(request, true);
  if (isRestrictedManager(staff)) return redirect("/admin/leads");
  const dueEnabled=canUseCRM(staff)&&process.env.CRM_TASK_DUE_FILTER_ENABLED==="true";
  const [leads,tasks,posts,enquiryReminders,counts] = await Promise.all([canUseCRM(staff) ? leadsFor(staff) : null, canUseCRM(staff) ? taskPage(staff,1,dueEnabled?25:100) : {records:[],hasMore:false}, canEditContent(staff) ? listDocuments("posts", [query("limit", undefined, [1])]) : null, canUseCRM(staff) ? enquiryReminderSummary(staff).catch(()=>null) : undefined, dueEnabled ? taskTotals(staff) : undefined]);
  const reminders=canUseCRM(staff)&&process.env.CRM_REMINDER_SUMMARY_ENABLED==="true"?await unreadReminderSummary(staff).catch(()=>null):undefined;
- return { enquiryReminders, counts, documentExpiryAvailable:canUseCRM(staff)&&process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED==="true"&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true", staff, leads: leads?.documents ?? [], total: leads?.total ?? 0, tasks:tasks.records, tasksHaveMore:tasks.hasMore, postCount: posts?.total ?? 0, reminders };
+ const executive=staff.role==='owner'||staff.role==='admin'?
+   await executiveReport(staff,()=>requireStaff(request),new URL(request.url).searchParams.get('period')==='month'?'month':'today'):undefined;
+ return { executive, enquiryReminders, counts, documentExpiryAvailable:canUseCRM(staff)&&process.env.CRM_DOCUMENT_EXPIRY_REVIEW_ENABLED==="true"&&process.env.CRM_DOCUMENT_VERSIONING_ENABLED==="true", staff, leads: leads?.documents ?? [], total: leads?.total ?? 0, tasks:tasks.records, tasksHaveMore:tasks.hasMore, postCount: posts?.total ?? 0, reminders };
 }
 export default function Overview() {const displayDate=useStaffDate();
- const { staff, leads, total, tasks, tasksHaveMore, postCount, reminders, enquiryReminders, counts, documentExpiryAvailable } = useLoaderData<typeof loader>();
+ const { executive, staff, leads, total, tasks, tasksHaveMore, postCount, reminders, enquiryReminders, counts, documentExpiryAvailable } = useLoaderData<typeof loader>();
  const cutoff=counts?Date.parse(counts.asOf):Date.now();
  const overdue=tasks.filter(t=>Date.parse(t.dueAt)<=cutoff);
  const coverage=tasksHaveMore?"First page only · more follow-ups available":"";
- const cards = [...(canUseCRM(staff) ? [{label:"Leads in your scope", value:total, icon:UsersRound, detail:"Across all stages"},...(!counts?[{label:"Open follow-ups",value:tasks.length,icon:CheckCheck,detail:coverage||"Current open follow-ups"},{label:"Overdue follow-ups",value:overdue.length,icon:Clock3,detail:coverage||"Needs your attention"}]:[])] : []), ...(canEditContent(staff) ? [{label:"Blog posts",value:postCount,icon:BookOpen,detail:"Your content library"}] : [])];
+ const cards = [...(canUseCRM(staff) ? [...(!executive?[{label:"Leads in your scope", value:total, icon:UsersRound, detail:"Across all stages"}]:[]),...(!counts?[{label:"Open follow-ups",value:tasks.length,icon:CheckCheck,detail:coverage||"Current open follow-ups"},{label:"Overdue follow-ups",value:overdue.length,icon:Clock3,detail:coverage||"Needs your attention"}]:[])] : []), ...(canEditContent(staff) ? [{label:"Blog posts",value:postCount,icon:BookOpen,detail:"Your content library"}] : [])];
  return <>
-  <PageHeading eyebrow="Workspace" title="Overview" description="Your enquiries, follow-ups and reminders."/>
+  {executive ? <Executive report={executive} /> : <PageHeading eyebrow="Workspace" title="Overview" description="Your enquiries, follow-ups and reminders."/>}
   {documentExpiryAvailable && <p><Link to="/admin/document-expiry">Review document expiry</Link></p>}
   <div className="crm-overview-content">
   {canUseCRM(staff) ? <div className={`crm-overview-grid${reminders === undefined ? " crm-overview-no-reminders" : ""}`}>

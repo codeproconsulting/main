@@ -91,12 +91,18 @@ try {
   await page.setViewportSize({ width: 360, height: 780 });
   assert.ok(await fits());
   await link('6 months').click();
+  // React Router updates history before React commits the matching report.
+  // Wait for the selected period on the actual report before reading its figures.
   await page.waitForURL(/months=6/);
+  await cohort.locator('a[aria-current="page"]', { hasText: /^6 months$/ }).waitFor();
   assert.match(await cohort.innerText(), /30 of 33/);
   await link('Compare applications').click();
   await page.waitForURL(/application-cohorts\?months=6/);
+  await link('Compare conversions').waitFor();
+  await cohort.locator('a[aria-current="page"]', { hasText: /^6 months$/ }).waitFor();
   await link('3 months').click();
   await page.waitForURL(/months=3/);
+  await cohort.locator('a[aria-current="page"]', { hasText: /^3 months$/ }).waitFor();
   assert.deepEqual(await totals(), ['29', '26', '1', '1']);
   assert.match(await monthly.innerText(), /27 cases reviewed/);
   assert.match(await monthly.innerText(), /2 cases/);

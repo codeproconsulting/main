@@ -11,6 +11,7 @@ export const profiles = new Map([
 export function exampleRecords(now = Date.now()) {
   const stores = Object.fromEntries(
     [
+      'office_funding',
       'expense_budgets',
       'expenses',
       'posts',

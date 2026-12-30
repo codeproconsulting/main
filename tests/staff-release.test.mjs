@@ -156,7 +156,7 @@ function mockStore(modify = () => {}) {
             status: 'available',
             type: typeof type === 'number' ? 'string' : type,
             size: type,
-            default: false,
+            default: typeof type === 'number' ? '' : false,
           }))
         : Object.entries(spec.indexes).map(([key, index]) => ({
             key,
@@ -202,4 +202,134 @@ test('schema discovery does not echo service details and stops on denied permiss
   const result = await checkStaffSchema({ request, database: 'sample' });
   assert.deepEqual(result, [{ name: 'staff', issues: ['metadata access denied'] }]);
   await assert.rejects(checkStaffSchema({ request, database: 'sample', groups: ['other'] }));
+});
+
+test('marketing plan cannot create databases, touch financial documents or apply unrelated changes',async()=>{
+ const {prepareMarketing}=await import('../scripts/marketing-schema.mjs');
+ let present=false,privateStore=true,required=false,missingBudget=false;
+ const {request:read}=mockStore((name,kind,value)=>{
+   if(kind==='collection'&&!privateStore)value.$permissions=['broad'];
+   if(kind!=='attributes')return;
+   if(name==='expenses'&&!present)value.splice(value.findIndex(a=>a.key==='marketing'),1);
+   if(name==='expense_budgets'&&missingBudget)value.splice(value.findIndex(a=>a.key==='currency'),1);
+ });
+ const writes=[];
+ const request=async(path,method,body)=>{
+   assert.doesNotMatch(path,/documents/);
+   if(method==='POST'){
+     writes.push({path,body});present=true;return {};
+   }
+   assert.equal(method,'GET');
+   if(path.endsWith('/attributes/marketing'))return {key:'marketing',type:'string',status:'available',required,size:4096};
+   return read(path,method);
+ };
+ const options={database:'sample',currency:'PKR',request};
+ assert.equal(await prepareMarketing(options),'missing');
+ await assert.rejects(prepareMarketing({...options,apply:true,currency:'GBP'}));
+ privateStore=false;await assert.rejects(prepareMarketing({...options,apply:true}));privateStore=true;
+ missingBudget=true;await assert.rejects(prepareMarketing({...options,apply:true}));missingBudget=false;
+ assert.equal(writes.length,0);
+ assert.equal(await prepareMarketing({...options,apply:true}),'ready');
+ assert.equal(await prepareMarketing({...options,apply:true}),'ready');
+ required=true;await assert.rejects(prepareMarketing({...options,apply:true}));
+ assert.deepEqual(writes,[{path:'/databases/sample/collections/expenses/attributes/string',body:{key:'marketing',size:4096,required:false,default:''}}]);
+});
+test('an unconfirmed schema write is issued once and stops for an independent metadata check',async()=>{
+ const {prepareMarketing}=await import('../scripts/marketing-schema.mjs');
+ let posts=0;
+ const {request:read}=mockStore((name,kind,value)=>{
+   if(name==='expenses'&&kind==='attributes')value.splice(value.findIndex(a=>a.key==='marketing'),1);
+ });
+ await assert.rejects(prepareMarketing({database:'sample',currency:'PKR',apply:true,request:async(path,method)=>{
+   if(method==='POST'){posts++;throw Error('Unknown result')}
+   return read(path,method);
+ }}));
+ assert.equal(posts,1);
+});
+
+function fundingStore({ blocked=false, missing=true, hidden=false, interrupted=false, deny=false }={}) {
+  const collection = { $id: 'office_funding', enabled:true, documentSecurity:true, $permissions:[] };
+  const attributes = [], indexes = [], writes = [];
+  const service = mockStore((name, kind, value) => {
+    if (blocked && name==='expenses' && kind==='collection') value.documentSecurity = false;
+    if (name==='expenses' && kind==='attributes') value.splice(value.findIndex(a=>a.key==='marketing'),1);
+  });
+  const request = async (path,method,body) => {
+    assert.ok(!path.includes('documents'));
+    if(path==='/databases/sample' && method==='GET')return {$id:'sample',enabled:!hidden};
+    if(path.startsWith('/databases/sample/collections/expense'))return service.request(path,method);
+    const base = '/databases/sample/collections';
+    const name = base + '/office_funding';
+    if (method === 'GET') {
+      if(deny||missing)throw Object.assign(Error('synthetic'),{status:deny?403:404});
+      if(path===name)return collection;
+      const kind = path.split('?')[0].split('/').pop();
+      assert.ok(['attributes','indexes'].includes(kind));
+      const values = kind==='attributes'?attributes:indexes;
+      return {total:values.length,[kind]:values};
+    }
+    assert.equal(method,'POST');
+    writes.push({path,body});
+    if(path===base){
+      assert.ok(missing);
+      assert.deepEqual(body,{collectionId:'office_funding',name:'office_funding',enabled:true,documentSecurity:true,permissions:[]});
+      missing=false;
+      return collection;
+    }
+    if(path===name+'/attributes/string') {
+      const {key} = body;
+      assert.deepEqual(body,{key,size:schema.office_funding.fields[key],required:false,default:''});
+      assert.ok(!attributes.some(a=>a.key===key));
+      attributes.push({...body,status:'available',type:'string'});
+      if(interrupted)throw Error('lost result');
+      return;
+    }
+    assert.equal(path,name+'/indexes');
+    assert.equal(attributes.length,Object.keys(schema.office_funding.fields).length);
+    assert.deepEqual(body,{key:'received',type:'key',attributes:['receivedOn']});
+    indexes.push({...body,status:'available'});
+  };
+  return {request, collection, writes, attributes, indexes};
+}
+test('funding setup plans by default and only adds its own private metadata once',async()=>{
+  const {prepareFunding}=await import('../scripts/funding-schema.mjs');
+  const f=fundingStore();
+  const params={database:'sample',currency:'PKR',request:f.request};
+  assert.equal(await prepareFunding(params),'missing');
+  assert.equal(f.writes.length,0);
+  assert.equal(await prepareFunding({...params,apply:true}),'ready');
+  const issued=f.writes.length;
+  assert.equal(issued,2+Object.keys(schema.office_funding.fields).length);
+  assert.equal(await prepareFunding(params),'ready');
+  assert.equal(await prepareFunding({...params,apply:true}),'ready');
+  assert.equal(f.writes.length,issued);
+  f.attributes.pop();
+  assert.equal(await prepareFunding(params),'missing');
+  assert.equal(await prepareFunding({...params,apply:true}),'ready');
+  assert.equal(f.writes.length,issued+1);
+  f.attributes[0].required=true;
+  await assert.rejects(prepareFunding({...params,apply:true}));
+  f.attributes[0].required=false;
+  f.indexes[0].status='processing';
+  await assert.rejects(prepareFunding({...params,apply:true}));
+  f.indexes[0].status='available';
+  f.attributes[0].default='unexpected';
+  await assert.rejects(prepareFunding({...params,apply:true}));
+  assert.equal(f.writes.length,issued+1);
+});
+test('funding setup never repairs public access, creates a database or retries a lost write',async()=>{
+  const {prepareFunding}=await import('../scripts/funding-schema.mjs');
+  const p={database:'sample',currency:'PKR',apply:true};
+  for(const config of [{hidden:true},{deny:true},{blocked:true},{missing:false}]) {
+    const f = fundingStore(config);
+    if(config.missing===false)f.collection.$permissions.push('public');
+    await assert.rejects(prepareFunding({...p,request:f.request}));
+    assert.equal(f.writes.length,0);
+  }
+  const f=fundingStore({missing:false,interrupted:true});
+  await assert.rejects(prepareFunding({...p,request:f.request,currency:'GBP'}));
+  await assert.rejects(prepareFunding({...p,request:f.request,database:'../other'}));
+  assert.equal(f.writes.length,0);
+  await assert.rejects(prepareFunding({...p,request:f.request}));
+  assert.equal(f.writes.length,1);
 });

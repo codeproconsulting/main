@@ -19,6 +19,7 @@ export const staffGroups = {
     'consultations',
   ],
   finance: ['expenses', 'expense_budgets'],
+  funding: ['office_funding'],
   documents: ['documents', 'document_version_chains'],
   studio: ['posts', 'revisions', 'media', 'content_sources', 'article_recovery'],
 };
@@ -85,6 +86,8 @@ export async function checkStaffSchema({ database, request = api, groups = ['wor
           field.status !== 'available' ||
           field.type !== type ||
           field.array === true ||
+          (name === 'expenses' && (key.startsWith('receipt') || key === 'marketing' || key === 'reference') && field.required === true) ||
+          (name === 'office_funding' && (field.required === true || (field.default != null && field.default !== '') || !!field.format)) ||
           (type === 'string' && (!Number.isSafeInteger(field.size) || field.size < expected))
         )
           issues.push('review attribute ' + key);
@@ -139,7 +142,7 @@ async function main() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]))
   main().catch(() => {
     console.error(
-      'Read-only Staff schema check unavailable. Verify configuration and use --group=workspace, finance, documents, studio or all.',
+      'Read-only Staff schema check unavailable. Verify configuration and use --group=workspace, finance, funding, documents, studio or all.',
     );
     process.exitCode = 1;
   });
