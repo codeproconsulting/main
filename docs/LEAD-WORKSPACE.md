@@ -2,6 +2,10 @@
 
 ## Numbered Espo follow-ups
 
+**Leads** shows the number of current Espo responses, or earlier responses if all were cleared. Select the count on web or **More options → Open follow-ups** in Staff. Response text stays on the permitted enquiry. Staff hides the hint offline and on older servers.
+
+**No date first** on web and **Show first** in Staff move assigned, active enquiries with current responses and no visible open task date or reminder to the top of the current page. This covers up to 25 results. It does not count the whole database or rule out delegated work or appointments. An incomplete task check cannot flag a lead as undated. Use **Restore order** to return to the server order. Your filters and web selections stay in place. After scheduling, refresh to confirm the flag has cleared.
+
 Open a permitted lead. Select the EspoCRM response count to go to **Imported follow-ups**. Read current responses in field order. **Earlier responses** lists previous wording separately, including values cleared between accepted snapshots. Log a new follow-up note or schedule a task in the same section. The [migration guide](ESPO-CATCHUP.md) explains what a source export includes.
 
 ## Workload and enquiry age

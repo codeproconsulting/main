@@ -1,1 +1,2 @@
 export function planEspoCsv(text:string,mapping:unknown,options?:{delimiter?:string}):{sheet?:import('./lead-sheet.mjs').SheetSummary;summary:{rows:number;ready:number;blocked:number;duplicateSourceId:number;missingSourceId:number;missingName:number;unmappedStatus:number;unmappedOwner:number;oversized:number;batchSizeExceeded:number}};
+export function espoLeadId(sourceSystem: string, sourceId: string): string;

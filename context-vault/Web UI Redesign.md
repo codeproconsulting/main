@@ -1,5 +1,7 @@
 # ProConsulting • Web interface specification
 
+30 December · W010 [numbered responses](../docs/LEAD-WORKSPACE.md#numbered-espo-follow-ups) use count links in the current list. **No date first** moves eligible enquiries above the other results on this page and preserves selected identities. Restore order, search and focus on return. Keep all answer text in the detail view. See [[Sessions/2026-12-30-espo-catchup]].
+
 30 December · [[Sessions/2026-12-30-studio-review]] covers W076–W080 in the staff CRM. Use Publishing desk for the editorial first view, library query return, field comparison before restore, and explicit media visibility review. The public website track and remaining target checks stay separate.
 
 ## W075 · Delivery review · 30 December

@@ -1,4 +1,4 @@
-import { withOpenTasks } from "./lead-task-dates.server";
+import { withFollowUpCoverage } from "./response-coverage.server";
 import { canManage, noFirstContactStage, priorities, stages, type Staff } from "./domain";
 import { requirePermissionSelection } from "./permission-filter.server";
 import { requireIntakeSelection, hasIntakeTag, intakeTagKey } from "./intake-tag-match.server";
@@ -44,7 +44,7 @@ export function selectionGuard({
 }
 
 export async function displayLeadPage(staff: Staff, view: LeadPageQuery) {
-  return withOpenTasks(staff, await readLeadPage(staff, view));
+  return withFollowUpCoverage(staff, await readLeadPage(staff, view));
 }
 
 export function readLeadPage(staff: Staff, view: LeadPageQuery) {

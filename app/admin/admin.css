@@ -557,6 +557,21 @@
 .crm-shell .lead-batch-dialog .crm-form > label { min-width:0 }
 .crm-shell .lead-batch-dialog .crm-success { margin:0; overflow-wrap:anywhere }
 .crm-shell .lead-batch-dialog .crm-success p { margin:4px 0 0 }
+.crm-shell .crm-response-order {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; justify-content:space-between;
+  padding:6px clamp(12px,2vw,20px); font-size:13px; line-height:1.45; color:var(--crm-navy);
+  background:color-mix(in srgb,var(--crm-accent) 6%,white);
+}
+.crm-shell .crm-response-order > span { flex:1 1 235px; text-wrap:pretty }
+.crm-shell .crm-response-order small { display:block; font-size:12px; line-height:1.35; color:var(--crm-muted,#475569) }
+.crm-shell .crm-response-order button { min-height:40px; white-space:nowrap; font-size:13px }
+.crm-shell .crm-response-order button[aria-pressed=true] { color:white; background:var(--crm-blue) }
+.crm-shell .crm-lead-table .lead-due [data-response-link] {
+  display:inline-flex; align-items:center; min-height:32px; font-size:12px; font-weight:600; color:var(--crm-blue);
+  text-decoration:underline; text-underline-offset:3px; white-space:nowrap;
+}
+.crm-shell .crm-lead-table .lead-due [data-undated=true] { color:color-mix(in srgb,var(--crm-accent) 62%,var(--crm-navy)) }
+@media (pointer:coarse) { .crm-shell .crm-lead-table .lead-due [data-response-link] { min-height:44px } }
 .crm-shell .crm-lead-table .lead-due > div { line-height:1.55; font-size:13px }
 .crm-shell .crm-lead-table .lead-due > div > div + div { font-size:12px; color:#475569 }
 @media (min-width:761px){

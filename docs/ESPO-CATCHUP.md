@@ -4,6 +4,8 @@ Use this runbook for a full export taken while counsellors continue working in E
 
 ## What the counsellor sees
 
+[Prioritise enquiries on this page](LEAD-WORKSPACE.md#numbered-espo-follow-ups) with **No date first** on web or **Show first** in Staff. A number indicates current responses or earlier text only. A missing visible task date or reminder does not indicate completed work. The client suppresses live hints offline.
+
 - On web open **Leads → enquiry → EspoCRM responses**. The count links directly to **Imported follow-ups**. **Earlier responses** opens wording replaced or cleared between accepted snapshots.
 - On Staff open **Leads → enquiry → Follow-ups**, or choose **All responses** on Overview. Read-only history appears before task history. Older Staff versions with the existing numbered projection receive the latest text after the API release. An updated client adds earlier versions.
 - **Log follow-up** records a new CRM note. **Schedule** creates a task. **Set reminder** manages a separate date. A numbered Espo field is a response slot. It does not establish a date, author, due time or completed task.

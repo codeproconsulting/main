@@ -1,0 +1,1025 @@
+diff --git a/app/admin/admin.css b/app/admin/admin.css
+index fd4babe711686a736812ebe37c7b51beffb1de6b..f0a20b4b5b02f2325ba06eee9948ecdd1d520770 100644
+--- a/app/admin/admin.css
++++ b/app/admin/admin.css
+@@ -557,6 +557,21 @@
+ .crm-shell .lead-batch-dialog .crm-form > label { min-width:0 }
+ .crm-shell .lead-batch-dialog .crm-success { margin:0; overflow-wrap:anywhere }
+ .crm-shell .lead-batch-dialog .crm-success p { margin:4px 0 0 }
++.crm-shell .crm-response-order {
++  display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; justify-content:space-between;
++  padding:6px clamp(12px,2vw,20px); font-size:13px; line-height:1.45; color:var(--crm-navy);
++  background:color-mix(in srgb,var(--crm-accent) 6%,white);
++}
++.crm-shell .crm-response-order > span { flex:1 1 235px; text-wrap:pretty }
++.crm-shell .crm-response-order small { display:block; font-size:12px; line-height:1.35; color:var(--crm-muted,#475569) }
++.crm-shell .crm-response-order button { min-height:40px; white-space:nowrap; font-size:13px }
++.crm-shell .crm-response-order button[aria-pressed=true] { color:white; background:var(--crm-blue) }
++.crm-shell .crm-lead-table .lead-due [data-response-link] {
++  display:inline-flex; align-items:center; min-height:32px; font-size:12px; font-weight:600; color:var(--crm-blue);
++  text-decoration:underline; text-underline-offset:3px; white-space:nowrap;
++}
++.crm-shell .crm-lead-table .lead-due [data-undated=true] { color:color-mix(in srgb,var(--crm-accent) 62%,var(--crm-navy)) }
++@media (pointer:coarse) { .crm-shell .crm-lead-table .lead-due [data-response-link] { min-height:44px } }
+ .crm-shell .crm-lead-table .lead-due > div { line-height:1.55; font-size:13px }
+ .crm-shell .crm-lead-table .lead-due > div > div + div { font-size:12px; color:#475569 }
+ @media (min-width:761px){
+@@ -648,3 +663,20 @@
+   .crm-shell .entry-fields {gap:16px}
+   .crm-shell .entry-check {padding:16px;gap:12px}
+ }
++
++/* Keep numbered source responses separate from reminders and CRM outcomes. */
++.crm-import-link {
++  display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 14px;
++  min-height:44px;margin-bottom:14px;padding:8px 14px;border-radius:10px;
++  color:var(--crm-navy);background:color-mix(in srgb,var(--crm-accent) 8%,white);
++  font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;
++}
++.crm-import-link span {font-weight:400;color:var(--crm-muted)}
++.crm-espo-responses {margin-top:20px;scroll-margin-top:92px;min-width:0}
++.crm-espo-responses h3 {font-size:16px;margin:0 0 4px;color:var(--crm-navy)}
++.crm-espo-responses article {margin-block:12px;padding:4px 0 4px 14px;border-inline-start:3px solid var(--crm-accent)}
++.crm-espo-responses strong {font-size:13px;color:var(--crm-blue)}
++.crm-espo-responses article p {margin:4px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
++.crm-espo-responses details {border-top:1px solid var(--crm-line);margin-top:14px}
++.crm-espo-responses details article {border-color:var(--crm-line)}
++.crm-espo-responses summary {padding-block:12px;cursor:pointer;font-weight:600;color:var(--crm-navy)}
+diff --git a/app/admin/enquiry-profile.ts b/app/admin/enquiry-profile.ts
+index 07b94bb52f3bb271b53e19c6db380f1e0150854c..9a14bf4be6dd285d6c70c7734f5f694c85e7b314 100644
+--- a/app/admin/enquiry-profile.ts
++++ b/app/admin/enquiry-profile.ts
+@@ -1,56 +1,238 @@
+ const fields = [
+- "city","currentEducation","majorSubject","gradeScore","passingYear","targetDegree","targetIntake",
+- "budgetRange","needScholarship","englishTest","hasRefusal","studyGap","notes","message",
+- "countryOfResidence","serviceType","blogSlug","blogTitle","enquiringAs","destination",
+- "originPath","serviceContext","campaignSource","campaignMedium","campaignName","campaignConsent",
++  'city',
++  'currentEducation',
++  'majorSubject',
++  'gradeScore',
++  'passingYear',
++  'targetDegree',
++  'targetIntake',
++  'budgetRange',
++  'needScholarship',
++  'englishTest',
++  'hasRefusal',
++  'studyGap',
++  'notes',
++  'message',
++  'countryOfResidence',
++  'serviceType',
++  'blogSlug',
++  'blogTitle',
++  'enquiringAs',
++  'destination',
++  'originPath',
++  'serviceContext',
++  'campaignSource',
++  'campaignMedium',
++  'campaignName',
++  'campaignConsent',
+ ];
+
+ export function enquiryFields(raw: string) {
+- let parsed: unknown;
+- try { parsed=JSON.parse(raw); } catch { return []; }
+- if (!parsed || typeof parsed!=="object" || Array.isArray(parsed)) return [];
+- const values=parsed as Record<string,unknown>;
+- return fields.flatMap(key=>{
+-  const value=values[key];
+-  if (!["string","number","boolean"].includes(typeof value) || value===null || value===undefined) return [];
+-  const text=String(value).trim();
+-  return text ? [{key,label:key==="targetIntake"?"Study intake":key.replace(/([A-Z])/g," $1"),value:text.slice(0,key==="notes"||key==="message"?4000:1000)}] : [];
+- });
++  let parsed: unknown;
++  try {
++    parsed = JSON.parse(raw);
++  } catch {
++    return [];
++  }
++  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return [];
++  const values = parsed as Record<string, unknown>;
++  return fields.flatMap((key) => {
++    const value = values[key];
++    if (!['string', 'number', 'boolean'].includes(typeof value) || value === null || value === undefined)
++      return [];
++    const text = String(value).trim();
++    return text
++      ? [
++          {
++            key,
++            label: key === 'targetIntake' ? 'Study intake' : key.replace(/([A-Z])/g, ' $1'),
++            value: text.slice(0, key === 'notes' || key === 'message' ? 4000 : 1000),
++          },
++        ]
++      : [];
++  });
++}
++
++// Restricted manager views do not show the follow-up history. Keep source rows
++// and earlier versions out of their serialized route data as well.
++export function withoutEspoHistory(raw: string) {
++  try {
++    const values = JSON.parse(raw);
++    if (!values || typeof values !== 'object' || Array.isArray(values)) return '{}';
++    if (!Object.hasOwn(values,'espo') && !Object.hasOwn(values,'espoUpdates')) return raw;
++    delete values.espo;
++    delete values.espoUpdates;
++    return JSON.stringify(values);
++  } catch {
++    return '{}';
++  }
+ }
+
+ // Source rows are visible only through the existing scoped lead-detail endpoints.
+-export function espoFields(raw: string): {key:string;label:string;value:string}[] {
+- let parsed: any;
+- try { parsed=JSON.parse(raw); } catch { return []; }
+- const source=parsed?.espo;
+- if(source?.kind!=="espo-lead-v1" || !Array.isArray(source.raw?.header) || !Array.isArray(source.raw?.row) || source.raw.header.length!==source.raw.row.length || source.raw.header.length>256) return [];
+- return source.raw.header.flatMap((label: unknown,index: number)=>{
+-  const value=source.raw.row[index];
+-  if(typeof label!=="string" || typeof value!=="string" || !label.trim() || !value.trim())return [];
+-  return [{key:`espo-${index}`,label,value}];
+- });
++export function espoFields(raw: string): { key: string; label: string; value: string }[] {
++  let parsed: any;
++  try {
++    parsed = JSON.parse(raw);
++  } catch {
++    return [];
++  }
++  return fieldsFromClaim(parsed?.espo);
++}
++
++function fieldsFromClaim(source: any): { key: string; label: string; value: string }[] {
++  if (
++    source?.kind !== 'espo-lead-v1' ||
++    !Array.isArray(source.raw?.header) ||
++    !Array.isArray(source.raw?.row) ||
++    source.raw.header.length !== source.raw.row.length ||
++    source.raw.header.length > 256
++  )
++    return [];
++  return source.raw.header.flatMap((label: unknown, index: number) => {
++    const value = source.raw.row[index];
++    if (typeof label !== 'string' || typeof value !== 'string' || !label.trim() || !value.trim()) return [];
++    return [{ key: `espo-${index}`, label, value }];
++  });
+ }
+
+ // Match numbered Espo columns only. Their contents are free text, not task
+ // dates or evidence of completion. Keep gaps, repeated levels and line breaks.
+ export function importedFollowUps(fields: ReturnType<typeof espoFields>) {
+- return fields.flatMap(field => {
+-  const match = /^c?follow[ _-]*up[ _-]*([1-9]\d?)$/i.exec(field.label.trim());
+-  return match && /^espo-\d+$/.test(field.key) && field.value.trim()
+-   ? [{key:field.key,level:Number(match[1]),text:field.value}] : [];
+- }).sort((a,b)=>a.level-b.level);
++  return fields
++    .flatMap((field) => {
++      const match = /^c?follow[ _-]*up[ _-]*([1-9]\d?)$/i.exec(field.label.trim());
++      return match && /^espo-\d+$/.test(field.key) && field.value.trim()
++        ? [{ key: field.key, level: Number(match[1]), text: field.value }]
++        : [];
++    })
++    .sort((a, b) => a.level - b.level);
+ }
+
+ // Expose the two extra fields only for the canonical direct sheet. Older
+ // imports can have similarly named columns with different meanings.
+ export function leadSheetFields(raw: string) {
+- let source;
+- try { source = JSON.parse(raw)?.espo; } catch { return; }
+- if (source?.kind !== 'espo-lead-v1' || source.system !== 'direct-lead-sheet-v1') return;
+- const expected = ['Name','Phone','Email','Source','Country','Address','Last Qualification'];
+- const { header, row } = source.raw ?? {};
+- if (!Array.isArray(header) || !Array.isArray(row) ||
+-     header.length !== expected.length || row.length !== expected.length ||
+-     !expected.every((name, i) => header[i] === name && typeof row[i] === 'string')) return;
+- return { address: (row[5] as string).trim(), qualification: (row[6] as string).trim() };
++  let source;
++  try {
++    source = JSON.parse(raw)?.espo;
++  } catch {
++    return;
++  }
++  if (source?.kind !== 'espo-lead-v1' || source.system !== 'direct-lead-sheet-v1') return;
++  const expected = ['Name', 'Phone', 'Email', 'Source', 'Country', 'Address', 'Last Qualification'];
++  const { header, row } = source.raw ?? {};
++  if (
++    !Array.isArray(header) ||
++    !Array.isArray(row) ||
++    header.length !== expected.length ||
++    row.length !== expected.length ||
++    !expected.every((name, i) => header[i] === name && typeof row[i] === 'string')
++  )
++    return;
++  return { address: (row[5] as string).trim(), qualification: (row[6] as string).trim() };
++}
++
++// The first export remains immutable. Apply only a contiguous series of changes
++// to the same lead and columns. Also used by the importer to verify each step.
++type EspoClaim = {
++  kind: 'espo-lead-v1';
++  id: string;
++  system: string;
++  fingerprint: string;
++  raw: { header: string[]; row: string[] };
++  mapped: Record<string, string>;
++};
++type Superseded = { key: string; level: number; text: string; revision: number };
++export function replayEspoUpdates(
++  original: EspoClaim,
++  updates: unknown,
++  verify?: (claim: EspoClaim) => boolean,
++) {
++  const validHash = (value: unknown) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
++  const validRow = (v: unknown): v is string[] =>
++    Array.isArray(v) && v.length <= 256 && v.every((x) => typeof x === 'string');
++  const { header, row } = original.raw;
++  const idIndex = header.indexOf('id');
++  if (
++    original.kind !== 'espo-lead-v1' ||
++    !original.system ||
++    !original.id ||
++    original.system === 'direct-lead-sheet-v1' ||
++    !validHash(original.fingerprint) ||
++    !validRow(header) ||
++    !validRow(row) ||
++    header.length !== row.length ||
++    idIndex < 0 ||
++    row[idIndex] !== original.id ||
++    !Array.isArray(updates) ||
++    !updates.length ||
++    updates.length > 256
++  )
++    throw Error('Invalid Espo history');
++  let latest = original;
++  const previous: Superseded[] = [];
++  for (const [index, update] of updates.entries()) {
++    if (
++      !update ||
++      update.from !== latest.fingerprint ||
++      !validHash(update.fingerprint) ||
++      !Array.isArray(update.changes) ||
++      !update.changes.length ||
++      update.changes.length > header.length ||
++      !update.mapped ||
++      typeof update.mapped !== 'object' ||
++      Array.isArray(update.mapped)
++    )
++      throw Error('Invalid Espo revision');
++    const next = [...latest.raw.row];
++    let last = -1;
++    for (const edit of update.changes) {
++      if (!Array.isArray(edit) || edit.length !== 2) throw Error('Invalid Espo edit');
++      const [column, value] = edit;
++      if (
++        !Number.isInteger(column) ||
++        column <= last ||
++        column >= header.length ||
++        column === idIndex ||
++        typeof value !== 'string' ||
++        next[column] === value
++      )
++        throw Error('Invalid Espo field');
++      const prior = importedFollowUps([
++        { key: `espo-${column}`, label: header[column], value: next[column] },
++      ])[0];
++      if (prior) previous.push({ ...prior, revision: index + 1 });
++      next[column] = value;
++      last = column;
++    }
++    latest = {
++      ...original,
++      raw: { header, row: next },
++      fingerprint: update.fingerprint,
++      mapped: update.mapped,
++    };
++    if (verify && !verify(latest)) throw Error('Unverified Espo change');
++  }
++  return { latest, previous: previous.reverse(), revision: updates.length };
++}
++
++export function espoReview(raw: string) {
++  const original = espoFields(raw);
++  const result = {
++    fields: original,
++    followUps: importedFollowUps(original),
++    previous: [] as Superseded[],
++    revision: 0,
++    unavailable: false,
++  };
++  if (!original.length) return result;
++  const details = JSON.parse(raw);
++  if (!Object.hasOwn(details, 'espoUpdates')) return result;
++  try {
++    const { latest, previous, revision } = replayEspoUpdates(details.espo, details.espoUpdates);
++    const fields = fieldsFromClaim(latest);
++    return { fields, followUps: importedFollowUps(fields), previous, revision, unavailable: false };
++  } catch {
++    // Do not silently present a superseded response as current.
++    return { fields: [] as typeof original, followUps: [], previous: [], revision: 0, unavailable: true };
++  }
+ }
+diff --git a/app/admin/lead-batch.tsx b/app/admin/lead-batch.tsx
+index ec39d620a38f0d9be813052d6f3a51420af13c85..619e41c84729f5071a46aefedb0c8543236123da 100644
+--- a/app/admin/lead-batch.tsx
++++ b/app/admin/lead-batch.tsx
+@@ -13,6 +13,7 @@ import {
+ import { useStaffDate } from "./display-timezone";
+ import { Badge } from "./ui";
+ import LeadSchedule from "./lead-schedule";
++import type { ResponseCoverage } from "./response-coverage.server";
+ import type { TaskDate } from "./lead-task-dates.server";
+ import type { useLeadList } from "./lead-continuity";
+
+@@ -29,7 +30,18 @@ type Row = Pick<
+   | "country"
+   | "nextFollowUp"
+ > &
+-  TaskDate;
++  TaskDate & ResponseCoverage;
++
++function undated(row: Row) {
++  return Boolean(row.responses && "current" in row.responses && row.responses.undated);
++}
++
++function responseLabel(data: NonNullable<Row["responses"]>) {
++  if ("unavailable" in data) return "Check history";
++  if (!data.current) return "Espo · " + data.earlier + " earlier";
++  return "Espo · " + data.current + (data.current === 1 ? " response" : " responses");
++}
++
+ type Change = { stage: string; priority: string; owner: string; reason: string };
+ const emptyChange: Change = { stage: "", priority: "", owner: "", reason: "" };
+ const routing = "@round-robin";
+@@ -45,7 +57,8 @@ export function PageFields({ filters }: { filters: Record<string, string> }) {
+ }
+
+ export function LeadBatch({
+-  rows,
++  rows: page,
++  initialResponseFirst,
+   team,
+   assignees,
+   manager,
+@@ -55,6 +68,7 @@ export function LeadBatch({
+   open,
+ }: {
+   rows: Row[];
++  initialResponseFirst?: boolean;
+   team: Staff[];
+   assignees: Staff[];
+   manager: boolean;
+@@ -65,6 +79,10 @@ export function LeadBatch({
+ }) {
+   const date = useStaffDate();
+   const busy = useNavigation().state !== "idle";
++  const [first, setFirst] = useState(Boolean(initialResponseFirst));
++  const count = page.filter(undated).length;
++  const responseFirst = first && count > 0;
++  const rows = responseFirst ? [...page.filter(undated), ...page.filter(row => !undated(row))] : page;
+   const [selected, setSelected] = useState<string[]>([]);
+   const [change, setChange] = useState(emptyChange);
+   const [scheduling, setScheduling] = useState(false);
+@@ -132,6 +150,20 @@ export function LeadBatch({
+   }
+   return (
+     <>
++      {count > 0 && (
++        <div className="crm-response-order">
++          <span role="status">
++            <strong>Espo · {count} without a date</strong>
++            <small>Answered on this page, with no visible task date or reminder</small>
++          </span>
++          {count < rows.length && (
++            <button type="button" aria-pressed={responseFirst} disabled={busy}
++              className="crm-button secondary" onClick={() => setFirst(!responseFirst)}>
++              {responseFirst ? "Restore order" : "No date first"}
++            </button>
++          )}
++        </div>
++      )}
+       {manager && rows.length > 0 && (
+         <Form
+           method="post"
+@@ -422,7 +454,7 @@ export function LeadBatch({
+                       <Link
+                         data-contact
+                         to={"/admin/leads/" + lead.$id}
+-                        onClick={(event) => open(event, lead.$id)}
++                        onClick={(event) => open(event, lead.$id, false, responseFirst)}
+                       >
+                         <strong>{lead.name}</strong>
+                         <small>{lead.email || lead.$id}</small>
+@@ -451,6 +483,17 @@ export function LeadBatch({
+                         {lead.nextFollowUp && <div>Reminder · {date(lead.nextFollowUp)}</div>}
+                         {lead.checkTasks && <small>Check task list</small>}
+                         {!lead.openTaskDueAt && !lead.nextFollowUp && !lead.checkTasks && "No date recorded"}
++                        {lead.responses && (
++                          <Link
++                            data-response-link
++                            data-undated={undated(lead)}
++                            aria-label={responseLabel(lead.responses) + " for " + lead.name}
++                            to={"/admin/leads/" + lead.$id + ("unavailable" in lead.responses ? "" : "#imported-responses")}
++                            onClick={(event) => open(event, lead.$id, false, responseFirst, true)}
++                          >
++                            {responseLabel(lead.responses)}
++                          </Link>
++                        )}
+                       </div>
+                     </td>
+                     <td role="cell" className="lead-open">
+@@ -458,7 +501,7 @@ export function LeadBatch({
+                         data-arrow
+                         aria-label={"Open " + lead.name}
+                         to={"/admin/leads/" + lead.$id}
+-                        onClick={(event) => open(event, lead.$id, true)}
++                        onClick={(event) => open(event, lead.$id, true, responseFirst)}
+                       >
+                         <ArrowUpRight size={18} />
+                       </Link>
+diff --git a/app/admin/lead-continuity.tsx b/app/admin/lead-continuity.tsx
+index e179e698df296bc5c1d932ecdbd0f3633862dfbb..51b9ca31168cff02707d28647bf89e258a5746c2 100644
+--- a/app/admin/lead-continuity.tsx
++++ b/app/admin/lead-continuity.tsx
+@@ -9,6 +9,8 @@ export type LeadPlace = {
+   offset: number;
+   horizontal: number;
+   arrow: boolean;
++  responseFirst?: boolean;
++  responseLink?: boolean;
+ };
+ export type LeadNavigation = {
+   place?: LeadPlace;
+@@ -58,7 +60,7 @@ export function useLeadList(applied: Record<string, string>, error?: string) {
+       focused.current = true;
+       const saved = resume.place;
+       const row = document.getElementById("enquiry-" + saved.id);
+-      const link = row?.querySelector<HTMLElement>(saved.arrow ? "[data-arrow]" : "[data-contact]");
++      const link = row?.querySelector<HTMLElement>(saved.responseLink && row.querySelector("[data-response-link]") ? "[data-response-link]" : saved.arrow ? "[data-arrow]" : "[data-contact]");
+       if (!link || !row) {
+         setMoved(location.key);
+         const title = document.getElementById("lead-page-summary");
+@@ -80,7 +82,7 @@ export function useLeadList(applied: Record<string, string>, error?: string) {
+     return () => cancelAnimationFrame(frame);
+   }, [resume, waiting, location.key, error]);
+
+-  function open(event: MouseEvent<HTMLAnchorElement>, id: string, arrow = false) {
++  function open(event: MouseEvent<HTMLAnchorElement>, id: string, arrow = false, responseFirst = false, responseLink = false) {
+     if (
+       event.defaultPrevented ||
+       event.button !== 0 ||
+@@ -96,11 +98,13 @@ export function useLeadList(applied: Record<string, string>, error?: string) {
+       id,
+       filters: applied,
+       arrow,
++      responseFirst,
++      responseLink,
+       offset: row?.getBoundingClientRect().top ?? 120,
+       horizontal: row?.closest(".crm-table-wrap")?.scrollLeft ?? 0,
+     });
+   }
+   // A failed restore must never leave the default, unfiltered list looking like a match.
+   const retry = resume?.refresh && error && !focused.current ? resume.place.filters : undefined;
+-  return { open, waiting, retry, moved: moved === location.key, pageKey: location.key };
++  return { open, waiting, retry, moved: moved === location.key, pageKey: location.key, responseFirst: resume?.place.responseFirst };
+ }
+diff --git a/app/admin/lead-page.server.ts b/app/admin/lead-page.server.ts
+index 7ce167bc0b1e9dcbcc6706107bb6012dc14f0a16..978f14e1ef67e7d778583fa905be3653c8d1f35a 100644
+--- a/app/admin/lead-page.server.ts
++++ b/app/admin/lead-page.server.ts
+@@ -1,4 +1,4 @@
+-import { withOpenTasks } from "./lead-task-dates.server";
++import { withFollowUpCoverage } from "./response-coverage.server";
+ import { canManage, noFirstContactStage, priorities, stages, type Staff } from "./domain";
+ import { requirePermissionSelection } from "./permission-filter.server";
+ import { requireIntakeSelection, hasIntakeTag, intakeTagKey } from "./intake-tag-match.server";
+@@ -44,7 +44,7 @@ export function selectionGuard({
+ }
+
+ export async function displayLeadPage(staff: Staff, view: LeadPageQuery) {
+-  return withOpenTasks(staff, await readLeadPage(staff, view));
++  return withFollowUpCoverage(staff, await readLeadPage(staff, view));
+ }
+
+ export function readLeadPage(staff: Staff, view: LeadPageQuery) {
+diff --git a/app/admin/lead.tsx b/app/admin/lead.tsx
+index 846ba5af1a96dc66383b5b4fdfb454148043b6ae..f57be878eff7ede1c237c9c135b848376f2ea65b 100644
+--- a/app/admin/lead.tsx
++++ b/app/admin/lead.tsx
+@@ -1,7 +1,7 @@
+ import {useLeadReturn} from "./lead-continuity";
+ import {deadlineReturn} from './deadline-scope';
+ import { officeDateTimeInput, normalizeOfficeTime } from "./office-date";
+-import { espoFields, importedFollowUps, leadSheetFields } from "./enquiry-profile";
++import { espoReview, leadSheetFields, withoutEspoHistory } from "./enquiry-profile";
+ import {useStaffDate,useStaffTimezone} from "./display-timezone";
+ import {communicationFor} from "./communication-preferences.server";
+ import {customFieldsFor} from "./custom-fields.server";
+@@ -29,7 +29,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
+  let customFieldsStatus:''|'missing'|'unavailable'='';if(process.env.CRM_CUSTOM_FIELDS_ENABLED==='true'&&!duplicateOf)try{if((await customFieldsFor(staff,lead.$id)).missingCurrent)customFieldsStatus='missing';}catch(error){if(error instanceof Response&&[302,401,403,404].includes(error.status))throw error;customFieldsStatus='unavailable';}
+  const { $id, $createdAt, name, email, phone, country, details, stage, priority, service, source, version, owner, nextFollowUp, assignedAt } = fullEnquiry;
+  const enquiry = isRestrictedManager(staff)
+-   ? { $id, $createdAt, name, email, phone, country, details, stage, priority, service, source, version, owner: owner ? "assigned" : "", nextFollowUp: "", assignedAt }
++   ? { $id, $createdAt, name, email, phone, country, details:withoutEspoHistory(details), stage, priority, service, source, version, owner: owner ? "assigned" : "", nextFollowUp: "", assignedAt }
+    : fullEnquiry;
+  return {batchTasksAvailable:process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true",paymentReferencesAvailable:process.env.CRM_PAYMENT_REFERENCES_ENABLED==="true"&&staff.role==="owner",handoffInspectionAvailable:process.env.CRM_HANDOFF_INSPECTION_ENABLED==="true"&&canManage(staff),assignmentTimestampAvailable:process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED==="true",activityHistoryAvailable:process.env.CRM_ACTIVITY_HISTORY_ENABLED==="true"&&!isRestrictedManager(staff),nextActionAvailable:process.env.CRM_NEXT_ACTION_ENABLED==="true"&&(!duplicateOf||canManage(staff)),messageTemplatesAvailable:process.env.CRM_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!duplicateOf&&!isRestrictedManager(staff),collaborationAvailable:process.env.CRM_LEAD_COLLABORATION_ENABLED==="true"&&!duplicateOf&&!isRestrictedManager(staff),immigrationProfileAvailable:process.env.CRM_IMMIGRATION_PROFILE_ENABLED==="true",qualificationAvailable:process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true",tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",educationProfileAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true",communicationStatus,communicationAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!duplicateOf,customFieldsStatus,customFieldsAvailable:process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&!duplicateOf,contactLogAvailable:process.env.CRM_CONTACT_LOG_ENABLED==="true"&&!isRestrictedManager(staff)&&!duplicateOf,contactSubmissionId:randomUUID(),reminderOffsetsAvailable:process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true",taskDelegationAvailable:process.env.CRM_TASK_DELEGATION_ENABLED==="true",taskDetailsAvailable:process.env.CRM_TASK_DETAILS_ENABLED==="true",recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",taskSubmissionId:randomUUID(),followUpNoteId:randomUUID(),staff,lead:enquiry,activities,team,related,match,relatedPage,contactPage,contact,isDuplicate:Boolean(duplicateOf),retainedEnquiry:canManage(staff)?duplicateOf:undefined,linked:canManage(staff) && Boolean(contactGroup)};
+ }
+@@ -73,13 +73,16 @@ export default function LeadDetail() {const backToDeadline=deadlineReturn(useLoc
+  const {batchTasksAvailable,paymentReferencesAvailable,handoffInspectionAvailable,assignmentTimestampAvailable,activityHistoryAvailable,nextActionAvailable,messageTemplatesAvailable,collaborationAvailable,immigrationProfileAvailable,qualificationAvailable,tagsAvailable,educationProfileAvailable,communicationStatus,communicationAvailable,customFieldsStatus,customFieldsAvailable,contactLogAvailable,contactSubmissionId,reminderOffsetsAvailable,taskDelegationAvailable,taskDetailsAvailable,recurrenceAvailable,taskSubmissionId,followUpNoteId,staff,lead,activities,team,related,match,relatedPage,contact,contactPage,linked,isDuplicate,retainedEnquiry}=useLoaderData<typeof loader>(); const result=useActionData<typeof action>(); let details:Record<string,unknown>={};try{details=JSON.parse(lead.details);}catch{}
+  const savedIntent=result&&"savedIntent" in result?result.savedIntent:"";
+  const returnKey=useLeadReturn(lead.$id);
+- const original=espoFields(lead.details);
++ const {fields:original,followUps:imported,previous,revision,unavailable}=espoReview(lead.details);
+  const sheet=leadSheetFields(lead.details);
+- const imported=importedFollowUps(original);
+  const followUpToken=result&&"followUpNoteId" in result?String(result.followUpNoteId):followUpNoteId;
+  const contactToken=result&&"contactSubmissionId" in result?String(result.contactSubmissionId):contactSubmissionId;
+  const taskToken = result && "taskSubmissionId" in result ? String(result.taskSubmissionId) : taskSubmissionId;
+  return <>{backToDeadline?<Back to={backToDeadline}>Back to follow-up deadlines</Back>:returnKey?<Link className="crm-back" to="/admin/leads" state={{leadPage:returnKey}}>← Back to results</Link>:<Back to="/admin/leads">All enquiries</Back>}<PageHeading eyebrow={`${lead.service.toUpperCase()} · ${lead.$id}`} title={lead.name} description={`${original.length ? "Imported" : "Received"} ${displayDate(lead.$createdAt)} · ${lead.source}`}><div className="flex flex-wrap gap-2">{nextActionAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/next-action`}>Next action</Link>}{nextActionAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/appointments`}>Review appointments</Link>}{nextActionAvailable&&isRestrictedManager(staff)&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/team-follow-ups`}>Review follow-ups</Link>}{collaborationAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/handoff`}>Handoff note</Link>}{handoffInspectionAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/handoff-inspection`}>Inspect handoff</Link>}{immigrationProfileAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/immigration-profile`}>Immigration profile</Link>}{qualificationAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/qualification`}>Qualification</Link>}{tagsAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/tags`}>Tags</Link>}{educationProfileAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/education-profile`}>Education profile</Link>}{communicationStatus&&<span className="crm-alert" role="status">{communicationStatus==='restricted'?'Contact restriction recorded. Review before contacting.':'Communication preferences are unavailable.'}</span>}{messageTemplatesAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/message-templates`}>Message templates</Link>}{communicationAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/communication`}>Communication preferences</Link>}{customFieldsStatus&&<span className="crm-alert" role="status">{customFieldsStatus==='missing'?'Required custom fields are incomplete.':'Custom-field requirements are unavailable.'}</span>}{customFieldsAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/custom-fields`}>Custom fields</Link>}<Badge tone="pink">{stageLabel(lead.stage)}</Badge>{!isRestrictedManager(staff) && <><Link className="crm-button secondary" to={`/admin/applications?new=1&leadId=${lead.$id}`}>New application</Link><Link className="crm-button secondary" to={`/admin/appointments?new=1&leadId=${lead.$id}`}>Book appointment</Link></>}<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/documents`}>Documents</Link><Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/consultations`}>Consultations</Link>{paymentReferencesAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/payments`}>Payment references</Link>}</div></PageHeading><ActionError error={result?.error}/>
++{!isRestrictedManager(staff)&&(imported.length>0||previous.length>0||unavailable)&&<a className="crm-import-link" href="#imported-responses">
++  {unavailable?"Check imported follow-ups":`EspoCRM · ${imported.length} current ${imported.length===1?"response":"responses"}`}
++  {!!previous.length&&<span>{previous.length} earlier {previous.length===1?"response":"responses"}</span>}
++</a>}
+ {assignmentTimestampAvailable&&lead.owner&&<p className="crm-muted">Assigned: {lead.assignedAt&&Number.isFinite(Date.parse(lead.assignedAt))?displayDate(lead.assignedAt):"Date not recorded"}</p>}
+ {isDuplicate && <section className="crm-panel crm-padded">
+   <h2>Archived as a duplicate</h2>
+@@ -113,13 +116,23 @@ export default function LeadDetail() {const backToDeadline=deadlineReturn(useLoc
+       <div><Submit>Save follow-up note</Submit></div>
+     </Form>
+   </details>}
+-  {imported.length>0&&<><h3>Imported follow-ups ({imported.length})</h3>
+-    <div className="crm-timeline">{imported.map(entry=><article key={entry.key}>
+-      <span className="crm-timeline-dot"/><strong>Follow-up {entry.level}</strong>
+-      <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{entry.text}</p>
+-    </article>)}</div>
+-  </>}
+-</section>}{original.length>0&&<section className="crm-panel crm-padded"><details><summary>{sheet?'Original CSV fields':'Original EspoCRM fields'}</summary><dl className="crm-details">{original.map(field=><div key={field.key}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl></details></section>}<section className="crm-panel crm-padded"><h2>Other enquiries with matching contact details</h2>
++  {(unavailable||imported.length>0||previous.length>0)&&<section className="crm-espo-responses" id="imported-responses" tabIndex={-1} aria-labelledby="imported-label">
++    <h3 id="imported-label">Imported follow-ups</h3>
++    {unavailable?<p role="alert">The imported history needs review. Ask an administrator to check the source record.</p>:<>
++      <p className="crm-muted">{imported.length?"Read-only responses from EspoCRM, in follow-up order.":"The latest export has no filled follow-up fields."}</p>
++      {imported.map(entry=><article key={entry.key}>
++        <strong>Follow-up {entry.level}</strong>
++        <p>{entry.text}</p>
++      </article>)}
++      {!!previous.length&&<details><summary>Earlier responses ({previous.length})</summary>
++        <p className="crm-muted">These entries were edited or cleared in EspoCRM. Most recent changes appear first.</p>
++        {previous.map(item=><article key={item.revision+"-"+item.key}>
++          <strong>Follow-up {item.level} · Earlier wording</strong><p>{item.text}</p>
++        </article>)}
++      </details>}
++    </>}
++  </section>}
++</section>}{original.length>0&&<section className="crm-panel crm-padded"><details><summary>{sheet?'Original CSV fields':revision?'Latest EspoCRM fields':'Original EspoCRM fields'}</summary><dl className="crm-details">{original.map(field=><div key={field.key}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl></details></section>}<section className="crm-panel crm-padded"><h2>Other enquiries with matching contact details</h2>
+ <p className="crm-muted">Matches are suggestions, not confirmed duplicates. Shared or family contact details may belong to different people. Each enquiry keeps its own status and assignment. Only enquiries you can access appear here.</p>
+ <Form method="get" className="crm-filters"><label>Match by<select name="match" defaultValue={match}><option value="email">Same email</option><option value="phone">Same phone</option></select></label><button className="crm-button secondary">Find matches</button></Form>
+ <p>{related.total} other accessible enquiries · Page {relatedPage}</p>
+diff --git a/app/admin/leads.tsx b/app/admin/leads.tsx
+index 1f72f2f65fc5361b87a000615288aced4b368ba8..45896f69499e5ba155762c0c6e7afb1cb36c7670 100644
+--- a/app/admin/leads.tsx
++++ b/app/admin/leads.tsx
+@@ -488,7 +488,7 @@ export default function Leads() {
+     ...extra,
+   };
+   const allFields = { ...filters, page: String(page) };
+-  const { open, waiting, retry, moved, pageKey } = useLeadList(
++  const { open, waiting, retry, moved, pageKey, responseFirst } = useLeadList(
+     allFields,
+     result?.kind === "error" ? result.error : undefined,
+   );
+@@ -915,6 +915,7 @@ export default function Leads() {
+                 leads.documents.map((row) => [row.$id, row.version]),
+               ])}
+               rows={leads.documents}
++              initialResponseFirst={responseFirst}
+               team={initial.team}
+               assignees={assignees}
+               followUpBatchId={initial.followUpBatchId}
+diff --git a/app/admin/mobile-api.ts b/app/admin/mobile-api.ts
+index 1624839e50a42c1c5494e14648705a9531068a6c..dc2441765a07ed04cfa106870f2cc1f5c2c3d385 100644
+--- a/app/admin/mobile-api.ts
++++ b/app/admin/mobile-api.ts
+@@ -17,7 +17,8 @@ import {parseRoutingSpecialties} from './routing-specialties';
+ import {bulkUpdateLeads} from './bulk-leads.server';
+ import {mobileLeadQuery, displayLeadPage,readLeadPage} from "./lead-page.server";
+ import { taskEnquiries, type TaskEnquiries } from "./task-enquiries.server";
+-import {withOpenTasks, type TaskDate} from "./lead-task-dates.server";
++import type {TaskDate} from "./lead-task-dates.server";
++import {withFollowUpCoverage, type ResponseCoverage} from "./response-coverage.server";
+ import {counselorAvailability,saveCounselorAvailability,leadCounselorAvailability,counselorLeave,saveCounselorLeave,counselorAvailabilityOverrideAvailable} from './counselor-availability.server';
+ import {linkDocumentVersions} from './document-versions.server';
+ import {documentRequestHistory,recordDocumentRequest} from './document-requests.server';
+@@ -66,7 +67,7 @@ import {createManualLead} from "./manual-leads.server";
+ import {manualEntryRequest} from "./manual-enquiry.server";
+ import {entryOptions} from "./manual-review.server";
+ import {leadServices} from "~/lib/lead-contact";
+-import {enquiryFields, espoFields, importedFollowUps, leadSheetFields} from "./enquiry-profile";
++import {enquiryFields, espoReview, leadSheetFields} from "./enquiry-profile";
+ import { documentChecklist,documentCategories,documentLimit,documentStatuses,documentState,expiryDay } from "./document-domain";
+ import { documentsFor,reviewClientDocument,uploadClientDocument,downloadClientDocument } from "./documents.server";
+ import { noticesFor, readNotice } from "./notifications.server";
+@@ -180,11 +181,12 @@ async function schedulePage<T extends {leadId:string; owner:string}>(staff: Staf
+
+ function editableLead(lead: Lead,staff?:Staff) {
+   const { $id: id, name, stage, priority, version } = lead;
+-  const original = espoFields(lead.details);
++  const {fields:original,followUps,previous,revision,unavailable} = espoReview(lead.details);
+   const leadSheet = leadSheetFields(lead.details);
+   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
+-    enquiry:[...enquiryFields(lead.details),...original],receivedAtLabel:original.length?"Imported":"Received",
+-    ...(leadSheet?{leadSheet}:{}),importedFollowUps:importedFollowUps(original),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp,...(process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED==="true"&&lead.owner?{assignedAt:Number.isFinite(Date.parse(lead.assignedAt||""))?lead.assignedAt:""}:{})};
++    enquiry:[...enquiryFields(lead.details),...original],receivedAtLabel:original.length||unavailable?"Imported":"Received",
++    ...(revision?{espoRevision:revision,previousFollowUps:previous}:{}),...(unavailable?{espoReviewRequired:true}:{}),
++    ...(leadSheet?{leadSheet}:{}),importedFollowUps:followUps,source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp,...(process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED==="true"&&lead.owner?{assignedAt:Number.isFinite(Date.parse(lead.assignedAt||""))?lead.assignedAt:""}:{})};
+   return {...(process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCE_INSPECTION_ENABLED==='true'&&staff?.role==='owner'?{paymentInspectionAvailable:true}:{}),...(process.env.CRM_PAYMENT_REFERENCES_ENABLED==='true'&&process.env.CRM_MOBILE_PAYMENT_REFERENCES_ENABLED==='true'&&staff?.role==='owner'?{paymentReferencesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'&&process.env.CRM_MOBILE_APPOINTMENT_SERVICE_TYPE_ENABLED==='true'?{appointmentServiceTypes:leadServices}:{}),...(process.env.CRM_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&process.env.CRM_MOBILE_OFFLINE_APPOINTMENT_DRAFT_ENABLED==="true"&&!lead.duplicateOf?{offlineAppointmentDraftAvailable:true}:{}),...(process.env.CRM_HANDOFF_INSPECTION_ENABLED==='true'&&process.env.CRM_MOBILE_HANDOFF_INSPECTION_ENABLED==='true'&&staff&&canManage(staff)?{handoffInspectionAvailable:true}:{}),...(process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_OVERRIDE_ENABLED==='true'&&staff&&counselorAvailabilityOverrideAvailable(staff)?{availabilityOverrideAvailable:true}:{}),...(process.env.CRM_COUNSELOR_AVAILABILITY_ENABLED==='true'&&process.env.CRM_MOBILE_COUNSELOR_AVAILABILITY_ENABLED==='true'?{counselorAvailabilityAvailable:true}:{}),...(process.env.CRM_NEXT_ACTION_ENABLED==="true"&&process.env.CRM_MOBILE_NEXT_ACTION_ENABLED==="true"&&!lead.duplicateOf?{nextActionAvailable:true}:{}),...(process.env.CRM_PARTNER_DIRECTORY_ENABLED==="true"&&process.env.CRM_MOBILE_PARTNER_DIRECTORY_ENABLED==="true"&&!lead.duplicateOf?{partnerDirectoryAvailable:true}:{}),...(process.env.CRM_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_MOBILE_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!lead.duplicateOf?{messageTemplatesAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_ATTENDEES_ENABLED==="true"&&process.env.CRM_MOBILE_APPOINTMENT_ATTENDEES_ENABLED==="true"?{appointmentAttendeesAvailable:true}:{}),...(process.env.CRM_LEAD_COLLABORATION_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_COLLABORATION_ENABLED==="true"&&!lead.duplicateOf?{collaborationAvailable:true}:{}),...(process.env.CRM_IMMIGRATION_PROFILE_ENABLED==="true"&&process.env.CRM_MOBILE_IMMIGRATION_PROFILE_ENABLED==="true"?{immigrationProfileAvailable:true}:{}),...(process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_QUALIFICATION_ENABLED==="true"?{qualificationAvailable:true}:{}),...(process.env.CRM_LEAD_TAGS_ENABLED==="true"&&process.env.CRM_MOBILE_LEAD_TAGS_ENABLED==="true"?{tagsAvailable:true}:{}),...(process.env.CRM_EDUCATION_PROFILE_ENABLED==="true"&&process.env.CRM_MOBILE_EDUCATION_PROFILE_ENABLED==="true"?{educationProfileAvailable:true}:{}),...(process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&process.env.CRM_MOBILE_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!lead.duplicateOf?{communicationAvailable:true}:{}),...(process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&process.env.CRM_MOBILE_CUSTOM_FIELDS_ENABLED==="true"&&!lead.duplicateOf?{customFieldsAvailable:true}:{}),...(process.env.CRM_APPOINTMENT_REMINDER_OFFSETS_ENABLED==="true"&&staff&&canManage(staff)?{appointmentReminderOffsetsAvailable:true}:{}),...(process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true"?{reminderOffsetsAvailable:true,reminderOffsets:"0"}:{}),...(process.env.CRM_TASK_DETAILS_ENABLED==="true"?{taskDetailsAvailable:true,taskTypes,taskPriorities:priorities}:{}),contactLogAvailable:process.env.CRM_CONTACT_LOG_ENABLED==="true"&&!lead.duplicateOf,contactSubmissionId:randomUUID(),contactChannels,contactOutcomes,recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",linkedContactAvailable:Boolean(staff&&canManage(staff)&&lead.contactGroup), assignmentAvailable:Boolean(staff&&canManage(staff)),id, name, profile, stage, priority, version, stages:editStageChoices(stage), priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, followUpNotesAvailable:!lead.duplicateOf, followUpNoteSubmissionId:lead.duplicateOf?undefined:randomUUID(), noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+ }
+
+@@ -217,11 +219,11 @@ async function mobileStaff(request: Request) {
+ function mobileFollowUpBatch(){
+   return process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true"&&process.env.CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED==="true";
+ }
+-function mobileLeads({ documents, total }: {documents:(Awaited<ReturnType<typeof leadsFor>>["documents"][number] & TaskDate)[];total:number}) {
++function mobileLeads({ documents, total }: {documents:(Awaited<ReturnType<typeof leadsFor>>["documents"][number] & TaskDate & ResponseCoverage)[];total:number}) {
+   return {
+     totalLeads: total, leadStages:stageChoices,firstContactFilterAvailable:true,referenceSearchAvailable:true,
+-    leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp,openTaskDueAt,checkTasks }) =>
+-      ({ id: $id, name, service, country, stage, priority, nextFollowUp,openTaskDueAt,checkTasks })),
++    leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp,openTaskDueAt,checkTasks,responses }) =>
++      ({ id: $id, name, service, country, stage, priority, nextFollowUp,openTaskDueAt,checkTasks,...(responses?{responses}:{}) })),
+   };
+ }
+
+@@ -842,7 +844,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
+     if(!canUseCRM(staff)&&canEditContent(staff))return reply({viewer,contentOnly:true,updatedAt,timezoneProfile,totalLeads:0,leads:[],tasks:[],leadsHaveMore:false,tasksHaveMore:false});
+     const includeAgenda = new URL(request.url).searchParams.get("agenda")==="1";
+     const [leads, { records: tasks, hasMore }, agenda, deadlines, applications] = await Promise.all([
+-      leadsFor(staff).then(page=>withOpenTasks(staff,page)), taskPage(staff,1), includeAgenda ? personalAgenda(staff,updatedAt,process.env.CRM_MOBILE_OFFLINE_AGENDA_LOCATION_ENABLED==="true"&&new URL(request.url).searchParams.get("agendaLocation")==="1") : undefined,
++      leadsFor(staff).then(page=>withFollowUpCoverage(staff,page)), taskPage(staff,1), includeAgenda ? personalAgenda(staff,updatedAt,process.env.CRM_MOBILE_OFFLINE_AGENDA_LOCATION_ENABLED==="true"&&new URL(request.url).searchParams.get("agendaLocation")==="1") : undefined,
+       new URL(request.url).searchParams.get("deadlines")==="1" ? personalDeadlines(staff,updatedAt) : undefined,
+       new URL(request.url).searchParams.get("applications")==="1" ? personalApplications(staff) : undefined,
+     ]);
+diff --git a/app/admin/response-coverage.server.ts b/app/admin/response-coverage.server.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..4052a71bb14f36659bc0bc02b400e12c3c60c7b2
+--- /dev/null
++++ b/app/admin/response-coverage.server.ts
+@@ -0,0 +1,121 @@
++import { listDocuments, query } from "~/lib/appwrite.server";
++import { espoLeadId } from "../../scripts/espo-lead-plan.mjs";
++import {
++  canAccessLead,
++  canManage,
++  closureStages,
++  isRestrictedManager,
++  stageLabel,
++  stages,
++  type Lead,
++  type Staff,
++} from "./domain";
++import { espoReview } from "./enquiry-profile";
++import { withOpenTasks, type TaskDate } from "./lead-task-dates.server";
++
++type Base = Pick<Lead, "$id" | "owner" | "stage" | "version" | "nextFollowUp">;
++type Private = Base & Pick<Lead, "details" | "duplicateOf">;
++export type ResponseCoverage = {
++  responses?: { current: number; earlier: number; undated: boolean } | { unavailable: true };
++};
++const unavailable = { unavailable: true } as const;
++
++// One private lookup only for the stable IDs assigned by the importer. Never add
++// details to the ordinary list query, tag scans, reports or bulk action context.
++async function responseCounts<T extends Base>(staff: Staff, page: { documents: T[]; total: number }) {
++  const counts = new Map<string, { current: number; earlier: number; active: boolean } | null>();
++  if (staff.revocationPending || isRestrictedManager(staff) || page.documents.length > 25) return counts;
++  const visible = new Map(
++    page.documents
++      .filter((row) => /^es[0-9a-f]{34}$/.test(row.$id) && canAccessLead(staff, row))
++      .map((row) => [row.$id, row]),
++  );
++  if (!visible.size) return counts;
++  try {
++    const result = await listDocuments<Private>("leads", [
++      query("select", undefined, [
++        "$id",
++        "owner",
++        "version",
++        "stage",
++        "nextFollowUp",
++        "duplicateOf",
++        "details",
++      ]),
++      query("equal", "$id", [...visible.keys()]),
++      ...(!canManage(staff) ? [query("equal", "owner", [staff.$id])] : []),
++      query("limit", undefined, [visible.size]),
++    ]);
++    if (result.total !== result.documents.length || result.total > visible.size)
++      throw Error("Incomplete page");
++    const seen = new Set<string>();
++    for (const row of result.documents) {
++      const original = visible.get(row.$id);
++      if (!original || seen.has(row.$id)) throw Error("Unverified page");
++      seen.add(row.$id);
++      if (!canAccessLead(staff, row) || row.owner !== original.owner) continue;
++      if (
++        !Number.isSafeInteger(row.version) ||
++        row.version < 1 ||
++        row.version !== original.version ||
++        row.stage !== original.stage ||
++        row.nextFollowUp !== original.nextFollowUp
++      ) {
++        counts.set(row.$id, null);
++        continue;
++      }
++      try {
++        const claim = JSON.parse(row.details).espo;
++        if (claim?.system === "direct-lead-sheet-v1") continue;
++        if (claim?.kind !== "espo-lead-v1" || espoLeadId(claim.system, claim.id) !== row.$id)
++          throw Error("Unverified source");
++        const summary = espoReview(row.details);
++        if (summary.unavailable || !summary.fields.length) throw Error("Incomplete source");
++        const current = summary.followUps.length;
++        const earlier = summary.previous.length;
++        if (current || earlier)
++          counts.set(row.$id, {
++            current,
++            earlier,
++            active: Boolean(
++              current &&
++              row.owner &&
++              !row.duplicateOf &&
++              stages.some((stage) => stage === row.stage) &&
++              !closureStages.some((stage) => stage === row.stage) &&
++              !["Converted", "Disqualified", "Not Interested"].includes(stageLabel(row.stage)),
++            ),
++          });
++      } catch {
++        counts.set(row.$id, null);
++      }
++    }
++  } catch {
++    counts.clear();
++    for (const id of visible.keys()) counts.set(id, null);
++  }
++  return counts;
++}
++
++export async function withFollowUpCoverage<T extends Base>(
++  staff: Staff,
++  page: { documents: T[]; total: number },
++): Promise<{ documents: (T & TaskDate & ResponseCoverage)[]; total: number }> {
++  const [result, counts] = await Promise.all([withOpenTasks(staff, page), responseCounts(staff, page)]);
++  if (!counts.size) return result;
++  return {
++    ...result,
++    documents: result.documents.map((row) => {
++      const summary = counts.get(row.$id);
++      if (summary === undefined) return row;
++      const responses = summary
++        ? {
++            current: summary.current,
++            earlier: summary.earlier,
++            undated: summary.active && !row.openTaskDueAt && !row.nextFollowUp && !row.checkTasks,
++          }
++        : unavailable;
++      return { ...row, responses };
++    }),
++  };
++}
+diff --git a/scripts/check-lead-continuity.mjs b/scripts/check-lead-continuity.mjs
+index 2fd91b5f5fcba619a5d00802771c555eedd2888c..4ef9a0b63e0270e6c9646ae361535fdd81ae4f93 100644
+--- a/scripts/check-lead-continuity.mjs
++++ b/scripts/check-lead-continuity.mjs
+@@ -118,6 +118,29 @@ try {
+   await page.locator('.crm-pagination button[value="2"]').click();
+   await contact.waitFor();
+   await page.getByLabel("Select Training 26").check();
++  const response = results.locator("[data-response-link]");
++  await response.waitFor();
++  assert.equal(await response.innerText(),"Espo · 3 responses");
++  assert.equal(await page.getByText("Requested a checklist.",{exact:true}).count(),0);
++  await button("No date first").click();
++  assert.match(await results.locator("tbody tr").first().innerText(),/Training 44/);
++  assert.equal(await page.getByLabel("Select Training 26").isChecked(),true);
++  assert.equal(await page.getByLabel("Select Training 44").isChecked(),false);
++  for(const width of [320,390,760,1250]) {
++    await page.setViewportSize({width,height:810});
++    assert.equal(await response.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1),true);
++  }
++  await response.click();
++  await page.locator("#imported-responses").getByText("Requested a checklist.",{exact:true}).waitFor();
++  assert.equal(new URL(page.url()).hash,"#imported-responses");
++  await page.getByText("Back to results", { exact:false }).first().click();
++  await page.waitForFunction(()=>document.activeElement?.hasAttribute("data-response-link"));
++  assert.match(await summary.innerText(), /44 enquiries · Page 2/);
++  assert.match(await results.locator("tbody tr").first().innerText(),/Training 44/);
++  await button("Restore order").click();
++  assert.match(await results.locator("tbody tr").first().innerText(),/Training 26/);
++  console.log("Espo counts, undated order, selection, private response return and four widths passed.");
++  await page.getByLabel("Select Training 26").check();
+   await page.locator('.crm-pagination button[value="1"]').click();
+   await results.locator("#enquiry-demo-01").waitFor();
+   assert.equal(await page.locator(".lead-check input:checked").count(), 0);
+diff --git a/scripts/check-paired-preview.mjs b/scripts/check-paired-preview.mjs
+index fbdd9403842ee129b1f7dcf35d1ef2ed0b554506..6b17feb9b525720b42c1e0bccef319566be5c66f 100644
+--- a/scripts/check-paired-preview.mjs
++++ b/scripts/check-paired-preview.mjs
+@@ -289,6 +289,12 @@ async function run() {
+   const leadKey='enquiry-A';
+   const entry=await api.loadLead(counselor,leadKey);
+   assert.deepEqual(Array.from(entry.profile.importedFollowUps, row=>row.level),[1,2,3]);
++  assert.equal(entry.profile.espoRevision,1);
++  assert.equal(entry.profile.importedFollowUps[1].text,'Requested a checklist.');
++  assert.equal(entry.profile.previousFollowUps[0].text,'Requested course information.');
++  assert.equal(entry.profile.previousFollowUps[0].level,2);
++  assert.equal(entry.profile.enquiry.some(x=>x.value==='Requested course information.'),false);
++  assert.ok(!JSON.stringify(await api.loadWorkspace(counselor)).includes('Requested course information.'));
+   assert.equal(entry.followUpNotesAvailable,true);
+   const noteKey=entry.followUpNoteSubmissionId;
+   const logged=await api.saveFollowUpNote(counselor,leadKey,'Test contact outcome',noteKey);
+@@ -297,6 +303,9 @@ async function run() {
+   await assert.rejects(api.saveFollowUpNote(manager,leadKey,'Denied',noteKey),status(403));
+   const detailPage=await web('/leads/'+leadKey);
+   assert.match(detailPage,/Imported follow-ups/);
++  assert.match(detailPage,/Requested a checklist\./);
++  assert.match(detailPage,/Earlier responses/);
++  assert.match(detailPage,/Requested course information\./);
+   assert.match(detailPage,/Test contact outcome/);
+   assert.match(detailPage,/type="datetime-local"/);
+   const webNoteId=detailPage.match(/value="follow-up-note"[^>]*>\s*<input[^>]*name="submissionId"[^>]*value="([^"]+)"/)?.[1];
+diff --git a/scripts/espo-lead-plan.d.mts b/scripts/espo-lead-plan.d.mts
+index db4292b00ef077d5946b0ec858d2a40bcda3ff19..550ae330e7d077f4212a1b84eb407d1aa5e308f1 100644
+--- a/scripts/espo-lead-plan.d.mts
++++ b/scripts/espo-lead-plan.d.mts
+@@ -1 +1,2 @@
+ export function planEspoCsv(text:string,mapping:unknown,options?:{delimiter?:string}):{sheet?:import('./lead-sheet.mjs').SheetSummary;summary:{rows:number;ready:number;blocked:number;duplicateSourceId:number;missingSourceId:number;missingName:number;unmappedStatus:number;unmappedOwner:number;oversized:number;batchSizeExceeded:number}};
++export function espoLeadId(sourceSystem: string, sourceId: string): string;
+diff --git a/tests/helpers/paired-preview.mjs b/tests/helpers/paired-preview.mjs
+index 245731ae0ac25f7facae8f3f2ef7ccb54d41032f..bb204a1729b2a26dec759337efa64a3d1cfebf8d 100644
+--- a/tests/helpers/paired-preview.mjs
++++ b/tests/helpers/paired-preview.mjs
+@@ -173,11 +173,20 @@ async function runPreview(port, rehearseCsv = false) {
+   const secret = fresh(),
+     privateKey = fresh();
+   const { stores, authUsers } = exampleRecords();
++  if (process.send && process.argv.includes('--response-pages')) {
++    const { espoLeadId } = await import('../../scripts/espo-lead-plan.mjs');
++    const seed = stores.leads.get('enquiry-A');
++    const id = espoLeadId('synthetic','EXAMPLE');
++    stores.leads.set(id,{...seed,$id:id,name:'Example enquiry',nextFollowUp:'',stage:'Interested',
++      $createdAt:'2020-01-01T00:00:00.000Z'});
++  }
+   if (port===0 && process.argv.includes('--lead-pages')) {
++    const { espoLeadId } = await import('../../scripts/espo-lead-plan.mjs');
+     for(let n=1;n<=44;n++){
+-      const id='demo-'+String(n).padStart(2,'0');
+-      const owner=n===30||n===31||n===32?stores.leads.get('enquiry-B').owner:'';
++      const id=n===44 ? espoLeadId('synthetic','EXAMPLE') : 'demo-'+String(n).padStart(2,'0');
++      const owner=n===30||n===31||n===32||n===44?stores.leads.get('enquiry-B').owner:'';
+       stores.leads.set(id,{...stores.leads.get('enquiry-C'),$id:id,name:'Training '+String(n).padStart(2,'0'),owner,
++        ...(n===44?{details:stores.leads.get('enquiry-A').details}:{}),
+         ...(n===32?{stage:'Lost'}:{}),...(n===30?{nextFollowUp:'2030-01-01T10:00:00Z'}:{})});
+     }
+   }
+diff --git a/tests/helpers/workspace-records.mjs b/tests/helpers/workspace-records.mjs
+index c2dc8b8e5b1cb9ef93e1d8c7084c78b39b7f822b..4cac94f3986f49d6ad580c982053a191de3e9455 100644
+--- a/tests/helpers/workspace-records.mjs
++++ b/tests/helpers/workspace-records.mjs
+@@ -74,10 +74,13 @@ export function exampleRecords(now = Date.now()) {
+       teamId: scoped ? teamId : '',
+       priority: scoped ? 'High' : 'Normal',
+       nextFollowUp: '',
+-      details: scoped ? JSON.stringify({espo:{kind:'espo-lead-v1',raw:{
+-        header:['cFollowUp1','cFollowUp2','cFollowup3'],
+-        row:['Discussed programme options.','Requested a checklist.','Check the next intake.'],
+-      }}}) : '{}',
++      details: scoped ? JSON.stringify({
++        espo:{kind:'espo-lead-v1',system:'synthetic',id:'EXAMPLE',fingerprint:'a'.repeat(64),raw:{
++          header:['id','cFollowUp1','cFollowUp2','cFollowup3'],
++          row:['EXAMPLE','Discussed programme options.','Requested course information.','Check the next intake.'],
++        }},
++        espoUpdates:[{from:'a'.repeat(64),fingerprint:'b'.repeat(64),mapped:{},changes:[[2,'Requested a checklist.']]}],
++      }) : '{}',
+       version: 1,
+     });
+     if (!staffId) continue;
+diff --git a/tests/manual-leads.test.mjs b/tests/manual-leads.test.mjs
+index 6f17b69f2e2c51ce13fe9d0cbd6caeea64ba7daa..d33f5871a578d69edaf07daf933c6d3686ce869d 100644
+--- a/tests/manual-leads.test.mjs
++++ b/tests/manual-leads.test.mjs
+@@ -2515,3 +2515,80 @@ test('definite profile rejection keeps original lead and retry completes missing
+     assert.equal(JSON.parse(activities.get(row.$id).details).initialDue,row.nextFollowUp);
+   }finally{delete process.env.CRM_EDUCATION_PROFILE_ENABLED;delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
+ });
++test("Espo response counts use only visible, current-version leads and exclude dates and closed work",async()=>{
++  const {withFollowUpCoverage}=await vite.ssrLoadModule('/app/admin/response-coverage.server.ts');
++  const {espoLeadId}=await import("../scripts/espo-lead-plan.mjs");
++  const rows=[];
++  function add(id,extra={},changes=[]) {
++    const $id=espoLeadId('fixture',id);
++    const item={$id,owner:counselor.$id,version:2,nextFollowUp:'',stage:'Interested',...extra};
++    const espo={kind:'espo-lead-v1',system:'fixture',id,fingerprint:'a'.repeat(64),
++      raw:{header:['id','cFollowUp1','cFollowup3'],row:[id,'Private old text','Private third text']}};
++    leads.set($id,{...item,details:JSON.stringify({espo,...(changes.length?{espoUpdates:[
++      {from:espo.fingerprint,fingerprint:'b'.repeat(64),mapped:{},changes},
++    ]}:{})})});
++    rows.push(item);
++    return $id;
++  }
++  add('first',{},[[1,'Current answer']]);
++  add('reminder',{nextFollowUp:'2030-01-01T12:00:00.000Z'});
++  const task=add('open');
++  for(const stage of ['Lost','Archived','Not eligible','Converted','converted','Not Interested','Disqualified'])add('stage-'+stage,{stage});
++  add('archived',{duplicateOf:'other'});
++  add('mine',{},[[1,''],[2,'']]);
++  add('unassigned',{owner:''});
++  add('another-person',{owner:manager.$id});
++  leads.get(add('transferred')).owner=manager.$id;
++  leads.get(add('changed')).version++;
++  leads.get(add('bad')).details='invalid';
++  leads.get(add('direct')).details=JSON.stringify({espo:{kind:'espo-lead-v1',system:'direct-lead-sheet-v1'}});
++  rows.push({$id:'ordinary',stage:'New',owner:counselor.$id,version:1});
++  dependencies.tasks.set('open',{leadId:task,owner:counselor.$id,status:'Open',dueAt:'2030-01-01T10:00:00Z'});
++  const page={total:800,documents:rows};
++  const result=await withFollowUpCoverage(counselor,page);
++  assert.equal(result.total,800);
++  assert.deepEqual(result.documents.map(row=>row.$id),rows.map(row=>row.$id));
++  const hints=result.documents.map(row=>row.responses);
++  assert.deepEqual(hints[0],{current:2,earlier:1,undated:true});
++  for(const h of hints.slice(1,11))assert.deepEqual(h,{current:2,earlier:0,undated:false});
++  assert.deepEqual(hints[11],{current:0,earlier:2,undated:false});
++  assert.deepEqual(hints.slice(12),[undefined,undefined,undefined,{unavailable:true},{unavailable:true},undefined,undefined]);
++  assert.doesNotMatch(JSON.stringify(result),/Private|Current answer|fingerprint|cFollow|details|espoUpdates/);
++  assert.ok(!rows.some(row=>row.responses));
++  for(const actor of [{...manager,managerScope:'team',teamId:'fixture'},{...manager,active:false},{...counselor,revocationPending:'yes'},{...manager,role:'publisher'}]){
++    assert.equal((await withFollowUpCoverage(actor,page)).documents.some(row=>row.responses),false);
++  }
++  const managed=await withFollowUpCoverage(manager,page);
++  assert.equal(managed.documents[12].responses.undated,false);
++  assert.equal(managed.documents[13].responses.undated,true);
++  assert.equal(managed.documents[14].responses,undefined);
++  for(let n=0;n<110;n++)dependencies.tasks.set('many'+n,{leadId:task,owner:counselor.$id,status:'Open',dueAt:'2030-02-01T10:00:00Z'});
++  const uncertain=(await withFollowUpCoverage(manager,page)).documents[0];
++  assert.equal(uncertain.checkTasks,true);
++  assert.equal(uncertain.responses.undated,false);
++});
++
++test('source history outages keep the lead page usable without a false no-date label or a per-row fetch',async()=>{
++  const {withFollowUpCoverage}=await vite.ssrLoadModule('/app/admin/response-coverage.server.ts');
++  const documents=Array.from({length:25},(_,n)=>({$id:'es'+n.toString(16).padStart(34,'0'),owner:counselor.$id,stage:'New',version:1,nextFollowUp:''}));
++  const real=globalThis.fetch,reads=[];
++  globalThis.fetch=async(input,options)=>{
++    const url=new URL(input);
++    if(!url.pathname.endsWith('/collections/leads/documents'))return real(input,options);
++    const filters=url.searchParams.getAll('queries[]').map(JSON.parse);
++    reads.push(filters);
++    return Response.json({}, {status:503});
++  };
++  try {
++    const result=await withFollowUpCoverage(counselor,{documents,total:200});
++    assert.equal(reads.length,1);
++    assert.deepEqual(reads[0].find(q=>q.attribute==='owner').values,[counselor.$id]);
++    assert.equal(reads[0].find(q=>q.attribute==='$id').values.length,25);
++    assert.ok(result.documents.every(row=>row.responses?.unavailable===true));
++    for(const staff of [{...manager,managerScope:'team',teamId:'alpha'},{...counselor,active:false}]){
++      await withFollowUpCoverage(staff,{documents,total:200});
++    }
++    await withFollowUpCoverage(manager,{documents:[{...documents[0],$id:'ordinary'}],total:1});
++    assert.equal(reads.length,1);
++  } finally {globalThis.fetch=real;}
++});
+diff --git a/tests/mobile-api.test.mjs b/tests/mobile-api.test.mjs
+index 7fde785b5375f3a2331e5e98dcf091e295075cae..9436dba219474d9e3bb62a48d51c84faf90d3569 100644
+--- a/tests/mobile-api.test.mjs
++++ b/tests/mobile-api.test.mjs
+@@ -603,6 +603,24 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async
+     });
+     assert.equal((await searchLeads("Synthetic", 1, {})).status, 401);
+     assert.equal((await searchLeads("ab")).status, 400);
++    const {espoLeadId}=await import('../scripts/espo-lead-plan.mjs');
++    const sourceKey=espoLeadId('fixture','history');
++    const priorSize=leads.length;
++    leads.push({...leads[0],$id:sourceKey,owner:'staff',stage:'Interested',version:2,name:'Imported test',nextFollowUp:'',
++      details:JSON.stringify({espo:{kind:'espo-lead-v1',system:'fixture',id:'history',fingerprint:'a'.repeat(64),
++        raw:{header:['id','cFollowUp1','cFollowup3'],row:['history','Protected original','Third detail']}},
++        espoUpdates:[{from:'a'.repeat(64),fingerprint:'b'.repeat(64),mapped:{},changes:[[1,'Protected latest']]}]})});
++    try {
++      for(const resp of [await send('workspace',auth),await searchLeads('Imported test')]){
++        assert.equal(resp.status,200);
++        const rows=(await resp.json()).leads;
++        const projected=rows.find(row=>row.id===sourceKey);
++        assert.deepEqual(projected?.responses,{current:2,earlier:1,undated:true});
++        assert.doesNotMatch(JSON.stringify(rows),/Protected original|Protected latest|Third detail|espoUpdates|fingerprint|details|profile|cFollowUp/);
++      }
++      leads.at(-1).owner='other';
++      assert.equal((await (await searchLeads('Imported test')).json()).leads.length,0);
++    } finally {leads.splice(priorSize);}
+     for (let index = 0; index < 26; index++) {
+       leads.push({ $id: `search-${index}`, owner: "staff", name: "Synthetic search", emailKey: "synthetic@example.invalid", phoneKey: "441234567890" });
+     }

@@ -9,6 +9,8 @@ export type LeadPlace = {
   offset: number;
   horizontal: number;
   arrow: boolean;
+  responseFirst?: boolean;
+  responseLink?: boolean;
 };
 export type LeadNavigation = {
   place?: LeadPlace;
@@ -58,7 +60,7 @@ export function useLeadList(applied: Record<string, string>, error?: string) {
       focused.current = true;
       const saved = resume.place;
       const row = document.getElementById("enquiry-" + saved.id);
-      const link = row?.querySelector<HTMLElement>(saved.arrow ? "[data-arrow]" : "[data-contact]");
+      const link = row?.querySelector<HTMLElement>(saved.responseLink && row.querySelector("[data-response-link]") ? "[data-response-link]" : saved.arrow ? "[data-arrow]" : "[data-contact]");
       if (!link || !row) {
         setMoved(location.key);
         const title = document.getElementById("lead-page-summary");
@@ -80,7 +82,7 @@ export function useLeadList(applied: Record<string, string>, error?: string) {
     return () => cancelAnimationFrame(frame);
   }, [resume, waiting, location.key, error]);
 
-  function open(event: MouseEvent<HTMLAnchorElement>, id: string, arrow = false) {
+  function open(event: MouseEvent<HTMLAnchorElement>, id: string, arrow = false, responseFirst = false, responseLink = false) {
     if (
       event.defaultPrevented ||
       event.button !== 0 ||
@@ -96,11 +98,13 @@ export function useLeadList(applied: Record<string, string>, error?: string) {
       id,
       filters: applied,
       arrow,
+      responseFirst,
+      responseLink,
       offset: row?.getBoundingClientRect().top ?? 120,
       horizontal: row?.closest(".crm-table-wrap")?.scrollLeft ?? 0,
     });
   }
   // A failed restore must never leave the default, unfiltered list looking like a match.
   const retry = resume?.refresh && error && !focused.current ? resume.place.filters : undefined;
-  return { open, waiting, retry, moved: moved === location.key, pageKey: location.key };
+  return { open, waiting, retry, moved: moved === location.key, pageKey: location.key, responseFirst: resume?.place.responseFirst };
 }

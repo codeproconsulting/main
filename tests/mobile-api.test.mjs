@@ -648,6 +648,24 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
     });
     assert.equal((await searchLeads("Synthetic", 1, {})).status, 401);
     assert.equal((await searchLeads("ab")).status, 400);
+    const {espoLeadId}=await import('../scripts/espo-lead-plan.mjs');
+    const sourceKey=espoLeadId('fixture','history');
+    const priorSize=leads.length;
+    leads.push({...leads[0],$id:sourceKey,owner:'staff',stage:'Interested',version:2,name:'Imported test',nextFollowUp:'',
+      details:JSON.stringify({espo:{kind:'espo-lead-v1',system:'fixture',id:'history',fingerprint:'a'.repeat(64),
+        raw:{header:['id','cFollowUp1','cFollowup3'],row:['history','Protected original','Third detail']}},
+        espoUpdates:[{from:'a'.repeat(64),fingerprint:'b'.repeat(64),mapped:{},changes:[[1,'Protected latest']]}]})});
+    try {
+      for(const resp of [await send('workspace',auth),await searchLeads('Imported test')]){
+        assert.equal(resp.status,200);
+        const rows=(await resp.json()).leads;
+        const projected=rows.find(row=>row.id===sourceKey);
+        assert.deepEqual(projected?.responses,{current:2,earlier:1,undated:true});
+        assert.doesNotMatch(JSON.stringify(rows),/Protected original|Protected latest|Third detail|espoUpdates|fingerprint|details|profile|cFollowUp/);
+      }
+      leads.at(-1).owner='other';
+      assert.equal((await (await searchLeads('Imported test')).json()).leads.length,0);
+    } finally {leads.splice(priorSize);}
     for (let index = 0; index < 26; index++) {
       leads.push({ $id: `search-${index}`, owner: "staff", name: "Synthetic search", emailKey: "synthetic@example.invalid", phoneKey: "441234567890" });
     }

@@ -13,6 +13,7 @@ import {
 import { useStaffDate } from "./display-timezone";
 import { Badge } from "./ui";
 import LeadSchedule from "./lead-schedule";
+import type { ResponseCoverage } from "./response-coverage.server";
 import type { TaskDate } from "./lead-task-dates.server";
 import type { useLeadList } from "./lead-continuity";
 
@@ -29,7 +30,18 @@ type Row = Pick<
   | "country"
   | "nextFollowUp"
 > &
-  TaskDate;
+  TaskDate & ResponseCoverage;
+
+function undated(row: Row) {
+  return Boolean(row.responses && "current" in row.responses && row.responses.undated);
+}
+
+function responseLabel(data: NonNullable<Row["responses"]>) {
+  if ("unavailable" in data) return "Check history";
+  if (!data.current) return "Espo · " + data.earlier + " earlier";
+  return "Espo · " + data.current + (data.current === 1 ? " response" : " responses");
+}
+
 type Change = { stage: string; priority: string; owner: string; reason: string };
 const emptyChange: Change = { stage: "", priority: "", owner: "", reason: "" };
 const routing = "@round-robin";
@@ -45,7 +57,8 @@ export function PageFields({ filters }: { filters: Record<string, string> }) {
 }
 
 export function LeadBatch({
-  rows,
+  rows: page,
+  initialResponseFirst,
   team,
   assignees,
   manager,
@@ -55,6 +68,7 @@ export function LeadBatch({
   open,
 }: {
   rows: Row[];
+  initialResponseFirst?: boolean;
   team: Staff[];
   assignees: Staff[];
   manager: boolean;
@@ -65,6 +79,10 @@ export function LeadBatch({
 }) {
   const date = useStaffDate();
   const busy = useNavigation().state !== "idle";
+  const [first, setFirst] = useState(Boolean(initialResponseFirst));
+  const count = page.filter(undated).length;
+  const responseFirst = first && count > 0;
+  const rows = responseFirst ? [...page.filter(undated), ...page.filter(row => !undated(row))] : page;
   const [selected, setSelected] = useState<string[]>([]);
   const [change, setChange] = useState(emptyChange);
   const [scheduling, setScheduling] = useState(false);
@@ -132,6 +150,20 @@ export function LeadBatch({
   }
   return (
     <>
+      {count > 0 && (
+        <div className="crm-response-order">
+          <span role="status">
+            <strong>Espo · {count} without a date</strong>
+            <small>Answered on this page, with no visible task date or reminder</small>
+          </span>
+          {count < rows.length && (
+            <button type="button" aria-pressed={responseFirst} disabled={busy}
+              className="crm-button secondary" onClick={() => setFirst(!responseFirst)}>
+              {responseFirst ? "Restore order" : "No date first"}
+            </button>
+          )}
+        </div>
+      )}
       {manager && rows.length > 0 && (
         <Form
           method="post"
@@ -422,7 +454,7 @@ export function LeadBatch({
                       <Link
                         data-contact
                         to={"/admin/leads/" + lead.$id}
-                        onClick={(event) => open(event, lead.$id)}
+                        onClick={(event) => open(event, lead.$id, false, responseFirst)}
                       >
                         <strong>{lead.name}</strong>
                         <small>{lead.email || lead.$id}</small>
@@ -451,6 +483,17 @@ export function LeadBatch({
                         {lead.nextFollowUp && <div>Reminder · {date(lead.nextFollowUp)}</div>}
                         {lead.checkTasks && <small>Check task list</small>}
                         {!lead.openTaskDueAt && !lead.nextFollowUp && !lead.checkTasks && "No date recorded"}
+                        {lead.responses && (
+                          <Link
+                            data-response-link
+                            data-undated={undated(lead)}
+                            aria-label={responseLabel(lead.responses) + " for " + lead.name}
+                            to={"/admin/leads/" + lead.$id + ("unavailable" in lead.responses ? "" : "#imported-responses")}
+                            onClick={(event) => open(event, lead.$id, false, responseFirst, true)}
+                          >
+                            {responseLabel(lead.responses)}
+                          </Link>
+                        )}
                       </div>
                     </td>
                     <td role="cell" className="lead-open">
@@ -458,7 +501,7 @@ export function LeadBatch({
                         data-arrow
                         aria-label={"Open " + lead.name}
                         to={"/admin/leads/" + lead.$id}
-                        onClick={(event) => open(event, lead.$id, true)}
+                        onClick={(event) => open(event, lead.$id, true, responseFirst)}
                       >
                         <ArrowUpRight size={18} />
                       </Link>

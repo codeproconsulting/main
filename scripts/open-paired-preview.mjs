@@ -122,6 +122,7 @@ async function openWeb() {
       'The local CRM needs a current build. Run npm run build in the main checkout, then reopen this launcher.',
     );
   const child = start('Web CRM', process.execPath, [resolve(root, 'tests/helpers/paired-preview.mjs'),
+    ...(process.argv.includes('--response-pages') ? ['--response-pages'] : []),
     ...(process.argv.includes('--task-pages') ? ['--task-pages'] : []),
     ...(process.argv.includes('--case-pages') ? ['--case-pages'] : []),
     ...(process.argv.includes('--screen-review') ? ['--screen-review'] : []),

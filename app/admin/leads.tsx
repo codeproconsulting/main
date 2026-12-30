@@ -488,7 +488,7 @@ export default function Leads() {
     ...extra,
   };
   const allFields = { ...filters, page: String(page) };
-  const { open, waiting, retry, moved, pageKey } = useLeadList(
+  const { open, waiting, retry, moved, pageKey, responseFirst } = useLeadList(
     allFields,
     result?.kind === "error" ? result.error : undefined,
   );
@@ -915,6 +915,7 @@ export default function Leads() {
                 leads.documents.map((row) => [row.$id, row.version]),
               ])}
               rows={leads.documents}
+              initialResponseFirst={responseFirst}
               team={initial.team}
               assignees={assignees}
               followUpBatchId={initial.followUpBatchId}

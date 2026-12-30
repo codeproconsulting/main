@@ -24,7 +24,8 @@ import {canEditReminder} from "./enquiry-reminder";
 import {taskTotals} from "./task-totals.server";
 import {mobileLeadQuery, displayLeadPage,readLeadPage} from "./lead-page.server";
 import { taskEnquiries, type TaskEnquiries } from "./task-enquiries.server";
-import {withOpenTasks, type TaskDate} from "./lead-task-dates.server";
+import type {TaskDate} from "./lead-task-dates.server";
+import {withFollowUpCoverage, type ResponseCoverage} from "./response-coverage.server";
 import {counselorAvailability,saveCounselorAvailability,leadCounselorAvailability,counselorLeave,saveCounselorLeave,counselorAvailabilityOverrideAvailable} from './counselor-availability.server';
 import {linkDocumentVersions} from './document-versions.server';
 import {documentRequestHistory,recordDocumentRequest} from './document-requests.server';
@@ -236,11 +237,11 @@ async function mobileStaff(request: Request) {
 function mobileFollowUpBatch(){
   return process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true"&&process.env.CRM_MOBILE_BULK_FOLLOW_UPS_ENABLED==="true";
 }
-function mobileLeads({ documents, total }: {documents:(Awaited<ReturnType<typeof leadsFor>>["documents"][number] & TaskDate)[];total:number}) {
+function mobileLeads({ documents, total }: {documents:(Awaited<ReturnType<typeof leadsFor>>["documents"][number] & TaskDate & ResponseCoverage)[];total:number}) {
   return {
     totalLeads: total, leadStages:stageChoices,firstContactFilterAvailable:true,referenceSearchAvailable:true,
-    leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp,openTaskDueAt,checkTasks }) =>
-      ({ id: $id, name, service, country, stage, priority, nextFollowUp,openTaskDueAt,checkTasks })),
+    leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp,openTaskDueAt,checkTasks,responses }) =>
+      ({ id: $id, name, service, country, stage, priority, nextFollowUp,openTaskDueAt,checkTasks,...(responses?{responses}:{}) })),
   };
 }
 
@@ -999,7 +1000,7 @@ export function loader({ request, params }: LoaderFunctionArgs) {
     if(!canUseCRM(staff)&&canEditContent(staff))return reply({viewer,contentOnly:true,updatedAt,timezoneProfile,totalLeads:0,leads:[],tasks:[],leadsHaveMore:false,tasksHaveMore:false});
     const includeAgenda = new URL(request.url).searchParams.get("agenda")==="1";
     const [leads, { records: tasks, hasMore }, agenda, deadlines, applications] = await Promise.all([
-      leadsFor(staff).then(page=>withOpenTasks(staff,page)), taskPage(staff,1), includeAgenda ? personalAgenda(staff,updatedAt,process.env.CRM_MOBILE_OFFLINE_AGENDA_LOCATION_ENABLED==="true"&&new URL(request.url).searchParams.get("agendaLocation")==="1") : undefined,
+      leadsFor(staff).then(page=>withFollowUpCoverage(staff,page)), taskPage(staff,1), includeAgenda ? personalAgenda(staff,updatedAt,process.env.CRM_MOBILE_OFFLINE_AGENDA_LOCATION_ENABLED==="true"&&new URL(request.url).searchParams.get("agendaLocation")==="1") : undefined,
       new URL(request.url).searchParams.get("deadlines")==="1" ? personalDeadlines(staff,updatedAt) : undefined,
       new URL(request.url).searchParams.get("applications")==="1" ? personalApplications(staff) : undefined,
     ]);

@@ -2531,3 +2531,81 @@ test('definite profile rejection keeps original lead and retry completes missing
     assert.equal(JSON.parse(activities.get(row.$id).details).initialDue,row.nextFollowUp);
   }finally{delete process.env.CRM_EDUCATION_PROFILE_ENABLED;delete process.env.CRM_NEXT_ACTION_ENFORCE_ENABLED;}
 });
+
+test("Espo response counts use only visible, current-version leads and exclude dates and closed work",async()=>{
+  const {withFollowUpCoverage}=await vite.ssrLoadModule('/app/admin/response-coverage.server.ts');
+  const {espoLeadId}=await import("../scripts/espo-lead-plan.mjs");
+  const rows=[];
+  function add(id,extra={},changes=[]) {
+    const $id=espoLeadId('fixture',id);
+    const item={$id,owner:counselor.$id,version:2,nextFollowUp:'',stage:'Interested',...extra};
+    const espo={kind:'espo-lead-v1',system:'fixture',id,fingerprint:'a'.repeat(64),
+      raw:{header:['id','cFollowUp1','cFollowup3'],row:[id,'Private old text','Private third text']}};
+    leads.set($id,{...item,details:JSON.stringify({espo,...(changes.length?{espoUpdates:[
+      {from:espo.fingerprint,fingerprint:'b'.repeat(64),mapped:{},changes},
+    ]}:{})})});
+    rows.push(item);
+    return $id;
+  }
+  add('first',{},[[1,'Current answer']]);
+  add('reminder',{nextFollowUp:'2030-01-01T12:00:00.000Z'});
+  const task=add('open');
+  for(const stage of ['Lost','Archived','Not eligible','Converted','converted','Not Interested','Disqualified'])add('stage-'+stage,{stage});
+  add('archived',{duplicateOf:'other'});
+  add('mine',{},[[1,''],[2,'']]);
+  add('unassigned',{owner:''});
+  add('another-person',{owner:manager.$id});
+  leads.get(add('transferred')).owner=manager.$id;
+  leads.get(add('changed')).version++;
+  leads.get(add('bad')).details='invalid';
+  leads.get(add('direct')).details=JSON.stringify({espo:{kind:'espo-lead-v1',system:'direct-lead-sheet-v1'}});
+  rows.push({$id:'ordinary',stage:'New',owner:counselor.$id,version:1});
+  dependencies.tasks.set('open',{leadId:task,owner:counselor.$id,status:'Open',dueAt:'2030-01-01T10:00:00Z'});
+  const page={total:800,documents:rows};
+  const result=await withFollowUpCoverage(counselor,page);
+  assert.equal(result.total,800);
+  assert.deepEqual(result.documents.map(row=>row.$id),rows.map(row=>row.$id));
+  const hints=result.documents.map(row=>row.responses);
+  assert.deepEqual(hints[0],{current:2,earlier:1,undated:true});
+  for(const h of hints.slice(1,11))assert.deepEqual(h,{current:2,earlier:0,undated:false});
+  assert.deepEqual(hints[11],{current:0,earlier:2,undated:false});
+  assert.deepEqual(hints.slice(12),[undefined,undefined,undefined,{unavailable:true},{unavailable:true},undefined,undefined]);
+  assert.doesNotMatch(JSON.stringify(result),/Private|Current answer|fingerprint|cFollow|details|espoUpdates/);
+  assert.ok(!rows.some(row=>row.responses));
+  for(const actor of [{...manager,managerScope:'team',teamId:'fixture'},{...manager,active:false},{...counselor,revocationPending:'yes'},{...manager,role:'publisher'}]){
+    assert.equal((await withFollowUpCoverage(actor,page)).documents.some(row=>row.responses),false);
+  }
+  const managed=await withFollowUpCoverage(manager,page);
+  assert.equal(managed.documents[12].responses.undated,false);
+  assert.equal(managed.documents[13].responses.undated,true);
+  assert.equal(managed.documents[14].responses,undefined);
+  for(let n=0;n<110;n++)dependencies.tasks.set('many'+n,{leadId:task,owner:counselor.$id,status:'Open',dueAt:'2030-02-01T10:00:00Z'});
+  const uncertain=(await withFollowUpCoverage(manager,page)).documents[0];
+  assert.equal(uncertain.checkTasks,true);
+  assert.equal(uncertain.responses.undated,false);
+});
+
+test('source history outages keep the lead page usable without a false no-date label or a per-row fetch',async()=>{
+  const {withFollowUpCoverage}=await vite.ssrLoadModule('/app/admin/response-coverage.server.ts');
+  const documents=Array.from({length:25},(_,n)=>({$id:'es'+n.toString(16).padStart(34,'0'),owner:counselor.$id,stage:'New',version:1,nextFollowUp:''}));
+  const real=globalThis.fetch,reads=[];
+  globalThis.fetch=async(input,options)=>{
+    const url=new URL(input);
+    if(!url.pathname.endsWith('/collections/leads/documents'))return real(input,options);
+    const filters=url.searchParams.getAll('queries[]').map(JSON.parse);
+    reads.push(filters);
+    return Response.json({}, {status:503});
+  };
+  try {
+    const result=await withFollowUpCoverage(counselor,{documents,total:200});
+    assert.equal(reads.length,1);
+    assert.deepEqual(reads[0].find(q=>q.attribute==='owner').values,[counselor.$id]);
+    assert.equal(reads[0].find(q=>q.attribute==='$id').values.length,25);
+    assert.ok(result.documents.every(row=>row.responses?.unavailable===true));
+    for(const staff of [{...manager,managerScope:'team',teamId:'alpha'},{...counselor,active:false}]){
+      await withFollowUpCoverage(staff,{documents,total:200});
+    }
+    await withFollowUpCoverage(manager,{documents:[{...documents[0],$id:'ordinary'}],total:1});
+    assert.equal(reads.length,1);
+  } finally {globalThis.fetch=real;}
+});

@@ -7,6 +7,8 @@ status: implementation
 
 ## Enquiry detail · Espo responses · 30 December
 
+M006 · A compact **Espo · 1 without a date** control appears on eligible live pages. Use **Show first** for a mixed page and **Restore order** to reverse it. **More options → Open follow-ups** reads the permitted history. Preserve the visible filters and refresh the page after scheduling. Keep counts off the offline list. An older server omits this optional field. See [[../Sessions/2026-12-30-espo-catchup]].
+
 [[../Sessions/2026-12-30-espo-catchup]] keeps the latest imported response on Overview. **All responses** and **Follow-ups** open current source wording before scheduled tasks. Earlier versions are collapsed and labelled. Use the original field number. Do not assign a task date to a response, revive a cleared slot or cache private history on the general workspace. Keep schedule, reminder and log actions distinct.
 
 ## M035 · Publishing desk · 30 December

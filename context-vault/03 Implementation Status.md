@@ -6,9 +6,11 @@ updated: 2026-12-30
 
 ## 30 December · Espo migration in progress
 
+The restored Appwrite service passed public and authenticated reads. A full comparison verified 4,611 existing source identities, 4,399 already current, 212 eligible for changes and 2,668 missing. No unmatched confirmed rows, owner failures or contact conflicts. A private simulation from actual reads verified 7,279 final records. These figures describe the reviewed snapshot. The serving revision differs from the tested base. Two historical locks are still held. No live recovery or import yet.
+
 The read-only source reader reconstructed the newer export against the older one in memory across 146 simulated pages. All 2,059 new or changed detail checks matched. This used simulated API responses. No live Espo integration account was connected. The [recovery checkpoint](https://github.com/codeproconsulting/main/actions/runs/52731953141) passed hosted checks and rehearsal with release skipped.
 
-[[Sessions/2026-12-30-espo-catchup]] passed local source review, web and Staff response presentation, interrupted-write checks and memory-only reconciliation. The public login page responded. Appwrite health and authenticated reads returned HTTP 502. No database changes, deployment, automatic sync or phone publication. The earlier writer requires supervised review. A separate tested recovery path covers later catch-ups, including a lost response followed by a newer snapshot. No live lock has been released.
+[[Sessions/2026-12-30-espo-catchup]] passed local source review, web and Staff response presentation, interrupted-write checks and memory-only reconciliation. The earlier HTTP 502 cleared. Both clients passed page prioritisation and scoped follow-up checks. No database changes, deployment, automatic sync or phone publication. The earlier writer requires supervised review. A separate tested recovery path covers later catch-ups, including a lost response followed by a newer snapshot. No live lock has been released.
 
 [[Sessions/2026-12-30-studio-review]] · Local acceptance passed for editorial Today, library, editor, revision comparison and image review in Staff and CRM. See [[Changes/2026-12-30]] for suite counts and [[Delivery Review]] for open delivery gates. Existing Ghost traffic is unchanged.
 

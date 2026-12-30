@@ -190,11 +190,20 @@ async function runPreview(port, rehearseCsv = false) {
   const secret = fresh(),
     privateKey = fresh();
   const { stores, authUsers } = exampleRecords();
+  if (process.send && process.argv.includes('--response-pages')) {
+    const { espoLeadId } = await import('../../scripts/espo-lead-plan.mjs');
+    const seed = stores.leads.get('enquiry-A');
+    const id = espoLeadId('synthetic','EXAMPLE');
+    stores.leads.set(id,{...seed,$id:id,name:'Example enquiry',nextFollowUp:'',stage:'Interested',
+      $createdAt:'2020-01-01T00:00:00.000Z'});
+  }
   if (port===0 && process.argv.includes('--lead-pages')) {
+    const { espoLeadId } = await import('../../scripts/espo-lead-plan.mjs');
     for(let n=1;n<=44;n++){
-      const id='demo-'+String(n).padStart(2,'0');
-      const owner=n===30||n===31||n===32?stores.leads.get('enquiry-B').owner:'';
+      const id=n===44 ? espoLeadId('synthetic','EXAMPLE') : 'demo-'+String(n).padStart(2,'0');
+      const owner=n===30||n===31||n===32||n===44?stores.leads.get('enquiry-B').owner:'';
       stores.leads.set(id,{...stores.leads.get('enquiry-C'),$id:id,name:'Training '+String(n).padStart(2,'0'),owner,
+        ...(n===44?{details:stores.leads.get('enquiry-A').details}:{}),
         ...(n===32?{stage:'Lost'}:{}),...(n===30?{nextFollowUp:'2030-01-01T10:00:00Z'}:{})});
     }
   }

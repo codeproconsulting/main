@@ -118,6 +118,29 @@ try {
   await page.locator('.crm-pagination button[value="2"]').click();
   await contact.waitFor();
   await page.getByLabel("Select Training 26").check();
+  const response = results.locator("[data-response-link]");
+  await response.waitFor();
+  assert.equal(await response.innerText(),"Espo · 3 responses");
+  assert.equal(await page.getByText("Requested a checklist.",{exact:true}).count(),0);
+  await button("No date first").click();
+  assert.match(await results.locator("tbody tr").first().innerText(),/Training 44/);
+  assert.equal(await page.getByLabel("Select Training 26").isChecked(),true);
+  assert.equal(await page.getByLabel("Select Training 44").isChecked(),false);
+  for(const width of [320,390,760,1250]) {
+    await page.setViewportSize({width,height:810});
+    assert.equal(await response.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1),true);
+  }
+  await response.click();
+  await page.locator("#imported-responses").getByText("Requested a checklist.",{exact:true}).waitFor();
+  assert.equal(new URL(page.url()).hash,"#imported-responses");
+  await page.getByText("Back to results", { exact:false }).first().click();
+  await page.waitForFunction(()=>document.activeElement?.hasAttribute("data-response-link"));
+  assert.match(await summary.innerText(), /44 enquiries · Page 2/);
+  assert.match(await results.locator("tbody tr").first().innerText(),/Training 44/);
+  await button("Restore order").click();
+  assert.match(await results.locator("tbody tr").first().innerText(),/Training 26/);
+  console.log("Espo counts, undated order, selection, private response return and four widths passed.");
+  await page.getByLabel("Select Training 26").check();
   await page.locator('.crm-pagination button[value="1"]').click();
   await results.locator("#enquiry-demo-01").waitFor();
   assert.equal(await page.locator(".lead-check input:checked").count(), 0);
