@@ -4,7 +4,7 @@ import {planEspoCsv} from './espo-lead-plan.mjs';
 import {leadPayload,sameSource} from './espo-lead-import.mjs';
 import {appwriteTarget} from './espo-target-review.mjs';
 
-export async function inspectJournal(text,plan,target){
+export function journalState(text,plan,{tracks}={}){
  if(plan.summary.blocked||plan.candidates.length!==plan.summary.rows||plan.candidates.some(candidate=>!candidate.lead))throw Error('Invalid source plan');
  if(!text||!text.endsWith('\n'))throw Error('Incomplete journal');
  const batch=new Map(plan.candidates.map(candidate=>[candidate.id,candidate]));
@@ -12,27 +12,34 @@ export async function inspectJournal(text,plan,target){
  const lines=text.split('\n').filter(Boolean);let run;
  try{run=JSON.parse(lines.shift());}catch{throw Error('Invalid journal');}
  if(!run||Object.keys(run).sort().join(',')!=='event,owner,sourceSystem'||run.event!=='run'||typeof run.owner!=='string'||!/^[a-f0-9-]{36}$/i.test(run.owner)||typeof run.sourceSystem!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(run.sourceSystem)||plan.candidates.some(candidate=>candidate.source.system!==run.sourceSystem))throw Error('Invalid run identity');
- let pending=null,confirmed=0;const seen=new Set();
+ let pending=null;const confirmedIds=new Set(),seen=new Set();
  for(const line of lines){
   let entry;try{entry=JSON.parse(line);}catch{throw Error('Invalid journal');}
   if(!entry||Object.keys(entry).sort().join(',')!=='event,fingerprint,id'||!batch.has(entry.id)||typeof entry.fingerprint!=='string')throw Error('Invalid journal');
   const expected=JSON.parse(leadPayload(batch.get(entry.id)).details).espo.fingerprint;
-  if(entry.fingerprint!==expected)throw Error('Journal source mismatch');
+  const track=tracks?.get(entry.id);
+  const prior=track&&[JSON.parse(leadPayload(track.base).details).espo.fingerprint,...track.updates.map(x=>x.fingerprint)];
+  if(entry.fingerprint!==expected&&!prior?.includes(entry.fingerprint))throw Error('Journal source mismatch');
   if(entry.event==='begin'&&!pending&&!seen.has(entry.id)){pending={...entry,stage:'begin'};seen.add(entry.id);}
   else if(pending&&pending.id===entry.id&&pending.fingerprint===entry.fingerprint){
    if(entry.event==='intent'&&pending.stage==='begin')pending.stage='intent';
-   else if(entry.event==='confirmed'&&pending.stage==='intent'){pending.stage='confirmed';confirmed++;}
+   else if(entry.event==='confirmed'&&pending.stage==='intent'){pending.stage='confirmed';confirmedIds.add(entry.id);}
    else if(entry.event==='finished'&&(pending.stage==='begin'||pending.stage==='confirmed'))pending=null;
    else throw Error('Invalid journal sequence');
   }else throw Error('Invalid journal sequence');
  }
- const result={sourceRows:plan.summary.rows,confirmed,pending:pending?1:0,pendingPhase:pending?.stage??'none',pendingMatchesTarget:0,pendingAbsent:0,pendingConflict:0,importLock:'absent',leadLock:'absent',staffLock:'absent'};
+ return {run,batch,pending,confirmedIds};
+}
+
+export async function inspectJournal(text,plan,target,matches=sameSource){
+ const {run,batch,pending,confirmedIds}=journalState(text,plan);
+ const result={sourceRows:plan.summary.rows,confirmed:confirmedIds.size,pending:pending?1:0,pendingPhase:pending?.stage??'none',pendingMatchesTarget:0,pendingAbsent:0,pendingConflict:0,importLock:'absent',leadLock:'absent',staffLock:'absent'};
  async function lockState(key){const current=await target.getLock(key);if(!current)return 'absent';return current.key===key&&current.owner===run.owner?'this-run':'other';}
  result.importLock=await lockState(`espo-import:${run.sourceSystem}`);
  if(pending){
   const [current,leadLock,staffLock]=await Promise.all([target.getLead(pending.id),lockState(`lead:${pending.id}`),lockState('staff:access')]);
   result.leadLock=leadLock;result.staffLock=staffLock;
-  if(!current)result.pendingAbsent++;else if(sameSource(current,batch.get(pending.id)))result.pendingMatchesTarget++;else result.pendingConflict++;
+  if(!current)result.pendingAbsent++;else if(matches(current,batch.get(pending.id)))result.pendingMatchesTarget++;else result.pendingConflict++;
  }
  return result;
 }

@@ -4,6 +4,10 @@ updated: 2026-12-30
 ---
 # Data and permissions
 
+## 30 December · Source history access
+
+[[Sessions/2026-12-30-espo-catchup]] exposes current and earlier responses on the authorised enquiry only. Restricted manager route data removes the source envelope. General Staff lists do not receive imported answers. Private snapshots and journals stay outside Git. Reviews share aggregates only. The catch-up requires an active mapped counsellor, fresh target checks, a reviewed proposal and exclusive writer coordination. Contact restrictions require separate review. No contact consent is inferred.
+
 ## 30 December · Outbox privacy
 
 [[Sessions/2026-12-30-delivery-report]] restricts reads to active owners and administrators, with an identity and role check after the data read. Project only safe references, states, attempts and timestamps. No recipient, message, suppression key, lead or document identifier enters the report. An accepted row needs a unique provider reference across the outbox. A matching lookup over 100 records, an invalid event or an unavailable index must not show a clean history. The API and web view are private, the app clears the report on background and no delivery record enters the offline snapshot.

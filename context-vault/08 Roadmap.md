@@ -4,6 +4,10 @@ updated: 2026-12-30
 ---
 # Roadmap
 
+## 30 December · Migration and acceptance
+
+[[Sessions/2026-12-30-espo-catchup]] has local evidence. Follow [[Session Wall]] to resume the actual target inventory, supervised recovery, latest export comparison and cutover verification. Keep related Stream records and documents as unverified separate scope. Future arrival monitoring and later mobile distribution require their own acceptance.
+
 ## 30 December · Delivery check complete locally
 
 [[Sessions/2026-12-30-delivery-report]] replaces the pending W075 review. Keep operator and signed pilot work separate. For the next publishing workflow inspect M035 and the matching W076–W080 source against current tests. Preserve Ghost delivery. Do not repeat completed private workflow checks without a changed dependency.

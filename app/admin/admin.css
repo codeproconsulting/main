@@ -1367,3 +1367,20 @@ a.crm-review-link:hover,.crm-review-link[aria-current]{background:color-mix(in s
 .studio-queues a span,.studio-queues a small{font-size:13px;color:#53627a}
 .studio-counts a:hover,.studio-queues a:hover{background:color-mix(in srgb,var(--crm-blue) 5%,white)}
 @media(max-width:680px){.studio-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-counts>:first-child{grid-column:span 2;display:flex;gap:8px;align-items:center}.crm-shell .studio-counts>*{padding:10px 16px}}
+
+/* Keep numbered source responses separate from reminders and CRM outcomes. */
+.crm-import-link {
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 14px;
+  min-height:44px;margin-bottom:14px;padding:8px 14px;border-radius:10px;
+  color:var(--crm-navy);background:color-mix(in srgb,var(--crm-accent) 8%,white);
+  font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;
+}
+.crm-import-link span {font-weight:400;color:var(--crm-muted)}
+.crm-espo-responses {margin-top:20px;scroll-margin-top:92px;min-width:0}
+.crm-espo-responses h3 {font-size:16px;margin:0 0 4px;color:var(--crm-navy)}
+.crm-espo-responses article {margin-block:12px;padding:4px 0 4px 14px;border-inline-start:3px solid var(--crm-accent)}
+.crm-espo-responses strong {font-size:13px;color:var(--crm-blue)}
+.crm-espo-responses article p {margin:4px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.crm-espo-responses details {border-top:1px solid var(--crm-line);margin-top:14px}
+.crm-espo-responses details article {border-color:var(--crm-line)}
+.crm-espo-responses summary {padding-block:12px;cursor:pointer;font-weight:600;color:var(--crm-navy)}

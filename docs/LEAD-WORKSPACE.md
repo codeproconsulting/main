@@ -1,5 +1,9 @@
 # Working through enquiries
 
+## Numbered Espo follow-ups
+
+Open a permitted lead. Select the EspoCRM response count to go to **Imported follow-ups**. Read current responses in field order. **Earlier responses** lists previous wording separately, including values cleared between accepted snapshots. Log a new follow-up note or schedule a task in the same section. The [migration guide](ESPO-CATCHUP.md) explains what a source export includes.
+
 ## Workload and enquiry age
 
 Use **Reports → Enquiry workload** for current assignments. The assigned and unassigned counts add up to open enquiries. Open an owner or the unassigned queue and select an enquiry. Where you have permission, change the assignment with a reason. Return to the same owner page to see who still needs attention. A transfer moves work between buckets. The counsellor who recorded an earlier consultation keeps that credit.

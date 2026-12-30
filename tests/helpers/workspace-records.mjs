@@ -95,10 +95,13 @@ export function exampleRecords(now = Date.now()) {
       teamId: scoped ? teamId : '',
       priority: scoped ? 'High' : 'Normal',
       nextFollowUp: '',
-      details: scoped ? JSON.stringify({espo:{kind:'espo-lead-v1',raw:{
-        header:['cFollowUp1','cFollowUp2','cFollowup3'],
-        row:['Discussed programme options.','Requested a checklist.','Check the next intake.'],
-      }}}) : '{}',
+      details: scoped ? JSON.stringify({
+        espo:{kind:'espo-lead-v1',system:'synthetic',id:'EXAMPLE',fingerprint:'a'.repeat(64),raw:{
+          header:['id','cFollowUp1','cFollowUp2','cFollowup3'],
+          row:['EXAMPLE','Discussed programme options.','Requested course information.','Check the next intake.'],
+        }},
+        espoUpdates:[{from:'a'.repeat(64),fingerprint:'b'.repeat(64),mapped:{},changes:[[2,'Requested a checklist.']]}],
+      }) : '{}',
       version: 1,
     });
     if (!staffId) continue;

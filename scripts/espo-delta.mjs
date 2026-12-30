@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { replayEspoUpdates } from '../app/admin/enquiry-profile.ts';
 import { espoLeadId } from './espo-lead-plan.mjs';
 import { importEspoPlan, leadPayload, sameSource, snapshotTarget } from './espo-lead-import.mjs';
 import { deltaPlan, sameWindow, sourceInstant } from './espo-source.mjs';
@@ -7,9 +8,10 @@ export const batchLimit = 200;
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
 function priorClaim(item, system) {
-  let claim;
+  let claim,details;
   try {
-    claim = JSON.parse(item.details).espo;
+    details=JSON.parse(item.details);
+    claim = details.espo;
   } catch {
     return;
   }
@@ -23,8 +25,16 @@ function priorClaim(item, system) {
       Array.isArray(claim.raw.row) &&
       claim.raw.header.length === claim.raw.row.length &&
       typeof claim.mapped === 'object'
-    )
-      return claim;
+    ){
+      if(!Object.hasOwn(details,'espoUpdates'))return claim;
+      const {latest}=replayEspoUpdates(claim,details.espoUpdates,(entry)=>sameSource(
+        {details:JSON.stringify({espo:entry})},
+        {source:{system,id:entry.id,raw:JSON.stringify(entry.raw)},lead:entry.mapped}
+      ));
+      // Journal identities stay pinned to the first import. Only compare
+      // modification times against the latest accepted source snapshot.
+      return {...claim,raw:latest.raw};
+    }
   } catch {
     /* Count as invalid below. */
   }
@@ -153,7 +163,10 @@ export async function compareEspo({ baseline, config, source, target, seen = new
     else report.matched++;
     const identity = first.get(item.source.id);
     if (!identity) report.missingSource++;
-    else countChange(report, identity, item.source.updatedAt);
+    else {
+      const raw=claims.get(item.id)?.raw;
+      countChange(report, identity, raw?.row[raw.header.indexOf('modifiedAt')]??item.source.updatedAt);
+    }
   }
   // Committed rows cannot become fresh arrivals after a target rollback.
   for (const [id, hash] of seen) if (claims.get(id)?.fingerprint !== hash) report.identityConflicts++;

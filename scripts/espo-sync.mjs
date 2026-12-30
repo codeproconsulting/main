@@ -39,7 +39,7 @@ function options(args, env) {
   return opts;
 }
 
-async function privatePath(path, directory = false) {
+export async function privatePath(path, directory = false) {
   const actual = await realpath(path);
   const location = relative(await realpath(project), actual);
   if (actual !== resolve(path) || (!location.startsWith('..' + sep) && location !== '..')) invalid();

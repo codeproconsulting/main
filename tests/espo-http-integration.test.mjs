@@ -5,6 +5,11 @@ import {once} from 'node:events';
 import {mkdtemp,writeFile,rm,readFile,stat,copyFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {main as catchup} from '../scripts/espo-catchup.mjs';
+import {planEspoCsv} from '../scripts/espo-lead-plan.mjs';
+import {leadPayload} from '../scripts/espo-lead-import.mjs';
+import {espoReview} from '../app/admin/enquiry-profile.ts';
 import {main as importMain} from '../scripts/espo-import.mjs';
 import {main as reconcileMain} from '../scripts/espo-reconcile.mjs';
 import {main as inspectMain} from '../scripts/espo-inspect-journal.mjs';
@@ -20,6 +25,15 @@ async function fixture(){
   if(req.method==='GET'){
    let docs=[...collection.values()],limit=100,cursor='';for(const value of url.searchParams.getAll('queries[]')){const q=JSON.parse(value);if(q.method==='equal')docs=docs.filter(doc=>q.values.includes(doc[q.attribute]));else if(q.method==='limit')limit=q.values[0];else if(q.method==='cursorAfter')cursor=q.values[0];}
    docs.sort((a,b)=>a.$id.localeCompare(b.$id));const total=docs.length;if(cursor)docs=docs.filter(doc=>doc.$id>cursor);return send(200,{documents:docs.slice(0,limit),total});
+  }
+  if(req.method==='PATCH'&&name==='leads'&&collection.has(id)){
+   let raw='';for await(const chunk of req)raw+=chunk;
+   const {data}=JSON.parse(raw);
+   if('owner' in data||'priority' in data||'nextFollowUp' in data)return send(400,{});
+   const next={...collection.get(id),...data};
+   collection.set(id,next);
+   if(dropNextLead){dropNextLead=false;req.socket.destroy();return;}
+   return send(200,next);
   }
   if(req.method==='POST'){
    let raw='';for await(const chunk of req)raw+=chunk;const input=JSON.parse(raw);
@@ -141,4 +155,42 @@ test('seven-column intake stages only matching bytes, requires a request, runs t
   assert.equal(f.collections.leads.size,1);
   assert.equal(f.collections.locks.size,0);
  }finally{f.server.close();await rm(dir,{recursive:true,force:true});}
+});
+
+for(const lost of [false,true]) test('HTTP catch-up '+(lost?'retains interrupted PATCH evidence':'reads back revised and new leads across a page boundary'),async t=>{
+ const f=await fixture(),input=await files();
+ t.after(async()=>{f.server.close();await rm(input.dir,{recursive:true,force:true});});
+ const root=await import('node:fs/promises').then(fs=>fs.realpath(input.dir));
+ const env={APPWRITE_ENDPOINT:f.endpoint,APPWRITE_PROJECT_ID:'test',APPWRITE_API_KEY:'test',APPWRITE_DATABASE_ID:'test',CRM_ESPO_IMPORT_ENABLED:'true'};
+ const header='id,name,emailAddress,phoneNumber,status,assignedUserName,assignedUserId,createdAt,modifiedAt,cFollowUp1,cFollowUp2,cFollowup3\n';
+ const row=(n,note)=>[n,'Example','test@example.invalid','', 'New','Test','fake-staff','2026-01-01 00:00:00','2026-01-02 00:00:00',note,'',''].join(',')+'\n';
+ const baseline=header+row(1,'Original'),latest=header+row(1,'Revised')+row(2,'Addition');
+ const mapping={columns:{id:1,name:2,email:3,phone:4,status:5,owner:6,createdAt:8,updatedAt:9},sourceSystem:'batch',statusMap:{New:'New'},ownerMap:{Test:'staff'}};
+ const original=planEspoCsv(baseline,mapping).candidates[0],payload=leadPayload(original);
+ const fingerprint=JSON.parse(payload.details).espo.fingerprint;
+ const events=[{event:'run',sourceSystem:'batch',owner:randomUUID()},...['begin','intent','confirmed','finished'].map(event=>({event,id:original.id,fingerprint}))];
+ const args=[];
+ for(const [flag,value] of Object.entries({baseline,latest,mapping:JSON.stringify(mapping),journal:events.map(v=>JSON.stringify(v)+'\n').join('')})){
+  const file=path.join(root,'in-'+flag);await writeFile(file,value,{mode:0o600});args.push('--'+flag,file);
+ }
+ const output=path.join(root,'migration');
+ for(let i=0;i<100;i++)f.collections.leads.set('a'+i,{$id:'a'+i,details:'{}'});
+ f.collections.leads.set(original.id,{$id:original.id,...payload,priority:'High'});
+ const preview=await catchup(args,env);
+ assert.equal(preview.create,1);assert.equal(preview.update,1);assert.equal(f.collections.locks.size,0);
+ if(lost)f.drop();
+ const result=await catchup([...args,'--apply','--exclusive-maintenance','--review',preview.review,'--write-journal',output],env);
+ const saved=f.collections.leads.get(original.id);
+ assert.equal(saved.priority,'High');assert.equal(espoReview(saved.details).followUps[0].text,'Revised');
+ assert.equal(espoReview(saved.details).previous[0].text,'Original');
+ if(lost){
+   assert.equal(result.uncertain,1);assert.equal(f.collections.leads.size,101);assert.equal(f.collections.locks.size,3);
+   const pending=await catchup([...args,'--inspect',output],env);
+   assert.equal(pending.pendingPhase,'intent');assert.equal(pending.pendingMatchesTarget,1);assert.equal(pending.staffLock,'this-run');
+   assert.equal((await catchup(args,env)).blocked,true);
+ }else{
+   assert.equal(result.verified,2);assert.equal(result.created,1);assert.equal(result.updated,1);
+   assert.equal(f.collections.locks.size,0);assert.equal(f.collections.leads.size,102);
+   const replay=await catchup([...args,'--receipt',output],env);assert.equal(replay.matched,2);assert.equal(replay.staged,0);
+ }
 });

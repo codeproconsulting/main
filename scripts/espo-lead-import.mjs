@@ -18,7 +18,7 @@ export function leadPayload(candidate){
 export function sameSource(existing,candidate){
  try{const espo=JSON.parse(existing.details).espo;return espo.kind==='espo-lead-v1'&&espo.system===candidate.source.system&&espo.id===candidate.source.id&&espo.fingerprint===fingerprint(candidate)&&hash(JSON.stringify([espo.system,espo.id,JSON.stringify(espo.raw),espo.mapped]))===espo.fingerprint;}catch{return false;}
 }
-function eligible(staff){return staff?.active===true&&!staff.revocationPending&&['owner','admin','manager','counselor'].includes(staff.role)&&!(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global');}
+export function eligible(staff){return staff?.active===true&&!staff.revocationPending&&['owner','admin','manager','counselor'].includes(staff.role)&&!(staff.role==='manager'&&staff.managerScope&&staff.managerScope!=='global');}
 async function assess(candidate,target,batch){
  const payload=leadPayload(candidate),existing=await target.getLead(candidate.id);
  if(existing)return {result:sameSource(existing,candidate)?'existing':'identity-conflict',payload};
@@ -60,7 +60,7 @@ export async function snapshotTarget(target,{onDocument}={}){
  };
 }
 // A 409 is a definitive lock conflict; timeouts and other failures are not retried.
-async function acquireWhenAvailable(lock){
+export async function acquireWhenAvailable(lock){
  for(let attempt=0;attempt<5;attempt++){
   try{await lock.acquire();return true;}catch(error){
    if(error?.status!==409)throw error;

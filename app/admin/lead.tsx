@@ -8,7 +8,7 @@ import {appointmentOrigin,workOrigin} from './work-navigation';
 import {useLeadReturn} from "./lead-continuity";
 import {deadlineReturn} from './deadline-scope';
 import { officeDateTimeInput, normalizeOfficeTime, officeDateTimeValue } from "./office-date";
-import { espoFields, importedFollowUps, leadSheetFields } from "./enquiry-profile";
+import { espoReview, leadSheetFields, withoutEspoHistory } from "./enquiry-profile";
 import {useStaffDate,useStaffTimezone} from "./display-timezone";
 import {communicationFor} from "./communication-preferences.server";
 import {customFieldsFor} from "./custom-fields.server";
@@ -36,7 +36,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
  let customFieldsStatus:''|'missing'|'unavailable'='';if(process.env.CRM_CUSTOM_FIELDS_ENABLED==='true'&&!duplicateOf)try{if((await customFieldsFor(staff,lead.$id)).missingCurrent)customFieldsStatus='missing';}catch(error){if(error instanceof Response&&[302,401,403,404].includes(error.status))throw error;customFieldsStatus='unavailable';}
  const { $id, $createdAt, name, email, phone, country, details, stage, priority, service, source, version, owner, nextFollowUp, assignedAt } = fullEnquiry;
  const enquiry = isRestrictedManager(staff)
-   ? { $id, $createdAt, name, email, phone, country, details, stage, priority, service, source, version, owner: owner ? "assigned" : "", nextFollowUp: "", assignedAt }
+   ? { $id, $createdAt, name, email, phone, country, details:withoutEspoHistory(details), stage, priority, service, source, version, owner: owner ? "assigned" : "", nextFollowUp: "", assignedAt }
    : fullEnquiry;
  return {reviewOrigin:reportOrigin(url.searchParams,lead.$id,staff.role,process.env.CRM_STAGE_AGE_REPORT_ENABLED==="true"),consultationOrigin:historyOrigin(url.searchParams,staff.role,isRestrictedManager(staff)),queueReturn:taskReturn(url.search,staff,{enquiry:lead.$id}),batchTasksAvailable:process.env.CRM_BULK_FOLLOW_UPS_ENABLED==="true",paymentReferencesAvailable:process.env.CRM_PAYMENT_REFERENCES_ENABLED==="true"&&staff.role==="owner",handoffInspectionAvailable:process.env.CRM_HANDOFF_INSPECTION_ENABLED==="true"&&canManage(staff),assignmentTimestampAvailable:process.env.CRM_ASSIGNMENT_TIMESTAMP_ENABLED==="true",activityHistoryAvailable:process.env.CRM_ACTIVITY_HISTORY_ENABLED==="true"&&!isRestrictedManager(staff),nextActionAvailable:process.env.CRM_NEXT_ACTION_ENABLED==="true"&&(!duplicateOf||canManage(staff)),messageTemplatesAvailable:process.env.CRM_MESSAGE_TEMPLATES_ENABLED==="true"&&process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!duplicateOf&&!isRestrictedManager(staff),collaborationAvailable:process.env.CRM_LEAD_COLLABORATION_ENABLED==="true"&&!duplicateOf&&!isRestrictedManager(staff),immigrationProfileAvailable:process.env.CRM_IMMIGRATION_PROFILE_ENABLED==="true",qualificationAvailable:process.env.CRM_LEAD_QUALIFICATION_ENABLED==="true",tagsAvailable:process.env.CRM_LEAD_TAGS_ENABLED==="true",educationProfileAvailable:process.env.CRM_EDUCATION_PROFILE_ENABLED==="true",communicationStatus,communicationAvailable:process.env.CRM_COMMUNICATION_PREFERENCES_ENABLED==="true"&&!duplicateOf,customFieldsStatus,customFieldsAvailable:process.env.CRM_CUSTOM_FIELDS_ENABLED==="true"&&!duplicateOf,contactLogAvailable:process.env.CRM_CONTACT_LOG_ENABLED==="true"&&!isRestrictedManager(staff)&&!duplicateOf,contactSubmissionId:randomUUID(),reminderOffsetsAvailable:process.env.CRM_TASK_REMINDER_OFFSETS_ENABLED==="true",taskDelegationAvailable:process.env.CRM_TASK_DELEGATION_ENABLED==="true",taskDetailsAvailable:process.env.CRM_TASK_DETAILS_ENABLED==="true",recurrenceAvailable:process.env.CRM_TASK_RECURRENCE_ENABLED==="true",taskSubmissionId:randomUUID(),followUpNoteId:randomUUID(),staff,lead:enquiry,activities,team,related,match,relatedPage,contactPage,contact,isDuplicate:Boolean(duplicateOf),retainedEnquiry:canManage(staff)?duplicateOf:undefined,linked:canManage(staff) && Boolean(contactGroup)};
 }
@@ -119,13 +119,16 @@ export default function LeadDetail() {const backToDeadline=deadlineReturn(useLoc
  const backToReminders=reminderReturn(reminders);
  const workSearch=useLocation().search;
  const inbox=appointmentOrigin(workSearch)??caseTaskOrigin(workSearch)??caseLeadOrigin(workSearch)??workOrigin(workSearch,false);
- const original=espoFields(lead.details);
+ const {fields:original,followUps:imported,previous,revision,unavailable}=espoReview(lead.details);
  const sheet=leadSheetFields(lead.details);
- const imported=importedFollowUps(original);
  const followUpToken=result&&"followUpNoteId" in result?String(result.followUpNoteId):followUpNoteId;
  const contactToken=result&&"contactSubmissionId" in result?String(result.contactSubmissionId):contactSubmissionId;
  const taskToken = result && "taskSubmissionId" in result ? String(result.taskSubmissionId) : taskSubmissionId;
  return <>{queueReturn?<Back to={queueReturn.url}>{queueReturn.label}</Back>:reviewOrigin?<Back to={reviewOrigin.url}>{reviewOrigin.label}</Back>:consultationOrigin?<Back to={reportUrl(consultationOrigin)}>{consultationOrigin.kind==="personal"?"Back to my consultations":"Back to consultation report"}</Back>:inbox?<Back to={inbox.url}>{inbox.label}</Back>:backToDeadline?<Back to={backToDeadline}>Back to follow-up deadlines</Back>:backToReminders?<Back to={backToReminders}>Back to reminders</Back>:returnKey?<Link className="crm-back" to="/admin/leads" state={{leadPage:returnKey}}>← Back to results</Link>:<Back to="/admin/leads">All enquiries</Back>}<PageHeading eyebrow={`${lead.service.toUpperCase()} · ${lead.$id}`} title={lead.name} description={`${original.length ? "Imported" : "Received"} ${displayDate(lead.$createdAt)} · ${lead.source}`}><div className="flex flex-wrap gap-2">{nextActionAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/next-action`}>Next action</Link>}{nextActionAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/appointments`}>Review appointments</Link>}{nextActionAvailable&&isRestrictedManager(staff)&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/team-follow-ups`}>Review follow-ups</Link>}{collaborationAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/handoff`}>Handoff note</Link>}{handoffInspectionAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/handoff-inspection`}>Inspect handoff</Link>}{immigrationProfileAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/immigration-profile`}>Immigration profile</Link>}{qualificationAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/qualification`}>Qualification</Link>}{tagsAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/tags`}>Tags</Link>}{educationProfileAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/education-profile`}>Education profile</Link>}{communicationStatus&&<span className="crm-alert" role="status">{communicationStatus==='restricted'?'Contact restriction recorded. Review before contacting.':'Communication preferences are unavailable.'}</span>}{messageTemplatesAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/message-templates`}>Message templates</Link>}{communicationAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/communication`}>Communication preferences</Link>}{customFieldsStatus&&<span className="crm-alert" role="status">{customFieldsStatus==='missing'?'Required custom fields are incomplete.':'Custom-field requirements are unavailable.'}</span>}{customFieldsAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/custom-fields`}>Custom fields</Link>}<Badge tone="pink">{stageLabel(lead.stage)}</Badge>{!isRestrictedManager(staff) && <><Link className="crm-button secondary" to={`/admin/applications?new=1&leadId=${lead.$id}`}>New application</Link><Link className="crm-button secondary" to={`/admin/appointments?new=1&leadId=${lead.$id}`}>Book appointment</Link></>}<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/documents`}>Documents</Link><Link className="crm-button secondary" to={historyUrl(lead.$id,consultationOrigin)}>Consultations</Link>{paymentReferencesAvailable&&<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/payments`}>Payment references</Link>}</div></PageHeading><ActionError error={result?.error}/>
+{!isRestrictedManager(staff)&&(imported.length>0||previous.length>0||unavailable)&&<a className="crm-import-link" href="#imported-responses">
+  {unavailable?"Check imported follow-ups":`EspoCRM · ${imported.length} current ${imported.length===1?"response":"responses"}`}
+  {!!previous.length&&<span>{previous.length} earlier {previous.length===1?"response":"responses"}</span>}
+</a>}
 {assignmentTimestampAvailable&&lead.owner&&<p className="crm-muted">Assigned: {lead.assignedAt&&Number.isFinite(Date.parse(lead.assignedAt))?displayDate(lead.assignedAt):"Date not recorded"}</p>}
 {isDuplicate && <section className="crm-panel crm-padded">
   <h2>Archived as a duplicate</h2>
@@ -160,13 +163,23 @@ export default function LeadDetail() {const backToDeadline=deadlineReturn(useLoc
       <div><Submit>Save follow-up note</Submit></div>
     </Form>
   </details>}
-  {imported.length>0&&<><h3>Imported follow-ups ({imported.length})</h3>
-    <div className="crm-timeline">{imported.map(entry=><article key={entry.key}>
-      <span className="crm-timeline-dot"/><strong>Follow-up {entry.level}</strong>
-      <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{entry.text}</p>
-    </article>)}</div>
-  </>}
-</section>}{original.length>0&&<section className="crm-panel crm-padded"><details><summary>{sheet?'Original CSV fields':'Original EspoCRM fields'}</summary><dl className="crm-details">{original.map(field=><div key={field.key}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl></details></section>}<section className="crm-panel crm-padded"><h2>Other enquiries with matching contact details</h2>
+  {(unavailable||imported.length>0||previous.length>0)&&<section className="crm-espo-responses" id="imported-responses" tabIndex={-1} aria-labelledby="imported-label">
+    <h3 id="imported-label">Imported follow-ups</h3>
+    {unavailable?<p role="alert">The imported history needs review. Ask an administrator to check the source record.</p>:<>
+      <p className="crm-muted">{imported.length?"Read-only responses from EspoCRM, in follow-up order.":"The latest export has no filled follow-up fields."}</p>
+      {imported.map(entry=><article key={entry.key}>
+        <strong>Follow-up {entry.level}</strong>
+        <p>{entry.text}</p>
+      </article>)}
+      {!!previous.length&&<details><summary>Earlier responses ({previous.length})</summary>
+        <p className="crm-muted">These entries were edited or cleared in EspoCRM. Most recent changes appear first.</p>
+        {previous.map(item=><article key={item.revision+"-"+item.key}>
+          <strong>Follow-up {item.level} · Earlier wording</strong><p>{item.text}</p>
+        </article>)}
+      </details>}
+    </>}
+  </section>}
+</section>}{original.length>0&&<section className="crm-panel crm-padded"><details><summary>{sheet?'Original CSV fields':revision?'Latest EspoCRM fields':'Original EspoCRM fields'}</summary><dl className="crm-details">{original.map(field=><div key={field.key}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl></details></section>}<section className="crm-panel crm-padded"><h2>Other enquiries with matching contact details</h2>
 <p className="crm-muted">Matches are suggestions, not confirmed duplicates. Shared or family contact details may belong to different people. Each enquiry keeps its own status and assignment. Only enquiries you can access appear here.</p>
 <Form method="get" className="crm-filters"><label>Match by<select name="match" defaultValue={match}><option value="email">Same email</option><option value="phone">Same phone</option></select></label><button className="crm-button secondary">Find matches</button></Form>
 <p>{related.total} other accessible enquiries · Page {relatedPage}</p>

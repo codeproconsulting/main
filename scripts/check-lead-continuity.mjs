@@ -409,6 +409,16 @@ try {
   assert.equal(await queue.locator(".reminder-scopes").count(),0);
   await page.goto(origin+"/admin/leads/enquiry-A");
   await waitForWorkspace(page);
+  const imported=page.locator("#imported-responses");
+  await page.locator(".crm-import-link").click();
+  await imported.getByRole("heading",{name:"Imported follow-ups"}).waitFor();
+  assert.equal(await imported.locator(":scope > article").count(),3);
+  assert.equal(await imported.getByText("Requested a checklist.",{exact:true}).isVisible(),true);
+  const priorResponse=imported.getByText("Requested course information.",{exact:true});
+  assert.equal(await priorResponse.isVisible(),false);
+  await imported.locator("summary").click();
+  await priorResponse.waitFor();
+  assert.equal(await imported.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   await page.getByRole("link",{name:"Set reminder",exact:true}).click();
   await page.getByLabel("Reason for the change").fill("Temporary");
   await page.locator(".crm-back").click();

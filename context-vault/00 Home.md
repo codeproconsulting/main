@@ -5,6 +5,8 @@ updated: 2026-12-30
 ---
 # ProConsulting context vault
 
+30 December · [[Sessions/2026-12-30-espo-catchup]] is active. Follow-up history has local web, Staff and API evidence. Live Appwrite recovery and final reconciliation remain open. Use [[Session Wall]] and the [Espo runbook](../docs/ESPO-CATCHUP.md).
+
 30 December · [[Sessions/2026-12-30-studio-review|Publishing desk]] passed across web and Staff. See [[Delivery Review]] for current evidence and [[Session Wall]] for the next action.
 
 30 December · [[Sessions/2026-12-30-delivery-report|Resend delivery review]] adds owner and administrator reporting across the CRM and Staff. The earlier [[Sessions/2026-12-30-ceo-dashboard|CEO and PKR Finance]] candidate passed its own GitHub verification and rehearsal. Neither checkpoint changes production.

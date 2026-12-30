@@ -24,6 +24,7 @@
     "espo:reconcile": "node scripts/espo-reconcile.mjs",
     "espo:import": "node scripts/espo-import.mjs",
     "espo:sync": "node scripts/espo-sync.mjs",
+    "espo:catchup": "node scripts/espo-catchup.mjs",
     "espo:inspect-journal": "node scripts/espo-inspect-journal.mjs",
     "espo:compare-exports": "node scripts/espo-compare-exports.mjs",
     "tasks:due-preflight": "node scripts/task-due-preflight.mjs",

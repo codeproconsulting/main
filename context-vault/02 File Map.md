@@ -4,6 +4,12 @@ updated: 2026-12-30
 ---
 # File map
 
+## 30 December · [[Sessions/2026-12-30-espo-catchup]]
+
+- `scripts/espo-catchup.mjs` handles private inputs, audit checks, command modes and aggregate results. `scripts/espo-refresh.mjs` plans, reviews, applies and verifies. Journal validation, locks, lead checks, API comparison and target requests remain in the existing Espo scripts.
+- `app/admin/enquiry-profile.ts`, `lead.tsx`, `admin.css` and `mobile-api.ts` share the current and earlier response workflow. Staff uses `src/LeadFollowUps.tsx`, `src/lead-follow-ups.ts`, `src/ContactProfile.tsx` and `src/mobile-api.ts`.
+- See `tests/espo-catchup.test.mjs`, `tests/espo-http-integration.test.mjs`, paired synthetic records, lead continuity and Staff workflow tests. Use the [Espo runbook](../docs/ESPO-CATCHUP.md) and [release handoff](../docs/ESPO-VPS-HANDOFF.md). The six-file patch under `deploy/patches` is tracked separately from the allowlisted inventory.
+
 [[Sessions/2026-12-30-studio-review]] · `app/admin/editorial-desk.server.ts` and `publishing-desk.tsx` own the editorial overview. `blogs.tsx`, `blog-edit.tsx`, `publication.ts` and `rich-editor.tsx` carry queue context and draft decisions. `article-review.server.ts`, `history.tsx`, `content.server.ts` and `mobile-content.server.ts` handle review and restore. `media.tsx`, `media-download.ts` and `article-media-picker.tsx` handle previews. Check with `scripts/check-studio-review.mjs` and [the Studio pilot](../deploy/STUDIO-REVIEW.md).
 
 ## 30 December · W075 and Staff

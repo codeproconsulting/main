@@ -5,6 +5,10 @@ status: implementation
 ---
 # ProConsulting mobile dashboard
 
+## Enquiry detail · Espo responses · 30 December
+
+[[../Sessions/2026-12-30-espo-catchup]] keeps the latest imported response on Overview. **All responses** and **Follow-ups** open current source wording before scheduled tasks. Earlier versions are collapsed and labelled. Use the original field number. Do not assign a task date to a response, revive a cleared slot or cache private history on the general workspace. Keep schedule, reminder and log actions distinct.
+
 ## M035 · Publishing desk · 30 December
 
 [[../Sessions/2026-12-30-studio-review]] governs Today for editors and publishers. Keep owners and administrators on their existing dashboard. Route count → filtered library and title → article → original queue. Compare versioned writing and metadata before restoring. Handle missing images, stale selections and offline access explicitly. A previous server keeps library access. See the [device checklist](../../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md#publishing-desk-and-article-history).

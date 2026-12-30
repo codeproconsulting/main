@@ -334,6 +334,12 @@ async function run() {
   const leadKey='enquiry-A';
   const entry=await api.loadLead(counselor,leadKey);
   assert.deepEqual(Array.from(entry.profile.importedFollowUps, row=>row.level),[1,2,3]);
+  assert.equal(entry.profile.espoRevision,1);
+  assert.equal(entry.profile.importedFollowUps[1].text,'Requested a checklist.');
+  assert.equal(entry.profile.previousFollowUps[0].text,'Requested course information.');
+  assert.equal(entry.profile.previousFollowUps[0].level,2);
+  assert.equal(entry.profile.enquiry.some(x=>x.value==='Requested course information.'),false);
+  assert.ok(!JSON.stringify(await api.loadWorkspace(counselor)).includes('Requested course information.'));
   assert.equal(entry.followUpNotesAvailable,true);
   const noteKey=entry.followUpNoteSubmissionId;
   const logged=await api.saveFollowUpNote(counselor,leadKey,'Test contact outcome',noteKey);
@@ -342,6 +348,9 @@ async function run() {
   await assert.rejects(api.saveFollowUpNote(manager,leadKey,'Denied',noteKey),status(403));
   const detailPage=await web('/leads/'+leadKey);
   assert.match(detailPage,/Imported follow-ups/);
+  assert.match(detailPage,/Requested a checklist\./);
+  assert.match(detailPage,/Earlier responses/);
+  assert.match(detailPage,/Requested course information\./);
   assert.match(detailPage,/Test contact outcome/);
   assert.match(detailPage,/type="datetime-local"/);
   const webNoteId=detailPage.match(/value="follow-up-note"[^>]*>\s*<input[^>]*name="submissionId"[^>]*value="([^"]+)"/)?.[1];

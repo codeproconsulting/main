@@ -4,6 +4,10 @@ updated: 2026-12-30
 ---
 # Implementation status
 
+## 30 December · Espo migration in progress
+
+[[Sessions/2026-12-30-espo-catchup]] passed local source review, web and Staff response presentation, interrupted-write checks and memory-only reconciliation. The public login page responded. Appwrite health and authenticated reads returned HTTP 502. No database changes, deployment, automatic sync or phone publication. The earlier writer requires supervised review.
+
 [[Sessions/2026-12-30-studio-review]] · Local acceptance passed for editorial Today, library, editor, revision comparison and image review in Staff and CRM. See [[Changes/2026-12-30]] for suite counts and [[Delivery Review]] for open delivery gates. Existing Ghost traffic is unchanged.
 
 ## 30 December · Read-only delivery

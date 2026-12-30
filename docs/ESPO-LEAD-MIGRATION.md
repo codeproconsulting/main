@@ -1,5 +1,7 @@
 # EspoCRM lead migration: staged tooling
 
+**For the current all-fields export, use [Espo catch-up and verification](ESPO-CATCHUP.md).** It handles the interrupted baseline, edited and cleared responses, and later snapshots. The original create-only procedure below cannot reconcile edits to existing source IDs.
+
 For a new seven-column marketing sheet without Espo IDs, use [direct lead intake](LEAD-SHEET.md). Keep an existing Espo snapshot, mapping, journal and reconciliation separate.
 
 For new arrivals while Espo remains in use, see the [one-way bridge and read-only Hermes check](ESPO-ONGOING-SYNC.md). Keep the current snapshot and its journal separate from future API deltas.

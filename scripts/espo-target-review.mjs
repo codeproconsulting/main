@@ -66,14 +66,20 @@ export function appwriteTarget({endpoint,project,key,database,fetcher=fetch}){
    if(typeof sourceSystem!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(sourceSystem))throw new Error('Invalid source identity');
    return this.lockFor(`espo-import:${sourceSystem}`,owner);
   },
-  async scanLeadPage(cursor){
+  async scanLeadPage(cursor,includeWork=false){
    const q=new URLSearchParams();
-   for(const item of [{method:'select',values:['$id','email','phone','emailKey','phoneKey','details']},{method:'orderAsc',attribute:'$id'},{method:'limit',values:[100]},...(cursor?[{method:'cursorAfter',values:[cursor]}]:[])])q.append('queries[]',JSON.stringify(item));
+   for(const item of [...(includeWork?[]:[{method:'select',values:['$id','email','phone','emailKey','phoneKey','details']}]),{method:'orderAsc',attribute:'$id'},{method:'limit',values:[100]},...(cursor?[{method:'cursorAfter',values:[cursor]}]:[])])q.append('queries[]',JSON.stringify(item));
    const result=await request(`/leads/documents?${q}`);
    if(!result||!Array.isArray(result.documents)||result.documents.length>100)throw new Error('Target scan incomplete');
    return result.documents;
   },
   createLead:(id,data)=>request('/leads/documents','POST',{documentId:id,data,permissions:[]}),
+  async refreshLead(id,data){
+   const allowed=['details','version','name','email','emailKey','phone','phoneKey','stage','source','country','service'];
+   if(!/^es[a-f0-9]{34}$/.test(id)||!data||typeof data.details!=='string'||!Number.isSafeInteger(data.version)||
+      data.version<2||Object.keys(data).some(key=>!allowed.includes(key)))throw Error('Invalid Espo refresh');
+   return request('/leads/documents/'+encodeURIComponent(id),'PATCH',{data});
+  },
   async findContacts(field,value){
    if(!['emailKey','phoneKey'].includes(field))throw new Error('Invalid contact field');
    const q=new URLSearchParams();q.append('queries[]',JSON.stringify({method:'equal',attribute:field,values:[value]}));q.append('queries[]',JSON.stringify({method:'limit',values:[100]}));
