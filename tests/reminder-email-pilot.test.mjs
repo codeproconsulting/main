@@ -162,6 +162,9 @@ test('CRM reminder pilot queues once, retries safely, records callbacks and hono
     assert.equal(count(overview.queueCounts, 'suppressed'), 3);
     assert.equal(count(overview.eventCounts, 'email.delivered'), 1);
     assert.equal(count(overview.eventCounts, 'email.bounced'), 1);
+    const accepted = overview.outbox.find(item=>item.status==='accepted');
+    assert.deepEqual(accepted.history.map(item=>item.kind).sort(),['email.bounced','email.delivered']);
+    assert.ok(overview.outbox.filter(item=>item.status==='suppressed').every(item=>!item.history.length));
     assert.doesNotMatch(JSON.stringify(overview), /example\.invalid|recipientKey|noticeId|payload/);
   } finally {
     globalThis.fetch = previousFetch;

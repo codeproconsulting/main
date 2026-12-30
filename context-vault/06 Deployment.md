@@ -4,6 +4,10 @@ updated: 2026-12-30
 ---
 # Deployment
 
+## 30 December · Resend report
+
+[Staff release checks](../deploy/STAFF-ANDROID.md#read-only-email-delivery-review) document the optional anonymous and approved role probes. Verify the existing private collections and provider indexes before enabling a pilot. The report requires no new schema, worker, sender, webhook or recipient change. The new app hides the tool if the server lacks the capability. CRM `1612956f` is the earlier, independently tested Finance checkpoint. Its [Actions run](https://github.com/codeproconsulting/main/actions/runs/52668301023) passed with release skipped. It does not contain this new Staff API.
+
 ## 30 December · PKR and release order
 
 Read [Finance cutover](../deploy/FINANCE-PKR.md), [delivery](../deploy/DELIVERY.md) and [Staff release](../deploy/STAFF-ANDROID.md). The candidate changes the unset currency default. Verify the target's actual units, unconfirmed writes, drafts, backup recovery and rollback before changing any service. Keep existing GBP explicit until its owner approves the PKR transition. Never relabel historical data.

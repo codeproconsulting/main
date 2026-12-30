@@ -69,6 +69,8 @@ test('staff rollout preflight checks identity, release, core APIs and both sign-
   assert.equal(good.length, 13);
   const dashboard = await checkCrmEdge({ request, staff: true, finance: true, dashboard: true });
   assert.equal(dashboard.length,16);
+  const email = await checkCrmEdge({request,emailDelivery:true});
+  assert.ok(email.some(r=>r.label==='Anonymous email-delivery API'&&!r.issue));
   assert.ok(dashboard.every(r => !r.issue));
   assert.ok(dashboard.some(r => r.label === 'Anonymous finance-funding API'));
   assert.ok(good.every((r) => !r.issue));

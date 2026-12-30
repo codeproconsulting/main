@@ -30,7 +30,7 @@ async function run() {
   }
   // Bundling this client is deliberately separate from the real Staff release.
   const exports = {};
-  for (const shared of ['marketing.ts', 'ceo.ts']) {
+  for (const shared of ['marketing.ts', 'ceo.ts', 'email-report.ts']) {
     const staffCode = await readFile(resolve(native, 'src', shared), 'utf8');
     assert.ok(staffCode === await readFile(resolve(root, 'app/admin', shared), 'utf8'), shared + ' differs between clients');
   }
@@ -189,7 +189,7 @@ async function run() {
     assert.equal(info.release, null);
   }
   const probe = (role, token, installer = false) => checkStaffSession({
-    role, token, installer, finance: true, dashboard: true,
+    role, token, installer, finance: true, dashboard: true, emailDelivery:true,
     request: (url, options) => {
       const path = new URL(url);
       assert.equal(path.origin, 'https://crm.proconsulting.uk');
@@ -228,6 +228,40 @@ async function run() {
   assert.equal(library.data.totalLeads, 0);
   assert.equal(library.data.viewer.role, 'editor');
   stages.push('workspace identity, changed role and account isolation');
+  {
+    const outbox={view:'outbox',filter:'all',page:1};
+    assert.equal(currentOwner.data.emailDeliveryAvailable,true);
+    assert.equal(adminView.data.emailDeliveryAvailable,true);
+    assert.equal((await api.loadWorkspace(counselor)).data.emailDeliveryAvailable,false);
+    for (const [access,who] of [[owner,identity],[admin,adminView.data.viewer]]) {
+      const read=change=>api.loadEmailDelivery(access,who.staffId,who.role,{...outbox,...change});
+      const rows=await read({});
+      assert.equal(rows.total,29);
+      assert.equal(rows.outbox[0].$id,'outbox-01');
+      assert.deepEqual(Array.from(rows.outbox[0].history,e=>e.kind),['email.complained','email.delivered']);
+      assert.equal(rows.outbox[1].status,'queued');
+      assert.equal(rows.outbox[1].history.length,0);
+      assert.equal(rows.outbox[7].history.length,0);
+      assert.equal((await read({page:2})).outbox.length,4);
+      assert.equal((await read({filter:'attention'})).total,2);
+      assert.equal((await read({view:'events',filter:'email.bounced'})).events[0].providerId,'provider-05');
+      assert.doesNotMatch(JSON.stringify(rows),/recipientKey|payload|noticeId|documentCaseId/);
+      const tokenHeader={Authorization:'Bearer '+access};
+      const bad=await local('/admin/mobile/v1/email-delivery?filter=queued&filter=failed',{headers:tokenHeader});
+      assert.equal(bad.status,400);
+      assert.match(bad.headers.get('cache-control'),/no-store/);
+      const write=await local('/admin/mobile/v1/email-delivery',{method:'POST',headers:tokenHeader,body:'{}'});
+      assert.ok([404,405].includes(write.status));
+    }
+    for (const access of [counselor,manager,editor,publisher]) {
+      assert.equal((await local('/admin/mobile/v1/email-delivery',{headers:{Authorization:'Bearer '+access}})).status,403);
+    }
+    await assert.rejects(api.loadEmailDelivery(owner,identity.staffId,'admin',outbox),status(403));
+    const page=await web('/settings/email-delivery?view=outbox&filter=attention');
+    assert.match(page,/outbox-03/);assert.match(page,/outbox-07/);
+    assert.doesNotMatch(page,/outbox-01|recipientKey|payload/);
+    stages.push('Read-only Resend delivery on web and Staff, matched events, role denial and historical pages');
+  }
   const team = await api.loadTeamCases(manager, '');
   assert.equal(team.applications.length, 1);
   assert.equal((await api.loadTeamCaseTracking(manager, team.applications[0].id)).caseVersion, 1);

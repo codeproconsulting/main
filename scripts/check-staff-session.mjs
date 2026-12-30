@@ -17,9 +17,14 @@ export async function checkStaffSession({
   finance = false,
   installer = false,
   dashboard = false,
+  emailDelivery = false,
   request = fetch,
 }) {
-  if (!supportedRoles.includes(role) || typeof token !== 'string' || !/^[A-Za-z0-9_-]{40,2048}$/.test(token))
+  if (
+    !supportedRoles.includes(role) ||
+    typeof token !== 'string' ||
+    !/^[A-Za-z0-9_-]{40,2048}$/.test(token)
+  )
     return { ok: false, stage: 'input' };
   let stage = 'identity';
   async function read(path, expected = 200) {
@@ -79,6 +84,43 @@ export async function checkStaffSession({
       !(isDeepStrictEqual(info.release, approval) || (!installer && info.release === null))
     )
       throw Error();
+    if (emailDelivery) {
+      const allowed = role === 'owner' || role === 'admin';
+      if (workspace.emailDeliveryAvailable !== allowed) throw Error();
+      for (const view of ['outbox', 'events']) {
+        const result = await read('email-delivery?view=' + view, allowed ? 200 : 403);
+        if (!allowed) continue;
+        if (
+          result?.staffId !== id.staffId ||
+          result.role !== role ||
+          result.view !== view ||
+          result.filter !== 'all' ||
+          result.page !== 1 ||
+          !Number.isSafeInteger(result.total) ||
+          result.total < 0 ||
+          !Array.isArray(result[view]) ||
+          result[view].length !== Math.min(25, result.total) ||
+          !Array.isArray(result.queueCounts) ||
+          result.queueCounts.length !== 6 ||
+          !Array.isArray(result.eventCounts) ||
+          result.eventCounts.length !== 3 ||
+          [...result.queueCounts, ...result.eventCounts].some(
+            (item) => !Number.isSafeInteger(item.total) || item.total < 0,
+          ) ||
+          result.outbox.some(
+            (row) =>
+              row.status === 'accepted' &&
+              (row.history === null ||
+                !row.providerId ||
+                row.history.some((event) => event.providerId !== row.providerId)),
+          ) ||
+          /"(?:payload|to|recipientKey|noticeId|documentLeadId|documentCaseId|subject|text)"\s*:/.test(
+            JSON.stringify(result),
+          )
+        )
+          throw Error();
+      }
+    }
     if (finance) {
       if (role === 'owner') {
         const monthly = await read('finance');
@@ -196,7 +238,7 @@ async function main() {
   if (
     process.stdin.isTTY ||
     !supportedRoles.includes(role) ||
-    flags.some((f) => !['--finance', '--installer', '--dashboard'].includes(f))
+    flags.some((f) => !['--finance', '--installer', '--dashboard', '--email-delivery'].includes(f))
   )
     throw Error();
   let value = '';
@@ -210,6 +252,7 @@ async function main() {
     installer: flags.includes('--installer'),
     finance: flags.includes('--finance'),
     dashboard: flags.includes('--dashboard'),
+    emailDelivery: flags.includes('--email-delivery'),
   });
   if (result.ok) {
     console.log(
@@ -221,6 +264,8 @@ async function main() {
         (result.finance ? 'verified' : 'skipped') +
         '. Dashboard ' +
         (flags.includes('--dashboard') ? 'verified' : 'skipped') +
+        '. Email report ' +
+        (flags.includes('--email-delivery') ? 'verified' : 'skipped') +
         '.',
     );
   } else {
@@ -231,7 +276,7 @@ async function main() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]))
   main().catch(() => {
     console.error(
-      'Use owner, admin or counselor with optional --installer, --finance and --dashboard. Supply an approved test session via a secure pipe.',
+      'Use owner, admin or counselor with optional --installer, --finance, --dashboard and --email-delivery. Supply an approved test session via a secure pipe.',
     );
     process.exitCode = 1;
   });

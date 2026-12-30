@@ -4,6 +4,10 @@ updated: 2026-12-30
 ---
 # Architecture
 
+## 30 December · Delivery report
+
+[[Sessions/2026-12-30-delivery-report]] uses one read-only service for web and native. The report reads separate counts, one filtered page and, where needed, bounded provider reference lookups across the queue and event collections. A unique outbox match is required before joining a signed event. The occurrence time orders each history. The independent event index lists the latest received records. Delivery, suppression and complaint are distinct. An incomplete lookup leaves the history unknown. No worker is started.
+
 ## 30 December · First-tab reporting and the office ledger
 
 [[Sessions/2026-12-30-ceo-dashboard]] uses the same server calculation for CRM Overview and Staff Today. The executive report accepts today or month in Pakistan office time. It counts all, newly created and currently unassigned leads. Assignment is a current count across stages. Recorded follow-ups, notes and edits use the lead activity actor. Consultations use the credited counsellor and meeting date. A partial source cannot silently report zero. The current owner also gets a separate monthly cash summary. No cash is requested or returned for ordinary administrators.

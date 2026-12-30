@@ -5,6 +5,10 @@ status: implementation
 ---
 # ProConsulting mobile dashboard
 
+## Management and setup · Email delivery · 30 December
+
+[[../Sessions/2026-12-30-delivery-report]] adds `/email-delivery` to the management tools for verified online owners and administrators. Use Outbox and Events, one status selector with counts, a page range and Refresh. Expand one trace, keep references selectable, separate attempts from signed outcomes and clear the report on background. Android Back returns to More. This is a read-only companion to W075. Existing M001–M035 identifiers remain stable.
+
 ## M002 and M005 · CEO dashboard and office funds · 30 December
 
 [[../Sessions/2026-12-30-ceo-dashboard]] governs the first tab for a verified owner or administrator. Render the period selector, count strip, owner cash, then expandable team rows. Today and This month affect incoming leads and activity. Date and opening funds follow the Pakistan office day. A blank target is valid. Show a shortfall explicitly. Distinguish receipts attached to expenses from money received from the CEO. Preserve the current counsellor and editorial openings.

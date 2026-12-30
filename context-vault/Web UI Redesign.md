@@ -1,5 +1,9 @@
 # ProConsulting • Web interface specification
 
+## W075 · Delivery review · 30 December
+
+[[Sessions/2026-12-30-delivery-report]] separates the outbox and signed event views. Keep the filter and page in the URL. Status counts filter the full list and display six columns at wide desktop size, two on a phone. Keep long references readable. Expand an entry for the provider reference and ordered history. Show future suppression alongside any earlier delivery. Never infer delivery from queue acceptance. No retry or message content belongs in the report.
+
 ## Overview, Finance and settings · 30 December
 
 W004 starts with [[Sessions/2026-12-30-ceo-dashboard|role-specific management summaries]]. Show total leads, new leads and unassigned counts. The period switch changes activity and intake only. Keep the owner cash calculation beside the lead totals, then show the counsellor table before routine tasks. At narrow widths stack measures with labels. Keep the team dashboard free of owner financial data. Retain the personal landing for counsellors.

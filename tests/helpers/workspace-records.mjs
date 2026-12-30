@@ -11,6 +11,8 @@ export const profiles = new Map([
 export function exampleRecords(now = Date.now()) {
   const stores = Object.fromEntries(
     [
+      'email_events',
+      'email_outbox',
       'office_funding',
       'expense_budgets',
       'expenses',
@@ -38,6 +40,24 @@ export function exampleRecords(now = Date.now()) {
   const month = today.slice(0, 7);
   function add(collection, id, fields) {
     stores[collection].set(id, { $id: id, $createdAt: date(-60), $updatedAt: date(), ...fields });
+  }
+  // This register is inert. No recipient, content, delivery worker or live credentials.
+  const mailStates = ['accepted', 'queued', 'review', 'suppressed', 'accepted', 'cancelled', 'failed', 'accepted'];
+  for (let i=0;i<29;i++) {
+    const status=mailStates[i]??'accepted', id=String(i+1).padStart(2,'0');
+    const providerId=i===0?'sample-'.padEnd(100,'a'):'provider-'+id;
+    add('email_outbox','outbox-'+id,{
+      $createdAt:date(-5-i*60),status,attempts:status==='review'?2:1,
+      nextAt:date(12),...(status==='accepted'?{providerId}:{}),
+    });
+    if(status!=='accepted'||i===7)continue;
+    add('email_events','event-'+id,{
+      $createdAt:date(-3-i*60),kind:i===4?'email.bounced':'email.delivered',
+      occurredAt:date(-4-i*60),providerId,
+    });
+    if(i===0)add('email_events','event-later',{
+      $createdAt:date(-2),kind:'email.complained',occurredAt:date(-3),providerId,
+    });
   }
   const teamId = 'local-team';
   const owner = 'sample-owner';

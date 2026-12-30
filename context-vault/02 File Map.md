@@ -4,6 +4,10 @@ updated: 2026-12-30
 ---
 # File map
 
+## 30 December · W075 and Staff
+
+[[Sessions/2026-12-30-delivery-report]] connects `app/admin/email-delivery.tsx`, `email-delivery.server.ts`, `email-report.ts`, `mobile-api.ts` and the scoped rules in `admin.css`. Staff uses the matching contract, `src/app/email-delivery.tsx`, `src/EmailDelivery.tsx`, `ui/MoreTools.tsx`, `NativeWorkspace.tsx` and `mobile-api.ts`. Browser review lives in `scripts/check-settings-review.mjs`. The paired and role checks live in `scripts/check-paired-preview.mjs`, `check-staff-session.mjs` and `check-crm-edge.mjs`.
+
 ## 30 December · Dashboard, campaign spend and settings
 
 | Area | CRM paths | Staff paths under the sibling app’s `src/` |

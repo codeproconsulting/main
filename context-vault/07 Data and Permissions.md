@@ -4,6 +4,10 @@ updated: 2026-12-30
 ---
 # Data and permissions
 
+## 30 December · Outbox privacy
+
+[[Sessions/2026-12-30-delivery-report]] restricts reads to active owners and administrators, with an identity and role check after the data read. Project only safe references, states, attempts and timestamps. No recipient, message, suppression key, lead or document identifier enters the report. An accepted row needs a unique provider reference across the outbox. A matching lookup over 100 records, an invalid event or an unavailable index must not show a clean history. The API and web view are private, the app clears the report on background and no delivery record enters the offline snapshot.
+
 ## 30 December · CEO records and performance totals
 
 The owner can access office money, campaign data and the funding register. Both owner and administrator may request team totals. Only the owner payload includes finance. Counsellor and editorial roles retain their existing access. Recheck the signed-in staff identity, role and active status before returning protected data. Staff hides the executive view in the background and requests a fresh report. It does not store the dashboard for offline browsing.

@@ -4,6 +4,10 @@ updated: 2026-12-30
 ---
 # Roadmap
 
+## 30 December · Delivery check complete locally
+
+[[Sessions/2026-12-30-delivery-report]] replaces the pending W075 review. Keep operator and signed pilot work separate. For the next publishing workflow inspect M035 and the matching W076–W080 source against current tests. Preserve Ghost delivery. Do not repeat completed private workflow checks without a changed dependency.
+
 ## 30 December · After the CEO dashboard
 
 Local work on the dashboard, funding register, PKR entry, campaign spend and settings review passed. Preserve the external checks in [[06 Deployment]]. The next bounded UI review is W075, the Resend delivery report in [[Web UI Redesign]]. Inspect existing behaviour and tests first. Keep any rehearsal local and avoid new delivery attempts, live workers or changes to provider configuration. Reopen target data work only with the evidence in [[Session Wall]].

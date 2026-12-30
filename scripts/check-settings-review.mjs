@@ -244,15 +244,97 @@ try {
   await button('Back to list').click();
   await button('Discard changes').click();
 
+  // Inert records. Opening a reference or filter must never start a delivery.
+  const checkMail = async () => {
+    await fits();
+    assert.ok(
+      await page
+        .locator('.mail-report')
+        .evaluate((root) =>
+          [
+            ...root.querySelectorAll(
+              '.mail-summary, .mail-context, .mail-tabs a, .mail-metrics a, .mail-trace, .mail-observation, .mail-paging a, .crm-badge',
+            ),
+          ].every(
+            (el) =>
+              el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth + 1,
+          ),
+        ),
+    );
+    assert.equal(await page.locator('.mail-report form').count(), 0);
+  };
+  const link = (name) => page.locator('.mail-report').getByRole('link', { name, exact: true });
+  const mail = page.locator('.mail-report');
+  await go('/admin/settings/email-delivery');
+  const beforeDelivery = post.length;
+  const checkColumns = async (columns) => {
+    const tracks = await mail
+      .locator('.mail-metrics')
+      .evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(' ').length);
+    assert.equal(tracks, columns);
+  };
+  await mail.getByRole('button', { name: /outbox-01/ }).click();
+  await mail.locator('.mail-timeline').waitFor();
+  assert.equal(await mail.locator('.mail-timeline li').count(), 2);
+  assert.match(await mail.locator('.mail-timeline li').first().innerText(), /Complaint/);
+  assert.match(await mail.locator('.mail-trace code').innerText(), /^sample-a{93}$/);
+  assert.match(await mail.locator('.mail-summary').nth(1).innerText(), /Next attempt/);
+  assert.doesNotMatch(await mail.locator('.mail-summary').nth(1).innerText(), /Delivered/);
+  assert.match(await mail.locator('.mail-summary').nth(7).innerText(), /No event yet/);
+  for (const width of [320, 390, 768, 900, 901, 1024, 1366]) {
+    await page.setViewportSize({ width, height: 810 });
+    await checkMail();
+    if (width === 1366) await checkColumns(6);
+    if (width === 390) await checkColumns(2);
+    if (width === 390 || width === 1366) await photo('delivery-' + width);
+  }
+  await link('Next').click();
+  await mail.getByText('Page 2', { exact: true }).waitFor();
+  assert.equal(await mail.locator('.mail-summary').count(), 4);
+  await link('Previous').click();
+  await mail.getByText('Page 1', { exact: true }).waitFor();
+  await link('Needs attention').click();
+  await mail.locator('.mail-quick [aria-current]').filter({ hasText: 'Needs attention' }).waitFor();
+  assert.equal(await mail.locator('.mail-summary').count(), 2);
+  await mail.locator('.mail-metrics a').filter({ hasText: 'Suppressed' }).click();
+  await mail.locator('.mail-metrics [aria-current]').filter({ hasText: 'Suppressed' }).waitFor();
+  assert.equal(await mail.locator('.mail-summary').count(), 1);
+  await mail.locator('.mail-summary').click();
+  await mail.getByText(/stopped the message before sending/).waitFor();
+  assert.equal(await mail.locator('.mail-timeline').count(), 0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await link('Provider events').click();
+  await mail.getByRole('heading', { name: 'Signed events' }).waitFor();
+  await checkMail();
+  await mail.locator('.mail-metrics a').filter({ hasText: 'Bounced' }).click();
+  await mail.locator('.mail-metrics [aria-current]').filter({ hasText: 'Bounced' }).waitFor();
+  assert.equal(await mail.locator('.mail-observation').count(), 1);
+  assert.match(await mail.locator('.mail-observation').innerText(), /provider-05/);
+  await checkMail();
+  await photo('delivery-bounce');
+  await page.reload();
+  await waitForWorkspace(page);
+  assert.equal(await mail.locator('.mail-observation').count(), 1);
+  await link('Show all').click();
+  await mail.locator('.mail-quick [aria-current]').filter({ hasText: 'Show all' }).waitFor();
+  assert.equal(await mail.locator('.mail-observation').count(), 24);
+  assert.equal(post.length, beforeDelivery);
+  const invalidPage = await page.goto(origin + '/admin/settings/email-delivery?view=events&filter=queued');
+  assert.equal(invalidPage.status(), 400);
+  await page.getByText(/Choose a valid view/).waitFor();
+  await signIn('admin');
+  await go('/admin/settings/email-delivery?filter=queued');
+  assert.equal(await mail.locator('.mail-summary').count(), 1);
+  await checkMail();
   await signIn('counselor');
-  for (const slug of ['message-templates', 'custom-fields', 'checklist-templates']) {
+  for (const slug of ['message-templates', 'custom-fields', 'checklist-templates', 'email-delivery']) {
     const response = await page.goto(origin + '/admin/settings/' + slug);
     assert.ok([403, 404].includes(response.status()));
-    assert.equal(await page.locator('.settings-directory').count(), 0);
+    assert.equal(await page.locator('.settings-directory,.mail-report').count(), 0);
   }
   assert.deepEqual(errors, []);
   console.log(
-    'Settings review passed. Directory return, draft protection, concurrent editors, one save, message preview, recovery, stage aliases, field changes, phone widths and role scope.',
+    'Settings review passed. Directory return, draft protection, concurrent editors, one save, message preview, recovery, stage aliases, field changes, delivery history, phone widths and role scope.',
   );
 } catch (error) {
   failBrowserCheck('settings-review', error);
