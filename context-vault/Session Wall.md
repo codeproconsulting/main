@@ -31,19 +31,19 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | SOURCE | Reconcile all source rows, owner identities and statuses against the earlier export and journal. | passed | Browser export of 7,279 distinct source identities retained every baseline ID. Checked all 62 columns, nine owners and twelve statuses against 5,433 earlier rows and the interrupted journal. The read-only snapshot simulation verified both passes and 2,059 details with zero mismatches, including a same-time edit. |
 | CLIENTS | Show current responses and superseded text on the permitted lead in both clients. | passed | Web and Staff passed assigned response access, history, page priority, count links and scheduling. Android API 36 opened three current and one earlier response, scheduled a task and cleared the hint on return. Staff 7b69313 signed and verified on origin/main. Live acceptance remains separate. |
-| SAFETY | Test repeat imports, conflicting edits, unavailable targets, incomplete source files and uncertain writes. | passed | 1,337 CRM tests and 789 Staff tests passed. Type checking, builds, Staff lint, Android compatibility, Expo exports, lead browser check and 27 paired stages passed. The combined 67e9ae43 candidate passed 1,223 tests, four browser widths and 18 paired stages. Memory-only rehearsal using live reads verified every proposed payload and zero repeat changes. |
-| TARGET | Verify the live target, interrupted writer, ownership, permissions and recovery evidence. | blocked | Public and authenticated Appwrite reads recovered. Live inspection verified private lead, lock and staff collections, document security, contact indexes, required migration fields and owner eligibility. The two held locks belong to the historical writer. Serving CRM differs from the candidate base. Confirm active and rollback commits, restore evidence and exclusive maintenance. |
+| SAFETY | Test repeat imports, conflicting edits, unavailable targets, incomplete source files and uncertain writes. | passed | 1,340 CRM tests, 789 Staff tests, builds and preview checks passed. The prior CRM candidate passed 197 tests and the newer base passed 1,223. Four browser widths and the actual Staff client passed on both applications. Exact-source extraction matched all three reviewed inputs. Read-only live-data simulation verified every proposed payload and zero repeat changes. |
+| TARGET | Verify the live target, interrupted writer, ownership, permissions and recovery evidence. | blocked | Public and authenticated Appwrite reads recovered. All 21 legacy collection definitions verified by GET. Both held locks belong to the earlier writer and the confirmed record matches. The serving CRM differs from 67e9ae43. Confirm the precise commit, application drift, rollback, restore evidence and exclusive maintenance. |
 | IMPORT | Reconcile and verify the source snapshot in Appwrite and review changes made during the migration. | blocked | 4,611 previous identities found, 4,399 unchanged, 212 proposed updates and 2,668 missing. Last confirmed row matches. No live recovery or writes. Memory-only verification reached 7,279 with 8,441 current and 35 earlier responses. Fresh source and supervised recovery remain. |
 
 ## Exact next actions
 
-1. Use the exact serving CRM and rollback revisions reported by Hermes. Compare local application edits and deployed schema. Prepare a matching isolated candidate if needed. Confirm recoverable backup and that prior writers, requests and retries can be drained. Keep Espo active.
-   Files: `docs/ESPO-VPS-HANDOFF.md`, `docs/HERMES-ESPO-RELEASE-PROMPT.md`, `docs/ESPO-CATCHUP.md`
+1. Obtain actual running and rollback revisions from Hermes. Match the application manifest against the three tested inputs with the preparation tool. Keep the real checkout intact. Confirm backup recovery, staff acceptance and a drained exclusive CRM window. Espo remains active.
+   Files: `docs/ESPO-VPS-HANDOFF.md`, `docs/HERMES-ESPO-RELEASE-PROMPT.md`, `docs/ESPO-CATCHUP.md`, `scripts/prepare-espo-candidate.mjs`
 
 2. Refresh all fields from the authorised Espo browser or the source-only snapshot reader with an approved read-only role. Retain previous snapshots in order and review blanked fields. Inspect the target, historical journal and owners. Resolve conflicts and drain writers before supervised historical recovery. Reconcile, compare a final export and keep receipts. Use the later recovery tool only after a catch-up interruption.
    Files: `scripts/espo-snapshot.mjs`, `scripts/espo-catchup.mjs`, `scripts/espo-refresh.mjs`, `scripts/espo-recover-confirmed.mjs`, `scripts/espo-catchup-recovery.mjs`
 
-3. Verify latest and earlier responses, list priority, reminders, assignments and all source statuses through approved web and Staff accounts. Require zero outstanding proposals before handover. Keep related entities and signing separate.
+3. Verify the corrected and earlier responses, note, scheduling, assignments and original statuses on approved web and Staff accounts. Verify optional list priority only on the newer compatible API. Require zero outstanding proposals before handover. Keep related entities and signing separate.
    Files: `docs/LEAD-WORKSPACE.md`, `app/admin/lead.tsx`, `app/admin/mobile-api.ts`, `app/admin/response-coverage.server.ts`
 
 4. Separate operator acceptance. Discover the live release, confirm PKR history and backups, then rehearse the two scoped Finance additions and pilot the compatible Staff client after server approval. No automatic promotion or OTA.
@@ -56,7 +56,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 - Espo changes continue. Refresh the snapshot before cutover and preserve intermediate files. Lead exports exclude related Stream, tasks and attachments.
 - The current read verified historical lock owners. Recheck in an exclusive maintenance window. A matching owner does not prove old requests have drained. Never bypass a pending write or delete a lock by hand.
-- The older client may show earlier text. Verify the CRM release, native channel and signed update separately.
+- An older reader may display superseded responses. Verify actual CRM release, channel and signed update separately. Earlier Git trees contain a private runtime directory. Only use the validated allowlist in the release helper, never promote them in full.
 - Accepted by Resend is not confirmation of delivery. Display only signed event evidence. Missing collections and partial provider history must stay explicit.
 - Only the owner sees finance. Verify the actual account role and new API before the signed pilot. The target may have a legacy currency, old drafts or unconfirmed writes.
 - A change from the old implicit GBP to PKR needs an explicit cutover decision. Never reinterpret old records. Transfers and campaign allocation need their own private schema checks and independent activation.
@@ -64,9 +64,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-30T12:29:50.456Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ypvxIS/typecheck.log`
-- **passed**: `npm run test` (2026-12-30T12:31:02.624Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ypvxIS/test.log`
-- **passed**: `npm run build` (2026-12-30T12:31:10.738Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ypvxIS/build.log`
+- **passed**: `npm run typecheck` (2026-12-30T12:47:51.963Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-15wMoH/typecheck.log`
+- **passed**: `npm run test` (2026-12-30T12:49:01.588Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-15wMoH/test.log`
+- **passed**: `npm run build` (2026-12-30T12:49:09.428Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-15wMoH/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -104,6 +104,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **ceoDashboard**: Signed source confirmed on CRM crm-workspace at 1612956f and Staff main at fa41065. See Sessions/2026-12-30-ceo-dashboard.md. The target is separate.
 - **emailReport**: Email delivery is read-only. Check the current private metadata and release candidate separately. The local test used no provider or live addresses.
 - **studio**: Internal editorial queues and revision review verified locally only. Ghost stays active.
-- **espoFollowUps**: Current and earlier responses plus date priority passed browser and Android checks. Signed CRM b1205ffa, 0db1499b and 36d7b6a2 passed hosted checks with deployment skipped. Combined patch against 67e9ae43 verified separately. Confirm the actual serving release before deployment.
+- **espoFollowUps**: Staff 7b69313 and CRM dbd589d6 verified on GitHub. CRM hosted verify, identity and rehearsal passed, release skipped. The 6456c0d8 and e6417bee inputs have a tested detail and status fallback without priority on lists. The 67e9ae43 candidate also adds priority. No candidate verified live.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

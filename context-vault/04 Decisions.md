@@ -6,6 +6,8 @@ updated: 2026-12-30
 
 ## 30 December · Preserve corrections and distinct enquiries
 
+Earlier CRM revisions include a private runtime path. Do not branch, check out, deploy or archive the entire older tree. Build a new candidate from an explicit list of application paths, validate all resulting files against the verified manifest, and stop on drift. Preserve upstream fixes, live configuration and human changes. The confirmed base determines the scope of the update.
+
 Use visible dates to prioritise enquiries with recorded answers. The current page order is reversible. A delegated task, a meeting or a case may exist elsewhere. Exclude incomplete task scans, closed and duplicate records, unassigned leads, reminders and current tasks from the undated prompt. Never turn a response slot into a scheduled or completed task. Hide live counts on cached Staff lists.
 
 Read all reviewed fields even if timestamps match. Compare the unfiltered source count before saving. A blank cell can indicate restricted access even when list and detail agree. Flag previously filled cells that become blank for review and preserve the preceding snapshot.

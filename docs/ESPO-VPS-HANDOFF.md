@@ -6,9 +6,19 @@ Use [the current Hermes prompt](HERMES-ESPO-RELEASE-PROMPT.md) for VPS checks. U
 
 ## Release identity
 
-The focused [combined follow-up and list patch](../deploy/patches/espo-enquiry-lists-67e9ae43.patch) is prepared against the GitHub CRM release `67e9ae439b94329cce43150e9ba110e68a84dc28`. Hermes reports that the serving revision differs. Confirm its exact commit and any application changes before preparing a matching candidate. The historical detached checkout and status-only candidate were earlier observations. Neither is evidence of the current runtime. A signed source checkpoint on `crm-workspace` runs CI only. See [delivery boundaries](../deploy/DELIVERY.md).
+Hermes verified connectivity and reported that the serving CRM differs from the newer release. The Mac independently verified the three migration collections, contact indexes and private document permissions by GET. It checked the schema for the older releases, including all 21 of their collections. Actual runtime identity, recovery assurance and writer isolation are separate.
 
-The 16-file patch includes the earlier six-file change, the private response count on the current page, the Staff list and detail API, and synthetic checks. Apply only one candidate to its exact base. The earlier six-file release can serve the response detail without the optional list hint. It adds no database attributes, public routes, workers, credential changes, production data or mobile publication. Its SHA-256 is `35ed47673aebd766046e14450d4fb68c3dbe735cb3d04d733d3e6dfbc9e2110e`. A matching checksum alone does not authorise deployment. Use an isolated candidate built from the verified release. Keep any modified operating notes and the original rollback directory.
+The [preparation helper](../scripts/prepare-espo-candidate.mjs) takes an approved Git root and the exact full serving revision. With no third argument it only identifies the release. With an absent output path inside private scratch it extracts just the application allowlist and checks the final source against the tested manifest. It does not accept dirty application files as a new baseline. Check those separately on the server. It never provisions, promotes or touches the live directory. See [delivery boundaries](../deploy/DELIVERY.md).
+
+| Exact clean source revision | Verified change | Local evidence |
+| --- | --- | --- |
+| `6456c0d87181c81d35532859c1f963ce4b34b601` | [Original CRM plus statuses and response history](../deploy/patches/espo-history-6456c0d8.patch) | Older application, 197 tests |
+| `e6417beef8ab37f1dad3173f54b7885c95b743dc` | [Status-compatible CRM plus response history](../deploy/patches/espo-history-e6417bee.patch) | Identical application and tests to the preceding candidate |
+| `67e9ae439b94329cce43150e9ba110e68a84dc28` | [History and current-page priority](../deploy/patches/espo-enquiry-lists-67e9ae43.patch) | Newer application, 1,223 tests |
+
+The two earlier revisions contain a private runtime path. Do not check them out, publish a ref to them or archive the entire revision. The helper selects a single patch by commit, validates the patch checksum, and compares the materialised manifest before and after the change. All three outputs passed a frozen install with lifecycle scripts off, type checking and a build. Both resulting applications passed the scoped Staff client and four browser widths with fictional leads. The old list can use the updated Staff app without showing the optional count.
+
+Keep a previously approved six-file follow-up release if it already serves the required detail correctly. Do not apply two patches together. For a different SHA, a locally edited application, a stale build, a failed check or an equivalent application under a different commit, confirm the exact runtime before choosing any release. Use a separate tested promotion for broader workspace features.
 
 ## Handoff order
 

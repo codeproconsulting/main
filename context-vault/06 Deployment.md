@@ -6,6 +6,8 @@ updated: 2026-12-30
 
 ## 30 December · Focused Espo release
 
+The [current Hermes prompt](../docs/HERMES-ESPO-RELEASE-PROMPT.md) replaces the single-base prompt. The [release table](../docs/ESPO-VPS-HANDOFF.md#release-identity) lists the only three locally verified inputs. `6456c0d8` and `e6417bee` converge on the same 197-test build for statuses and response history. `67e9ae43` also provides list priority. Private extraction verified against a bare mirror and all three commits. Only the exact verified serving code is eligible. Keep a separate deployment approval, private rollback and maintenance assessment.
+
 Hermes reported recovery after starting the existing services with no proxy edit. Public and protected reads passed. The serving revision differs from the tested base. The [combined 16-file patch](../deploy/patches/espo-enquiry-lists-67e9ae43.patch) was verified on `67e9ae43` with 1,223 tests, a production build, browser continuity and 18 paired stages. It includes the earlier six-file change. Do not stack patches or downgrade. Verify the active and rollback commits, code changes, backup recovery and the writer window first. Import fields and contact indexes passed live metadata checks. The broader workspace expects five more lead fields, six lead indexes and seven staff fields that were not verified on this target. Review those separately from the migration.
 
 The [source-only command](../docs/ESPO-CATCHUP.md#refresh-from-a-read-only-espo-account) runs separately on the authorised migration host. An existing read-only Espo account with full lead visibility is optional. The browser export is still supported. The source reader needs no deployment, scheduler, Appwrite access or change to the pinned CRM patch.

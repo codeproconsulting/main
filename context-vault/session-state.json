@@ -28,13 +28,13 @@
       "id": "SAFETY",
       "description": "Test repeat imports, conflicting edits, unavailable targets, incomplete source files and uncertain writes.",
       "status": "passed",
-      "evidence": "1,337 CRM tests and 789 Staff tests passed. Type checking, builds, Staff lint, Android compatibility, Expo exports, lead browser check and 27 paired stages passed. The combined 67e9ae43 candidate passed 1,223 tests, four browser widths and 18 paired stages. Memory-only rehearsal using live reads verified every proposed payload and zero repeat changes."
+      "evidence": "1,340 CRM tests, 789 Staff tests, builds and preview checks passed. The prior CRM candidate passed 197 tests and the newer base passed 1,223. Four browser widths and the actual Staff client passed on both applications. Exact-source extraction matched all three reviewed inputs. Read-only live-data simulation verified every proposed payload and zero repeat changes."
     },
     {
       "id": "TARGET",
       "description": "Verify the live target, interrupted writer, ownership, permissions and recovery evidence.",
       "status": "blocked",
-      "evidence": "Public and authenticated Appwrite reads recovered. Live inspection verified private lead, lock and staff collections, document security, contact indexes, required migration fields and owner eligibility. The two held locks belong to the historical writer. Serving CRM differs from the candidate base. Confirm active and rollback commits, restore evidence and exclusive maintenance."
+      "evidence": "Public and authenticated Appwrite reads recovered. All 21 legacy collection definitions verified by GET. Both held locks belong to the earlier writer and the confirmed record matches. The serving CRM differs from 67e9ae43. Confirm the precise commit, application drift, rollback, restore evidence and exclusive maintenance."
     },
     {
       "id": "IMPORT",
@@ -45,11 +45,12 @@
   ],
   "nextActions": [
     {
-      "action": "Use the exact serving CRM and rollback revisions reported by Hermes. Compare local application edits and deployed schema. Prepare a matching isolated candidate if needed. Confirm recoverable backup and that prior writers, requests and retries can be drained. Keep Espo active.",
+      "action": "Obtain actual running and rollback revisions from Hermes. Match the application manifest against the three tested inputs with the preparation tool. Keep the real checkout intact. Confirm backup recovery, staff acceptance and a drained exclusive CRM window. Espo remains active.",
       "files": [
         "docs/ESPO-VPS-HANDOFF.md",
         "docs/HERMES-ESPO-RELEASE-PROMPT.md",
-        "docs/ESPO-CATCHUP.md"
+        "docs/ESPO-CATCHUP.md",
+        "scripts/prepare-espo-candidate.mjs"
       ],
       "order": 1
     },
@@ -65,7 +66,7 @@
       "order": 2
     },
     {
-      "action": "Verify latest and earlier responses, list priority, reminders, assignments and all source statuses through approved web and Staff accounts. Require zero outstanding proposals before handover. Keep related entities and signing separate.",
+      "action": "Verify the corrected and earlier responses, note, scheduling, assignments and original statuses on approved web and Staff accounts. Verify optional list priority only on the newer compatible API. Require zero outstanding proposals before handover. Keep related entities and signing separate.",
       "files": [
         "docs/LEAD-WORKSPACE.md",
         "app/admin/lead.tsx",
@@ -95,7 +96,7 @@
   "knownRisks": [
     "Espo changes continue. Refresh the snapshot before cutover and preserve intermediate files. Lead exports exclude related Stream, tasks and attachments.",
     "The current read verified historical lock owners. Recheck in an exclusive maintenance window. A matching owner does not prove old requests have drained. Never bypass a pending write or delete a lock by hand.",
-    "The older client may show earlier text. Verify the CRM release, native channel and signed update separately.",
+    "An older reader may display superseded responses. Verify actual CRM release, channel and signed update separately. Earlier Git trees contain a private runtime directory. Only use the validated allowlist in the release helper, never promote them in full.",
     "Accepted by Resend is not confirmation of delivery. Display only signed event evidence. Missing collections and partial provider history must stay explicit.",
     "Only the owner sees finance. Verify the actual account role and new API before the signed pilot. The target may have a legacy currency, old drafts or unconfirmed writes.",
     "A change from the old implicit GBP to PKR needs an explicit cutover decision. Never reinterpret old records. Transfers and campaign allocation need their own private schema checks and independent activation.",
@@ -134,32 +135,32 @@
     "ceoDashboard": "Signed source confirmed on CRM crm-workspace at 1612956f and Staff main at fa41065. See Sessions/2026-12-30-ceo-dashboard.md. The target is separate.",
     "emailReport": "Email delivery is read-only. Check the current private metadata and release candidate separately. The local test used no provider or live addresses.",
     "studio": "Internal editorial queues and revision review verified locally only. Ghost stays active.",
-    "espoFollowUps": "Current and earlier responses plus date priority passed browser and Android checks. Signed CRM b1205ffa, 0db1499b and 36d7b6a2 passed hosted checks with deployment skipped. Combined patch against 67e9ae43 verified separately. Confirm the actual serving release before deployment."
+    "espoFollowUps": "Staff 7b69313 and CRM dbd589d6 verified on GitHub. CRM hosted verify, identity and rehearsal passed, release skipped. The 6456c0d8 and e6417bee inputs have a tested detail and status fallback without priority on lists. The 67e9ae43 candidate also adds priority. No candidate verified live."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T12:29:50.456Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ypvxIS/typecheck.log"
+      "checkedAt": "2026-12-30T12:47:51.963Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-15wMoH/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T12:31:02.624Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ypvxIS/test.log"
+      "checkedAt": "2026-12-30T12:49:01.588Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-15wMoH/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T12:31:10.738Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-ypvxIS/build.log"
+      "checkedAt": "2026-12-30T12:49:09.428Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-15wMoH/build.log"
     }
   ],
-  "updatedAt": "2026-12-30T12:31:45.659Z",
+  "updatedAt": "2026-12-30T12:49:25.557Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -742,5 +743,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "11efea337c6d7ecfe42637b7dd16806acd4223534f62b20ec6de8ca1a79d1a41"
+  "verifiedSourceFingerprint": "2521cfd1eb296d2787b78c2e1b1a679380bbe7ce0127d4ba33921fbc95ea1df4"
 }

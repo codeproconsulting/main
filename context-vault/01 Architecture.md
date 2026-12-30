@@ -6,6 +6,8 @@ updated: 2026-12-30
 
 ## 30 December · Numbered Espo responses
 
+The release tool matches one exact serving revision to a tested application manifest. Only the ten build roots are materialised into new scratch. The two older inputs produce the same application. They retain their existing lists and expose numbered responses through lead detail and the Staff API. The newer base adds the list count. See [[06 Deployment#30 December · Focused Espo release]].
+
 The web and Staff lead lists share a count-only projection in `response-coverage.server.ts`. After the existing task check, one bounded lookup rechecks at most 25 visible import IDs against scope, owner, version, stage, reminder and source identity. The server returns current and earlier counts and whether there is no visible date. Reorder the page locally, retain web selection by ID and fetch the authorised detail separately. No list answer text or background sync. See [[Sessions/2026-12-30-espo-catchup]].
 
 The [read-only snapshot](../docs/ESPO-CATCHUP.md#refresh-from-a-read-only-espo-account) reuses the prior header, scans all fields twice and verifies every new or changed lead against its detail. Input review precedes network access. A matching population can yield a new protected CSV. The CRM comparison and writes remain separate.

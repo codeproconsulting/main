@@ -8,6 +8,8 @@ Keep numbered follow-up responses visible in web and Staff, preserve corrected t
 
 ## Confirmed
 
+The [updated release handoff](../../docs/ESPO-VPS-HANDOFF.md) now supports both historical revisions plus the newer GitHub CRM base. Only use a matching candidate. Ask Hermes for the actual serving and rollback commits, application drift, restore evidence and a coordinated exclusive window. No historical private runtime tree can be promoted. The legacy build keeps existing lists, with current and earlier detail on both clients.
+
 After Appwrite returned HTTP 200, a fresh read found 4,611 existing leads, 4,399 unchanged, 212 eligible updates and 2,668 proposed creates. Nine owners resolved. The final confirmed historical record matches. Its lead and import locks belong to the prior run. The staff lock was absent. No lock was released. The in-memory simulation using read-only target data and metadata verified all proposals and reproduced every latest field. [[../Changes/2026-12-30]] records the checks. The [undated responses workflow](../../docs/LEAD-WORKSPACE.md#numbered-espo-follow-ups) also passed on Android and web. Staff `7b69313` is a source checkpoint.
 
 [Read-only snapshot refresh](../../docs/ESPO-CATCHUP.md#refresh-from-a-read-only-espo-account) is implemented and rehearsed with protected exports and a simulated Espo API. The comparison verified 146 pages and 2,059 detail reads without a mismatch, including an edit with the original timestamp. Browser export remains the available live source until an approved read-only integration is configured. Keep every intervening snapshot.

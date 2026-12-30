@@ -6,6 +6,7 @@ updated: 2026-12-30
 
 ## 30 December · [[Sessions/2026-12-30-espo-catchup]]
 
+- `scripts/prepare-espo-candidate.mjs` checks the three reviewed revisions. `tests/espo-candidate.test.mjs` verifies patch checksums, changed paths, manifest drift and rejection of an unknown release. `deploy/patches/espo-history-6456c0d8.patch` and `espo-history-e6417bee.patch` adapt the older detail and status flows. The [Hermes prompt](../docs/HERMES-ESPO-RELEASE-PROMPT.md) covers discovery and staging.
 - `app/admin/response-coverage.server.ts`, `lead-page.server.ts`, `lead-batch.tsx`, `lead-continuity.tsx`, `leads.tsx` and `mobile-api.ts` handle scoped counts and return navigation. `scripts/open-paired-preview.mjs --response-pages` creates a fictional queue. Staff uses `src/lead-triage.ts`, `src/NativeWorkspace.tsx`, `src/ui/WorkLists.tsx` and `src/offline-cache.ts`.
 - `scripts/espo-source.mjs` shares bounded GET pagination. `scripts/espo-snapshot.mjs` implements `npm run espo:snapshot`. `tests/espo-snapshot.test.mjs` covers changing pages, masked fields and the handoff to offline comparison.
 - `scripts/espo-catchup.mjs` handles private inputs, audit checks, command modes and aggregate results. `scripts/espo-refresh.mjs` plans, reviews, applies and verifies. `scripts/espo-catchup-recovery.mjs` inspects interrupted catch-ups, verifies state under supervision and reads completed decisions. It never mutates a lead. Journal validation, locks, lead checks, API comparison and target requests remain in the existing Espo scripts.

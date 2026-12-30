@@ -1,0 +1,589 @@
+diff --git a/app/admin/admin.css b/app/admin/admin.css
+index ac20fb611df0ce61a80af084db31ddf27739eac8..4fe839ea2eaffd6536120fb0738f39f0eb269d7e 100644
+--- a/app/admin/admin.css
++++ b/app/admin/admin.css
+@@ -203,3 +203,22 @@
+ .crm-article-preview th,.crm-article-preview td{border:1px solid var(--crm-line);padding:8px;min-width:55px}
+ .crm-article-preview ul,.crm-article-preview ol{padding-left:1.5rem}
+ .crm-article-preview ul{list-style:disc}.crm-article-preview ol{list-style:decimal}
++
++.crm-import-link {
++  display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 14px;
++  min-height:44px;margin-bottom:14px;padding:8px 14px;border-radius:10px;
++  color:var(--crm-navy);background:color-mix(in srgb,var(--crm-accent) 8%,white);
++  font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;
++}
++.crm-import-link span {font-weight:400;color:var(--crm-muted)}
++.crm-espo-responses {margin-top:0;scroll-margin-top:92px;min-width:0}
++.crm-espo-responses h3 {font-size:16px;margin:0 0 4px;color:var(--crm-navy)}
++.crm-espo-responses article {margin-block:12px;padding:4px 0 4px 14px;border-inline-start:3px solid var(--crm-accent)}
++.crm-espo-responses strong {font-size:13px;color:var(--crm-blue)}
++.crm-espo-responses article p {margin:4px 0 0;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
++.crm-espo-responses details {border-top:1px solid var(--crm-line);margin-top:14px}
++.crm-espo-responses details article {border-color:var(--crm-line)}
++.crm-espo-responses summary {padding-block:12px;cursor:pointer;font-weight:600;color:var(--crm-navy)}
++.crm-espo-links {display:flex;gap:4px 16px;flex-wrap:wrap;margin:8px 0 0}
++.crm-espo-links a {display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--crm-blue);text-decoration:underline;text-underline-offset:3px}
++#new-note,#schedule-task {scroll-margin-top:92px}
+diff --git a/app/admin/crm.server.ts b/app/admin/crm.server.ts
+index c5ab40373ddc64dc767a7a8f63ad4d2f4370efbd..3d6c053b709062bf7647296e0ec263d8b065cb85 100644
+--- a/app/admin/crm.server.ts
++++ b/app/admin/crm.server.ts
+@@ -4,7 +4,7 @@ import { requireActiveTeam } from "./team-scope.server";
+ import { appointmentCalendarLock, appointmentsForHandoff } from "./calendar.server";
+ import { createHash, randomUUID } from "node:crypto";
+ import { AppwriteError, appwrite, createDocument, getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
+-import { canAccessLead, canManage, canUseCRM, isRestrictedManager, priorities, requiresClosureReason, stages, type Activity, type Lead, type Staff, type Task } from "./domain";
++import { canAccessLead, canManage, canUseCRM, isRestrictedManager, priorities, requiresClosureReason, stages, stageFilterValues, stageLabel, type Activity, type Lead, type Staff, type Task } from "./domain";
+
+ export function allow(condition: boolean) { if (!condition) throw new Response("Access denied", { status: 403 }); }
+ export function field(form: FormData, name: string, max = 1000) {
+@@ -36,7 +36,7 @@ export async function leadsFor(staff: Staff, search = "", stage = "", page = 1,
+   const queries = [query("select", undefined, [...leadListFields]), query("orderDesc", "$createdAt"), query("limit", undefined, [25]), query("offset", undefined, [(page - 1) * 25])];
+   if (!canManage(staff)) queries.push(leadScopeFilter(staff));
+   else if (ownerFilter) queries.push(query("equal", "owner", [ownerFilter === "-" ? "" : ownerFilter]));
+-  if (stage && stages.includes(stage as typeof stages[number])) queries.push(query("equal", "stage", [stage]));
++  if (stage && stages.includes(stage as typeof stages[number])) queries.push(query("equal", "stage", stageFilterValues(stage)));
+   if (priorities.some(value => value === priority)) queries.push(query("equal", "priority", [priority]));
+   const term = search.trim();
+   const phone = phoneKey(term);
+@@ -470,7 +470,7 @@ export async function updateLead(
+       if ((mode !== "bulk" || requestedPriority) && !priorities.some(value => value === requestedPriority)) {
+         throw new Response("Invalid priority", { status: 400 });
+       }
+-      const stage = requestedStage || lead.stage;
++      const stage = requestedStage && stageLabel(requestedStage) !== stageLabel(lead.stage) ? requestedStage : lead.stage;
+       const priority = requestedPriority || lead.priority;
+       const routing = await route?.(lead);
+       const requestedOwner = canManage(staff) && (mode === "full" || (mode === "bulk" && form.has("owner")))
+diff --git a/app/admin/domain.ts b/app/admin/domain.ts
+index 1d7669bd9779a5ddd7d615c9206f4064c4eb5acd..921fb7cca0fc2e49674aab1b597cffa0016356f6 100644
+--- a/app/admin/domain.ts
++++ b/app/admin/domain.ts
+@@ -1,4 +1,16 @@
+-export const stages = ["New", "Attempting contact", "Contacted", "Counselling booked", "Counselled", "Qualified", "Converted", "Nurture", "Unresponsive", "Not eligible", "Lost", "Archived"] as const;
++export const stages = ["New", "Attempting contact", "Contacted", "Counselling booked", "Counselled", "Qualified", "Converted", "Nurture", "Unresponsive", "Not eligible", "Lost", "Archived", "In Process", "Disqualified", "Not Interested", "Next Intake", "Interested", "Fully Funded", "PG", "Spouse Case", "UG", "Already Processing With Someone", "converted"] as const;
++// Preserve the imported value on writes and in audit trails. The two labels
++// describe one state in selection lists, queue filters and conversion metrics.
++export function stageLabel(value: string) {
++  return value === "converted" ? "Converted" : value;
++}
++export const stageChoices = stages.filter(value => value !== "converted");
++export function stageFilterValues(value: string) {
++  return stageLabel(value) === "Converted" ? ["Converted", "converted"] : [value];
++}
++export function editStageChoices(current: string) {
++  return stageChoices.map(value => value === stageLabel(current) ? current : value);
++}
+ export const priorities = ["Normal", "High", "Urgent"] as const;
+ export const closureStages = ["Lost", "Not eligible", "Archived"] as const;
+ export const requiresClosureReason = (current: string, next: string) =>
+diff --git a/app/admin/enquiry-profile.ts b/app/admin/enquiry-profile.ts
+index 96f5f8b3d5e33e1cda6892c1b56949324e41a689..b1ffe90dd7f1ca272a3e29c0884410513a1b43f9 100644
+--- a/app/admin/enquiry-profile.ts
++++ b/app/admin/enquiry-profile.ts
+@@ -17,3 +17,164 @@ export function enquiryFields(raw: string) {
+   return text ? [{key,label:key.replace(/([A-Z])/g," $1"),value:text.slice(0,key==="notes"||key==="message"?4000:1000)}] : [];
+  });
+ }
++
++// Restricted manager views do not show the follow-up history. Keep source rows
++// and earlier versions out of their serialized route data as well.
++export function withoutEspoHistory(raw: string) {
++  try {
++    const values = JSON.parse(raw);
++    if (!values || typeof values !== 'object' || Array.isArray(values)) return '{}';
++    if (!Object.hasOwn(values,'espo') && !Object.hasOwn(values,'espoUpdates')) return raw;
++    delete values.espo;
++    delete values.espoUpdates;
++    return JSON.stringify(values);
++  } catch {
++    return '{}';
++  }
++}
++
++// Source rows are visible only through the existing scoped lead-detail endpoints.
++export function espoFields(raw: string): { key: string; label: string; value: string }[] {
++  let parsed: any;
++  try {
++    parsed = JSON.parse(raw);
++  } catch {
++    return [];
++  }
++  return fieldsFromClaim(parsed?.espo);
++}
++
++function fieldsFromClaim(source: any): { key: string; label: string; value: string }[] {
++  if (
++    source?.kind !== 'espo-lead-v1' ||
++    !Array.isArray(source.raw?.header) ||
++    !Array.isArray(source.raw?.row) ||
++    source.raw.header.length !== source.raw.row.length ||
++    source.raw.header.length > 256
++  )
++    return [];
++  return source.raw.header.flatMap((label: unknown, index: number) => {
++    const value = source.raw.row[index];
++    if (typeof label !== 'string' || typeof value !== 'string' || !label.trim() || !value.trim()) return [];
++    return [{ key: `espo-${index}`, label, value }];
++  });
++}
++
++// Match numbered Espo columns only. Their contents are free text, not task
++// dates or evidence of completion. Keep gaps, repeated levels and line breaks.
++export function importedFollowUps(fields: ReturnType<typeof espoFields>) {
++  return fields
++    .flatMap((field) => {
++      const match = /^c?follow[ _-]*up[ _-]*([1-9]\d?)$/i.exec(field.label.trim());
++      return match && /^espo-\d+$/.test(field.key) && field.value.trim()
++        ? [{ key: field.key, level: Number(match[1]), text: field.value }]
++        : [];
++    })
++    .sort((a, b) => a.level - b.level);
++}
++
++// The first export remains immutable. Apply only a contiguous series of changes
++// to the same lead and columns. Also used by the importer to verify each step.
++type EspoClaim = {
++  kind: 'espo-lead-v1';
++  id: string;
++  system: string;
++  fingerprint: string;
++  raw: { header: string[]; row: string[] };
++  mapped: Record<string, string>;
++};
++type Superseded = { key: string; level: number; text: string; revision: number };
++export function replayEspoUpdates(
++  original: EspoClaim,
++  updates: unknown,
++  verify?: (claim: EspoClaim) => boolean,
++) {
++  const validHash = (value: unknown) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
++  const validRow = (v: unknown): v is string[] =>
++    Array.isArray(v) && v.length <= 256 && v.every((x) => typeof x === 'string');
++  const { header, row } = original.raw;
++  const idIndex = header.indexOf('id');
++  if (
++    original.kind !== 'espo-lead-v1' ||
++    !original.system ||
++    !original.id ||
++    original.system === 'direct-lead-sheet-v1' ||
++    !validHash(original.fingerprint) ||
++    !validRow(header) ||
++    !validRow(row) ||
++    header.length !== row.length ||
++    idIndex < 0 ||
++    row[idIndex] !== original.id ||
++    !Array.isArray(updates) ||
++    !updates.length ||
++    updates.length > 256
++  )
++    throw Error('Invalid Espo history');
++  let latest = original;
++  const previous: Superseded[] = [];
++  for (const [index, update] of updates.entries()) {
++    if (
++      !update ||
++      update.from !== latest.fingerprint ||
++      !validHash(update.fingerprint) ||
++      !Array.isArray(update.changes) ||
++      !update.changes.length ||
++      update.changes.length > header.length ||
++      !update.mapped ||
++      typeof update.mapped !== 'object' ||
++      Array.isArray(update.mapped)
++    )
++      throw Error('Invalid Espo revision');
++    const next = [...latest.raw.row];
++    let last = -1;
++    for (const edit of update.changes) {
++      if (!Array.isArray(edit) || edit.length !== 2) throw Error('Invalid Espo edit');
++      const [column, value] = edit;
++      if (
++        !Number.isInteger(column) ||
++        column <= last ||
++        column >= header.length ||
++        column === idIndex ||
++        typeof value !== 'string' ||
++        next[column] === value
++      )
++        throw Error('Invalid Espo field');
++      const prior = importedFollowUps([
++        { key: `espo-${column}`, label: header[column], value: next[column] },
++      ])[0];
++      if (prior) previous.push({ ...prior, revision: index + 1 });
++      next[column] = value;
++      last = column;
++    }
++    latest = {
++      ...original,
++      raw: { header, row: next },
++      fingerprint: update.fingerprint,
++      mapped: update.mapped,
++    };
++    if (verify && !verify(latest)) throw Error('Unverified Espo change');
++  }
++  return { latest, previous: previous.reverse(), revision: updates.length };
++}
++
++export function espoReview(raw: string) {
++  const original = espoFields(raw);
++  const result = {
++    fields: original,
++    followUps: importedFollowUps(original),
++    previous: [] as Superseded[],
++    revision: 0,
++    unavailable: false,
++  };
++  if (!original.length) return result;
++  const details = JSON.parse(raw);
++  if (!Object.hasOwn(details, 'espoUpdates')) return result;
++  try {
++    const { latest, previous, revision } = replayEspoUpdates(details.espo, details.espoUpdates);
++    const fields = fieldsFromClaim(latest);
++    return { fields, followUps: importedFollowUps(fields), previous, revision, unavailable: false };
++  } catch {
++    // Do not silently present a superseded response as current.
++    return { fields: [] as typeof original, followUps: [], previous: [], revision: 0, unavailable: true };
++  }
++}
+diff --git a/app/admin/lead-routing.server.ts b/app/admin/lead-routing.server.ts
+index 95a76025cbd06a000ea3bc3431fca01879d4679e..09c7deff2022ce4530c038ec8de524370b58fd62 100644
+--- a/app/admin/lead-routing.server.ts
++++ b/app/admin/lead-routing.server.ts
+@@ -1,8 +1,8 @@
+ import { getDocument, listDocuments, query, updateDocument } from "~/lib/appwrite.server";
+ import { allow, audit, definitiveWriteRejection, field, serialized, staffAccessLock, UnconfirmedMutation, updateLead } from "./crm.server";
+-import { canManage, closureStages, stages, type Staff } from "./domain";
++import { canManage, closureStages, stageLabel, stages, type Staff } from "./domain";
+
+-const activeStages = stages.filter(stage => stage !== "Converted" && !closureStages.some(closed => closed === stage));
++const activeStages = stages.filter(stage => stageLabel(stage) !== "Converted" && !closureStages.some(closed => closed === stage));
+
+ export async function saveRoutingSettings(staff: Staff, form: FormData) {
+   allow(staff.active && canManage(staff));
+diff --git a/app/admin/lead.tsx b/app/admin/lead.tsx
+index dbedb948e95c0a629bd88b00daf6219595840bba..eeb538bfd68ad51b4bf0d5f851c281054b04135f 100644
+--- a/app/admin/lead.tsx
++++ b/app/admin/lead.tsx
+@@ -1,9 +1,10 @@
++import { espoReview, withoutEspoHistory } from "./enquiry-profile";
+ import { randomUUID } from "node:crypto";
+ import { Form, Link, data, useActionData, useLoaderData } from "react-router";
+ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+ import { requireStaff, sameOrigin } from "./auth.server";
+ import { resolveDuplicate, changeContactGroup, contactEnquiries, relatedEnquiries, queuePage, activityFor, addNote, createTask, field, leadFor, listStaff, UnconfirmedMutation, updateLead } from "./crm.server";
+-import { canManage, isRestrictedManager, displayDate, priorities, stages } from "./domain";
++import { canManage, isRestrictedManager, displayDate, priorities, editStageChoices, stageLabel } from "./domain";
+ import { ActionError, Back, Badge, PageHeading, Submit } from "./ui";
+ export async function loader({ request, params }: LoaderFunctionArgs) {
+  const staff=await requireStaff(request, true); const lead=await leadFor(staff,params.id!);
+@@ -17,7 +18,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
+  const {contactGroup, duplicateOf, duplicatePriorStage, ...fullEnquiry} = lead;
+  const { $id, $createdAt, name, email, phone, country, details, stage, priority, service, source, version, owner, nextFollowUp } = fullEnquiry;
+  const enquiry = isRestrictedManager(staff)
+-   ? { $id, $createdAt, name, email, phone, country, details, stage, priority, service, source, version, owner: owner ? "assigned" : "", nextFollowUp: "" }
++   ? { $id, $createdAt, name, email, phone, country, details:withoutEspoHistory(details), stage, priority, service, source, version, owner: owner ? "assigned" : "", nextFollowUp: "" }
+    : fullEnquiry;
+  return {taskSubmissionId:randomUUID(),staff,lead:enquiry,activities,team,related,match,relatedPage,contactPage,contact,isDuplicate:Boolean(duplicateOf),retainedEnquiry:canManage(staff)?duplicateOf:undefined,linked:canManage(staff) && Boolean(contactGroup)};
+ }
+@@ -49,8 +50,13 @@ export async function action({ request,params }: ActionFunctionArgs) {
+ }
+ export default function LeadDetail() {
+  const {taskSubmissionId,staff,lead,activities,team,related,match,relatedPage,contact,contactPage,linked,isDuplicate,retainedEnquiry}=useLoaderData<typeof loader>(); const result=useActionData<typeof action>(); let details:Record<string,unknown>={};try{details=JSON.parse(lead.details);}catch{}
++ const {fields:original,followUps:imported,previous,revision,unavailable}=espoReview(lead.details);
+  const taskToken = result && "taskSubmissionId" in result ? String(result.taskSubmissionId) : taskSubmissionId;
+- return <><Back to="/admin/leads">All enquiries</Back><PageHeading eyebrow={`${lead.service.toUpperCase()} · ${lead.$id}`} title={lead.name} description={`Received ${displayDate(lead.$createdAt)} · ${lead.source}`}><div className="flex flex-wrap gap-2"><Badge tone="pink">{lead.stage}</Badge>{!isRestrictedManager(staff) && <><Link className="crm-button secondary" to={`/admin/applications?new=1&leadId=${lead.$id}`}>New application</Link><Link className="crm-button secondary" to={`/admin/appointments?new=1&leadId=${lead.$id}`}>Book appointment</Link></>}<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/documents`}>Documents</Link><Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/consultations`}>Consultations</Link></div></PageHeading><ActionError error={result?.error}/>
++ return <><Back to="/admin/leads">All enquiries</Back><PageHeading eyebrow={`${lead.service.toUpperCase()} · ${lead.$id}`} title={lead.name} description={`${original.length||unavailable ? "Imported" : "Received"} ${displayDate(lead.$createdAt)} · ${lead.source}`}><div className="flex flex-wrap gap-2"><Badge tone="pink">{stageLabel(lead.stage)}</Badge>{!isRestrictedManager(staff) && <><Link className="crm-button secondary" to={`/admin/applications?new=1&leadId=${lead.$id}`}>New application</Link><Link className="crm-button secondary" to={`/admin/appointments?new=1&leadId=${lead.$id}`}>Book appointment</Link></>}<Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/documents`}>Documents</Link><Link className="crm-button secondary" to={`/admin/leads/${lead.$id}/consultations`}>Consultations</Link></div></PageHeading><ActionError error={result?.error}/>
++{!isRestrictedManager(staff)&&(imported.length>0||previous.length>0||unavailable)&&<a className="crm-import-link" href="#imported-responses">
++  {unavailable?"Check imported follow-ups":`EspoCRM · ${imported.length} current ${imported.length===1?"response":"responses"}`}
++  {!!previous.length&&<span>{previous.length} earlier {previous.length===1?"response":"responses"}</span>}
++</a>}
+ {isDuplicate && <section className="crm-panel crm-padded">
+   <h2>Archived as a duplicate</h2>
+   {retainedEnquiry && <>
+@@ -62,7 +68,28 @@ export default function LeadDetail() {
+       <div><Submit>Restore enquiry</Submit></div>
+     </Form>
+   </>}
+-</section>}{result && "conflict" in result && result.conflict && <p><Link reloadDocument className="crm-button secondary" to={`/admin/leads/${lead.$id}`}>Reload latest lead</Link></p>}{result?.success && <p className="crm-success" role="status">Saved to the workspace.</p>}<div className="crm-detail-grid"><div><section className="crm-panel crm-padded"><h2>Contact & profile</h2><dl className="crm-details"><div><dt>Email</dt><dd><a href={`mailto:${lead.email}`}>{lead.email}</a></dd></div><div><dt>Phone</dt><dd>{lead.phone}</dd></div><div><dt>Destination</dt><dd>{lead.country || "To confirm"}</dd></div>{Object.entries(details).filter(([,v])=>v && typeof v!=="object").map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g," $1")}</dt><dd>{String(v)}</dd></div>)}</dl></section><section className="crm-panel crm-padded"><h2>Other enquiries with matching contact details</h2>
++</section>}{result && "conflict" in result && result.conflict && <p><Link reloadDocument className="crm-button secondary" to={`/admin/leads/${lead.$id}`}>Reload latest lead</Link></p>}{result?.success && <p className="crm-success" role="status">Saved to the workspace.</p>}<div className="crm-detail-grid"><div><section className="crm-panel crm-padded"><h2>Contact & profile</h2><dl className="crm-details"><div><dt>Email</dt><dd><a href={`mailto:${lead.email}`}>{lead.email}</a></dd></div><div><dt>Phone</dt><dd>{lead.phone}</dd></div><div><dt>Destination</dt><dd>{lead.country || "To confirm"}</dd></div>{Object.entries(details).filter(([,v])=>v && typeof v!=="object").map(([k,v])=><div key={k}><dt>{k.replace(/([A-Z])/g," $1")}</dt><dd>{String(v)}</dd></div>)}</dl></section>
++{!isRestrictedManager(staff)&&(unavailable||imported.length>0||previous.length>0)&&<section className="crm-panel crm-padded" aria-label="Espo response history">
++  {(unavailable||imported.length>0||previous.length>0)&&<section className="crm-espo-responses" id="imported-responses" tabIndex={-1} aria-labelledby="imported-label">
++    <h3 id="imported-label">Imported follow-ups</h3>
++    {unavailable?<p role="alert">The imported history needs review. Ask an administrator to check the source record.</p>:<>
++      <p className="crm-muted">{imported.length?"Read-only responses from EspoCRM, in follow-up order.":"The latest export has no filled follow-up fields."}</p>
++      {imported.map(entry=><article key={entry.key}>
++        <strong>Follow-up {entry.level}</strong>
++        <p>{entry.text}</p>
++      </article>)}
++      {!!previous.length&&<details><summary>Earlier responses ({previous.length})</summary>
++        <p className="crm-muted">These entries were edited or cleared in EspoCRM. Most recent changes appear first.</p>
++        {previous.map(item=><article key={item.revision+"-"+item.key}>
++          <strong>Follow-up {item.level} · Earlier wording</strong><p>{item.text}</p>
++        </article>)}
++      </details>}
++    </>}
++  </section>}
++  {!isDuplicate&&<p className="crm-espo-links"><a href="#new-note">Log follow-up</a> <a href="#schedule-task">Schedule a follow-up</a></p>}
++</section>}
++{original.length>0&&<section className="crm-panel crm-padded"><details><summary>{revision?"Latest EspoCRM fields":"Original EspoCRM fields"}</summary><dl className="crm-details">{original.map(field=><div key={field.key}><dt>{field.label}</dt><dd style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{field.value}</dd></div>)}</dl></details></section>}
++<section className="crm-panel crm-padded"><h2>Other enquiries with matching contact details</h2>
+ <p className="crm-muted">Matches are suggestions, not confirmed duplicates. Shared or family contact details may belong to different people. Each enquiry keeps its own status and assignment. Only enquiries you can access appear here.</p>
+ <Form method="get" className="crm-filters"><label>Match by<select name="match" defaultValue={match}><option value="email">Same email</option><option value="phone">Same phone</option></select></label><button className="crm-button secondary">Find matches</button></Form>
+ <p>{related.total} other accessible enquiries · Page {relatedPage}</p>
+@@ -106,5 +133,5 @@ export default function LeadDetail() {
+     <label>Reference of an enquiry already in the contact group<input name="targetEnquiry" required maxLength={36}/></label>
+     <div><Submit>Confirm and link enquiry</Submit></div>
+   </Form>}
+-</section>}{!isRestrictedManager(staff) && <section className="crm-panel crm-padded"><h2>Conversation timeline</h2><Form method="post" className="crm-form"><input type="hidden" name="intent" value="note"/><label>Add an internal note<textarea name="note" required maxLength={5000} rows={3} placeholder="What did you discuss? What happens next?"/></label><Submit>Add note</Submit></Form><div className="crm-timeline">{activities.map(a=><article key={a.id}><span className="crm-timeline-dot"/><strong>{a.event}</strong><small>{displayDate(a.at)} · {team.find(s=>s.$id===a.actor)?.name || "Team member"}</small>{a.note&&<p>{a.note}</p>}{a.reason&&<p>{a.reason}</p>}{a.title&&<p>{a.title} · {displayDate(a.dueAt)}</p>}</article>)}</div></section>}</div><aside>{!isDuplicate && <><section className="crm-panel crm-padded"><h2>Lead management</h2><Form key={lead.version} method="post" className="crm-form"><input type="hidden" name="intent" value="update"/><input type="hidden" name="version" value={lead.version}/><label>Stage<select name="stage" defaultValue={lead.stage}>{stages.map(s=><option key={s}>{s}</option>)}</select></label>{canManage(staff)&&<label>Assigned counselor<select name="owner" defaultValue={lead.owner}><option value="">Unassigned</option>{team.filter(s=>["owner","admin","manager","counselor"].includes(s.role)).map(s=><option value={s.$id} key={s.$id}>{s.name}</option>)}</select></label>}<label>Priority<select name="priority" defaultValue={lead.priority}>{priorities.map(s=><option key={s}>{s}</option>)}</select></label>{!isRestrictedManager(staff) && <label>Next follow-up (ISO, with timezone)<input name="nextFollowUp" defaultValue={lead.nextFollowUp} placeholder="2026-11-02T10:00:00+05:00"/></label>}<label>Change / handoff reason<textarea name="reason" rows={2} maxLength={2000} placeholder="Required for reassignment or closure"/></label><Submit/></Form></section>{!isRestrictedManager(staff) && <section className="crm-panel crm-padded"><h2>Schedule a follow-up</h2><Form key={taskToken} method="post" className="crm-form"><input name="intent" type="hidden" value="task"/><input name="submissionId" type="hidden" value={taskToken}/><label>What needs to happen?<input name="title" defaultValue={result && "taskTitle" in result ? String(result.taskTitle) : ""} maxLength={300} required placeholder="Call to discuss course shortlist"/></label><label>Due date (ISO, with timezone)<input name="dueAt" maxLength={40} defaultValue={result && "taskDueAt" in result ? String(result.taskDueAt) : ""} required placeholder="2026-11-02T10:00:00+05:00"/></label><p className="crm-muted">The task is assigned to the lead owner. Times display in Asia/Karachi. If saving is uncertain, retry this same form; check history before opening another.</p><Submit>Create follow-up</Submit></Form></section>}</>}</aside></div></>;
++</section>}{!isRestrictedManager(staff) && <section className="crm-panel crm-padded"><h2 id="new-note" tabIndex={-1}>Conversation timeline</h2><Form method="post" className="crm-form"><input type="hidden" name="intent" value="note"/><label>Add an internal note<textarea name="note" required maxLength={5000} rows={3} placeholder="What did you discuss? What happens next?"/></label><Submit>Add note</Submit></Form><div className="crm-timeline">{activities.map(a=><article key={a.id}><span className="crm-timeline-dot"/><strong>{a.event}</strong><small>{displayDate(a.at)} · {team.find(s=>s.$id===a.actor)?.name || "Team member"}</small>{a.note&&<p>{a.note}</p>}{a.reason&&<p>{a.reason}</p>}{a.title&&<p>{a.title} · {displayDate(a.dueAt)}</p>}</article>)}</div></section>}</div><aside>{!isDuplicate && <><section className="crm-panel crm-padded"><h2>Lead management</h2><Form key={lead.version} method="post" className="crm-form"><input type="hidden" name="intent" value="update"/><input type="hidden" name="version" value={lead.version}/><label>Stage<select name="stage" defaultValue={lead.stage}>{editStageChoices(lead.stage).map(s=><option key={s} value={s}>{stageLabel(s)}</option>)}</select></label>{canManage(staff)&&<label>Assigned counselor<select name="owner" defaultValue={lead.owner}><option value="">Unassigned</option>{team.filter(s=>["owner","admin","manager","counselor"].includes(s.role)).map(s=><option value={s.$id} key={s.$id}>{s.name}</option>)}</select></label>}<label>Priority<select name="priority" defaultValue={lead.priority}>{priorities.map(s=><option key={s}>{s}</option>)}</select></label>{!isRestrictedManager(staff) && <label>Next follow-up (ISO, with timezone)<input name="nextFollowUp" defaultValue={lead.nextFollowUp} placeholder="2026-11-02T10:00:00+05:00"/></label>}<label>Change / handoff reason<textarea name="reason" rows={2} maxLength={2000} placeholder="Required for reassignment or closure"/></label><Submit/></Form></section>{!isRestrictedManager(staff) && <section className="crm-panel crm-padded"><h2 id="schedule-task" tabIndex={-1}>Schedule a follow-up</h2><Form key={taskToken} method="post" className="crm-form"><input name="intent" type="hidden" value="task"/><input name="submissionId" type="hidden" value={taskToken}/><label>What needs to happen?<input name="title" defaultValue={result && "taskTitle" in result ? String(result.taskTitle) : ""} maxLength={300} required placeholder="Call to discuss course shortlist"/></label><label>Due date (ISO, with timezone)<input name="dueAt" maxLength={40} defaultValue={result && "taskDueAt" in result ? String(result.taskDueAt) : ""} required placeholder="2026-11-02T10:00:00+05:00"/></label><p className="crm-muted">The task is assigned to the lead owner. Times display in Asia/Karachi. If saving is uncertain, retry this same form; check history before opening another.</p><Submit>Create follow-up</Submit></Form></section>}</>}</aside></div></>;
+ }
+diff --git a/app/admin/leads.tsx b/app/admin/leads.tsx
+index f0f4f0c1c21f0cb1b1227cf8d9d70b498faea50d..211037fa7c3925c0ccc252641b7dbbf037d24858 100644
+--- a/app/admin/leads.tsx
++++ b/app/admin/leads.tsx
+@@ -5,7 +5,7 @@ import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+ import { Search, ArrowUpRight } from "lucide-react";
+ import { leadServices } from "~/lib/lead-contact";
+ import { requireStaff, sameOrigin } from "./auth.server";
+-import { bulkLeadLimit, canManage, canUseCRM, isRestrictedManager, displayDate, priorities, stages } from "./domain";
++import { bulkLeadLimit, canManage, canUseCRM, isRestrictedManager, displayDate, priorities, stageChoices, stageLabel } from "./domain";
+ import { field, leadsFor, listStaff } from "./crm.server";
+ import { bulkUpdateLeads } from "./bulk-leads.server";
+ import { saveRoutingSettings } from "./lead-routing.server";
+@@ -142,7 +142,7 @@ export default function Leads() {
+       {initial.views.length === 0 ? <p>Apply a stage or priority filter to save your first view.</p> :
+         <ul className="flex flex-wrap gap-2">{initial.views.map(view => <li key={view.$id}>
+           <Link className="crm-button secondary" to={`?${new URLSearchParams({ stage: view.stage, priority: view.priority })}`}>
+-            {[view.stage, view.priority].filter(Boolean).join(" · ")}
++            {[stageLabel(view.stage), view.priority].filter(Boolean).join(" · ")}
+           </Link>
+         </li>)}</ul>}
+       {(stage || priority) && <Form method="post" className="crm-form">
+@@ -159,8 +159,8 @@ export default function Leads() {
+         <div className="crm-search"><Search size={18} aria-hidden="true" />
+           <input aria-label="Search by name, email or phone" name="q" defaultValue={search} placeholder="Name, full email or phone" minLength={3} maxLength={254} />
+         </div>
+-        <select aria-label="Filter by stage" name="stage" defaultValue={stage}>
+-          <option value="">All stages</option>{stages.map(value => <option key={value}>{value}</option>)}
++        <select aria-label="Filter by stage" name="stage" defaultValue={stageLabel(stage)}>
++          <option value="">All stages</option>{stageChoices.map(value => <option key={value}>{value}</option>)}
+         </select>
+         <select aria-label="Filter by priority" name="priority" defaultValue={priority}>
+           <option value="">All priorities</option>{priorities.map(value => <option key={value}>{value}</option>)}
+@@ -180,7 +180,7 @@ export default function Leads() {
+         <input type="hidden" name="page" value={page}/>
+         <p>Select up to {bulkLeadLimit} enquiries on this page.</p>
+         <div className="crm-two-col">
+-          <label>Set stage<select name="bulkStage"><option value="">Keep current stage</option>{stages.map(value => <option key={value}>{value}</option>)}</select></label>
++          <label>Set stage<select name="bulkStage"><option value="">Keep current stage</option>{stageChoices.map(value => <option key={value}>{value}</option>)}</select></label>
+           <label>Set priority<select name="bulkPriority"><option value="">Keep current priority</option>{priorities.map(value => <option key={value}>{value}</option>)}</select></label>
+         </div>
+         <label>Assign to<select name="bulkOwner"><option value="">Keep current assignment</option>
+@@ -196,7 +196,7 @@ export default function Leads() {
+           {initial.manager && <td><input key={`${search}:${stage}:${priority}:${ownerFilter}:${page}:${result?.kind === "bulk" ? result.batchId : ""}:${lead.version}`} type="checkbox" form="bulk-leads" name="selected" value={`${lead.$id}:${lead.version}`} aria-label={`Select ${lead.name}`}/></td>}
+           <td><Link to={`/admin/leads/${lead.$id}`}><strong>{lead.name}</strong><small>{lead.email}</small></Link></td>
+           <td>{lead.service}<small>{lead.country || "Destination to confirm"}</small></td>
+-          <td><Badge tone={lead.stage === "New" ? "pink" : "neutral"}>{lead.stage}</Badge></td>
++          <td><Badge tone={lead.stage === "New" ? "pink" : "neutral"}>{stageLabel(lead.stage)}</Badge></td>
+           <td><Badge tone={lead.priority === "Urgent" ? "pink" : "neutral"}>{lead.priority || "Normal"}</Badge></td>
+           <td>{initial.team.find(member => member.$id === lead.owner)?.name || (lead.owner ? "Assigned counselor" : "Unassigned")}</td>
+           <td>{displayDate(lead.nextFollowUp)}</td>
+diff --git a/app/admin/mobile-api.ts b/app/admin/mobile-api.ts
+index 16b7f17f0b2600f5c70531a41ed3efa3ed216055..20f7aec538b2e49946c21bfa7b5f2dac0478af8f 100644
+--- a/app/admin/mobile-api.ts
++++ b/app/admin/mobile-api.ts
+@@ -1,4 +1,4 @@
+-import {enquiryFields} from "./enquiry-profile";
++import {enquiryFields,espoReview} from "./enquiry-profile";
+ import { documentChecklist } from "./document-domain";
+ import { documentsFor } from "./documents.server";
+ import { noticesFor, readNotice } from "./notifications.server";
+@@ -14,7 +14,7 @@ import { addNote, activityFor, listStaff, createTask, changeTask, followUpFor, l
+
+ import { consultationReport, consultationPage, consultationPageSize, leadConsultations, recordConsultation } from "./consultations.server";
+
+-import { canManage, caseStages, caseStagesFor, isRestrictedManager, closureStages, priorities, stages, type Staff, type Lead, type Task } from "./domain";
++import { canManage, caseStages, caseStagesFor, isRestrictedManager, closureStages, priorities, stages, stageChoices, editStageChoices, type Staff, type Lead, type Task } from "./domain";
+
+ const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
+ const reply = (body: unknown, status = 200) => Response.json(body, { headers, status });
+@@ -98,9 +98,12 @@ async function schedulePage<T extends {leadId:string; owner:string}>(staff: Staf
+
+ function editableLead(lead: Lead) {
+   const { $id: id, name, stage, priority, version } = lead;
++  const {fields:original,followUps,previous,revision,unavailable} = espoReview(lead.details);
+   const profile = {email:lead.email,phone:lead.phone,country:lead.country,service:lead.service,
+-    enquiry:enquiryFields(lead.details),source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
+-  return { id, name, profile, stage, priority, version, stages, priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
++    enquiry:[...enquiryFields(lead.details),...original],receivedAtLabel:original.length||unavailable?"Imported":"Received",
++    ...(revision?{espoRevision:revision,previousFollowUps:previous}:{}),...(unavailable?{espoReviewRequired:true}:{}),
++    importedFollowUps:followUps,source:lead.source,receivedAt:lead.$createdAt,nextFollowUp:lead.nextFollowUp};
++  return { id, name, profile, stage, priority, version, stages:editStageChoices(stage), priorities, closureStages, activityAvailable: true, applicationListAvailable: true, appointmentListAvailable: true, followUpListAvailable: true, noteSubmissionId: randomUUID(), taskSubmissionId: randomUUID(), bookingSubmissionId: randomUUID(), applicationSubmissionId: lead.owner && !lead.duplicateOf ? randomUUID() : undefined, canSchedule: Boolean(lead.owner) && !lead.duplicateOf };
+ }
+
+ function editableFollowUp(task: Task) {
+@@ -122,7 +125,7 @@ async function mobileStaff(request: Request) {
+
+ function mobileLeads({ documents, total }: Awaited<ReturnType<typeof leadsFor>>) {
+   return {
+-    totalLeads: total,
++    totalLeads: total, leadStages:stageChoices,
+     leads: documents.map(({ $id, name, service, country, stage, priority, nextFollowUp }) =>
+       ({ id: $id, name, service, country, stage, priority, nextFollowUp })),
+   };
+@@ -490,8 +493,10 @@ export function action({ request, params }: ActionFunctionArgs) {
+         return reply({ error: "Enter between 3 and 254 characters to search." }, 400);
+       }
+       const page = queuePage(typeof body.page === "number" ? String(body.page) : null);
+-      const result = await leadsFor(staff, search, "", page);
+-      return reply({ ...mobileLeads(result), page, hasMore: page < 10000 && page * 25 < result.total });
++      const stage=body.stage??"",priority=body.priority??"";
++      if(typeof stage!=="string"||typeof priority!=="string"||(stage&&!stages.some(value=>value===stage))||(priority&&!priorities.some(value=>value===priority)))return reply({error:"Invalid lead filter."},400);
++      const result = await leadsFor(staff, search, stage, page, priority);
++      return reply({ ...mobileLeads(result), page, stage, priority, hasMore: page < 10000 && page * 25 < result.total });
+     }
+     if (params.resource === "lead") {
+       if (request.method !== "PATCH") return reply({ error: "Method not allowed." }, 405);
+diff --git a/app/admin/reports.server.ts b/app/admin/reports.server.ts
+index 2b31b4f3fbfe7dc4fdeda8bee5550700e95a3511..345fa897c06755b8e4bf0032cd54344a05230990 100644
+--- a/app/admin/reports.server.ts
++++ b/app/admin/reports.server.ts
+@@ -1,7 +1,7 @@
+ import { listDocuments, query } from "~/lib/appwrite.server";
+ import { allow, audit } from "./crm.server";
+ import { requireActiveTeam } from "./team-scope.server";
+-import { canManage, isRestrictedManager, type Lead, type Staff } from "./domain";
++import { canManage, isRestrictedManager, stageLabel, type Lead, type Staff } from "./domain";
+
+ export const reportLimit = 10_000;
+ const pageSize = 100;
+@@ -77,11 +77,11 @@ export async function operationalReport(staff: Staff, refreshStaff?: () => Promi
+   }
+
+   const { count, truncated } = await scanLeads(["$id", ...reportFields], lead => {
+-    add(stages, lead.stage);
++    add(stages, stageLabel(lead.stage));
+     add(sources, lead.source);
+     add(countries, lead.country);
+     if (!lead.owner?.trim()) unassigned++;
+-    if (lead.stage === "Converted") converted++;
++    if (stageLabel(lead.stage) === "Converted") converted++;
+   }, teamScoped ? staff.teamId : undefined);
+   if (teamScoped) requireSameTeam(staff, await refreshStaff!());
+   return { teamScoped, total: count, truncated, unassigned, converted, stages: groups(stages), sources: groups(sources), countries: groups(countries) };
+diff --git a/tests/espo-profile.test.mjs b/tests/espo-profile.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..07913ac53e5535c4c33d47891d8a4e55e9f9962a
+--- /dev/null
++++ b/tests/espo-profile.test.mjs
+@@ -0,0 +1,43 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {espoFields,importedFollowUps} from '../app/admin/enquiry-profile.ts';
++test('original Espo fields are retained for scoped lead details',()=>{
++ const raw=JSON.stringify({espo:{kind:'espo-lead-v1',raw:{header:['id','custom','blank'],row:['SYNTHETIC','original value','']}}});
++ assert.deepEqual(espoFields(raw).map(field=>field.value),['SYNTHETIC','original value']);
++ assert.deepEqual(espoFields('{bad'),[]);
++ assert.deepEqual(espoFields(JSON.stringify({espo:{kind:'espo-lead-v1',raw:{header:['id'],row:[]}}})),[]);
++});
++test('numbered follow-ups retain original text and level without converting source notes to tasks',()=>{
++ const row=['Third\nline','First','not a note',' ','Another first','Unrelated'];
++ const fields=espoFields(JSON.stringify({espo:{kind:'espo-lead-v1',raw:{
++  header:['cFollowup3','cFollowUp1','nextFollowUp','cFollowUp2','Follow-up 1','cFollowUpDate4'],row
++ }}}));
++ assert.deepEqual(importedFollowUps([...fields,{key:'message',label:'Follow Up 1',value:'not imported'}]),[
++  {key:'espo-1',level:1,text:'First'},{key:'espo-4',level:1,text:'Another first'},
++  {key:'espo-0',level:3,text:'Third\nline'},
++ ]);
++ assert.deepEqual(importedFollowUps(espoFields('invalid')),[]);
++});
++
++import {espoReview,withoutEspoHistory} from "../app/admin/enquiry-profile.ts";
++import {editStageChoices,stageChoices,stageLabel,stageFilterValues} from "../app/admin/domain.ts";
++test("a revised lead has one current response, earlier wording, cleared fields and a restricted view",()=>{
++ const espo={kind:"espo-lead-v1",system:"sample",id:"fixture",fingerprint:"a".repeat(64),mapped:{},raw:{header:["id","cFollowUp1","followUp3"],row:["fixture","First","To remove"]}};
++ const update={from:espo.fingerprint,fingerprint:"b".repeat(64),mapped:{},changes:[[1,"Latest"],[2,""]]};
++ const raw=JSON.stringify({city:"Sample",espo,espoUpdates:[update]});
++ const review=espoReview(raw);
++ assert.equal(review.revision,1);
++ assert.deepEqual(review.followUps.map(x=>[x.level,x.text]),[[1,"Latest"]]);
++ assert.deepEqual(review.previous.map(x=>x.text).sort(),["First","To remove"]);
++ assert.deepEqual(JSON.parse(withoutEspoHistory(raw)),{city:"Sample"});
++ const malformed=espoReview(JSON.stringify({espo,espoUpdates:[{...update,from:"c".repeat(64)}]}));
++ assert.equal(malformed.unavailable,true);
++ assert.equal(malformed.fields.length,0);
++ assert.equal(malformed.followUps.length,0);
++});
++test("one Converted option works for both stored variants without rewriting the current stage",()=>{
++ assert.deepEqual(stageFilterValues("converted"),["Converted","converted"]);
++ assert.equal(stageChoices.filter(x=>stageLabel(x)==="Converted").length,1);
++ assert.deepEqual(editStageChoices("converted").filter(x=>stageLabel(x)==="Converted"),["converted"]);
++ assert.deepEqual(stageFilterValues("Interested"),["Interested"]);
++});
+diff --git a/tests/mobile-api.test.mjs b/tests/mobile-api.test.mjs
+index 04326b125cfd2f27998d74a19a5351b046d9769a..994d006756cd9363dd9dfec5db0ba68838d72783 100644
+--- a/tests/mobile-api.test.mjs
++++ b/tests/mobile-api.test.mjs
+@@ -284,6 +284,11 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async
+       leads.push({ $id: `search-${index}`, owner: "staff", name: "Synthetic search", emailKey: "synthetic@example.invalid", phoneKey: "441234567890" });
+     }
+     leads.push({ $id: "foreign-match", owner: "someone-else", name: "Synthetic search" });
++    leads.push({$id:"espo-scoped",owner:"staff",name:"Synthetic scoped",stage:"In Process"},{$id:"espo-foreign",owner:"someone-else",name:"Synthetic foreign",stage:"In Process"});
++    const espoFilter=await send("leads",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({q:"",page:1,stage:"In Process",priority:""})});
++    assert.equal(espoFilter.status,200);const filteredBody=await espoFilter.json();assert.equal(filteredBody.stage,"In Process");assert.equal(filteredBody.priority,"");assert.ok(filteredBody.leadStages.includes("In Process"));assert.deepEqual(filteredBody.leads.map(lead=>lead.id),["espo-scoped"]);
++    leads.pop();leads.pop();
++    const badFilter=await send("leads",{method:"POST",headers:{...auth.headers,"Content-Type":"application/json"},body:JSON.stringify({q:"",stage:"Unknown"})});assert.equal(badFilter.status,400);
+     const firstPage = await (await searchLeads("Synthetic search")).json();
+     assert.equal(firstPage.totalLeads, 26);
+     assert.equal(firstPage.leads.length, 25);
+@@ -304,6 +309,35 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async
+     const browserHeaders = { Origin: "https://crm.example.invalid" };
+     const browserLogin = await webSignIn(new Request("https://crm.example.invalid/admin/login", { headers: browserHeaders }), "fixture@example.invalid", "synthetic");
+     const cookie = browserLogin.headers.get("Set-Cookie").split(";")[0];
++    {
++    const beforeEspo=leads[0].details;
++    const espo={kind:"espo-lead-v1",system:"sample",id:"fixture",fingerprint:"a".repeat(64),mapped:{},raw:{header:["id","cFollowUp1","followUp2","follow_up_3"],row:["fixture","Old answer","Second","Third"]}};
++    const update={from:espo.fingerprint,fingerprint:"b".repeat(64),mapped:{},changes:[[1,"Corrected answer"]]};
++    leads[0].details=JSON.stringify({espo,espoUpdates:[update]});
++    const profile=(await (await send("lead?id=owned",auth)).json()).profile;
++    assert.deepEqual(profile.importedFollowUps.map(x=>x.text),["Corrected answer","Second","Third"]);
++    assert.deepEqual(profile.previousFollowUps.map(x=>x.text),["Old answer"]);
++    assert.equal(profile.espoRevision,1);
++    assert.equal(profile.enquiry.some(x=>x.value==="Old answer"),false);
++    const snapshot=await (await send("workspace",auth)).json();
++    assert.doesNotMatch(JSON.stringify(snapshot),/Old answer|Corrected answer/);
++    assert.equal(snapshot.leadStages.filter(x=>x.toLowerCase()==="converted").length,1);
++    const detail=async()=>webLead({params:{id:"owned"},request:new Request("https://crm.example.invalid/admin/leads/owned",{headers:{Cookie:cookie}})});
++    assert.match((await detail()).lead.details,/Corrected answer/);
++    leads[0].owner="another";
++    assert.ok([403,404].includes((await send("lead?id=owned",auth)).status));
++    await assert.rejects(detail(),reason=>[403,404].includes(reason.status));
++    leads[0].owner="staff";role="manager";managerScope="team";leads[0].teamId="synthetic-team";
++    assert.doesNotMatch(JSON.stringify(await detail()),/Old answer|Corrected answer/);
++    assert.equal((await send("lead?id=owned",auth)).status,403);
++    role="counselor";managerScope="";delete leads[0].teamId;
++    leads[0].details=JSON.stringify({espo,espoUpdates:[{...update,from:"c".repeat(64)}]});
++    const unavailable=(await (await send("lead?id=owned",auth)).json()).profile;
++    assert.equal(unavailable.espoReviewRequired,true);
++    assert.deepEqual(unavailable.importedFollowUps,[]);
++    assert.equal(unavailable.enquiry.some(x=>x.value==="Old answer"),false);
++    leads[0].details=beforeEspo;
++    }
+     const timeline = () => send("lead-activity?id=owned", auth);
+     const webTimeline = async () => (await webLead({params:{id:"owned"}, request:new Request("https://crm.example.invalid/admin/leads/owned", {headers:{Cookie:cookie}})})).activities;
+     assert.equal((await send("lead-activity?id=owned")).status,401);
+diff --git a/tests/reports.test.mjs b/tests/reports.test.mjs
+index 5d6c7d0a5581de67a8d6e70df5aa6d5255b16e4c..99047d8556f4bb098fdc8dc1e76af56bdf9cc6b6 100644
+--- a/tests/reports.test.mjs
++++ b/tests/reports.test.mjs
+@@ -70,7 +70,7 @@ test('inactive managers and roles outside management cannot read reports or expo
+
+ test('report scans across pages with only grouping fields and handles unusual labels',async()=>{
+  leads=Array.from({length:103},(_,i)=>makeLead(i,{
+-  owner:i<60?'assigned':'',stage:i<10?'Converted':'New',
++  owner:i<60?'assigned':'',stage:i<5?'converted':i<10?'Converted':'New',
+   source:i<50?'__proto__':i<90?'constructor':i%2?'':'Secondary',
+   country:i<30?'Pakistan':'',
+  }));

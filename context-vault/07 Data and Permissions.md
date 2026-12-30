@@ -6,6 +6,8 @@ updated: 2026-12-30
 
 ## 30 December · Source history access
 
+The older source trees must never be reproduced in full. `prepare-espo-candidate.mjs` checks the allowed roots and file modes against a pinned manifest, excludes runtime state and refuses an existing target, changed input or unreviewed application. Running it requires no database key or live configuration.
+
 Only the requested lead page can receive optional counts. The secondary read checks the original scope again. Restricted managers, other owners, stale rows and unverifiable histories cannot receive response data. Staff strips counts before cache writes and on restore. The 30 December Appwrite read verified private, enabled leads, staff and locks collections with document security, sufficient details capacity and no document grants on the scanned leads. No grants or lock owners changed.
 
 The optional API role must see the entire population and all reviewed fields. Use GET requests only. Check list and detail agreement and investigate field masking before acceptance. The snapshot writer refuses to replace prior files and emits progress and counts only. Keep exports, mappings, credentials and audit files in private operator storage.

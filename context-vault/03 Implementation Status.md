@@ -6,6 +6,8 @@ updated: 2026-12-30
 
 ## 30 December · Espo migration in progress
 
+Both previously reported CRM bases now have a verified fallback for lead history. Their 12-file patches produce one identical application. The legacy build passed 197 tests, type checking, production build, four web widths and the real Staff API client with fictional data. A GET-only metadata comparison verified the 21 collections defined by the older release. This cannot establish the currently serving commit.
+
 The restored Appwrite service passed public and authenticated reads. A full comparison verified 4,611 existing source identities, 4,399 already current, 212 eligible for changes and 2,668 missing. No unmatched confirmed rows, owner failures or contact conflicts. A private simulation from actual reads verified 7,279 final records. These figures describe the reviewed snapshot. The serving revision differs from the tested base. Two historical locks are still held. No live recovery or import yet.
 
 The read-only source reader reconstructed the newer export against the older one in memory across 146 simulated pages. All 2,059 new or changed detail checks matched. This used simulated API responses. No live Espo integration account was connected. The [recovery checkpoint](https://github.com/codeproconsulting/main/actions/runs/52731953141) passed hosted checks and rehearsal with release skipped.
