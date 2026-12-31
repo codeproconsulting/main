@@ -2,6 +2,8 @@
 
 Use this runbook for a full export taken while counsellors continue working in Espo. The operator manages the VPS. The migration operator keeps the source snapshots, historical mapping, journals and recovery audit together on the authorised machine. Keep the website, Ghost and any scheduled writer separate.
 
+**Deployment scope.** The [31 December candidate](ESPO-VPS-HANDOFF.md) supports current and earlier responses, notes and Pakistan-time scheduling on the existing server base. The optional current-page priority tools below require the newer workspace release. The signed Android build 7 client can read the corrected original enquiry after the compatible API goes live. Separate earlier-response presentation needs the newer Staff client. Neither a Git checkpoint nor this handoff publishes Staff.
+
 ## What the counsellor sees
 
 [Prioritise enquiries on this page](LEAD-WORKSPACE.md#numbered-espo-follow-ups) with **No date first** on web or **Show first** in Staff. A number indicates current responses or earlier text only. A missing visible task date or reminder does not indicate completed work. The client suppresses live hints offline.

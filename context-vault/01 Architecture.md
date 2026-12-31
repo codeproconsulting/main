@@ -1,8 +1,14 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Architecture
+
+## 31 December · One application export and a separate verification tool
+
+The serving CRM can be built independently of its old Git directory. An administrator exports only ten application roots. The isolated builder accepts the exact reviewed revision, compares the Git listing and a content manifest of path, size and SHA-256, applies one pinned patch, remeasures the source and compiles without runtime secrets. The reader combines the original lead with its ordered corrections. Current answers and superseded wording are distinct. Invalid history requires review. The list and restricted manager views exclude response details. Dates entered in the web task form are office time.
+
+The [compiled acceptance check](../scripts/check-espo-reader.mjs) uses a synthetic database, ephemeral loopback process and the built web routes and Staff API. The [builder](../scripts/stage-espo-reader.sh) compares all build bytes before and after the test. An independently retained digest allows the administrator to check the exact tested output later. Release approval, data recovery and the [Mac import](../docs/ESPO-CATCHUP.md) have separate responsibilities. See [[06 Deployment#Serving CRM and isolated reader]].
 
 ## 30 December · Numbered Espo responses
 

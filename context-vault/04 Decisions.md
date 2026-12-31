@@ -1,8 +1,14 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Decisions
+
+## 31 December · Existing PM2 release and writer coordination
+
+Use the exact `286c3663` application as the base. The existing delivery controller and private mirror were absent. A separate approved builder can use a verified export and signed tools. Keep the old rollback, its four local documentation changes and all historical runtime paths private. Only the administrator can approve a signer, build account, release and traffic change. A key registered for Git access does not establish signing trust.
+
+The user designated Hermes to coordinate all writers with the VPS administrator. The Mac remains the sole migration operator. Keep Espo available until the final readback and an agreed cutoff. No timed proposal by itself authorises a lock change. See [[06 Deployment#Serving CRM and isolated reader]].
 
 ## 30 December · Preserve corrections and distinct enquiries
 

@@ -4,6 +4,9 @@ import path from 'node:path';
 const root=process.cwd(),vault=path.join(root,'context-vault');
 const roots=['app','deploy','scripts','tests','docs'];
 const configs=['.github/workflows/delivery.yml','.gitattributes','AGENTS.md','package.json','package-lock.json','tsconfig.json','vite.config.ts','.gitignore'];
+// Only explicitly reviewed patch assets enter the Obsidian inventory.
+configs.push(...['history-6456c0d8','history-e6417bee','enquiry-lists-67e9ae43','reader-286c3663'].map(name=>'deploy/patches/espo-'+name+'.patch'));
+configs.push('deploy/patches/espo-reader-286c3663.sha256','deploy/patches/espo-reader-286c3663.sha256.sig');
 const allowed=/\.(?:tsx?|mts|m?js|cjs|css|json|md|sh|conf|service|example)$/;
 const files=[];
 async function walk(dir){for(const entry of await readdir(path.join(root,dir),{withFileTypes:true})){if(entry.isSymbolicLink()||entry.name.startsWith('.')||['node_modules','build','data'].includes(entry.name))continue;const name=path.posix.join(dir,entry.name);if(entry.isDirectory())await walk(name);else if(allowed.test(name))files.push(name);}}

@@ -1,0 +1,5 @@
+d653e2e2d5bbe25b70ae27cc9765dc4731652f54941bf5610647cd4d71da4a8d  scripts/prepare-espo-candidate.mjs
+a3b63ee8565de720f1b91f12363f9d4b7ab4e1cb0b6873d6aeebf892c1c6a1c6  scripts/check-espo-reader.mjs
+e655a9a40506c78b8263c58aeda6d8d8dd7d0f2c0d35b1a5d674fc36d4228220  scripts/stage-espo-reader.sh
+05e60896ef0e5f623ba674b8f8aad715d6c7a37b7afe4c93b8f21e652a0e1767  deploy/delivery/boundary.mjs
+46cded4c4fe7614032a4e3b8ab5b97bc64f02f7ebdd3ccdba9dd25e69efa9490  deploy/patches/espo-reader-286c3663.patch

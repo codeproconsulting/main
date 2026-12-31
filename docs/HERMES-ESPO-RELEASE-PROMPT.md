@@ -1,59 +1,93 @@
-# Hermes · match the active CRM before the Espo migration
+# ProConsulting CRM | Hermes and VPS administrator | 31 December 2026
 
-Continue the ProConsulting CRM recovery on the VPS. Appwrite public HTTPS and the configured leads read have recovered. Keep healthy services running. The Mac operator already has the protected export, mapping and earlier journal. Do not upload them, run a second importer, delete locks, alter schema, activate a worker, publish Staff or change the public website, Espo, Ghost, certificates or other tenants. Do not post credentials, records, cookies, raw configuration, logs, backups or private file contents. Preserve every modified and untracked file. Work only on this CRM.
+**Operator copy.** For the pinned handoff use the complete commit ID that contains the verified five-file manifest. Replace both occurrences of `REVIEWED_FULL_COMMIT` before use. Never resolve a moving branch at execution time.
 
-## 1. Identify the running code and send this finding first
+Please move the Espo follow-up release through the checks below. Fida has designated Hermes to coordinate the CRM writers with the VPS administrator. Preserve the active CRM, the previous release with its four local documentation changes, the website, Ghost, Espo and all data. Counsellors continue in Espo. This message does not start maintenance, approve a production switch or authorise an import. Do not write customer records, remove locks, upload the Mac export, run another importer, deploy Staff, enable workers, change schema or install a delivery controller.
 
-Trace the active CRM virtual host to its actual upstream, PM2 or controller process and working directory. An unrelated website folder named main can use a different revision. Check the running artifact against the recorded CRM deployment and its rollback slot. Return the complete source commit, any local changes to application files, whether the build was patched after that commit and the previous rollback revision. Report dirty documentation by count. Do not edit or reset either directory. If the active artifact differs from its recorded commit, compare the application paths privately before going further.
+## 1. Work from the confirmed facts
 
-Confirm recent recovery evidence for the Appwrite database and storage. Verify the ability to stop old CRM importers, retries and workers on every host and drain earlier requests. Keep Espo available for the counsellors. Leave current CRM writers alone until the separate maintenance window is explicitly coordinated. If this is already complete, report precisely which writers are isolated and the time limit of the window.
+The serving revision is `286c36632482667c9e6022f6adf05ed7d3957288`, Nginx to loopback port 3001 and PM2 `proconsulting-crm`. The older `6456c0d87181c81d35532859c1f963ce4b34b601` remains a rollback. The 766 source inputs matched. The older 763 count omitted three root files. The original reader ignores correction history. We have a focused candidate for this exact release. There is no need to locate the absent delivery accounts or Git mirror again. Do not pull main, crm-production or crm-workspace into either release.
 
-## 2. Prepare only a matching candidate
+Please work on the three items below independently. If one is blocked, complete the others and report the single outstanding decision for each. Do not request a maintenance outage while awaiting decisions.
 
-Use the existing trusted Git remote for codeproconsulting/main. Use the signed crm-workspace commit supplied with this handoff. Verify its full ID and signature through the established process. Work as an unprivileged operator in private scratch, outside the running checkout, deployment slots and all public paths. Do not merge crm-workspace, deploy main, create branches, publish old source trees or check out a historical revision. Some earlier commits contain private runtime data. The helper reads only the application, tests, build files, public assets and deployment definitions. It checks the complete input and output manifests, disallows old runtime data and never changes a service. Never stack patches.
+1. Ask the VPS administrator to designate an isolated, unprivileged Node 24 build identity with no production secrets, private Git access, sudo, published directories or access to the running releases. It can use an existing approved isolated build host. Agree how a CRM-only build would be reviewed and promoted, and confirm the release verification key independently. If this is not approved, stop before staging and return the specific decision. Do not install accounts, grant permissions or self-approve a signer.
+2. Establish actual Appwrite database and storage recovery evidence under the administrator's process. If evidence is absent, arrange an approved application-consistent backup of the database, all relevant storage and the matching private configuration and encryption material. Restore the matching set to a separate isolated test instance with outbound integrations and live writers disabled. Verify collection availability, representative relations, permissions and stored-file readability privately. Never restore over live services. Record the recovery point, scope, validation time and PASS or unresolved gaps. An HTTP 200, a dump file or a PM2 rollback alone cannot establish recoverability. Keep all sensitive information, backup inventory and material private.
+3. Produce the cross-host writer roster and drain procedure in section 5. Coordinate the proposed time with the Mac operator and the administrator. Keep current services available until separately agreed.
 
-Use an existing trusted local mirror containing the historical commit and the signed source objects, or a separate secured temporary mirror. Do not fetch into the active checkout. Set MIRROR to the absolute Git root, ACTIVE to the full verified serving commit and SOURCE to the supplied signed workspace commit. Use Node 24 and Bash. The commands expect operator-approved variables, no credentials in arguments. Do not import the live CRM environment into the build shell.
+## 2. Prepare a clean source-only input
+
+Reconfirm the listener still points at the same unmodified application and release. Stop for any change to the 766 source inputs, serving revision or evidence of a later compiled patch. Never check out or archive an entire historical revision. It contains a private runtime path. The administrator may perform the following read-only export in the verified serving Git root with permission to read that tree. Use a private, new archive outside all releases. No dependencies or downloaded programs run as root.
 
 ```bash
 set -euo pipefail
 umask 077
-unset GIT_TRACE GIT_TRACE_PACKET GIT_CURL_VERBOSE GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-: "${MIRROR:?}" "${ACTIVE:?}" "${SOURCE:?}"
-[[ "$ACTIVE" =~ ^[0-9a-f]{40}$ && "$SOURCE" =~ ^[0-9a-f]{40}$ ]]
-[[ "$(node -p 'process.versions.node.split(".")[0]')" = 24 ]]
-git -C "$MIRROR" verify-commit "$SOURCE"
-WORK="$(mktemp -d)"
-WORK="$(cd "$WORK" && pwd -P)"
-mkdir -m 700 "$WORK/tools"
-git -C "$MIRROR" archive "$SOURCE" -- scripts/prepare-espo-candidate.mjs deploy/delivery/boundary.mjs deploy/patches | tar -xf - -C "$WORK/tools"
-TOOL="$WORK/tools/scripts/prepare-espo-candidate.mjs"
-node "$TOOL" "$MIRROR" "$ACTIVE"
-node "$TOOL" "$MIRROR" "$ACTIVE" "$WORK/candidate"
+active=286c36632482667c9e6022f6adf05ed7d3957288
+test "$(git --no-replace-objects rev-parse HEAD)" = "$active"
+roots=(app deploy index.html package-lock.json package.json public scripts tests tsconfig.json vite.config.ts)
+files=$(git --no-replace-objects ls-tree -rz "$active" -- "${roots[@]}" | tr -cd '\000' | wc -c)
+test "$files" -eq 766
+digest=$(git --no-replace-objects ls-tree -rz "$active" -- "${roots[@]}" | sha256sum | cut -d' ' -f1)
+test "$digest" = 2f7c8fb0d824746ee72023f5d197e083a2ba7113bcc014ddeb9895d1724c83d1
+private=$(mktemp -d)
+git --no-replace-objects archive --format=tar "$active" -- "${roots[@]}" >"$private/input.tar"
 ```
 
-The first invocation is read-only. The second creates a new directory only for an exact reviewed input. Continue only after `prepared-source-only`. For `equivalent-source`, `already-patched`, `unreviewed-source`, a signature problem or any command failure, report the full serving revision, application fingerprint if available, and the failing step. Do not use a partial directory. Never substitute a matching-looking branch or downgrade. An already-patched build needs the functionality checks below.
+Transfer just this archive privately to the approved builder. Preserve the tar bytes and keep the archive out of public paths. No .env, active checkout, Git objects, staff database, mobile source or release credentials are required. Use approved scratch away from any Git tree. Do not run the builder inside a web directory or allow the builder to read the runtime home.
 
-- 6456c0d8 and e6417bee produce the same tested CRM application. The focused release supports the original statuses, one Converted option for both stored values, current and earlier answers, web note and scheduling controls and the scoped Staff API. It keeps the older list shape.
-- 67e9ae43 also supports the optional current-page undated response count. It has different schema expectations. Verify the required collection metadata for the active version. Do not upgrade a legacy server to this base as part of the import.
-- An older six-file release that already serves corrected and earlier responses does not need a second patch for migration. Verify it privately and report exactly what is active.
+## 3. Verify and run the isolated build
 
-## 3. Test in isolation
+Use the signed release bundle from source commit `REVIEWED_FULL_COMMIT` on the verification branch. The signed file manifest is pinned below. The VPS administrator must independently approve the public Ed25519 signing key with Fida through a trusted channel. The expected fingerprint for comparison is `SHA256:mLzRcfcZk2jPBMQ82lRTjKMwpIA9ugOk3Y162TXmNQk`. Verify the fingerprint separately. Do not trust a key just because it came with this message, an SSH login or a GitHub account. GitHub's signing-key badge is unavailable for this identity. The verification below uses OpenSSH with a dedicated namespace. It does not change system trust or login permissions.
 
-Build only inside the verified new directory, never inside the serving release. Keep all output private. Confirm there is no runtime environment, applicant data directory, prior build or dependency tree in the source. Use the established isolated build settings. Use synthetic data only.
+In a clean unprivileged Bash shell use a trusted system PATH containing Node 24, npm, Git, curl, tar, sha256sum and ssh-keygen. Set ARCHIVE to the approved absolute input.tar path and APPROVED_PUB to a separately confirmed one-line OpenSSH public key file. Both paths must be outside the scratch directory. Keep shell tracing off. If package access must be offline, make a separate approved plan. Do not relax signature or audit checks. Run this as a single Bash block.
 
 ```bash
-cd "$WORK/candidate"
-test ! -e data && test ! -e .env && test ! -e .git && test ! -e node_modules && test ! -e build || exit 1
-npm ci --ignore-scripts --include=dev --no-audit --no-fund >"$WORK/install.log" 2>&1
-npm run typecheck >"$WORK/types.log" 2>&1
-npm test >"$WORK/tests.log" 2>&1
-npm run build >"$WORK/build.log" 2>&1
+set -euo pipefail
+umask 077
+test "$(id -u)" != 0
+test -r "${ARCHIVE:?provide the isolated source archive}"
+test -r "${APPROVED_PUB:?provide the independently approved public verification file}"
+test "$(node -p 'process.versions.node.split(".")[0]')" = 24
+test "$(ssh-keygen -lf "$APPROVED_PUB" -E sha256 | awk '{print $2}')" = 'SHA256:mLzRcfcZk2jPBMQ82lRTjKMwpIA9ugOk3Y162TXmNQk'
+work=$(mktemp -d)
+work=$(cd "$work" && pwd -P)
+mkdir -m 700 "$work/input" "$work/build" "$work/tool"
+awk 'NR==1 && $1=="ssh-ed25519"{print "proconsulting-crm namespaces=\"proconsulting-espo\"",$1,$2}' "$APPROVED_PUB" >"$work/approved"
+test -s "$work/approved"
+tar -xf "$ARCHIVE" -C "$work/input" --no-same-owner --no-same-permissions
+cd "$work/tool"
+mkdir -p scripts deploy/delivery deploy/patches
+source_id=REVIEWED_FULL_COMMIT
+manifest=deploy/patches/espo-reader-286c3663.sha256
+for f in "$manifest" "$manifest.sig" scripts/prepare-espo-candidate.mjs scripts/check-espo-reader.mjs scripts/stage-espo-reader.sh deploy/delivery/boundary.mjs deploy/patches/espo-reader-286c3663.patch; do
+  curl -q --fail --silent --show-error --proto '=https' --max-time 45 --retry 2 \
+    "https://raw.githubusercontent.com/codeproconsulting/main/$source_id/$f" -o "$f"
+done
+printf '%s  %s\n' '760fc536c7680c1c2c4f9833ffb35cda94d223f2e6b6a619aeec58729f7aefdd' "$manifest" | sha256sum --check --strict
+ssh-keygen -Y verify -f "$work/approved" -I proconsulting-crm -n proconsulting-espo -s "$manifest.sig" < "$manifest"
+sha256sum --check --strict "$manifest"
+env -i PATH="$PATH" bash --noprofile --norc scripts/stage-espo-reader.sh "$work/input" "$work/build"
 ```
 
-Check authorisation on a designated test account or synthetic paired preview. Verify three numbered answers, a corrected answer, earlier wording, denial for a different counsellor, one Converted option, original status choices, note and task controls, and no answer text in ordinary list payloads. The legacy candidate passed 197 tests. The newer candidate passed 1,223. Both passed browser and Staff checks locally. Do not make production test writes. Verify private staff, leads and locks, document security, 65,536-byte lead details, version, owner and contact indexes against the actual deployment. The Mac has verified the import fields by GET.
+If GitHub is unavailable, request the small signed verification bundle from Fida. Extract only its seven files into the empty tool directory instead of the download loop. All verification steps still apply. Keep logs private. The script refuses root, unknown inputs or a nonempty build directory, verifies the exact approved files, uses a frozen install with lifecycle scripts disabled, checks production advisories, runs type checking, 1,178 tests, a build and a synthetic loopback web and Staff API check. No Appwrite key or mobile repository is required. Do not run unrelated release scripts inside the candidate.
 
-## 4. Keep release and data recovery separate
+## 4. Evidence and release decision
 
-Follow only the existing approved CRM release path. If the existing controller mandates signed promotion to crm-production, report the requirement and stop at the tested candidate. If deployment is already authorised through the established isolated PM2 release procedure, use a new release directory, preserve the existing service settings and known rollback slot, and verify the candidate on loopback before its normal traffic switch. No automatic checkout, unreviewed release push, public rollback branch, service reinstall or live source edit. Verify the login, protected Staff API, web lead detail, healthy Appwrite, valid Nginx and unchanged public site afterward. A source rollback cannot undo data changes, and older readers can mislabel a prior response as current.
+The expected result is 767 source files, listing SHA-256 `94fb599221d8348437a2d4a2a68904c047bad20ca0324060ef2d9af86fd4d3b5` and content manifest SHA-256 `dc90e153c69e3d5b2cc934bafad139793a8c45e373dd3d7cba7bbf200ab80dab`. The patch changes CRM behaviour, synthetic tests and the locked production dependency fixes. The compiled fingerprint can vary by platform. Retain the VPS build's own `verified.json` and `source.json` in administrator-controlled evidence outside the writable scratch directory along with the signed manifest, Node and npm versions and outcomes. Freeze the tested candidate. Reject rebuilt, edited, extra or missing artifacts. Compare a fresh measurement against that independent copy before promotion. For example, as the approved operator with read access to a clean candidate before any environment is attached, run the following with VERIFIED pointing at the protected copy.
 
-Return the serving and rollback commits, candidate result, approved release status, test results, restore verification, old writer/request state and ability to provide a timed exclusive CRM write window to the Mac operator. Do not begin the window until agreed. The Mac alone handles journal inspection, lock recovery and the catch-up. Keep Espo active until the final export and explicit handover.
+```bash
+set -euo pipefail
+env -i PATH="$PATH" node "$work/tool/scripts/prepare-espo-candidate.mjs" --measure-build \
+  "$work/build/candidate" 286c36632482667c9e6022f6adf05ed7d3957288 | cmp -s - "${VERIFIED:?protected verification evidence}"
+```
+
+The synthetic test exercises all three numbered answers, the correction and prior wording, single Converted choice, scoped denial, manager and list privacy, note retries, a PKT calendar entry, a second task and Staff readback. It does not validate the running service, a device or production schema. The Mac checked two Staff client versions separately. After the build, return the candidate result and the exact proposed CRM-only release method. The administrator must approve promotion separately. Do not switch traffic on the strength of this preparation prompt.
+
+Under a subsequent approved release, use a new protected release with existing private runtime settings kept out of the build. Preserve the prior working slots, site, certificates, ports, jobs and all local files. Verify service ownership, the measured candidate and loopback health before switching only CRM. Check login, protected API denial without authentication, approved role checks with synthetic records, healthy Appwrite reads, valid Nginx and unchanged website. Record the actual serving identity. On failure or drift stop before migration. If history has been written, an older reader can display superseded data. Protect writes and use a compatible release. Never roll data back with Git.
+
+## 5. Maintenance and reply
+
+Hermes coordinates with the VPS administrator. The suggested 31 December 23:00–23:30 PKT (18:00–18:30 UTC) is provisional. Do not begin or assume exclusive access on a clock alone. Confirm the named duty administrator and every CRM or direct Appwrite writer owner, including other machines, old importers, retries, workers, inbound hooks, queues and offline Staff clients that could reconnect. Agree a write pause, drain evidence, clean stop time and explicit handback. Preserve unrelated services and live Espo. Allow time for reconciliation. A half hour may require several batches or a later window.
+
+Only after approved deployment, live reader verification, proof of recovery and an agreed window, the administrator can isolate CRM writes under the approved maintenance procedure. Require confirmations from every writer, completed in-flight requests, no queued retries reaching Appwrite, and an exclusive path for the Mac operator. Keep all locks intact. Report the time bounds and drain evidence before any Mac write. If any owner is unaccounted for or timing is insufficient, keep the import on hold. The Mac alone handles the historical journal, recovery and reviewed batches. Coordinate the last all-fields export and the final Espo editing cutoff separately. Resume CRM writers incrementally only after verified readback, reconciliation and explicit handback.
+
+Return one short report with the builder and trust decision, source and compiled digests, audit and tests, release approval and actual serving identity, recovery proof summary, writer coverage, agreed time if any, and remaining decisions. Include only non-sensitive counts, roles, dates and outcomes. Never send records, credentials, keys, cookies, private logs, configuration or backup contents.

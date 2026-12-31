@@ -1,9 +1,9 @@
-// From a reviewed local Git mirror to a fresh, private source-only directory.
+// From Git or a verified application-only export to private, fresh scratch.
 // Never check out the old tree. It included a private data directory. Do not run
 // any program from the candidate, change a ref, activate traffic or write leads.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validatePaths } from '../deploy/delivery/boundary.mjs';
@@ -38,6 +38,17 @@ export const tested = new Map([
       patch: 'espo-history-e6417bee.patch',
       checksum: 'd29709c7c48dfa3792fa48ac9873c01d219cfc932bd547bd0d24a3d70afc3f79',
       output: legacyResult,
+    },
+  ],
+  [
+    '286c36632482667c9e6022f6adf05ed7d3957288',
+    {
+      input: '2f7c8fb0d824746ee72023f5d197e083a2ba7113bcc014ddeb9895d1724c83d1',
+      patch: 'espo-reader-286c3663.patch',
+      checksum: '46cded4c4fe7614032a4e3b8ab5b97bc64f02f7ebdd3ccdba9dd25e69efa9490',
+      output: '94fb599221d8348437a2d4a2a68904c047bad20ca0324060ef2d9af86fd4d3b5',
+      inputContent: '05fe8716bbed094e5772d9e675168dced78c3f5e6fb729d80d602c95e4d41681',
+      outputContent: 'dc90e153c69e3d5b2cc934bafad139793a8c45e373dd3d7cba7bbf200ab80dab',
     },
   ],
   [
@@ -86,7 +97,7 @@ export function patchBytes(spec) {
 
 // Rebuild Git's regular-file manifest from the materialised bytes, independently
 // of any index, ignore rules or clean filters. Include all files, even hidden ones.
-export function footprint(folder) {
+function measure(folder, scope = 'source') {
   const entries = new Map();
   let size = 0;
   function walk(base) {
@@ -94,7 +105,15 @@ export function footprint(folder) {
     check(names.length > 0);
     for (const name of names) {
       const path = join(base, name);
-      check((base || roots.includes(name)) && name !== '.git' && !/[\0\r\n\t\\]/.test(name));
+      if (!base && scope === 'built' && ['.react-router', 'node_modules', 'build'].includes(name)) {
+        check(lstatSync(join(folder, path)).isDirectory());
+        continue;
+      }
+      check(
+        (base || scope === 'artifacts' || roots.includes(name)) &&
+          name !== '.git' &&
+          !/[\0\r\n\t\\]/.test(name),
+      );
       const file = join(folder, path),
         stat = lstatSync(file);
       if (stat.isDirectory()) {
@@ -103,20 +122,49 @@ export function footprint(folder) {
       }
       check(stat.isFile() && stat.nlink === 1 && !(stat.mode & 0o111));
       size += stat.size;
-      check(entries.size < 3000 && size < 48 * 1024 * 1024);
+      check(entries.size < 3000 && size < (scope === 'artifacts' ? 192 : 48) * 1024 * 1024);
       const normal = path.normalize('NFC');
       check(!entries.has(normal));
+      const bytes = readFileSync(file);
+      check(bytes.length === stat.size);
       const digest = createHash('sha1')
         .update('blob ' + stat.size + '\0')
-        .update(readFileSync(file))
+        .update(bytes)
         .digest('hex');
-      entries.set(normal, digest);
+      entries.set(normal, { digest, size: bytes.length, checksum: sha256(bytes) });
     }
   }
   walk('');
   const files = [...entries.keys()].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
   validatePaths(files.join('\0'));
-  return sha256(files.map((path) => '100644 blob ' + entries.get(path) + '\t' + path + '\0').join(''));
+  return {
+    listing: sha256(files.map((p) => '100644 blob ' + entries.get(p).digest + '\t' + p + '\0').join('')),
+    content: sha256(JSON.stringify(files.map((p) => [p, entries.get(p).size, entries.get(p).checksum]))),
+    files: files.length,
+  };
+}
+export function footprint(folder) {
+  return measure(folder).listing;
+}
+
+// The VPS records and protects this measurement *outside* its tested release.
+// Recheck all artifacts, including new or removed files, before switching.
+// This cannot establish trust in a previously running, unmeasured directory.
+export function measureBuild(folder, active) {
+  const spec = tested.get(active);
+  check(spec?.outputContent && isAbsolute(folder) && realpathSync(folder) === folder);
+  const source = measure(folder, 'built');
+  check(source.listing === spec.output && source.content === spec.outputContent);
+  return { revision: active, source: source.content, ...measureArtifacts(folder) };
+}
+
+export function measureArtifacts(folder) {
+  const build = join(folder, 'build');
+  check(lstatSync(build).isDirectory());
+  const result = measure(build, 'artifacts');
+  for (const file of ['server/index.js', 'client/Logo_main.png', 'routing/intake-routing.mjs'])
+    check(lstatSync(join(build, file)).isFile());
+  return { files: result.files, compiled: result.content };
 }
 
 function outside(root, child) {
@@ -162,6 +210,36 @@ export function prepare({ repo, active, out }) {
       return entry.split('\t')[1];
     });
   validatePaths(paths.join('\0'));
+  return materialise(source, result, exact, out, () => {
+    const archive = run('git', ['archive', '--format=tar', active, '--', ...roots], source);
+    run('tar', ['-xf', '-'], out, archive);
+  });
+}
+
+// An administrator can export just the ten approved roots from the serving
+// commit to the builder. Never give the builder access to the live checkout.
+// This attests to source bytes, not Git provenance or the running binaries.
+export function prepareExport({ source, active, out }) {
+  const exact = tested.get(active);
+  check(exact?.inputContent && exact.outputContent && isAbsolute(source) && realpathSync(source) === source);
+  const s = lstatSync(source);
+  check(s.isDirectory() && s.uid === process.getuid() && !(s.mode & 0o077));
+  const input = measure(source);
+  check(input.listing === exact.input && input.content === exact.inputContent);
+  const result = {
+    revision: active,
+    application: input.listing,
+    source: 'verified-export',
+    files: input.files,
+  };
+  return materialise(source, result, exact, out, () => {
+    for (const root of roots) {
+      cpSync(join(source, root), join(out, root), { recursive: true, force: false, errorOnExist: true });
+    }
+  });
+}
+
+function materialise(source, result, exact, out, populate) {
   const patch = patchBytes(exact);
   const info = { ...result, patch: exact.patch, checksum: exact.checksum, expected: exact.output };
   if (!out) return { ...info, status: 'exact-base', prepared: false };
@@ -182,27 +260,41 @@ export function prepare({ repo, active, out }) {
     }
     if (p === dirname(p)) break;
   }
-  const archive = run('git', ['archive', '--format=tar', active, '--', ...roots], source);
   mkdirSync(out, { mode: 0o700 });
-  run('tar', ['-xf', '-'], out, archive);
-  check(footprint(out) === input);
+  populate();
+  const before = measure(out);
+  check(before.listing === exact.input && (!exact.inputContent || before.content === exact.inputContent));
   run('git', ['apply', '--no-index', '--check', '--whitespace=error-all', '-'], out, patch);
   run('git', ['apply', '--no-index', '--whitespace=error-all', '-'], out, patch);
-  check(footprint(out) === exact.output);
-  return { ...info, status: 'prepared-source-only', prepared: true };
+  const after = measure(out);
+  check(after.listing === exact.output && (!exact.outputContent || after.content === exact.outputContent));
+  return {
+    ...info,
+    status: 'prepared-source-only',
+    prepared: true,
+    outputFiles: after.files,
+    content: after.content,
+  };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     process.umask(0o077);
-    const [repo, active, out, ...extra] = process.argv.slice(2);
+    const exported = process.argv[2] === '--from-export';
+    const built = process.argv[2] === '--measure-build';
+    const [repo, active, out, ...extra] = process.argv.slice(exported || built ? 3 : 2);
     check(repo && active && !extra.length && out !== '');
-    const report = prepare({ repo, active, out });
-    console.log(JSON.stringify(report));
-    if (out ? !report.prepared : report.status !== 'exact-base') process.exitCode = 2;
+    if (built) {
+      check(out === undefined);
+      console.log(JSON.stringify(measureBuild(repo, active)));
+    } else {
+      const report = exported ? prepareExport({ source: repo, active, out }) : prepare({ repo, active, out });
+      console.log(JSON.stringify(report));
+      if (out ? !report.prepared : report.status !== 'exact-base') process.exitCode = 2;
+    }
   } catch {
     console.error(
-      'Candidate unavailable. Use an absolute Git directory, full serving commit and, optionally, a new directory inside private scratch. Never use a partial result.',
+      'Candidate unavailable. Use a Git directory or --from-export with a verified private source directory, the full serving commit and optionally a fresh output inside private scratch. Never use a partial result.',
     );
     process.exitCode = 1;
   }

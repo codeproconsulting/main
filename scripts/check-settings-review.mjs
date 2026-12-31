@@ -14,7 +14,8 @@ const preview = fork(root + 'tests/helpers/paired-preview.mjs', ['--ephemeral', 
   stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
 });
 const stopped = once(preview, 'exit');
-let browser;
+let browser,
+  reviewStep = 0;
 try {
   const [ready] = await Promise.race([
     once(preview, 'message', { signal: AbortSignal.timeout(15000) }),
@@ -58,7 +59,14 @@ try {
   const field = (name, p = page) => p.locator('.settings-editor [name="' + name + '"]');
   const box = (name, p = page) => p.getByRole('checkbox', { name, exact: true });
   const review = async (p = page) => {
-    await button('Review changes', p).click();
+    reviewStep++;
+    const submit = button('Review changes', p);
+    await submit.waitFor();
+    assert.equal(await submit.isEnabled(), true);
+    // Centre the control first so the compact shell cannot cover the hit
+    // target while the editor scrolls back from a focused field.
+    await submit.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await submit.click();
     await p.locator('.settings-facts').waitFor();
   };
   const fits = async (p = page) => {
@@ -160,6 +168,13 @@ try {
   });
   await button('Service').click();
   assert.equal(await field('body').inputValue(), 'Hello {{name}},\nChoose {{service}} for {{country}}.');
+  // Insertion returns the cursor on the next animation frame. Do not change
+  // focus while the editor is still restoring the text selection.
+  await page.waitForFunction(
+    () =>
+      document.activeElement?.name === 'body' &&
+      document.activeElement.selectionStart === 'Hello {{name}},\nChoose {{service}}'.length,
+  );
   await field('channel').selectOption('whatsapp');
   await field('reason').fill('Adjust training wording');
   await photo('message-example');
@@ -337,7 +352,7 @@ try {
     'Settings review passed. Directory return, draft protection, concurrent editors, one save, message preview, recovery, stage aliases, field changes, delivery history, phone widths and role scope.',
   );
 } catch (error) {
-  failBrowserCheck('settings-review', error);
+  failBrowserCheck('settings-review', error, reviewStep);
 } finally {
   await browser?.close();
   if (preview.connected) preview.disconnect();

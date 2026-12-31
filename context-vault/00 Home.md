@@ -1,9 +1,11 @@
 ---
 title: ProConsulting Context Vault
 tags: [proconsulting, context, index]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # ProConsulting context vault
+
+31 December · [[Changes/2026-12-31|Serving CRM and corrected responses]]. The focused reader for `286c3663` passed on the Mac. [[06 Deployment#Serving CRM and isolated reader|Hermes and the VPS administrator]] coordinate staging, recovery and exclusive access. Espo stays active. [[Session Wall|Next action]].
 
 30 December · [[Sessions/2026-12-30-espo-catchup]] is active. Follow-up history has local web, Staff and API evidence. Appwrite reads recovered. Historical lock recovery, release compatibility and final reconciliation remain open. Use [[Session Wall]] and the [Espo runbook](../docs/ESPO-CATCHUP.md).
 

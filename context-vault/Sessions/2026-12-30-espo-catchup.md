@@ -8,7 +8,7 @@ Keep numbered follow-up responses visible in web and Staff, preserve corrected t
 
 ## Confirmed
 
-The [updated release handoff](../../docs/ESPO-VPS-HANDOFF.md) now supports both historical revisions plus the newer GitHub CRM base. Only use a matching candidate. Ask Hermes for the actual serving and rollback commits, application drift, restore evidence and a coordinated exclusive window. No historical private runtime tree can be promoted. The legacy build keeps existing lists, with current and earlier detail on both clients.
+[[../Changes/2026-12-31|The exact serving source]] matches `286c3663`. A [fourth reviewed input](../../docs/ESPO-VPS-HANDOFF.md) produces 767 files from its 766 verified inputs. Both Staff client versions and web passed on the compiled candidate. No production promotion. The older `6456c0d8` remains the rollback. Preserve its local changes.
 
 After Appwrite returned HTTP 200, a fresh read found 4,611 existing leads, 4,399 unchanged, 212 eligible updates and 2,668 proposed creates. Nine owners resolved. The final confirmed historical record matches. Its lead and import locks belong to the prior run. The staff lock was absent. No lock was released. The in-memory simulation using read-only target data and metadata verified all proposals and reproduced every latest field. [[../Changes/2026-12-30]] records the checks. The [undated responses workflow](../../docs/LEAD-WORKSPACE.md#numbered-espo-follow-ups) also passed on Android and web. Staff `7b69313` is a source checkpoint.
 
@@ -20,10 +20,10 @@ The [web and Staff workflow](../../docs/LEAD-WORKSPACE.md#numbered-espo-follow-u
 
 ## Resume
 
-1. Check [the current Hermes handoff](../../docs/ESPO-VPS-HANDOFF.md) and the protected Appwrite endpoint. Verify serving build, rollback, schema, access, restore evidence and delayed requests. Hermes confirmed the runtime differs from `67e9ae43`. Compare the actual release before deploying.
+1. Follow [[../06 Deployment#Serving CRM and isolated reader|the approved operator sequence]]. Hermes coordinates with the VPS administrator. Supply the pinned prompt, establish independent trust, stage the isolated candidate and obtain recovery and release evidence. Keep the proposed time provisional until every host is covered.
 2. Keep every source export and completed receipt. Use the original private journal, the same reviewed mapping and all intermediate snapshots. Inspect before recovery. Only an authorised operator in a drained maintenance window can release the prior writer through the recorded recovery procedure.
 3. Use [the catch-up procedure](../../docs/ESPO-CATCHUP.md). If the last snapshot is older than the handoff, export all fields again and compare. Confirm every lead identity, response, owner, status and retained CRM edit. Check a second pass proposes zero writes. Preserve original history and separately assess related entities.
-4. Verify the compatible CRM with an approved staff account. Staff source `3d88b0b` is on its own main branch. A tested source change does not publish a mobile update. Confirm the correct channel and signing identity separately.
+4. Verify the compatible CRM with an approved staff account. Staff source `7b69313` is on its own main branch. A tested source change does not publish a mobile update. Confirm the correct channel and signing identity separately.
 
 Keep prior deployment, safety and release evidence in place. No new CRM lead count has been established from a login page or an offline report.
 

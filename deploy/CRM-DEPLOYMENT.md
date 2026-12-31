@@ -1,5 +1,7 @@
 # First-day CRM deployment: crm.proconsulting.uk
 
+**Espo lead catch-up.** The confirmed 31 December host has a dedicated PM2 release. Use [the focused CRM handoff](../docs/ESPO-VPS-HANDOFF.md) for isolated reader verification. Keep controller installation, promotion, Staff distribution, data recovery and any import separate.
+
 For the already running VPS, start with the [one-time Hermes instruction](HERMES-CICD.md) and [push delivery runbook](DELIVERY.md). They supersede in-place Git, build and PM2 commands for managed production. The [Staff guide](STAFF-ANDROID.md) covers the mobile release, compatibility and authenticated checks. Both sites share the repository. Production currently has separate release lines and the public site must preserve its own live intake. Never change an active checkout to update either site. A push cannot opt in an unconfigured VPS.
 
 Historical instructions below apply to standalone first setup or an explicitly separate feature operation. Do not run old install scripts or reset a running release. Before the new controller can receive pushes, verify its target, protected storage, private settings, workers, feature gates and rollback. Keep GitHub application delivery independent of schema changes and provisioning.

@@ -6,7 +6,7 @@
   "activeFeature": "MIG-ESPO-CATCHUP-01",
   "objective": "Show imported follow-ups in CRM and Staff, then reconcile the latest all-fields export against Appwrite without losing edits.",
   "scope": [
-    "Numbered responses, earlier versions, page priority for undated enquiries, safe reconciliation, import and aggregate verification."
+    "Numbered responses and corrections on the exact serving CRM and two Staff clients, verified source-only staging, Appwrite recovery, bounded migration batches and final reconciliation."
   ],
   "outOfScope": [
     "No source edits, deleting leads, automatic lock recovery, public site changes or release promotions."
@@ -22,61 +22,69 @@
       "id": "CLIENTS",
       "description": "Show current responses and superseded text on the permitted lead in both clients.",
       "status": "passed",
-      "evidence": "Web and Staff passed assigned response access, history, page priority, count links and scheduling. Android API 36 opened three current and one earlier response, scheduled a task and cleared the hint on return. Staff 7b69313 signed and verified on origin/main. Live acceptance remains separate."
+      "evidence": "The serving-source candidate passed against both Staff client contracts. Build 7 sees corrected original fields. The newer client also shows earlier text. Web notes and PKT tasks survived reload and appeared in Staff. Previous Android API 36 acceptance was synthetic. No new binary or OTA published."
     },
     {
       "id": "SAFETY",
       "description": "Test repeat imports, conflicting edits, unavailable targets, incomplete source files and uncertain writes.",
       "status": "passed",
-      "evidence": "1,340 CRM tests, 789 Staff tests, builds and preview checks passed. The prior CRM candidate passed 197 tests and the newer base passed 1,223. Four browser widths and the actual Staff client passed on both applications. Exact-source extraction matched all three reviewed inputs. Read-only live-data simulation verified every proposed payload and zero repeat changes."
+      "evidence": "Workspace typecheck, 1,342 tests and build passed. The 286c3663 isolated export passed the production audit, typecheck, 1,178 tests, build, both client contracts and synthetic browser checks at four widths. The compiled-file fingerprint was unchanged across the synthetic tests. Earlier bases have separate evidence."
     },
     {
       "id": "TARGET",
       "description": "Verify the live target, interrupted writer, ownership, permissions and recovery evidence.",
       "status": "blocked",
-      "evidence": "Public and authenticated Appwrite reads recovered. All 21 legacy collection definitions verified by GET. Both held locks belong to the earlier writer and the confirmed record matches. The serving CRM differs from 67e9ae43. Confirm the precise commit, application drift, rollback, restore evidence and exclusive maintenance."
+      "evidence": "Live Appwrite GET and historical pending record matched. Hermes confirmed all 766 inputs at 286c3663 and rollback 6456c0d8. The Mac prepared the matching reader. VPS approval, live reader acceptance, database and storage restore proof, cross-host drain and supervised journal recovery remain outstanding."
     },
     {
       "id": "IMPORT",
       "description": "Reconcile and verify the source snapshot in Appwrite and review changes made during the migration.",
       "status": "blocked",
-      "evidence": "4,611 previous identities found, 4,399 unchanged, 212 proposed updates and 2,668 missing. Last confirmed row matches. No live recovery or writes. Memory-only verification reached 7,279 with 8,441 current and 35 earlier responses. Fresh source and supervised recovery remain."
+      "evidence": "31 December GET-only inspection found 4,611 existing identities. Rehearsal matched 4,399, updated 212 and created 2,668 only in memory. All 7,279 identities, 8,441 current and 35 earlier answers verified with zero replay writes. No live import. Refresh the source before cutover."
     }
   ],
   "nextActions": [
     {
-      "action": "Obtain actual running and rollback revisions from Hermes. Match the application manifest against the three tested inputs with the preparation tool. Keep the real checkout intact. Confirm backup recovery, staff acceptance and a drained exclusive CRM window. Espo remains active.",
+      "order": 1,
+      "action": "Use the pinned handoff for 286c3663. Hermes coordinates with the VPS administrator. Verify trusted builder and signer, isolated acceptance, approved CRM-only release, recovery proof and cross-host drain. The proposed window is unconfirmed. Keep Espo active.",
       "files": [
-        "docs/ESPO-VPS-HANDOFF.md",
         "docs/HERMES-ESPO-RELEASE-PROMPT.md",
-        "docs/ESPO-CATCHUP.md",
-        "scripts/prepare-espo-candidate.mjs"
-      ],
-      "order": 1
+        "docs/ESPO-VPS-HANDOFF.md",
+        "scripts/prepare-espo-candidate.mjs",
+        "scripts/stage-espo-reader.sh",
+        "scripts/check-espo-reader.mjs"
+      ]
     },
     {
-      "action": "Refresh all fields from the authorised Espo browser or the source-only snapshot reader with an approved read-only role. Retain previous snapshots in order and review blanked fields. Inspect the target, historical journal and owners. Resolve conflicts and drain writers before supervised historical recovery. Reconcile, compare a final export and keep receipts. Use the later recovery tool only after a catch-up interruption.",
+      "order": 2,
+      "action": "Add and test a time cutoff and maximum write count for supervised batches before using a short maintenance window. Preserve uncertainty, receipts, the original journal and protected snapshots.",
       "files": [
-        "scripts/espo-snapshot.mjs",
         "scripts/espo-catchup.mjs",
         "scripts/espo-refresh.mjs",
-        "scripts/espo-recover-confirmed.mjs",
-        "scripts/espo-catchup-recovery.mjs"
-      ],
-      "order": 2
+        "tests/espo-catchup.test.mjs",
+        "docs/ESPO-CATCHUP.md"
+      ]
     },
     {
-      "action": "Verify the corrected and earlier responses, note, scheduling, assignments and original statuses on approved web and Staff accounts. Verify optional list priority only on the newer compatible API. Require zero outstanding proposals before handover. Keep related entities and signing separate.",
+      "order": 3,
+      "action": "Take a fresh all-fields snapshot for the handoff. Preserve every intermediate file and receipt. Confirm mapping, permissions and old lock owners. Only the Mac operator may recover the confirmed old entry in verified exclusive maintenance. Review the bound plan again, reconcile and require a zero-change review.",
       "files": [
-        "docs/LEAD-WORKSPACE.md",
-        "app/admin/lead.tsx",
-        "app/admin/mobile-api.ts",
-        "app/admin/response-coverage.server.ts"
-      ],
-      "order": 3
+        "docs/ESPO-CATCHUP.md",
+        "scripts/espo-snapshot.mjs",
+        "scripts/espo-catchup.mjs",
+        "docs/ESPO-LEAD-MIGRATION.md"
+      ]
     },
     {
       "order": 4,
+      "action": "Verify live Staff and web with approved roles. Confirm corrected and previous answers, notes, PKT tasks, assignments and original statuses. Coordinate final source cutoff, protected readback and explicit handback. Publish mobile separately after pilot.",
+      "files": [
+        "docs/LEAD-WORKSPACE.md",
+        "deploy/STAFF-ANDROID.md"
+      ]
+    },
+    {
+      "order": 5,
       "action": "Separate operator acceptance. Discover the live release, confirm PKR history and backups, then rehearse the two scoped Finance additions and pilot the compatible Staff client after server approval. No automatic promotion or OTA.",
       "files": [
         "deploy/FINANCE-PKR.md",
@@ -85,7 +93,7 @@
       ]
     },
     {
-      "order": 5,
+      "order": 6,
       "action": "Target acceptance is deferred. Confirm deployed web and worker version, storage limits, current writer state, backup and lock evidence before the first supervised pilot. Do not transfer the private file without approval.",
       "files": [
         "docs/LEAD-SHEET.md",
@@ -107,7 +115,7 @@
     "mobileDashboardDesign": "Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.",
     "nativeSource": "Staff main 7b69313852c23937ad1b55ff5a9f41444597c1d4, signed and verified upstream. No OTA or APK publication.",
     "emulatorControl": "Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.",
-    "production": "Hermes restored the existing Appwrite services. Appwrite health and authorised database reads HTTP 200. The serving CRM differs from 67e9ae43. No CRM promotion, live lead write, lock release, schema or currency change.",
+    "production": "Hermes confirmed Nginx, port 3001, PM2 and the 766-file source at 286c3663. Preserve rollback 6456c0d8 including four local documentation changes. Neither the original compiled bytes nor a new production deployment were confirmed. No automatic delivery setup on this host was established.",
     "documentEmail": "Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.",
     "dailyOperations": "Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation.",
     "managementReports": "Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed.",
@@ -135,32 +143,33 @@
     "ceoDashboard": "Signed source confirmed on CRM crm-workspace at 1612956f and Staff main at fa41065. See Sessions/2026-12-30-ceo-dashboard.md. The target is separate.",
     "emailReport": "Email delivery is read-only. Check the current private metadata and release candidate separately. The local test used no provider or live addresses.",
     "studio": "Internal editorial queues and revision review verified locally only. Ghost stays active.",
-    "espoFollowUps": "Staff 7b69313 and CRM dbd589d6 verified on GitHub. CRM hosted verify, identity and rehearsal passed, release skipped. The 6456c0d8 and e6417bee inputs have a tested detail and status fallback without priority on lists. The 67e9ae43 candidate also adds priority. No candidate verified live."
+    "espoFollowUps": "The 286c3663 reader is staged in a signed release kit. Source export and Git yielded identical 767 files. The candidate was verified on the Mac with Staff 7b69313 and earlier build 7 source. GitHub lists this public signing identity for login only. VPS approval and independent trust are pending. No Staff release.",
+    "espoMaintenance": "User designated Hermes to coordinate with the VPS administrator. Proposed 31 December 23:00–23:30 PKT has no confirmed start. Database and storage recovery, writer and retry isolation, approval and a fresh source are still needed."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T12:47:51.963Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-15wMoH/typecheck.log"
+      "checkedAt": "2026-12-31T06:24:52.945Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uj1M34/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T12:49:01.588Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-15wMoH/test.log"
+      "checkedAt": "2026-12-31T06:26:05.523Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uj1M34/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2026-12-30T12:49:09.428Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-15wMoH/build.log"
+      "checkedAt": "2026-12-31T06:26:13.696Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uj1M34/build.log"
     }
   ],
-  "updatedAt": "2026-12-30T12:49:25.557Z",
+  "updatedAt": "2026-12-31T06:26:44.652Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -743,5 +752,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "2521cfd1eb296d2787b78c2e1b1a679380bbe7ce0127d4ba33921fbc95ea1df4"
+  "verifiedSourceFingerprint": "87877081f06dd2fa8f06b0afe54908037dc1fd79beabc9aa5b80d3a56f78005e"
 }

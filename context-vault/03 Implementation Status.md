@@ -1,8 +1,14 @@
 ---
 tags: [status, verification]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Implementation status
+
+## 31 December · Exact serving candidate verified locally
+
+The 766 deployed source inputs matched. The focused patch for `286c3663` produced identical application bytes from Git and the isolated export. The locked install, production dependency audit, typecheck, 1,178 tests, build, compiled synthetic check, four browser widths and two Staff client contracts passed on the Mac. [[Changes/2026-12-31|Evidence and boundaries]].
+
+The 31 December GET-only Appwrite assessment showed 4,611 existing identities. The in-memory migration covered 7,279 source rows across nine owners and twelve stages, with all 8,441 current and 35 previous answers intact. A second review proposed zero changes. This is a rehearsal. The historical writer, recoverability, approved release, current all-fields source, exclusive access and final write verification remain open. [[06 Deployment#Serving CRM and isolated reader]].
 
 ## 30 December · Espo migration in progress
 
