@@ -1,8 +1,12 @@
 ---
 tags: [git, scheduling, operations]
-updated: 2026-12-29
+updated: 2027-01-01
 ---
 # Git and background work
+
+## 1 January 2027 · Hosted service test diagnostics
+
+The workspace delivery job still runs the serial service suite. Failures now produce a GitHub annotation scoped to a test file and line with a short category. The hosted reporter excludes free text, nested error output, HTTP bodies and command lines. Local runs keep the normal Node spec reporter. Preserve the workflow and trigger pins. See [[Changes/2027-01-01#Batch rehearsal and hosted checks]].
 
 29 December · The application checkpoint at `74a6a3a7` and Staff `41110f03` used the requested SSH signing identity. [Hosted workflow 52415775860](https://github.com/codeproconsulting/main/actions/runs/52415775860) passed verification, identity checks and the Ubuntu rehearsal. Release was skipped. The following Staff report checkpoint `cbcc60f5` is also signed and confirmed on its remote. See [[Sessions/2026-12-29-consultation-return]].
 

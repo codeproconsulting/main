@@ -10,6 +10,8 @@ Hermes reports isolated candidate acceptance and a matching protected verificati
 
 The 1 January GET-only assessment compared the 30 December export to Appwrite. Of 7,279 leads, 4,399 matched, 212 needed updates and 2,668 were missing. No changes to locks or records. Supervised batches and owner/admin migration checks are implemented in the workspace and Staff source. [[Changes/2027-01-01]] separates verification from release.
 
+The bounded Mac rehearsal reconciled the selected 7,279 leads in three memory-only batches. Local production-mode probes on the frozen candidate matched the expected login, Staff denial and lead redirect. The earlier GitHub check for `648d1d05` failed during synthetic service tests. See [[Changes/2027-01-01#Batch rehearsal and hosted checks]] for the local replay and diagnostic change.
+
 ## 31 December · Exact serving candidate verified locally
 
 The 766 deployed source inputs matched. The focused patch for `286c3663` produced identical application bytes from Git and the isolated export. The locked install, production dependency audit, typecheck, 1,178 tests, build, compiled synthetic check, four browser widths and two Staff client contracts passed on the Mac. [[Changes/2026-12-31|Evidence and boundaries]].

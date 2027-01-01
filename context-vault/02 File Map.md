@@ -11,6 +11,8 @@ updated: 2027-01-01
 - `app/admin/espo-status.server.ts`, `espo-status.tsx`, `admin.css`, `csv-review.tsx` and `mobile-api.ts` serve and present aggregate checks. `deploy/delivery/host.mjs` validates the optional location.
 - Staff `src/CsvReview.tsx`, `src/mobile-api.ts` and `src/ui/EspoStatus.tsx` implement the optional view. See [Staff review](../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md#espo-migration-progress), `tests/mobile-api.test.mjs`, `tests/helpers/paired-preview.mjs`, `scripts/check-paired-preview.mjs` and `scripts/check-staff-layout.mjs`.
 
+- `tests/helpers/service-reporter.mjs` and `tests/service-reporter.test.mjs` keep hosted service failures traceable by test file and numeric line. The `package.json` test command preserves the existing test selection and serial execution.
+
 ## 30 December · [[Sessions/2026-12-30-espo-catchup]]
 
 - `scripts/prepare-espo-candidate.mjs` checks four inputs. The `286c3663` candidate accepts an exact private export and measures compiled output. `tests/espo-candidate.test.mjs` covers patch scope, unknown input, drift, symlinks and artifact completeness.

@@ -31,7 +31,7 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 | --- | --- | --- | --- |
 | SOURCE | Reconcile all source rows, owner identities and statuses against the earlier export and journal. | passed | Browser export of 7,279 distinct source identities retained every baseline ID. Checked all 62 columns, nine owners and twelve statuses against 5,433 earlier rows and the interrupted journal. The read-only snapshot simulation verified both passes and 2,059 details with zero mismatches, including a same-time edit. |
 | CLIENTS | Show current responses and superseded text on the permitted lead in both clients. | passed | The frozen reader passed isolated web and Staff checks and both Staff client contracts locally. Build 7 reads corrected text. Updated Staff exposes earlier text. Separate aggregate report passed synthetic web and native API 36 checks. Live role acceptance remains part of TARGET. |
-| SAFETY | Test repeat imports, conflicting edits, unavailable targets, incomplete source files and uncertain writes. | passed | CRM typecheck, 1,353 tests, build, 17 delivery checks and 27 paired stages passed. Staff typecheck, lint, 792 tests, Android compatibility and both JS exports passed. Covered stop times, bounds, lost replies, reused records, same-time reversions, wrong targets and ordered receipt replay. See [[Changes/2027-01-01]]. |
+| SAFETY | Test repeat imports, conflicting edits, unavailable targets, incomplete source files and uncertain writes. | passed | CRM typecheck, 1,354 tests, build, 17 delivery checks and 27 paired stages passed locally. Rehearsed 25, 855 and 2,000 memory-only writes with a final zero-change review and no network. Staff typecheck, lint, 792 tests and exports passed. Frozen reader probes returned 200, 401 and 302. See [[Changes/2027-01-01]]. |
 | TARGET | Confirm the serving compatible reader, permissions, historical entry and owned locks in an exclusive window. | blocked | Hermes verified the 766 original inputs, the signer and the isolated reader. Fresh measurement stopped before execution due to lost shell operators. Corrected block passed on Mac. Production approval, actual role checks, all-host drain and historical lock reconciliation are open. |
 | IMPORT | Reconcile and verify the source snapshot in Appwrite and review changes made during the migration. | blocked | 1 January read-only comparison against 30 December export found 4,611 existing, 4,399 exact, 212 updates and 2,668 missing. Old pending record matched. Full rehearsal previously reached zero proposals. No production writes or final export. Espo stays active. |
 
@@ -67,9 +67,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2027-01-01T11:28:40.682Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gn7Uin/typecheck.log`
-- **passed**: `npm run test` (2027-01-01T11:29:50.846Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gn7Uin/test.log`
-- **passed**: `npm run build` (2027-01-01T11:29:58.624Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gn7Uin/build.log`
+- **passed**: `npm run typecheck` (2027-01-01T11:39:31.302Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-owPllz/typecheck.log`
+- **passed**: `npm run test` (2027-01-01T11:40:43.767Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-owPllz/test.log`
+- **passed**: `npm run build` (2027-01-01T11:40:51.978Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-owPllz/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -109,5 +109,6 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **studio**: Internal editorial queues and revision review verified locally only. Ghost stays active.
 - **espoFollowUps**: Hermes reports approved signer, verified five files, 1,178 tests, synthetic checks and isolated frozen build from the 425f4c92 kit. 767 source and 357 compiled files. Protected original matched. Pending fresh VPS remeasurement with docs/HERMES-ESPO-REMEASURE.md. The workspace progress view is a separate later release.
 - **espoMaintenance**: Fida Ali is duty administrator and manages Hostinger backups separately. Hermes coordinates all writers. Mac is sole importer. December proposal expired. A proposed 1 January 23:00–23:30 PKT is unconfirmed. No exclusive access or maintenance inferred. Reconfirm times, request drain and acknowledgements before recovery.
+- **espoWorkspace**: 648d1d05 passed 1,353 tests locally and in a clean UTC archive. GitHub run 53132432880 failed during service tests with no public test location. Added a restricted reporter. Check the latest crm-workspace Actions run before release planning. This does not alter the frozen candidate.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

@@ -14,6 +14,8 @@ Fida manages Hostinger backups. Hermes coordinates all writers and offline retri
 
 The optional [dashboard report](../docs/ESPO-CATCHUP.md#read-only-migration-report) and enquiry priority sorting need a later workspace release. The signed reader works without them. No Staff update, provider action, worker or import follows from a Git push.
 
+The frozen candidate passed isolated production-mode probes with synthetic settings. With the existing HTTPS and host headers, check for private login HTTP 200, anonymous Staff workspace 401 and anonymous lead list 302 to staff login. Use a client with no browser origin, cookies or authorisation for the Staff refusal check. Verify serving identity separately.
+
 The [source-only command](../docs/ESPO-CATCHUP.md#refresh-from-a-read-only-espo-account) runs separately on the authorised migration host. An existing read-only Espo account with full lead visibility is optional. The browser export is still supported. The source reader needs no deployment, scheduler, Appwrite access or change to the pinned CRM patch.
 
 The earlier six-file change and the releases for other clean bases are historical here. Never stack candidates. Use [the migration runbook](../docs/ESPO-CATCHUP.md) after reader and recovery acceptance.

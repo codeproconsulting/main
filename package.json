@@ -12,7 +12,7 @@
     "appwrite:plan": "node scripts/setup-appwrite.mjs",
     "appwrite:setup": "node scripts/setup-appwrite.mjs --apply",
     "context:sync": "node scripts/sync-context-vault.mjs",
-    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test": "node --test --test-concurrency=1 --test-reporter=./tests/helpers/service-reporter.mjs tests/*.test.mjs",
     "preview:paired": "node scripts/open-paired-preview.mjs",
     "preview:check": "node scripts/check-paired-preview.mjs",
     "preview:layout": "node scripts/check-staff-layout.mjs",

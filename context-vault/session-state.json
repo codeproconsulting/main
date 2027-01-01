@@ -28,7 +28,7 @@
       "id": "SAFETY",
       "description": "Test repeat imports, conflicting edits, unavailable targets, incomplete source files and uncertain writes.",
       "status": "passed",
-      "evidence": "CRM typecheck, 1,353 tests, build, 17 delivery checks and 27 paired stages passed. Staff typecheck, lint, 792 tests, Android compatibility and both JS exports passed. Covered stop times, bounds, lost replies, reused records, same-time reversions, wrong targets and ordered receipt replay. See [[Changes/2027-01-01]]."
+      "evidence": "CRM typecheck, 1,354 tests, build, 17 delivery checks and 27 paired stages passed locally. Rehearsed 25, 855 and 2,000 memory-only writes with a final zero-change review and no network. Staff typecheck, lint, 792 tests and exports passed. Frozen reader probes returned 200, 401 and 302. See [[Changes/2027-01-01]]."
     },
     {
       "id": "TARGET",
@@ -145,32 +145,33 @@
     "emailReport": "Email delivery is read-only. Check the current private metadata and release candidate separately. The local test used no provider or live addresses.",
     "studio": "Internal editorial queues and revision review verified locally only. Ghost stays active.",
     "espoFollowUps": "Hermes reports approved signer, verified five files, 1,178 tests, synthetic checks and isolated frozen build from the 425f4c92 kit. 767 source and 357 compiled files. Protected original matched. Pending fresh VPS remeasurement with docs/HERMES-ESPO-REMEASURE.md. The workspace progress view is a separate later release.",
-    "espoMaintenance": "Fida Ali is duty administrator and manages Hostinger backups separately. Hermes coordinates all writers. Mac is sole importer. December proposal expired. A proposed 1 January 23:00–23:30 PKT is unconfirmed. No exclusive access or maintenance inferred. Reconfirm times, request drain and acknowledgements before recovery."
+    "espoMaintenance": "Fida Ali is duty administrator and manages Hostinger backups separately. Hermes coordinates all writers. Mac is sole importer. December proposal expired. A proposed 1 January 23:00–23:30 PKT is unconfirmed. No exclusive access or maintenance inferred. Reconfirm times, request drain and acknowledgements before recovery.",
+    "espoWorkspace": "648d1d05 passed 1,353 tests locally and in a clean UTC archive. GitHub run 53132432880 failed during service tests with no public test location. Added a restricted reporter. Check the latest crm-workspace Actions run before release planning. This does not alter the frozen candidate."
   },
   "checks": [
     {
       "command": "npm run typecheck",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2027-01-01T11:28:40.682Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gn7Uin/typecheck.log"
+      "checkedAt": "2027-01-01T11:39:31.302Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-owPllz/typecheck.log"
     },
     {
       "command": "npm run test",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2027-01-01T11:29:50.846Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gn7Uin/test.log"
+      "checkedAt": "2027-01-01T11:40:43.767Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-owPllz/test.log"
     },
     {
       "command": "npm run build",
       "status": "passed",
       "exitCode": 0,
-      "checkedAt": "2027-01-01T11:29:58.624Z",
-      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gn7Uin/build.log"
+      "checkedAt": "2027-01-01T11:40:51.978Z",
+      "log": "/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-owPllz/build.log"
     }
   ],
-  "updatedAt": "2027-01-01T11:31:33.058Z",
+  "updatedAt": "2027-01-01T11:41:00.186Z",
   "suspendedFinanceSession": {
     "sessionId": "2026-12-13-finance-pkr",
     "activeFeature": "FIN-PKR-01",
@@ -753,5 +754,5 @@
     ],
     "verifiedSourceFingerprint": "55114dbcdd16d672022bfa12a6ce10cdb36338834eb0a7a5c1f0b369cceb068f"
   },
-  "verifiedSourceFingerprint": "199afaa775a1246bf0cdcc1b282652473e4eeca27941855eee88d00a13555bd8"
+  "verifiedSourceFingerprint": "b142712e2871688d78d84ad5f4eab12f883d6793736e4ff4ef10e34294f08beb"
 }
