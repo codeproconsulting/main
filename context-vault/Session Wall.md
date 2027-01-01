@@ -19,35 +19,35 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## In scope
 
-- Numbered responses and corrections on the exact serving CRM and two Staff clients, verified source-only staging, Appwrite recovery, bounded migration batches and final reconciliation.
+- Preserve Espo responses through the exact frozen CRM reader, review owner and admin progress in the separate workspace, and reconcile the current export in supervised batches on the Mac.
 
 ## Out of scope
 
-- No source edits, deleting leads, automatic lock recovery, public site changes or release promotions.
+- No Espo edits, lead deletion, manual unlocking, duplicate importers, Hostinger backup operations, website or Ghost changes, unapproved traffic switches or Staff publication.
 
 ## Acceptance checks
 
 | ID | Check | Status | Evidence or exact gap |
 | --- | --- | --- | --- |
 | SOURCE | Reconcile all source rows, owner identities and statuses against the earlier export and journal. | passed | Browser export of 7,279 distinct source identities retained every baseline ID. Checked all 62 columns, nine owners and twelve statuses against 5,433 earlier rows and the interrupted journal. The read-only snapshot simulation verified both passes and 2,059 details with zero mismatches, including a same-time edit. |
-| CLIENTS | Show current responses and superseded text on the permitted lead in both clients. | passed | The serving-source candidate passed against both Staff client contracts. Build 7 sees corrected original fields. The newer client also shows earlier text. Web notes and PKT tasks survived reload and appeared in Staff. Previous Android API 36 acceptance was synthetic. No new binary or OTA published. |
-| SAFETY | Test repeat imports, conflicting edits, unavailable targets, incomplete source files and uncertain writes. | passed | Workspace typecheck, 1,342 tests and build passed. The 286c3663 isolated export passed the production audit, typecheck, 1,178 tests, build, both client contracts and synthetic browser checks at four widths. The compiled-file fingerprint was unchanged across the synthetic tests. Earlier bases have separate evidence. |
-| TARGET | Verify the live target, interrupted writer, ownership, permissions and recovery evidence. | blocked | Live Appwrite GET and historical pending record matched. Hermes confirmed all 766 inputs at 286c3663 and rollback 6456c0d8. The Mac prepared the matching reader. VPS approval, live reader acceptance, database and storage restore proof, cross-host drain and supervised journal recovery remain outstanding. |
-| IMPORT | Reconcile and verify the source snapshot in Appwrite and review changes made during the migration. | blocked | 31 December GET-only inspection found 4,611 existing identities. Rehearsal matched 4,399, updated 212 and created 2,668 only in memory. All 7,279 identities, 8,441 current and 35 earlier answers verified with zero replay writes. No live import. Refresh the source before cutover. |
+| CLIENTS | Show current responses and superseded text on the permitted lead in both clients. | passed | The frozen reader passed isolated web and Staff checks and both Staff client contracts locally. Build 7 reads corrected text. Updated Staff exposes earlier text. Separate aggregate report passed synthetic web and native API 36 checks. Live role acceptance remains part of TARGET. |
+| SAFETY | Test repeat imports, conflicting edits, unavailable targets, incomplete source files and uncertain writes. | passed | CRM typecheck, 1,353 tests, build, 17 delivery checks and 27 paired stages passed. Staff typecheck, lint, 792 tests, Android compatibility and both JS exports passed. Covered stop times, bounds, lost replies, reused records, same-time reversions, wrong targets and ordered receipt replay. See [[Changes/2027-01-01]]. |
+| TARGET | Confirm the serving compatible reader, permissions, historical entry and owned locks in an exclusive window. | blocked | Hermes verified the 766 original inputs, the signer and the isolated reader. Fresh measurement stopped before execution due to lost shell operators. Corrected block passed on Mac. Production approval, actual role checks, all-host drain and historical lock reconciliation are open. |
+| IMPORT | Reconcile and verify the source snapshot in Appwrite and review changes made during the migration. | blocked | 1 January read-only comparison against 30 December export found 4,611 existing, 4,399 exact, 212 updates and 2,668 missing. Old pending record matched. Full rehearsal previously reached zero proposals. No production writes or final export. Espo stays active. |
 
 ## Exact next actions
 
-1. Use the pinned handoff for 286c3663. Hermes coordinates with the VPS administrator. Verify trusted builder and signer, isolated acceptance, approved CRM-only release, recovery proof and cross-host drain. The proposed window is unconfirmed. Keep Espo active.
-   Files: `docs/HERMES-ESPO-RELEASE-PROMPT.md`, `docs/ESPO-VPS-HANDOFF.md`, `scripts/prepare-espo-candidate.mjs`, `scripts/stage-espo-reader.sh`, `scripts/check-espo-reader.mjs`
+1. Use the fenced, pipe-free measurement with Hermes. Require the fresh frozen record and current serving identity. On HOLD resolve the reported stage only. On PASS obtain a separate CRM-only decision from Fida and verify the actual serving build and scoped web and Staff access. Never rebuild the frozen release.
+   Files: `docs/HERMES-ESPO-REMEASURE.md`, `docs/ESPO-VPS-HANDOFF.md`, `scripts/prepare-espo-candidate.mjs`
 
-2. Add and test a time cutoff and maximum write count for supervised batches before using a short maintenance window. Preserve uncertainty, receipts, the original journal and protected snapshots.
-   Files: `scripts/espo-catchup.mjs`, `scripts/espo-refresh.mjs`, `tests/espo-catchup.test.mjs`, `docs/ESPO-CATCHUP.md`
+2. Obtain a current unfiltered all-fields Espo export. Preserve the 30 December file as a checkpoint. Verify mappings, source coverage, new edits, target access and a fresh GET-only assessment. Supply only a private aggregate to any later compatible reporting release.
+   Files: `docs/ESPO-CATCHUP.md`, `scripts/espo-snapshot.mjs`, `scripts/espo-catchup.mjs`, `app/admin/espo-status.server.ts`
 
-3. Take a fresh all-fields snapshot for the handoff. Preserve every intermediate file and receipt. Confirm mapping, permissions and old lock owners. Only the Mac operator may recover the confirmed old entry in verified exclusive maintenance. Review the bound plan again, reconcile and require a zero-change review.
-   Files: `docs/ESPO-CATCHUP.md`, `scripts/espo-snapshot.mjs`, `scripts/espo-catchup.mjs`, `docs/ESPO-LEAD-MIGRATION.md`
+3. Hermes must confirm an agreed window and all-host writer, request, retry and queue drain with Fida. The Mac alone may then recheck the old journal and recover the confirmed entry under exclusive access. Use the reviewed mapping and exact original evidence.
+   Files: `docs/ESPO-CATCHUP.md`, `scripts/espo-recover-confirmed.mjs`, `scripts/espo-inspect-journal.mjs`
 
-4. Verify live Staff and web with approved roles. Confirm corrected and previous answers, notes, PKT tasks, assignments and original statuses. Coordinate final source cutoff, protected readback and explicit handback. Publish mobile separately after pilot.
-   Files: `docs/LEAD-WORKSPACE.md`, `deploy/STAFF-ANDROID.md`
+4. Mac only. Review and reconcile with explicit write limits and a UTC stop time. Require a new comparison and ordered receipts for each batch. Stop on uncertainty. Verify a final agreed source cutoff, zero proposals, owners, stages, current and earlier replies, notes and tasks. Coordinate explicit writer handback. Keep Staff distribution separate.
+   Files: `docs/ESPO-CATCHUP.md`, `scripts/espo-catchup.mjs`, `scripts/espo-refresh.mjs`, `scripts/espo-catchup-recovery.mjs`, `docs/LEAD-WORKSPACE.md`, `deploy/STAFF-ANDROID.md`
 
 5. Separate operator acceptance. Discover the live release, confirm PKR history and backups, then rehearse the two scoped Finance additions and pilot the compatible Staff client after server approval. No automatic promotion or OTA.
    Files: `deploy/FINANCE-PKR.md`, `deploy/DELIVERY.md`, `deploy/STAFF-ANDROID.md`
@@ -67,9 +67,9 @@ A user saying **continue** means resume this feature's next unfinished acceptanc
 
 ## Verification
 
-- **passed**: `npm run typecheck` (2026-12-31T06:24:52.945Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uj1M34/typecheck.log`
-- **passed**: `npm run test` (2026-12-31T06:26:05.523Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uj1M34/test.log`
-- **passed**: `npm run build` (2026-12-31T06:26:13.696Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-uj1M34/build.log`
+- **passed**: `npm run typecheck` (2027-01-01T11:28:40.682Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gn7Uin/typecheck.log`
+- **passed**: `npm run test` (2027-01-01T11:29:50.846Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gn7Uin/test.log`
+- **passed**: `npm run build` (2027-01-01T11:29:58.624Z); local log: `/var/folders/ct/12b1tyv511q0_9fdpx56ssyw0000gn/T/proconsulting-session-checks-gn7Uin/build.log`
 
 Source inventory matches verified checkpoint: **yes**. Passing general checks does not automatically complete feature acceptance.
 
@@ -77,15 +77,15 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 
 - **gitBranch**: CRM source on crm-workspace. Website main 293c5689 and CRM production 67e9ae43 are separate reviewed revisions. Staff uses its own main.
 - **mobileDashboardDesign**: Use the single mobile guide. Light login with the original colour logo and bundled study-abroad illustration supersedes the prototype. The dashboard still respects appearance choice.
-- **nativeSource**: Staff main 7b69313852c23937ad1b55ff5a9f41444597c1d4, signed and verified upstream. No OTA or APK publication.
+- **nativeSource**: Staff main ca4653e4feefb976e8587b7f980572dbf19443ff, signed and verified upstream. Optional migration summary checked in Expo Go. Preview 1.0.5 (7) native compatibility passed. No OTA or APK publication.
 - **emulatorControl**: Approved emulator only. Android API 36 confirmed restart with scoped synthetic work, Help with keyboard, scheduling and picker cancellation. See the 35-route Staff report.
-- **production**: Hermes confirmed Nginx, port 3001, PM2 and the 766-file source at 286c3663. Preserve rollback 6456c0d8 including four local documentation changes. Neither the original compiled bytes nor a new production deployment were confirmed. No automatic delivery setup on this host was established.
+- **production**: Hermes identified Nginx, loopback 3001, PM2 proconsulting-crm and 766 matching inputs at 286c3663. Protect both the serving service and 6456c0d8 rollback with its four local documentation changes. No switch reported.
 - **documentEmail**: Default off. Only synthetic worker and client verification. No deployment, provisioning, sender validation or customer contact.
 - **dailyOperations**: Source and synthetic local checks only. Calendar and inbox links keep whitelisted filter values. No change to deployed versions, roles, schema or worker activation.
 - **managementReports**: Local source and isolated checks only. Optional enquiry field support needs a coordinated upgrade and the new private template attribute. No flags, schema, message delivery or production releases changed.
-- **pairedPreview**: 27 isolated stages, lead continuity, 476 layout checks from earlier work and Android API 36 prioritisation, history and scheduling. Combined CRM candidate passed 18 paired stages and browser checks. No external data in previews.
+- **pairedPreview**: 27 isolated paired stages, 68 role and page combinations, 476 views, 8,673 control measurements. API 36 Expo Go showed and refreshed aggregate response checks. Earlier coverage includes follow-ups, PKT scheduling and priority.
 - **releaseBoundaries**: An internal EAS Android build completed on 17 December. The signed APK, original signer, preview runtime, staged digest and emulator 5 → 6 → 7 sequence passed. First attempt stopped on an absolute project path and was superseded by a clean archive. No OTA, public release, production write, import or iOS binary. See [[Changes/2026-12-17#Signed Staff and light sign-in]].
-- **espo**: Protected browser export and historical journal retained. No integration role configured locally. Read-only target review found 4,611 original leads. Last confirmed row matches and two historical locks remain. 2,668 creates and 212 updates staged only in memory. Keep Espo active. See docs/ESPO-CATCHUP.md.
+- **espo**: 1 January GET-only read against the 30 December snapshot. 4,611 existing of 7,279. 212 need updating and 2,668 creating. The historical entry matched. Import and lead locks remain. No new writes. No local Espo integration role. Use docs/ESPO-CATCHUP.md.
 - **leadSheet**: Local inspection and disposable worker rehearsal only. No real upload, Appwrite contact comparison, server change or release. Confirm live permissions, existing jobs, rollback, worker and physical pilot separately.
 - **leadContinuity**: Verified locally with synthetic data on 22 December. Use docs/LEAD-WORKSPACE.md for a release pilot.
 - **selectedFollowUps**: Paired Android and browser verified the same fictional tasks. Target switches, worker notifications and device acceptance pending.
@@ -107,7 +107,7 @@ Source inventory matches verified checkpoint: **yes**. Passing general checks do
 - **ceoDashboard**: Signed source confirmed on CRM crm-workspace at 1612956f and Staff main at fa41065. See Sessions/2026-12-30-ceo-dashboard.md. The target is separate.
 - **emailReport**: Email delivery is read-only. Check the current private metadata and release candidate separately. The local test used no provider or live addresses.
 - **studio**: Internal editorial queues and revision review verified locally only. Ghost stays active.
-- **espoFollowUps**: The 286c3663 reader is staged in a signed release kit. Source export and Git yielded identical 767 files. The candidate was verified on the Mac with Staff 7b69313 and earlier build 7 source. GitHub lists this public signing identity for login only. VPS approval and independent trust are pending. No Staff release.
-- **espoMaintenance**: User designated Hermes to coordinate with the VPS administrator. Proposed 31 December 23:00–23:30 PKT has no confirmed start. Database and storage recovery, writer and retry isolation, approval and a fresh source are still needed.
+- **espoFollowUps**: Hermes reports approved signer, verified five files, 1,178 tests, synthetic checks and isolated frozen build from the 425f4c92 kit. 767 source and 357 compiled files. Protected original matched. Pending fresh VPS remeasurement with docs/HERMES-ESPO-REMEASURE.md. The workspace progress view is a separate later release.
+- **espoMaintenance**: Fida Ali is duty administrator and manages Hostinger backups separately. Hermes coordinates all writers. Mac is sole importer. December proposal expired. A proposed 1 January 23:00–23:30 PKT is unconfirmed. No exclusive access or maintenance inferred. Reconfirm times, request drain and acknowledgements before recovery.
 
 [[Feature Ledger]] · [[03 Implementation Status]] · [[05 Maintenance]]

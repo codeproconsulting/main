@@ -158,11 +158,13 @@ export function prepareCatchup({ baseline, checkpoints = [], latest, mapping, jo
             if (previous.lead.stage !== item.lead.stage) summary.stageChanges++;
             responseStats(summary, previous, item);
           }
-          tracks.get(item.id).updates.push(revision(previous, item));
+          const track = tracks.get(item.id);
+          track.updates.push(revision(previous, item));
+          track.changedAt.push(index);
         }
       } else {
         if (index === sources.length - 1) summary.added++;
-        tracks.set(item.id, { base: item, updates: [] });
+        tracks.set(item.id, { base: item, updates: [], changedAt: [index] });
       }
       next.set(item.id, item);
     }
@@ -190,6 +192,14 @@ export function prepareCatchup({ baseline, checkpoints = [], latest, mapping, jo
     summary.responses += review.followUps.length;
     if (review.followUps.length) summary.withResponses++;
   }
+  // A completed receipt may predate the most recent export. Retain one
+  // binding per valid source prefix so it can be checked against that exact
+  // export, target and all preceding receipts, even after a newer snapshot.
+  const hashes = sources.map(digest);
+  const journalHash = digest(journal);
+  const snapshotBindings = hashes.map((_, index) =>
+    index === 0 ? null : digest([hashes.slice(0, index + 1), mapping, journalHash]),
+  );
   return {
     summary,
     history,
@@ -199,7 +209,8 @@ export function prepareCatchup({ baseline, checkpoints = [], latest, mapping, jo
     confirmedIds: new Set(original.confirmedIds),
     minimumRevisions: new Map(),
     system: mapping.sourceSystem,
-    binding: digest([sources.map((csv) => digest(csv)), mapping, digest(journal)]),
+    snapshotBindings,
+    binding: snapshotBindings.at(-1),
   };
 }
 
@@ -250,11 +261,19 @@ export function matchesSnapshot(document, track) {
 
 // The original CSV, completed receipts and any recovered write set a lower
 // bound. A rollback to an older snapshot must be investigated before replay.
-export function rememberConfirmation(context, id, fingerprint) {
+export function rememberConfirmation(
+  context,
+  id,
+  fingerprint,
+  snapshot = context.snapshotBindings.length - 1,
+) {
   const track = context.tracks.get(id);
-  const versions = [claimOf(track.base).fingerprint, ...track.updates.map((entry) => entry.fingerprint)];
-  const index = versions.indexOf(fingerprint);
+  // An answer can change and then revert without the source clock advancing.
+  // Use the confirmed snapshot position, never the first matching value.
+  const index = track.changedAt.findLastIndex((source) => source <= snapshot);
   requireSource(index >= 0);
+  const expected = index ? track.updates[index - 1].fingerprint : claimOf(track.base).fingerprint;
+  requireSource(expected === fingerprint);
   context.confirmedIds.add(id);
   context.minimumRevisions.set(id, Math.max(index, context.minimumRevisions.get(id) ?? 0));
 }
@@ -468,6 +487,13 @@ function verifiedWrite(row, patch, track) {
 
 // Guards are shared with the CRM and original importer. Keep all locks on an
 // uncertain write. Never retry a POST/PATCH or treat a timeout as a rejection.
+export function checkWriteWindow(maxWrites, stopBefore) {
+  if (maxWrites !== undefined && (!Number.isSafeInteger(maxWrites) || maxWrites < 1 || maxWrites > 10000))
+    throw Error('Invalid catch-up batch size');
+  if (stopBefore !== undefined && (!Number.isSafeInteger(stopBefore) || stopBefore <= 0))
+    throw Error('Invalid catch-up cutoff');
+}
+
 export async function applyCatchup(
   context,
   target,
@@ -479,6 +505,9 @@ export async function applyCatchup(
     priorRecovered = false,
     shouldPause,
     onProgress,
+    maxWrites,
+    stopBefore,
+    now = Date.now,
   } = {},
 ) {
   if (
@@ -488,7 +517,36 @@ export async function applyCatchup(
     (context.original.pending && priorRecovered !== true)
   )
     throw Error('Missing supervised recovery, maintenance or review');
+  checkWriteWindow(maxWrites, stopBefore);
+  const expired = () => {
+    if (stopBefore === undefined) return false;
+    const at = now();
+    return !Number.isSafeInteger(at) || at >= stopBefore;
+  };
+  const pauseRequested = async () => {
+    if (expired()) return 'cutoff';
+    if (await shouldPause?.()) return 'operator';
+    return expired() ? 'cutoff' : undefined;
+  };
+  const result = {
+    created: 0,
+    updated: 0,
+    matched: 0,
+    verified: 0,
+    uncertain: 0,
+    paused: false,
+    conflict: false,
+    busy: false,
+  };
+  function pause(reason, total) {
+    result.paused = true;
+    result.pauseReason = reason;
+    if (total !== undefined) result.remaining = total - result.created - result.updated;
+    return result;
+  }
   await journal.assertClear();
+  const initial = await pauseRequested();
+  if (initial) return pause(initial);
   const lock = target.importLock(context.system, journal.owner);
   await lock.acquire();
   let safe = false;
@@ -500,19 +558,12 @@ export async function applyCatchup(
       onProgress,
     });
     if (reviewed.report.blocked || token !== reviewed.token) throw Error('Review expired or blocked');
-    const result = {
-      created: 0,
-      updated: 0,
-      matched: reviewed.report.matched,
-      verified: 0,
-      uncertain: 0,
-      paused: false,
-      conflict: false,
-      busy: false,
-    };
+    result.matched = reviewed.report.matched;
+    const total = reviewed.work.length;
     for (const job of reviewed.work) {
-      if (await shouldPause?.()) {
-        result.paused = true;
+      const reason = result.created + result.updated === maxWrites ? 'limit' : await pauseRequested();
+      if (reason) {
+        pause(reason, total);
         break;
       }
       const track = context.tracks.get(job.id),
@@ -552,6 +603,16 @@ export async function applyCatchup(
           release = true;
           break;
         }
+        // Acquiring the locks and reading contacts can take most of a short
+        // window. A clean stop is still possible before the durable intent.
+        // Once the intent starts always complete readback and confirmation,
+        // or leave the exact journal and locks for supervised recovery.
+        const beforeIntent = await pauseRequested();
+        if (beforeIntent) {
+          pause(beforeIntent, total);
+          release = true;
+          break;
+        }
         try {
           await journal.intent(job.id, hash);
           if (job.action === 'create') await target.createLead(job.id, item.patch);
@@ -576,7 +637,7 @@ export async function applyCatchup(
         }
       }
       const processed = result.created + result.updated;
-      if (processed % 25 === 0 || processed === reviewed.work.length)
+      if (processed % 25 === 0 || processed === total || processed === maxWrites)
         onProgress?.({
           phase: 'write',
           processed,

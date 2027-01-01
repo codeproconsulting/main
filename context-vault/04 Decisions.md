@@ -1,8 +1,14 @@
 ---
 tags: [architecture, decisions]
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # Decisions
+
+## 1 January 2027 · Use the frozen candidate and a separate import host
+
+Reuse the independently verified build. The copyable verifier contains no pipe operators. An exact match permits reporting readiness only. Fida manages Hostinger backups independently. Leave provider operations with Fida. Journal reconciliation concerns the old importer and its two locks. It still requires Hermes to confirm exclusive, drained access for the Mac.
+
+Protect the old import evidence. Bind each later receipt to its specific database and ordered history, including corrections that revert at the same timestamp. Prefer bounded supervised batches and explicit handback. Keep raw previews and approval values off the web server. The optional [migration panel](../docs/ESPO-CATCHUP.md#read-only-migration-report) consumes an aggregate only.
 
 ## 31 December · Existing PM2 release and writer coordination
 

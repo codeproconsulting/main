@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, writeFile, readFile, rm, realpath, stat, chmod, symlink } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { applyCatchup, prepareCatchup, reviewCatchup, matchesSnapshot } from '../scripts/espo-refresh.mjs';
@@ -12,6 +13,7 @@ import { inspectJournal } from '../scripts/espo-inspect-journal.mjs';
 import { recoverConfirmed } from '../scripts/espo-recover-confirmed.mjs';
 import { planEspoCsv } from '../scripts/espo-lead-plan.mjs';
 import { espoReview, espoFields, withoutEspoHistory } from '../app/admin/enquiry-profile.ts';
+import { catchupView, readEspoCatchup } from '../app/admin/espo-status.server.ts';
 
 const mapping = {
   sourceSystem: 'synced',
@@ -520,6 +522,416 @@ test('a fresh final scan reports drift in mapped CRM data separately from identi
   assert.equal(report.sharedPhoneRows, 1);
   assert.equal(report.matchedResponses, 4);
   assert.equal(report.matchedEarlier, 2);
+});
+
+test('a bounded batch closes each confirmed receipt and resumes with a new comparison only', async (t) => {
+  const { args, dir, env } = await files(t);
+  const h = memory(),
+    run = (flags) => main([...args, ...flags], env, () => h.db);
+  const { review } = await run([]);
+  const part = join(dir, 'first.journal'),
+    last = join(dir, 'last.journal');
+  const flags = (file, token) => [
+    '--apply',
+    '--exclusive-maintenance',
+    '--write-journal',
+    file,
+    '--review',
+    token,
+    '--stop-before',
+    '2099-12-31T18:20:00Z',
+    '--max-writes',
+    '1',
+  ];
+  const one = await run(flags(part, review));
+  assert.ok(one.paused && one.journalStarted);
+  assert.equal(one.pauseReason, 'limit');
+  assert.equal(one.remaining, 1);
+  assert.equal(one.updated, 1);
+  assert.equal(one.verified, 0);
+  assert.equal(h.locks.size, 0);
+  assert.deepEqual(h.writes, ['patch']);
+  await assert.rejects(stat(part + '.lock'), { code: 'ENOENT' });
+  const withReceipt = ['--receipt', part];
+  await assert.rejects(run([...withReceipt, ...flags(last, review)]));
+  await assert.rejects(stat(last), { code: 'ENOENT' });
+  const next = await run(withReceipt);
+  assert.equal(next.staged, 1);
+  assert.equal(next.update, 0);
+  assert.notEqual(next.review, review);
+  const done = await run([...withReceipt, ...flags(last, next.review)]);
+  assert.equal(done.paused, false);
+  assert.equal(done.created, 1);
+  assert.equal(done.verified, 2);
+  assert.equal(done.verifiedEarlier, 2);
+  assert.equal(done.verifiedResponses, 4);
+  assert.deepEqual(h.writes, ['patch', 'create']);
+  const final = await run([...withReceipt, '--receipt', last]);
+  assert.equal(final.staged, 0);
+  assert.equal(final.blocked, false);
+  assert.equal(final.review, undefined);
+  assert.equal(h.locks.size, 0);
+});
+
+test('a completed batch only resumes against its original database and ordered snapshots and receipts', async (t) => {
+  const { args, dir, env } = await files(t);
+  const h = memory();
+  const firstReceipt = join(dir, 'one'),
+    lastReceipt = join(dir, 'two');
+  const call = (files, extra) => main([...files, ...extra], env, () => h.db);
+  async function batch(files, output) {
+    const preview = await call(files, []);
+    return call(files, [
+      '--apply',
+      '--exclusive-maintenance',
+      '--review',
+      preview.review,
+      '--write-journal',
+      output,
+      '--max-writes',
+      '1',
+    ]);
+  }
+  const firstFlags = ['--receipt', firstReceipt],
+    secondFlags = ['--receipt', lastReceipt];
+  await batch(args, firstReceipt);
+  await batch([...args, ...firstFlags], lastReceipt);
+  const verified = [...args, ...firstFlags, ...secondFlags];
+  assert.equal((await call(verified, [])).matched, 2);
+  const unreachable = () => assert.fail('A mismatched receipt reached the database');
+  for (const next of [
+    [...args, ...secondFlags],
+    [...args, ...secondFlags, ...firstFlags],
+  ]) {
+    await assert.rejects(main(next, env, unreachable), /Incomplete catch-up evidence/);
+  }
+  for (const override of [
+    { APPWRITE_DATABASE_ID: 'different' },
+    { APPWRITE_PROJECT_ID: 'another' },
+    { APPWRITE_ENDPOINT: 'http://localhost:1235' },
+  ]) {
+    await assert.rejects(
+      main(verified, { ...env, ...override }, unreachable),
+      /Incomplete catch-up evidence/,
+    );
+  }
+  const next = join(dir, 'next');
+  await writeFile(next, latest.replace('New response', 'Revised answer'), { mode: 0o600 });
+  const advance = [...verified];
+  advance[3] = next;
+  await assert.rejects(main(advance, env, unreachable));
+  const sameHistory = [...advance, '--checkpoint', args[3]];
+  assert.equal((await call(sameHistory, [])).update, 1);
+  const nextReceipt = join(dir, 'three');
+  assert.equal((await batch(sameHistory, nextReceipt)).verified, 2);
+  assert.equal((await call(sameHistory, ['--receipt', nextReceipt])).staged, 0);
+  assert.equal(h.locks.size, 0);
+  assert.deepEqual(h.writes, ['patch', 'create', 'patch']);
+});
+
+test('a source response that reverts at the same timestamp keeps both changes and the correct rollback boundary', async (t) => {
+  const { args, dir, env } = await files(t);
+  const h = memory();
+  const checkpoint = join(dir, 'checkpoint'),
+    current = join(dir, 'current'),
+    receipt = join(dir, 'resolved');
+  // Identical CSV content at two distinct positions in the export sequence.
+  await writeFile(checkpoint, latest.replace('New response', 'Changed again'), { mode: 0o600 });
+  await writeFile(current, latest, { mode: 0o600 });
+  const history = [...args, '--checkpoint', args[3], '--checkpoint', checkpoint];
+  history[3] = current;
+  const run = (more) => main([...history, ...more], env, () => h.db);
+  const preview = await run([]);
+  const saved = await run([
+    '--apply',
+    '--review',
+    preview.review,
+    '--exclusive-maintenance',
+    '--write-journal',
+    receipt,
+  ]);
+  assert.equal(saved.verified, 2);
+  const finalRow = h.leads.get(first.id);
+  const projected = espoReview(finalRow.details);
+  assert.equal(projected.revision, 3);
+  assert.match(projected.previous[0].text, /Changed again/);
+  const trail = ['--receipt', receipt];
+  assert.equal((await run(trail)).staged, 0);
+  const old = JSON.parse(finalRow.details);
+  old.espoUpdates = old.espoUpdates.slice(0, 1);
+  h.leads.set(first.id, { ...finalRow, details: JSON.stringify(old) });
+  const rolled = await run(trail);
+  assert.equal(rolled.missingConfirmed, 1);
+  assert.equal(rolled.review, undefined);
+  assert.equal(rolled.blocked, true);
+  assert.deepEqual(h.writes, ['patch', 'create']);
+});
+
+test('an elapsed cutoff during the initial comparison leaves no new journal or locks', async (t) => {
+  const { args, dir, env } = await files(t);
+  const h = memory(),
+    file = join(dir, 'expired.journal');
+  const { review } = await main(args, env, () => h.db);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-31T17:59:55Z') });
+  const scan = h.db.scanLeadPage;
+  h.db.scanLeadPage = async (cursor) => {
+    t.mock.timers.tick(5000);
+    return scan(cursor);
+  };
+  const result = await main(
+    [
+      ...args,
+      '--apply',
+      '--review',
+      review,
+      '--exclusive-maintenance',
+      '--write-journal',
+      file,
+      '--stop-before',
+      '2026-12-31T18:00:00Z',
+    ],
+    env,
+    () => h.db,
+  );
+  assert.ok(result.paused && !result.journalStarted);
+  assert.equal(result.pauseReason, 'cutoff');
+  assert.equal(result.remaining, 2);
+  assert.equal(h.locks.size, 0);
+  assert.deepEqual(h.writes, []);
+  for (const path of [file, file + '.lock']) await assert.rejects(stat(path), { code: 'ENOENT' });
+});
+
+test('a cutoff while opening the journal reports outstanding work and leaves a reusable receipt', async (t) => {
+  const { args, dir, env } = await files(t);
+  const h = memory(),
+    file = join(dir, 'paused.journal');
+  const run = (flags) => main([...args, ...flags], env, () => h.db);
+  const before = await run([]);
+  const stop = '2099-12-31T18:20:00Z';
+  t.mock.method(Date, 'now', () => Date.parse(stop) - (existsSync(file) ? 0 : 1000));
+  const paused = await run([
+    '--apply',
+    '--review',
+    before.review,
+    '--exclusive-maintenance',
+    '--write-journal',
+    file,
+    '--stop-before',
+    stop,
+  ]);
+  assert.equal(paused.pauseReason, 'cutoff');
+  assert.ok(paused.paused && paused.journalStarted);
+  assert.equal(paused.remaining, before.staged);
+  assert.equal(paused.matched, before.matched);
+  assert.equal(h.locks.size, 0);
+  assert.deepEqual(h.writes, []);
+  await assert.rejects(stat(file + '.lock'), { code: 'ENOENT' });
+  const next = await run(['--receipt', file]);
+  assert.equal(next.staged, before.staged);
+  assert.notEqual(next.review, before.review);
+});
+
+test('cutoff before locks or during per-lead validation never starts a write', async () => {
+  const p = stages();
+  for (const where of ['start', 'review', 'preflight', 'operator']) {
+    const h = memory();
+    let clock = where === 'start' ? 50 : 1,
+      operator = false,
+      acquired = 0;
+    const reading = h.db.getStaff,
+      guard = h.db.importLock;
+    h.db.importLock = (...args) => {
+      acquired++;
+      return guard(...args);
+    };
+    h.db.getStaff = async (id) => {
+      if (where === 'review' && h.locks.size === 1) clock = 50;
+      if (where === 'preflight' && h.locks.size === 3) clock = 51;
+      if (where === 'operator' && h.locks.size === 3) operator = true;
+      return reading(id);
+    };
+    const result = await h.apply(p, { now: () => clock, stopBefore: 50, shouldPause: () => operator });
+    assert.equal(result.pauseReason, operator ? 'operator' : 'cutoff');
+    assert.equal(result.paused, true);
+    assert.equal(result.remaining, where === 'start' ? undefined : 2);
+    assert.equal(acquired, where === 'start' ? 0 : 1);
+    assert.equal(h.locks.size, 0);
+    assert.deepEqual(h.writes, []);
+    assert.deepEqual(h.events, where === 'preflight' || where === 'operator' ? ['begin', 'finish'] : []);
+    assert.equal((await h.apply(p)).verified, 2);
+  }
+});
+
+test('a cutoff during an in-flight write finishes a confirmed row or preserves uncertainty', async () => {
+  for (const lost of [false, true]) {
+    const h = memory(),
+      p = stages(),
+      send = h.db.refreshLead;
+    let clock = 1;
+    h.db.refreshLead = async (...args) => {
+      clock = 50;
+      await send(...args);
+      if (lost) throw Error('No reply');
+    };
+    const result = await h.apply(p, { now: () => clock, stopBefore: 50 });
+    assert.deepEqual(h.writes, ['patch']);
+    assert.equal(result.uncertain, lost ? 1 : 0);
+    assert.equal(result.paused, !lost);
+    assert.equal(result.updated, lost ? 0 : 1);
+    assert.equal(result.pauseReason, lost ? undefined : 'cutoff');
+    assert.equal(h.locks.size, lost ? 3 : 0);
+    assert.deepEqual(h.events, lost ? ['begin', 'intent'] : ['begin', 'intent', 'confirm', 'finish']);
+  }
+});
+
+test('operator limits reject malformed dates, non-integral sizes, repeats and non-apply uses', async (t) => {
+  const { args, env, dir } = await files(t);
+  const out = join(dir, 'out');
+  const h = memory(),
+    run = (flags) => main([...args, ...flags], env, () => h.db);
+  const apply = [
+    '--apply',
+    '--review',
+    (await run([])).review,
+    '--write-journal',
+    out,
+    '--exclusive-maintenance',
+  ];
+  const valid = '2099-12-31T18:20:00Z';
+  for (const flags of [
+    ['--stop-before', valid],
+    ['--max-writes', '5'],
+    ['--offline', '--max-writes', '1'],
+    [...apply, '--max-writes', '1', '--max-writes', '2'],
+    [...apply, '--stop-before', valid, '--stop-before', valid],
+    ...['0', '-1', '10001', '3.5', '1e1', '01', ''].map((s) => [...apply, '--max-writes', s]),
+    ...[
+      '2099-02-29T00:00:00Z',
+      '2000-01-01T00:00:00Z',
+      '2099-11-15',
+      '2099-12-31T18:20:00+00:00',
+      'invalid',
+    ].map((s) => [...apply, '--stop-before', s]),
+  ])
+    await assert.rejects(run(flags));
+  for (const opt of [
+    { maxWrites: false },
+    { maxWrites: 1.25 },
+    { maxWrites: 0 },
+    { maxWrites: 10001 },
+    { stopBefore: NaN },
+    { stopBefore: 0 },
+  ])
+    await assert.rejects(h.apply(stages(), opt));
+  await assert.rejects(stat(out), { code: 'ENOENT' });
+  assert.deepEqual(h.writes, []);
+  assert.equal(h.locks.size, 0);
+});
+
+test('private comparison snapshot omits source values, personal details, review token and lock identities', async (t) => {
+  for (const pending of [false, true]) {
+    const { args, dir, env } = await files(t, pending);
+    const h = memory(),
+      report = join(dir, 'catchup.json'),
+      run = (flags) => main([...args, ...flags], env, () => h.db);
+    const flags = ['--report-file', report];
+    const view = await run(flags);
+    assert.equal(Boolean(view.review), !pending);
+    assert.equal((await stat(report)).mode & 0o777, 0o600);
+    const raw = await readFile(report, 'utf8'),
+      data = JSON.parse(raw);
+    assert.equal(data.kind, 'espo-catchup');
+    assert.equal(data.requiresRecovery, pending);
+    assert.equal(data.blocked, pending);
+    assert.equal(data.counts.rows, 2);
+    assert.equal(data.counts.update, 1);
+    assert.equal(data.counts.create, 1);
+    assert.equal(data.counts.responses, 4);
+    assert.equal(data.counts.earlierResponses, 2);
+    const admin = { role: 'admin', active: true };
+    const shown = await readEspoCatchup(admin, report);
+    assert.equal(shown.label, pending ? 'Recovery pending' : 'Changes pending');
+    assert.deepEqual(shown.counts, data.counts);
+    assert.equal((await readEspoCatchup({ ...admin, role: 'owner' }, report)).counts.rows, 2);
+    for (const people of [
+      { role: 'manager' },
+      { role: 'counselor' },
+      { role: 'editor' },
+      { role: 'publisher' },
+      { revocationPending: true },
+      { active: false },
+    ])
+      assert.equal(await readEspoCatchup({ ...admin, ...people }, report), undefined);
+    assert.ok(catchupView(data, Date.parse(data.checkedAt) + 16 * 60 * 1000).stale);
+    for (const corrupted of [
+      { kind: 'arrival' },
+      { version: 2 },
+      { review: 'untrusted' },
+      { checkedAt: 'later' },
+      { checkedAt: '2099-12-31T10:15:00.000Z' },
+      { requiresRecovery: true, blocked: false },
+      { locked: true, blocked: false },
+      { locked: 'false' },
+      ...[
+        { create: 3 },
+        { owners: 0 },
+        { rows: 0 },
+        { statuses: 8 },
+        { update: '1' },
+        { create: 1.01 },
+        { contactRestrictions: -1 },
+        { email: 'untrusted' },
+        { responses: 0 },
+        { matchedResponses: 8 },
+        { matchedEarlier: 10 },
+        { preservedCRMEdits: 3 },
+      ].map((value) => ({ counts: { ...data.counts, ...value } })),
+    ])
+      assert.throws(() => catchupView({ ...data, ...corrupted }));
+    assert.ok(Object.values(data.counts).every(Number.isSafeInteger));
+    assert.doesNotMatch(
+      raw,
+      /review|inspection|[a-f0-9]{32}|test@example|Synthetic|worker|Earlier note|espo-import|New response/,
+    );
+    await assert.rejects(run(flags));
+    await assert.rejects(run(['--offline', ...flags]));
+    await assert.rejects(run(['--report-file', join(dir, 'status.json')]));
+    await assert.rejects(
+      run([
+        '--apply',
+        '--review',
+        'a'.repeat(64),
+        '--write-journal',
+        join(dir, 'journal2'),
+        '--exclusive-maintenance',
+        ...flags,
+      ]),
+    );
+    assert.equal(await readFile(report, 'utf8'), raw);
+    assert.deepEqual(h.writes, []);
+    await chmod(report, 0o644);
+    assert.equal((await readEspoCatchup(admin, report)).label, 'Report unavailable');
+    await rm(report);
+    await symlink(args[1], report);
+    assert.equal((await readEspoCatchup(admin, report)).counts, undefined);
+    assert.equal(await readEspoCatchup(admin, ''), undefined);
+  }
+});
+
+test('only a complete, consistent final comparison can show that the snapshot matched', async (t) => {
+  const { args, dir, env } = await files(t);
+  const h = memory(),
+    report = join(dir, 'catchup.json');
+  assert.equal((await h.apply(stages())).verified, 2);
+  await main([...args, '--report-file', report], env, () => h.db);
+  const output = JSON.parse(await readFile(report, 'utf8'));
+  const safe = catchupView(output);
+  assert.equal(safe.label, 'Snapshot matched');
+  assert.equal(safe.attention, false);
+  assert.ok(catchupView(output, Date.parse(output.checkedAt) + 16 * 60 * 1000).attention);
+  assert.throws(() => catchupView({ ...output, counts: { ...output.counts, matchedResponses: 0 } }));
+  assert.equal(catchupView({ ...output, locked: true, blocked: true }).label, 'Write lock present');
+  assert.equal(catchupView({ ...output, blocked: true }).label, 'Review required');
 });
 
 test('a failed locked preflight releases just the outer lock and never starts an intent', async () => {

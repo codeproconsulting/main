@@ -1,8 +1,14 @@
 ---
 tags: [status, verification]
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # Implementation status
+
+## 1 January 2027 · Reader frozen, migration open
+
+Hermes reports isolated candidate acceptance and a matching protected verification record. The transmitted check failed before the live remeasurement. The [corrected block](../docs/HERMES-ESPO-REMEASURE.md) passed on a separate matching build. Awaiting fresh VPS evidence and a separate promotion decision. Espo remains authoritative.
+
+The 1 January GET-only assessment compared the 30 December export to Appwrite. Of 7,279 leads, 4,399 matched, 212 needed updates and 2,668 were missing. No changes to locks or records. Supervised batches and owner/admin migration checks are implemented in the workspace and Staff source. [[Changes/2027-01-01]] separates verification from release.
 
 ## 31 December · Exact serving candidate verified locally
 

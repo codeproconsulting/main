@@ -11,7 +11,7 @@ tags: [features, delivery, continuation]
 
 | ID | Work | Status and remaining evidence |
 |---|---|---|
-| MIG-ESPO-CATCHUP-01 | [[Sessions/2026-12-30-espo-catchup]] | Exact `286c3663` candidate, both Staff contracts and all-rows rehearsal passed on the Mac. [[06 Deployment#Serving CRM and isolated reader]] covers the operator checks. Release, restoration evidence, exclusive maintenance, lock recovery, updated source and final readback remain open. |
+| MIG-ESPO-CATCHUP-01 | [[Sessions/2026-12-30-espo-catchup]] | [[Changes/2027-01-01|Bounded importer and read-only reports]] verified locally. Hermes built and froze the reader. Awaiting fresh remeasurement, CRM-only decision and role checks, exclusive Mac window, journal reconciliation, current export and verified handover. |
 | CRM-STUDIO-REVIEW-01 | [[Sessions/2026-12-30-studio-review]] | Local checks passed for M035 and W076–W080. Editorial queues, reviewed archive, comparison, restore and image review. Live indexes, signed pilot and public cutover are separate. |
 | CRM-RESEND-REVIEW-01 | [[Sessions/2026-12-30-delivery-report]] | W075 and Staff delivery review passed locally. Read-only reference matching, filters, role limits and paging. No provider sends. Verify private indexes and signed pilot separately. |
 | CRM-CEO-FUNDING-01 | [[Sessions/2026-12-30-ceo-dashboard]] | Verified locally. Team activity on both first tabs, PKR transfers, running balance and optional receipts. Target currency, private schema and signed rollout remain separate. |

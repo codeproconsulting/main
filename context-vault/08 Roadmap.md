@@ -1,8 +1,12 @@
 ---
 tags: [roadmap, implementation]
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 # Roadmap
+
+## 1 January 2027 · Migration handover
+
+Resume at [[Session Wall]]. Obtain the fresh frozen-reader result, then a separate CRM-only decision and role checks. Hermes coordinates the writer drain. Only the Mac can reconcile the original journal and use reviewed, bounded batches. Refresh all fields through the agreed final Espo cutoff and compare the resulting database. Staff publication, the optional migration report and routine arrivals remain independent of the frozen reader.
 
 ## 30 December · Migration and acceptance
 

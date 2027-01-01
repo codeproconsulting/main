@@ -410,7 +410,7 @@ async function runPreview(port, rehearseCsv = false) {
     },
   });
   const service = createServer({ requestTimeout: 30000, headersTimeout: 15000 });
-  const reports = await mkdtemp(resolve(tmpdir(),'crm-synthetic-reports-'));
+  const reports = await realpath(await mkdtemp(resolve(tmpdir(),'crm-synthetic-reports-')));
   const dispose = async () => {
     await close(service);
     await close(provider);
@@ -418,10 +418,19 @@ async function runPreview(port, rehearseCsv = false) {
   };
   try {
     const endpoint = await listen(provider, 0);
-    // No operator inputs or inherited service credentials. Only a synthetic status file.
+    // No operator inputs or inherited service credentials. Synthetic reports only.
     for (const name of Object.keys(process.env))
       if (!['PATH', 'LANG', 'TZ', 'TMPDIR'].includes(name)) delete process.env[name];
     const statusFile = resolve(reports,'status.json');
+    const catchupFile = resolve(reports,'catchup.json');
+    await writeFile(catchupFile,JSON.stringify({
+      version:1,kind:'espo-catchup',checkedAt:new Date().toISOString(),
+      blocked:true,locked:true,requiresRecovery:true,
+      counts:{rows:14,owners:2,statuses:5,matched:7,create:6,update:1,withResponses:9,
+        responses:18,earlierResponses:3,matchedResponses:9,matchedEarlier:1,
+        preservedCRMEdits:1,missingConfirmed:0,identityConflict:0,localConflict:0,contactConflict:0,
+        invalidOwner:0,outsideExport:0,contactRestrictions:0}
+    }),{mode:0o600});
     await writeFile(statusFile, JSON.stringify({
       version:1, mode:'preview', state:'blocked', checkedAt:new Date().toISOString(),
       counts:{sourceRows:14,baselineRows:10,baselineMissing:2,missingSource:0,matched:8,
@@ -439,6 +448,7 @@ async function runPreview(port, rehearseCsv = false) {
       SESSION_SECRET: fresh(),
       CRM_OFFICE_CURRENCY: 'PKR',
       CRM_ESPO_STATUS_FILE: statusFile,
+      CRM_ESPO_CATCHUP_STATUS_FILE: catchupFile,
       ...previewFeatures(),
       ...(process.send && process.argv.includes('--funding-rehearsal') && {
         CRM_OFFICE_FUNDING_ENABLED: 'true', CRM_MARKETING_SPEND_ENABLED: 'true',

@@ -1,6 +1,6 @@
 ---
 tags: [deployment, vps, nginx]
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # Deployment
 
@@ -8,9 +8,11 @@ updated: 2026-12-31
 
 31 December · Hermes confirmed `crm.proconsulting.uk` routes via Nginx to loopback 3001 and PM2 `proconsulting-crm` at `286c36632482667c9e6022f6adf05ed7d3957288`. All 766 application files match. Preserve rollback `6456c0d87181c81d35532859c1f963ce4b34b601` with four local documentation changes. Existing compiled identity remains unverified.
 
-[[Hermes CRM verification 2026-12-31|Current operator handoff]] · [Exact release table](../docs/ESPO-VPS-HANDOFF.md) · [Signed-tool process](../docs/HERMES-ESPO-RELEASE-PROMPT.md). The optional delivery accounts, mirror and established signer policy were absent. Use an administrator-approved isolated builder and independently verified release signer. No private mirror is needed for this pinned export. The new measurement covers tested build files. Store evidence separately and verify the same build before an approved switch. The public website, Ghost and Staff distribution stay separate. The newer list priority feature is outside this candidate.
+1 January · Hermes verified the signer, approved isolated builder and five inputs from `425f4c92`. Its 767 source and 357 compiled files matched the candidate measured locally. The protected original record matched. The transmitted shell check stopped before a fresh measurement. Use the [corrected verifier](../docs/HERMES-ESPO-REMEASURE.md), then the [CRM-only sequence](../docs/ESPO-VPS-HANDOFF.md). Wait for Fida's separate approval to switch the frozen build. Keep the public site, Ghost and existing releases untouched. [[Changes/2027-01-01]] · [[Hermes CRM verification 2026-12-31|Original source evidence]].
 
-Hermes coordinates with the VPS administrator by user request. The proposed 31 December 23:00–23:30 PKT window is unconfirmed. Obtain application-consistent database **and storage** recovery evidence, live reader acceptance and all-host writer and retry drain before the Mac can inspect and recover the old locks. Never grant exclusivity from an elapsed time or connection count. Protect and refresh all-fields exports. Keep Espo active until the agreed handover. See [[Changes/2026-12-31]].
+Fida manages Hostinger backups. Hermes coordinates all writers and offline retries with Fida as duty administrator. The 31 December proposal expired. A 1 January 23:00–23:30 PKT slot is a proposal only. Obtain fresh all-host confirmation and active request and queue drain before authorising exclusive Mac access. Keep Espo active until final source comparison and handback. The Mac alone handles the original journal, lock reconciliation and bounded batches.
+
+The optional [dashboard report](../docs/ESPO-CATCHUP.md#read-only-migration-report) and enquiry priority sorting need a later workspace release. The signed reader works without them. No Staff update, provider action, worker or import follows from a Git push.
 
 The [source-only command](../docs/ESPO-CATCHUP.md#refresh-from-a-read-only-espo-account) runs separately on the authorised migration host. An existing read-only Espo account with full lead visibility is optional. The browser export is still supported. The source reader needs no deployment, scheduler, Appwrite access or change to the pinned CRM patch.
 

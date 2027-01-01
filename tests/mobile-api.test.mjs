@@ -1529,21 +1529,35 @@ test("mobile sign-in, shared lead edits, scoped snapshot and revocation", async 
       const reviewPage=await vite.ssrLoadModule('/app/admin/csv-review.tsx');
       const loadReview=()=>reviewPage.loader({request:new Request('https://crm.example.invalid/admin/csv-review',{headers:{Cookie:cookie}})});
       assert.equal((await loadReview()).data.espoStatus,undefined);
+      assert.equal((await loadReview()).data.espoCatchup,undefined);
+      const catchupPath=join(discoveryRoot,'catchup.json');
+      await (await import('node:fs/promises')).writeFile(catchupPath,JSON.stringify({
+        version:1,kind:'espo-catchup',checkedAt:new Date().toISOString(),locked:true,requiresRecovery:true,blocked:true,
+        counts:{rows:5,matched:3,create:1,update:1,statuses:3,owners:1,withResponses:2,responses:4,earlierResponses:1,
+          matchedResponses:2,matchedEarlier:0,preservedCRMEdits:0,missingConfirmed:0,identityConflict:0,
+          localConflict:0,contactConflict:0,invalidOwner:0,outsideExport:0,contactRestrictions:0}
+      }),{mode:0o600});
+      process.env.CRM_ESPO_CATCHUP_STATUS_FILE=catchupPath;
       process.env.CRM_ESPO_STATUS_FILE=statusPath;
       try {
         const setup=await(await send('csv-review',auth)).json();
         const page=await loadReview();
         assert.equal(setup.espoStatus.label,'Paused');
         assert.equal(page.data.espoStatus.label,'Paused');
-        assert.doesNotMatch(JSON.stringify([setup,page.data]),/DO_NOT_FORWARD|status\.json/);
+        assert.equal(setup.espoCatchup.label,'Recovery pending');
+        assert.equal(setup.espoCatchup.counts.matched,3);
+        assert.equal(setup.espoCatchup.counts.earlierResponses,1);
+        assert.deepEqual(setup.espoCatchup,page.data.espoCatchup);
+        assert.doesNotMatch(JSON.stringify([setup,page.data]),/DO_NOT_FORWARD|status\.json|catchup\.json/);
         role='admin';assert.equal((await loadReview()).data.espoStatus.attention,true);
+        assert.equal((await loadReview()).data.espoCatchup.counts.update,1);
         role='manager';await assert.rejects(loadReview,error=>error.status===403);
         assert.equal((await send('csv-review',auth)).status,403);
         role='owner';changeAccessOnRead=2;
         assert.equal((await send('csv-review',auth)).status,403);
         role='owner';changeAccessOnRead=2;
         await assert.rejects(loadReview,error=>error.status===403);
-      } finally {role='owner';changeAccessOnRead=0;delete process.env.CRM_ESPO_STATUS_FILE;}
+      } finally {role='owner';changeAccessOnRead=0;delete process.env.CRM_ESPO_STATUS_FILE;delete process.env.CRM_ESPO_CATCHUP_STATUS_FILE;}
       process.env.CRM_CSV_JOB_DIRECTORY=discoveryRoot;process.env.CRM_CSV_STAGE_ENABLED='true';process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED='true';process.env.CRM_CSV_DISCOVERY_ENABLED='true';const discoveryJob=await stageCsvJob(discoveryRoot,{csv:Buffer.from('ID,Name,Status\n1,Synthetic,New\n'),mapping:{sourceSystem:'synthetic',columns:{id:1,name:2,status:3},statusMap:{New:'New'},ownerMap:{},allowUnassigned:true},delimiter:',',actor:'staff'});const found=await send('csv-job-discovery',auth);assert.equal(found.status,200);assert.match(found.headers.get('Cache-Control'),/no-store/);assert.ok((await found.json()).references.some(row=>row.id===discoveryJob.id));role='counselor';assert.equal((await send('csv-job-discovery',auth)).status,403);role='owner';}finally{delete process.env.CRM_CSV_JOB_DIRECTORY;delete process.env.CRM_CSV_STAGE_ENABLED;delete process.env.CRM_CSV_STAGE_IDEMPOTENCY_ENABLED;delete process.env.CRM_CSV_DISCOVERY_ENABLED;await rm(discoveryRoot,{recursive:true,force:true});}role='counselor';assert.equal((await send('csv-review',auth)).status,403);role='owner';delete process.env.CRM_MOBILE_CSV_REVIEW_ENABLED;delete process.env.CRM_CSV_REVIEW_ENABLED;
 
     assert.equal((await (await send("connection-report",auth)).json()).connection,null);

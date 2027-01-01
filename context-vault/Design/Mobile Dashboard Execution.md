@@ -1,9 +1,13 @@
 ---
 tags: [design, mobile, dashboard, execution]
-updated: 2026-12-30
+updated: 2027-01-01
 status: implementation
 ---
 # ProConsulting mobile dashboard
+
+## M011 · Historical lead comparison · 1 January 2027
+
+When the authorised setup includes a migration summary, show **Espo migration** before the compact **New arrivals** and file picker. Use a labelled progress bar and matched versus total counts. Show additions, corrections, conflicts and preserved edits. Put current and earlier answer counts and exceptions in **Responses and checks**. Use PKT for comparison time and mark reports stale after 15 minutes. **Refresh report** reloads the installed summary and rechecks access. Never imply live source coverage or lock release. Hide the card when the server omits it. Preserve the existing review path. See [Staff acceptance](../../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md#espo-migration-progress).
 
 ## Enquiry detail · Espo responses · 30 December
 
@@ -397,7 +401,7 @@ The 35 entries below cover the mounted layout and 34 Expo destinations found und
 | M008 · `/create-lead` · `ManualLeadCreate.tsx` | Identity and contact → service, destination and intake → notes → duplicate review → create. Restore the same saved form on retry. See [[../Sessions/2026-12-22-enquiry-review|review, hold and confirm]] for the synced and offline paths. | Simulate invalid contact, possible duplicate, offline preparation, Back and lost response. Only a proven new submission starts a new identity. With last field focused simulate a lost response. Keep only the safe original-attempt option. A second record must never be the recovery path. |
 | M009 · `/pipeline` · `Pipeline.tsx`, `OfflinePipeline.tsx` | Selected stage with count and scope → vertically ordered rows → next page. Keep stage changes explicit and guarded. | Large datasets are paged. No drag-only operation. A stale page shows its limited coverage and respects saved-mode restrictions. Move between two stages, open a lead and return. Preserve stage page and clearly distinguish saved subset from live queue. |
 | M010 · `/contact-enquiries` · `ContactEnquiries.tsx`, `SharedContact.tsx` | Confirm shared-contact context → separate enquiries → chosen record → named return. | A person with two enquiries retains two statuses and owners. No automatic merge, inferred identity or leakage outside scope. Test similar names with different service and stage. Duplicate review cannot imply a confirmed merge. |
-| M011 · `/csv-review` · `CsvReview.tsx`, `ui/LeadSheet.tsx`, `picker-copy.ts`, `csv-stage-references.ts` | Optional Espo comparison → native file picker with access recheck → seven-column preset or advanced mapping → validation → private checks → job and recovery state. Keep aggregate reports read-only and hide unavailable job tools. Separate reviewing an existing job from staging and accepting a write. | A failed page or interrupted read retains the selected job. No automatic import or raw cells in logs, QA or status notes. Forgetting a local reference must leave server data untouched. Exercise interruption on synthetic jobs only. |
+| M011 · `/csv-review` · `CsvReview.tsx`, `ui/LeadSheet.tsx`, `picker-copy.ts`, `csv-stage-references.ts` | Optional historical comparison and separate arrivals → native file picker with access recheck → seven-column preset or advanced mapping → validation → private checks → job and recovery state. Keep aggregate reports read-only and hide unavailable job tools. Separate reviewing an existing job from staging and accepting a write. | A failed page or interrupted read retains the selected job. No automatic import or raw cells in logs, QA or status notes. Forgetting a local reference must leave server data untouched. Exercise interruption on synthetic jobs only. |
 
 The lead detail must preserve linked communication, call attempts, notes and corrections, qualification, education and immigration profiles, next action, messages, custom fields, tags, ownership, handoff, appointment, application, case tracking, payment evidence, receipt or document versions and expiry. Reuse the relevant existing child instead of opening a generic editable detail sheet. Keep one dirty child in focus. Reveal upload state, required reason, permission and the reference being changed. Access loss closes the affected child without claiming a saved result.
 

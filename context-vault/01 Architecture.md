@@ -1,8 +1,14 @@
 ---
 tags: [architecture, crm, appwrite]
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # Architecture
+
+## 1 January 2027 · Mac importer and optional status report
+
+The Mac owns the immutable baseline, ordered exports, reviewed mapping and journal chain. A batch binds its destination and the source prefix to every earlier receipt. The importer checks operator stops and time limits before new work and immediately before recording intent. After intent it must verify the result or preserve evidence for supervised recovery.
+
+The [read-only comparison](../docs/ESPO-CATCHUP.md#read-only-migration-report) can write a separate aggregate report. CSV review reads that private file through the server and Staff API. There is no call from a dashboard to the importer. The new-arrivals bridge remains separate. Neither report is needed to serve the frozen reader. See [[06 Deployment#Serving CRM and isolated reader]].
 
 ## 31 December · One application export and a separate verification tool
 

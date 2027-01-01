@@ -72,7 +72,7 @@ async function flush(directory) {
   }
 }
 
-async function saveNew(path, text) {
+export async function saveNew(path, text) {
   const file = await open(
     path,
     constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW | constants.O_WRONLY,

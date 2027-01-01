@@ -1,8 +1,14 @@
 ---
 tags: [data, permissions, appwrite]
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 # Data and permissions
+
+## 1 January 2027 · Report boundary
+
+Only an active owner or administrator with CSV review access can read the historical summary. Staff requires its own enabled CSV API. The private, single-link `catchup.json` must be outside the application with restricted permissions and at most 4,096 bytes. Extra fields, inconsistent totals, invalid times and unsafe locations are rejected. Refresh rechecks access. No names, identifiers, lead text, review values, source files, lock owners or journal contents belong in the report, dashboard, API or mobile storage. A report cannot authorise a write.
+
+The Mac keeps unmodified snapshots, mapping, receipts, resolutions and historical lock evidence privately. Only the confirmed operator in exclusive maintenance can reconcile an interrupted run. [[Sessions/2026-12-30-espo-catchup]]
 
 ## 30 December · Source history access
 

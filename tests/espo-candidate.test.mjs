@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { chmod, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,6 +23,27 @@ async function fixture(t) {
 }
 
 const serving = '286c36632482667c9e6022f6adf05ed7d3957288';
+
+test('the Telegram verifier stays copyable and pins all five signed reader inputs', async () => {
+  const doc = await readFile(new URL('../docs/HERMES-ESPO-REMEASURE.md', import.meta.url), 'utf8');
+  const blocks = [...doc.matchAll(/^```bash\n([\s\S]*?)^```$/gm)];
+  assert.equal(blocks.length, 1);
+  const block = blocks[0][1];
+  assert.doesNotMatch(block, /[|\r]/);
+  assert.ok(Buffer.byteLength(doc.split('## Reading the result')[0]) < 4096);
+  execFileSync('bash', ['-n'], { input: block });
+  const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+  const manifest = await readFile(new URL('../deploy/patches/espo-reader-286c3663.sha256', import.meta.url));
+  assert.ok(block.includes(hash(manifest)));
+  assert.ok(block.includes(serving));
+  assert.ok(block.includes('e593d2cd7a9bd115b26d255407a861c771bc139fd05e062bfb3d67ecd726e2f2'));
+  const entries = manifest.toString().trim().split('\n');
+  assert.equal(entries.length, 5);
+  for (const entry of entries) {
+    const [expected, path] = entry.split('  ');
+    assert.equal(hash(await readFile(new URL('../' + path, import.meta.url))), expected);
+  }
+});
 
 test('compiled fingerprint checks the complete build and cannot attest to a different source', async (t) => {
   const dir = await fixture(t),

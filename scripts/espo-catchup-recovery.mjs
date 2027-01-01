@@ -33,6 +33,10 @@ function keysFor(context, state) {
 export function includeReceipt(context, text, marker, resolutions, targetIdentity) {
   const state = journalState(text, context.plan, { tracks: context.tracks });
   const checksum = digest(text);
+  const snapshot = context.snapshotBindings.findIndex(
+    (binding) => binding && recoveryContext({ binding }, targetIdentity) === state.run.context,
+  );
+  requireEvidence(snapshot > 0);
   const record = resolutions.get(checksum);
   if (!record) {
     requireEvidence(!state.pending && !marker);
@@ -71,11 +75,17 @@ export function includeReceipt(context, text, marker, resolutions, targetIdentit
           !(first.outcome === 'applied' && state.pending.stage === 'begin'),
       );
       if (first.outcome === 'applied')
-        rememberConfirmation(context, state.pending.id, state.pending.fingerprint);
+        rememberConfirmation(context, state.pending.id, state.pending.fingerprint, snapshot);
     } else requireEvidence(first.outcome === 'between-records');
     resolutions.delete(checksum);
   }
-  for (const [id, fp] of state.confirmations) rememberConfirmation(context, id, fp);
+  for (const [id, fp] of state.confirmations) rememberConfirmation(context, id, fp, snapshot);
+  // Later batches can repeat this export or use any newer one, but they
+  // cannot skip a prior receipt or regress to an earlier source.
+  context.snapshotBindings = context.snapshotBindings.map((binding, index) =>
+    index < snapshot ? null : digest(binding + checksum),
+  );
+  context.binding = context.snapshotBindings.at(-1);
   return checksum;
 }
 

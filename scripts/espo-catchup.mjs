@@ -1,15 +1,21 @@
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import { open, lstat } from 'node:fs/promises';
-import { dirname, isAbsolute, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readBounded } from './espo-lead-review.mjs';
 import { includeReceipt, examineInterrupted, resolveInterrupted } from './espo-catchup-recovery.mjs';
 import { inspectJournal } from './espo-inspect-journal.mjs';
 import { createImportJournal } from './espo-import-journal.mjs';
-import { privatePath } from './espo-sync.mjs';
+import { privatePath, saveNew } from './espo-sync.mjs';
 import { appwriteTarget } from './espo-target-review.mjs';
-import { applyCatchup, recoveryContext, prepareCatchup, reviewCatchup } from './espo-refresh.mjs';
+import {
+  applyCatchup,
+  checkWriteWindow,
+  recoveryContext,
+  prepareCatchup,
+  reviewCatchup,
+} from './espo-refresh.mjs';
 
 const oneMB = 1024 * 1024;
 const hash = (value) => createHash('sha256').update(value).digest('hex');
@@ -26,10 +32,12 @@ function parse(args, env) {
     'recovery-audit',
     'write-journal',
     'pause-file',
+    'report-file',
     'inspect',
     'resolve-audit',
   ];
   const opts = { checkpoint: [], receipt: [], resolution: [] };
+  const values = ['review', 'max-writes', 'stop-before'];
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
     requireInput(flag.startsWith('--'));
@@ -37,13 +45,29 @@ function parse(args, env) {
     const multiple = ['checkpoint', 'receipt', 'resolution'].includes(key);
     requireInput(
       multiple ||
-        (!Object.hasOwn(opts, key) && (flags.includes(key) || paths.includes(key) || key === 'review')),
+        (!Object.hasOwn(opts, key) && (flags.includes(key) || paths.includes(key) || values.includes(key))),
     );
     if (flags.includes(key)) {
       opts[key] = true;
       continue;
     }
     const value = args[++i];
+    if (key === 'max-writes') {
+      requireInput(/^[1-9]\d{0,4}$/.test(value));
+      opts[key] = Number(value);
+      continue;
+    }
+    if (key === 'stop-before') {
+      requireInput(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(value));
+      const cutoff = Date.parse(value);
+      requireInput(
+        Number.isSafeInteger(cutoff) &&
+          new Date(cutoff).toISOString() === value.slice(0, -1) + '.000Z' &&
+          cutoff > Date.now(),
+      );
+      opts[key] = cutoff;
+      continue;
+    }
     requireInput(
       value &&
         (key === 'review' ? /^[a-f0-9]{64}$/.test(value) : isAbsolute(value) && resolve(value) === value),
@@ -51,13 +75,24 @@ function parse(args, env) {
     if (multiple) opts[key].push(value);
     else opts[key] = value;
   }
+  checkWriteWindow(opts['max-writes'], opts['stop-before']);
+  requireInput(opts.apply || (!opts['max-writes'] && !opts['stop-before']));
+  if (opts['report-file'])
+    requireInput(
+      !opts.offline &&
+        !opts.inspect &&
+        !opts.apply &&
+        !opts['resolve-audit'] &&
+        basename(opts['report-file']) === 'catchup.json',
+    );
   requireInput(
     opts.baseline &&
       opts.latest &&
       opts.mapping &&
       opts.journal &&
       opts.checkpoint.length <= 64 &&
-      opts.receipt.length <= 128 &&
+      // Leave room to replay the receipt this batch would create.
+      opts.receipt.length + (opts.apply || opts.inspect ? 1 : 0) <= 128 &&
       opts.resolution.length <= opts.receipt.length,
   );
   if (opts['resolve-audit']) {
@@ -156,8 +191,13 @@ export async function main(args, env = process.env, targetFactory = appwriteTarg
     opts['write-journal'],
     opts['write-journal'] && opts['write-journal'] + '.lock',
     opts['pause-file'],
+    opts['report-file'],
   ].filter(Boolean);
   requireInput(new Set(paths).size === paths.length);
+  if (opts['report-file']) {
+    await privatePath(dirname(opts['report-file']), true);
+    requireInput(!(await exists(opts['report-file'])));
+  }
   const seen = new Set();
   let total = 0;
   for (const path of files) {
@@ -204,7 +244,6 @@ export async function main(args, env = process.env, targetFactory = appwriteTarg
     );
     requireInput(!accepted.has(checksum));
     accepted.add(checksum);
-    context.binding = hash(context.binding + checksum);
   }
   requireInput(!resolutions.size);
   if (opts.offline) return { mode: 'offline', ...context.summary, requiresRecovery: !recovered };
@@ -242,8 +281,8 @@ export async function main(args, env = process.env, targetFactory = appwriteTarg
     !recovered ||
     Boolean(inspection.pending && !inspection.pendingMatchesTarget) ||
     [inspection.importLock, inspection.leadLock, inspection.staffLock].some((v) => v !== 'absent');
-  if (!opts.apply)
-    return {
+  if (!opts.apply) {
+    const preview = {
       mode: 'preview',
       ...report,
       blocked,
@@ -251,7 +290,24 @@ export async function main(args, env = process.env, targetFactory = appwriteTarg
       inspection,
       ...(!blocked && report.staged ? { review: token } : {}),
     };
+    if (opts['report-file']) {
+      await saveNew(opts['report-file'], JSON.stringify(snapshotReport(preview)) + '\n');
+    }
+    return preview;
+  }
   requireInput(!blocked && report.staged && opts.review === token);
+  if (opts['stop-before'] && Date.now() >= opts['stop-before'])
+    return {
+      mode: 'apply',
+      created: 0,
+      updated: 0,
+      verified: 0,
+      matched: report.matched,
+      remaining: report.staged,
+      paused: true,
+      pauseReason: 'cutoff',
+      journalStarted: false,
+    };
   const dir = await privatePath(dirname(opts['write-journal']), true);
   const pause = opts['pause-file'];
   if (pause) requireInput(dirname(pause) === dir && !(await exists(pause)));
@@ -273,13 +329,63 @@ export async function main(args, env = process.env, targetFactory = appwriteTarg
       token,
       exclusive: true,
       priorRecovered: recovered,
+      maxWrites: opts['max-writes'],
+      stopBefore: opts['stop-before'],
       shouldPause: pause ? () => exists(pause) : undefined,
       onProgress,
     });
-    return { mode: 'apply', ...result };
+    // The cutoff or pause signal can arrive while the journal is syncing,
+    // before the under-lock comparison has counted any documents.
+    if (result.paused && result.remaining === undefined) {
+      result.matched = report.matched;
+      result.remaining = report.staged;
+    }
+    return { mode: 'apply', ...result, ...(result.paused ? { journalStarted: true } : {}) };
   } finally {
     await output.close();
   }
+}
+
+// Only this new file can be shared with the CRM. A CLI preview can also
+// contain the operator's review token, target-specific metadata and lock state.
+export function snapshotReport(preview) {
+  requireInput(preview.mode === 'preview');
+  const counts = {};
+  for (const field of [
+    'rows',
+    'owners',
+    'statuses',
+    'matched',
+    'create',
+    'update',
+    'withResponses',
+    'responses',
+    'earlierResponses',
+    'matchedResponses',
+    'matchedEarlier',
+    'preservedCRMEdits',
+    'missingConfirmed',
+    'identityConflict',
+    'localConflict',
+    'contactConflict',
+    'invalidOwner',
+    'outsideExport',
+    'contactRestrictions',
+  ]) {
+    requireInput(Number.isSafeInteger(preview[field]) && preview[field] >= 0);
+    counts[field] = preview[field];
+  }
+  const locked =
+    preview.locked || ['importLock', 'leadLock', 'staffLock'].some((k) => preview.inspection[k] !== 'absent');
+  return {
+    version: 1,
+    kind: 'espo-catchup',
+    checkedAt: new Date().toISOString(),
+    counts,
+    blocked: !!preview.blocked,
+    locked: !!locked,
+    requiresRecovery: !!preview.requiresRecovery,
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

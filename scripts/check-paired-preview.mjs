@@ -131,7 +131,14 @@ async function run() {
   );
   const status = (expected) => (err) => err?.status === expected;
   for (const token of [owner,admin]) {
-    const {espoStatus:report} = await api.loadCsvReviewSetup(token);
+    const {espoStatus:report,espoCatchup:snapshot} = await api.loadCsvReviewSetup(token);
+    assert.equal(snapshot.label,'Recovery pending');
+    assert.equal(snapshot.counts.matched,7);
+    assert.equal(snapshot.counts.update,1);
+    assert.equal(snapshot.counts.create,6);
+    assert.equal(snapshot.counts.earlierResponses,3);
+    assert.equal(snapshot.counts.matchedEarlier,1);
+    assert.equal(snapshot.review,undefined);
     assert.equal(report.label,'Review needed');
     assert.equal(report.counts.baselineMissing,2);
     assert.equal(report.counts.newRows,4);
@@ -140,7 +147,11 @@ async function run() {
   for (const token of [manager,counselor,editor,publisher])
     await assert.rejects(api.loadCsvReviewSetup(token),status(403));
   const leadReview = await web('/csv-review');
-  assert.match(leadReview,/Espo leads/);
+  assert.match(leadReview,/Espo migration/);
+  assert.match(leadReview,/Recovery pending/);
+  assert.match(leadReview,/Earlier answers matched/);
+  assert.match(leadReview,/New arrivals/);
+  assert.match(leadReview,/Refresh report/);
   assert.match(leadReview,/The original import is incomplete/);
   stages.push('owner and admin Espo comparison, protected roles and web history gaps');
   assert.match(leadReview,/Download blank CSV/);

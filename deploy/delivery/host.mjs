@@ -15,7 +15,7 @@ import {
   readdirSync,
   rmSync,
 } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { basename, isAbsolute, join } from 'node:path';
 import { parseEnv } from 'node:util';
 import { isCommit, isSlot } from './identity.mjs';
 import { checkHealth, retry } from './health.mjs';
@@ -130,7 +130,7 @@ export function confirmSite(config) {
   assertRuntime(config.service, content);
   if (config.service === 'crm') {
     const values = parseEnv(content);
-    for (const key of ['CRM_STAFF_RELEASE_DIR', 'CRM_CSV_JOB_DIRECTORY', 'CRM_ESPO_STATUS_FILE']) {
+    for (const key of ['CRM_STAFF_RELEASE_DIR', 'CRM_CSV_JOB_DIRECTORY', 'CRM_ESPO_STATUS_FILE', 'CRM_ESPO_CATCHUP_STATUS_FILE']) {
       const value = values[key];
       if (!value) continue;
       if (
@@ -142,6 +142,7 @@ export function confirmSite(config) {
         throw Error('Unsafe external file location');
       const info = lstatSync(value);
       if (
+        (key === 'CRM_ESPO_CATCHUP_STATUS_FILE' && (basename(value) !== 'catchup.json' || info.nlink !== 1 || info.size > 4096)) ||
         (key.endsWith('_FILE') ? !info.isFile() : !info.isDirectory()) ||
         info.mode & (key === 'CRM_STAFF_RELEASE_DIR' ? 0o022 : 0o077)
       )

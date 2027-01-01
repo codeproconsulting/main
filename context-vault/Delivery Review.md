@@ -1,4 +1,6 @@
-# Product delivery review · 30 December 2026
+# Product delivery review · 1 January 2027
+
+**1 January 2027 · [[Sessions/2026-12-30-espo-catchup|Espo handover]]** remains open. Hermes passed isolated build and synthetic reader checks. Fresh VPS remeasurement, production decision, authenticated acceptance and supervised reconciliation are outstanding. The optional owner and admin report passed local web and Android checks. It needs a later API release and a private aggregate. No new production or Staff release is inferred from these checks.
 
 29 December · [[Sessions/2026-12-29-consultation-return]] adds local comparison and return evidence for W052–W054 and M019–M020. The signed device and deployment checks remain open.
 
@@ -35,6 +37,6 @@ Count only the newest top-level record per feature ID across the structured sess
 
 ## Release sequence
 
-Complete missing code in coherent batches. For release, pin a compatible revision, preserve local VPS notes, prove backups and inventory the target read-only. Pilot the matching CRM and Staff with authorised test accounts. Reconcile the stopped import and subsequent arrivals separately. Enable only explicitly approved workers and provider deliveries. Keep public Ghost traffic unchanged until its acceptance decision. Record each rollout as an external observation with date and evidence.
+Complete missing code in coherent batches. For release, pin a compatible revision, preserve local VPS notes and inventory the target read-only. Pilot the matching CRM and Staff with authorised test accounts. Reconcile the stopped import and subsequent arrivals separately. Enable only explicitly approved workers and provider deliveries. Keep public Ghost traffic unchanged until its acceptance decision. Record each rollout as an external observation with date and evidence.
 
 Related notes include [[06 Deployment]], [[07 Data and Permissions]], [[08 Roadmap]], [[Changes/2026-12-09]] and [the Staff screen report](../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md).

@@ -1,8 +1,15 @@
 ---
 tags: [files, implementation]
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # File map
+
+## 1 January 2027 · [[Changes/2027-01-01|Espo release and batch controls]]
+
+- [Read-only verifier](../docs/HERMES-ESPO-REMEASURE.md), [VPS sequence](../docs/ESPO-VPS-HANDOFF.md) and `tests/espo-candidate.test.mjs` cover the signed inputs and copyable command.
+- `scripts/espo-catchup.mjs`, `espo-refresh.mjs`, `espo-catchup-recovery.mjs` and `espo-sync.mjs` cover reviewed batches, receipts and the private aggregate. `tests/espo-catchup.test.mjs` exercises clean pauses, interruptions, corrections and ordered replay.
+- `app/admin/espo-status.server.ts`, `espo-status.tsx`, `admin.css`, `csv-review.tsx` and `mobile-api.ts` serve and present aggregate checks. `deploy/delivery/host.mjs` validates the optional location.
+- Staff `src/CsvReview.tsx`, `src/mobile-api.ts` and `src/ui/EspoStatus.tsx` implement the optional view. See [Staff review](../../Proconsulting-App/docs/STAFF-WORKFLOW-REVIEW.md#espo-migration-progress), `tests/mobile-api.test.mjs`, `tests/helpers/paired-preview.mjs`, `scripts/check-paired-preview.mjs` and `scripts/check-staff-layout.mjs`.
 
 ## 30 December · [[Sessions/2026-12-30-espo-catchup]]
 

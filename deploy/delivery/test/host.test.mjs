@@ -214,6 +214,28 @@ test('branch tip, real archive, isolated build, prepared runtime, prior assets a
   }
 });
 
+test('CRM snapshot reports are optional and must be private regular files outside a release', (t) => {
+  const config = make(t, 'crm');
+  confirmSite(config);
+  const report = join(config.root, 'shared', 'catchup.json');
+  const use = (path) => put(join(config.root, 'shared/runtime.env'), sample() + '\nCRM_ESPO_CATCHUP_STATUS_FILE=' + path);
+  use(report);
+  assert.throws(() => confirmSite(config));
+  put(report, '{}');
+  confirmSite(config);
+  chmodSync(report, 0o644);
+  assert.throws(() => confirmSite(config));
+  for (const file of [join(config.root, 'releases', 'catchup.json'), join(config.root, 'shared', 'status.json')]) {
+    put(file, '{}');
+    use(file);
+    assert.throws(() => confirmSite(config));
+  }
+  use(report);
+  rmSync(report);
+  symlinkSync(join(config.root, 'shared', 'status.json'), report);
+  assert.throws(() => confirmSite(config));
+});
+
 test('unsafe settings, storage, archive and build outputs cannot be served', async (t) => {
   const config = make(t, 'website'),
     { root } = config;

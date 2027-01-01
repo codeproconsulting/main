@@ -1,5 +1,6 @@
 // Exercise the built CRM with fictional records in a private browser context.
 // No external URL, persistent Chrome profile or live session can be supplied.
+import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { failBrowserCheck, waitForWorkspace } from '../tests/helpers/browser-check.mjs';
 import { fork } from 'node:child_process';
@@ -124,8 +125,22 @@ try {
       await waitForWorkspace(page);
       const lead = path === '/admin/leads/enquiry-A';
       if (path === '/admin/csv-review') {
+        const migration = page.getByRole('region',{name:'Espo migration'});
+        await migration.getByText('Recovery pending',{exact:true}).waitFor();
+        assert.equal(await migration.getByRole('progressbar').getAttribute('value'),'7');
+        await migration.locator('summary').press('Enter');
+        await migration.getByText(/Earlier answers matched/).waitFor();
+        assert.equal(await migration.locator('form,input').count(),0);
+        assert.equal(await migration.getByRole('button').count(),1);
+        const refresh = migration.getByRole('button',{name:'Refresh report'});
+        const reloaded = page.waitForResponse(r=>r.request().method()==='GET' && r.url().includes('csv-review.data'));
+        await refresh.click();
+        assert.ok((await reloaded).ok());
+        await migration.getByText('Recovery pending',{exact:true}).waitFor();
         const status = page.getByRole('region',{name:'Espo lead bridge'});
         await status.getByText('Review needed',{exact:true}).waitFor();
+        await status.getByText('New arrivals',{exact:true}).waitFor();
+        assert.equal(await status.locator('dl').isVisible(),false);
         const summary = status.locator('summary');
         await summary.focus();
         await summary.press('Enter');

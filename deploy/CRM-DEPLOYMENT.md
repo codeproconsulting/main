@@ -1,6 +1,8 @@
 # First-day CRM deployment: crm.proconsulting.uk
 
-**Espo lead catch-up.** The confirmed 31 December host has a dedicated PM2 release. Use [the focused CRM handoff](../docs/ESPO-VPS-HANDOFF.md) for isolated reader verification. Keep controller installation, promotion, Staff distribution, data recovery and any import separate.
+**Espo lead catch-up.** The isolated reader for the existing PM2 release is frozen. Use the [current VPS handoff](../docs/ESPO-VPS-HANDOFF.md) and [read-only check](../docs/HERMES-ESPO-REMEASURE.md). Promotion, historical lock reconciliation, Staff distribution and import are separate decisions. Fida manages Hostinger backups independently.
+
+**Optional historical comparison in a later release.** [CSV review](../docs/ESPO-CATCHUP.md#read-only-migration-report) can read an operator-supplied `catchup.json` via `CRM_ESPO_CATCHUP_STATUS_FILE`. Keep it private and outside releases. The new-arrivals file `CRM_ESPO_STATUS_FILE` is independent. Neither setting is required for the frozen reader. Leave absent options unset.
 
 For the already running VPS, start with the [one-time Hermes instruction](HERMES-CICD.md) and [push delivery runbook](DELIVERY.md). They supersede in-place Git, build and PM2 commands for managed production. The [Staff guide](STAFF-ANDROID.md) covers the mobile release, compatibility and authenticated checks. Both sites share the repository. Production currently has separate release lines and the public site must preserve its own live intake. Never change an active checkout to update either site. A push cannot opt in an unconfigured VPS.
 

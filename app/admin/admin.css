@@ -435,6 +435,16 @@
 .crm-espo p,.crm-espo details{font-size:14px;line-height:1.5;margin:0}
 .crm-espo summary{font-weight:600;cursor:pointer;min-height:36px;align-content:center}
 .crm-espo li{padding-block:3px}
+.crm-espo-catchup progress{display:block;width:100%;height:8px;margin-top:8px;border:0;border-radius:8px;overflow:hidden;appearance:none;color:var(--crm-blue);background:var(--crm-line);accent-color:var(--crm-blue)}
+.crm-espo-catchup progress::-webkit-progress-bar{background:var(--crm-line)}
+.crm-espo-catchup progress::-webkit-progress-value{background:var(--crm-blue);border-radius:8px}
+.crm-espo-catchup progress::-moz-progress-bar{background:var(--crm-blue);border-radius:8px}
+.crm-espo-catchup summary{min-height:44px}
+.crm-espo .crm-espo-refresh{display:inline-flex;align-items:center;justify-content:center;background:white;color:var(--crm-blue);border:1px solid var(--crm-line);border-radius:8px;min-height:44px;padding:8px 12px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;white-space:nowrap}
+.crm-espo .crm-espo-refresh:is(:hover,:focus-visible){border-color:var(--crm-blue);background:color-mix(in srgb,var(--crm-blue) 5%,white)}
+.crm-espo .crm-espo-refresh:disabled{cursor:wait;opacity:.7}
+.crm-espo details dl{margin-block:8px}
+.crm-espo-catchup strong{font-variant-numeric:tabular-nums}
 @media(max-width:540px){.crm-espo{padding:14px}.crm-espo time{margin:0;flex-basis:100%}.crm-espo dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Seven-column intake uses the existing staff colours and responsive inputs. */

@@ -1,6 +1,6 @@
 # File updates
 
-Generated snapshot of changes since the previous inventory; Dec 31, 2026, 11:24 a.m. (Asia/Karachi).
+Generated snapshot of changes since the previous inventory; Jan 1, 2027, 4:28 p.m. (Asia/Karachi).
 
 [[02 File Map]] · [[Source Inventory]] · [[05 Maintenance]]
 
@@ -8,23 +8,28 @@ Review these changes and update human-authored architecture/status notes where n
 
 ## Added
 
-- `deploy/patches/espo-enquiry-lists-67e9ae43.patch`
-- `deploy/patches/espo-history-6456c0d8.patch`
-- `deploy/patches/espo-history-e6417bee.patch`
-- `deploy/patches/espo-reader-286c3663.patch`
-- `deploy/patches/espo-reader-286c3663.sha256`
-- `deploy/patches/espo-reader-286c3663.sha256.sig`
-- `scripts/check-espo-reader.mjs`
-- `scripts/stage-espo-reader.sh`
+- `docs/HERMES-ESPO-REMEASURE.md`
 
 ## Modified
 
+- `app/admin/admin.css`
+- `app/admin/csv-review.tsx`
+- `app/admin/espo-status.server.ts`
+- `app/admin/espo-status.tsx`
+- `app/admin/mobile-api.ts`
 - `deploy/CRM-DEPLOYMENT.md`
-- `deploy/HERMES-CICD.md`
+- `deploy/delivery/host.mjs`
+- `deploy/delivery/test/host.test.mjs`
 - `docs/ESPO-CATCHUP.md`
 - `docs/ESPO-VPS-HANDOFF.md`
 - `docs/HERMES-ESPO-RELEASE-PROMPT.md`
-- `scripts/check-settings-review.mjs`
-- `scripts/prepare-espo-candidate.mjs`
-- `scripts/sync-context-vault.mjs`
+- `scripts/check-paired-preview.mjs`
+- `scripts/check-staff-layout.mjs`
+- `scripts/espo-catchup-recovery.mjs`
+- `scripts/espo-catchup.mjs`
+- `scripts/espo-refresh.mjs`
+- `scripts/espo-sync.mjs`
 - `tests/espo-candidate.test.mjs`
+- `tests/espo-catchup.test.mjs`
+- `tests/helpers/paired-preview.mjs`
+- `tests/mobile-api.test.mjs`
